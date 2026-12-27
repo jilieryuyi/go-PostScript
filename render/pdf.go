@@ -2754,6 +2754,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				countPDFDictionaryKeys(body, "Decode") != 0 ||
 				countPDFDictionaryKeys(body, "DecodeParms") != 0 ||
 				countPDFDictionaryKeys(body, "Mask") != 0 ||
+				countPDFDictionaryKeys(body, "Interpolate") != 0 ||
+				countPDFDictionaryKeys(body, "Intent") != 0 ||
+				countPDFDictionaryKeys(body, "Alternates") != 0 ||
+				countPDFDictionaryKeys(body, "OPI") != 0 ||
 				!pdfDictionaryEntryMatches(body, "Type", []string{"/XObject"}) ||
 				!pdfDictionaryEntryMatches(body, "Subtype", []string{"/Image"}) ||
 				!pdfDictionaryEntryMatches(body, "Width", []string{strconv.Itoa(image.Width)}) ||
@@ -2825,6 +2829,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				maskDecodeKeys := countPDFDictionaryKeys(mask, "Decode")
 				maskDecodeParmsKeys := countPDFDictionaryKeys(mask, "DecodeParms")
 				maskExplicitMaskKeys := countPDFDictionaryKeys(mask, "Mask")
+				maskInterpolateKeys := countPDFDictionaryKeys(mask, "Interpolate")
+				maskIntentKeys := countPDFDictionaryKeys(mask, "Intent")
+				maskMatteKeys := countPDFDictionaryKeys(mask, "Matte")
 				maskColorSpaceValid := pdfDictionaryEntryMatches(mask, "ColorSpace", []string{"/DeviceGray"})
 				maskBitsValid := pdfDictionaryEntryMatches(mask, "BitsPerComponent", []string{"8"})
 				maskFilterValid := pdfDictionaryEntryMatches(mask, "Filter", []string{"/FlateDecode"})
@@ -2835,6 +2842,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					maskWidthKeys != 1 || maskHeightKeys != 1 || maskColorSpaceKeys != 1 ||
 					maskBitsKeys != 1 || maskFilterKeys != 1 ||
 					maskDecodeKeys != 0 || maskDecodeParmsKeys != 0 || maskExplicitMaskKeys != 0 ||
+					maskInterpolateKeys != 0 || maskIntentKeys != 0 || maskMatteKeys != 0 ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
 					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type keys=%d valid=%t, Subtype keys=%d valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeKeys, maskTypeValid,
