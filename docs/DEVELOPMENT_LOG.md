@@ -1,3 +1,11 @@
+## Increment 4952 — uppercase Greek raster glyph masks (2026-12-27)
+
+- [x] Add dedicated masks for the 11 uppercase Greek glyph names already present in the built-in AGL map: Alpha, Beta, Gamma, Theta, Lambda, Xi, Pi, Sigma, Upsilon, Phi, and Psi.
+- [x] Preserve the existing special Delta (U+2206) and Omega (U+2126) symbol mappings rather than silently changing their Unicode semantics.
+- [x] Add table-driven raster regressions for Unicode identity, exact mask selection, Core 14 fallback advances, and painted output.
+- [ ] Run gofmt, focused uppercase Greek tests, full go test ./... -json -timeout=300s, and go vet ./....
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the current parent main revision passes the full suite; this follow-up has not been executed in a Go environment.
+- **Scope:** Compact raster text only; existing SVG/PDF glyph-name and Unicode extraction paths remain unchanged.
 ## Increment 4951 — complete common lowercase Greek raster glyph masks (2026-12-27)
 
 - [x] Add dedicated compact masks for gamma, delta, epsilon, zeta, eta, theta, iota, kappa, lambda, nu, xi, rho, tau, upsilon, phi, chi, psi, and omega.
