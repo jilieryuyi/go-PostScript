@@ -1,16 +1,22 @@
+## Increment 5117 — cross-backend CMYK fill consistency
+
+- Added a PS/EPS end-to-end regression that paints a mixed CMYK rectangle and checks the resulting 8-bit RGB color in PNG, SVG, and PDF outputs.
+- **Validation:** not yet run on this revision.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 5116 — CMYK setter/query quantization regression
 
 - Added graphics and VM source tests for `setcmykcolor` followed by `currentcmykcolor`. The assertions account for the graphics state's 8-bit RGB storage and the resulting lossy conversion.
-- **Validation:** tests have not yet been run on this revision.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing on main after this increment was committed.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5115 — PostScript currentcmykcolor
 
 - Added normalized RGB-to-CMYK extraction from the current fill color, with a canonical `(0,0,0,1)` result for black.
 - Registered `currentcmykcolor`; it pushes four real operands in cyan/magenta/yellow/black order.
 - Added graphics and interpreter source tests for primary colors, white, black, gray, and stack order/depth.
-- **Validation:** this increment's tests have not yet been run; the latest owner-reported full-suite pass predates this code.
-- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Validation:** project owner reports `go test ./... -json -timeout=300s` passing on main after this increment was committed.
+- **Status: VERIFIED (owner-reported full-suite run).**
 
 ## Increment 5114 — PostScript currentrgbcolor and currentgray
 
