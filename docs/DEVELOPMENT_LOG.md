@@ -10888,3 +10888,10 @@ Archived the plan before implementation. Added a Lexer-to-Parser integration reg
 - Full and focused tests for this exact revision remain pending.
 
 - Follow-up compile-oriented cleanup: AShow and WidthShow retain only the glyph-existence check in preflight, and ShowWithDisplacements no longer performs a redundant raster-glyph lookup. This keeps all text-show variants aligned with Show's vector-only glyph event policy.
+
+## 2026-12-27 — Increment 4968: stop generic raster fallback for ZapfDingbats
+
+- The remaining `a1` failure was caused by `rasterGlyphCode` treating any glyph with a Unicode sequence as raster-supported and mapping it to the generic '?' bitmap. This is acceptable only as a compact fallback for selected Latin/symbol glyphs, not for ZapfDingbats' dedicated encoding.
+- Added an explicit ZapfDingbats vector-only path in `State.Show`: it records text operations with the original source byte and AFM-derived advance but never calls the generic raster painter. This keeps PDF's `/ZapfDingbats` and `/a1` identity intact and avoids drawing a misleading question mark.
+- The current `TestUnknownFontMetricsFailExplicitlyAcrossVectorBackends` source constructs a custom font dictionary directly; it does not invoke `findfont`. The user's reported `operator findfont` failure indicates the test run used an older checkout or stale test binary, so the exact tested HEAD should be confirmed.
+- Full test execution remains pending.
