@@ -18173,3 +18173,11 @@ The initial inventory note overstated the object package production-file count. 
 - Addressed the user's reported package compile failure: `render/pdf.go` declared `findPDFToken` inside `validatePDFResourceObjectTypes` but never used it.
 - Removed only that dead closure. Kept `isPDFDelimiter`, `isPDFSyntaxPosition`, dictionary-key counting, and active resource validation logic intact.
 - No test changes were necessary for this compile-only correction. Validation pending: gofmt, focused render tests, full Go suite, and go vet; no pass is claimed.
+
+
+## 2026-12-27 — Increment 4817: correct nested /Resources test fixture
+
+- Investigated the user-reported failure at TestValidatePDFResourceObjectTypes line 10805.
+- The test mutation produced /Custom << /Resources << /Font << /Decoy 99 0 R >> >> /Resources ...; the two closing dictionary tokens closed /Font and the nested /Resources, but not /Custom.
+- Added the missing third >> before the actual page-level /Resources dictionary. This restores the intended valid structure and continues testing that a nested decoy cannot shadow a top-level resource dictionary.
+- Production code was intentionally left unchanged because its top-level key count was correct for the malformed fixture. Validation pending; no test pass is claimed.
