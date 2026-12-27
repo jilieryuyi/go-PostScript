@@ -1,12 +1,20 @@
+## Increment 5014 — cover the complete PDF ToUnicode source-byte domain
+
+- [x] Add one grouped renderer regression that exercises all 256 possible one-byte source codes with BMP, supplementary-plane, and multi-scalar Unicode sequences.
+- [x] Verify deterministic output when equivalent maps are populated in opposite insertion orders.
+- [x] Verify exact 100/100/56 bfchar chunking and that every source byte is serialized exactly once.
+- [ ] Run gofmt, the focused ToUnicode CMap tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The preceding revision's full-suite pass was user-reported; this new test has not been executed in this environment.
+
 ## Increment 5013 — compact the cross-page PDF font sharing index
 
 - [x] Replace retained full `pdfFontReference` index entries (including the 256-element Encoding array) with a compact entry containing only font object number, ToUnicode object number, and the CMap payload used for collision-safe equality checks.
 - [x] Reconstruct each page-local font reference from that page's font resource when a shared font is found; preserve its local resource name and encoding data.
 - [x] Keep digest buckets collision-safe by comparing exact ToUnicode payload bytes.
 - [x] Preserve shared font object identity and independent page-local resource references.
-- [ ] Run gofmt, focused cross-page font and ToUnicode sharing/isolation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: COMPACT FONT INDEX COMMITTED / VALIDATION PENDING.** The user reported the full suite passed on Increment 5012 before this change.
-
+- [x] User reported `go test ./... -json -timeout=300s` passed on the revision at HEAD `19ca6357a491fee50a2f21ad5b2dfc602e96f7fb`.
+- [ ] Run gofmt, focused cross-page font and ToUnicode sharing/isolation tests, and `go vet ./...` on the exact revision.
+- **Status: IMPLEMENTATION COMMITTED / FULL TEST SUITE USER-REPORTED PASS.** Formatting, focused tests, and vet were not independently executed here.
 ## Increment 5012 — preallocate PDF font serialization keys exactly
 
 - [x] Calculate the decimal length-prefix width without allocating temporary strings.
