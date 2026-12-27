@@ -5469,6 +5469,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		}
 		if _, exists := imagePayloads[page.imageObject]; !exists {
 			var rgbSamples, alphaSamples []byte
+			var sampleErr error
 			if page.maskObject != 0 {
 				if sharedAlpha, exists := alphaSamplesByObject[page.maskObject]; exists {
 					rgbSamples, sampleErr = pdfRasterRGBSamplesContext(ctx, surfaces[index].RGBA())
