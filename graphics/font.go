@@ -238,6 +238,12 @@ func rasterLigatureMask(glyphName string) [7]byte {
 // visual form is poorly represented by a single ASCII fallback character.
 func rasterSpecialGlyphMask(glyphName string) [7]byte {
 	switch glyphName {
+	case "copyright":
+		return [7]byte{0b01110, 0b10001, 0b10111, 0b10100, 0b10111, 0b10001, 0b01110}
+	case "registered":
+		return [7]byte{0b01110, 0b10001, 0b10110, 0b10100, 0b10110, 0b10001, 0b01110}
+	case "trademark":
+		return [7]byte{0b11111, 0b01010, 0b01010, 0b01010, 0b01010, 0b01010, 0b01010}
 	case "bullet":
 		return [7]byte{0, 0, 0, 0b01110, 0b01110, 0, 0}
 	case "ellipsis":
@@ -342,6 +348,12 @@ func rasterGlyphCode(glyphName string) (byte, bool) {
 		return '\'', true
 	case "quotedblleft", "quotedblright", "quotedblbase":
 		return '"', true
+	case "copyright":
+		return 'C', true
+	case "registered":
+		return 'R', true
+	case "trademark":
+		return 'T', true
 	case "bullet":
 		return '*', true
 	case "ellipsis":

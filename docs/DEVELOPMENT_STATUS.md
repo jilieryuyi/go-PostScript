@@ -1,3 +1,14 @@
+## Increment 4947 — rasterize legal-mark symbols and record current validation (2026-12-27)
+
+- [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the current `main` baseline `296c76ce2346fdc38b88142e32d72f886cbae14c`.
+- [x] Add dedicated compact bitmap masks and raster-code routing for copyright, registered, and trademark glyphs.
+- [x] Preserve the existing U+00A9, U+00AE, and U+2122 Unicode mappings and Core 14 advance fallback.
+- [x] Add end-to-end `Show` regressions for exact masks, Unicode mappings, non-placeholder pixels, and text cursor advances.
+- [x] Update PNG/JPEG capability documentation.
+- [ ] Run `gofmt`, focused `TestShowRasterizesLegalMarkSymbols`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The full-suite pass is user-reported for the parent baseline; this increment has not been executed in a Go environment.
+- **Rationale:** The glyph-name Unicode table already recognizes these frequently encountered legal marks, but raster output fell back to a question mark. Dedicated compact masks improve visual fidelity without changing glyph names, Unicode extraction, or AFM advance policy.
+
 ## Increment 4945 — full-suite validation recorded (2026-12-27)
 
 - [x] Record the user's report that `go test ./... -json -timeout=300s` passes on the dotless-i revision.

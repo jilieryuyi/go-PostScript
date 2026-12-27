@@ -6481,3 +6481,65 @@ func TestShowRasterizesEuroSymbol(t *testing.T) {
 		t.Fatalf("text position after Euro = %+v; want (%.3f,26)", position, wantX)
 	}
 }
+
+
+// TestShowRasterizesLegalMarkSymbols verifies dedicated raster forms for
+// copyright, registered, and trademark glyphs while preserving Unicode text
+// extraction and each glyph's Core 14 fallback advance.
+func TestShowRasterizesLegalMarkSymbols(t *testing.T) {
+	tests := []struct {
+		name string
+		rune rune
+		code byte
+		mask [7]byte
+	}{
+		{"copyright", 0x00a9, 'C', [7]byte{0b01110, 0b10001, 0b10111, 0b10100, 0b10111, 0b10001, 0b01110}},
+		{"registered", 0x00ae, 'R', [7]byte{0b01110, 0b10001, 0b10110, 0b10100, 0b10110, 0b10001, 0b01110}},
+		{"trademark", 0x2122, 'T', [7]byte{0b11111, 0b01010, 0b01010, 0b01010, 0b01010, 0b01010, 0b01010}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := rasterSpecialGlyphMask(test.name); got != test.mask {
+				t.Fatalf("%s mask = %07b; want %07b", test.name, got, test.mask)
+			}
+			if got, ok := rasterGlyphCode(test.name); !ok || got != test.code {
+				t.Fatalf("rasterGlyphCode(%s) = %q, %v; want %q, true", test.name, got, ok, test.code)
+			}
+			if got, ok := GlyphNameUnicodeSequence(test.name); !ok || string(got) != string(test.rune) {
+				t.Fatalf("%s Unicode mapping = %q, %v; want U+%04X", test.name, string(got), ok, test.rune)
+			}
+			surface, err := raster.NewSurface(40, 32)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			font, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+			if err != nil { t.Fatal(err) }
+			encoding := font.Encoding
+			encoding['X'] = test.name
+			if err := state.SetFont(font.WithEncoding(encoding)); err != nil { t.Fatal(err) }
+			if err := state.MoveTo(2, 26); err != nil { t.Fatal(err) }
+			if err := state.Show([]byte{'X'}); err != nil { t.Fatalf("Show(%s): %v", test.name, err) }
+			position, err := state.TextPosition()
+			if err != nil { t.Fatal(err) }
+			if math.Abs(position.X-(2+glyphNameAdvance("Helvetica", test.name)*0.02)) > 1e-9 || math.Abs(position.Y-26) > 1e-9 {
+				t.Fatalf("text position after %s = %+v", test.name, position)
+			}
+			if bytes.Equal(surface.RGBA().Pix, func() []byte {
+				questionSurface, err := raster.NewSurface(40, 32)
+				if err != nil { t.Fatal(err) }
+				questionState, err := NewState(questionSurface)
+				if err != nil { t.Fatal(err) }
+				questionFont, err := NewFont("Helvetica", Matrix{A: 0.02, D: -0.02})
+				if err != nil { t.Fatal(err) }
+				questionEncoding := questionFont.Encoding
+				questionEncoding['X'] = "question"
+				if err := questionState.SetFont(questionFont.WithEncoding(questionEncoding)); err != nil { t.Fatal(err) }
+				if err := questionState.MoveTo(2, 26); err != nil { t.Fatal(err) }
+				if err := questionState.Show([]byte{'X'}); err != nil { t.Fatal(err) }
+				return questionSurface.RGBA().Pix
+			}()) {
+				t.Fatalf("%s raster is identical to the question-mark fallback", test.name)
+			}
+		})
+	}
+}
