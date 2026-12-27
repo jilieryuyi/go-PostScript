@@ -332,7 +332,7 @@ func renderSVGDocumentForPageAtScale(events []paintEvent, scaleX, scaleY, clipHe
 		transformScaleX <= 0 || transformScaleY <= 0 {
 		return nil, ErrInvalidOptions
 	}
-	transform := fmt.Sprintf("translate(%.9f %.9f)", translateX, translateY)
+	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
 	if transformScaleX != 1 || transformScaleY != 1 {
 		transform += fmt.Sprintf(" scale(%.9f %.9f)", transformScaleX, transformScaleY)
 	}
@@ -363,7 +363,7 @@ func writeSVGDocumentForPageAtScale(writer io.Writer, events []paintEvent, scale
 		transformScaleX <= 0 || transformScaleY <= 0 {
 		return ErrInvalidOptions
 	}
-	transform := fmt.Sprintf("translate(%.9f %.9f)", translateX, translateY)
+	transform := fmt.Sprintf("translate(%s %s)", svgFormatFloat(translateX), svgFormatFloat(translateY))
 	if transformScaleX != 1 || transformScaleY != 1 {
 		transform += fmt.Sprintf(" scale(%.9f %.9f)", transformScaleX, transformScaleY)
 	}
@@ -413,10 +413,10 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
                 id := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex)
                 io.WriteString(output, "<defs>\n")
                 if clipIndex == 0 {
-                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.9f)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, clipHeight, rule)
+                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %s)\" clip-rule=\"%s\"/></clipPath>\n", id, clipData, svgFormatFloat(clipHeight), rule)
                 } else {
                     previous := fmt.Sprintf("image-clip-%d-%d", eventIndex, clipIndex-1)
-                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %.9f)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, clipHeight, rule, previous)
+                    fmt.Fprintf(output, "<clipPath id=\"%s\" clipPathUnits=\"userSpaceOnUse\"><path d=\"%s\" transform=\"matrix(1 0 0 -1 0 %s)\" clip-rule=\"%s\" clip-path=\"url(#%s)\"/></clipPath>\n", id, clipData, svgFormatFloat(clipHeight), rule, previous)
                 }
                 io.WriteString(output, "</defs>\n")
                 clipID = id
@@ -678,7 +678,7 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 }
 
 func appendSVGPathFloat(dst []byte, value float64) []byte {
-	return strconv.AppendFloat(dst, value, 'f', 9, 64)
+	return strconv.AppendFloat(dst, value, 'f', -1, 64)
 }
 
 func appendSVGPathPoint(dst []byte, command byte, point graphics.Point) []byte {
