@@ -18329,3 +18329,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reused it in both `isPDFSyntaxPosition` and `findPDFStreamStart`, removing the duplicated boundary conditions that had diverged in the preceding regression.
 - Existing `TestValidatePDFResourceObjectTypes` cases continue to exercise `/stream` before a real Flate stream and reject `streaming` as a keyword prefix; no duplicate fixture was added.
 - Validation remains pending: the GitHub editing connection does not provide Go execution. No focused test, full-suite, gofmt, or vet pass is claimed.
+
+
+## 2026-12-27 — Increment 4837: consume whitespace in PDF dictionary-key counting
+
+- Investigated `TestValidatePDFResourceObjectTypes` rejecting a font dictionary whose `/Type` and `/Font` names were hex-escaped and separated by a comment plus form-feed whitespace.
+- Updated `countPDFDictionaryKeys` to consume PDF whitespace bytes (NUL, TAB, LF, FF, CR, and SPACE) explicitly while preserving its `expectingKey` state. This prevents trivia between dictionary tokens from being misclassified as an empty value token or stalling the scan.
+- Kept the existing regression fixture in `render/render_test.go`; it directly exercises `/T#79pe % comment`, newline/form-feed trivia, and `/F#6Font`.
+- Validation remains pending: no local Go runtime is available through the GitHub editing connection. No focused test, full-suite, gofmt, or vet pass is claimed.
