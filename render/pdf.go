@@ -2587,6 +2587,7 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 			}
 			if value == '%' {
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
 					index++
 				}
 				continue
@@ -2597,6 +2598,8 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 				tokenCount = 0
 				index++
 				for index < len(body) && !isWhiteSpace(body[index]) && !isDelimiter(body[index]) {
+				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
+				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
 					if body[index] == '#' {
 						if index+2 >= len(body) || !isPDFHexDigit(body[index+1]) || !isPDFHexDigit(body[index+2]) {
 							return fmt.Errorf("object %d contains an invalid hexadecimal escape in a name: %w", number, ErrInvalidOptions)
@@ -2613,6 +2616,7 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 				depth := 1
 				index++
 				for index < len(body) && depth > 0 {
+				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
 					if body[index] == '\\' {
 						index += 2
 						continue
@@ -2639,6 +2643,7 @@ func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output [
 				index++
 				closed := false
 				for index < len(body) {
+				if ctx != nil && index >= nextContextCheck { if err := ctx.Err(); err != nil { return err }; nextContextCheck = index + 4096 }
 					value := body[index]
 					if value == '>' {
 						index++
