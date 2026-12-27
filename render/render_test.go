@@ -4869,10 +4869,12 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 		name string
 		shareImage bool
 		shareAlpha bool
+		wantImages int
+		wantSoftMasks int
 	}{
-		{name: "identical-image-and-mask", shareImage: true, shareAlpha: true},
-		{name: "distinct-images-shared-soft-mask", shareAlpha: true},
-		{name: "distinct-images-distinct-soft-masks", shareAlpha: false},
+		{name: "identical-image-and-mask", shareImage: true, shareAlpha: true, wantImages: 2, wantSoftMasks: 1},
+		{name: "distinct-images-shared-soft-mask", shareAlpha: true, wantImages: 3, wantSoftMasks: 1},
+		{name: "distinct-images-distinct-soft-masks", shareAlpha: false, wantImages: pageCount * 2, wantSoftMasks: pageCount},
 	} {
 		b.Run(test.name, func(b *testing.B) {
 			surfaces := make([]*raster.Surface, pageCount)
@@ -4908,6 +4910,9 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 				pdfBytes = len(pdf)
 				imageXObjects = bytes.Count(pdf, []byte("/Subtype /Image"))
 				softMaskXObjects = bytes.Count(pdf, []byte("/ColorSpace /DeviceGray"))
+				if imageXObjects != test.wantImages || softMaskXObjects != test.wantSoftMasks {
+					b.Fatalf("serialized image resources = %d images and %d soft masks; want %d and %d", imageXObjects, softMaskXObjects, test.wantImages, test.wantSoftMasks)
+				}
 			}
 			b.ReportMetric(float64(pdfBytes), "PDF-B/op")
 			b.ReportMetric(float64(imageXObjects), "Image-XObjects/op")
