@@ -189,7 +189,13 @@ func (s *Surface) EncodeJPEG(w io.Writer, quality int, background color.Color) e
 	}
 	bounds := s.image.Bounds()
 	opaque := image.NewRGBA(bounds)
-	draw.Draw(opaque, bounds, image.NewUniform(background), image.Point{}, draw.Src)
+	// A JPEG background is the final opaque backdrop. Treat its RGB channels
+	// as the requested color even when the supplied color.Color carries alpha;
+	// otherwise pixels can remain translucent and the JPEG encoder receives
+	// premultiplied channels that are unintentionally darkened.
+	backgroundColor := color.NRGBAModel.Convert(background).(color.NRGBA)
+	backgroundColor.A = 255
+	draw.Draw(opaque, bounds, image.NewUniform(backgroundColor), image.Point{}, draw.Src)
 	draw.Draw(opaque, bounds, s.image, bounds.Min, draw.Over)
 	// Match PNG's writer-contract enforcement: an encoder must not report
 	// success when a destination silently accepts only part of a write.
