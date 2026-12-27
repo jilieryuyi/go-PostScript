@@ -28328,6 +28328,18 @@ func TestPDFObjectExtentsContextCancelsDuringLargeOffsetScan(t *testing.T) {
 	if ctx.checks != 2 {
 		t.Fatalf("context checked %d times, want cancellation during offset collection", ctx.checks)
 	}
+
+	referenceCtx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 2}
+	referenceObjects, referenceErr := pdfObjectReferenceExtentsContext(referenceCtx, offsets, objectCount+1)
+	if !errors.Is(referenceErr, context.Canceled) {
+		t.Fatalf("pdfObjectReferenceExtentsContext error = %v, want context.Canceled", referenceErr)
+	}
+	if referenceObjects != nil {
+		t.Fatalf("canceled reference extent scan returned %d objects, want nil", len(referenceObjects))
+	}
+	if referenceCtx.checks != 2 {
+		t.Fatalf("reference context checked %d times, want cancellation during offset collection", referenceCtx.checks)
+	}
 }
 
 func TestSortedPDFFontNamesContextCancelsDuringLargeScan(t *testing.T) {
