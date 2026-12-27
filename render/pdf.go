@@ -651,6 +651,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if stringDepth != 0 {
 				return invalid("unterminated literal string in composite", index)
 			}
+			if err := consumeParentValue(index); err != nil { return invalid("literal-string value without a dictionary key", index) }
 		case '<':
 			if index+1 < len(content) && content[index+1] == '<' {
 				if err := consumeParentValue(index); err != nil { return invalid("dictionary value without a key", index) }
@@ -684,6 +685,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 			if !closed {
 				return invalid("unterminated hexadecimal string in composite", index)
 			}
+			if err := consumeParentValue(index); err != nil { return invalid("hexadecimal-string value without a dictionary key", index) }
 		case '>':
 			if index+1 >= len(content) || content[index+1] != '>' {
 				return invalid("unmatched dictionary closer in composite", index)
