@@ -13760,8 +13760,8 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 7, serializationKey: "Helvetica/EncodingB"}}},
 		}, count: 7, wantErr: true},
 		{name: "shared ToUnicode object changes stream bytes", resources: []pdfVectorPageResources{
-			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-a"))}}},
-			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-b"))}}},
+			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-a")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap-a")}}}},
+			{pageObject: 5, contentObject: 6, fonts: []pdfFontReference{{object: 9, toUnicodeObject: 8, toUnicodeDigest: sha256.Sum256([]byte("cmap-b")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap-b")}}}},
 		}, count: 9, wantErr: true},
 		{name: "shared ToUnicode object rejects digest collision with different stream bytes", resources: []pdfVectorPageResources{
 			{pageObject: 3, contentObject: 4, fonts: []pdfFontReference{{object: 7, toUnicodeObject: 8, toUnicodeDigest: [32]byte{1}, toUnicode: &pdfToUnicodePayload{payload: []byte("cmap-a")}}}},
@@ -19721,7 +19721,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	}
 	resources := []pdfVectorPageResources{{
 		pageObject: 3, contentObject: 4,
-		fonts: []pdfFontReference{{name: "F1", baseFont: "Helvetica", object: 5, toUnicodeObject: 9, toUnicode: []byte("cmap")}},
+		fonts: []pdfFontReference{{name: "F1", baseFont: "Helvetica", object: 5, toUnicodeObject: 9, toUnicodeDigest: sha256.Sum256([]byte("cmap")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}}},
 		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
 	}}
 	validateFixture := func(pdf []byte) error {
