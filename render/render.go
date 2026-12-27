@@ -38,6 +38,8 @@ type Options struct {
 	Width                int
 	Height               int
 	MaxPixels            int64
+	// MaxInputBytes limits reader-based APIs; zero leaves input size unlimited.
+	MaxInputBytes         int64
 	OperandStackLimit    int
 	DictionaryStackLimit int
 	ExecutionStackLimit  int
