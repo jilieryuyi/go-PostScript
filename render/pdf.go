@@ -984,7 +984,43 @@ func validatePDFAlphaReferenceTokens(tokens []string) error {
 	return nil
 }
 
+func pdfBytesEqualContext(ctx context.Context, left, right []byte) (bool, error) {
+	if len(left) != len(right) {
+		return false, nil
+	}
+	const chunkSize = 32 * 1024
+	for offset := 0; offset < len(left); offset += chunkSize {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return false, err
+			}
+		}
+		end := offset + chunkSize
+		if end > len(left) {
+			end = len(left)
+		}
+		if !bytes.Equal(left[offset:end], right[offset:end]) {
+			return false, nil
+		}
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return false, err
+		}
+	}
+	return true, nil
+}
+
 func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCount int, imagePayloadMaps ...map[int]pdfImageResource) error {
+	return validatePDFObjectAllocationsContext(nil, resources, objectCount, imagePayloadMaps...)
+}
+
+func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVectorPageResources, objectCount int, imagePayloadMaps ...map[int]pdfImageResource) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
+	}
 	// The ownership table needs one sentinel slot beyond the highest object
 	// number. Reject the only int value for which that size would overflow.
 	if objectCount < 2 || objectCount == int(^uint(0)>>1) {
@@ -1017,7 +1053,10 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		referenceCount += count
 		return true
 	}
-	for _, page := range resources {
+	for pageIndex, page := range resources {
+		if ctx != nil && pageIndex&63 == 0 {
+			if err := ctx.Err(); err != nil { return err }
+		}
 		// Add each independently sized collection separately. Summing their
 		// lengths first could overflow before addReferences sees the value.
 		imageReferences := pdfPageImageReferences(page)
@@ -1027,12 +1066,18 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 			!addReferences(len(imageReferences)) {
 			return ErrInvalidOptions
 		}
-		for _, font := range page.fonts {
+		for fontIndex, font := range page.fonts {
+			if ctx != nil && fontIndex&255 == 0 {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			if font.toUnicodeObject != 0 && !addReferences(1) {
 				return ErrInvalidOptions
 			}
 		}
 		for imageIndex, imageReference := range imageReferences {
+			if ctx != nil && imageIndex&255 == 0 {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			image, ok := resolveImageForPage(page, imageReference, imageIndex)
 			if !ok { return ErrInvalidOptions }
 			if image.SoftMaskObjectNumber != 0 && !addReferences(1) {
@@ -1082,14 +1127,20 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		}
 		return nil
 	}
-	for _, page := range resources {
+	for pageIndex, page := range resources {
+		if ctx != nil && pageIndex&63 == 0 {
+			if err := ctx.Err(); err != nil { return err }
+		}
 		if err := mark(page.pageObject); err != nil {
 			return err
 		}
 		if err := mark(page.contentObject); err != nil {
 			return err
 		}
-		for _, font := range page.fonts {
+		for fontIndex, font := range page.fonts {
+			if ctx != nil && fontIndex&255 == 0 {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			if err := markShared(font.object, pdfObjectFont); err != nil {
 				return err
 			}
@@ -1111,8 +1162,9 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				if existing, ok := toUnicodeDigests[font.toUnicodeObject]; ok {
 					// A digest is only a lookup accelerator. Confirm the actual
 					// CMap payload too before allowing a shared stream object.
-					if existing != font.toUnicodeDigest ||
-						!bytes.Equal(toUnicodePayloads[font.toUnicodeObject], font.toUnicode) {
+					payloadsEqual, compareErr := pdfBytesEqualContext(ctx, toUnicodePayloads[font.toUnicodeObject], font.toUnicode)
+					if compareErr != nil { return compareErr }
+					if existing != font.toUnicodeDigest || !payloadsEqual {
 						return ErrInvalidOptions
 					}
 				} else {
@@ -1126,7 +1178,10 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				}
 			}
 		}
-		for _, alpha := range page.alphas {
+		for alphaIndex, alpha := range page.alphas {
+			if ctx != nil && alphaIndex&255 == 0 {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			if err := markShared(alpha.object, pdfObjectAlpha); err != nil {
 				return err
 			}
@@ -1140,6 +1195,9 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		}
 		imageReferences := pdfPageImageReferences(page)
 		for imageIndex, imageReference := range imageReferences {
+			if ctx != nil && imageIndex&255 == 0 {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			image, ok := resolveImageForPage(page, imageReference, imageIndex)
 			if !ok { return ErrInvalidOptions }
 			// A soft-mask object is the serialized representation of the
@@ -1151,12 +1209,16 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 				return err
 			}
 			if existing, ok := sharedImageResources[image.ObjectNumber]; ok {
+				rgbEqual, compareErr := pdfBytesEqualContext(ctx, existing.RGB, image.RGB)
+				if compareErr != nil { return compareErr }
+				grayEqual, compareErr := pdfBytesEqualContext(ctx, existing.Gray, image.Gray)
+				if compareErr != nil { return compareErr }
+				alphaEqual, compareErr := pdfBytesEqualContext(ctx, existing.Alpha, image.Alpha)
+				if compareErr != nil { return compareErr }
 				if existing.Width != image.Width ||
 					existing.Height != image.Height ||
 					existing.ColorSpace != image.ColorSpace ||
-					!bytes.Equal(existing.RGB, image.RGB) ||
-					!bytes.Equal(existing.Gray, image.Gray) ||
-					!bytes.Equal(existing.Alpha, image.Alpha) ||
+					!rgbEqual || !grayEqual || !alphaEqual ||
 					existing.SoftMaskObjectNumber != image.SoftMaskObjectNumber {
 					return ErrInvalidOptions
 				}
@@ -1168,9 +1230,11 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 					return err
 				}
 				if existing, ok := sharedSoftMasks[image.SoftMaskObjectNumber]; ok {
+					alphaEqual, compareErr := pdfBytesEqualContext(ctx, existing.Alpha, image.Alpha)
+					if compareErr != nil { return compareErr }
 					if existing.Width != image.Width ||
 						existing.Height != image.Height ||
-						!bytes.Equal(existing.Alpha, image.Alpha) {
+						!alphaEqual {
 						return ErrInvalidOptions
 					}
 				} else {
@@ -1180,6 +1244,9 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 		}
 	}
 	for number := 3; number <= objectCount; number++ {
+		if number&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil { return err }
+		}
 		if owners[number] == 0 {
 			return ErrInvalidOptions
 		}
@@ -3342,7 +3409,7 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	fontNames = nil
 
 	objectCount := nextObject - 1
-	if err := validatePDFObjectAllocations(resources, objectCount, imageObjects); err != nil {
+	if err := validatePDFObjectAllocationsContext(ctx, resources, objectCount, imageObjects); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object allocation: %w", err)
 	}
 	var output bytes.Buffer
