@@ -6624,3 +6624,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The latest failure output shows the SVG basis conversion must negate the second and fourth stored coefficients as well as the third: serialize `[A, -B, -C, -D]`. This restores the established glyph-space Y basis expected by both MakeFont CTM fixtures and the reflected/sheared text cases; the prior `[A, B, -C, D]` was incorrect.
 - Kept the scale-aware nine-decimal text-origin normalization and added direct regression assertions for `16.003999999999998 -> 16.004000000` and for preserving a meaningful `0.0000000004` offset. The SVG writer uses this formatter for each independently positioned glyph run.
 - Production change: `30bf22bd242db3d565b0d8a3feed5d2b133ae24c`. Regression test change: `95efededbcd95265ac7089fe35da2015b0b8cfb3`. Full Go suite has not been executed here; verification remains pending.
+
+
+## 2026-12-28 — Correct SVG text affine basis after regression report
+
+- Corrected the SVG text matrix serializer to preserve the PostScript matrix's B coefficient and negate only C and D for the SVG glyph-space Y-axis conversion: `[A, B, -C, -D]`.
+- This addresses the reported output where B and D were inverted: the sub-nanounit case expected a negative D, while the makefont CTM and sheared-font cases expected the positive B coefficient.
+- Reused existing regressions for sub-nanounit text matrix/origin precision, CTM × FontMatrix composition, and scaled/sheared makefont text; no duplicate test file was added.
+- Production commit: `769dbe98824b2e02de8c820c80e1de88d0b8fedc`. Plan update follows in the same development batch.
+- Go tests, gofmt, and go vet were not executable through the available GitHub-only editing tools; exact-HEAD validation remains pending. The user's reported 28-failure suite is not considered passing.
