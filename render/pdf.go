@@ -2751,6 +2751,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				countPDFDictionaryKeys(body, "ColorSpace") != 1 ||
 				countPDFDictionaryKeys(body, "BitsPerComponent") != 1 ||
 				countPDFDictionaryKeys(body, "Filter") != 1 ||
+				countPDFDictionaryKeys(body, "Decode") != 0 ||
+				countPDFDictionaryKeys(body, "DecodeParms") != 0 ||
+				countPDFDictionaryKeys(body, "Mask") != 0 ||
 				!pdfDictionaryEntryMatches(body, "Type", []string{"/XObject"}) ||
 				!pdfDictionaryEntryMatches(body, "Subtype", []string{"/Image"}) ||
 				!pdfDictionaryEntryMatches(body, "Width", []string{strconv.Itoa(image.Width)}) ||
@@ -2819,6 +2822,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				maskColorSpaceKeys := countPDFDictionaryKeys(mask, "ColorSpace")
 				maskBitsKeys := countPDFDictionaryKeys(mask, "BitsPerComponent")
 				maskFilterKeys := countPDFDictionaryKeys(mask, "Filter")
+				maskDecodeKeys := countPDFDictionaryKeys(mask, "Decode")
+				maskDecodeParmsKeys := countPDFDictionaryKeys(mask, "DecodeParms")
+				maskExplicitMaskKeys := countPDFDictionaryKeys(mask, "Mask")
 				maskColorSpaceValid := pdfDictionaryEntryMatches(mask, "ColorSpace", []string{"/DeviceGray"})
 				maskBitsValid := pdfDictionaryEntryMatches(mask, "BitsPerComponent", []string{"8"})
 				maskFilterValid := pdfDictionaryEntryMatches(mask, "Filter", []string{"/FlateDecode"})
@@ -2828,6 +2834,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				if maskTypeKeys != 1 || !maskTypeValid || maskSubtypeKeys != 1 || !maskSubtypeValid ||
 					maskWidthKeys != 1 || maskHeightKeys != 1 || maskColorSpaceKeys != 1 ||
 					maskBitsKeys != 1 || maskFilterKeys != 1 ||
+					maskDecodeKeys != 0 || maskDecodeParmsKeys != 0 || maskExplicitMaskKeys != 0 ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
 					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type keys=%d valid=%t, Subtype keys=%d valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeKeys, maskTypeValid,
