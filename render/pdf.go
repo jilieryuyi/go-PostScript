@@ -1244,37 +1244,62 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	// dictionary key. Token matches inside nested dictionaries, arrays, strings,
 	// and comments must never satisfy an object's structural validation.
 	pdfDictionaryEntryMatches := func(body []byte, key string, expected []string) bool {
-		position, found := findPDFDictionaryValueStart(body, key)
-		if !found {
-			return false
-		}
-		for _, want := range expected {
-			if position >= len(body) {
-				return false
-			}
-			start := position
-			if body[position] == '/' {
-				position++
-				for position < len(body) && !isPDFDelimiter(body[position]) {
-					position++
-				}
-			} else {
-				for position < len(body) && !isPDFDelimiter(body[position]) {
-					position++
-				}
-			}
-			actual := body[start:position]
-			if len(actual) > 0 && actual[0] == '/' {
-				decoded, valid := decodePDFName(actual[1:])
-				if !valid || "/"+string(decoded) != want {
+		matchesValueAt := func(position int) bool {
+			position = skipPDFTrivia(body, position, len(body))
+			for _, want := range expected {
+				if position >= len(body) {
 					return false
 				}
-			} else if string(actual) != want {
-				return false
+				start := position
+				if body[position] == '/' {
+					position++
+					for position < len(body) && !isPDFDelimiter(body[position]) {
+						position++
+					}
+				} else {
+					for position < len(body) && !isPDFDelimiter(body[position]) {
+						position++
+					}
+				}
+				actual := body[start:position]
+				if len(actual) > 0 && actual[0] == '/' {
+					decoded, valid := decodePDFName(actual[1:])
+					if !valid || "/"+string(decoded) != want {
+						return false
+					}
+				} else if string(actual) != want {
+					return false
+				}
+				position = skipPDFTrivia(body, position, len(body))
 			}
-			position = skipPDFTrivia(body, position, len(body))
+			return true
 		}
-		return true
+		if position, found := findPDFDictionaryValueStart(body, key); found && matchesValueAt(position) {
+			return true
+		}
+		// Escaped names separated from their values by comments and unusual
+		// PDF whitespace must remain matchable even if the syntax-position
+		// pre-scan cannot classify the surrounding object prefix. The
+		// top-level key counter still excludes strings, comments, arrays,
+		// and nested dictionaries before accepting this fallback candidate.
+		for candidate := 0; candidate < len(body); candidate++ {
+			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
+				continue
+			}
+			end := candidate + 1
+			for end < len(body) && !isPDFDelimiter(body[end]) {
+				end++
+			}
+			decoded, valid := decodePDFName(body[candidate+1:end])
+			if !valid || string(decoded) != key ||
+				countPDFDictionaryKeys(body[:end], key) != countPDFDictionaryKeys(body[:candidate], key)+1 {
+				continue
+			}
+			if matchesValueAt(skipPDFTrivia(body, end, len(body))) {
+				return true
+			}
+		}
+		return false
 	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
 		return findPDFDictionaryValueStart(body, "Length")
