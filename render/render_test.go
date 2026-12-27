@@ -4867,10 +4867,12 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 	)
 	for _, test := range []struct {
 		name string
+		shareImage bool
 		shareAlpha bool
 	}{
-		{name: "shared-soft-mask", shareAlpha: true},
-		{name: "distinct-soft-masks", shareAlpha: false},
+		{name: "identical-image-and-mask", shareImage: true, shareAlpha: true},
+		{name: "distinct-images-shared-soft-mask", shareAlpha: true},
+		{name: "distinct-images-distinct-soft-masks", shareAlpha: false},
 	} {
 		b.Run(test.name, func(b *testing.B) {
 			surfaces := make([]*raster.Surface, pageCount)
@@ -4883,12 +4885,11 @@ func BenchmarkBuildRasterPagesPDFSoftMaskReuse(b *testing.B) {
 				if !test.shareAlpha {
 					alpha += uint8(page)
 				}
-				surface.Fill(color.RGBA{
-					R: uint8(16 + page*8),
-					G: uint8(32 + page*8),
-					B: uint8(48 + page*8),
-					A: alpha,
-				})
+				red, green, blue := uint8(16+page*8), uint8(32+page*8), uint8(48+page*8)
+				if test.shareImage {
+					red, green, blue = 16, 32, 48
+				}
+				surface.Fill(color.RGBA{R: red, G: green, B: blue, A: alpha})
 				surfaces[page] = surface
 			}
 			b.ReportAllocs()
