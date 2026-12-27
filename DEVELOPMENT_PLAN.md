@@ -1,3 +1,12 @@
+## Increment 4804 — bind PDF ToUnicode streams to their allocated CMap payloads (2026-12-27)
+
+- [x] After validating a font's ToUnicode stream dictionary and declared boundary, compare the exact uncompressed payload bytes with the CMap bytes allocated for that font.
+- [x] Reject same-length payload substitutions and accidental cross-font CMap swaps even when /Length, stream delimiters, and the font's indirect reference remain structurally valid.
+- [x] Add a resource-validation regression that mutates a four-byte CMap payload without changing its declared length and asserts a precise allocation-mismatch diagnostic.
+- [ ] Run the focused resource-object validation test, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user reported the full suite passing on the preceding revision; this new exact-payload check and regression have not yet been executed.
+- **Rationale:** Structural stream validation alone cannot detect a valid-length but incorrect ToUnicode CMap. Such a mismatch can silently corrupt text extraction and copy/paste semantics while leaving the PDF object graph apparently valid.
+
 ## Increment 4803 — prove PDF stream boundaries follow /Length, not payload markers (2026-12-27)
 
 - [x] Add a resource-validation regression whose valid uncompressed page-content payload contains an embedded newline-delimited `endstream` token.
