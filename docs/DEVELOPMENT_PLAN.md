@@ -1,3 +1,13 @@
+## Increment 4901 — honor cancellation throughout PDF object-extent sorting
+
+- [x] Check the caller context before sorting, including empty and small object tables that perform fewer than 256 comparisons.
+- [x] Check the caller context after sorting so cancellation during a short sort is not silently lost.
+- [x] Preserve periodic checks during heap comparisons for large object tables.
+- [x] Add regressions for pre-canceled empty input, cancellation detected after a small sort, and cancellation during heap comparisons.
+- [ ] Run gofmt, focused PDF extent/sorting and cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The GitHub editing interface cannot execute Go tooling; no formatting, test, or vet pass is claimed.
+- **Rationale:** The heap-sort helper checked cancellation only every 256 comparisons. When called directly with an empty or small slice, it could return success for an already-canceled context or miss cancellation occurring during the sort. The caller had surrounding checks, but the helper's own context contract was incomplete.
+
 ## Increment 4880 — compare escaped PDF names without temporary allocations (2026-12-27)
 
 - [x] Add `pdfNameEquals` to compare decoded PDF name bytes directly against a string without allocating a decoded slice.
