@@ -1066,7 +1066,7 @@ func (s *State) AShow(data []byte, ax, ay float64) error {
 	if s.font.Name == "" {
 		return ErrUnsupportedFontMetrics
 	}
-	fontName, supported := Core14BaseFont(s.font.Name)
+	_, supported := Core14BaseFont(s.font.Name)
 	if !supported {
 		return ErrUnsupportedFontMetrics
 	}
@@ -1126,7 +1126,7 @@ func (s *State) WidthShow(data []byte, wx, wy float64, character byte) error {
 	if s.font.Name == "" {
 		return ErrUnsupportedFontMetrics
 	}
-	fontName, supported := Core14BaseFont(s.font.Name)
+	_, supported := Core14BaseFont(s.font.Name)
 	if !supported {
 		return ErrUnsupportedFontMetrics
 	}
@@ -1193,7 +1193,7 @@ func (s *State) ShowWithDisplacements(data []byte, displacements []Point) error 
 	if len(displacements) != len(data) {
 		return ErrInvalidNumber
 	}
-	fontName, supported := Core14BaseFont(s.font.Name)
+	_, supported := Core14BaseFont(s.font.Name)
 	if !supported {
 		return ErrUnsupportedFontMetrics
 	}
