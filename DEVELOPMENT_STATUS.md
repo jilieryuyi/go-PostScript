@@ -6702,3 +6702,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Both checks normalize the matrix before determinant evaluation to avoid overflow.
 - SVG commit: `23e87ff87cf1de75bdc0d14956f9da1c4c59fdea`; PDF commit: `d00b38c16c3d84154c16423bf0e0cb01c7818dd4`.
 - Go tests, gofmt, and go vet have not been run in this environment.
+
+
+## 2026-12-28 — PDF glyph-origin precision
+
+- PDF Tm matrix coefficients continue using compact text-number formatting, but Tm origins now use fixed-precision formatting. This prevents trailing-zero trimming from changing the established glyph-origin representation and addresses the reported combining-mark origin assertions.
+- Commit: `0d8b19d3aec4873eb68029805d7134d7f7f88a04`.
+- The SVG makefont and sheared-makefont coefficient mismatch remains unresolved; no further sign heuristic was added without tracing the composed matrix inputs.
+- Go tests, gofmt, and go vet have not been run in this environment.
