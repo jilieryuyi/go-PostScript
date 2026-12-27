@@ -13514,3 +13514,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a VM regression test asserting both `errors.Is` classifications and operand/text-operation atomicity.
 - [ ] Run focused VM/render tests and `go test ./... -json -timeout=300s` against the repaired revision.
 - **Status: ROOT CAUSE FIXED AND REGRESSION ADDED / VALIDATION PENDING.**
+
+## Increment 4966 — correct unknown-font integration fixture and symbolic font round-trip (2026-12-27)
+
+- [x] Replace the invalid `findfont` request for an unregistered font with a valid PostScript custom font dictionary, so the vector-backend test reaches the intended unsupported-metrics path.
+- [x] Add VM coverage for the complete `ZapfDingbats findfont/scalefont/setfont/show` path and its AFM advance.
+- [ ] Run focused and full Go tests on the exact revision; investigate any remaining ZapfDingbats failure before marking complete.
+- **Status: REGRESSION FIXTURE CORRECTED / SYMBOLIC FONT ROUND-TRIP UNDER INVESTIGATION / VALIDATION PENDING.**
