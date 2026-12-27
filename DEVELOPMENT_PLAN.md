@@ -1,3 +1,13 @@
+## Increment 4826 — validate hexadecimal escapes in PDF names
+
+- [x] Validate each `#xx` escape while scanning PDF name objects; reject non-hex digits and truncated escapes.
+- [x] Keep valid escaped name bytes opaque to delimiter/reference scanning.
+- [x] Add malformed and valid name-escape regression fixtures.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4825).
+- [ ] Run focused reference-validation tests, full Go tests, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / ADDITIONAL VALIDATION PENDING.** The starting revision's full-suite pass is user-reported; this increment has not been independently executed.
+- **Rationale:** PDF names encode reserved bytes as `#` followed by exactly two hexadecimal digits. The scanner previously skipped names without checking these escapes, allowing malformed lexical tokens to pass object validation.
+
 ## Increment 4825 — validate balanced PDF arrays and dictionaries during reference scans
 
 - [x] Track nested array and dictionary delimiters while scanning each indirect object.
