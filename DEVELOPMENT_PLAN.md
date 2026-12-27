@@ -1,3 +1,12 @@
+## Increment 5128 — mixed operation sequence and reset lifecycle
+
+- [x] Record vector, text, and image paints in one interleaved sequence and verify their shared monotonically increasing sequence numbers.
+- [x] Verify repeated accessor reads do not consume, reorder, or renumber recorded operations.
+- [x] Reset all operation collections and verify the global sequence counter is preserved.
+- [x] Record all three operation kinds after reset and verify sequence continuity.
+- [ ] Run focused graphics tests and `go test ./... -json -timeout=300s` on this exact revision; run `gofmt` and `go vet ./...`.
+- **Status: IMPLEMENTED; EXACT-REVISION VALIDATION PENDING.** The user reports the preceding full suite passed; this new regression has not yet been executed.
+
 ## Increment 5127 — paint-time clip snapshot isolation
 
 - [x] Record vector, text, and image operations while a nested clip geometry snapshot is active.
