@@ -1,3 +1,13 @@
+## Increment 4929 — reject truncated inline-image payloads
+
+- [x] Record the user's full-suite pass report for parent revision `5b27951959d48010f1bf2c8a43e86d57bd92a69b` (2026-12-27); this is a baseline only.
+- [x] Make the context-aware inline-image scanner return an `ErrInvalidOptions`-wrapped error when an `ID` data section reaches EOF without a valid `EI` terminator.
+- [x] Add a regression asserting truncated inline-image payloads return an error and expose no tokens.
+- [x] Preserve the existing non-context compatibility behavior: the legacy token wrapper still fails closed by returning no tokens when its context-aware parser reports malformed input.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / SOURCE REVIEWED / VALIDATION PENDING.**
+- **Rationale:** The scanner previously consumed an unterminated inline-image payload through EOF without reporting malformed input. This hid truncation from context-aware validation callers. A missing `EI` is now explicitly rejected instead of silently treated as a successful opaque skip.
+
 ## Increment 4928 — eliminate fragile whitespace rune literals
 
 - [x] Record the repeated user-reported compile error at `render/pdf.go:747-748` on the previously reported revision.
