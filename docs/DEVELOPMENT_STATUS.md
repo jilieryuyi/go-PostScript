@@ -11806,3 +11806,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - `extractPDFDictionary` now explicitly requires every nested literal string to close, rejects a final backslash without an escaped byte, and consumes escaped CRLF line continuations together.
 - Added regressions for an unterminated literal string and a dangling final escape in page `/Resources`.
 - The user reports `go test ./... -json -timeout=300s` passed after Increment 4821. This increment has not been run locally.
+
+
+## Increment 4956 — Adobe mathematical glyph-name Unicode coverage (2026-12-27)
+
+- [x] Add missing common mathematical glyph mappings: angle, because, congruent, emptyset, element, notelement, intersection, union, lozenge, perpendicular, proper/reflex subset and superset, similar, therefore, and proportional.
+- [x] Preserve existing `Delta` and `Omega` legacy symbol mappings.
+- [x] Extend graphics unit tests and add a PostScript-to-SVG/PDF regression covering 11 mathematical glyphs, including PDF Encoding Differences and ToUnicode mappings.
+- [ ] Run gofmt, focused graphics/render tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The user previously reported a passing full suite for the parent revision; the new code has not been executed in a Go environment.
