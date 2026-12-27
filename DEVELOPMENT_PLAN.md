@@ -1,10 +1,17 @@
-## Increment 5035 — expose the inline-image scanner's underlying regression error
+## Increment 5036 — reject operator-like inline-image dictionary keys
 
-- [x] Preserve the exact failing inline-image name/ID regression case.
-- [x] Change the regression to call `pdfContentTokensContext` directly and report its underlying error instead of losing the cause through the legacy error-discarding wrapper.
-- [ ] Use the newly exposed error from the next focused test run to correct the precise scanner state transition; do not claim the behavior is fixed until the regression and full suite pass.
-- [ ] Run focused inline-image tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on the resulting revision.
-- **Status: DIAGNOSTIC REGRESSION COMMITTED / FUNCTIONAL FIX NOT YET VERIFIED.** The reported failure remains unresolved; the GitHub editing environment cannot execute Go tests.
+- [x] Extend malformed inline-image dictionary regression coverage with bare `EI` and `Do` in key positions.
+- [x] Keep the positive regression proving the same spellings are accepted as opaque values.
+- [ ] Run the focused malformed/valid inline-image tests and the full Go suite on this exact test-only revision.
+- **Status: TEST COVERAGE COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the full suite passing immediately before these additional negative cases were added.
+
+## Increment 5035 — close out the inline-image tokenization regression
+
+- [x] Preserve the exact inline-image name/ID regression case.
+- [x] Accept operator-like `EI` and `Do` only as opaque dictionary values, without exposing dictionary contents as executable content tokens.
+- [x] Retain fail-closed validation for arbitrary bare values and malformed dictionary structure.
+- [x] User reported `go test ./... -json -timeout=300s` passing on the fixed implementation.
+- **Status: FUNCTIONAL FIX VERIFIED BY USER-REPORTED FULL TEST SUITE.**
 
 ## Increment 5034 — preserve operator-like values in inline-image dictionaries
 
