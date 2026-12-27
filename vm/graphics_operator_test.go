@@ -245,6 +245,73 @@ func TestGraphicsArcToOperatorUsesUserSpaceAndRejectsInvalidInputs(t *testing.T)
 	}
 }
 
+func TestGraphicsArcToOperatorPreservesUserSpaceGeometryUnderRotatedNonUniformCTM(t *testing.T) {
+	surface, err := raster.NewSurface(64, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source := "2 0 moveto 2 0 translate 2 1 scale 30 rotate 10 0 10 10 2 arcto"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+
+	// arcto computes its tangent geometry in user space, while the stored
+	// path segments must reflect the active rotated, non-uniform CTM.
+	if context.OperandStack.Len() != 4 {
+		t.Fatalf("operand depth=%d; want four tangent coordinates", context.OperandStack.Len())
+	}
+	wantUser := [4]float64{8, 0, 10, 2}
+	for i, want := range wantUser {
+		value, ok := context.OperandStack.Peek(3-i)
+		if !ok {
+			t.Fatalf("missing tangent coordinate %d", i)
+		}
+		got, ok := numeric(value)
+		if !ok || math.Abs(got-want) > 1e-8 {
+			t.Errorf("user-space tangent coordinate %d=%v; want %v", i, value.Value, want)
+		}
+	}
+
+	path := state.Path()
+	if len(path) != 1 || len(path[0].Segments) < 2 {
+		t.Fatalf("arcto path has insufficient segments: %+v", path)
+	}
+	ctm := state.CTM()
+	wantDevice := ctm.Transform(graphics.Point{X: 8, Y: 0})
+	gotDevice := path[0].Segments[0].End
+	if math.Abs(gotDevice.X-wantDevice.X) > 1e-8 || math.Abs(gotDevice.Y-wantDevice.Y) > 1e-8 {
+		t.Fatalf("first tangent device point=(%v,%v); want (%v,%v)", gotDevice.X, gotDevice.Y, wantDevice.X, wantDevice.Y)
+	}
+	last := path[0].Segments[len(path[0].Segments)-1].End
+	wantLast := ctm.Transform(graphics.Point{X: 10, Y: 2})
+	if math.Abs(last.X-wantLast.X) > 1e-8 || math.Abs(last.Y-wantLast.Y) > 1e-8 {
+		t.Fatalf("arc endpoint device point=(%v,%v); want (%v,%v)", last.X, last.Y, wantLast.X, wantLast.Y)
+	}
+}
+
 func TestGraphicsFlattenPathOperatorConvertsCurvesToLines(t *testing.T) {
 	for _, tc := range []struct {
 		name, source string
