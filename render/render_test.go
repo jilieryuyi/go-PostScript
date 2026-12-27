@@ -29830,6 +29830,33 @@ func TestPDFResourceDigestContextObservesCancellation(t *testing.T) {
 	}
 }
 
+func TestPDFResourceDigestContextHandlesEmptyPayloadAndNilContext(t *testing.T) {
+	want := sha256.Sum256(nil)
+	for _, tt := range []struct {
+		name string
+		ctx  context.Context
+	}{
+		{name: "nil context"},
+		{name: "active context", ctx: context.Background()},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := pdfResourceDigestContext(tt.ctx, nil)
+			if err != nil {
+				t.Fatalf("pdfResourceDigestContext() error = %v", err)
+			}
+			if got != want {
+				t.Fatalf("empty PDF resource digest = %x, want %x", got, want)
+			}
+		})
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := pdfResourceDigestContext(ctx, nil); !errors.Is(err, context.Canceled) {
+		t.Fatalf("pdfResourceDigestContext() with canceled context error = %v, want context.Canceled", err)
+	}
+}
+
 func TestPDFResourcePayloadComparisonsObserveContextCancellation(t *testing.T) {
 	samples := bytes.Repeat([]byte{0x5a}, 2*pdfResourceCompareChunkSize)
 	image := pdfImageResource{

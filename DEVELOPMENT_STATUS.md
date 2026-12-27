@@ -6100,3 +6100,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Reformatted the newly added `CharPath` method, graphics tests, VM operator handler, and VM tests to conventional `gofmt` layout. This was a source formatting correction, not a behavioral change.
 - Code commits: `b7f1cdc40c64ec4abc801fda52f0a67738a6582e`, `e0f15355261ce76b6826586cc7c44c353f585e6e`, `21429e601cbadc6d4d848481a5fa1ddd19f432fc`, `24ede4fa05c3d2bb86ae517881023f7e338976d2`.
 - GitHub Actions `Go CI` run `52140892546` was created for the latest code commit. At the time of this update it had no jobs exposed yet; test, formatting, race, fuzz, and vet outcomes remain pending.
+
+ 
+## 2026-12-28 — Increment 5061: PDF resource digest edge cases
+
+- Hardened the Context-aware PDF font ToUnicode digest loop against overflow in the chunk-end calculation by comparing the remaining payload length before adding the chunk size.
+- Added focused regression coverage for SHA-256 of an empty payload with nil and active contexts, plus pre-canceled empty-payload behavior.
+- Exact-revision formatting, focused tests, full test suite, and vet are pending. The user's reported full-suite pass on earlier revisions is not attributed to this change.

@@ -312,9 +312,9 @@ func pdfResourceDigestContext(ctx context.Context, payload []byte) ([32]byte, er
 				return [32]byte{}, err
 			}
 		}
-		end := offset + pdfResourceCompareChunkSize
-		if end > len(payload) {
-			end = len(payload)
+		end := len(payload)
+		if remaining := len(payload) - offset; remaining > pdfResourceCompareChunkSize {
+			end = offset + pdfResourceCompareChunkSize
 		}
 		_, _ = hasher.Write(payload[offset:end])
 		offset = end

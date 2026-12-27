@@ -687,3 +687,11 @@
 - [ ] Run gofmt, focused compressed-stream writer tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: REGRESSION TEST AND DOCUMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
 
+
+## Increment 5061 — harden cancellable PDF font digest edge cases
+
+- [x] Make the 32 KiB digest chunk-end calculation use the remaining payload length, avoiding addition overflow at the end of very large slices.
+- [x] Add regressions for empty payload hashing with nil and active contexts, and for cancellation before hashing an empty payload.
+- [ ] Run gofmt, focused PDF resource tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- **Scope:** PDF font ToUnicode resource digest robustness; digest bytes and resource-sharing semantics are unchanged.
