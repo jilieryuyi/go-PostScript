@@ -1,3 +1,13 @@
+## Increment 4825 — validate balanced PDF arrays and dictionaries during reference scans
+
+- [x] Track nested array and dictionary delimiters while scanning each indirect object.
+- [x] Reject unmatched array/dictionary closers and unclosed containers; preserve normal nesting and reference traversal.
+- [x] Add regressions for unterminated arrays, unmatched array closers, unterminated nested dictionaries, and unmatched dictionary closers.
+- [x] User reported `go test ./... -json -timeout=300s` passed on the starting HEAD (Increment 4824).
+- [ ] Run focused reference-validation tests, the full Go test suite, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / ADDITIONAL VALIDATION PENDING.** The starting revision's full-suite pass is user-reported; this increment has not been independently executed in a Go environment.
+- **Rationale:** The reference scanner previously skipped array and dictionary closing delimiters without proving they matched their openers, allowing malformed object syntax to pass structural scanning.
+
 ## Increment 4824 — validate hexadecimal strings across every PDF object
 
 - [x] Extend indirect-reference scanning to reject non-hexadecimal bytes and nested opening delimiters inside hexadecimal strings, while preserving PDF whitespace.
