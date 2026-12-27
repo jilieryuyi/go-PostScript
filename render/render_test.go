@@ -27224,6 +27224,12 @@ showpage
 
 func TestSVGGeometrySerializationPreservesSubNanounitPrecision(t *testing.T) {
 	const offset = 0.0000000004
+	if got := svgFormatFloat(math.Nextafter(6, 0)); got != "6.000000000" {
+		t.Fatalf("SVG formatter did not normalize one-ULP affine noise: %s", got)
+	}
+	if got := svgFormatFloat(offset); got != "0.0000000004" {
+		t.Fatalf("SVG formatter discarded meaningful sub-nanounit value: %s", got)
+	}
 	path := []graphics.Subpath{{Points: []graphics.Point{
 		{X: offset, Y: 1},
 		{X: 2, Y: 1},
