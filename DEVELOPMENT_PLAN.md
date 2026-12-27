@@ -1,3 +1,11 @@
+## Increment 4985 — preserve SVG partial-writer behavior under output budgets
+
+- [x] Reproduce and fix the regression where `outputBudgetWriter` returned `io.ErrShortWrite` before SVG's existing retry layer could complete partial writes.
+- [x] Add an SVG-specific budget writer that accounts for every accepted byte, retries valid partial progress, rejects zero-progress/invalid counts, and enforces the ceiling before forwarding an oversized chunk.
+- [x] Add exact-budget parity and one-byte-under-budget tests using a writer that accepts only a small prefix on each call.
+- [ ] Run gofmt, focused SVG tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIX AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
 ## Increment 4984 — enforce PDF output budgets during serialization
 
 - [x] Replace the PDF vector serializer's unbounded final `bytes.Buffer` with a budget-aware buffer that rejects each write before it grows past `Options.MaxOutputBytes`.
