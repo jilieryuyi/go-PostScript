@@ -18779,3 +18779,10 @@ The initial inventory note overstated the object package production-file count. 
 - Each case verifies SVG Unicode text and origins for A/mark/B, and PDF Encoding Differences, ToUnicode mapping, and text matrices.
 - Test-only change in the existing render integration file; no production code changed.
 - The user subsequently reported `go test ./... -json -timeout=300s` passed with these two cases present. `go vet ./...` and gofmt remain unreported.
+
+## 2026-12-27 — Increment 4955: combining-mark spacing operator matrix
+
+- Expanded `TestRenderZeroAdvanceUnicodeGlyphSpacingOperators` to cover acute U+0301, diaeresis U+0308, and cedilla U+0327.
+- Each mark is exercised through `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow` with per-glyph SVG text and origin assertions.
+- Test-only update in the existing integration test file; no production code changed.
+- Validation of this exact revision is pending; the user-reported full-suite pass applies to Increment 4954.
