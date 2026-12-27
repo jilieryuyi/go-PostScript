@@ -6453,7 +6453,7 @@ func TestShowRasterizesEuroSymbol(t *testing.T) {
 	if got, ok := rasterGlyphCode("Euro"); !ok || got != 'E' {
 		t.Fatalf("rasterGlyphCode(Euro) = %q, %v; want E, true", got, ok)
 	}
-	if got, ok := GlyphNameUnicodeSequence("Euro"); !ok || string(got) != "\\u20ac" {
+	if got, ok := GlyphNameUnicodeSequence("Euro"); !ok || string(got) != string(rune(0x20ac)) {
 		t.Fatalf("Euro Unicode mapping = %q, %v; want U+20AC", string(got), ok)
 	}
 	render := func(t *testing.T, glyphName string) ([]byte, Point) {

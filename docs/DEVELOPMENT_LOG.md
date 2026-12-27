@@ -11,6 +11,8 @@
 - [x] Add `Show` regression coverage for the exact mask, glyph-name-to-Unicode mapping, visible pixels distinct from the question-mark fallback, and text cursor advance.
 - [x] Update PNG/JPEG capability documentation to include Euro.
 - [ ] Run `gofmt`, focused `TestShowRasterizesEuroSymbol`, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this revision.
+
+- [x] Correct the Euro Unicode regression assertion to compare against `string(rune(0x20ac))`, avoiding an accidentally escaped literal backslash sequence.
 - **Status: IMPLEMENTED / VALIDATION PENDING.** The user reports the full suite passed on the parent dotless-i revision; this new Euro implementation has not yet been executed in a Go environment.
 - **Rationale:** `Euro` already maps to U+20AC in the glyph-name Unicode table, and Unicode-mappable names can use the Core 14 fallback advance. The raster backend previously displayed `?`; this change improves the visible symbol without changing SVG/PDF text extraction or metric policy.
 
