@@ -1,3 +1,12 @@
+## Increment 4841 — require valid PDF dictionary keys at value boundaries
+
+- [x] Tighten PDF dictionary entry matching: after the expected value, accept either the dictionary close or a complete, non-empty, decodable PDF name token as the next key.
+- [x] Add a regression for an empty slash key after a valid font `/Type /Font` entry.
+- [x] Retain the preceding regression for stray scalar operands after dictionary values.
+- [ ] Run gofmt, focused PDF resource validation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No local Go runtime is available in the GitHub editing environment; no test pass is claimed.
+- **Rationale:** Treating any slash as a valid following key allowed a bare `/` token to satisfy the dictionary-value boundary. The boundary now validates the complete PDF name token.
+
 ## Increment 4840 — reject trailing operands after PDF dictionary values
 
 - [x] Tighten structural PDF dictionary value matching so a validated scalar, name, or indirect reference must be followed by the next dictionary key or the dictionary close.
