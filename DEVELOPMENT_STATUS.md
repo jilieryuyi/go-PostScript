@@ -5134,3 +5134,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Mismatched closing delimiters and unterminated nested composites now fail closed by consuming the remainder of the content stream for resource-token scanning.
 - Added focused regression cases for valid nested composites and malformed cross-nesting.
 - Validation is pending on the exact revision: gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./.... Earlier user-reported full-suite passes do not validate this increment.
+
+
+## 2026-12-27 — PDF dictionary composite delimiter hardening (Increment 4848)
+
+- Generalized the ordered PDF content composite scanner to accept either an array or dictionary root.
+- Replaced the separate dictionary depth loop in pdfContentTokens with the shared scanner, keeping nested arrays/dictionaries, comments, literal strings, and hexadecimal strings opaque.
+- Added regressions for valid nested dictionary values, mismatched array/dictionary closers, and an unterminated dictionary; malformed operands must not expose trailing resource-like tokens.
+- Validation is pending on the exact commit: gofmt, focused PDF content-token tests, go test ./... -json -timeout=300s, and go vet ./....
