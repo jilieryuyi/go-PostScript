@@ -1,3 +1,11 @@
+## Increment 5000 — canonicalize equivalent StandardEncoding font resources
+
+- [x] Treat an omitted Encoding and an explicitly supplied complete StandardEncoding vector as semantically equivalent in the cross-page font-sharing key.
+- [x] Preserve distinct keys for every nonstandard Encoding vector and keep BaseFont and ToUnicode identity in the sharing decision.
+- [x] Add a multi-page PDF regression proving equivalent explicit/default StandardEncoding resources share one font object and one ToUnicode stream.
+- [ ] Run gofmt, focused PDF font-sharing regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user reported the previous full test suite passed; this new increment has not been executed in a Go environment.
+
 ## Increment 4999 — use a genuinely nonstandard second-page font encoding
 
 - [x] Fix the cross-page font-isolation fixture: code 66 is `B` in StandardEncoding, so expecting `/B` in `Differences` was invalid and correctly serialized as an empty array.
