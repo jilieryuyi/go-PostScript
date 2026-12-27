@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"math"
 	"sort"
+	"unicode"
 
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
@@ -1156,7 +1157,11 @@ func (s *State) drawStandaloneCombiningMark(markMask [7]byte, matrix Matrix, ori
 			if column < 0 || column >= 5 || row < 0 || row >= 7 {
 				continue
 			}
-			if markMask[row]&(1<<uint(4-column)) == 0 {
+			rowMask := markMask[row]
+			if row == 1 {
+				rowMask |= markMask[0]
+			}
+			if rowMask&(1<<uint(4-column)) == 0 {
 				continue
 			}
 			if s.clipContains(float64(x)+0.5, float64(y)+0.5) {
