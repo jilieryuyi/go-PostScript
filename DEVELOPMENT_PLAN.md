@@ -1,10 +1,20 @@
+## Increment 5031 — validate inline-image dictionary key/value pairs
+
+- [x] Track whether the inline-image dictionary scanner expects a key or a value.
+- [x] Require top-level dictionary keys to be PDF names; reject bare tokens in key positions.
+- [x] Reject an inline-image `ID` operator when the preceding dictionary key has no value.
+- [x] Count name, literal-string, hexadecimal-string, array, and nested-dictionary objects as complete values in the correct position.
+- [x] Add regressions for a dangling key before `ID` and a bare token used as a key.
+- [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `a543c31` revision.
+
 ## Increment 5030 — validate escaped names in inline-image dictionaries
 
 - [x] Decode and validate every PDF name scanned in an inline-image dictionary before continuing to the ID operator.
 - [x] Reject malformed hexadecimal name escapes rather than silently accepting an invalid inline-image dictionary.
 - [x] Preserve valid escaped names, including names whose decoded spelling is `ID`, without mistaking them for the ID operator.
 - [ ] Run gofmt, focused inline-image tokenization tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / EXACT-REVISION VALIDATION PENDING.** User reported the full suite passing on the preceding `313be02` revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / FULL TEST SUITE REPORTED PASSING.** User reported `go test ./... -json -timeout=300s` passed on HEAD `a543c31`.
 
 ## Increment 5029 — preserve opaque PDF composite operands
 
