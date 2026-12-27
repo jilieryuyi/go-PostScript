@@ -1,3 +1,14 @@
+## Increment 4847 — propagate cancellation through PDF resource allocation
+
+- [x] Add `validatePDFObjectAllocationsContext` and preserve the existing context-free helper as a compatibility wrapper.
+- [x] Pass the caller context from `buildVectorPagesPDFContext` and check cancellation throughout page, font, alpha, image, and object-ownership traversal.
+- [x] Compare potentially large shared image, soft-mask, and ToUnicode payloads in bounded 32 KiB chunks with cancellation checks; retain the direct `bytes.Equal` fast path when no context is supplied.
+- [x] Add regressions for cancellation during resource traversal and large payload identity comparison.
+- [x] User reported `go test ./... -json -timeout=300s` passes on the starting HEAD.
+- [ ] Run gofmt, focused allocation/cancellation tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** The reported full-suite pass applies to the parent revision; this increment has not yet been executed or formatted in a Go project checkout.
+- **Rationale:** PDF object allocation validation traverses caller-derived resource graphs and may compare large shared payloads. Without context checks, cancellation can be delayed well after content tokenization and serialization have already become cancellation-aware.
+
 ## Increment 4846 — ignore PDF array operands during content-stream reference scans
 
 - [x] Add a composite-array skipper that respects nested arrays, literal strings with escapes, hex strings, dictionaries, and comments.
