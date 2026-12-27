@@ -6846,7 +6846,7 @@ func TestShowOperatorsRejectUnknownFontMetricsAtomically(t *testing.T) {
 			if err != nil { t.Fatal(err) }
 			state, err := NewState(surface)
 			if err != nil { t.Fatal(err) }
-			font, err := NewFont("Symbol", Matrix{A: 0.01, D: 0.01})
+			font, err := NewFont("UnregisteredTestFont", Matrix{A: 0.01, D: 0.01})
 			if err != nil { t.Fatal(err) }
 			if err := state.SetFont(font); err != nil { t.Fatal(err) }
 			if err := state.MoveTo(3, 7); err != nil { t.Fatal(err) }
