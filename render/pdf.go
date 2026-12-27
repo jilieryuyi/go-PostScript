@@ -1486,15 +1486,11 @@ func pdfBytesEqualContext(ctx context.Context, left, right []byte) (bool, error)
 	if len(left) != len(right) {
 		return false, nil
 	}
-	const chunkSize = 32 * 1024
 	for offset := 0; offset < len(left); {
 		if err := ctx.Err(); err != nil {
 			return false, err
 		}
-		end := offset + chunkSize
-		if remaining := len(left) - offset; remaining <= chunkSize {
-			end = len(left)
-		}
+		end := pdfResourceCompareChunkEnd(offset, len(left))
 		if !bytes.Equal(left[offset:end], right[offset:end]) {
 			return false, nil
 		}

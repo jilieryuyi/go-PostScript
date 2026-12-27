@@ -6122,3 +6122,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - User reported `go test ./... -json -timeout=300s` passed on HEAD `5b0c6621e508ea57df4af223df544e7da219c634`.
 - This exact revision includes both compact PDF font-index references (Increment 5060) and cancellable font digest edge handling (Increment 5061); both are now recorded as user-reported full-suite verified.
 - This result predates Increment 5062 and is not attributed to the new chunk-boundary helper or its tests.
+
+ 
+## 2026-12-28 — Increment 5062 validation
+
+- User reported `go test ./... -json -timeout=300s` passed on HEAD `54f7357a86c702be2961fb7363ce29ce4e2d279b`.
+- The report covers Increment 5062's shared PDF chunk-boundary helper and MaxInt arithmetic regression cases; no separate `go vet` result was provided.
+
+## 2026-12-28 — Increment 5063: remove remaining PDF chunk-end addition
+
+- Reused `pdfResourceCompareChunkEnd` in `pdfBytesEqualContext` instead of computing `offset + chunkSize` before checking remaining length.
+- Retained all existing context cancellation checks and byte-comparison behavior.
+- Exact-revision focused and full Go tests are pending.

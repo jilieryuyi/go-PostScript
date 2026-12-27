@@ -715,3 +715,17 @@
 
 - User reported `go test ./... -json -timeout=300s` passed on exact subsequent HEAD `5b0c6621e508ea57df4af223df544e7da219c634`.
 - The full-suite result covers the overflow-safe digest edge handling and its regression tests.
+
+ 
+## Increment 5062 validation — 2026-12-28
+
+- User reported `go test ./... -json -timeout=300s` passed on HEAD `54f7357a86c702be2961fb7363ce29ce4e2d279b`.
+- That revision contains the shared overflow-safe chunk-boundary helper and allocation-free MaxInt boundary regression tests.
+- This is a user-reported full-suite result; `go vet` and separate focused-test output were not reported.
+
+## Increment 5063 — use shared overflow-safe chunk boundaries in legacy PDF byte comparison
+
+- [x] Remove the remaining pre-check `offset + chunkSize` calculation in `pdfBytesEqualContext`; use the shared helper so no potentially overflowing addition is evaluated for the final chunk.
+- [x] Preserve existing early cancellation, per-chunk cancellation, byte equality, and final cancellation semantics.
+- [ ] Run focused PDF comparison tests and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
