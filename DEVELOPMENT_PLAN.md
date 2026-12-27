@@ -1,3 +1,13 @@
+## Increment 4831 — centralize PDF dictionary value positioning
+
+- [x] Introduce one syntax-aware helper that locates a unique dictionary key and advances past the complete encoded name token.
+- [x] Use the shared value-position helper for page-tree `/Kids` and `/Count` values.
+- [x] Use it for nested dictionary extraction and resource-category values as well.
+- [x] Preserve trivia handling through `skipPDFTrivia`, including PDF whitespace and comments between keys and values.
+- [ ] Re-run `TestValidatePDFResourceObjectTypes`, the full Go test suite, `gofmt`, and `go vet ./...` on this exact revision.
+- **Status: CONSOLIDATED FIX COMMITTED / VALIDATION PENDING.** The user-reported failure was on HEAD `747ab6ec0fca1b54e321c05da08230890f59f3d2`; this follow-up revision has not been independently executed.
+- **Rationale:** Repeated hand-written key-to-value offset logic risks inconsistent handling of escaped PDF names. A shared helper makes the encoded token boundary and intervening trivia handling identical across validation paths.
+
 ## Increment 4830 — fix value offsets after escaped PDF dictionary keys
 
 - [x] Fix `/Kids` and `/Count` value positioning to scan to the actual end of each encoded name token instead of assuming the decoded key's byte length.
