@@ -7636,7 +7636,7 @@ func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 			if len(loops) == 0 {
 				t.Fatal("glyph produced no closed boundary loops")
 			}
-			inkCells, exposedEdges := 0, 0
+			inkCells, exposedEdges, sharedCellEdges := 0, 0, 0
 			for row := 0; row < 7; row++ {
 				for column := 0; column < 5; column++ {
 					ink := mask[row]&(byte(1<<uint(4-column))) != 0
@@ -7644,6 +7644,12 @@ func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 						continue
 					}
 					inkCells++
+					if column < 4 && mask[row]&(byte(1<<uint(3-column))) != 0 {
+						sharedCellEdges++
+					}
+					if row < 6 && mask[row+1]&(byte(1<<uint(4-column))) != 0 {
+						sharedCellEdges++
+					}
 					if row == 0 || mask[row-1]&(byte(1<<uint(4-column))) == 0 {
 						exposedEdges++
 					}
@@ -7668,8 +7674,9 @@ func TestGlyphMaskBoundaryLoopsExcludeSharedCellEdges(t *testing.T) {
 			if gotEdges != exposedEdges {
 				t.Fatalf("boundary edges = %d, want exposed cell edges %d", gotEdges, exposedEdges)
 			}
-			if gotEdges >= inkCells*4 {
-				t.Fatalf("boundary retained shared cell edges: %d edges for %d ink cells", gotEdges, inkCells)
+			wantBoundaryEdges := inkCells*4 - sharedCellEdges
+			if gotEdges != wantBoundaryEdges {
+				t.Fatalf("boundary has %d edges, want %d after excluding %d shared cell edges", gotEdges, wantBoundaryEdges, sharedCellEdges)
 			}
 		})
 	}
