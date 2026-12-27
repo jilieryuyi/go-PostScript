@@ -6580,3 +6580,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a text-transform-specific formatter. It retains the stable nine-decimal representation for exact integral components and signed zero, delegates precision preservation to `svgFormatFloat` for meaningful sub-nanounit offsets, and trims only redundant fractional trailing zeros. Applied it to all six SVG text matrix/origin components; other SVG geometry formatting is unchanged.
 - This is intended to satisfy both `TestSVGTransformAndStrokeAttributesPreserveSubNanounitPrecision` and the CTM/shear text-matrix regressions without changing matrix math.
 - Production change committed as `84ca4961c50d3f2e3cc21856ffe1aed8ebcf41cb`. No Go tests were run in this environment; the reported 26 failures still require exact-revision full-suite validation.
+
+
+## 2026-12-28 — Correct SVG text matrix input-basis conversion
+
+- The latest user run still failed the CTM × FontMatrix and sheared-font SVG assertions. Inspection showed the previous follow-up had restored `[A, B, -C, -D]`, but the PostScript text operation stores the glyph-space Y input basis with negative B/D values. The correct SVG conversion for this model is `[A, -B, -C, D]`: negate B and C, retain D. This yields the expected SVG matrices while keeping PDF's independently serialized convention unchanged.
+- Kept the dedicated `svgFormatTextFloat` formatter on all six text matrix/origin components so concise fractional values match the cross-backend assertions while meaningful sub-nanounit offsets remain lossless.
+- Production fix: `1decab5fd13aa0715f20c1659810d4a3aa731771`. Exact-revision Go tests remain unexecuted in this environment; user validation is still required.
