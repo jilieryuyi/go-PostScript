@@ -1,3 +1,10 @@
+## 2026-12-27 — Increment 4803: cover embedded endstream tokens inside payloads
+
+- Added a PDF resource-object validation regression with an uncompressed page-content payload containing an embedded newline-delimited `endstream` token.
+- The fixture declares the exact payload length and verifies that validation accepts the real terminator at the declared boundary rather than treating the embedded payload bytes as syntax.
+- Retained the existing incorrect soft-mask `/Length` regression as the rejection counterpart.
+- User confirmed the full Go test suite passed on the preceding revision; this added regression remains pending execution on the current HEAD.
+
 ## 2026-12-27 — Increment 4802: harden PDF reference extent scanning
 
 - Added preflight validation to `validatePDFObjectReferencesWithExtents` before its byte slicing and per-object reference-array indexing.
