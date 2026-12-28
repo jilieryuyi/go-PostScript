@@ -5894,3 +5894,15 @@
 - **Status: REDUNDANT SCANS REMOVED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
 - **Code:** `render/pdf.go`, local `findPDFDictionaryKey` closure in PDF resource-object validation.
 - **Validation boundary:** No Go commands were run in this editing session.
+
+
+## Increment 5221 — incremental PDF dictionary-key scanning
+
+- [x] Replace per-candidate full-prefix syntax and top-level dictionary-key checks with one per-object incremental scanner retaining lexical state, dictionary depth, array depth, and key/value expectation.
+- [x] Preserve skipping of comments, nested/escaped literal strings, hexadecimal strings, nested dictionaries, and arrays; preserve rejection of unmatched closing delimiters and periodic Context cancellation checks.
+- [x] Reuse the leading-trivia scan cursor rather than scanning long leading comments twice.
+- [ ] Run gofmt, focused PDF resource/dictionary/stream tests, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Add/execute a benchmark with repeated nested `/Length` and other target-name decoys; compare large-object validation time and allocations.
+- **Status: INCREMENTAL SCANNER COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
+- **Code:** `render/pdf.go`, `newPDFDictionaryKeyPositionScanner` and `findPDFDictionaryKey` inside PDF resource validation.
+- **Validation boundary:** No Go commands were run in this editing session.
