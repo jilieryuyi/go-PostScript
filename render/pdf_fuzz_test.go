@@ -1,0 +1,49 @@
+package render
+
+import (
+	"context"
+	"testing"
+)
+
+// These fuzz targets exercise the bounded PDF color-space parsers with
+// arbitrary input. The parsers are also used while validating untrusted PDF
+// resource dictionaries, so malformed input must return an error rather than
+// panic or escape the configured one-megabyte parsing limit.
+func FuzzPDFColorSpaceArrayDefinition(f *testing.F) {
+	for _, seed := range []string{
+		"[/DeviceRGB]",
+		"[/Indexed /DeviceRGB 1 <000000FFFFFF>]",
+		"[/Separation /Spot /DeviceCMYK 12 0 R]",
+		"[]",
+		"[/DeviceN]",
+		"[/Indexed /DeviceRGB 255 <00>]",
+		"[/Separation /Spot /DeviceGray 0 0 R]",
+	} {
+		f.Add([]byte(seed))
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 1<<20 {
+			t.Skip()
+		}
+		_, _, _ = parsePDFColorSpaceArrayDefinitionContext(context.Background(), data, 0)
+	})
+}
+
+func FuzzPDFColorSpaceResourceDefinitions(f *testing.F) {
+	for _, seed := range []string{
+		"/CS0 /DeviceRGB",
+		"/CS0 [/Indexed /DeviceRGB 1 <000000FFFFFF>]",
+		"/CS1 [/Separation /Spot /DeviceGray 12 0 R]",
+		"/CS0 /DeviceRGB /CS0 /DeviceGray",
+		"/CS0 [/DeviceN]",
+		"",
+	} {
+		f.Add([]byte(seed))
+	}
+	f.Fuzz(func(t *testing.T, data []byte) {
+		if len(data) > 1<<20 {
+			t.Skip()
+		}
+		_, _, _ = parsePDFColorSpaceResourceDefinitionsContext(context.Background(), data)
+	})
+}
