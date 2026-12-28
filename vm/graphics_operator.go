@@ -1462,7 +1462,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			switch state.CurrentDeviceColorSpace() {
 			case graphics.DeviceGrayColorSpace: channels = 1
 			case graphics.DeviceRGBColorSpace: channels = 3
-			case graphics.DeviceCMYKColorSpace: channels = 4
+			case graphics.DeviceCMYKColorSpace: return postScriptLanguageError(ErrRangeCheck, "ImageType 1 DeviceCMYK samples are not yet supported")
 			default: return postScriptLanguageError(ErrRangeCheck, "image requires a supported current color space")
 			}
 		}
