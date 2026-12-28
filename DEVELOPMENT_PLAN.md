@@ -1,3 +1,15 @@
+## Increment 5204 — verify raster PDF shared soft-mask object graphs
+
+- [x] Strengthen the distinct-RGB/shared-alpha raster-page regression to resolve each page's image object reference.
+- [x] Require distinct RGB image objects to point to the same positive soft-mask object.
+- [x] Verify the canonical mask is serialized once, has the expected 2×1 DeviceGray geometry, and has a valid stream length.
+- [x] Verify the decoded shared alpha payload exactly matches the source samples.
+- [ ] Run gofmt, focused raster/vector PDF image-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: RASTER PDF SOFT-MASK REFERENCE-GRAPH REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages`.
+- **Invariant:** Correct stream counts do not alone prove correct resource wiring. Every distinct RGB image must reference the canonical shared alpha object, with the expected decoded samples and geometry.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5203 — prevent soft-mask reuse across different image dimensions
 
 - [x] Extend the shared-alpha regression with a third RGB image whose alpha bytes match but whose geometry is 1×2 instead of 2×1.
