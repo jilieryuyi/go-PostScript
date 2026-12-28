@@ -10620,6 +10620,12 @@ func TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends(t *t
 	if !strings.Contains(document.Images[0].ClipPath, "image-clip-") {
 		t.Errorf("clipped RGB SVG image clip reference = %q; want image clip path", document.Images[0].ClipPath)
 	}
+	wantSVGMatrix := fmt.Sprintf("matrix(%s %s %s %s %s %s)",
+		svgFormatFloat(0.5), svgFormatFloat(0.125), svgFormatFloat(-0.25),
+		svgFormatFloat(-0.75), svgFormatFloat(1), svgFormatFloat(5))
+	if document.Images[0].Transform != wantSVGMatrix {
+		t.Errorf("clipped SVG RGB image matrix = %q; want %q", document.Images[0].Transform, wantSVGMatrix)
+	}
 	if !strings.Contains(string(svgOutput.Bytes()), `d="M 0.000000000 8.000000000 L 1.500000000 8.000000000 L 1.500000000 0.000000000 L 0.000000000 0.000000000 Z"`) {
 		t.Errorf("SVG clipped RGB image does not preserve the partial clip rectangle: %s", svgOutput.String())
 	}
@@ -10665,6 +10671,13 @@ func TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends(t *t
 		pdfFormatPreciseNumber(0), pdfFormatPreciseNumber(8))
 	if !strings.Contains(pdf[:paint], wantPDFClip) {
 		t.Errorf("PDF clipped RGB image does not preserve the partial clip rectangle %q: %s", wantPDFClip, pdf[:paint])
+	}
+	wantPDFMatrix := fmt.Sprintf("%s %s %s %s %s %s cm\n/Im1 Do",
+		pdfFormatMatrixNumber(1), pdfFormatMatrixNumber(0.25),
+		pdfFormatMatrixNumber(-0.5), pdfFormatMatrixNumber(-1.5),
+		pdfFormatMatrixNumber(1), pdfFormatMatrixNumber(5))
+	if !strings.Contains(pdf[paint:], wantPDFMatrix) {
+		t.Errorf("PDF clipped RGB image matrix = %q; want %q", pdf[paint:], wantPDFMatrix)
 	}
 	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
 	if len(pdfSamples) != 1 || !bytes.Equal(pdfSamples[0], wantSamples) {
