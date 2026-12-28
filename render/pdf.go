@@ -1708,6 +1708,35 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 	}
 }
 
+func decodePDFColorSpaceLookupStreamContext(ctx context.Context, body []byte) ([]byte,error) {
+	if len(body)>1<<20{return nil,ErrInvalidOptions}
+	if ctx!=nil{if err:=ctx.Err();err!=nil{return nil,err}}
+	if countPDFDictionaryKeys(body,"Length")!=1||countPDFDictionaryKeys(body,"DecodeParms")!=0||countPDFDictionaryKeys(body,"Filter")>1{return nil,ErrInvalidOptions}
+	lengthStart,found:=findUniquePDFDictionaryValueStart(body,"Length");if !found{return nil,ErrInvalidOptions}
+	length,_,err:=parsePDFDirectLengthContext(ctx,body,lengthStart,len(body));if err!=nil{return nil,err}
+	dictionaryEnd:=bytes.Index(body,[]byte(">>"));if dictionaryEnd<0||lengthStart>=dictionaryEnd{return nil,ErrInvalidOptions}
+	streamRelative:=bytes.Index(body[dictionaryEnd+2:],[]byte("stream"));if streamRelative<0{return nil,ErrInvalidOptions}
+	streamAt:=dictionaryEnd+2+streamRelative
+	if streamAt>0&&!isPDFTokenDelimiter(body[streamAt-1])||streamAt+6<len(body)&&!isPDFTokenDelimiter(body[streamAt+6]){return nil,ErrInvalidOptions}
+	payloadStart:=streamAt+6
+	if payloadStart<len(body)&&body[payloadStart]=='\r'{payloadStart++;if payloadStart<len(body)&&body[payloadStart]=='\n'{payloadStart++}}else if payloadStart<len(body)&&body[payloadStart]=='\n'{payloadStart++}else{return nil,ErrInvalidOptions}
+	payloadEnd:=payloadStart+length
+	if payloadEnd<payloadStart||payloadEnd>len(body){return nil,ErrInvalidOptions}
+	remainder:=body[payloadEnd:]
+	if bytes.HasPrefix(remainder,[]byte("\r\n")){remainder=remainder[2:]}else if len(remainder)>0&&(remainder[0]=='\r'||remainder[0]=='\n'){remainder=remainder[1:]}
+	if !bytes.HasPrefix(remainder,[]byte("endstream"))||len(remainder)>len("endstream")&&!isPDFTokenDelimiter(remainder[len("endstream")]){return nil,ErrInvalidOptions}
+	payload:=body[payloadStart:payloadEnd]
+	if countPDFDictionaryKeys(body,"Filter")==0{return append([]byte(nil),payload...),nil}
+	if !pdfDictionaryEntryMatches(body,"Filter",[]string{"/FlateDecode"}){return nil,ErrInvalidOptions}
+	compressed:=bytes.NewReader(payload)
+	reader,err:=zlib.NewReader(compressed);if err!=nil{return nil,ErrInvalidOptions}
+	decoded,readErr:=io.ReadAll(io.LimitReader(pdfContextReader{ctx:ctx,reader:reader},(1<<20)+1))
+	closeErr:=reader.Close()
+	if readErr!=nil||closeErr!=nil||len(decoded)>1<<20||compressed.Len()!=0{return nil,ErrInvalidOptions}
+	if ctx!=nil{if err:=ctx.Err();err!=nil{return nil,err}}
+	return decoded,nil
+}
+
 func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, start int) (pdfColorSpaceDefinition, int, error) {
 	return parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx,data,start,nil)
 }
