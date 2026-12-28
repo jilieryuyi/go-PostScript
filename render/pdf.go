@@ -5656,8 +5656,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	// Grow digest indexes with observed unique resources instead of
 	// reserving space for every page. Documents with many repeated pages
 	// should not pay the full-page-count map allocation twice.
-	resourceIndexesByDigest := make(map[[32]byte][]int)
-	sharedSoftMaskIndexes := make(map[[32]byte][]int)
+	indexCapacity := pdfInitialResourceIndexCapacity(len(surfaces))
+	resourceIndexesByDigest := make(map[[32]byte][]int, indexCapacity)
+	sharedSoftMaskIndexes := make(map[[32]byte][]int, indexCapacity)
 	for i, surface := range surfaces {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
