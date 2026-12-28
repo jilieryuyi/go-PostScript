@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5220: remove redundant PDF dictionary prefix recounts
+
+- Removed the repeated `countPDFDictionaryKeys(body[:end], key)` and `countPDFDictionaryKeys(body[:candidate], key)` calls from each matching dictionary-name candidate. The already-required lexical-position and top-level-key checks establish the same candidate classification, without independently reparsing both prefixes.
+- Preserved the cheap decoded-name comparison before expensive structural scans.
+- Exact-revision gofmt, focused/full tests, vet, and large-dictionary benchmarks remain pending; no CI was checked.
+
 ## 2026-12-28 — Increment 5219: require EOL before PDF payload boundary
 - Reviewed the committed fixtures after editing: repaired the nested-dictionary test's two-insertion xref offsets and restored the separate literal-string stress test's original one-insertion offset adjustment.
 
