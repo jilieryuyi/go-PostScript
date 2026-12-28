@@ -1,3 +1,13 @@
+## Increment 5178 — preallocate multi-page PDF image resource indexes (2026-12-28)
+
+- Counted total page-local image references before PDF resource discovery, checking cancellation periodically and guarding integer overflow.
+- Pre-sized `sharedImages` and `imageObjects` with that safe upper bound, reducing map growth and rehashing for unique-image workloads.
+- Pre-sized each page's `imageReferences` slice from its known image count to avoid append reallocations.
+- **Owner-reported parent-revision baseline:** image index 256-page repeated: 35.76 ms/op, 20.16 MB/op, 117,148 allocs/op; unique: 107.40 ms/op, 229.14 MB/op, 124,674 allocs/op. Combined 256-page shared: 35.63 ms/op, 26.74 MB/op, 199,390 allocs/op; unique: 109.85 ms/op, 444.82 MB/op, 221,689 allocs/op.
+- **Exact-revision validation:** gofmt, focused/full tests, vet, and before/after benchmark measurements remain pending. The owner reports full tests and `go vet ./...` passed on the parent revision; malformed gofmt path and bare vet invocation were invocation errors.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commit:** `57e9f16`.
+
 ## Increment 5177 — nil-context PDF resource helper fast paths (2026-12-28)
 
 - Added a nil-context digest fast path using `sha256.Sum256`, avoiding `sha256.New`, chunk iteration, and `Sum(nil)` allocation/work where cancellation observation is not required.
