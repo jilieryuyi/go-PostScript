@@ -9886,6 +9886,16 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		if math.Abs(matrix[0]*matrix[3]-matrix[1]*matrix[2]) < 1e-8 {
 			t.Errorf("SVG page %d image matrix is singular: %v", pageIndex+1, matrix)
 		}
+		wantMatrix := [][6]float64{
+			{2, 0.5, 1, 3, 0, 0},
+			{2, 0.5, 1, 3, 1, 0},
+		}[pageIndex]
+		for component, want := range wantMatrix {
+			if math.Abs(matrix[component]-want) > 1e-9 {
+				t.Errorf("SVG page %d image matrix component %d = %g; want %g (matrix %v)",
+					pageIndex+1, component, matrix[component], want, matrix)
+			}
+		}
 	}
 	if strings.Contains(string(svgPages[0]), "translate(-5.000000000 -17.000000000)") == strings.Contains(string(svgPages[1]), "translate(-5.000000000 -17.000000000)") {
 		t.Errorf("SVG pages do not retain distinct offset page-bound translations")
@@ -9908,6 +9918,53 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 	}
 	if got := strings.Count(pdf, "W\nn\n"); got+strings.Count(pdf, "W*\nn\n") < 2 {
 		t.Errorf("PDF clipping operators = %d; want a clip on each page", got)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d is unterminated", number)
+		}
+		return pdf[start : start+end]
+	}
+	pageContent := func(pageNumber int) string {
+		t.Helper()
+		page := string(objectBody(pageNumber))
+		contentAt := strings.Index(page, "/Contents ")
+		if contentAt < 0 {
+			t.Fatalf("PDF page object %d has no content reference: %s", pageNumber, page)
+		}
+		var contentObject int
+		if _, err := fmt.Sscanf(page[contentAt:], "/Contents %d 0 R", &contentObject); err != nil {
+			t.Fatalf("parse PDF page %d content reference: %v", pageNumber, err)
+		}
+		body := string(objectBody(contentObject))
+		streamAt := strings.Index(body, "\nstream\n")
+		if streamAt < 0 {
+			t.Fatalf("PDF content object %d has no stream: %s", contentObject, body)
+		}
+		content := body[streamAt+len("\nstream\n"):]
+		if streamEnd := strings.Index(content, "\nendstream"); streamEnd >= 0 {
+			content = content[:streamEnd]
+		}
+		return content
+	}
+	wantPDFMatrices := []string{
+		"4 1 2 6 0 0 cm\n/Im1 Do",
+		"4 1 2 6 1 0 cm\n/Im1 Do",
+	}
+	for index, pageNumber := range []int{3, 5} {
+		content := pageContent(pageNumber)
+		if !strings.Contains(content, wantPDFMatrices[index]) {
+			t.Errorf("PDF page %d image CTM is not page-local: missing %q in %s",
+				index+1, wantPDFMatrices[index], content)
+		}
 	}
 }
 
