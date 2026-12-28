@@ -5528,12 +5528,12 @@ func TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages(t *testing.T) {
 func TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences(t *testing.T) {
 	surfaces := make([]*raster.Surface, 6)
 	pixels := [][]byte{
-		{128, 0, 0, 64, 0, 128, 0, 128},
-		{0, 0, 128, 32, 128, 128, 0, 96},
-		{128, 0, 128, 32, 0, 128, 128, 96},
-		{0, 0, 128, 32, 128, 128, 0, 96},
-		{128, 0, 0, 64, 0, 128, 0, 128},
-		{128, 128, 0, 64, 0, 128, 128, 128},
+		{64, 0, 0, 64, 0, 128, 0, 128},
+		{0, 0, 32, 32, 0, 96, 0, 96},
+		{32, 0, 32, 32, 0, 0, 96, 96},
+		{0, 0, 32, 32, 0, 96, 0, 96},
+		{64, 0, 0, 64, 0, 128, 0, 128},
+		{64, 64, 0, 64, 0, 128, 128, 128},
 	}
 	for index := range surfaces {
 		surface, err := raster.NewSurface(2, 1)
