@@ -2103,7 +2103,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 		}
 		return "invalid"
 	}
-	compatible := func(left, right node) bool { return kindOf(left) == kindOf(right) && kindOf(left) != "invalid" }
+	compatible := func(left, right node) bool { leftKind, rightKind := kindOf(left), kindOf(right); return leftKind != "invalid" && rightKind != "invalid" && (leftKind == rightKind || (leftKind == "number" || leftKind == "integer") && (rightKind == "number" || rightKind == "integer")) }
 	var execute func([]node, []node) ([]node, error)
 	execute = func(nodes, initial []node) ([]node, error) {
 		stack := append([]node(nil), initial...)
@@ -2137,7 +2137,6 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 				values, popErr := pop(needed)
 				if popErr != nil { return nil, popErr }
 				if kindOf(values[0]) != "boolean" { return nil, ErrInvalidOptions }
-				procedureIndex := 1
 				if word == "if" {
 					if !values[1].isProcedure { return nil, ErrInvalidOptions }
 					before := append([]node(nil), stack...)
@@ -2158,7 +2157,6 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 					if !compatible(left[i], right[i]) { return nil, ErrInvalidOptions }
 				}
 				stack = left
-				_ = procedureIndex
 			case "abs", "ceiling", "cos", "floor", "ln", "log", "neg", "round", "sin", "sqrt", "truncate":
 				values, popErr := pop(1)
 				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
