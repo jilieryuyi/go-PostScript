@@ -23440,12 +23440,12 @@ func TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T
 			t.Errorf("page %d content does not apply its clipping path before painting: %s", index+1, content)
 		}
 		wantClipPath := []string{
-			fmt.Sprintf("%s %s m\\n%s %s l\\n%s %s l\\n%s %s l\\nh\\n",
+			fmt.Sprintf("%s %s m\n%s %s l\n%s %s l\n%s %s l\nh\n",
 				pdfFormatPreciseNumber(6), pdfFormatPreciseNumber(8),
 				pdfFormatPreciseNumber(18), pdfFormatPreciseNumber(8),
 				pdfFormatPreciseNumber(18), pdfFormatPreciseNumber(19),
 				pdfFormatPreciseNumber(6), pdfFormatPreciseNumber(19)),
-			fmt.Sprintf("%s %s m\\n%s %s l\\n%s %s l\\n%s %s l\\nh\\n",
+			fmt.Sprintf("%s %s m\n%s %s l\n%s %s l\n%s %s l\nh\n",
 				pdfFormatPreciseNumber(-4), pdfFormatPreciseNumber(-1),
 				pdfFormatPreciseNumber(8), pdfFormatPreciseNumber(-1),
 				pdfFormatPreciseNumber(8), pdfFormatPreciseNumber(10),
@@ -39879,7 +39879,7 @@ func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 
 func TestValidatePDFType0MultidimensionalTintFunction(t *testing.T) {
 	makeStream := func(domain, size string, payload []byte) []byte {
-		return []byte(fmt.Sprintf("<< /FunctionType 0 /Domain %s /Size %s /BitsPerSample 8 /Range [0 1] /Length %d >>\\nstream\\n%s\\nendstream", domain, size, len(payload), payload))
+		return []byte(fmt.Sprintf("<< /FunctionType 0 /Domain %s /Size %s /BitsPerSample 8 /Range [0 1] /Length %d >>\\nstream\n%s\\nendstream", domain, size, len(payload), payload))
 	}
 	tests := []struct {
 		name string
