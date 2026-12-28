@@ -34,7 +34,50 @@ type DeviceNTintTransform func(tints []float64) ([]float64, error)
 // declared alternate device color space.
 type SeparationTintTransform func(tint float64) ([]float64, error)
 
+// SeparationColorSpace is an immutable-by-copy description of a selected
+// Separation color space. Its tint transform is invoked by SetColor.
+type SeparationColorSpace struct {
+	Colorant string
+	Alternate DeviceNAlternateSpace
+	TintTransform SeparationTintTransform
+}
+
 var ErrInvalidSeparationColorant = errors.New("graphics: invalid Separation colorant")
+
+// SetSeparationColorSpace selects a Separation color space for subsequent
+// SetColor calls. The descriptor is copied into the graphics state and is
+// included in gsave/grestore snapshots.
+func (s *State) SetSeparationColorSpace(colorant string, alternate DeviceNAlternateSpace, transform SeparationTintTransform) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if colorant == "" || colorant == "All" {
+		return ErrInvalidSeparationColorant
+	}
+	if transform == nil {
+		return ErrInvalidDeviceNTintTransform
+	}
+	switch alternate {
+	case DeviceNAlternateGray, DeviceNAlternateRGB, DeviceNAlternateCMYK:
+	default:
+		return ErrInvalidDeviceNAlternate
+	}
+	s.separationColorSpace = &SeparationColorSpace{
+		Colorant: colorant,
+		Alternate: alternate,
+		TintTransform: transform,
+	}
+	return nil
+}
+
+// CurrentSeparationColorSpace returns a copy of the selected Separation
+// descriptor. The callback itself is shared and must not be mutated.
+func (s *State) CurrentSeparationColorSpace() (SeparationColorSpace, bool) {
+	if s == nil || s.separationColorSpace == nil {
+		return SeparationColorSpace{}, false
+	}
+	return *s.separationColorSpace, true
+}
 
 // SetSeparationColor evaluates a single-colorant Separation tint transform and
 // applies its alternate device color to subsequent stroke and fill operations.

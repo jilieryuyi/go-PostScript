@@ -175,3 +175,77 @@ func TestSetSeparationColorSupportsNoneColorantInput(t *testing.T) {
 		t.Fatalf("/None alternate gray paint = %+v; want opaque 25%% gray", got)
 	}
 }
+
+
+func TestSeparationColorSpaceSetColorAndGraphicsStateRestore(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
+
+	calls := 0
+	transform := func(tint float64) ([]float64, error) {
+		calls++
+		return []float64{tint, 0, 1 - tint}, nil
+	}
+	if err := state.SetSeparationColorSpace("BrandBlue", DeviceNAlternateRGB, transform); err != nil {
+		t.Fatalf("SetSeparationColorSpace: %v", err)
+	}
+	descriptor, ok := state.CurrentSeparationColorSpace()
+	if !ok || descriptor.Colorant != "BrandBlue" || descriptor.Alternate != DeviceNAlternateRGB || descriptor.TintTransform == nil {
+		t.Fatalf("selected Separation descriptor = %+v, %v", descriptor, ok)
+	}
+	if err := state.Save(); err != nil { t.Fatal(err) }
+	if err := state.SetDeviceColorSpace(DeviceRGBColorSpace); err != nil { t.Fatal(err) }
+	if _, ok := state.CurrentSeparationColorSpace(); ok {
+		t.Fatal("selecting a device color space did not clear Separation descriptor")
+	}
+	if err := state.Restore(); err != nil { t.Fatal(err) }
+	if _, ok := state.CurrentSeparationColorSpace(); !ok {
+		t.Fatal("grestore did not restore Separation descriptor")
+	}
+	if err := state.SetColor([]float64{0.25}); err != nil {
+		t.Fatalf("SetColor through restored Separation descriptor: %v", err)
+	}
+	if calls != 1 { t.Fatalf("tint transform calls = %d; want 1", calls) }
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R:64, B:191, A:255}); got != want {
+		t.Fatalf("Separation setcolor paint = %+v; want %+v", got, want)
+	}
+}
+
+func TestSeparationColorSpaceSelectionValidationIsAtomic(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	transform := func(float64) ([]float64, error) { return []float64{0.5}, nil }
+	if err := state.SetSeparationColorSpace("Existing", DeviceNAlternateGray, transform); err != nil { t.Fatal(err) }
+	tests := []struct {
+		name string
+		colorant string
+		alternate DeviceNAlternateSpace
+		transform SeparationTintTransform
+		want error
+	}{
+		{name: "empty colorant", colorant: "", alternate: DeviceNAlternateGray, transform: transform, want: ErrInvalidSeparationColorant},
+		{name: "All colorant", colorant: "All", alternate: DeviceNAlternateGray, transform: transform, want: ErrInvalidSeparationColorant},
+		{name: "unsupported alternate", colorant: "Other", alternate: 255, transform: transform, want: ErrInvalidDeviceNAlternate},
+		{name: "missing transform", colorant: "Other", alternate: DeviceNAlternateGray, want: ErrInvalidDeviceNTintTransform},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := state.SetSeparationColorSpace(test.colorant, test.alternate, test.transform); !errors.Is(err, test.want) {
+				t.Fatalf("selection error = %v; want %v", err, test.want)
+			}
+			current, ok := state.CurrentSeparationColorSpace()
+			if !ok || current.Colorant != "Existing" {
+				t.Fatalf("failed selection replaced existing descriptor: %+v, %v", current, ok)
+			}
+		})
+	}
+	if err := state.SetColor([]float64{0.75}); err != nil { t.Fatal(err) }
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R:191, G:191, B:191, A:255}); got != want {
+		t.Fatalf("existing Separation descriptor paint = %+v; want %+v", got, want)
+	}
+}

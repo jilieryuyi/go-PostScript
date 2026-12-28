@@ -208,6 +208,7 @@ type savedGraphicsState struct {
 	clipPaths []ClipRegion
 	font Font
 	deviceColorSpace DeviceColorSpace
+	separationColorSpace *SeparationColorSpace
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -235,6 +236,7 @@ type State struct {
 	hasTextPosition bool
 	font Font
 	deviceColorSpace DeviceColorSpace
+	separationColorSpace *SeparationColorSpace
 }
 
 // NewState creates a graphics state bound to a raster surface.
@@ -290,11 +292,20 @@ func (s *State) CurrentFont() (Font, bool) {
 }
 
 
+func cloneSeparationColorSpace(source *SeparationColorSpace) *SeparationColorSpace {
+	if source == nil {
+		return nil
+	}
+	clone := *source
+	return &clone
+}
+
 func (s *State) SetDeviceColorSpace(space DeviceColorSpace) error {
 	if s == nil { return ErrNilSurface }
 	switch space {
 	case DeviceGrayColorSpace, DeviceRGBColorSpace, DeviceCMYKColorSpace:
 		s.deviceColorSpace = space
+		s.separationColorSpace = nil
 		return nil
 	default: return ErrInvalidDeviceColorSpace
 	}
@@ -306,6 +317,13 @@ func (s *State) CurrentDeviceColorSpace() DeviceColorSpace {
 }
 func (s *State) SetColor(components []float64) error {
 	if s == nil { return ErrNilSurface }
+	if s.separationColorSpace != nil {
+		if len(components) != 1 {
+			return ErrInvalidColorComponentCount
+		}
+		descriptor := *s.separationColorSpace
+		return s.SetSeparationColor(descriptor.Colorant, components[0], descriptor.Alternate, descriptor.TintTransform)
+	}
 	switch s.CurrentDeviceColorSpace() {
 	case DeviceGrayColorSpace:
 		if len(components)!=1 { return ErrInvalidColorComponentCount }; return s.SetGray(components[0])
@@ -564,6 +582,7 @@ func (s *State) Save() error {
 		clipPaths: cloneClipPaths(s.clipPaths),
 		font: s.font,
 		deviceColorSpace: s.deviceColorSpace,
+		separationColorSpace: cloneSeparationColorSpace(s.separationColorSpace),
 	})
 	return nil
 }
@@ -593,6 +612,7 @@ func (s *State) Restore() error {
 	s.clipPaths = cloneClipPaths(saved.clipPaths)
 	s.font = saved.font
 	s.deviceColorSpace = saved.deviceColorSpace
+	s.separationColorSpace = cloneSeparationColorSpace(saved.separationColorSpace)
 	return nil
 }
 

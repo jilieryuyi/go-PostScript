@@ -1,3 +1,14 @@
+## Increment 5302 — persist Separation descriptors and route setcolor through tint transforms
+
+- [x] Add a graphics-state Separation descriptor containing colorant, alternate device space, and tint-transform callback.
+- [x] Add validated descriptor selection and defensive-copy introspection.
+- [x] Route one-component `SetColor` calls through the selected Separation tint transform and existing alternate-space validation/application path.
+- [x] Clear Separation selection when switching to a Device color space; save and restore the descriptor with gsave/grestore snapshots.
+- [x] Add tests for tint-driven raster output, descriptor selection validation atomicity, and graphics-state restoration.
+- [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: GRAPHICS-STATE SEPARATION SELECTION IMPLEMENTED / LOCAL VALIDATION PENDING.** The VM still does not parse PostScript Separation arrays or execute PostScript procedure objects as tint transforms; this increment does not claim end-to-end language support.
+- **Next:** Add bounded PostScript Separation array parsing and a restricted, execution-budgeted procedure adapter; then serialize the complete descriptor from `currentcolorspace`.
+
 ## Increment 5301 — tighten Separation and currentcolorspace regression assertions
 
 - [x] Populate exact expected graphics-state color-space enums for every currentcolorspace test case, including shorthand setters and gsave/grestore.

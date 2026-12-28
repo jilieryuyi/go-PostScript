@@ -19708,3 +19708,15 @@ The initial inventory note overstated the object package production-file count. 
 - Filled missing exact expected color-space enums in the currentcolorspace test matrix.
 - Extended the Separation `/None` case to verify actual raster paint output from its alternate color.
 - Status: TEST ASSERTIONS UPDATED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+
+
+## 2026-12-28 — Increment 5302: persist Separation descriptors and route setcolor
+
+- Added a saved graphics-state Separation descriptor containing colorant, alternate space, and tint-transform callback.
+- Added validated selection and defensive-copy introspection; SetColor dispatches one tint through the selected transform and shared alternate-space validation.
+- Device color-space selection clears Separation; gsave/grestore saves and restores the descriptor.
+- Added actual raster output, descriptor selection validation/atomicity, and restoration regressions.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: no PostScript Separation parser or PostScript procedure execution is claimed.
+- Next: bounded VM Separation array parsing and execution-budgeted tint procedure adapter.
+

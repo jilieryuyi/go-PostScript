@@ -1,3 +1,13 @@
+## Increment 5302 — persist Separation descriptors and route setcolor (2026-12-28)
+
+- Added a graphics-state Separation descriptor with colorant, alternate device color space, and tint-transform callback.
+- Added validated selection, descriptor introspection by value, and `SetColor` dispatch through the active tint transform.
+- Device color-space selection clears Separation selection; gsave/grestore now snapshots and restores the descriptor.
+- Added raster, selection validation/failure atomicity, and graphics-state restoration tests.
+- Status: GRAPHICS-STATE IMPLEMENTATION COMMITTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: PostScript Separation array parsing and execution of PostScript tint-transform procedures are not implemented.
+- Next: bounded VM Separation array parsing, execution-budgeted tint procedure adapter, and full currentcolorspace serialization.
+
 ## Increment 5301 — strengthen color-space regressions (2026-12-28)
 
 - Corrected the currentcolorspace test table so all cases assert their exact expected DeviceGray/RGB/CMYK state.
