@@ -39095,6 +39095,8 @@ func TestValidatePDFType4CalculatorTintFunction(t *testing.T) {
 		{name:"ifelse branch type mismatch rejected",body:makeStream([]byte("{ true { pop true } { pop 0.5 } ifelse }"),""),wantErr:true},
 		{name:"boolean function output rejected",body:makeStream([]byte("{ pop true }"),""),wantErr:true},
 		{name:"empty nested procedure is a procedure value",body:makeStream([]byte("{ {} pop 0.5 }"),"")},
+		{name:"integer conversion enables integer division",body:makeStream([]byte("{ cvi 2 idiv }"),"")},
+		{name:"mixed numeric branch merge blocks integer-only operator",body:makeStream([]byte("{ true { pop 1 } { pop 1.0 } ifelse 1 idiv }"),""),wantErr:true},
 		{name:"missing Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1] "),nil),wantErr:true},
 		{name:"empty Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1]"),[]byte("/Domain []")),wantErr:true},
 		{name:"reversed Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1]"),[]byte("/Domain [1 0]")),wantErr:true},
