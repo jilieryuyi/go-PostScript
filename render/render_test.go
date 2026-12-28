@@ -34050,6 +34050,19 @@ func TestPDFContentTokensContextCancelsDuringInlineImagePayload(t *testing.T) {
 }
 
 
+func TestValidatePDFObjectAllocationsRejectsMultipleImagePayloadMaps(t *testing.T) {
+	resources := []pdfVectorPageResources{{
+		pageObject: 3,
+		contentObject: 4,
+		images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5}},
+	}}
+	first := map[int]pdfImageResource{5: {Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB}}
+	second := map[int]pdfImageResource{5: {Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB}}
+	if err := validatePDFObjectAllocations(resources, 5, first, second); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("validatePDFObjectAllocations() with multiple image payload maps error = %v; want ErrInvalidOptions", err)
+	}
+}
+
 func TestValidatePDFObjectAllocationsContextCancelsDuringResourceTraversal(t *testing.T) {
 	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
 	resources := []pdfVectorPageResources{{

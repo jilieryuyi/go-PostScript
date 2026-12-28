@@ -1747,6 +1747,9 @@ func validatePDFObjectAllocations(resources []pdfVectorPageResources, objectCoun
 }
 
 func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVectorPageResources, objectCount int, imagePayloadMaps ...map[int]pdfImageResource) error {
+	if len(imagePayloadMaps) > 1 {
+		return ErrInvalidOptions
+	}
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return err

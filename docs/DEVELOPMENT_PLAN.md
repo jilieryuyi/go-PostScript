@@ -13724,3 +13724,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION LOCAL VALIDATION PENDING.** This GitHub editing environment does not provide a local Go runtime; no test or vet pass is claimed.
 - **Rationale:** The serializer already rejects duplicate image resource names through validatePDFImageResources, but the shared token validator independently constructed a map that silently overwrote duplicate keys. Enforcing the dictionary invariant at this boundary keeps direct/internal callers consistent and prevents ambiguous resource sets from being accepted.
 - **Next:** Continue PDF page-resource graph validation, especially cross-checking that each emitted XObject and soft-mask reference resolves to exactly one compatible image object.
+
+
+### Increment 5248 — reject ambiguous PDF image payload map arguments
+
+- [x] Reject more than one image-payload map in validatePDFObjectAllocationsContext instead of silently ignoring all but the first map.
+- [x] Add a regression test using two otherwise equivalent payload maps and assert ErrInvalidOptions.
+- [x] Keep the test in the existing PDF object-allocation test section.
+- [ ] Run gofmt, focused PDF object-allocation tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No Go 1.26 runtime or checked-out working tree is available in this GitHub editing environment; no test pass is claimed.
+- **Rationale:** The variadic parameter supports zero or one canonical payload map. Silently discarding additional maps creates an ambiguous validation contract and can hide caller mistakes; fail closed at the API boundary.
+- **Next:** Continue checking consistency between per-page image references and canonical payload-map entries, including missing and unused payload entries.
