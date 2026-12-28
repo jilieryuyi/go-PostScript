@@ -6477,53 +6477,59 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				}
 				if matchedIndex < 0 {
 					var rgb, gray []byte
-				if colorSpace == graphics.ImageColorSpaceGray {
-					gray = make([]byte, int(width64*height64))
-				} else {
-					rgb = make([]byte, int(width64*height64*3))
-				}
-				var alpha []byte
-				if hasTransparency {
-					alpha = make([]byte, int(width64*height64))
-				}
-				offset, alphaOffset := 0, 0
-				for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
-					if ctx != nil {
-						if err := ctx.Err(); err != nil {
-							return nil, nil, nil, err
-						}
+					if colorSpace == graphics.ImageColorSpaceGray {
+						gray = make([]byte, int(width64*height64))
+					} else {
+						rgb = make([]byte, int(width64*height64*3))
 					}
-					rowOffset := operation.Pixels.PixOffset(bounds.Min.X, y)
-					for x := bounds.Min.X; x < bounds.Max.X; x++ {
-						if ctx != nil && x > bounds.Min.X && (x-bounds.Min.X)%4096 == 0 {
+					var alpha []byte
+					if hasTransparency {
+						alpha = make([]byte, int(width64*height64))
+					}
+
+					offset, alphaOffset := 0, 0
+					for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+						if ctx != nil {
 							if err := ctx.Err(); err != nil {
 								return nil, nil, nil, err
 							}
 						}
-						pixelOffset := rowOffset + (x-bounds.Min.X)*4
-						red, green, blue := pdfUnpremultiplyRGBA(
-							operation.Pixels.Pix[pixelOffset],
-							operation.Pixels.Pix[pixelOffset+1],
-							operation.Pixels.Pix[pixelOffset+2],
-							operation.Pixels.Pix[pixelOffset+3],
-						)
-						if colorSpace == graphics.ImageColorSpaceGray {
-							gray[offset/3] = red
-						} else {
-							rgb[offset], rgb[offset+1], rgb[offset+2] = red, green, blue
+						rowOffset := operation.Pixels.PixOffset(bounds.Min.X, y)
+						for x := bounds.Min.X; x < bounds.Max.X; x++ {
+							if ctx != nil && x > bounds.Min.X && (x-bounds.Min.X)%4096 == 0 {
+								if err := ctx.Err(); err != nil {
+									return nil, nil, nil, err
+								}
+							}
+							pixelOffset := rowOffset + (x-bounds.Min.X)*4
+							red, green, blue := pdfUnpremultiplyRGBA(
+								operation.Pixels.Pix[pixelOffset],
+								operation.Pixels.Pix[pixelOffset+1],
+								operation.Pixels.Pix[pixelOffset+2],
+								operation.Pixels.Pix[pixelOffset+3],
+							)
+							if colorSpace == graphics.ImageColorSpaceGray {
+								gray[offset/3] = red
+							} else {
+								rgb[offset], rgb[offset+1], rgb[offset+2] = red, green, blue
+							}
+							if hasTransparency {
+								alpha[alphaOffset] = operation.Pixels.Pix[pixelOffset+3]
+								alphaOffset++
+							}
+							offset += 3
 						}
-						if hasTransparency {
-							alpha[alphaOffset] = operation.Pixels.Pix[pixelOffset+3]
-							alphaOffset++
-						}
-						offset += 3
 					}
-				}
+
 					name = fmt.Sprintf("Im%d", len(imageResources)+1)
 					imageIndexesByDigest[digest] = append(imageIndexesByDigest[digest], len(imageResources))
-					imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Interpolate: operation.Interpolate, Alpha: alpha})
+					imageResources = append(imageResources, pdfImageResource{
+						Name: name, Width: bounds.Dx(), Height: bounds.Dy(),
+						RGB: rgb, Gray: gray, ColorSpace: colorSpace,
+						Interpolate: operation.Interpolate, Alpha: alpha,
+					})
 					matchedIndex = len(imageResources) - 1
-					}
+				}
 				imageSourceResources.remember(operation.Pixels, colorSpace, operation.Interpolate, matchedIndex)
 			}
 			content.WriteString("q\n")
