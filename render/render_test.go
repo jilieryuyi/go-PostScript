@@ -36187,6 +36187,7 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 	}
 
 	var sourceCodes strings.Builder
+	var encodingSetup strings.Builder
 	expectedGlyphs := make([]struct {
 		code byte
 		name string
@@ -36205,12 +36206,17 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 			// SVG to invent a Unicode character for them.
 			continue
 		}
-		fmt.Fprintf(&sourceCodes, "%02X", code)
+		// Assign a compact, explicit fixture code. The VM's built-in Symbol
+		// font dictionary and graphics.NewFont must not be assumed to share
+		// an identical default Encoding array in this integration test.
+		fixtureCode := byte(len(expectedGlyphs) + 1)
+		fmt.Fprintf(&sourceCodes, "%02X", fixtureCode)
+		fmt.Fprintf(&encodingSetup, " dup %d /%s put", fixtureCode, name)
 		expectedGlyphs = append(expectedGlyphs, struct {
 			code byte
 			name string
 			text string
-		}{code: byte(code), name: name, text: string(sequence)})
+		}{code: fixtureCode, name: name, text: string(sequence)})
 	}
 	if len(expectedGlyphs) < 100 {
 		t.Fatalf("built-in Symbol encoding has only %d mapped single-scalar glyphs; want broad AGL coverage", len(expectedGlyphs))
@@ -36251,7 +36257,8 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 900 80\n" +
-		"/Symbol findfont 12 scalefont setfont " +
+		"/Symbol findfont dup /Encoding get" + encodingSetup.String() +
+		" pop exch pop 12 scalefont setfont " +
 		"5 35 moveto <" + sourceCodes.String() + "> show\n%%EOF\n")
 
 	var svg bytes.Buffer
