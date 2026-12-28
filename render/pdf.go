@@ -1765,12 +1765,18 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 	// ownership table so a sparse, attacker-controlled objectCount cannot
 	// trigger an allocation disproportionate to the supplied resource graph.
 	var imagePayloads map[int]pdfImageResource
-	if len(imagePayloadMaps) > 0 { imagePayloads = imagePayloadMaps[0] }
+	if len(imagePayloadMaps) > 0 {
+		imagePayloads = imagePayloadMaps[0]
+	}
+	referencedImageObjects := make(map[int]struct{})
 	resolveImageForPage := func(page pdfVectorPageResources, reference pdfImageReference, index int) (pdfImageResource, bool) {
 		if imagePayloads != nil {
 			image, ok := imagePayloads[reference.ObjectNumber]
-			if !ok { return pdfImageResource{}, false }
-			image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
+			if !ok || image.ObjectNumber != reference.ObjectNumber {
+				return pdfImageResource{}, false
+			}
+			referencedImageObjects[reference.ObjectNumber] = struct{}{}
+			image.Name = reference.Name
 			return image, true
 		}
 		if index >= len(page.images) { return pdfImageResource{}, false }
@@ -1821,6 +1827,23 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 	}
 	if objectCount-2 > referenceCount {
 		return ErrInvalidOptions
+	}
+	if imagePayloads != nil {
+		if len(referencedImageObjects) != len(imagePayloads) {
+			return ErrInvalidOptions
+		}
+		checked := 0
+		for objectNumber := range imagePayloads {
+			if checked&255 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
+			if _, referenced := referencedImageObjects[objectNumber]; !referenced {
+				return ErrInvalidOptions
+			}
+			checked++
+		}
 	}
 	// Track ownership, not merely whether a number has been seen: only
 	// semantically identical image, soft-mask, alpha, font, and ToUnicode

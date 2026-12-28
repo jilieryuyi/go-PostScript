@@ -34063,6 +34063,38 @@ func TestValidatePDFObjectAllocationsRejectsMultipleImagePayloadMaps(t *testing.
 	}
 }
 
+func TestValidatePDFObjectAllocationsRequiresExactCanonicalImagePayloadMap(t *testing.T) {
+	resources := []pdfVectorPageResources{{
+		pageObject: 3,
+		contentObject: 4,
+		imageReferences: []pdfImageReference{{Name: "Im1", ObjectNumber: 5}},
+	}}
+	canonical := pdfImageResource{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5}
+	tests := []struct {
+		name    string
+		objects map[int]pdfImageResource
+		wantErr bool
+	}{
+		{name: "exact payload map", objects: map[int]pdfImageResource{5: canonical}},
+		{name: "missing referenced payload", objects: map[int]pdfImageResource{}, wantErr: true},
+		{name: "unused payload entry", objects: map[int]pdfImageResource{
+			5: canonical,
+			6: {Width: 1, Height: 1, RGB: []byte{4, 5, 6}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 6},
+		}, wantErr: true},
+		{name: "payload object number disagrees with map key", objects: map[int]pdfImageResource{
+			5: {Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 6},
+		}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFObjectAllocations(resources, 5, test.objects)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFObjectAllocations() error = %v, wantErr %t", err, test.wantErr)
+			}
+		})
+	}
+}
+
 func TestValidatePDFObjectAllocationsContextCancelsDuringResourceTraversal(t *testing.T) {
 	ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
 	resources := []pdfVectorPageResources{{

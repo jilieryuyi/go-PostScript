@@ -13735,3 +13735,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No Go 1.26 runtime or checked-out working tree is available in this GitHub editing environment; no test pass is claimed.
 - **Rationale:** The variadic parameter supports zero or one canonical payload map. Silently discarding additional maps creates an ambiguous validation contract and can hide caller mistakes; fail closed at the API boundary.
 - **Next:** Continue checking consistency between per-page image references and canonical payload-map entries, including missing and unused payload entries.
+
+
+### Increment 5249 — require an exact canonical PDF image payload map
+
+- [x] Verify every page-local image reference resolves to a canonical payload whose embedded object number agrees with the map key and reference.
+- [x] Reject canonical image payload entries that are not referenced by any page.
+- [x] Preserve valid shared image objects referenced from multiple pages by validating the set of distinct object numbers.
+- [x] Add focused cases for exact, missing, unused, and mismatched-object-number payload maps.
+- [ ] Run gofmt, focused PDF object-allocation tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No Go 1.26 runtime or local checkout is available in this editing environment; no test pass is claimed.
+- **Rationale:** The serializer passes its canonical imageObjects table to the allocator validator. Previously, lookup checked only that referenced entries existed; unreferenced entries were ignored, and a mismatched embedded ObjectNumber was overwritten during resolution. Exact set validation closes both gaps without disallowing legitimate cross-page sharing.
+- **Next:** Extend object-graph checks to confirm emitted image dictionaries and /SMask references agree with the validated canonical resource graph.
