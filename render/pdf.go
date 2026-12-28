@@ -1535,11 +1535,6 @@ func validatePDFImageReferenceTokens(tokens []string, images []pdfImageResource)
 }
 
 func validatePDFImageReferenceTokensContext(ctx context.Context, tokens []string, images []pdfImageResource) error {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-	}
 	imageNames := make(map[string]struct{}, len(images))
 	for index, image := range images {
 		if index > 0 && index&63 == 0 && ctx != nil {
@@ -1548,6 +1543,18 @@ func validatePDFImageReferenceTokensContext(ctx context.Context, tokens []string
 			}
 		}
 		imageNames[image.Name] = struct{}{}
+	}
+	return validatePDFImageReferenceTokenNamesContext(ctx, tokens, imageNames)
+}
+
+// validatePDFImageReferenceTokenNamesContext validates Do operands against a
+// page-local set of XObject names. Keeping the name-set form separate lets
+// callers that already parsed the resource dictionary avoid rebuilding it.
+func validatePDFImageReferenceTokenNamesContext(ctx context.Context, tokens []string, imageNames map[string]struct{}) error {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return err
+		}
 	}
 	for index, token := range tokens {
 		if index > 0 && index&255 == 0 && ctx != nil {
@@ -3512,7 +3519,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if err := validatePDFFontReferenceTokensContext(ctx, contentTokens, fontResources); err != nil {
 			return fmt.Errorf("page %d content references an unavailable font resource: %w", page.pageObject, ErrInvalidOptions)
 		}
-		if err := validatePDFImageReferenceTokensContext(ctx, contentTokens, imageReferences); err != nil {
+		if err := validatePDFImageReferenceTokenNamesContext(ctx, contentTokens, imageNames); err != nil {
 			return fmt.Errorf("page %d content references an unavailable XObject resource: %w", page.pageObject, ErrInvalidOptions)
 		}
 		if err := validatePDFAlphaReferenceTokensContext(ctx, contentTokens); err != nil {
