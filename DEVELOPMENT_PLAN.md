@@ -5603,3 +5603,11 @@
 - [x] Keep the existing validation order, bounds checks, context cancellation behavior, and error wrapping unchanged.
 - [ ] Run gofmt, raster/vector PDF validation regressions, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / EXACT-REVISION GO VALIDATION PENDING.**
+
+
+## Increment 5191 — correct PDF output Grow boundary regression
+
+- [x] Correct the output-buffer Grow regression test: a request equal to the remaining output budget is valid; a request one byte larger must record `ErrOutputTooLarge`.
+- [x] Keep the production `pdfOutputBuffer.Grow` implementation unchanged; its boundary comparison already implements the intended inclusive budget correctly.
+- [ ] Run gofmt, the focused Grow budget tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: TEST CORRECTED / EXACT-REVISION GO VALIDATION PENDING.**
