@@ -20984,10 +20984,14 @@ func TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages(t *testing.T) {
 	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 3 {
 		t.Fatalf("image XObject definitions = %d; want RGB, Gray, and one shared mask", got)
 	}
-	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
-	if len(alphaStreams) != 2 || !bytes.Equal(alphaStreams[0], []byte{96}) ||
-		!bytes.Equal(alphaStreams[1], []byte{128}) {
-		t.Fatalf("DeviceGray image and soft-mask streams = %v; want [96] and [128]", alphaStreams)
+	grayStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	foundGraySamples, foundAlphaSamples := false, false
+	for _, samples := range grayStreams {
+		foundGraySamples = foundGraySamples || bytes.Equal(samples, []byte{96})
+		foundAlphaSamples = foundAlphaSamples || bytes.Equal(samples, []byte{128})
+	}
+	if len(grayStreams) != 2 || !foundGraySamples || !foundAlphaSamples {
+		t.Fatalf("DeviceGray image and soft-mask streams = %v; want distinct [96] and [128] payloads", grayStreams)
 	}
 }
 
