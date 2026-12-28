@@ -1870,7 +1870,7 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 		if err := ctx.Err(); err != nil { return nil, 0, err }
 	}
 	seen := make(map[string]bool, 2)
-	subtypeValid, colorantsPresent := true, false
+	colorantsPresent := false
 	var colorantBody []byte
 	colorantsObject := 0
 	for index := 2; ; {
@@ -1946,7 +1946,6 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 		colorantBody, err = resolveObject(objectNumber, generation)
 		if err != nil || len(colorantBody) > 1<<20 || !bytes.HasPrefix(colorantBody, []byte("<<")) { return nil, 0, ErrInvalidOptions }
 	}
-	if !subtypeValid { return nil, 0, ErrInvalidOptions }
 	if !colorantsPresent { return nil, 0, nil }
 	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
 	if err != nil || len(aliases) != len(definitions) { return nil, 0, ErrInvalidOptions }
