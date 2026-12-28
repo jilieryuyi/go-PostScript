@@ -1,3 +1,13 @@
+## Increment 5353 — benchmark multi-page PDF sample sharing and cache retention
+
+- [x] Add an eight-page RGB-plus-alpha benchmark for repeated references to the same immutable sample buffers.
+- [x] Compare against equal-content, separately allocated buffers while rebuilding page image records each iteration so canonicalization cannot contaminate later iterations.
+- [x] Assert the digest cache retains only the two canonical plane buffers in both workloads and release it after each simulated document collection.
+- [ ] Run gofmt and the focused benchmark with Go 1.26; record repeated ns/op, throughput, and allocation results before drawing performance conclusions.
+- **Status: MULTI-PAGE BENCHMARK ADDED / LOCAL VALIDATION AND MEASUREMENTS PENDING.** No local Go 1.26 execution or performance claim is available.
+- **Boundary:** The benchmark isolates page sample sharing for eight RGB images with alpha planes; it does not include interpreter execution, PDF serialization, compression, or real-world page-selection behavior.
+- **Next:** Run the benchmark with -benchmem -count=5 and compare same-buffer versus equal-distinct-buffer costs before changing production behavior.
+
 ## Increment 5352 — verify shared digest cache across PDF image plane classes
 
 - [x] Correct the cached benchmark loop to pass a nil context, matching the ordinary PDF collection fast path documented in increment 5351.

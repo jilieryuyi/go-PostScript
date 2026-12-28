@@ -771,3 +771,54 @@ func BenchmarkPDFPageImageSampleDigestCache(b *testing.B) {
 		})
 	}
 }
+
+
+// BenchmarkPDFPageImageSampleSetMultiPage compares repeated sample buffers
+// with separately allocated but equal buffers across a multi-page collection.
+// Page and image structs are reset from templates per iteration so sharing does
+// not turn the equal-distinct case into a same-buffer case after its first run.
+func BenchmarkPDFPageImageSampleSetMultiPage(b *testing.B) {
+	const pageCount = 8
+	const sampleSize = 512 << 10
+	rgbSamples := make([]byte, sampleSize)
+	alphaSamples := make([]byte, sampleSize)
+	for i := range rgbSamples {
+		rgbSamples[i] = byte(i*17 + i/239)
+		alphaSamples[i] = byte(i*29 + i/193)
+	}
+
+	for _, mode := range []string{"same-buffers", "equal-distinct-buffers"} {
+		b.Run(mode, func(b *testing.B) {
+			templates := make([]pdfVectorPage, pageCount)
+			pages := make([]pdfVectorPage, pageCount)
+			for pageIndex := 0; pageIndex < pageCount; pageIndex++ {
+				rgb, alpha := rgbSamples, alphaSamples
+				if mode == "equal-distinct-buffers" {
+					rgb = append([]byte(nil), rgbSamples...)
+					alpha = append([]byte(nil), alphaSamples...)
+				}
+				templates[pageIndex].images = []pdfImageResource{{
+					Width: sampleSize, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+					RGB: rgb, Alpha: alpha,
+				}}
+				pages[pageIndex].images = make([]pdfImageResource, 1)
+			}
+			b.SetBytes(int64(pageCount * 2 * sampleSize))
+			b.ReportAllocs()
+			b.ResetTimer()
+			for iteration := 0; iteration < b.N; iteration++ {
+				set := newPDFPageImageSampleSet()
+				for pageIndex := range pages {
+					pages[pageIndex].images[0] = templates[pageIndex].images[0]
+					if err := set.sharePageContext(nil, &pages[pageIndex]); err != nil {
+						b.Fatal(err)
+					}
+				}
+				if got := len(set.sampleDigests); got != 2 {
+					b.Fatalf("sample digest cache entries = %d; want 2", got)
+				}
+				set.release()
+			}
+		})
+	}
+}

@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5353: multi-page PDF sample-sharing benchmark
+
+- Added an eight-page RGB-plus-alpha benchmark with two workloads: repeated use of the same immutable sample buffers and equal-content separately allocated buffers.
+- Page image records are reset from immutable templates on every iteration, preventing the first iteration's canonicalization from changing subsequent workload shape.
+- The benchmark checks that only the two canonical plane buffers remain in the digest cache, then releases the temporary indexes after each simulated collection.
+- **Status: BENCHMARK COMMITTED / LOCAL VALIDATION AND MEASUREMENTS PENDING.** No Go 1.26 execution or performance conclusion is claimed.
+- **Next:** Run the focused benchmark with -benchmem -count=5 and use measured results to guide any production optimization.
+
 ## 2026-12-29 — Increment 5352: cross-index sample digest reuse
 
 - Corrected the cached benchmark's timed loop to pass nil context; increment 5351's prior edit had changed only its setup call, leaving context.Background in the measured loop.
