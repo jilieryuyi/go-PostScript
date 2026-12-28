@@ -2222,102 +2222,111 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		return (index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
 			(end == len(body) || isPDFDelimiter(body[end]))
 	}
-	// The syntax-position scan itself skips complete literal strings,
-	// including nested and escaped parentheses, so no separate prefix
-	// scan is needed for each candidate.
-	isPDFSyntaxPosition := func(body []byte, target int) bool {
-		if target < 0 || target >= len(body) {
+	// newPDFSyntaxPositionScanner creates one incremental lexical scanner
+	// per object body. findPDFStreamStart visits candidates in ascending byte
+	// order, so retaining the cursor and container depths avoids rescanning
+	// the same prefix for every decoy "stream" token.
+	newPDFSyntaxPositionScanner := func(body []byte) func(int) bool {
+		index := 0
+		arrayDepth, dictionaryDepth := 0, 0
+		invalid := false
+		return func(target int) bool {
+			if invalid || target < index || target < 0 || target >= len(body) {
+				return false
+			}
+			for index <= target && index < len(body) {
+				if index&4095 == 0 && !checkScanContext() {
+					return false
+				}
+				switch body[index] {
+				case '[':
+					arrayDepth++
+					index++
+				case ']':
+					if arrayDepth == 0 {
+						invalid = true
+						return false
+					}
+					arrayDepth--
+					index++
+				case '%':
+					for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+						if index&4095 == 0 && !checkScanContext() {
+							return false
+						}
+						index++
+					}
+				case ')':
+					invalid = true
+					return false
+				case '(':
+					depth := 1
+					index++
+					for index < len(body) && depth > 0 {
+						if index&4095 == 0 && !checkScanContext() {
+							return false
+						}
+						switch body[index] {
+						case '\\':
+							index++
+							if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
+								index++
+							}
+						case '(':
+							depth++
+						case ')':
+							depth--
+						}
+						index++
+					}
+					if depth != 0 {
+						invalid = true
+						return false
+					}
+				case '<':
+					if index+1 < len(body) && body[index+1] == '<' {
+						dictionaryDepth++
+						index += 2
+					} else {
+						index++
+						for index < len(body) && body[index] != '>' {
+							if index&4095 == 0 && !checkScanContext() {
+								return false
+							}
+						index++
+						}
+						if index == len(body) {
+							invalid = true
+							return false
+						}
+						index++
+					}
+				case '>':
+					if index+1 < len(body) && body[index+1] == '>' {
+						if dictionaryDepth == 0 {
+							invalid = true
+							return false
+						}
+						dictionaryDepth--
+						index += 2
+					} else {
+						invalid = true
+						return false
+					}
+				default:
+					if index == target {
+						// A stream keyword inside an array or dictionary is
+						// a value, not the object's stream operator.
+						index++
+						return arrayDepth == 0 && dictionaryDepth == 0
+					}
+					index++
+				}
+			}
+			// The target was consumed as part of a comment, string, or
+			// hexadecimal string rather than appearing in PDF syntax.
 			return false
 		}
-		arrayDepth, dictionaryDepth := 0, 0
-		for index := 0; index <= target; {
-			if index&4095 == 0 && !checkScanContext() { return false }
-			switch body[index] {
-			case '[':
-				arrayDepth++
-				index++
-			case ']':
-				if arrayDepth == 0 {
-					return false
-				}
-				arrayDepth--
-				index++
-			case '%':
-				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
-					if index&4095 == 0 && !checkScanContext() { return false }
-					index++
-				}
-			case ')':
-				return false
-			case '(':
-				depth := 1
-				index++
-				for index < len(body) && depth > 0 {
-					if index&4095 == 0 && !checkScanContext() { return false }
-					switch body[index] {
-					case '\\':
-						index++
-						if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
-							index++
-						}
-					case '(':
-						depth++
-					case ')':
-						depth--
-					}
-					index++
-				}
-			case '<':
-				if index+1 < len(body) && body[index+1] == '<' {
-					dictionaryDepth++
-					index += 2
-				} else {
-					index++
-					for index < len(body) && body[index] != '>' {
-						if index&4095 == 0 && !checkScanContext() { return false }
-						index++
-					}
-					if index < len(body) {
-						index++
-					}
-				}
-			case '>':
-				if index+1 < len(body) && body[index+1] == '>' {
-					if dictionaryDepth == 0 {
-						return false
-					}
-					dictionaryDepth--
-					index += 2
-				} else {
-					return false
-				}
-			default:
-				if isPDFStreamKeywordAt(body, index) {
-					streamEnd := index + 6
-					if streamEnd < len(body) && body[streamEnd] == '\r' {
-						streamEnd++
-						if streamEnd < len(body) && body[streamEnd] == '\n' {
-							streamEnd++
-						}
-					} else if streamEnd < len(body) && body[streamEnd] == '\n' {
-						streamEnd++
-					}
-					if target >= streamEnd {
-						return false
-					}
-				}
-				if index == target {
-					// A stream keyword inside an array is an array value,
-					// not the stream operator following an object's dictionary.
-					return arrayDepth == 0 && dictionaryDepth == 0
-				}
-				index++
-			}
-			if index > target {
-				return false
-			}
-		}
-		return false
 	}
 	countPDFDictionaryKeys := func(body []byte, key string) int {
 		count := 0
@@ -2719,6 +2728,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	}
 	findPDFStreamStart := func(body []byte) (int, bool) {
 		streamToken := []byte("stream")
+		syntaxPosition := newPDFSyntaxPositionScanner(body)
 		for searchFrom := 0; searchFrom <= len(body)-len(streamToken); {
 			if !checkScanContext() { return 0, false }
 			searchEnd := searchFrom + 64*1024
@@ -2731,7 +2741,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 			candidate += searchFrom
 			end := candidate + len(streamToken)
-			if !isPDFStreamKeywordAt(body, candidate) || !isPDFSyntaxPosition(body, candidate) {
+			if !isPDFStreamKeywordAt(body, candidate) || !syntaxPosition(candidate) {
 				searchFrom = candidate + 1
 				continue
 			}
