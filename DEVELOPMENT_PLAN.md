@@ -5442,3 +5442,15 @@
 - **Status: BENCHMARK SCENARIO AND FIXTURE ASSERTIONS COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `BenchmarkBuildVectorPagesPDFCombinedResources`.
 - **Validation boundary:** GitHub file editing does not execute Go commands; no formatting, test, benchmark, or vet pass is claimed.
+
+
+## Increment 5176 — remove indirect font-map lookup from ToUnicode deduplication
+
+- [x] Store the candidate CMap payload slice directly in each digest-bucket entry instead of retaining a font-object number solely to recover the payload during byte comparison.
+- [x] Compare candidate payload bytes directly while preserving digest-bucket collision safety and exact byte equality checks.
+- [x] Keep the canonical serialized font objects and ToUnicode stream ownership/indexing unchanged; the retained payload slice is the same immutable input bytes already referenced by the font resource during this synchronous serialization.
+- [x] Reuse the existing distinct-font/shared-ToUnicode regression and the new `unique-font-shared-cmap` benchmark scenario as behavioral/performance coverage.
+- [ ] Run `gofmt -w render/pdf.go`, focused cross-font CMap sharing tests, combined-resource benchmarks with `-benchmem`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: CMap DEDUPLICATION LOOKUP SIMPLIFIED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `pdfToUnicodeReference` and multi-page ToUnicode digest-bucket comparison.
+- **Validation boundary:** GitHub file editing does not execute Go commands; no formatting, test, benchmark, or vet pass is claimed.
