@@ -4270,14 +4270,15 @@ func pdfCrossReferenceSize(objectCount, xrefOffset int) (int, error) {
 		var buffer [20]byte
 		return len(strconv.AppendInt(buffer[:0], int64(value), 10))
 	}
-	size := len("xref\n0 ") + decimalDigits(objectCount+1) +
-		len("\n0000000000 65535 f \n") + objectCount*len("0000000000 00000 n \n") +
+	baseSize := len("xref\n0 ") + decimalDigits(objectCount+1) +
+		len("\n0000000000 65535 f \n") +
 		len("trailer\n<< /Size ") + decimalDigits(objectCount+1) +
 		len(" /Root 1 0 R >>\nstartxref\n") + decimalDigits(xrefOffset) + len("\n%%EOF\n")
-	if size < 0 || objectCount > (maxInt-size)/len("0000000000 00000 n \n") {
+	rowWidth := len("0000000000 00000 n \n")
+	if baseSize < 0 || objectCount > (maxInt-baseSize)/rowWidth {
 		return 0, ErrInvalidOptions
 	}
-	return size, nil
+	return baseSize + objectCount*rowWidth, nil
 }
 
 func growPDFCrossReference(output pdfOutputWriter, objectCount, xrefOffset int) error {
