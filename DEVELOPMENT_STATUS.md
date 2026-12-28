@@ -1,3 +1,11 @@
+## Increment 5264 — PDF content-stream operand boundaries (2026-12-28)
+
+- Added operator-delimited operand collection to prevent text operators from borrowing values across prior operators.
+- Recognized standard PDF content operators as operand boundaries.
+- Enforced exact operand counts/types for the currently validated text operators and added regression coverage for reuse and surplus operands.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local pass is claimed.
+- Next: Review compatibility sections and broader operator operand signatures.
+
 ## Increment 5263 — PDF text rendering mode validation (2026-12-28)
 
 - Restricted Tr to integer values 0 through 7 inclusive.
