@@ -14788,6 +14788,49 @@ func TestPDFSamplePlaneDigestContextMatchesSHA256WithoutContext(t *testing.T) {
 	}
 }
 
+// BenchmarkPDFPageImageSampleSetRepeatedPages compares the common case where
+// pages reuse one immutable source plane with the case where each page owns an
+// equal-but-distinct plane. Page construction is included to account for the
+// memory cost of the distinct-buffer workload.
+func BenchmarkPDFPageImageSampleSetRepeatedPages(b *testing.B) {
+	const pageCount, width, height = 32, 128, 128
+	base := make([]byte, width*height*3)
+	for index := range base {
+		base[index] = byte(index*31 + 7)
+	}
+	for _, sharedBacking := range []bool{true, false} {
+		name := "distinct-equal-buffers"
+		if sharedBacking {
+			name = "shared-backing-buffer"
+		}
+		b.Run(name, func(b *testing.B) {
+			b.ReportAllocs()
+			b.SetBytes(int64(pageCount * len(base)))
+			for iteration := 0; iteration < b.N; iteration++ {
+				pages := make([]pdfVectorPage, pageCount)
+				for pageIndex := range pages {
+					samples := base
+					if !sharedBacking {
+						samples = append([]byte(nil), base...)
+					}
+					pages[pageIndex].images = []pdfImageResource{{
+						Name: fmt.Sprintf("Im%d", pageIndex+1),
+						Width: width, Height: height, RGB: samples,
+						ColorSpace: graphics.ImageColorSpaceRGB,
+					}}
+				}
+				set := newPDFPageImageSampleSet()
+				for pageIndex := range pages {
+					if err := set.sharePageContext(nil, &pages[pageIndex]); err != nil {
+						b.Fatal(err)
+					}
+				}
+				set.release()
+			}
+		})
+	}
+}
+
 func TestPDFPageImageSampleSetMemoizesSharedBackingPlaneDigests(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	samples := []byte{12, 34, 56, 78, 90, 123}
