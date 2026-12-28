@@ -1,3 +1,11 @@
+## Increment 5296 — DeviceN /None tint-input arity regression (2026-12-28)
+
+- Added a focused regression proving that each `/None` entry remains a DeviceN tint-transform input position.
+- The test validates a three-component sampled tint function for `[/None /None /Cyan]` and rejects a two-input interpretation.
+- This is PDF resource-validation coverage only; it does not implement PostScript DeviceN rendering or spot-color output.
+- Status: TEST IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local pass is claimed.
+- Next: Define and implement the PostScript-side color-space execution boundary before claiming end-to-end DeviceN rendering.
+
 ## Increment 5295 — conversion-first plan reconciliation (2026-12-28)
 
 - Reconciled the project plan with the latest development-log increment (5294).

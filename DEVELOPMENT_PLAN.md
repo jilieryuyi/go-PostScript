@@ -1,3 +1,12 @@
+## Increment 5296 — preserve DeviceN /None tint input positions
+
+- [x] Trace the existing PDF DeviceN resource parser and tint-function graph validator; confirm that `/None` is retained in the colorant array and contributes to the sampled function input dimensionality.
+- [x] Add an end-to-end resource-definition regression with two `/None` entries and one ordinary colorant, a three-dimensional sampled tint function, and a negative two-input validation case.
+- [ ] Run gofmt, the focused DeviceN tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.** The connected GitHub editing tools cannot execute Go commands; no test pass is claimed.
+- **Boundary:** This validates PDF DeviceN resource metadata and tint-function arity. It does not add PostScript DeviceN color-space execution or claim spot-color rendering fidelity.
+- **Next:** Implement or explicitly reject unsupported PostScript color-space execution semantics at the interpreter boundary, then connect supported tint transforms to the shared graphics color model.
+
 ## Increment 5295 — restore conversion-first execution order and reconcile plan (2026-12-28)
 
 - [x] Reconcile the plan's recorded development sequence with the latest project status/log increment (5294).

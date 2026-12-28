@@ -69,6 +69,24 @@ func TestPDFDeviceNResourceTintFunctionInputArity(t *testing.T) {
 }
 
 
+
+func TestPDFDeviceNNoneColorantsPreserveTintInputArity(t *testing.T) {
+	// /None occupies a tint-transform input position even though it does not
+	// identify a printable colorant. Do not collapse these entries when
+	// validating the sampled function's multidimensional input domain.
+	function := []byte("<< /FunctionType 0 /Domain [0 1 0 1 0 1] /Size [2 2 2] /BitsPerSample 8 /Range [0 1] /Length 8 >>\nstream\n\x00\x20\x40\x60\x80\xa0\xc0\xff\nendstream")
+	resolve := func(number, generation int) ([]byte, error) {
+		if number != 12 || generation != 0 { return nil, ErrInvalidOptions }
+		return function, nil
+	}
+	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(context.Background(), []byte("/Spot [/DeviceN [/None /None /Cyan] /DeviceGray 12 0 R]"), nil)
+	if err != nil { t.Fatalf("parse DeviceN resource: %v", err) }
+	definition := definitions["Spot"]
+	if aliases["Spot"] != "/DeviceN" || definition.components != 3 || len(definition.colorants) != 3 { t.Fatalf("DeviceN /None entries were not retained as tint inputs: %#v", definition) }
+	if err := validatePDFTintFunctionObjectGraphContext(context.Background(), function, definition.alternateComponents, resolve, definition.components); err != nil { t.Fatalf("three-input sampled tint function rejected: %v", err) }
+	if err := validatePDFTintFunctionObjectGraphContext(context.Background(), function, definition.alternateComponents, resolve, definition.components-1); err == nil { t.Fatal("two-input validation unexpectedly accepted a three-input DeviceN function") }
+}
+
 func TestPDFDeviceNTintFunctionCannotAliasSoftMaskObject(t *testing.T) {
 	pages := []pdfVectorPage{{
 		content: []byte("/Im1 Do\n"),
