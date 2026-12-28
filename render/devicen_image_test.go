@@ -582,3 +582,148 @@ dup /DataSource {
 	}
 }
 
+
+
+// TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph verifies that a
+// truncated mixed-/None DeviceN image is serialized as one RGB image XObject
+// whose /SMask points to the distinct DeviceGray image XObject.
+func TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph(t *testing.T) {
+	const width, height, completeRows = 16, 16, 4
+	firstRow := strings.Repeat("40c080ff", width/2)
+	source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+[/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 %d 0 0] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource {
+  n %d lt { /n n 1 add def <%s> }
+  { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
+} put image
+%%%%EOF
+`, width, height, width, height, width, height, completeRows, firstRow, completeRows))
+
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPDF mixed-/None DeviceN: %v", err)
+	}
+	pdfBytes := output.Bytes()
+	if !bytes.HasPrefix(pdfBytes, []byte("%PDF-")) {
+		t.Fatal("mixed-/None DeviceN PDF has invalid header")
+	}
+
+	// Read the classic xref table so object classification is based on actual
+	// indirect objects, not incidental dictionary-like bytes inside streams.
+	xrefAt := bytes.Index(pdfBytes, []byte("\nxref\n"))
+	if xrefAt < 0 {
+		t.Fatal("PDF has no classic xref table")
+	}
+	xrefAt++
+	var objectCount int
+	if _, err := fmt.Sscanf(string(pdfBytes[xrefAt:]), "xref\n0 %d", &objectCount); err != nil {
+		t.Fatalf("parse xref object count: %v", err)
+	}
+	headerEndRelative := bytes.IndexByte(pdfBytes[xrefAt:], '\n')
+	if headerEndRelative < 0 {
+		t.Fatal("PDF xref subsection header is truncated")
+	}
+	entryAt := xrefAt + headerEndRelative + 1
+	type imageObject struct {
+		number int
+		dict   []byte
+	}
+	var imageObjects []imageObject
+	for number := 1; number < objectCount; number++ {
+		if entryAt+20 > len(pdfBytes) {
+			t.Fatalf("xref entry %d is truncated", number)
+		}
+		var offset, generation int
+		var status byte
+		if _, err := fmt.Sscanf(string(pdfBytes[entryAt:entryAt+20]), "%d %d %c", &offset, &generation, &status); err != nil {
+			t.Fatalf("parse xref entry %d: %v", number, err)
+		}
+		entryAt += 20
+		if status != 'n' {
+			continue
+		}
+		if offset < 0 || offset >= len(pdfBytes) {
+			t.Fatalf("object %d has invalid xref offset %d", number, offset)
+		}
+		objectEndRelative := bytes.Index(pdfBytes[offset:], []byte("\nendobj"))
+		if objectEndRelative < 0 {
+			t.Fatalf("object %d has no endobj marker", number)
+		}
+		objectBytes := pdfBytes[offset : offset+objectEndRelative]
+		streamAt := bytes.Index(objectBytes, []byte("\nstream\n"))
+		dictionary := objectBytes
+		if streamAt >= 0 {
+			dictionary = objectBytes[:streamAt]
+		}
+		if bytes.Contains(dictionary, []byte("/Subtype /Image")) {
+			imageObjects = append(imageObjects, imageObject{number: number, dict: dictionary})
+		}
+	}
+	if len(imageObjects) != 2 {
+		t.Fatalf("PDF image XObject count = %d; want one RGB image plus one soft mask", len(imageObjects))
+	}
+
+	rgbObjects, grayObjects := make(map[int][]byte), make(map[int][]byte)
+	for _, object := range imageObjects {
+		switch {
+		case bytes.Contains(object.dict, []byte("/ColorSpace /DeviceRGB")):
+			rgbObjects[object.number] = object.dict
+		case bytes.Contains(object.dict, []byte("/ColorSpace /DeviceGray")):
+			grayObjects[object.number] = object.dict
+		default:
+			t.Fatalf("image object %d has unexpected color space dictionary: %s", object.number, object.dict)
+		}
+	}
+	if len(rgbObjects) != 1 || len(grayObjects) != 1 {
+		t.Fatalf("PDF image color-space object counts: RGB=%d DeviceGray=%d; want 1 each", len(rgbObjects), len(grayObjects))
+	}
+
+	var rgbObjectNumber, maskObjectNumber int
+	for number, dictionary := range rgbObjects {
+		rgbObjectNumber = number
+		if !bytes.Contains(dictionary, []byte("/Width 16 /Height 16")) {
+			t.Fatalf("RGB image object %d has unexpected dimensions: %s", number, dictionary)
+		}
+		if _, err := fmt.Sscanf(string(dictionary[bytes.Index(dictionary, []byte("/SMask ")):]), "/SMask %d 0 R", &maskObjectNumber); err != nil {
+			t.Fatalf("RGB image object %d has invalid /SMask reference: %v; dictionary=%s", number, err, dictionary)
+		}
+	}
+	if maskObjectNumber == 0 || maskObjectNumber == rgbObjectNumber {
+		t.Fatalf("RGB image object %d references invalid/self soft-mask object %d", rgbObjectNumber, maskObjectNumber)
+	}
+	maskDictionary, ok := grayObjects[maskObjectNumber]
+	if !ok {
+		t.Fatalf("RGB image /SMask references object %d, which is not the DeviceGray image XObject (objects=%v)", maskObjectNumber, grayObjects)
+	}
+	if bytes.Contains(maskDictionary, []byte("/SMask")) {
+		t.Fatalf("DeviceGray soft-mask object %d unexpectedly has its own /SMask: %s", maskObjectNumber, maskDictionary)
+	}
+	if !bytes.Contains(maskDictionary, []byte("/Width 16 /Height 16")) {
+		t.Fatalf("DeviceGray soft-mask object %d has unexpected dimensions: %s", maskObjectNumber, maskDictionary)
+	}
+
+	maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
+	if len(maskSamples) != width*height {
+		t.Fatalf("soft-mask decoded sample count = %d; want %d", len(maskSamples), width*height)
+	}
+	opaque, transparent := 0, 0
+	for _, sample := range maskSamples {
+		switch sample {
+		case 255:
+			opaque++
+		case 0:
+			transparent++
+		default:
+			t.Fatalf("soft-mask sample = %d; want binary alpha 0 or 255", sample)
+		}
+	}
+	if opaque != completeRows*width || transparent != width*(height-completeRows) {
+		t.Fatalf("soft-mask opaque/transparent counts = %d/%d; want %d/%d",
+			opaque, transparent, completeRows*width, width*(height-completeRows))
+	}
+}
