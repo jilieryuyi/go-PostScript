@@ -1,3 +1,11 @@
+## Increment 4980 — Symbol and ZapfDingbats AFM coverage (2026-12-28)
+
+- [x] Add a centralized table-integrity regression for both symbolic Core 14 encodings.
+- [x] Verify every byte-to-glyph entry has a corresponding positive AFM advance, preventing silent zero-width fallback caused by a missing metric key.
+- [ ] Run gofmt, the focused graphics encoding/metric tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.** The user's previously reported full test and vet passes precede this addition.
+- **Next:** Resolve any reported missing AFM entries against the authoritative Core 14 AFM data, preserving intentional .notdef slots as absent from the encoding maps.
+
 ## Increment 4979 — complete Symbol PDF/SVG encoding round-trip (2026-12-28)
 
 - [x] Add a centralized end-to-end regression that walks the complete built-in Symbol byte encoding instead of testing only representative Greek Alpha.
