@@ -14762,6 +14762,40 @@ func TestPDFPageImageSampleSetKeepsDifferentGeometrySeparate(t *testing.T) {
 	}
 }
 
+func TestPDFPageImageSampleSetMemoizesSharedBackingPlaneDigests(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	samples := []byte{12, 34, 56, 78, 90, 123}
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Name: "First", Width: 2, Height: 1, RGB: samples,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Second", Width: 2, Height: 1, RGB: samples,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	if err := set.sharePageContext(context.Background(), &first); err != nil {
+		t.Fatalf("share first page: %v", err)
+	}
+	key := &samples[0]
+	wantDigest := sha256.Sum256(samples)
+	if got, ok := set.sampleDigests[key]; !ok || got != wantDigest {
+		t.Fatal("first page did not retain the source plane digest")
+	}
+	if err := set.sharePageContext(context.Background(), &second); err != nil {
+		t.Fatalf("share second page: %v", err)
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("sample digest cache entries = %d, want 1 for one backing buffer", len(set.sampleDigests))
+	}
+	if &first.images[0].RGB[0] != &second.images[0].RGB[0] {
+		t.Fatal("second page did not reuse the canonical sample plane")
+	}
+	set.release()
+	if set.sampleDigests != nil {
+		t.Fatal("release retained sample backing-buffer digest cache")
+	}
+}
+
 func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	first := pdfVectorPage{images: []pdfImageResource{{
