@@ -18996,24 +18996,24 @@ func BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys(b *testi
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GS128 6 0 R >> /XObject << /Im1 7 0 R >> >> >>",
-		"<< /Length 7 >>\\nstream\\ncontent\\nendstream",
+		"<< /Length 7 >>\nstream\ncontent\nendstream",
 		"<< /Encoding /StandardEncoding /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 0.501961 /CA 0.501961 >>",
-		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask 8 0 R >>\\nstream\\n%s\\nendstream", len(rgbSamples), string(rgbSamples)),
-		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\\nstream\\n%s\\nendstream", len(alphaSamples), string(alphaSamples)),
-		"<< /Length 4 >>\\nstream\\ncmap\\nendstream",
+		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask 8 0 R >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
+		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n%s\nendstream", len(alphaSamples), string(alphaSamples)),
+		"<< /Length 4 >>\nstream\ncmap\nendstream",
 	}
 	const decoyCount = 512
 	var decoys strings.Builder
 	for index := 0; index < decoyCount; index++ {
-		fmt.Fprintf(&decoys, " %% /Length %d\\n /Nested%d << /Length %d >>", 900+index, index, 1800+index)
+		fmt.Fprintf(&decoys, " %% /Length %d\n /Nested%d << /Length %d >>", 900+index, index, 1800+index)
 	}
 	objects[3] = strings.Replace(objects[3], "<< /Length 7 >>", "<<"+decoys.String()+" /Length 7 >>", 1)
 	objectOffsets := make([]int, len(objects)+1)
 	for index, body := range objects {
 		number := index + 1
 		objectOffsets[number] = output.Len()
-		fmt.Fprintf(&output, "%d 0 obj\\n%s\\nendobj\\n", number, body)
+		fmt.Fprintf(&output, "%d 0 obj\n%s\nendobj\n", number, body)
 	}
 	resources := []pdfVectorPageResources{{
 		pageObject: 3,
