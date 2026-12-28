@@ -9850,10 +9850,10 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		"%%Pages: 2\n%%BoundingBox: -10 -5 40 35\n%%EndComments\n" +
 		"%%Page: 1 1\n%%PageBoundingBox: 5 7 25 27\n" +
 		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
-		"2 2 8 [2 0.5 1 3 0 0] <ff000000ff00000000ffffffffff00> false 3 colorimage\nshowpage\n" +
+		"2 2 8 [2 0.5 1 3 0 0] <ff000000ff000000ffffff00> false 3 colorimage\nshowpage\n" +
 		"%%Page: 2 2\n%%PageBoundingBox: -5 -2 15 18\n" +
 		"newpath -3 0 moveto 5 0 lineto 5 8 lineto -3 8 lineto closepath clip\n" +
-		"2 2 8 [2 0.5 1 3 1 0] <0000ffff000000ff0000ffff00> false 3 colorimage\nshowpage\n%%EOF\n")
+		"2 2 8 [2 0.5 1 3 1 0] <00ffffff00ffffffff000000> false 3 colorimage\nshowpage\n%%EOF\n")
 
 	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
 	if err != nil {
@@ -9981,8 +9981,12 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		}
 		streamAt := dictionaryStart + streamRelative + len("\nstream\n")
 		dictionary := string(pdfOutput.Bytes()[dictionaryStart:streamAt])
+		lengthAt := strings.Index(dictionary, "/Length ")
+		if lengthAt < 0 {
+			t.Fatalf("PDF object %d has no stream length", objectNumber)
+		}
 		var compressedLength int
-		if _, err := fmt.Sscanf(dictionary[strings.Index(dictionary, "/Length "):], "/Length %d", &compressedLength); err != nil ||
+		if _, err := fmt.Sscanf(dictionary[lengthAt:], "/Length %d", &compressedLength); err != nil ||
 			compressedLength < 0 || streamAt+compressedLength > pdfOutput.Len() {
 			t.Fatalf("PDF object %d has invalid stream length %d: %v", objectNumber, compressedLength, err)
 		}
