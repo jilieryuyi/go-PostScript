@@ -6877,3 +6877,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Applied it to xref start validation, each object offset, and the xref suffix-size preflight, keeping serializer and validator limits consistent.
 - Added portable boundary coverage including maximum platform int and the exact ten-digit boundary when representable.
 - Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
+
+## 2026-12-28 — PDF validator xref boundary consistency
+
+- Applied validPDFClassicXrefOffset to resource-object and indirect-reference validation, extending the shared ten-digit classic-xref boundary beyond output sizing and xref-table parsing.
+- Added regression coverage for negative/zero xref boundaries and disconnected cyclic indirect-object groups, which must remain unreachable from the catalog root and be rejected.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
