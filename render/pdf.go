@@ -1849,7 +1849,7 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 				return pdfColorSpaceDefinition{},end,ErrInvalidOptions
 			}
 			var attrErr error
-			attributeFunctions, colorantsObject, attrErr = validatePDFDeviceNAttributesDictionaryContext(ctx, attributesBody, values[1].names, resolveObject)
+			attributeFunctions, colorantsObject, attrErr = validatePDFDeviceNAttributesDictionaryContext(ctx, attributesBody, resolveObject)
 			if attrErr != nil { return pdfColorSpaceDefinition{},end,attrErr }
 		}
 		colorants:=append([]string(nil),values[1].names...)
@@ -1862,7 +1862,7 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 // validatePDFDeviceNAttributesDictionaryContext validates the supported
 // DeviceN attributes subset. Process and mixing-hint semantics remain
 // unsupported and are rejected rather than silently ignored.
-func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, colorants []string, resolveObject func(int, int) ([]byte, error)) ([]pdfColorSpaceDefinition, int, error) {
+func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, resolveObject func(int, int) ([]byte, error)) ([]pdfColorSpaceDefinition, int, error) {
 	if len(body) < 4 || len(body) > 1<<20 || !bytes.HasPrefix(body, []byte("<<")) {
 		return nil, 0, ErrInvalidOptions
 	}
