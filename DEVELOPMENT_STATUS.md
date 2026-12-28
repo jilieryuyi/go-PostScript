@@ -1,3 +1,11 @@
+## Increment 5260 — PDF text operand validation (2026-12-28)
+
+- Added numeric operand validation for Tc/Tw/Tz/TL/Tr/Ts, Td/TD, and Tm, while preserving BT/ET scope enforcement.
+- Added malformed operand regression cases in the existing render tests.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local validation pass is claimed.
+- Boundary: Tj/TJ and quote-operator string/array operands remain outside this increment because the current PDF content tokenizer omits composite operand tokens.
+- Next: Preserve typed PDF string/array operands in tokenization and validate text-showing operand contracts.
+
 ## Increment 5259 — PDF text-operator scope validation (2026-12-28)
 
 - Extended PDF content validation to require text-state, positioning, and text-showing operators to appear inside BT/ET.
