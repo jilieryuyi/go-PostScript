@@ -8326,7 +8326,7 @@ func TestValidatePDFResourceObjectTypesRejectsNestedSoftMask(t *testing.T) {
 		5: {Width: 1, Height: 1, RGB: []byte{10, 20, 30}, Alpha: []byte{128},
 			ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5, SoftMaskObjectNumber: maskObject},
 	}
-	if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset, payloads); !errors.Is(err, ErrInvalidOptions) {
+	if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset+len(" /SMask 5 0 R"), payloads); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("nested soft-mask dictionary validation error = %v; want ErrInvalidOptions", err)
 	}
 }
