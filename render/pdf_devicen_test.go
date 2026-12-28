@@ -151,3 +151,35 @@ func TestPDFDeviceNTintFunctionCannotAliasSoftMaskObject(t *testing.T) {
 		t.Fatalf("DeviceN tint function aliasing a soft-mask object error=%v; want ErrInvalidOptions", err)
 	}
 }
+
+
+func TestPDFDeviceNValidMultiInputTintFunctionObjectGraph(t *testing.T) {
+	var pdf bytes.Buffer
+	pdf.WriteString("%PDF-1.7\n")
+	offsets := make([]int, 6)
+	objects := []string{
+		"",
+		"<< /Type /Catalog /Pages 2 0 R >>",
+		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+		"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << /ColorSpace << /Spot [/DeviceN [/Cyan /Magenta] /DeviceGray 5 0 R] >> >> /Contents 4 0 R >>",
+		"<< /Length 0 >>\nstream\n\nendstream",
+		"<< /FunctionType 0 /Domain [0 1 0 1] /Size [2 2] /BitsPerSample 8 /Range [0 1] /Length 4 >>\nstream\n\x00\x40\x80\xff\nendstream",
+	}
+	for number := 1; number < len(objects); number++ {
+		offsets[number] = pdf.Len()
+		fmt.Fprintf(&pdf, "%d 0 obj\n%s\nendobj\n", number, objects[number])
+	}
+	xrefOffset := pdf.Len()
+	fmt.Fprintf(&pdf, "xref\n0 %d\n", len(objects))
+	pdf.WriteString("0000000000 65535 f \n")
+	for number := 1; number < len(offsets); number++ {
+		fmt.Fprintf(&pdf, "%010d 00000 n \n", offsets[number])
+	}
+	fmt.Fprintf(&pdf, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(objects), xrefOffset)
+
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4}}
+	err := validatePDFResourceObjectTypesContext(nil, pdf.Bytes(), offsets, resources, xrefOffset, map[int]pdfImageResource{})
+	if err != nil {
+		t.Fatalf("valid two-input DeviceN PDF object graph rejected: %v", err)
+	}
+}
