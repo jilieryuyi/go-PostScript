@@ -150,28 +150,31 @@ func (set *pdfPageImageSampleSet) shareSamplePlaneContext(ctx context.Context, i
 	if len(samples) == 0 {
 		return sharePDFImageSamplePlaneWithDigestContext(ctx, index, width, height, samples)
 	}
-	if set.sampleDigests == nil {
-		set.sampleDigests = make(map[pdfImageSampleDigestCacheKey][32]byte)
-	}
 	key := pdfImageSampleDigestCacheKey{first: &samples[0], length: len(samples)}
-	digest, ok := set.sampleDigests[key]
-	if !ok {
+	digest, cached := set.sampleDigests[key]
+	if !cached {
 		var err error
 		digest, err = pdfSamplePlaneDigestContext(ctx, samples)
 		if err != nil {
 			return nil, [32]byte{}, err
 		}
-		set.sampleDigests[key] = digest
 	}
 	shared, sharedDigest, err := sharePDFImageSamplePlaneWithKnownDigestContext(ctx, index, width, height, samples, digest)
 	if err != nil {
 		return nil, [32]byte{}, err
 	}
+	// Publish a newly computed digest only after canonicalization succeeds.
+	// A cancellation during collision comparison must not leave a partial
+	// operation's cache entry behind.
 	// A distinct buffer that deduplicates to an existing canonical plane is
-	// no longer referenced by the page resource. Do not let the digest cache
-	// keep that discarded backing array alive until document collection ends.
+	// no longer referenced by the page resource, so do not retain its digest.
 	if len(shared) > 0 && &shared[0] != key.first {
 		delete(set.sampleDigests, key)
+	} else if !cached {
+		if set.sampleDigests == nil {
+			set.sampleDigests = make(map[pdfImageSampleDigestCacheKey][32]byte)
+		}
+		set.sampleDigests[key] = digest
 	}
 	return shared, sharedDigest, nil
 }

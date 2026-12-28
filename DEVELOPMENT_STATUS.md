@@ -1,3 +1,13 @@
+## Increment 5354 — make PDF sample digest caching cancellation-atomic
+
+- [x] Delay publishing a newly computed sample-buffer digest until canonical-plane comparison completes successfully.
+- [x] Add a deterministic mid-comparison cancellation regression using a multi-chunk equal-but-distinct sample buffer.
+- [x] Assert cancellation leaves the canonical plane index unchanged and does not cache the rejected candidate buffer.
+- [ ] Run gofmt, focused sample-sharing tests, render/VM tests, the full suite, and vet with Go 1.26.
+- **Status: CANCELLATION-ATOMIC CACHE UPDATE IMPLEMENTED / LOCAL VALIDATION PENDING.** No Go execution is available in this editing environment; no formatting, test, or vet pass is claimed.
+- **Boundary:** Covers cancellation during the second chunk of an equality comparison after digest calculation. It does not claim concurrent mutation safety; sample buffers remain required to be immutable during sharing.
+- **Next:** Validate the cancellation regression and prior digest-cache lifecycle tests, then continue page-selection and multi-page resource-lifetime coverage.
+
 ## Increment 5353 — benchmark multi-page PDF sample sharing and cache retention
 
 - [x] Add an eight-page RGB-plus-alpha benchmark for repeated references to the same immutable sample buffers.

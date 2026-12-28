@@ -716,6 +716,67 @@ func TestPDFPageImageSampleSetReusesDigestAcrossPlaneIndexes(t *testing.T) {
 	}
 }
 
+type pdfSamplePlaneCancelContext struct {
+	context.Context
+	calls     int
+	cancelAt  int
+}
+
+func (ctx *pdfSamplePlaneCancelContext) Err() error {
+	ctx.calls++
+	if ctx.calls >= ctx.cancelAt {
+		return context.Canceled
+	}
+	return nil
+}
+
+// TestPDFPageImageSampleSetCancellationDuringCollisionDoesNotCacheDigest
+// verifies that cancellation in the byte-comparison phase leaves both the
+// canonical plane index and the candidate buffer's digest cache unchanged.
+func TestPDFPageImageSampleSetCancellationDuringCollisionDoesNotCacheDigest(t *testing.T) {
+	const sampleSize = 2 * pdfSamplePlaneChunkSize
+	original := make([]byte, sampleSize)
+	for i := range original {
+		original[i] = byte(i*17 + i/251)
+	}
+	duplicate := append([]byte(nil), original...)
+	set := newPDFPageImageSampleSet()
+	index := make(map[[32]byte][]pdfImageSamplePlaneReference)
+
+	if _, _, err := set.shareSamplePlaneContext(context.Background(), index, sampleSize, 1, original); err != nil {
+		t.Fatalf("seed canonical sample plane: %v", err)
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("seed digest cache entries = %d; want 1", len(set.sampleDigests))
+	}
+
+	// Calls 1–3 check entry and hash chunks, 4–5 enter canonicalization,
+	// and 6–7 check the two equality chunks. Cancel on the second compare chunk.
+	ctx := &pdfSamplePlaneCancelContext{Context: context.Background(), cancelAt: 7}
+	_, _, err := set.shareSamplePlaneContext(ctx, index, sampleSize, 1, duplicate)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("collision comparison cancellation error = %v; want context.Canceled", err)
+	}
+	if ctx.calls != ctx.cancelAt {
+		t.Fatalf("context Err calls = %d; want cancellation at %d", ctx.calls, ctx.cancelAt)
+	}
+	if len(index) != 1 {
+		t.Fatalf("canonical digest buckets after cancellation = %d; want 1", len(index))
+	}
+	for _, candidates := range index {
+		if len(candidates) != 1 || &candidates[0].samples[0] != &original[0] {
+			t.Fatal("canceled collision comparison changed the canonical sample index")
+		}
+	}
+	candidateKey := pdfImageSampleDigestCacheKey{first: &duplicate[0], length: len(duplicate)}
+	if _, exists := set.sampleDigests[candidateKey]; exists {
+		t.Fatal("canceled collision comparison published the candidate digest")
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("digest cache entries after cancellation = %d; want only the original buffer", len(set.sampleDigests))
+	}
+}
+
 func TestPDFPageImageSampleSetCancellationDoesNotMutateIndexes(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	index := make(map[[32]byte][]pdfImageSamplePlaneReference)

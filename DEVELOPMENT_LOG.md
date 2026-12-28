@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5354: cancellation-atomic PDF sample digest cache
+
+- Changed sample digest memoization so a newly calculated digest is published only after canonical-plane lookup and byte comparison succeed. If comparison is canceled, the candidate digest is not retained.
+- Added a deterministic regression with a two-chunk equal-but-distinct sample buffer. The context cancels during the second comparison chunk; the test checks that the canonical index still points only to the original buffer and that the candidate digest is absent.
+- This preserves successful same-buffer digest reuse and duplicate-buffer eviction while making the canceled operation atomic with respect to the digest cache.
+- **Status: PRODUCTION CHANGE AND REGRESSION COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** No gofmt, test, or vet pass is claimed.
+- **Next:** Run the focused sample-sharing tests and render/VM/full/vet checks; then inspect page-selection and multi-page resource-lifetime boundaries.
+
 ## 2026-12-29 — Increment 5353: multi-page PDF sample-sharing benchmark
 
 - Added an eight-page RGB-plus-alpha benchmark with two workloads: repeated use of the same immutable sample buffers and equal-content separately allocated buffers.
