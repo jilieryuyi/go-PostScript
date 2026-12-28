@@ -1,3 +1,15 @@
+## Increment 5192 — cover Gray and alpha planes in cross-page sharing benchmark
+
+- [x] Extend the multi-page sample-sharing benchmark to cover RGB+alpha and Gray+alpha resources independently.
+- [x] Compare shared immutable backing buffers with equal-but-distinct per-page color and alpha buffers for both color spaces.
+- [x] Keep page/resource construction, canonicalization, and temporary-index release inside the measured workload; report allocation metrics.
+- [ ] Run gofmt and `go test ./render -run '^$' -bench '^BenchmarkPDFPageImageSampleSetRepeatedPages$' -benchmem` on this exact revision.
+- [ ] Run focused RGB/Gray/alpha sample-sharing and PDF serialization regressions, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: BENCHMARK COVERAGE EXTENDED / MEASUREMENTS AND LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkPDFPageImageSampleSetRepeatedPages`.
+- **Coverage:** Four sub-benchmarks exercise RGB+alpha and Gray+alpha, each with shared-pointer and distinct-equal-buffer variants. No performance improvement is claimed until measured locally.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. CI is not consulted.
+
 ## Increment 5191 — benchmark cross-page PDF sample-plane sharing
 
 - [x] Add a focused allocation-reporting benchmark for 32-page RGB workloads with either one shared immutable backing buffer or equal-but-distinct per-page buffers.
