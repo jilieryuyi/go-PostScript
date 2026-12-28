@@ -5917,3 +5917,14 @@
 - **Status: REGRESSION FIXTURE COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
 - **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Validation boundary:** No Go commands were run in this editing session.
+
+
+## Increment 5223 — duplicate top-level PDF length-key validation
+
+- [x] Pair the valid repeated-decoy fixture with a malformed stream dictionary containing two actual top-level `/Length` keys.
+- [x] Adjust downstream xref offsets after expanding the malformed fixture and require `ErrInvalidOptions`.
+- [ ] Run gofmt, focused `TestValidatePDFResourceObjectTypes`, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- [ ] Benchmark large dictionaries with repeated target-key decoys and record `-benchmem` results before making further scanner/counting changes.
+- **Status: DUPLICATE-KEY REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
+- **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Validation boundary:** No Go commands were run in this editing session.
