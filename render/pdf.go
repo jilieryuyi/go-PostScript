@@ -4679,6 +4679,21 @@ func buildVectorPagesPDFContext(ctx context.Context, pages []pdfVectorPage, widt
 	return buildVectorPagesPDFWithOutputLimitContext(ctx, pages, width, height, 0)
 }
 
+const maxInitialPDFResourceIndexCapacity = 1024
+
+// pdfInitialResourceIndexCapacity bounds speculative map allocation when a
+// document has many page-local references to a small set of shared resources.
+// Maps still grow normally when a document contains more distinct resources.
+func pdfInitialResourceIndexCapacity(referenceCount int) int {
+	if referenceCount <= 0 {
+		return 0
+	}
+	if referenceCount > maxInitialPDFResourceIndexCapacity {
+		return maxInitialPDFResourceIndexCapacity
+	}
+	return referenceCount
+}
+
 func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages []pdfVectorPage, width, height float64, maxOutputBytes int64) ([]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -4714,24 +4729,26 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
-	fontObjects := make(map[int]pdfSerializedFont, fontReferenceCount)
+	indexCapacity := pdfInitialResourceIndexCapacity(fontReferenceCount)
+	imageIndexCapacity := pdfInitialResourceIndexCapacity(imageResourceCount)
+	fontObjects := make(map[int]pdfSerializedFont, indexCapacity)
 	// The total number of page image references is a safe upper bound for
 	// distinct image objects. Pre-size the two hot indexes so unique-image
 	// documents do not repeatedly grow and rehash them during discovery.
-	sharedImages := make(map[[32]byte]int, imageResourceCount)
+	sharedImages := make(map[[32]byte]int, imageIndexCapacity)
 	// Collision chains retain resource slice headers directly, avoiding a
 	// second object-table lookup for every full digest collision. The primary
 	// digest indexes stay compact object-number maps for the common path.
 	imageCollisions := make(map[[32]byte][]pdfImageResource)
-	imageObjects := make(map[int]pdfImageResource, imageResourceCount)
+	imageObjects := make(map[int]pdfImageResource, imageIndexCapacity)
 	sharedSoftMasks := make(map[[32]byte]int)
 	softMaskCollisions := make(map[[32]byte][]pdfImageResource)
-	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry, fontReferenceCount)
-	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, fontReferenceCount)
+	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry, indexCapacity)
+	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, indexCapacity)
 	// ToUnicode CMaps are independent PDF stream objects. Deduplicate them
 	// across otherwise distinct font dictionaries when their exact payloads
 	// match; the digest is only a bucket key, never an equality proof.
-	sharedToUnicode := make(map[[32]byte][]pdfToUnicodeReference, fontReferenceCount)
+	sharedToUnicode := make(map[[32]byte][]pdfToUnicodeReference, indexCapacity)
 	sharedAlphas := make(map[uint8]int)
 	// Font names are consumed in-page and sorted deterministically. The
 	// context-aware collector bounds cancellation latency during map scans.
