@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5345: mixed /None DeviceN Decode with truncated packed rows
+
+- Added a procedure-backed 16×16 DeviceN image with colorants `[/None /Blue]` and non-default Decode `[0 1 0 0.5]`. The TintTransform uses the second tint for green output, making tint-slot misalignment observable.
+- The data source yields four complete scanlines, one byte of the following scanline, then EOF. PNG and SVG embedded PNG assertions require exact 96/128 green samples and a transparent remainder; JPEG checks green content and white compositing; PDF checks exact DeviceRGB sample counts and soft-mask alpha counts.
+- No production code changed; this is a cross-backend regression test.
+- **Status: TEST ADDED / LOCAL VALIDATION PENDING.** This environment has no local Go 1.26 checkout. No gofmt, test, or vet pass is claimed.
+- **Next:** Run the focused test and accumulated DeviceN/packed-image regressions under Go 1.26; resolve any observed failures before expanding `/None` truncation to additional bit depths.
+
 ## 2026-12-29 — Increment 5344: packed DeviceN truncation across public renderers
 
 - Added four procedure-backed DeviceN EPS fixtures at 1/2/4/8 bits per component. Row widths and packed byte sequences exercise per-row padding; each source returns one complete green row, one byte of the next row, and then EOF.
