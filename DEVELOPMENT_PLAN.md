@@ -6901,3 +6901,15 @@
 - **Code:** render/pdf.go, isPDFCalculatorFunctionOperator, validatePDFCalculatorProgramContext, validatePDFType4CalculatorTintFunctionContext, and FunctionType 4 dispatch in validatePDFSeparationTintFunctionObjectContext. Tests: render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
 - **Boundary:** This is lexical/structural validation only; calculator stack semantics, operand counts, runtime execution, and output-value verification are not implemented. The accepted operator set is an explicit subset. Streams are restricted to direct /Length and either no filter or FlateDecode; DecodeParms and other filters are rejected. Calculator program and decoded stream data are each bounded to 1 MiB.
 - **Next:** Add calculator stack-effect analysis for the accepted operator subset and verify that each reachable execution path leaves exactly the required output component count; then validate FunctionType 3 child-function input/output compatibility and begin DeviceN resource definitions.
+
+
+## Increment 5274 — strengthen FunctionType 4 dictionary boundary regressions
+
+- [x] Extend the existing grouped FunctionType 4 regression table with missing, empty, reversed, and duplicate Domain/Range-related dictionary cases.
+- [x] Cover missing and duplicate Length entries and duplicate FunctionType entries.
+- [x] Keep the additions in the existing PDF render test file rather than creating per-feature test files.
+- [ ] Run gofmt, the focused FunctionType 4 test, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: REGRESSION CASES ADDED / LOCAL VALIDATION PENDING.** GitHub source editing was used; this environment did not execute Go commands, so no test or formatting pass is claimed.
+- **Code:** render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
+- **Scope:** This increment hardens test coverage for malformed Type 4 function dictionaries. It does not implement calculator stack execution or tint-function evaluation; the FunctionType 4 program validator remains lexical/structural only.
+- **Next:** Implement bounded stack-effect analysis for the supported calculator operator subset, including branch stack consistency for if and ifelse, before claiming semantic validation.
