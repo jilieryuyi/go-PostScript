@@ -19933,3 +19933,12 @@ The initial inventory note overstated the object package production-file count. 
 - Commands must be tailored to changed packages/files and new regressions, with Go 1.26 verified before execution; focused tests, full `go test ./...`, and `go vet ./...` are included as appropriate.
 - The developer must not claim a command passed without observing its output, and must state when validation is a prerequisite for further work.
 - This increment changes documentation only; it does not claim any source-code or test-suite result.
+
+## 2026-12-29 — Post-commit test command format rule
+
+- Updated the mandatory post-commit test handoff policy: user-facing validation instructions must contain simple Go commands only, one command per line.
+- Examples include `gofmt -w path/to/file.go`, focused `go test` invocations, `go test ./...`, and `go vet ./...`.
+- Explicitly prohibited Go-version detection scripts, shell `case`/conditional blocks, environment-probing wrappers, and backslash line continuations.
+- The Go 1.26 target may be stated in prose; it must not be turned into a shell preflight script in the user-facing command list.
+- Recorded the requirement in `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`. This is documentation-only and does not claim validation of the latest code test.
+
