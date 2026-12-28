@@ -6540,3 +6540,18 @@
 - **Repair commit:** `0724e113ebe32b905ddb12997ea4056c0fd3da25`.
 - **Latest documentation commit before this entry:** `f74c1a828f0f03e9d1760296f70359ae7caf9ad4`.
 - **Validation boundary:** GitHub source inspection only. No local Go test, vet, or CI execution is claimed.
+
+
+## Increment 5238 — add a repeatable local PDF source preflight (2026-12-28)
+
+- [x] Add `scripts/verify-pdf-source.ps1` to diagnose the recurring mismatch before compiling PDF tests.
+- [x] Report the repository root, resolved `go env GOMOD`, current branch, HEAD, `origin/main`, and worktree status.
+- [x] Verify the active Go module resolves to this checkout's root `go.mod`.
+- [x] Count the required declarations in the actual local `render/pdf.go`: the `countPDFDictionaryKeys` closure, the `pdfObjectExtent` type, and `sortPDFObjectExtentsContext`; require exactly one of each.
+- [x] Stop with an actionable error if the local source is missing a helper or contains duplicate declarations; do not modify or discard local files.
+- [ ] Run `git fetch origin` and then `.scripts\verify-pdf-source.ps1` in the affected Windows checkout. Fetch is deliberately separate so the script never changes the user's refs or worktree.
+- [ ] If HEAD differs from `origin/main`, inspect `git status` and commit ancestry; fast-forward only when the worktree is clean and the branch is intended to follow main.
+- [ ] After preflight passes, rerun `go test ./render -run 'TestPDFImageResourcesEqual' -v -timeout=60s`, then the broader render/package tests.
+- **Status: REPEATABLE LOCAL DIAGNOSTIC ADDED / USER CHECKOUT STILL NEEDS PREFLIGHT.**
+- **Diagnostic commit:** `924ae77a32d39c022e297b9b90d173033b29b901`.
+- **Validation boundary:** Script and plan were committed through GitHub source operations. The PowerShell script and Go tests were not executed in this session; CI is not consulted.
