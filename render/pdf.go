@@ -2372,6 +2372,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 			break
 		}
+		index = first
 		if !invalid && (first+1 >= len(body) || body[first] != '<' || body[first+1] != '<') { depth = 1 }
 		return func(target int) bool {
 			if invalid || target < index || target < 0 || target >= len(body) || body[target] != '/' { return false }
