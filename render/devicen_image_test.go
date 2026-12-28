@@ -689,7 +689,11 @@ dup /DataSource {
 		if !bytes.Contains(dictionary, []byte("/Width 16 /Height 16")) {
 			t.Fatalf("RGB image object %d has unexpected dimensions: %s", number, dictionary)
 		}
-		if _, err := fmt.Sscanf(string(dictionary[bytes.Index(dictionary, []byte("/SMask ")):]), "/SMask %d 0 R", &maskObjectNumber); err != nil {
+		maskReferenceAt := bytes.Index(dictionary, []byte("/SMask "))
+		if maskReferenceAt < 0 {
+			t.Fatalf("RGB image object %d has no /SMask reference: %s", number, dictionary)
+		}
+		if _, err := fmt.Sscanf(string(dictionary[maskReferenceAt:]), "/SMask %d 0 R", &maskObjectNumber); err != nil {
 			t.Fatalf("RGB image object %d has invalid /SMask reference: %v; dictionary=%s", number, err, dictionary)
 		}
 	}
