@@ -39071,13 +39071,20 @@ func TestValidatePDFType0SampledTintFunction(t *testing.T) {
 
 func TestValidatePDFType4CalculatorTintFunction(t *testing.T) {
 	makeStream:=func(program []byte,filter string)[]byte{return []byte(fmt.Sprintf("<< /FunctionType 4 /Domain [0 1] /Range [0 1] /Length %d %s >>\nstream\n%s\nendstream",len(program),filter,program))}
-	plain:=makeStream([]byte("{ 0.5 }"),"")
+	plain:=makeStream([]byte("{ pop 0.5 }"),"")
 	var compressed bytes.Buffer
-	writer:=zlib.NewWriter(&compressed);if _,err:=writer.Write([]byte("{ 0.5 }"));err!=nil{t.Fatal(err)};if err:=writer.Close();err!=nil{t.Fatal(err)}
+	writer:=zlib.NewWriter(&compressed);if _,err:=writer.Write([]byte("{ pop 0.5 }"));err!=nil{t.Fatal(err)};if err:=writer.Close();err!=nil{t.Fatal(err)}
 	flate:=makeStream(compressed.Bytes(),"/Filter /FlateDecode")
 	deep:=[]byte(strings.Repeat("{",33)+strings.Repeat("}",33))
 	tests:=[]struct{name string;body []byte;components int;wantErr bool}{
 		{name:"valid calculator program",body:plain},
+		{name:"valid arithmetic stack effect",body:makeStream([]byte("{ 2 mul }"),"")},
+		{name:"valid conditional with balanced stack",body:makeStream([]byte("{ true { pop 0.5 } if }"),"")},
+		{name:"valid ifelse with matching branch depth",body:makeStream([]byte("{ true { pop 0.5 } { pop 0.25 } ifelse }"),"")},
+		{name:"stack underflow",body:makeStream([]byte("{ pop pop 0.5 }"),""),wantErr:true},
+		{name:"wrong calculator output count",body:makeStream([]byte("{ 0.5 }"),""),wantErr:true},
+		{name:"ifelse branch stack mismatch",body:makeStream([]byte("{ true { pop 0.5 } { 0.5 } ifelse }"),""),wantErr:true},
+		{name:"dynamic stack operator rejected",body:makeStream([]byte("{ 1 index }"),""),wantErr:true},
 		{name:"missing Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1] "),nil),wantErr:true},
 		{name:"empty Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1]"),[]byte("/Domain []")),wantErr:true},
 		{name:"reversed Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1]"),[]byte("/Domain [1 0]")),wantErr:true},
