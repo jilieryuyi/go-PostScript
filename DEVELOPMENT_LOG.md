@@ -1,3 +1,12 @@
+## 2026-12-29 — Increment 5333: PostScript DeviceN /None colorant semantics
+
+- Permit repeated `/None` entries in PostScript DeviceN colorant arrays while continuing to reject `/All`, empty names, and duplicate ordinary colorants.
+- Preserve every declared tint position when a DeviceN TintTransform includes `/None` alongside ordinary colorants.
+- Treat an all-`/None` DeviceN color space as no-output: validate component arity and tint ranges, but do not invoke its TintTransform or change the current paint.
+- Add graphics-state and VM source regressions for mixed/repeated `/None`, all-`/None`, path painting, and image/mask suppression.
+- **Status: IMPLEMENTED / LOCAL VALIDATION BLOCKED BY ENVIRONMENT.** Changes are committed directly to `main`; this runtime has no checked-out repository and cannot resolve github.com for a local clone. No Go test, gofmt, or vet pass is claimed.
+- **Next:** Verify this increment with Go 1.26 locally, then extend real PS/EPS corpus checks for DeviceN images and alternate-color rendering.
+
 ## 2026-12-28 — Increment 5332: verify independent PDF resource sharing
 
 - Added a three-page vector-PDF regression test varying RGB and alpha independently.
