@@ -2321,14 +2321,18 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				default:
 					if index == target {
 						if arrayDepth == 0 && dictionaryDepth == 0 && isPDFStreamKeywordAt(body, index) {
-							blockedUntil = index + len("stream")
-							if blockedUntil < len(body) && body[blockedUntil] == '\r' {
-								blockedUntil++
-								if blockedUntil < len(body) && body[blockedUntil] == '\n' {
-									blockedUntil++
+							streamEnd := index + len("stream")
+							// Only an EOL-terminated stream token can begin a
+							// payload. A bare top-level "stream" value followed
+							// by other syntax must not hide a later real operator.
+							if streamEnd < len(body) && body[streamEnd] == '\r' {
+								streamEnd++
+								if streamEnd < len(body) && body[streamEnd] == '\n' {
+									streamEnd++
 								}
-							} else if blockedUntil < len(body) && body[blockedUntil] == '\n' {
-								blockedUntil++
+								blockedUntil = streamEnd
+							} else if streamEnd < len(body) && body[streamEnd] == '\n' {
+								blockedUntil = streamEnd + 1
 							}
 						}
 						// A stream keyword inside an array or dictionary is
