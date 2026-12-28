@@ -6017,3 +6017,16 @@
 - **Status: EXTGSTATE REQUIRED-KEY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, `pdfDictionaryEntryMatches` and ExtGState validation; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Scope:** Value matching now verifies a unique top-level key in one scan. Optional-key count checks elsewhere remain intact until their absence/presence semantics can be safely consolidated.
+
+
+## Increment 5231 — single-pass image and soft-mask dictionary validation (2026-12-28)
+
+- [x] Reuse unique-key value matching for required image dictionary fields (`Type`, `Subtype`, `Width`, `Height`, `ColorSpace`, `BitsPerComponent`, and `Filter`) instead of separately counting and matching each key.
+- [x] Consolidate the required soft-mask field checks in the same way, retaining value validation for type, subtype, dimensions, color space, bit depth, and filter.
+- [x] Validate the image `/SMask` reference through unique-key value matching rather than a separate count and match scan.
+- [x] Preserve count checks for optional image/soft-mask keys because absence is meaningful, and retain existing duplicate-key regression cases for image metadata, soft-mask metadata, and `/SMask`.
+- [ ] Run `gofmt -w render/pdf.go` and focused image/soft-mask PDF validation tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: REQUIRED IMAGE/SOFT-MASK KEY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, image and soft-mask validation in `validatePDFResourceObjectTypes`; existing regression cases in `render/render_test.go`.
+- **Scope:** Optional-key counts remain explicit to preserve missing-versus-present semantics. No runtime performance claim is made.
