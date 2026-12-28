@@ -1848,73 +1848,78 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 	if len(body) < 4 || len(body) > 1<<20 || !bytes.HasPrefix(body, []byte("<<")) {
 		return nil, ErrInvalidOptions
 	}
-	if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return nil, err }
+	}
 	seen := make(map[string]bool, 2)
-	subtypeValid := false
-	colorantsPresent := false
+	subtypeValid, colorantsPresent := false, false
 	for index := 2; ; {
 		var err error
 		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
-		if err != nil { return err }
+		if err != nil { return nil, err }
 		if index+1 < len(body) && body[index] == '>' && body[index+1] == '>' {
 			index += 2
 			index, err = skipPDFTriviaContext(ctx, body, index, len(body))
-			if err != nil || index != len(body) { return ErrInvalidOptions }
+			if err != nil || index != len(body) { return nil, ErrInvalidOptions }
 			break
 		}
-		if index >= len(body) || body[index] != '/' { return ErrInvalidOptions }
+		if index >= len(body) || body[index] != '/' { return nil, ErrInvalidOptions }
 		keyStart := index + 1
 		index = keyStart
 		for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
 		keyBytes, valid := decodePDFName(body[keyStart:index])
 		key := string(keyBytes)
-		if !valid || (key != "Subtype" && key != "Colorants") || seen[key] { return ErrInvalidOptions }
+		if !valid || (key != "Subtype" && key != "Colorants") || seen[key] { return nil, ErrInvalidOptions }
 		seen[key] = true
 		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
-		if err != nil { return err }
+		if err != nil { return nil, err }
 		if key == "Subtype" {
-			if index >= len(body) || body[index] != '/' { return ErrInvalidOptions }
+			if index >= len(body) || body[index] != '/' { return nil, ErrInvalidOptions }
 			valueStart := index + 1
 			index = valueStart
 			for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
 			value, ok := decodePDFName(body[valueStart:index])
-			if !ok || string(value) != "DeviceN" { return ErrInvalidOptions }
+			if !ok || string(value) != "DeviceN" { return nil, ErrInvalidOptions }
 			subtypeValid = true
 			continue
 		}
-		if index+1 >= len(body) || body[index] != '<' || body[index+1] != '<' { return ErrInvalidOptions }
+		if index+1 >= len(body) || body[index] != '<' || body[index+1] != '<' { return nil, ErrInvalidOptions }
 		colorantsPresent = true
 		depth := 0
 		for index < len(body) {
-			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return err } }
+			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 			if body[index] == '<' && index+1 < len(body) && body[index+1] == '<' { depth++; index += 2; continue }
-			if body[index] == '>' && index+1 < len(body) && body[index+1] == '>' { depth--; index += 2; if depth == 0 { break }; if depth < 0 { return ErrInvalidOptions }; continue }
-			if body[index] == '(' || body[index] == '{' { return ErrInvalidOptions }
+			if body[index] == '>' && index+1 < len(body) && body[index+1] == '>' {
+				depth--; index += 2
+				if depth == 0 { break }
+				if depth < 0 { return nil, ErrInvalidOptions }
+				continue
+			}
+			if body[index] == '(' || body[index] == '{' { return nil, ErrInvalidOptions }
 			index++
 		}
-		if depth != 0 { return ErrInvalidOptions }
+		if depth != 0 { return nil, ErrInvalidOptions }
 	}
-	if !subtypeValid { return ErrInvalidOptions }
+	if !subtypeValid { return nil, ErrInvalidOptions }
 	if !colorantsPresent { return nil, nil }
 	colorantBody, err := extractPDFDictionary(body, "Colorants")
-	if err != nil { return ErrInvalidOptions }
+	if err != nil { return nil, ErrInvalidOptions }
 	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
-	if err != nil { return ErrInvalidOptions }
-	if len(aliases) != len(definitions) { return ErrInvalidOptions }
+	if err != nil || len(aliases) != len(definitions) { return nil, ErrInvalidOptions }
 	allowed := make(map[string]struct{}, len(colorants))
 	for _, name := range colorants { allowed[name] = struct{}{} }
-	definitionsSlice := make([]pdfColorSpaceDefinition, 0, len(definitions))
+	result := make([]pdfColorSpaceDefinition, 0, len(definitions))
 	for name, definition := range definitions {
-		if _, ok := allowed[name]; !ok || definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name {
-			return ErrInvalidOptions
+		if _, ok := allowed[name]; !ok || definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name || definition.functionObject == 0 {
+			return nil, ErrInvalidOptions
 		}
-		if definition.functionObject == 0 { return ErrInvalidOptions }
 		functionBody, resolveErr := resolveObject(definition.functionObject, definition.functionGeneration)
 		if resolveErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, functionBody, definition.alternateComponents, resolveObject, definition.components) != nil {
-			return ErrInvalidOptions
+			return nil, ErrInvalidOptions
 		}
+		result = append(result, definition)
 	}
-	return definitionsSlice, nil
+	return result, nil
 }
 
 // validatePDFSeparationTintFunctionObjectContext validates the referenced
