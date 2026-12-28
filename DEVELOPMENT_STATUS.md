@@ -7226,3 +7226,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The fixture positions the six-byte `stream` keyword across the validator's 64 KiB search-chunk boundary. It then runs full PDF resource-object validation, covering the overlap logic and syntax-position checks together rather than testing a detached byte-search helper.
 - **Status: IMPLEMENTED; exact-revision Go validation pending.**
 - **Validation:** gofmt, focused tests, full go test, and go vet were not run in this environment.
+
+
+## 2026-12-28 — Increment 5284: PDF color-space parser fuzz harness
+
+- Added two bounded fuzz targets for direct color-space array parsing and resource-dictionary parsing, with valid Indexed/Separation seeds and malformed/unsupported inputs.
+- Inputs above 1 MiB are skipped to match the parser's explicit input bound. No production behavior changed.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Go 1.23.2 is available in this environment, while the project requires Go 1.26; no repository checkout is present, so gofmt and tests were not run.
+- **Next:** Implement DeviceN colorant-array parsing and multi-input tint-function arity propagation. No CI status was consulted.
