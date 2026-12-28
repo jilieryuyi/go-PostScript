@@ -36197,11 +36197,15 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 		if !ok {
 			continue
 		}
-		fmt.Fprintf(&sourceCodes, "%02X", code)
 		sequence, mapped := graphics.GlyphNameUnicodeSequenceForFont("Symbol", name)
 		if !mapped || len(sequence) != 1 || sequence[0] > 0xFFFF {
+			// Symbol contains construction fragments (for example radical
+			// extenders) that have no standalone Unicode scalar. Keep those
+			// glyphs out of this text-extraction fixture rather than requiring
+			// SVG to invent a Unicode character for them.
 			continue
 		}
+		fmt.Fprintf(&sourceCodes, "%02X", code)
 		expectedGlyphs = append(expectedGlyphs, struct {
 			code byte
 			name string
