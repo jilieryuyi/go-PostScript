@@ -5501,3 +5501,15 @@
 - **Status: COMPLETE SYMBOLIC AFM LOOKUP-PATH REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `graphics/encoding_test.go`, `TestCore14SymbolicEncodingsHaveAFMMetrics`.
 - **Validation boundary:** No Go commands were executed in the GitHub editing environment; formatting and runtime results remain pending.
+
+
+## Increment 5181 — verify distinct Symbol Greek raster ink
+
+- [x] Add an end-to-end EPS raster regression for the dedicated Symbol bitmap glyphs Alpha, Beta, Delta, Omega, alpha, and beta.
+- [x] Require every selected glyph to produce visible raster ink.
+- [x] Compare complete RGBA output so distinct Symbol glyphs cannot silently collapse to one generic question-mark bitmap.
+- [x] Keep the existing ZapfDingbats behavior explicit: its authoritative metrics and vector identity are retained, while unsupported raster glyphs are not replaced with fabricated question-mark artwork.
+- [ ] Run the focused Symbol raster regression, related raster/font tests, `gofmt -w render/render_test.go`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: SYMBOL RASTER DISTINCTNESS REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestRenderSymbolGreekGlyphsUseDistinctRasterInk`.
+- **Validation boundary:** No Go commands were executed in the GitHub editing environment; formatting and runtime results remain pending.
