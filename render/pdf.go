@@ -1904,7 +1904,7 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 			index++
 		}
 		if depth != 0 { return nil, ErrInvalidOptions }
-		colorantBody = body[valueStart:index]
+		colorantBody = body[valueStart+2:index-2]
 	}
 	if !subtypeValid { return nil, ErrInvalidOptions }
 	if !colorantsPresent { return nil, nil }
