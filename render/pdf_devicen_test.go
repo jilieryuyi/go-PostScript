@@ -1,8 +1,13 @@
 package render
 
 import (
+	"bytes"
 	"context"
+	"fmt"
+	"strconv"
 	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 func TestPDFDeviceNColorSpaceDefinition(t *testing.T) {
@@ -56,5 +61,92 @@ func TestPDFDeviceNResourceTintFunctionInputArity(t *testing.T) {
 	}
 	if err := validatePDFSeparationTintFunctionObjectContext(context.Background(), []byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"), 1, 2); err == nil {
 		t.Fatal("DeviceN accepted an exponential function whose input arity is not supported")
+	}
+}
+
+
+func TestPDFDeviceNTintFunctionCannotAliasSoftMaskObject(t *testing.T) {
+	pages := []pdfVectorPage{{
+		content: []byte("/Im1 Do\n"),
+		images: []pdfImageResource{{
+			Name: "Im1", Width: 1, Height: 1,
+			RGB: []byte{10, 20, 30}, Alpha: []byte{128},
+			ColorSpace: graphics.ImageColorSpaceRGB,
+		}},
+	}}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil { t.Fatalf("build PDF fixture: %v", err) }
+	xrefOffset := bytes.Index(pdf, []byte("\nxref\n")) + 1
+	if xrefOffset <= 0 { t.Fatal("fixture has no classic xref table") }
+	var objectCount int
+	if _, err := fmt.Sscanf(string(pdf[xrefOffset:]), "xref\n0 %d", &objectCount); err != nil {
+		t.Fatalf("parse xref object count: %v", err)
+	}
+	offsets := make([]int, objectCount)
+	xrefHeaderEnd := bytes.IndexByte(pdf[xrefOffset:], '\n') + xrefOffset + 1
+	subsectionEnd := bytes.IndexByte(pdf[xrefHeaderEnd:], '\n') + xrefHeaderEnd
+	entryStart := subsectionEnd + 1
+	for objectNumber := range offsets {
+		lineEnd := bytes.IndexByte(pdf[entryStart:], '\n')
+		if lineEnd < 0 { t.Fatalf("xref entry %d is truncated", objectNumber) }
+		var generation int
+		var status byte
+		if _, err := fmt.Sscanf(string(pdf[entryStart:entryStart+lineEnd]), "%d %d %c", &offsets[objectNumber], &generation, &status); err != nil {
+			t.Fatalf("parse xref entry %d: %v", objectNumber, err)
+		}
+		entryStart += lineEnd + 1
+	}
+	maskReferenceAt := bytes.Index(pdf, []byte("/SMask "))
+	if maskReferenceAt < 0 { t.Fatal("fixture has no soft-mask reference") }
+	var maskObject int
+	if _, err := fmt.Sscanf(string(pdf[maskReferenceAt:]), "/SMask %d 0 R", &maskObject); err != nil {
+		t.Fatalf("parse soft-mask object: %v", err)
+	}
+	pageStart := bytes.Index(pdf, []byte("3 0 obj\n"))
+	if pageStart < 0 { t.Fatal("page object 3 is missing") }
+	pageEndRelative := bytes.Index(pdf[pageStart:], []byte("endobj"))
+	if pageEndRelative < 0 { t.Fatal("page object has no endobj") }
+	pageEnd := pageStart + pageEndRelative
+	dictionaryEndRelative := bytes.LastIndex(pdf[pageStart:pageEnd], []byte(">>"))
+	if dictionaryEndRelative < 0 { t.Fatal("page dictionary has no closing delimiter") }
+	insertAt := pageStart + dictionaryEndRelative
+	injected := []byte(fmt.Sprintf(" /ColorSpace << /Spot [/DeviceN [/Cyan /Magenta] /DeviceGray %d 0 R] >>", maskObject))
+	mutated := make([]byte, 0, len(pdf)+len(injected))
+	mutated = append(mutated, pdf[:insertAt]...)
+	mutated = append(mutated, injected...)
+	mutated = append(mutated, pdf[insertAt:]...)
+	shift := len(injected)
+	for objectNumber := range offsets {
+		if offsets[objectNumber] >= insertAt { offsets[objectNumber] += shift }
+	}
+	xrefAt := bytes.Index(mutated, []byte("xref\n0 "))
+	if xrefAt < 0 { t.Fatal("mutated fixture has no xref table") }
+	mutatedXRefHeaderEnd := bytes.IndexByte(mutated[xrefAt:], '\n') + xrefAt + 1
+	mutatedSubsectionEnd := bytes.IndexByte(mutated[mutatedXRefHeaderEnd:], '\n') + mutatedXRefHeaderEnd
+	mutatedEntryStart := mutatedSubsectionEnd + 1
+	for objectNumber := range offsets {
+		entryAt := mutatedEntryStart + objectNumber*20
+		if entryAt+10 > len(mutated) { t.Fatalf("mutated xref entry %d is truncated", objectNumber) }
+		copy(mutated[entryAt:entryAt+10], fmt.Sprintf("%010d", offsets[objectNumber]))
+	}
+	startXRefMarker := []byte("startxref\n")
+	startXRefAt := bytes.Index(mutated, startXRefMarker)
+	if startXRefAt < 0 { t.Fatal("mutated fixture has no startxref") }
+	startXRefValueAt := startXRefAt + len(startXRefMarker)
+	startXRefEnd := bytes.IndexByte(mutated[startXRefValueAt:], '\n') + startXRefValueAt
+	newXRef := strconv.Itoa(xrefOffset + shift)
+	if len(newXRef) != startXRefEnd-startXRefValueAt { t.Fatal("updated startxref does not fit existing field") }
+	copy(mutated[startXRefValueAt:startXRefEnd], newXRef)
+	resources := []pdfVectorPageResources{{
+		pageObject: 3, contentObject: 4,
+		imageReferences: []pdfImageReference{{Name: "Im1", ObjectNumber: 5}},
+	}}
+	payloads := map[int]pdfImageResource{
+		5: {Width: 1, Height: 1, RGB: []byte{10, 20, 30}, Alpha: []byte{128},
+			ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5, SoftMaskObjectNumber: maskObject},
+	}
+	err = validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset+shift, payloads)
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("DeviceN tint function aliasing a soft-mask object error=%v; want ErrInvalidOptions", err)
 	}
 }
