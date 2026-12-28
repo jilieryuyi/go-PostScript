@@ -5189,6 +5189,75 @@ func TestPDFRasterPixelAndAlphaComparisonsRequireExactSamples(t *testing.T) {
 	}
 }
 
+// TestPDFRasterPixelComparisonsSupportPaddedStrideAndNegativeBounds verifies
+// resource collision checks compare active pixel samples rather than row padding
+// or absolute image origins.
+func TestPDFRasterPixelComparisonsSupportPaddedStrideAndNegativeBounds(t *testing.T) {
+	left := image.NewRGBA(image.Rect(-3, 4, 0, 6))
+	left.Stride = 17
+	left.Pix = make([]byte, left.Stride*left.Rect.Dy())
+	right := image.NewRGBA(image.Rect(8, -5, 11, -3))
+	right.Stride = 19
+	right.Pix = make([]byte, right.Stride*right.Rect.Dy())
+
+	samples := [][]byte{
+		{128, 0, 0, 128, 0, 64, 0, 128, 0, 0, 255, 255},
+		{12, 24, 36, 255, 40, 50, 60, 192, 7, 8, 9, 64},
+	}
+	for row := 0; row < 2; row++ {
+		leftOffset := left.PixOffset(left.Rect.Min.X, left.Rect.Min.Y+row)
+		rightOffset := right.PixOffset(right.Rect.Min.X, right.Rect.Min.Y+row)
+		copy(left.Pix[leftOffset:leftOffset+12], samples[row])
+		copy(right.Pix[rightOffset:rightOffset+12], samples[row])
+		for index := 12; index < left.Stride; index++ {
+			left.Pix[row*left.Stride+index] = 0xa5
+		}
+		for index := 12; index < right.Stride; index++ {
+			right.Pix[row*right.Stride+index] = 0x5a
+		}
+	}
+
+	equal, err := pdfRasterPixelsEqualContext(context.Background(), left, right)
+	if err != nil || !equal {
+		t.Fatalf("equal padded raster samples = %t, error = %v; want true, nil", equal, err)
+	}
+	equal, err = pdfRasterAlphaEqualContext(context.Background(), left, right)
+	if err != nil || !equal {
+		t.Fatalf("equal padded alpha samples = %t, error = %v; want true, nil", equal, err)
+	}
+
+	// Changing only row padding must not affect either resource comparison.
+	left.Pix[12] ^= 0xff
+	right.Pix[12] ^= 0xff
+	equal, err = pdfRasterPixelsEqualContext(context.Background(), left, right)
+	if err != nil || !equal {
+		t.Fatalf("padding-only difference compared equal = %t, error = %v; want true, nil", equal, err)
+	}
+
+	// An RGB-only change separates image resources but preserves mask sharing.
+	rightOffset := right.PixOffset(right.Rect.Min.X, right.Rect.Min.Y)
+	right.Pix[rightOffset] ^= 1
+	equal, err = pdfRasterPixelsEqualContext(context.Background(), left, right)
+	if err != nil || equal {
+		t.Fatalf("different RGB samples compared equal = %t, error = %v; want false, nil", equal, err)
+	}
+	equal, err = pdfRasterAlphaEqualContext(context.Background(), left, right)
+	if err != nil || !equal {
+		t.Fatalf("matching alpha after RGB change = %t, error = %v; want true, nil", equal, err)
+	}
+
+	// An alpha-only change must separate both the image and soft-mask resources.
+	right.Pix[rightOffset+3] ^= 1
+	equal, err = pdfRasterPixelsEqualContext(context.Background(), left, right)
+	if err != nil || equal {
+		t.Fatalf("different alpha samples compared equal = %t, error = %v; want false, nil", equal, err)
+	}
+	equal, err = pdfRasterAlphaEqualContext(context.Background(), left, right)
+	if err != nil || equal {
+		t.Fatalf("different alpha samples compared equal for mask = %t, error = %v; want false, nil", equal, err)
+	}
+}
+
 func TestBuildRasterPagesPDFPreservesAlphaWithSoftMasks(t *testing.T) {
 	first, err := raster.NewSurface(2, 2)
 	if err != nil {
