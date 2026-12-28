@@ -790,7 +790,7 @@ func (s *State) drawImageMaskWithColorPartial(width, height int, polarity bool, 
 		return ErrInvalidImageData
 	}
 	requiredBytes := rowBytes * int64(height)
-	if (!allowPartial && requiredBytes > int64(len(data))) || int64(len(data)) > requiredBytes {
+	if (!allowPartial && requiredBytes > int64(len(data))) || (allowPartial && int64(len(data)) > requiredBytes) {
 		return ErrInvalidImageData
 	}
 	rowsToPaint := height
@@ -950,7 +950,7 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 		return ErrInvalidImageDimensions
 	}
 	requiredBytes := rowBytes * int64(height)
-	if (!allowPartial && requiredBytes > int64(len(data))) || int64(len(data)) > requiredBytes {
+	if (!allowPartial && requiredBytes > int64(len(data))) || (allowPartial && int64(len(data)) > requiredBytes) {
 		return ErrInvalidImageData
 	}
 	rowsToDecode := height
