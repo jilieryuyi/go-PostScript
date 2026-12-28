@@ -5192,6 +5192,36 @@ func TestPDFRasterPixelAndAlphaComparisonsRequireExactSamples(t *testing.T) {
 // TestPDFRasterPixelComparisonsSupportPaddedStrideAndNegativeBounds verifies
 // resource collision checks compare active pixel samples rather than row padding
 // or absolute image origins.
+// TestPDFRasterResourceComparisonsObserveCancellationWithinWideScanlines
+// verifies image and soft-mask collision comparisons remain interruptible
+// even when a single scanline contains many pixels.
+func TestPDFRasterResourceComparisonsObserveCancellationWithinWideScanlines(t *testing.T) {
+	left := image.NewRGBA(image.Rect(0, 0, 8193, 1))
+	right := image.NewRGBA(image.Rect(0, 0, 8193, 1))
+	for offset := 3; offset < len(left.Pix); offset += 4 {
+		left.Pix[offset] = 255
+		right.Pix[offset] = 255
+	}
+
+	for _, compare := range []struct {
+		name string
+		fn   func(context.Context, *image.RGBA, *image.RGBA) (bool, error)
+	}{
+		{name: "image pixels", fn: pdfRasterPixelsEqualContext},
+		{name: "soft-mask alpha", fn: pdfRasterAlphaEqualContext},
+	} {
+		t.Run(compare.name, func(t *testing.T) {
+			ctx := &cancelOnPDFContextCheck{Context: context.Background(), cancelAt: 3}
+			if _, err := compare.fn(ctx, left, right); !errors.Is(err, context.Canceled) {
+				t.Fatalf("resource comparison error = %v; want context.Canceled", err)
+			}
+			if ctx.checks != 3 {
+				t.Fatalf("context checked %d times; want cancellation at the in-scanline checkpoint", ctx.checks)
+			}
+		})
+	}
+}
+
 func TestPDFRasterPixelComparisonsSupportPaddedStrideAndNegativeBounds(t *testing.T) {
 	left := image.NewRGBA(image.Rect(-3, 4, 0, 6))
 	left.Stride = 17
