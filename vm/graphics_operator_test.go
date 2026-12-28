@@ -4142,10 +4142,10 @@ func TestCurrentColorSpaceOperatorFromSource(t *testing.T) {
 	}{
 		{name: "default", source: "currentcolorspace", want: "DeviceGray", wantSpace: graphics.DeviceGrayColorSpace},
 		{name: "explicit RGB", source: "[/DeviceRGB] setcolorspace currentcolorspace", want: "DeviceRGB", wantSpace: graphics.DeviceRGBColorSpace},
-		{name: "setrgbcolor shorthand", source: "1 0 0 setrgbcolor currentcolorspace", want: "DeviceRGB"},
-		{name: "setgray shorthand", source: "0.5 setgray currentcolorspace", want: "DeviceGray"},
+		{name: "setrgbcolor shorthand", source: "1 0 0 setrgbcolor currentcolorspace", want: "DeviceRGB", wantSpace: graphics.DeviceRGBColorSpace},
+		{name: "setgray shorthand", source: "0.5 setgray currentcolorspace", want: "DeviceGray", wantSpace: graphics.DeviceGrayColorSpace},
 		{name: "setcmykcolor shorthand", source: "0 0 0 1 setcmykcolor currentcolorspace", want: "DeviceCMYK", wantSpace: graphics.DeviceCMYKColorSpace},
-		{name: "gsave grestore", source: "[/DeviceRGB] setcolorspace gsave [/DeviceCMYK] setcolorspace grestore currentcolorspace", want: "DeviceRGB"},
+		{name: "gsave grestore", source: "[/DeviceRGB] setcolorspace gsave [/DeviceCMYK] setcolorspace grestore currentcolorspace", want: "DeviceRGB", wantSpace: graphics.DeviceRGBColorSpace},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {

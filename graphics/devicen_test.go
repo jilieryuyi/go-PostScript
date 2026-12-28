@@ -165,5 +165,13 @@ func TestSetSeparationColorSupportsNoneColorantInput(t *testing.T) {
 	})
 	if err != nil { t.Fatal(err) }
 	if !called { t.Fatal("None colorant did not preserve its tint input position") }
-	if got := surface.RGBA().RGBAAt(0, 0); got.A != 0 { t.Fatalf("color application painted before path fill: %+v", got) }
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(1, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 1); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R:64, G:64, B:64, A:255}) {
+		t.Fatalf("/None alternate gray paint = %+v; want opaque 25%% gray", got)
+	}
 }

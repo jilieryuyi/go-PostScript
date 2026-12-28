@@ -1,3 +1,9 @@
+## Increment 5301 — strengthen color-space regressions (2026-12-28)
+
+- Corrected the currentcolorspace test table so all cases assert their exact expected DeviceGray/RGB/CMYK state.
+- Extended the Separation `/None` test through a real raster fill, checking the alternate DeviceGray result rather than only callback invocation.
+- Status: TEST ASSERTIONS UPDATED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+
 ## Increment 5300 — Separation tint application primitive (2026-12-28)
 
 - Added `graphics.State.SetSeparationColor`, a one-tint API that delegates to the existing validated alternate-space application path.

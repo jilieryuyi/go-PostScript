@@ -19701,3 +19701,10 @@ The initial inventory note overstated the object package production-file count. 
 - Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
 - Boundary: no PostScript Separation array parser, tint procedure execution, or setcolor integration is claimed.
 - Next: saved-state Separation descriptor and bounded operator integration with budgeted tint-function execution.
+
+
+## 2026-12-28 — Increment 5301: strengthen color-space regression assertions
+
+- Filled missing exact expected color-space enums in the currentcolorspace test matrix.
+- Extended the Separation `/None` case to verify actual raster paint output from its alternate color.
+- Status: TEST ASSERTIONS UPDATED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.

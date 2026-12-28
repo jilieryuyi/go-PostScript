@@ -1,3 +1,10 @@
+## Increment 5301 — tighten Separation and currentcolorspace regression assertions
+
+- [x] Populate exact expected graphics-state color-space enums for every currentcolorspace test case, including shorthand setters and gsave/grestore.
+- [x] Extend the Separation `/None` case through an actual raster fill and assert the alternate gray output.
+- [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: REGRESSION ASSERTIONS CORRECTED / LOCAL VALIDATION PENDING.** No test pass is claimed.
+
 ## Increment 5300 — add validated Separation tint application primitive
 
 - [x] Add a single-colorant Separation tint-transform API using the existing bounded alternate-space validation path.
