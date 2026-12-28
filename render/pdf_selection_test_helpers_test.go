@@ -2,8 +2,11 @@ package render
 
 import (
 	"bytes"
+	"errors"
 	"fmt"
 	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 // pdfPageContentForSelectionTest extracts a generated page-content stream by object number.
@@ -156,5 +159,99 @@ func TestPDFObjectReferenceExtentsAllowZeroBasedFragments(t *testing.T) {
 	}
 	if _, err := pdfObjectExtents([]int{0, 0, 40, 80}, 120); err == nil {
 		t.Fatal("pdfObjectExtents accepted a zero offset for a complete serialized PDF")
+	}
+}
+
+
+// TestOrderedPDFPagesForSelectionPreservesOrderAndCanonicalSampleLifetime
+// exercises sparse selected-page capture, caller-defined output order, and
+// sample ownership after temporary cross-page indexes are released.
+func TestOrderedPDFPagesForSelectionPreservesOrderAndCanonicalSampleLifetime(t *testing.T) {
+	selection, err := parsePageSelection("4,2")
+	if err != nil {
+		t.Fatalf("parse page selection: %v", err)
+	}
+
+	pageTwoSamples := []byte{0x10, 0x20, 0x30, 0x40}
+	pageFourSamples := append([]byte(nil), pageTwoSamples...)
+	captured := map[int]pdfVectorPage{
+		1: {
+			content: []byte("page-two"),
+			images: []pdfImageResource{{
+				Width: 4, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: pageTwoSamples,
+			}},
+		},
+		3: {
+			content: []byte("page-four"),
+			images: []pdfImageResource{{
+				Width: 4, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: pageFourSamples,
+			}},
+		},
+	}
+
+	// Only selected source pages are captured; the unselected pages 1 and 3
+	// have no records and therefore cannot contribute image resources.
+	if len(captured) != 2 {
+		t.Fatalf("captured page records = %d; want only two selected pages", len(captured))
+	}
+	set := newPDFPageImageSampleSet()
+	for _, pageIndex := range []int{1, 3} {
+		if err := set.sharePageContext(nil, &captured[pageIndex]); err != nil {
+			t.Fatalf("share selected page %d samples: %v", pageIndex+1, err)
+		}
+	}
+	if &captured[1].images[0].RGB[0] != &captured[3].images[0].RGB[0] {
+		t.Fatal("equal selected-page image samples were not canonicalized")
+	}
+
+	pages, err := orderedPDFPagesForSelection(captured, selection, 4)
+	if err != nil {
+		t.Fatalf("order selected PDF pages: %v", err)
+	}
+	if len(pages) != 2 {
+		t.Fatalf("ordered PDF pages = %d; want 2", len(pages))
+	}
+	if !bytes.Equal(pages[0].content, []byte("page-four")) ||
+		!bytes.Equal(pages[1].content, []byte("page-two")) {
+		t.Fatalf("selected page order = %q, %q; want page-four, page-two", pages[0].content, pages[1].content)
+	}
+	canonical := pages[0].images[0].RGB
+	if len(canonical) != len(pageTwoSamples) ||
+		&canonical[0] != &pageTwoSamples[0] ||
+		&pages[1].images[0].RGB[0] != &canonical[0] {
+		t.Fatal("ordered pages do not retain the shared canonical sample buffer")
+	}
+
+	// The ordered page slice is the serialization owner after this point.
+	set.release()
+	set = nil
+	captured = nil
+	pageTwoSamples = nil
+	pageFourSamples = nil
+	if !bytes.Equal(pages[0].images[0].RGB, []byte{0x10, 0x20, 0x30, 0x40}) ||
+		!bytes.Equal(pages[1].images[0].RGB, []byte{0x10, 0x20, 0x30, 0x40}) {
+		t.Fatal("releasing collection indexes or capture records invalidated selected-page samples")
+	}
+	if &pages[0].images[0].RGB[0] != &pages[1].images[0].RGB[0] {
+		t.Fatal("selected pages lost canonical sample sharing after index release")
+	}
+}
+
+func TestOrderedPDFPagesForSelectionRejectsMissingSparseCapture(t *testing.T) {
+	selection, err := parsePageSelection("2,4")
+	if err != nil {
+		t.Fatalf("parse page selection: %v", err)
+	}
+	captured := map[int]pdfVectorPage{
+		1: {content: []byte("page-two")},
+	}
+	pages, err := orderedPDFPagesForSelection(captured, selection, 4)
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("ordering sparse selected pages error = %v; want ErrInvalidOptions", err)
+	}
+	if pages != nil {
+		t.Fatalf("ordering incomplete selection returned %d pages; want nil", len(pages))
 	}
 }

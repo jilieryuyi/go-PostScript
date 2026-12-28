@@ -1,3 +1,14 @@
+## Increment 5355 — verify selected-page ordering and shared sample ownership
+
+- [x] Add a sparse-capture regression for a caller-ordered selection (`4,2`) and verify output page records follow selector order rather than capture/map order.
+- [x] Canonicalize equal image samples across the selected pages, release temporary digest/index maps, and drop the capture map.
+- [x] Verify the ordered output pages still own valid, shared canonical sample bytes after collection indexes and capture records are released.
+- [x] Reject a selection whose sparse capture is missing one requested page instead of returning a partial output.
+- [ ] Run gofmt, focused page-selection/sample-sharing tests, render/VM tests, the full suite, and vet with Go 1.26.
+- **Status: PAGE-ORDER AND RESOURCE-LIFETIME REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** No Go execution is available in this editing environment; no formatting, test, or vet pass is claimed.
+- **Boundary:** Unit-level coverage of the page ordering and ownership handoff; selected/unselected page capture filtering remains implemented by the public PDF collection path and is not re-exercised through a full EPS fixture in this increment.
+- **Next:** Add an end-to-end selected-page PDF fixture with image resources on selected and unselected pages, then inspect final XObject/soft-mask reachability.
+
 ## Increment 5354 — make PDF sample digest caching cancellation-atomic
 
 - [x] Delay publishing a newly computed sample-buffer digest until canonical-plane comparison completes successfully.

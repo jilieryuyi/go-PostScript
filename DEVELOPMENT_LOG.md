@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5355: selected-page ordering and image sample lifetime
+
+- Added a sparse captured-page regression for selector order `4,2`, proving the output slice follows the caller's page order even though interpreter capture is sequential and the capture map is unordered.
+- The test canonicalizes equal image sample buffers across selected pages, builds the ordered output slice, releases the temporary image-sample indexes, and drops the capture map. It then verifies both output pages retain the same canonical bytes.
+- Added a missing-capture regression to ensure a selected page absent from the sparse capture map returns ErrInvalidOptions and no partial page slice.
+- **Status: REGRESSIONS COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** No gofmt, test, or vet pass is claimed.
+- **Next:** Exercise selected/unselected image resources end-to-end through RenderPDFPageSelection and inspect final XObject and soft-mask reachability.
+
 ## 2026-12-29 — Increment 5354: cancellation-atomic PDF sample digest cache
 
 - Changed sample digest memoization so a newly calculated digest is published only after canonical-plane lookup and byte comparison succeed. If comparison is canceled, the candidate digest is not retained.
