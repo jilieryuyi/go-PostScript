@@ -1,3 +1,10 @@
+## Increment 5259 — PDF text-operator scope validation (2026-12-28)
+
+- Extended PDF content validation to require text-state, positioning, and text-showing operators to appear inside BT/ET.
+- Added unit coverage for the operator family and integration coverage for text showing/font selection outside text objects.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Next: Validate text-operator operand types and arity.
+
 ## Increment 5258 — PDF content-object nesting validation (2026-12-28)
 
 - Added context-aware structural validation for q/Q graphics-state nesting and BT/ET text-object boundaries.
