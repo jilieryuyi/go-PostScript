@@ -5015,6 +5015,16 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			})
 			if colorSpaceErr != nil { return fmt.Errorf("page %d: parse /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
 			for _, definition := range colorSpaceDefinitions {
+				if definition.attributeObject != 0 {
+					if err := claimObjectRole(definition.attributeObject, "devicen-attributes"); err != nil {
+						return fmt.Errorf("page %d DeviceN attributes object %d conflicts with another object role: %w", page.pageObject, definition.attributeObject, ErrInvalidOptions)
+					}
+				}
+				if definition.colorantsObject != 0 {
+					if err := claimObjectRole(definition.colorantsObject, "devicen-colorants"); err != nil {
+						return fmt.Errorf("page %d DeviceN Colorants object %d conflicts with another object role: %w", page.pageObject, definition.colorantsObject, ErrInvalidOptions)
+					}
+				}
 				if definition.functionObject == 0 { continue }
 				// Tint transforms are PDF function objects with their own role.
 				// Prevent a color-space resource from aliasing a page, content,
