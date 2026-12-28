@@ -39986,13 +39986,13 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 // of its second scanline preserves the complete first row and leaves the
 // unavailable row transparent in raster, SVG, and PDF output.
 func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
-		"%%BoundingBox: 0 0 2 2\\n" +
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 2 2\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
 		"dup /ColorSpace /DeviceRGB put " +
 		"dup /DataSource { <000fff800fff0004001234> () } put " +
-		"dup /Decode [1 0 0 1 0 1] put image\\n%%EOF\\n")
+		"dup /Decode [1 0 0 1 0 1] put image\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
