@@ -38855,6 +38855,67 @@ func TestValidatePDFContentColorSpaceResourceAliases(t *testing.T) {
 	}
 }
 
+func TestParsePDFColorSpaceResourceDefinitions(t *testing.T) {
+	tests := []struct {
+		name string
+		dictionary string
+		wantKind string
+		wantComponents int
+		wantHival int
+		wantLookup []byte
+		wantAlternate string
+		wantFunction int
+		wantErr bool
+	}{
+		{name:"indexed gray lookup",dictionary:"/Indexed [/Indexed /DeviceGray 1 <00FF>]",wantKind:"/Indexed",wantComponents:1,wantHival:1,wantLookup:[]byte{0x00,0xff},wantAlternate:"/DeviceGray"},
+		{name:"indexed rgb lookup",dictionary:"/Palette [/Indexed /DeviceRGB 1 <000000FFFFFF>]",wantKind:"/Indexed",wantComponents:1,wantHival:1,wantLookup:[]byte{0,0,0,255,255,255},wantAlternate:"/DeviceRGB"},
+		{name:"indexed odd hex nibble",dictionary:"/Palette [/Indexed /DeviceGray 0 <F>]",wantKind:"/Indexed",wantComponents:1,wantHival:0,wantLookup:[]byte{0xf0},wantAlternate:"/DeviceGray"},
+		{name:"indexed lookup length mismatch",dictionary:"/Palette [/Indexed /DeviceRGB 1 <0000>]",wantErr:true},
+		{name:"indexed hival above limit",dictionary:"/Palette [/Indexed /DeviceGray 256 <00>]",wantErr:true},
+		{name:"indexed unsupported base",dictionary:"/Palette [/Indexed /Separation 1 <00>]",wantErr:true},
+		{name:"indexed malformed lookup",dictionary:"/Palette [/Indexed /DeviceGray 0 <GG>]",wantErr:true},
+		{name:"separation tint function reference",dictionary:"/Spot [/Separation /Spot /DeviceRGB 12 0 R]",wantKind:"/Separation",wantComponents:1,wantAlternate:"/DeviceRGB",wantFunction:12},
+		{name:"separation unsupported alternate",dictionary:"/Spot [/Separation /Spot /Indexed 12 0 R]",wantErr:true},
+		{name:"separation nonzero generation",dictionary:"/Spot [/Separation /Spot /DeviceRGB 12 1 R]",wantErr:true},
+		{name:"separation missing function reference",dictionary:"/Spot [/Separation /Spot /DeviceRGB 12]",wantErr:true},
+		{name:"duplicate color-space alias",dictionary:"/Spot [/Separation /Spot /DeviceGray 12 0 R] /Spot [/Separation /Spot /DeviceRGB 12 0 R]",wantErr:true},
+	}
+	for _, test := range tests {
+		t.Run(test.name,func(t *testing.T){
+			_,definitions,err:=parsePDFColorSpaceResourceDefinitionsContext(nil,[]byte(test.dictionary))
+			if (err!=nil)!=test.wantErr { t.Fatalf("parse error=%v wantErr=%t",err,test.wantErr) }
+			if test.wantErr{return}
+			got,ok:=definitions[func()string{if len(definitions)==0{return ""};for name:=range definitions{return name};return ""}()]
+			if !ok||got.kind!=test.wantKind||got.components!=test.wantComponents||got.hival!=test.wantHival||got.alternate!=test.wantAlternate||got.functionObject!=test.wantFunction||!bytes.Equal(got.lookup,test.wantLookup){
+				t.Fatalf("definition=%#v present=%t",got,ok)
+			}
+		})
+	}
+}
+
+func TestValidatePDFContentIndexedAndSeparationColorSpaces(t *testing.T) {
+	aliases:=map[string]string{"Palette":"/Indexed","Spot":"/Separation"}
+	definitions:=map[string]pdfColorSpaceDefinition{
+		"Palette":{kind:"/Indexed",components:1,hival:3,alternate:"/DeviceRGB",lookup:[]byte{0,0,0,255,255,255,128,128,128,64,64,64}},
+		"Spot":{kind:"/Separation",components:1,alternate:"/DeviceGray",functionObject:20},
+	}
+	tests:=[]struct{name string;tokens []string;wantErr bool}{
+		{name:"indexed valid index",tokens:[]string{"/Palette","CS","2","SC"}},
+		{name:"indexed upper bound",tokens:[]string{"/Palette","cs","3","sc"}},
+		{name:"indexed rejects fractional index",tokens:[]string{"/Palette","CS","1.5","SC"},wantErr:true},
+		{name:"indexed rejects index above hival",tokens:[]string{"/Palette","CS","4","SC"},wantErr:true},
+		{name:"indexed rejects multiple components",tokens:[]string{"/Palette","CS","1","2","SC"},wantErr:true},
+		{name:"separation valid tint",tokens:[]string{"/Spot","CS","0.5","SC"}},
+		{name:"separation rejects tint below zero",tokens:[]string{"/Spot","CS","-0.1","SC"},wantErr:true},
+		{name:"separation rejects tint above one",tokens:[]string{"/Spot","cs","1.1","sc"},wantErr:true},
+		{name:"separation rejects multiple components",tokens:[]string{"/Spot","CS","0.2","0.3","SC"},wantErr:true},
+	}
+	for _,test:=range tests{t.Run(test.name,func(t *testing.T){
+		err:=validatePDFContentObjectNestingContext(nil,test.tokens,aliases,definitions)
+		if (err!=nil)!=test.wantErr{t.Fatalf("validation error=%v wantErr=%t",err,test.wantErr)}
+	})}
+}
+
 func TestParsePDFColorSpaceResourceDictionary(t *testing.T) {
 	tests := []struct {
 		name string
