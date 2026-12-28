@@ -1,3 +1,12 @@
+## Increment 5338 — partial DeviceN procedure-source termination
+
+- [x] Add a two-row 12-bit DeviceN ImageType 1 procedure source that returns one complete packed row and then an empty string.
+- [x] Assert the first decoded row remains visible while the incomplete second row remains transparent; this exercises the partial-image draw path at the VM boundary.
+- [ ] Run gofmt, the focused VM test, render/VM packages, `go test ./...`, and `go vet ./...` with Go 1.26.
+- **Status: TERMINATION REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** The test is committed directly to main; this environment has no repository checkout and only Go 1.23.2. No formatting, test, or vet pass is claimed.
+- **Boundary:** This covers one 12-bit, two-component DeviceN procedure source with a complete first row followed by an empty-string terminator. It does not establish all partial-row shapes, other bit depths, or general PostScript stream semantics.
+- **Next:** Validate increments 5334–5338 on Go 1.26 and broaden short-source coverage for additional image color spaces and bit depths.
+
 ## Increment 5337 — multi-row DeviceN 12-bit VM source coverage
 
 - [x] Extend the VM ImageType 1 sample table with a two-row, two-component 12-bit DeviceN image using byte-aligned rows and a non-default per-component Decode interval.
