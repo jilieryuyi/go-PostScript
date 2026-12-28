@@ -1974,6 +1974,9 @@ func operatorCurrentColorSpace(context *ExecutionContext) error {
 		default:
 			return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered an unsupported Separation alternate space")
 		}
+		if !descriptor.TintProgramAvailable {
+			return postScriptLanguageError(ErrRangeCheck, "currentcolorspace cannot serialize a programmatic Separation transform without a PostScript procedure")
+		}
 		if len(descriptor.TintProgram) > separationTintProcedureStepLimit {
 			return ErrExecutionLimit
 		}
