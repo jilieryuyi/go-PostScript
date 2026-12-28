@@ -9862,6 +9862,7 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 	if svgInfo.Pages != 2 || len(svgPages) != 2 {
 		t.Fatalf("SVG pages = %d, info.Pages = %d; want 2", len(svgPages), svgInfo.Pages)
 	}
+	var svgImageSamples [][]byte
 	for pageIndex, page := range svgPages {
 		var document svgTestImageDocument
 		if err := xml.Unmarshal(page, &document); err != nil {
@@ -9876,6 +9877,26 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		if !strings.HasPrefix(document.Images[0].Href, "data:image/png;base64,") {
 			t.Errorf("SVG page %d image href is not an embedded PNG", pageIndex+1)
 		}
+		encodedPNG := strings.TrimPrefix(document.Images[0].Href, "data:image/png;base64,")
+		pngBytes, decodeErr := base64.StdEncoding.DecodeString(encodedPNG)
+		if decodeErr != nil {
+			t.Fatalf("decode SVG page %d embedded PNG data: %v", pageIndex+1, decodeErr)
+		}
+		embeddedImage, decodeErr := png.Decode(bytes.NewReader(pngBytes))
+		if decodeErr != nil {
+			t.Fatalf("decode SVG page %d embedded PNG: %v", pageIndex+1, decodeErr)
+		}
+		if embeddedImage.Bounds().Dx() != 2 || embeddedImage.Bounds().Dy() != 2 {
+			t.Fatalf("SVG page %d embedded PNG bounds = %v; want 2x2", pageIndex+1, embeddedImage.Bounds())
+		}
+		var samples []byte
+		for y := embeddedImage.Bounds().Min.Y; y < embeddedImage.Bounds().Max.Y; y++ {
+			for x := embeddedImage.Bounds().Min.X; x < embeddedImage.Bounds().Max.X; x++ {
+				red, green, blue, alpha := embeddedImage.At(x, y).RGBA()
+				samples = append(samples, byte(red>>8), byte(green>>8), byte(blue>>8), byte(alpha>>8))
+			}
+		}
+		svgImageSamples = append(svgImageSamples, samples)
 		var matrix [6]float64
 		if n, scanErr := fmt.Sscanf(document.Images[0].Transform,
 			"matrix(%f %f %f %f %f %f)",
@@ -9896,6 +9917,9 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 					pageIndex+1, component, matrix[component], want, matrix)
 			}
 		}
+	}
+	if bytes.Equal(svgImageSamples[0], svgImageSamples[1]) {
+		t.Errorf("decoded SVG embedded PNG samples are identical; want page-specific RGB image data")
 	}
 	if strings.Contains(string(svgPages[0]), "translate(-5.000000000 -17.000000000)") == strings.Contains(string(svgPages[1]), "translate(-5.000000000 -17.000000000)") {
 		t.Errorf("SVG pages do not retain distinct offset page-bound translations")
