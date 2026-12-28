@@ -30,6 +30,36 @@ var (
 // it is not removed or compacted before evaluating the transform.
 type DeviceNTintTransform func(tints []float64) ([]float64, error)
 
+// SeparationTintTransform maps one tint value to the components of the
+// declared alternate device color space.
+type SeparationTintTransform func(tint float64) ([]float64, error)
+
+var ErrInvalidSeparationColorant = errors.New("graphics: invalid Separation colorant")
+
+// SetSeparationColor evaluates a single-colorant Separation tint transform and
+// applies its alternate device color to subsequent stroke and fill operations.
+// The tint is validated by the same bounded DeviceN path, and the callback is
+// invoked only after colorant, tint, alternate-space, and callback validation.
+// /None remains a single declared tint input; /All is rejected consistently
+// with the DeviceN colorant validation policy.
+func (s *State) SetSeparationColor(colorant string, tint float64, alternate DeviceNAlternateSpace, transform SeparationTintTransform) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if colorant == "" || colorant == "All" {
+		return ErrInvalidSeparationColorant
+	}
+	if transform == nil {
+		return ErrInvalidDeviceNTintTransform
+	}
+	return s.SetDeviceNColor([]string{colorant}, []float64{tint}, alternate, func(tints []float64) ([]float64, error) {
+		if len(tints) != 1 {
+			return nil, ErrInvalidDeviceNTintTransform
+		}
+		return transform(tints[0])
+	})
+}
+
 // SetDeviceNColor evaluates a DeviceN tint transform and applies its alternate
 // device color to subsequent stroke and fill operations. Repeated "None"
 // colorant names are permitted and each corresponding tint value is passed to

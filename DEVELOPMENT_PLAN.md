@@ -1,3 +1,14 @@
+## Increment 5300 — add validated Separation tint application primitive
+
+- [x] Add a single-colorant Separation tint-transform API using the existing bounded alternate-space validation path.
+- [x] Preserve the single tint input, including the explicit `/None` colorant case; reject empty and `/All` colorant identifiers under the current validation policy.
+- [x] Validate tint range, callback presence, alternate output arity/range, and preserve paint colors on failures.
+- [x] Add graphics-level raster output, input preservation, invalid input, failure atomicity, and `/None` input regressions.
+- [x] Strengthen currentcolorspace regression assertions to verify the exact selected DeviceGray/RGB/CMYK state rather than only checking for a nonzero enum.
+- [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: GRAPHICS-LEVEL SEPARATION PRIMITIVE IMPLEMENTED / LOCAL VALIDATION PENDING.** This does not yet parse PostScript Separation arrays, execute PostScript procedure objects as tint transforms, or claim end-to-end Separation rendering.
+- **Next:** Represent Separation color-space descriptors in saved graphics state, implement bounded `setcolorspace` parsing and `currentcolorspace` serialization, then connect a restricted, budgeted tint-function execution path to `setcolor`.
+
 ## Increment 5299 — implement PostScript currentcolorspace
 
 - [x] Register the `currentcolorspace` operator and return a fresh one-element array containing the currently selected device color-space literal name.

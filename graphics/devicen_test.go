@@ -83,3 +83,87 @@ func TestSetDeviceNColorValidatesBeforeChangingPaint(t *testing.T) {
 		t.Fatalf("failed DeviceN conversion mutated paint: %+v", got)
 	}
 }
+
+
+func TestSetSeparationColorAppliesAlternateAndPreservesTint(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	tint := 0.35
+	called := false
+	transform := func(got float64) ([]float64, error) {
+		called = true
+		if got != tint { t.Fatalf("Separation tint = %v; want %v", got, tint) }
+		return []float64{got, 0.5, 1 - got}, nil
+	}
+	if err := state.SetSeparationColor("BrandOrange", tint, DeviceNAlternateRGB, transform); err != nil {
+		t.Fatalf("SetSeparationColor: %v", err)
+	}
+	if !called { t.Fatal("Separation tint transform was not called") }
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(2, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(2, 2); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 2); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	want := color.RGBA{R:89, G:128, B:166, A:255}
+	if got := surface.RGBA().RGBAAt(0, 0); got != want {
+		t.Fatalf("Separation alternate paint = %+v; want %+v", got, want)
+	}
+}
+
+func TestSetSeparationColorValidatesAndPreservesPaint(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
+
+	tests := []struct {
+		name string
+		colorant string
+		tint float64
+		alternate DeviceNAlternateSpace
+		transform SeparationTintTransform
+		want error
+	}{
+		{name: "empty colorant", colorant: "", tint: 0.5, alternate: DeviceNAlternateGray, transform: func(float64) ([]float64, error) { return []float64{0.5}, nil }, want: ErrInvalidSeparationColorant},
+		{name: "All colorant", colorant: "All", tint: 0.5, alternate: DeviceNAlternateGray, transform: func(float64) ([]float64, error) { return []float64{0.5}, nil }, want: ErrInvalidSeparationColorant},
+		{name: "out of range tint", colorant: "Spot", tint: 1.1, alternate: DeviceNAlternateGray, transform: func(float64) ([]float64, error) { return []float64{0.5}, nil }, want: ErrInvalidDeviceNTintValues},
+		{name: "wrong alternate arity", colorant: "Spot", tint: 0.5, alternate: DeviceNAlternateRGB, transform: func(float64) ([]float64, error) { return []float64{0.5}, nil }, want: ErrInvalidDeviceNTintTransform},
+		{name: "missing transform", colorant: "Spot", tint: 0.5, alternate: DeviceNAlternateGray, want: ErrInvalidDeviceNTintTransform},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := state.SetSeparationColor(test.colorant, test.tint, test.alternate, test.transform)
+			if !errors.Is(err, test.want) { t.Fatalf("error = %v; want %v", err, test.want) }
+		})
+	}
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(1, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 1); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R:255, A:255}) {
+		t.Fatalf("failed Separation conversion mutated paint: %+v", got)
+	}
+}
+
+func TestSetSeparationColorSupportsNoneColorantInput(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	called := false
+	err = state.SetSeparationColor("None", 0.625, DeviceNAlternateGray, func(tint float64) ([]float64, error) {
+		called = true
+		if tint != 0.625 { t.Fatalf("None tint = %v; want 0.625", tint) }
+		return []float64{0.25}, nil
+	})
+	if err != nil { t.Fatal(err) }
+	if !called { t.Fatal("None colorant did not preserve its tint input position") }
+	if got := surface.RGBA().RGBAAt(0, 0); got.A != 0 { t.Fatalf("color application painted before path fill: %+v", got) }
+}

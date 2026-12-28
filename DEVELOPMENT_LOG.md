@@ -19690,3 +19690,14 @@ The initial inventory note overstated the object package production-file count. 
 - Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
 - Boundary: Separation/DeviceN/Pattern/Indexed/ICCBased remain unsupported.
 - Next: bounded Separation color-space parsing and tint-transform execution.
+
+
+## 2026-12-28 — Increment 5300: Separation tint application primitive
+
+- Added `graphics.State.SetSeparationColor` for one-colorant Separation tint conversion into DeviceGray/RGB/CMYK alternate spaces.
+- Reuses DeviceN's validation and atomic paint-application path; preserves the single tint input, including `/None`.
+- Added raster rendering, invalid-input, callback/arity, failure-atomicity, and `/None` input tests.
+- Strengthened currentcolorspace tests to assert the exact selected device-space enum.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: no PostScript Separation array parser, tint procedure execution, or setcolor integration is claimed.
+- Next: saved-state Separation descriptor and bounded operator integration with budgeted tint-function execution.

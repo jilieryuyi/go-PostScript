@@ -1,3 +1,13 @@
+## Increment 5300 — Separation tint application primitive (2026-12-28)
+
+- Added `graphics.State.SetSeparationColor`, a one-tint API that delegates to the existing validated alternate-space application path.
+- Preserves the one declared tint input, including `/None`; rejects empty and `/All` colorant names under the existing DeviceN policy.
+- Added tests for RGB alternate rendering, input preservation, invalid tint/colorant/arity/callback, failure atomicity, and `/None` input preservation.
+- Strengthened `currentcolorspace` tests to assert the exact DeviceGray/RGB/CMYK graphics-state enum.
+- Status: GRAPHICS-LEVEL PRIMITIVE IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: PostScript Separation array parsing, procedure execution, saved color-space descriptors, and setcolor integration are not implemented by this increment.
+- Next: saved-state Separation descriptor, bounded setcolorspace/currentcolorspace support, and budgeted tint procedure execution.
+
 ## Increment 5299 — PostScript currentcolorspace (2026-12-28)
 
 - Added the registered `currentcolorspace` operator. It returns a fresh one-element array with the selected DeviceGray, DeviceRGB, or DeviceCMYK literal name.

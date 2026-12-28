@@ -4138,12 +4138,13 @@ func TestCurrentColorSpaceOperatorFromSource(t *testing.T) {
 		name string
 		source string
 		want string
+		wantSpace graphics.DeviceColorSpace
 	}{
-		{name: "default", source: "currentcolorspace", want: "DeviceGray"},
-		{name: "explicit RGB", source: "[/DeviceRGB] setcolorspace currentcolorspace", want: "DeviceRGB"},
+		{name: "default", source: "currentcolorspace", want: "DeviceGray", wantSpace: graphics.DeviceGrayColorSpace},
+		{name: "explicit RGB", source: "[/DeviceRGB] setcolorspace currentcolorspace", want: "DeviceRGB", wantSpace: graphics.DeviceRGBColorSpace},
 		{name: "setrgbcolor shorthand", source: "1 0 0 setrgbcolor currentcolorspace", want: "DeviceRGB"},
 		{name: "setgray shorthand", source: "0.5 setgray currentcolorspace", want: "DeviceGray"},
-		{name: "setcmykcolor shorthand", source: "0 0 0 1 setcmykcolor currentcolorspace", want: "DeviceCMYK"},
+		{name: "setcmykcolor shorthand", source: "0 0 0 1 setcmykcolor currentcolorspace", want: "DeviceCMYK", wantSpace: graphics.DeviceCMYKColorSpace},
 		{name: "gsave grestore", source: "[/DeviceRGB] setcolorspace gsave [/DeviceCMYK] setcolorspace grestore currentcolorspace", want: "DeviceRGB"},
 	}
 	for _, test := range tests {
@@ -4175,8 +4176,8 @@ func TestCurrentColorSpaceOperatorFromSource(t *testing.T) {
 			if len(entries) != 1 || entries[0].Kind != object.LiteralNameKind || entries[0].Value != test.want {
 				t.Fatalf("currentcolorspace result = %#v; want [/ %s]", entries, test.want)
 			}
-			if got := state.CurrentDeviceColorSpace(); got == 0 {
-				t.Fatal("currentcolorspace changed or invalidated the graphics-state selection")
+			if got := state.CurrentDeviceColorSpace(); got != test.wantSpace {
+				t.Fatalf("currentcolorspace changed graphics-state selection: got %v, want %v", got, test.wantSpace)
 			}
 		})
 	}
