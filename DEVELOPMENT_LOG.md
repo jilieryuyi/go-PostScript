@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5337: multi-row DeviceN 12-bit VM source coverage
+
+- Extended the VM ImageType 1 sample matrix with a two-row 12-bit DeviceN string source, verifying row-byte alignment and per-component Decode independently of the public renderers.
+- Added a procedure-backed two-row DeviceN case that yields one packed row per source invocation, checking execution-stack resumption and the same decoded tint result on both rows.
+- **Status: VM ROW AND PROCEDURE REGRESSIONS ADDED / LOCAL VALIDATION BLOCKED.** Changes are committed directly to main; this runtime has no repository checkout and only Go 1.23.2. No gofmt, test, or vet pass is claimed.
+- **Next:** Cover incomplete procedure-source termination for DeviceN and run the accumulated regression set under Go 1.26.
+
 ## 2026-12-29 — Increment 5336: 12-bit DeviceN Decode across output backends
 
 - Added a two-row EPS ImageType 1 DeviceN sample with packed 12-bit interleaved components and a non-default Decode interval on the second tint.
