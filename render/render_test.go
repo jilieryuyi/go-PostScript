@@ -38808,6 +38808,18 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 		{name: "text matrix incomplete", content: "BT 1 0 0 1 10 Tm ET", wantErr: true},
 		{name: "text matrix nonnumeric operand", content: "BT 1 0 0 1 /x 10 Tm ET", wantErr: true},
 		{name: "valid text-state and positioning operands", content: "BT 1 Tc 2 Tw 100 Tz 12 TL 0 Tr 0 Ts 10 20 Td 10 20 TD 1 0 0 1 10 20 Tm ET"},
+		{name: "text show requires literal or hex string", content: "BT (hello) Tj ET"},
+		{name: "text show rejects missing string", content: "BT Tj ET", wantErr: true},
+		{name: "text show rejects numeric operand", content: "BT 12 Tj ET", wantErr: true},
+		{name: "TJ accepts strings and numeric adjustments", content: "BT [(A) -120 <42> 30] TJ ET"},
+		{name: "TJ rejects missing array", content: "BT TJ ET", wantErr: true},
+		{name: "TJ rejects array name element", content: "BT [(A) /Bad] TJ ET", wantErr: true},
+		{name: "TJ rejects nested array element", content: "BT [(A) [1]] TJ ET", wantErr: true},
+		{name: "single quote requires string", content: "BT (next) ' ET"},
+		{name: "single quote rejects numeric operand", content: "BT 10 ' ET", wantErr: true},
+		{name: "double quote requires two numbers and string", content: "BT 1 2 (next) \\" ET"},
+		{name: "double quote rejects wrong operand order", content: "BT (next) 1 2 \\" ET", wantErr: true},
+		{name: "double quote rejects missing string", content: "BT 1 2 \\" ET", wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
