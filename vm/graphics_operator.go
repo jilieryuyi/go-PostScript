@@ -1549,7 +1549,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 		switch {
 		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits),
 			errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix),
-			errors.Is(drawErr, graphics.ErrInvalidImageDecode):
+			errors.Is(drawErr, graphics.ErrInvalidImageDecode), errors.Is(drawErr, graphics.ErrInvalidDeviceNTintValues), errors.Is(drawErr, graphics.ErrInvalidDeviceNTintTransform):
 			return postScriptLanguageError(ErrRangeCheck, drawErr.Error())
 		default: return drawErr
 		}
@@ -1653,7 +1653,7 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	}
 	if drawErr != nil {
 		switch {
-		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits), errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix), errors.Is(drawErr, graphics.ErrInvalidImageDecode):
+		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits), errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix), errors.Is(drawErr, graphics.ErrInvalidImageDecode), errors.Is(drawErr, graphics.ErrInvalidDeviceNTintValues), errors.Is(drawErr, graphics.ErrInvalidDeviceNTintTransform):
 			return postScriptLanguageError(ErrRangeCheck, drawErr.Error())
 		default:
 			return drawErr
