@@ -9921,13 +9921,13 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 	}
 	objectBody := func(number int) string {
 		t.Helper()
-		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
-		start := bytes.Index(pdf, header)
+		header := fmt.Sprintf("%d 0 obj\n", number)
+		start := strings.Index(pdf, header)
 		if start < 0 {
 			t.Fatalf("PDF object %d is missing", number)
 		}
 		start += len(header)
-		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		end := strings.Index(pdf[start:], "\nendobj")
 		if end < 0 {
 			t.Fatalf("PDF object %d is unterminated", number)
 		}
