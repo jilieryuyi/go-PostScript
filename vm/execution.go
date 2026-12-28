@@ -330,7 +330,7 @@ func validateExecutionMarker(marker *executionMarker) error {
 			return fmt.Errorf("vm: forall marker has invalid snapshot index %d", marker.index)
 		}
 	case markerImageSource:
-		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 || marker.imageChannels != 1 && marker.imageChannels != 3 && (marker.imageDeviceN == nil || marker.imageChannels != len(marker.imageDeviceN.Colorants)) || marker.imageBytes <= 0 || marker.imageOperandDepth < 0 || len(marker.imageData) > marker.imageBytes {
+		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 && marker.imageBits != 12 || marker.imageChannels != 1 && marker.imageChannels != 3 && (marker.imageDeviceN == nil || marker.imageChannels != len(marker.imageDeviceN.Colorants)) || marker.imageBytes <= 0 || marker.imageOperandDepth < 0 || len(marker.imageData) > marker.imageBytes {
 			return fmt.Errorf("vm: malformed image source continuation")
 		}
 		if marker.imageDecode != nil {
