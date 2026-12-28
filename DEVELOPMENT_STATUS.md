@@ -7304,3 +7304,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a parser regression asserting both Colorants definitions retain the identical function object number, plus a fuzz seed with two Colorants sharing one Tint Function reference.
 - **Status: SHARED FUNCTION REUSE AND PAGE-ROLE COLLISION COVERED / LOCAL VALIDATION PENDING.** The ownership registry deliberately permits repeated claims for one object when the role string is identical. The local environment still lacks Go 1.26 and a checkout, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Review DeviceN Process and MixingHints attribute semantics and determine a bounded, correct implementation subset before changing parser acceptance.
+
+
+## 2026-12-28 — Increment 5292: DeviceN Attributes specification compatibility
+
+- Corrected DeviceN Attributes parsing so `/Subtype` is optional and defaults to `/DeviceN`; explicit `/NChannel` and other subtype values remain rejected because their process-color semantics are not implemented.
+- Corrected Colorants validation to allow additional ink definitions not listed in the DeviceN names array, as permitted by the PDF Reference. Each dictionary key must still match the Separation colorant name, and every nested Tint Function graph is still validated.
+- Added tests for omitted Subtype, empty Attributes dictionaries, additional Colorants, explicit unsupported NChannel, and valid-shaped Process/MixingHints dictionaries that remain intentionally unsupported. Added fuzz seeds for default Subtype and additional Colorants.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Source and tests were committed and read back from GitHub. Local Go 1.26 is unavailable, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
+- **Next:** Review indirect Attributes dictionary references and Colorants alias/reference behavior for safe bounded support.
