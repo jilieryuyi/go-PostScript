@@ -1,3 +1,12 @@
+## Increment 5328 — make the sheared RGB clipping regression genuinely partial
+
+- [x] Reduce the active user-space clip from the full image-containing rectangle to x=0..1.5, intersecting only part of the reflected/sheared image footprint.
+- [x] Assert that PNG has visible image pixels and that pixels safely beyond the clip (x >= 2) remain transparent.
+- [x] Assert the exact transformed SVG clip rectangle and the exact PDF source-space clip path before image paint.
+- [x] Retain SVG/PDF embedded RGB source-sample order checks.
+- [ ] Run the focused regression and render package/full Go 1.26 validation.
+- **Status: PARTIAL-CLIP REGRESSION STRENGTHENED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5327 — exact clipped-image geometry across vector backends
 
 - [x] Extend the existing two-page offset-BoundingBox SVG test to verify every clip rectangle vertex after the SVG image-clip Y-axis conversion.
