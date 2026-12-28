@@ -245,3 +245,58 @@ func TestSeparationColorSpaceSelectionValidationIsAtomic(t *testing.T) {
 		t.Fatalf("existing Separation descriptor paint = %+v; want %+v", got, want)
 	}
 }
+
+
+func TestSetDeviceNColorSpacePreservesNoneTintPositions(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	var calls int
+	transform := func(tints []float64) ([]float64, error) {
+		calls++
+		if len(tints) != 3 {
+			t.Fatalf("TintTransform inputs = %v; want three ordered positions", tints)
+		}
+		return []float64{tints[0], tints[1], tints[2]}, nil
+	}
+	if err := state.SetDeviceNColorSpace([]string{"None", "None", "Cyan"}, DeviceNAlternateRGB, transform); err != nil {
+		t.Fatalf("select DeviceN with repeated None colorants: %v", err)
+	}
+	if calls != 1 { t.Fatalf("initial TintTransform calls = %d; want 1", calls) }
+	if err := state.SetColor([]float64{0.2, 0.4, 0.6}); err != nil {
+		t.Fatalf("set mixed DeviceN color: %v", err)
+	}
+	if calls != 2 { t.Fatalf("TintTransform calls = %d; want 2", calls) }
+	if err := state.RectFill(0, 0, 1, 1); err != nil { t.Fatal(err) }
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R: 51, G: 102, B: 153, A: 255}); got != want {
+		t.Fatalf("mixed None DeviceN pixel = %+v; want %+v", got, want)
+	}
+}
+
+func TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
+	before := state.FillColor()
+	called := false
+	transform := func([]float64) ([]float64, error) {
+		called = true
+		return []float64{0, 1, 0}, nil
+	}
+	if err := state.SetDeviceNColorSpace([]string{"None", "None"}, DeviceNAlternateRGB, transform); err != nil {
+		t.Fatalf("select all-None DeviceN color space: %v", err)
+	}
+	if called { t.Fatal("all-None DeviceN invoked its TintTransform during selection") }
+	if err := state.SetColor([]float64{0.25, 0.75}); err != nil { t.Fatalf("set all-None DeviceN color: %v", err) }
+	if called { t.Fatal("all-None DeviceN invoked its TintTransform during setcolor") }
+	if err := state.RectFill(0, 0, 2, 2); err != nil { t.Fatal(err) }
+	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0xff}); err != nil { t.Fatal(err) }
+	if err := state.DrawImageMask(1, 1, true, Identity(), []byte{0x80}); err != nil { t.Fatal(err) }
+	if got := state.FillColor(); got != before { t.Fatalf("all-None DeviceN changed paint color: %+v; want %+v", got, before) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) { t.Fatalf("all-None DeviceN painted pixel %+v", got) }
+	if got := len(state.ImageOperations()); got != 0 { t.Fatalf("all-None DeviceN recorded %d image operations; want 0", got) }
+}
