@@ -2012,6 +2012,110 @@ func validatePDFCalculatorProgramContext(ctx context.Context, program []byte) er
 	return nil
 }
 
+// validatePDFCalculatorStackEffectContext performs conservative abstract stack
+// analysis for the supported calculator subset. It intentionally rejects
+// dynamic stack operators whose effects cannot be proven from literal operands.
+func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte, outputComponents int) error {
+	type node struct { token string; procedure []node }
+	index, tokens := 0, 0
+	skip := func() error {
+		for index < len(program) {
+			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return err } }
+			c := program[index]
+			if c==' ' || c=='\t' || c=='\r' || c=='\n' || c=='\f' || c==0 { index++; continue }
+			if c=='%' { for index<len(program) && program[index]!='\r' && program[index]!='\n' { index++ }; continue }
+			break
+		}
+		return nil
+	}
+	var parseSequence func(bool) ([]node,error)
+	parseSequence = func(nested bool) ([]node,error) {
+		var result []node
+		for {
+			if err:=skip(); err!=nil { return nil,err }
+			if index>=len(program) { if nested { return nil,ErrInvalidOptions }; return result,nil }
+			if program[index]=='}' { if !nested { return nil,ErrInvalidOptions }; index++; return result,nil }
+			if program[index]=='{' {
+				index++
+				children,err:=parseSequence(true); if err!=nil{return nil,err}
+				result=append(result,node{procedure:children}); continue
+			}
+			if program[index]=='/' || program[index]=='(' || program[index]=='[' || program[index]=='<' || program[index]=='>' { return nil,ErrInvalidOptions }
+			start:=index
+			for index<len(program) {
+				c:=program[index]
+				if c==' '||c=='\t'||c=='\r'||c=='\n'||c=='\f'||c==0||c=='{'||c=='}'||c=='%' { break }
+				index++
+				if index-start>128 { return nil,ErrInvalidOptions }
+			}
+			if start==index { return nil,ErrInvalidOptions }
+			word:=string(program[start:index])
+			if !validPDFNumberToken(word) && word!="true" && word!="false" && !isPDFCalculatorFunctionOperator(word) { return nil,ErrInvalidOptions }
+			tokens++; if tokens>4096{return nil,ErrInvalidOptions}
+			result=append(result,node{token:word})
+		}
+	}
+	if len(program)==0 || len(program)>1<<20 || outputComponents<1 || outputComponents>16 { return ErrInvalidOptions }
+	if err:=skip();err!=nil{return err}
+	if index>=len(program)||program[index]!='{' { return ErrInvalidOptions }
+	index++
+	body,err:=parseSequence(true);if err!=nil{return err}
+	if err=skip();err!=nil{return err}
+	if index!=len(program){return ErrInvalidOptions}
+	var execute func([]node,int)(int,error)
+	execute=func(nodes []node, depth int)(int,error){
+		stack:=make([]node,0,depth+4)
+		for _,item:=range nodes {
+			if ctx!=nil { if err:=ctx.Err();err!=nil{return 0,err} }
+			if item.procedure!=nil { stack=append(stack,item); continue }
+			word:=item.token
+			if validPDFNumberToken(word)||word=="true"||word=="false" { stack=append(stack,item); continue }
+			pop:=func(n int)error{if len(stack)<n{return ErrInvalidOptions};stack=stack[:len(stack)-n];return nil}
+			switch word {
+			case "if":
+				if len(stack)<2{return 0,ErrInvalidOptions}
+				proc,condition:=stack[len(stack)-1],stack[len(stack)-2]
+				if proc.procedure==nil || (condition.token!="true"&&condition.token!="false"){return 0,ErrInvalidOptions}
+				stack=stack[:len(stack)-2]
+				before:=len(stack)
+				after,e:=execute(proc.procedure,before);if e!=nil{return 0,e}
+				if after!=before{return 0,ErrInvalidOptions}
+			case "ifelse":
+				if len(stack)<3{return 0,ErrInvalidOptions}
+				otherwise,chosen,condition:=stack[len(stack)-1],stack[len(stack)-2],stack[len(stack)-3]
+				if otherwise.procedure==nil||chosen.procedure==nil||(condition.token!="true"&&condition.token!="false"){return 0,ErrInvalidOptions}
+				stack=stack[:len(stack)-3]
+				base:=len(stack)
+				left,e:=execute(chosen.procedure,base);if e!=nil{return 0,e}
+				right,e:=execute(otherwise.procedure,base);if e!=nil{return 0,e}
+				if left!=right{return 0,ErrInvalidOptions}
+				for len(stack)<left{stack=append(stack,node{token:"?"})}
+			case "abs","ceiling","cos","cvi","cvr","floor","ln","log","neg","round","sin","sqrt","truncate":
+				if e:=pop(1);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
+			case "add","and","atan","bitshift","div","eq","exp","ge","gt","idiv","le","lt","mod","mul","ne","or","sub","xor":
+				if e:=pop(2);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
+			case "not":
+				if e:=pop(1);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
+			case "dup":
+				if len(stack)<1{return 0,ErrInvalidOptions};stack=append(stack,stack[len(stack)-1])
+			case "exch":
+				if len(stack)<2{return 0,ErrInvalidOptions};stack[len(stack)-1],stack[len(stack)-2]=stack[len(stack)-2],stack[len(stack)-1]
+			case "pop":
+				if e:=pop(1);e!=nil{return 0,e}
+			default:
+				// copy, index and roll have data-dependent stack effects. They
+				// remain outside this conservative validation subset.
+				return 0,ErrInvalidOptions
+			}
+		}
+		return depth+len(stack),nil
+	}
+	finalDepth,err:=execute(body,1)
+	if err!=nil{return err}
+	if finalDepth!=outputComponents{return ErrInvalidOptions}
+	return nil
+}
+
 func validatePDFType4CalculatorTintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
 	if len(body)>1<<20||outputComponents<1||outputComponents>16{return ErrInvalidOptions}
 	if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
@@ -2028,7 +2132,8 @@ func validatePDFType4CalculatorTintFunctionContext(ctx context.Context, body []b
 	for index:=0;index<len(rangeValues);index+=2{if rangeValues[index]>rangeValues[index+1]{return ErrInvalidOptions}}
 	if countPDFDictionaryKeys(body,"Length")!=1{return ErrInvalidOptions}
 	program,err:=decodePDFColorSpaceLookupStreamContext(ctx,body);if err!=nil{return err}
-	return validatePDFCalculatorProgramContext(ctx,program)
+	if err=validatePDFCalculatorProgramContext(ctx,program);err!=nil{return err}
+	return validatePDFCalculatorStackEffectContext(ctx,program,outputComponents)
 }
 
 func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []byte, alternateComponents ...int) error {
