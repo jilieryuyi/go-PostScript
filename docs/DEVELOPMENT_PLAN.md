@@ -1,3 +1,12 @@
+## Increment 4982 — enforce semantic Symbol mappings in vector output (2026-12-28)
+
+- [x] Extend the exhaustive Symbol PDF/SVG round-trip regression with explicit assertions for all 21 semantic glyph mappings added in Increment 4981.
+- [x] Require each named glyph to resolve to its expected Unicode scalar and to be present in the byte-encoding fixture consumed by both vector backends.
+- [x] Keep the existing exhaustive SVG text and PDF ToUnicode/Differences assertions as the end-to-end output checks.
+- [ ] Run gofmt, focused graphics and render Symbol tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact main revision.
+- **Status: END-TO-END REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The user's most recent full-suite and vet passes were reported before Increment 4981/4982; no test execution is claimed for these changes.
+- **Rationale:** A mapping-table regression alone cannot guarantee that the vector renderers consume the mapping. This increment explicitly ties every newly added semantic Symbol name to the exhaustive source fixture whose SVG and PDF output is checked.
+
 ## Increment 4981 — complete semantic Symbol glyph Unicode mappings (2026-12-28)
 
 - [x] Audit all 189 glyph names in the built-in Symbol encoding against the Unicode glyph-name resolver.
