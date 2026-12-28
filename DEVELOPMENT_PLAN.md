@@ -1,3 +1,14 @@
+## Increment 5177 — fast-path PDF resource helpers without cancellation contexts
+
+- [x] Use `sha256.Sum256` directly when `pdfResourceDigestContext` receives a nil context, avoiding hasher construction and chunk-loop overhead while preserving the exact digest.
+- [x] Use the standard optimized `bytes.Equal` path when `pdfResourceBytesEqualContext` receives a nil context; retain chunked cancellation checks for non-nil contexts.
+- [x] Extend nil-context regression coverage with a payload larger than one comparison chunk, equal and unequal byte comparisons, and exact SHA-256 compatibility.
+- [ ] Run gofmt, focused resource digest/comparison cancellation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark nil-context PDF serialization and resource comparison workloads with `-benchmem` to quantify the fast-path effect.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `pdfResourceDigestContext` and `pdfResourceBytesEqualContext`; `render/render_test.go`, nil-context digest/comparison regression coverage.
+- **Validation boundary:** No Go commands were executed in the GitHub editing environment.
+
 ## Increment 5176 — avoid hashing absent PDF image alpha planes
 
 - [x] Skip SHA-256 over empty alpha slices in `pdfImageResourceDigestWithColorSpace`; the digest format already excludes alpha bytes when alpha is absent.
