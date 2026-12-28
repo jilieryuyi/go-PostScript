@@ -24652,6 +24652,126 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 	}
 }
 
+func TestRenderEPSLevelTwoTwelveBitCMYKMultiRowProcedureDecodeAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 2 2\n" +
+		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put " +
+		"dup /ColorSpace /DeviceCMYK put " +
+		"dup /DataSource { <123abcfff000123abcfff000123abcfff000123abcfff000> } put " +
+		"dup /Decode [1 0 0 1 0.25 0.75 0 1] put image\n%%EOF\n")
+	want := color.RGBA{R: 18, G: 84, B: 64, A: 255}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(12-bit multi-row CMYK procedure image): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if decodedPNG.Bounds().Dx() != 2 || decodedPNG.Bounds().Dy() != 2 {
+		t.Fatalf("PNG bounds = %v; want 2x2", decodedPNG.Bounds())
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG(12-bit multi-row CMYK procedure image): %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if decodedJPEG.Bounds().Dx() != 2 || decodedJPEG.Bounds().Dy() != 2 {
+		t.Fatalf("JPEG bounds = %v; want 2x2", decodedJPEG.Bounds())
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			got := color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA)
+			for channel, pair := range [][2]uint8{{got.R, want.R}, {got.G, want.G}, {got.B, want.B}} {
+				delta := int(pair[0]) - int(pair[1])
+				if delta < -8 || delta > 8 {
+					t.Errorf("JPEG pixel (%d,%d) channel %d = %d; want %d ±8", x, y, channel, pair[0], pair[1])
+				}
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(12-bit multi-row CMYK procedure image): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			break
+		}
+		if embeddedPNG != nil {
+			break
+		}
+	}
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	if svgImage.Bounds().Dx() != 2 || svgImage.Bounds().Dy() != 2 {
+		t.Fatalf("SVG embedded PNG bounds = %v; want 2x2", svgImage.Bounds())
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got := color.RGBAModel.Convert(svgImage.At(x, y)).(color.RGBA); got != want {
+				t.Errorf("SVG embedded pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(12-bit multi-row CMYK procedure image): %v", err)
+	}
+	pdfSamples := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(pdfSamples) != 1 {
+		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
+	}
+	expectedPDF := bytes.Repeat([]byte{want.R, want.G, want.B}, 4)
+	if !bytes.Equal(pdfSamples[0], expectedPDF) {
+		t.Fatalf("PDF decoded RGB samples = %v; want %v", pdfSamples[0], expectedPDF)
+	}
+}
+
 func TestRenderEPSLevelTwoTwelveBitCMYKProcedureDecodeAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 1 1\n" +
