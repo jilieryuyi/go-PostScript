@@ -1,3 +1,13 @@
+## Increment 5342 — packed DeviceCMYK procedure-source truncation
+
+- [x] Add ImageType 1 procedure-source truncation regressions for DeviceCMYK at 1-, 2-, and 4-bit component depths, complementing the existing 8-bit case.
+- [x] Cover multi-pixel packed rows and byte-aligned row padding (three-pixel rows at 1/2 bits and a one-pixel row at 4 bits).
+- [x] Assert exact complete-row CMYK-to-RGB conversion, transparent incomplete second rows, and clean operand-stack completion.
+- [ ] Run gofmt, focused VM tests, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: PACKED CMYK REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** This connected GitHub editing environment does not provide a local Go 1.26 checkout; no test pass is claimed.
+- **Boundary:** This adds representative packed CMYK widths/depths, not all Decode intervals, interpolation modes, or public renderer output parity.
+- **Next:** Exercise short ImageType 1 sources through public PNG/JPEG/SVG/PDF conversion entry points, asserting consistent complete-row pixels and transparent truncation.
+
 ## Increment 5341 — packed DeviceGray/RGB/CMYK procedure-source row termination
 
 - [x] Add procedure-backed ImageType 1 regressions for DeviceGray at 1/2/4/8 bits and DeviceRGB at 1/2/4/8 bits.

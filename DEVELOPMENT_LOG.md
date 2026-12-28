@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5342: packed DeviceCMYK procedure-source truncation
+
+- Added ImageType 1 procedure-source tests for DeviceCMYK at 1-, 2-, and 4-bit component depths, supplementing the existing 8-bit case.
+- Covered multi-pixel packed rows and scanline byte padding; verified exact CMYK-to-RGB samples in complete rows, transparent incomplete second rows, and operand-stack cleanup.
+- **Status: PACKED CMYK REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** No Go 1.26 local checkout is available in this runtime; no gofmt, test, or vet pass is claimed.
+- **Next:** Add public PNG/JPEG/SVG/PDF conversion coverage for short ImageType 1 data sources and compare the resulting complete-row image samples.
+
 ## 2026-12-29 — Increment 5341: packed DeviceGray/RGB/CMYK procedure-source row termination
 
 - Added VM ImageType 1 procedure-source truncation regressions for DeviceGray and DeviceRGB at 1/2/4/8-bit component depths, plus DeviceCMYK at 8 bits.
