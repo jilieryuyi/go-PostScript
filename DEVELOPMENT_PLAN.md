@@ -1,3 +1,14 @@
+## Increment 5305 — preserve Separation descriptors through currentcolorspace
+
+- [x] Extend the graphics-state Separation descriptor with a defensive-copied representation of the supported TintTransform instruction subset.
+- [x] Make `currentcolorspace` return the complete four-element Separation array, including colorant, alternate device space, and executable TintTransform procedure.
+- [x] Reconstruct only the same bounded allowlisted instructions accepted by `setcolorspace`; reject invalid stored instructions and non-finite constants.
+- [x] Add source-level round-trip regressions for DeviceGray and DeviceRGB transforms, including actual raster pixel assertions.
+- [x] Add a `gsave/grestore` regression proving a temporary Separation selection does not leak after restoration.
+- [ ] Run `gofmt`, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source editing does not execute Go commands; no formatting, test, or vet pass is claimed.
+- **Boundary:** This round-trip preserves only the deliberately restricted arithmetic TintTransform subset. Arbitrary PostScript procedures, DeviceN, Pattern, Indexed, and ICCBased execution remain unsupported.
+
 ## Increment 5304 — parse Separation arrays with a restricted TintTransform evaluator
 
 - [x] Parse four-element `[/Separation /Colorant /DeviceGray|DeviceRGB|DeviceCMYK { ... }]` arrays in `setcolorspace`.
