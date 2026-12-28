@@ -1,3 +1,15 @@
+## Increment 5306 — implement the special Separation /None no-output semantics
+
+- [x] Match the PostScript Separation special colorant rule: /None must never produce visible output and its alternate space/TintTransform are ignored for painting.
+- [x] Preserve the selected no-output mode in graphics-state snapshots and restore it through grestore.
+- [x] Suppress vector stroke/fill, text, image, and image-mask paint recording/raster output while /None is selected; preserve text advancement and normal path-consumption behavior.
+- [x] Keep tint operand range validation while avoiding TintTransform callback execution for /None.
+- [x] Add graphics-level and VM source-level regressions asserting no pixels/paint operations are produced and the previous paint mode resumes after grestore.
+- [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No test or formatting pass is claimed.
+- **Reference:** Adobe PostScript Language Reference, third edition, section 4.8 states /None never produces visible output and ignores alternateSpace/tintTransform for painting.
+- **Boundary:** /All remains unsupported; DeviceN PostScript color-space array execution remains future work.
+
 ## Increment 5305 — preserve Separation descriptors through currentcolorspace
 
 - [x] Extend the graphics-state Separation descriptor with a defensive-copied representation of the supported TintTransform instruction subset.
