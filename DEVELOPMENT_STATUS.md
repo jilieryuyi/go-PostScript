@@ -1,3 +1,11 @@
+## Increment 5217 — remove temporary PDF stream-token bytes (2026-12-28)
+
+- The shared stream-keyword matcher now compares the six token bytes directly, avoiding temporary token-slice construction on candidate scans.
+- Existing token boundary rules remain unchanged.
+- Status: IMPLEMENTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.
+- Code: `render/pdf.go`, `isPDFStreamKeywordAt`.
+- No Go commands or CI checks were run in this editing session.
+
 ## Increment 5216 — strengthen PDF literal-string decoy regression (2026-12-28)
 
 - The stream-token decoy now exercises real nested parentheses, escaped parentheses, and CRLF line continuation inside a literal string.
