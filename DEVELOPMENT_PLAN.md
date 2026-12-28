@@ -7154,3 +7154,17 @@
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
 - **Status: SPEC-COMPATIBILITY CORRECTIONS IMPLEMENTED / LOCAL VALIDATION PENDING.** Based on PDF Reference Table 4.21 and its Colorants entry semantics; Process/MixingHints remain rejected until their dictionary models and behavior are implemented.
 - **Next:** Review Colorants dictionary reference forms and resource alias behavior against the specification, then implement bounded support for indirect Attributes dictionaries if the existing array parser can safely resolve them.
+
+
+## Increment 5293 — indirect DeviceN metadata object references
+
+- [x] Accept the fifth DeviceN Attributes parameter as either an inline dictionary or a generation-zero indirect dictionary object.
+- [x] Accept the Attributes `/Colorants` value as either an inline dictionary or a generation-zero indirect dictionary object.
+- [x] Resolve indirect Colorants dictionaries through the existing bounded object resolver and validate every Separation definition and Tint Function graph.
+- [x] Retain indirect Attributes and Colorants dictionary object numbers in the typed DeviceN resource definition.
+- [x] Register indirect metadata dictionaries with distinct object roles so same-role sharing is allowed and cross-role aliases are rejected.
+- [x] Add parser tests for inline/indirect combinations, invalid generations, missing references, and a complete PDF graph with shared indirect metadata objects.
+- [x] Add fuzz seeds for indirect Attributes and Colorants references.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: INDIRECT METADATA REFERENCES IMPLEMENTED / LOCAL VALIDATION PENDING.** PDF Reference examples explicitly permit a shared indirect Colorants dictionary; the parser now supports both indirect metadata layers without weakening object-role or nested function validation.
+- **Next:** Review DeviceN Colorants special names (including `/None`) and duplicate-name constraints against the PDF specification; align parser restrictions with the rendering behavior before changing accepted input.
