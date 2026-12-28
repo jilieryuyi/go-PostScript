@@ -6484,3 +6484,15 @@
 - **Code:** `render/render_test.go`, `BenchmarkPDFPageImageSampleSetRepeatedPages`.
 - **Commit:** `c60ad9cbc1c6f8d498e7234cc915ba471fc02cc9`.
 - **Validation boundary:** GitHub source retrieval confirms the rewritten function has the intended nesting, but this session cannot execute `gofmt`, `go test`, or `go vet`. Do not treat the previous brace-count check as a substitute for Go parsing. CI is not consulted.
+
+## Increment 5215 — clarify PDF image-cache branch scopes after repeated local parser reports (2026-12-28)
+
+- [x] Rechecked the reported parser locations against the current remote `main`: the event loop begins before the image/text/paint dispatch, and the benchmark callback/function scopes are balanced in the remote source.
+- [x] Rewrote the PDF image-resource cache-miss block with conventional Go indentation and explicit, visually aligned scopes for Gray/RGB allocation, row/pixel loops, canonical resource insertion, and source-cache registration.
+- [x] Preserved the existing behavior: source-cache hits reuse the cached resource index; digest matches reuse the canonical resource; only unmatched images allocate and append a new resource; source-cache registration remains within the digest-cache-miss branch.
+- [x] Kept cancellation checks at row boundaries and every 4096 pixels, and retained Gray/RGB/alpha sample extraction semantics.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go render/context_cancel_test.go` on the updated checkout.
+- [ ] Run `go vet ./...` and the targeted PDF image/resource tests locally.
+- **Status: SCOPE CLARIFICATION COMMITTED / GO TOOLCHAIN VALIDATION PENDING.**
+- **Code commit:** `759f5af3a23a903953964df2bcf79a2e2cd1a582`.
+- **Validation boundary:** remote source inspection only; this session did not execute `gofmt`, `go vet`, or `go test`. CI was not consulted.
