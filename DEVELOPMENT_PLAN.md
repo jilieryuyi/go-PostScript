@@ -2,7 +2,7 @@
 
 - [x] Extend the graphics-state Separation descriptor with a defensive-copied representation of the supported TintTransform instruction subset.
 - [x] Make `currentcolorspace` return the complete four-element Separation array, including colorant, alternate device space, and executable TintTransform procedure.
-- [x] Reconstruct only the same bounded allowlisted instructions accepted by `setcolorspace`; reject invalid stored instructions and non-finite constants.
+- [x] Reconstruct only the same bounded allowlisted instructions accepted by `setcolorspace`; reject invalid stored instructions, opaque callbacks, and non-finite constants.
 - [x] Add source-level round-trip regressions for DeviceGray and DeviceRGB transforms, including actual raster pixel assertions.
 - [x] Add a `gsave/grestore` regression proving a temporary Separation selection does not leak after restoration.
 - [ ] Run `gofmt`, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
@@ -15,7 +15,8 @@
 - [x] Evaluate TintTransform procedures using a pure numeric subset (`dup`, `exch`, `pop`, arithmetic, `neg`, `abs`, `sqrt`) without dispatching through the general VM/operator registry.
 - [x] Bound procedure instruction count to 256 and evaluator operand depth to 32; reject unknown operators, nonnumeric objects, invalid arithmetic, and malformed descriptors.
 - [x] Add source-level end-to-end Separation selection, setcolor, tint arithmetic, and unsafe-operator rejection tests.
-- [ ] Implement descriptor-preserving `currentcolorspace` serialization and broader PostScript TintTransform language coverage.
+- [x] Implement descriptor-preserving `currentcolorspace` serialization for parsed restricted TintTransform programs; opaque programmatic callbacks are rejected rather than serialized inaccurately.
+- [ ] Broaden PostScript TintTransform language coverage beyond the bounded arithmetic subset.
 - [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
 - **Status: RESTRICTED POSTScript SEPARATION SUBSET IMPLEMENTED / LOCAL VALIDATION PENDING.** Arbitrary PostScript procedures are deliberately not executed; only the documented pure arithmetic subset is accepted.
 
