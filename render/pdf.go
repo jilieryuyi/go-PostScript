@@ -1901,6 +1901,7 @@ func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outpu
 	if len(body)>1<<20{return ErrInvalidOptions}
 	if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
 	readArray:=func(key string)([]float64,bool,error){
+		if countPDFDictionaryKeys(body,key)>1{return nil,false,ErrInvalidOptions}
 		start,found:=findUniquePDFDictionaryValueStart(body,key)
 		if !found{return nil,false,nil}
 		values,end,err:=parsePDFColorSpaceFunctionNumberArrayContext(ctx,body,start)
@@ -1916,6 +1917,13 @@ func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outpu
 	if !c0Found { if outputComponents!=1{return ErrInvalidOptions};c0=[]float64{0} }
 	if !c1Found { if outputComponents!=1{return ErrInvalidOptions};c1=[]float64{1} }
 	if len(c0)!=outputComponents||len(c1)!=outputComponents{return ErrInvalidOptions}
+	rangeValues,rangeFound,err:=readArray("Range")
+	if err!=nil{return err}
+	if rangeFound{
+		if len(rangeValues)!=outputComponents*2{return ErrInvalidOptions}
+		for index:=0;index<len(rangeValues);index+=2{if rangeValues[index]>rangeValues[index+1]{return ErrInvalidOptions}}
+	}
+	if countPDFDictionaryKeys(body,"N")!=1{return ErrInvalidOptions}
 	start,found:=findUniquePDFDictionaryValueStart(body,"N")
 	if !found||start>=len(body){return ErrInvalidOptions}
 	end:=start
