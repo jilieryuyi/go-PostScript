@@ -1,3 +1,13 @@
+## Increment 5174 — PDF font and combined-resource benchmark fixture assertions (2026-12-28)
+
+- Added pre-timing ToUnicode SHA-256 cardinality checks to the font-resource benchmark. The repeated case must have exactly one distinct CMap, while the unique case must have one per page.
+- Added pre-timing CMap, image-resource, and alpha-state cardinality checks to the combined-resource benchmark. Both shared and unique scenarios now verify their intended resource diversity before measuring allocations and output size.
+- Assertions execute before `b.ResetTimer`, so fixture validation does not contaminate benchmark measurements.
+- **Owner-reported validation on parent revision:** the focused multi-page RGB/gray/alpha PDF regression passed; the full `go test ./... -json -timeout=300s` passed; `go vet ./...` passed. The failed `gofmt -w render/render_` referenced a truncated nonexistent path. The separate bare `go vet` was run from `D:\go-PostScript` rather than the module root and reported no Go files; it is not a source diagnostic.
+- **Exact-revision validation:** gofmt, focused/full tests, vet, and benchmark execution remain pending for these new fixture assertions. The GitHub editing environment cannot execute Go commands.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commits:** `7727bb7` (font CMap diversity), `ec660ce` (combined resource diversity).
+
 ## Increment 5173 — unique-image PDF benchmark fixture correction (2026-12-28)
 
 - Corrected the 256-page unique-image benchmark fixture. Its previous `byte(pageIndex + 1)` delta wrapped to zero at page index 255, making the last supposedly unique page identical to the baseline image.
