@@ -6524,7 +6524,6 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 					imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Interpolate: operation.Interpolate, Alpha: alpha})
 					matchedIndex = len(imageResources) - 1
 					}
-				}
 				imageSourceResources.remember(operation.Pixels, colorSpace, operation.Interpolate, matchedIndex)
 			}
 			content.WriteString("q\n")
