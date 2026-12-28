@@ -7789,21 +7789,26 @@ func TestPDFCrossReferenceSizeMatchesSerializedSuffix(t *testing.T) {
 }
 
 func TestPDFClassicXrefOffsetBounds(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
 	for _, testCase := range []struct {
 		offset int
 		valid  bool
 	}{
 		{offset: 0, valid: true},
 		{offset: 1, valid: true},
-		{offset: 9_999_999_999, valid: int64(int(^uint(0)>>1)) >= 9_999_999_999},
 		{offset: -1, valid: false},
+		{offset: maxInt, valid: int64(maxInt) <= 9_999_999_999},
 	} {
 		if got := validPDFClassicXrefOffset(testCase.offset); got != testCase.valid {
 			t.Errorf("validPDFClassicXrefOffset(%d) = %v, want %v", testCase.offset, got, testCase.valid)
 		}
 	}
-	if int64(int(^uint(0)>>1)) > 9_999_999_999 {
-		if validPDFClassicXrefOffset(10_000_000_000) {
+	const maxClassicOffset int64 = 9_999_999_999
+	if int64(maxInt) >= maxClassicOffset {
+		if !validPDFClassicXrefOffset(int(maxClassicOffset)) {
+			t.Fatal("validPDFClassicXrefOffset rejected the largest ten-digit offset")
+		}
+		if validPDFClassicXrefOffset(int(maxClassicOffset + 1)) {
 			t.Fatal("validPDFClassicXrefOffset accepted an offset wider than ten digits")
 		}
 	}
