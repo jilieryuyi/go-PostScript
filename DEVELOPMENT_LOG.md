@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5218: incremental PDF stream syntax scanning
+
+- Reworked stream-candidate syntax classification to maintain a per-object cursor and nesting state, eliminating repeated scans of earlier object bytes.
+- Preserved comment, nested/escaped literal-string, hexadecimal-string, array, and dictionary handling, including rejection of malformed delimiters and unterminated lexical containers.
+- Expanded the literal-string regression to include 1,024 complete `stream` decoys before the actual stream operator.
+- Exact-revision gofmt, focused/full Go tests, vet, and benchmark comparison remain pending; no CI was checked.
+
 ## 2026-12-28 — Increment 5217: avoid temporary token bytes in PDF stream scanning
 
 - Replaced temporary `[]byte("stream")` creation and `bytes.Equal` with direct six-byte matching in the shared PDF stream-token helper.
