@@ -1,3 +1,14 @@
+## Increment 5179 — remove transient allocations from PDF image digest composition
+
+- [x] Replace `sha256.New`/multiple `Write`/ `Sum(nil)` in fixed-size image digest composition with stack-backed fixed arrays and `sha256.Sum256`.
+- [x] Preserve the exact 49-byte opaque and 81-byte alpha payload layouts, plus the 33-byte non-RGB color-space wrapper.
+- [x] Add regression coverage comparing RGB/Gray and opaque/alpha digests byte-for-byte with the legacy streaming-hash construction.
+- [ ] Run gofmt, focused image digest and image resource index tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Re-run image-index and combined-resource benchmarks with `-benchmem`; inspect allocations/op and ns/op, especially 256-page unique image workloads.
+- **Status: IMPLEMENTATION AND COMPATIBILITY TEST COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `pdfImageResourceDigestParts` and `pdfImageResourceDigestFromDigests`; `render/render_test.go`, legacy digest compatibility regression.
+- **Validation boundary:** No Go commands were executed in the GitHub editing environment.
+
 ## Increment 5178 — preallocate multi-page PDF image indexes
 
 - [x] Count page-local image references once before resource discovery, with cancellation checks and integer-overflow protection.
