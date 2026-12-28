@@ -1,3 +1,14 @@
+## Increment 5180 — preallocate multi-page PDF font and CMap indexes
+
+- [x] Count page-local font references alongside image references before resource discovery, with periodic cancellation checks and integer-overflow guards.
+- [x] Pre-size the canonical font-object map, shared-font digest/key index, ToUnicode payload map, and shared CMap digest index using the total font-reference upper bound.
+- [x] Keep per-page font slices sized from sorted page-local font names; do not preallocate based on speculative object counts or alter collision-safe payload comparisons.
+- [ ] Run gofmt, focused multi-page font/CMap sharing and collision tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Re-run `BenchmarkBuildVectorPagesPDFFontResources` and `BenchmarkBuildVectorPagesPDFCombinedResources` with `-benchmem`; compare repeated and unique 4/64/256-page cases against the supplied baseline, including possible repeated-case over-allocation.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, aggregate font-reference counting and capacity hints for font/CMap indexes.
+- **Validation boundary:** No Go commands were executed in the GitHub editing environment.
+
 ## Increment 5179 — remove transient allocations from PDF image digest composition
 
 - [x] Replace `sha256.New`/multiple `Write`/ `Sum(nil)` in fixed-size image digest composition with stack-backed fixed arrays and `sha256.Sum256`.
