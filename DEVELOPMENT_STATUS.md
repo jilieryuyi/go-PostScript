@@ -1,3 +1,11 @@
+## Increment 5263 — PDF text rendering mode validation (2026-12-28)
+
+- Restricted Tr to integer values 0 through 7 inclusive.
+- Added direct and PDF-builder regression cases for negative, fractional, and out-of-range rendering modes.
+- Corrected the combined valid text operator fixture to provide exactly two numeric operands to the double-quote operator.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local pass is claimed.
+- Next: Review PDF content-stream operand boundaries and text-state/resource interactions.
+
 ## Increment 5262 — PDF Tf font-selection validation (2026-12-28)
 
 - Enforced BT/ET scope and the /FontName numeric-size operand shape for Tf.
