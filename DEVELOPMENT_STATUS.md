@@ -1,3 +1,12 @@
+## Increment 5331 — per-page RGB and soft-mask association (2026-12-28)
+
+- Strengthened TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds to use two different 2x2 chunky RGB color images.
+- Changed page 2's clip rectangle relative to its own page bounds, so the two page alpha masks should encode different coverage.
+- The PDF assertions now resolve each page's /Im1 resource, follow that exact image object's /SMask reference, and independently decode both Flate streams.
+- Asserted two DeviceRGB XObjects and two DeviceGray soft masks, distinct image/mask object references, distinct decoded RGB/alpha payloads, and 20x20 sample dimensions.
+- Existing exact SVG matrices, PDF page-local CTMs, and clipping checks remain in place.
+- No production renderer changes. Go 1.26 local execution remains pending.
+
 ## Increment 5330 — page-local affine image placement (2026-12-28)
 
 - Strengthened TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds.
