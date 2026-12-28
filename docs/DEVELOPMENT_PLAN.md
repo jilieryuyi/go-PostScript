@@ -1,3 +1,12 @@
+## Increment 4984 — make Symbol vector fixture encoding explicit (2026-12-28)
+
+- [x] Investigate the repeated SVG failure after excluding unmapped glyph bytes: the fixture's enumeration used `graphics.NewFont("Symbol")`, while execution resolves the PostScript `/Symbol findfont` dictionary; relying on two independently constructed default Encoding arrays made the test's byte selection non-authoritative.
+- [x] Re-encode only the selected Unicode-mapped glyph names into compact fixture byte codes in the PostScript program before showing the string.
+- [x] Keep the glyph-name inventory sourced from the graphics Symbol encoding, and preserve per-glyph SVG text plus PDF ToUnicode/Differences assertions for the 21 new semantic mappings and all other mapped glyphs.
+- [ ] Run gofmt, focused render Symbol/ZapfDingbats tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact main revision.
+- **Status: EXPLICIT-ENCODING FIX COMMITTED / LOCAL VALIDATION PENDING.** The previous fixture-only filter did not control the runtime font dictionary's Encoding; this revision explicitly assigns selected glyph names to test bytes. No local Go execution is claimed.
+- **Rationale:** An end-to-end fixture must control the encoding actually consumed by the interpreter, not infer that it matches a separately constructed graphics.Font value. Explicit fixture encoding also keeps unencoded construction glyphs out of SVG text extraction.
+
 ## Increment 4983 — restrict Symbol vector fixture to Unicode-mapped glyphs (2026-12-28)
 
 - [x] Reproduce the SVG failure: the fixture appended every defined Symbol encoding byte before checking whether its glyph had a Unicode mapping.
