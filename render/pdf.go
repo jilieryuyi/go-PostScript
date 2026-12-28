@@ -3622,9 +3622,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					maskDecodeKeys != 0 || maskDecodeParmsKeys != 0 || maskExplicitMaskKeys != 0 ||
 					maskInterpolateKeys != 0 || maskIntentKeys != 0 || maskMatteKeys != 0 ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
-					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type keys=%d valid=%t, Subtype keys=%d valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
-						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeKeys, maskTypeValid,
-						maskSubtypeKeys, maskSubtypeValid, maskColorSpaceValid, maskBitsValid,
+					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type valid=%t, Subtype valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
+						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeValid,
+						maskSubtypeValid, maskColorSpaceValid, maskBitsValid,
 						maskFilterValid, maskDimensionsValid, maskStreamErr, ErrInvalidOptions)
 				}
 				maskMismatch, _, maskDecodeErr := decodeFlateStream(mask, image.Alpha)
