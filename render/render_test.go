@@ -38838,6 +38838,7 @@ func TestValidatePDFContentColorSpaceResourceAliases(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "gray alias uses one component", tokens: []string{"/GrayAlias", "CS", "0.5", "SC"}},
+		{name: "escaped alias reference resolves", tokens: []string{"/Gray#31", "CS", "0.5", "SC"}},
 		{name: "rgb alias uses three components", tokens: []string{"/RGBAlias", "cs", "0.1", "0.2", "0.3", "sc"}},
 		{name: "cmyk alias uses four components", tokens: []string{"/CMYKAlias", "CS", "0.1", "0.2", "0.3", "0.4", "SC"}},
 		{name: "rgb alias rejects wrong component count", tokens: []string{"/RGBAlias", "CS", "0.5", "SC"}, wantErr: true},
