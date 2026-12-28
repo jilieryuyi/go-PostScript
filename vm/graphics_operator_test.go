@@ -3085,6 +3085,11 @@ func TestImageDictionarySupportsTwelveBitSamples(t *testing.T) {
 			width: 1, height: 2, want: []color.RGBA{{G:128,A:255},{G:128,A:255}},
 		},
 		{
+			name: "DeviceN procedure source keeps complete rows and drops an incomplete image tail",
+			source: "/n 0 def [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 2 0 0] put dup /DataSource { n 0 eq { /n 1 def <800fff> } { <> } ifelse } put dup /Decode [0 1 0 0.5] put image",
+			width: 1, height: 2, want: []color.RGBA{{G:128,A:255},{A:0}},
+		},
+		{
 			name: "DeviceGray procedure source supplies 12-bit rows",
 			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <abc01230> } put image",
 			width: 1, height: 2, want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
