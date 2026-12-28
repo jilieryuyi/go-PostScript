@@ -1588,6 +1588,49 @@ func validatePDFImageReferenceTokenNamesContext(ctx context.Context, tokens []st
 	return nil
 }
 
+
+// validatePDFContentObjectNestingContext checks the paired structural
+// operators that delimit graphics-state saves and text objects. These
+// boundaries are independent of resource lookup: an otherwise valid Do/Tf/gs
+// reference must not make a malformed page content stream acceptable.
+func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string) error {
+	graphicsDepth := 0
+	inTextObject := false
+	for index, token := range tokens {
+		if index&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return err
+			}
+		}
+		switch token {
+		case "q":
+			graphicsDepth++
+		case "Q":
+			if graphicsDepth == 0 {
+				return ErrInvalidOptions
+			}
+			graphicsDepth--
+		case "BT":
+			if inTextObject {
+				return ErrInvalidOptions
+			}
+			inTextObject = true
+		case "ET":
+			if !inTextObject {
+				return ErrInvalidOptions
+			}
+			inTextObject = false
+		}
+	}
+	if graphicsDepth != 0 || inTextObject {
+		return ErrInvalidOptions
+	}
+	if ctx != nil {
+		return ctx.Err()
+	}
+	return nil
+}
+
 // validatePDFFontReferences ensures every text font selected by Tf is present
 // in the page-local font resource dictionary. Shared indirect font objects do
 // not make resource names interchangeable between pages.
@@ -3541,6 +3584,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		contentTokens, tokenErr := pdfContentTokensContext(ctx, content[contentStreamStart:contentPayloadEnd])
 		if tokenErr != nil {
 			return fmt.Errorf("tokenize page %d content stream: %w", page.pageObject, tokenErr)
+		}
+		if err := validatePDFContentObjectNestingContext(ctx, contentTokens); err != nil {
+			return fmt.Errorf("page %d content stream has unbalanced graphics-state or text-object operators: %w", page.pageObject, ErrInvalidOptions)
 		}
 		fontResources := make(map[string]pdfFontResource, len(page.fonts))
 		for _, font := range page.fonts {
