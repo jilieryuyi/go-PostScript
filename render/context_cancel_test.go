@@ -1211,8 +1211,8 @@ func TestPDFStreamKeywordSearchRejectsUnmatchedArrayCloser(t *testing.T) {
 		context.Background(), expanded, offsets,
 		[]pdfVectorPageResources{{pageObject: 3, contentObject: 4}},
 		newXrefOffset,
-	); err != nil {
-		t.Fatalf("validate PDF after nested-dictionary stream-token decoy: %v", err)
+	); err == nil {
+		t.Fatal("expected malformed PDF delimiter structure to be rejected")
 	}
 }
 
@@ -1292,7 +1292,7 @@ func TestPDFStreamKeywordSearchRejectsUnmatchedDictionaryCloser(t *testing.T) {
 		context.Background(), expanded, offsets,
 		[]pdfVectorPageResources{{pageObject: 3, contentObject: 4}},
 		newXrefOffset,
-	); err != nil {
-		t.Fatalf("validate PDF after nested-dictionary stream-token decoy: %v", err)
+	); err == nil {
+		t.Fatal("expected malformed PDF delimiter structure to be rejected")
 	}
 }
