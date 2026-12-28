@@ -3273,8 +3273,51 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		validationStage = fmt.Sprintf("page %d content stream validation", page.pageObject)
 		content, err := objectBody(page.contentObject)
-		if err != nil || validateStreamLength(content) != nil {
-			return ErrInvalidOptions
+		if err != nil || validateStreamLength(content) != nil || countPDFDictionaryKeys(content, "Filter") != 0 {
+			return fmt.Errorf("page %d content stream is invalid or uses an unsupported filter: %w", page.pageObject, ErrInvalidOptions)
+		}
+		contentLengthIndex, lengthFound := findPDFLengthIndex(content)
+		contentStreamStart, streamFound := findPDFStreamStart(content)
+		if !lengthFound || !streamFound || contentLengthIndex > contentStreamStart {
+			return fmt.Errorf("page %d content stream has no direct payload boundary: %w", page.pageObject, ErrInvalidOptions)
+		}
+		contentLength, _, lengthErr := parsePDFDirectLength(content, contentLengthIndex, contentStreamStart)
+		contentPayloadEnd := contentStreamStart + contentLength
+		if lengthErr != nil || contentPayloadEnd < contentStreamStart || contentPayloadEnd > len(content) {
+			return fmt.Errorf("page %d content stream has an invalid payload length: %w", page.pageObject, ErrInvalidOptions)
+		}
+		contentTokens, tokenErr := pdfContentTokensContext(ctx, content[contentStreamStart:contentPayloadEnd])
+		if tokenErr != nil {
+			return fmt.Errorf("tokenize page %d content stream: %w", page.pageObject, tokenErr)
+		}
+		fontResources := make(map[string]pdfFontResource, len(page.fonts))
+		for _, font := range page.fonts {
+			fontResources[font.name] = pdfFontResource{}
+		}
+		if err := validatePDFFontReferenceTokensContext(ctx, contentTokens, fontResources); err != nil {
+			return fmt.Errorf("page %d content references an unavailable font resource: %w", page.pageObject, ErrInvalidOptions)
+		}
+		if err := validatePDFImageReferenceTokensContext(ctx, contentTokens, imageReferences); err != nil {
+			return fmt.Errorf("page %d content references an unavailable XObject resource: %w", page.pageObject, ErrInvalidOptions)
+		}
+		if err := validatePDFAlphaReferenceTokensContext(ctx, contentTokens); err != nil {
+			return fmt.Errorf("page %d content contains an invalid ExtGState reference: %w", page.pageObject, ErrInvalidOptions)
+		}
+		alphaNames := make(map[string]struct{}, len(page.alphas))
+		for _, alpha := range page.alphas {
+			alphaNames[fmt.Sprintf("GS%03d", alpha.value)] = struct{}{}
+		}
+		for tokenIndex, token := range contentTokens {
+			if token != "gs" {
+				continue
+			}
+			if tokenIndex == 0 || !strings.HasPrefix(contentTokens[tokenIndex-1], "/") {
+				return fmt.Errorf("page %d content has a gs operator without a resource name: %w", page.pageObject, ErrInvalidOptions)
+			}
+			name := strings.TrimPrefix(contentTokens[tokenIndex-1], "/")
+			if _, exists := alphaNames[name]; !exists {
+				return fmt.Errorf("page %d content references missing ExtGState resource /%s: %w", page.pageObject, name, ErrInvalidOptions)
+			}
 		}
 		validationStage = fmt.Sprintf("page %d font object validation", page.pageObject)
 		for _, font := range page.fonts {
