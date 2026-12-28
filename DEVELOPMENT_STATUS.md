@@ -1,3 +1,13 @@
+## Increment 5332 — PDF image/soft-mask sharing semantics (2026-12-28)
+
+- Added TestBuildVectorPagesPDFSharesOnlyIdenticalSoftMasks with three pages.
+- Pages 1 and 2 have different RGB samples but identical alpha samples: they must retain distinct image XObjects while sharing the same soft-mask object.
+- Pages 1 and 3 have identical RGB samples but different alpha samples: they must not share image XObjects or soft-mask objects.
+- Asserted three RGB image objects, two unique grayscale soft masks, page-local image painting, and exact decoded RGB/alpha stream samples.
+- Existing TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage remains as coverage for distinct RGB and distinct alpha resources.
+- No production change: current serializer's image equality includes alpha, while soft-mask equality is independently based on dimensions and alpha samples.
+- Local Go 1.26 test/vet execution pending.
+
 ### Increment 5331 follow-up
 
 - SVG coverage now base64-decodes each page's embedded PNG, decodes the image, checks its 2×2 dimensions, and compares RGBA samples across pages.
