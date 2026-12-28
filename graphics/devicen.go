@@ -50,6 +50,7 @@ type SeparationColorSpace struct {
 	Alternate DeviceNAlternateSpace
 	TintTransform SeparationTintTransform
 	TintProgram []SeparationTintInstruction
+	TintProgramAvailable bool
 }
 
 var ErrInvalidSeparationColorant = errors.New("graphics: invalid Separation colorant")
@@ -100,6 +101,7 @@ func (s *State) SetSeparationColorSpaceProgram(colorant string, alternate Device
 		return err
 	}
 	s.separationColorSpace.TintProgram = append([]SeparationTintInstruction(nil), program...)
+	s.separationColorSpace.TintProgramAvailable = true
 	return nil
 }
 
