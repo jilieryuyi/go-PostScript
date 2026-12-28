@@ -945,6 +945,7 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 				index += 2
 				continue
 			}
+			hexStart := index
 			index++
 			closed := false
 			for index < len(content) {
@@ -1416,6 +1417,7 @@ func pdfContentTokensModeContext(ctx context.Context, content []byte, preserveTe
 			continue
 		}
 		if value == '(' {
+			stringStart := index
 			depth := 1
 			index++
 			for index < len(content) && depth > 0 {
@@ -1446,7 +1448,7 @@ func pdfContentTokensModeContext(ctx context.Context, content []byte, preserveTe
 				return nil, fmt.Errorf("unterminated literal string: %w", ErrInvalidOptions)
 			}
 			if preserveTextOperands {
-				tokens = append(tokens, "\x00pdf-string:"+string(content[tokenStart:index]))
+				tokens = append(tokens, "\x00pdf-string:"+string(content[stringStart:index]))
 			}
 			continue
 		}
@@ -1486,7 +1488,7 @@ func pdfContentTokensModeContext(ctx context.Context, content []byte, preserveTe
 				return nil, fmt.Errorf("unterminated hexadecimal string: %w", ErrInvalidOptions)
 			}
 			if preserveTextOperands {
-				tokens = append(tokens, "\x00pdf-string:"+string(content[tokenStart:index]))
+				tokens = append(tokens, "\x00pdf-string:"+string(content[hexStart:index]))
 			}
 			continue
 		}
