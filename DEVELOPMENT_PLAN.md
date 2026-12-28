@@ -7063,3 +7063,15 @@
 - **Status: PARTIAL IMPLEMENTATION / LOCAL VALIDATION PENDING.** Four-element DeviceN arrays with a direct device alternate space and a generation-zero indirect tint-function reference are structurally supported. DeviceN's optional attributes dictionary (fifth array element), non-device alternate spaces, and multi-input FunctionType 2/3/4 remain explicitly unsupported.
 - **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`, `render/pdf_fuzz_test.go`.
 - **Next:** Integrate DeviceN fixtures into end-to-end PDF resource-object validation, then support and validate the attributes dictionary and common Separation/DeviceN alternate spaces without weakening strict reference or arity checks.
+
+
+## Increment 5286 — PDF DeviceN object-role integration guard
+
+- [x] Assign Tint Transform references the dedicated `tint-function` object role during page resource-object validation.
+- [x] Reject Tint Transform references that alias an object already assigned an incompatible role (page content, image, soft mask, font, and other typed objects).
+- [x] Add an end-to-end PDF fixture that injects a DeviceN ColorSpace resource whose Tint Transform incorrectly points at an existing soft-mask stream; assert strict object-role rejection.
+- [ ] Add the complementary valid end-to-end DeviceN PDF fixture with a dedicated multi-input sampled function object.
+- [ ] Run gofmt, focused DeviceN integration tests, full go test, and go vet locally with Go 1.26.
+- **Status: INTEGRATION GUARD IMPLEMENTED / LOCAL VALIDATION PENDING.** The negative object-table integration fixture and role guard are committed. Positive end-to-end rendering/resource validation and broader malformed-reference matrix remain open.
+- **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`.
+- **Next:** Add a positive end-to-end PDF fixture with a dedicated FunctionType 0 object, then cover missing, wrong-generation, and cyclic referenced function objects.
