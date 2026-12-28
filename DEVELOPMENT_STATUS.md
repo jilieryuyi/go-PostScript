@@ -1,4 +1,5 @@
 ## Increment 5219 — require EOL before PDF payload boundary (2026-12-28)
+- Follow-up review repaired the nested-dictionary fixture's xref offset updates for both inserted decoys and preserved the separate literal-string stress fixture's own offset calculation.
 
 - Later candidate scanning is blocked only after a top-level `stream` token with an immediate CR, LF, or CRLF delimiter. A top-level non-EOL token no longer hides the real stream operator.
 - Extended `TestPDFStreamKeywordSearchSkipsNestedDictionaryDecoy` to cover both a nested dictionary decoy and a top-level non-EOL decoy before the real stream operator; xref offsets account for both inserted fragments.
