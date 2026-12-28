@@ -1,3 +1,13 @@
+## Increment 5341 — packed DeviceGray/RGB/CMYK procedure-source row termination
+
+- [x] Add procedure-backed ImageType 1 regressions for DeviceGray at 1/2/4/8 bits and DeviceRGB at 1/2/4/8 bits.
+- [x] Add a DeviceCMYK 8-bit regression; cover partial final rows after complete rows.
+- [x] Exercise scanline byte padding with widths whose component bit counts are not byte-aligned (including nine 1-bit grayscale/RGB samples).
+- [ ] Run gofmt, focused VM tests, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: CROSS-COLOR-SPACE REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment does not provide a local Go 1.26 checkout; no test pass is claimed.
+- **Boundary:** The matrix covers the listed packed depths and representative non-byte-aligned row widths. CMYK is covered at 8 bits only; this does not establish all CMYK packed depths, arbitrary Decode arrays, or end-to-end renderer parity.
+- **Next:** Add CMYK 1/2/4-bit and varied-width row-boundary cases; then exercise the same truncation matrix through SVG/PDF/PNG output paths and validate the accumulated increments locally with Go 1.26.
+
 ## Increment 5340 — packed DeviceN procedure-source row termination
 
 - [x] Add VM regressions for procedure-backed DeviceN ImageType 1 sources at 1-, 2-, 4-, and 8-bit component depths.

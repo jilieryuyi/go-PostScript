@@ -1,6 +1,14 @@
+## 2026-12-29 — Increment 5341: packed DeviceGray/RGB/CMYK procedure-source row termination
+
+- Added VM ImageType 1 procedure-source truncation regressions for DeviceGray and DeviceRGB at 1/2/4/8-bit component depths, plus DeviceCMYK at 8 bits.
+- Covered non-byte-aligned scanline payloads and byte padding at representative widths (including nine 1-bit grayscale/RGB samples), asserting exact complete-row pixels and transparent incomplete final rows.
+- Asserted operand-stack cleanup for each successful image operation.
+- **Status: CROSS-COLOR-SPACE REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** No Go 1.26 local checkout is available in this runtime; no gofmt, test, or vet pass is claimed.
+- **Next:** Extend CMYK packed-depth/width coverage and validate the short-source behavior through renderer output backends.
+
 ## Increment 5340 — packed DeviceN procedure-source row termination
 
-- Added Add VM regressions for procedure-backed DeviceN ImageType 1 sources at 1-, 2-, 4-, and 8-bit component depths.
+- Added VM regressions for procedure-backed DeviceN ImageType 1 sources at 1-, 2-, 4-, and 8-bit component depths.
 - [x] Verify packed samples in the complete first row decode to exact RGB values.
 - [x] Verify a partial final row at 4- and 8-bit depths remains transparent; 1- and 2-bit cases verify clean end-of-source after the complete packed row.
 - Pending Run gofmt, the focused VM test, render/VM packages, full tests, and vet with Go 1.26.

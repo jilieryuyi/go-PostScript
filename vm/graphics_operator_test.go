@@ -5128,3 +5128,63 @@ func TestDeviceNProcedureDataSourcePrematureEndAlignsPackedRows(t *testing.T) {
 		})
 	}
 }
+
+
+// TestImageProcedureDataSourcePrematureEndAlignsPackedDeviceRows exercises
+// byte-aligned scanline termination for grayscale, RGB, and CMYK images.
+func TestImageProcedureDataSourcePrematureEndAlignsPackedDeviceRows(t *testing.T) {
+	tests := []struct {
+		name string
+		colorSpace string
+		width, bits int
+		firstRow, partialRow string
+		want []color.RGBA
+	}{
+		{name: "DeviceGray 1-bit nine-pixel row", colorSpace: "/DeviceGray", width: 9, bits: 1, firstRow: "aa80", partialRow: "ff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}}},
+		{name: "DeviceGray 2-bit five-pixel row", colorSpace: "/DeviceGray", width: 5, bits: 2, firstRow: "c9c0", partialRow: "ff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {R:0,G:0,B:0,A:255}, {R:170,G:170,B:170,A:255}, {R:85,G:85,B:85,A:255}, {R:255,G:255,B:255,A:255}}},
+		{name: "DeviceGray 4-bit three-pixel row", colorSpace: "/DeviceGray", width: 3, bits: 4, firstRow: "f080", partialRow: "ff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {R:0,G:0,B:0,A:255}, {R:136,G:136,B:136,A:255}}},
+		{name: "DeviceGray 8-bit three-pixel row", colorSpace: "/DeviceGray", width: 3, bits: 8, firstRow: "ff0080", partialRow: "ffff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {R:0,G:0,B:0,A:255}, {R:128,G:128,B:128,A:255}}},
+		{name: "DeviceRGB 1-bit three-pixel row", colorSpace: "/DeviceRGB", width: 3, bits: 1, firstRow: "8880", partialRow: "ff", want: []color.RGBA{{R:255,A:255}, {G:255,A:255}, {B:255,A:255}}},
+		{name: "DeviceRGB 2-bit two-pixel row", colorSpace: "/DeviceRGB", width: 2, bits: 2, firstRow: "c0c0", partialRow: "ff", want: []color.RGBA{{R:255,A:255}, {G:255,A:255}}},
+		{name: "DeviceRGB 4-bit one-pixel row", colorSpace: "/DeviceRGB", width: 1, bits: 4, firstRow: "f0f0", partialRow: "ff", want: []color.RGBA{{R:255,B:255,A:255}}},
+		{name: "DeviceRGB 8-bit one-pixel row", colorSpace: "/DeviceRGB", width: 1, bits: 8, firstRow: "ff0080", partialRow: "ffff", want: []color.RGBA{{R:255,B:128,A:255}}},
+		{name: "DeviceCMYK 8-bit one-pixel row", colorSpace: "/DeviceCMYK", width: 1, bits: 8, firstRow: "00ff0000", partialRow: "ffff", want: []color.RGBA{{R:255,B:255,A:255}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(test.width, 2)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			source := fmt.Sprintf(
+				"/n 0 def 8 dict dup /ImageType 1 put dup /Width %d put dup /Height 2 put "+
+					"dup /BitsPerComponent %d put dup /ImageMatrix [%d 0 0 2 0 0] put "+
+					"dup /ColorSpace %s put dup /DataSource { "+
+					"n 0 eq { /n 1 def <%s> } "+
+					"{ n 1 eq { /n 2 def <%s> } { <> } ifelse } ifelse "+
+					"} put image",
+				test.width, test.bits, test.width, test.colorSpace, test.firstRow, test.partialRow,
+			)
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("execute %s image: %v", test.colorSpace, err) }
+			operations := state.ImageOperations()
+			if len(operations) != 1 { t.Fatalf("image operations = %d; want 1", len(operations)) }
+			pixels := operations[0].Pixels
+			for x, want := range test.want {
+				if got := pixels.RGBAAt(x, 0); got != want { t.Errorf("complete row pixel (%d,0) = %+v; want %+v", x, got, want) }
+			}
+			for x := 0; x < test.width; x++ {
+				if got := pixels.RGBAAt(x, 1).A; got != 0 { t.Errorf("partial row pixel (%d,1) alpha = %d; want transparent", x, got) }
+			}
+			if got := ctx.OperandStack.Len(); got != 0 { t.Fatalf("operand stack depth = %d; want 0", got) }
+		})
+	}
+}
