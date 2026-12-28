@@ -1,6 +1,6 @@
 ## Increment 4977 — verify StandardEncoding space omission across Core 14 fonts (2026-12-28)
 
-- [x] Extend PDF integration coverage beyond Helvetica to Courier, Courier-Bold, Helvetica, Helvetica-Bold, Times-Roman, and Times-Bold.
+- [x] Extend PDF integration coverage across all 12 standard text Core 14 faces: regular, bold, oblique/italic, and bold-oblique/bold-italic variants of Courier, Helvetica, and Times.
 - [x] Verify each custom font encoding retains its unknown glyph name at byte 0x42 while omitting the redundant StandardEncoding byte 0x20 `/space` override.
 - [x] Keep the regression in the existing centralized `render/render_test.go` test suite.
 - [ ] Run gofmt, the focused Core 14 font regression and unknown-glyph/.notdef spacing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
