@@ -1,3 +1,8 @@
+## 2026-12-28 — Increment 5209: cover PDF hexadecimal-string stream decoys
+
+- Added a regression that ensures hexadecimal string data spelling stream is not mistaken for a PDF stream operator.
+- The test uses a valid dictionary value, repairs classic-xref offsets, and executes full resource validation.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
 ## 2026-12-28 — Increment 5208: bound PDF literal-string candidate scanning
 
 - Added a safe early-exit condition to avoid rescanning later object bytes when a stream-token candidate is already known to be outside a literal string.

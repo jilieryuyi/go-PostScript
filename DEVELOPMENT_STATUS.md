@@ -1,3 +1,10 @@
+## Increment 5209 — cover stream-token decoys in hexadecimal strings (2026-12-28)
+
+- Added a full-PDF regression for the word stream encoded as hexadecimal bytes inside a dictionary hex string.
+- Updated object offsets and classic xref entries and exercised the complete resource-object validator.
+- Status: REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
 ## Increment 5208 — bound PDF literal-string candidate scanning (2026-12-28)
 
 - Added an early exit to the PDF literal-string candidate scan once it has passed the candidate outside a literal string, avoiding unnecessary scans of the rest of an object for each decoy token.

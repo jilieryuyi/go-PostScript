@@ -5794,3 +5794,10 @@
 - Rebuilds classic-xref offsets and validates the complete resource-object graph.
 - Status: SCANNER WORK REDUCED / REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet remain unexecuted in this GitHub editing session.
+
+## Increment 5209 — cover stream-token decoys in hexadecimal strings
+
+- Added an end-to-end regression with the ASCII bytes for `stream` encoded inside a valid PDF hexadecimal-string dictionary value (`<73747265616d>`).
+- Repairs classic-xref offsets after inserting the decoy and runs complete PDF resource-object validation, protecting the syntax scanner's hex-string skipping path.
+- Status: REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet remain unexecuted in this GitHub editing session.
