@@ -5884,3 +5884,13 @@
 - **Status: BOUNDARY FIX AND REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, `newPDFSyntaxPositionScanner`; `render/context_cancel_test.go`, `TestPDFStreamKeywordSearchSkipsNestedDictionaryDecoy`.
 - **Validation:** Run gofmt, focused PDF stream-token tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally. No Go commands or hosted CI checks were run in this session.
+
+## Increment 5220 — remove redundant PDF dictionary prefix recounts
+
+- [x] Remove the two per-candidate `countPDFDictionaryKeys` prefix traversals from `findPDFDictionaryKey`; the existing PDF lexical-position and top-level dictionary-key checks already establish the candidate's structural role.
+- [x] Keep name-token comparison ahead of syntax and dictionary scans so unrelated names do not trigger expensive prefix parsing.
+- [ ] Run gofmt, focused PDF dictionary/resource-validation tests (including malformed and nested-key cases), full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark large object dictionaries containing repeated target-key decoys and compare allocations/op and ns/op before/after.
+- **Status: REDUNDANT SCANS REMOVED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
+- **Code:** `render/pdf.go`, local `findPDFDictionaryKey` closure in PDF resource-object validation.
+- **Validation boundary:** No Go commands were run in this editing session.
