@@ -19399,3 +19399,11 @@ The initial inventory note overstated the object package production-file count. 
 - Investigated the reported `TestPDFOutputBufferGrowHonorsOutputLimit` failure. The fixture used a 16-byte limit, wrote the 6-byte string `prefix`, then called `Grow(10)`. Since `bytes.Buffer.Grow(n)` requests at least `n` additional bytes and the remaining budget was exactly 10 bytes, the request was at the boundary rather than beyond it.
 - Updated the test to explicitly assert that `Grow(10)` is accepted without changing output length and that `Grow(11)` records `ErrOutputTooLarge`. No production change was needed: the existing `>` comparison correctly allows exact-budget requests and rejects over-budget requests.
 - User also reported `go vet ./...` passing; a separate reply-wrapper invocation reported `no Go files in D:\\go-PostScript`, which is a working-directory/invocation issue rather than a repository vet diagnostic. Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
+
+## 2026-12-28 — Increment 5192: enforce classic PDF xref offset width
+
+- PDF classic xref entries have a fixed ten-digit byte-offset field. The previous serializer used %010d, which is a minimum width rather than a maximum and could silently widen the field for offsets above 9,999,999,999, yielding a structurally invalid classic xref table.
+- pdfCrossReferenceSize now rejects an xref start offset outside that representable range before suffix reservation/serialization. Since all indirect objects precede the xref section, this also bounds their byte offsets.
+- Added regression coverage for the largest representable offset, the first unrepresentable offset on platforms whose int can represent it, negative offsets, and object-count sizing overflow.
+- No runtime pass is claimed for this revision; run gofmt, focused PDF xref tests, the full Go suite, and go vet ./... locally.
