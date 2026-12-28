@@ -5634,6 +5634,15 @@ func pdfRasterAlphaEqualContext(ctx context.Context, left, right *image.RGBA) (b
 }
 
 func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface, pageWidth, pageHeight float64) ([]byte, error) {
+	return buildRasterPagesPDFWithDigestContext(ctx, surfaces, pageWidth, pageHeight, pdfImagePixelsDigestsContext)
+}
+
+type pdfRasterDigestFunc func(context.Context, *image.RGBA, graphics.ImageColorSpace) ([32]byte, bool, [32]byte, error)
+
+func buildRasterPagesPDFWithDigestContext(ctx context.Context, surfaces []*raster.Surface, pageWidth, pageHeight float64, digestPixels pdfRasterDigestFunc) ([]byte, error) {
+	if digestPixels == nil {
+		return nil, ErrInvalidOptions
+	}
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
 			return nil, err
@@ -5661,6 +5670,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	// Most opaque raster PDFs have no soft-mask resources. Keep this index
 	// nil until the first transparent page actually needs a mask candidate.
 	var sharedSoftMaskIndexes map[[32]byte][]int
+	uniqueImageCount, uniqueSoftMaskCount := 0, 0
 	for i, surface := range surfaces {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -5686,7 +5696,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 				return nil, err
 			}
 		}
-		digest, hasTransparency, alphaDigest, digestErr := pdfImagePixelsDigestsContext(ctx, surface.RGBA(), graphics.ImageColorSpaceRGB)
+		digest, hasTransparency, alphaDigest, digestErr := digestPixels(ctx, surface.RGBA(), graphics.ImageColorSpaceRGB)
 		if digestErr != nil {
 			return nil, fmt.Errorf("render: inspect PDF raster page %d digest: %w", i+1, digestErr)
 		}
@@ -5713,6 +5723,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		}
 		pages[i].imageObject = nextObject
 		nextObject++
+		uniqueImageCount++
 		if hasTransparency {
 			pages[i].maskDigest = alphaDigest
 			maskKey := pdfImageResourceDigestParts(pages[i].width, pages[i].height, true, sha256.Sum256(nil), alphaDigest)
@@ -5734,6 +5745,7 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 			if !maskReused {
 				pages[i].maskObject = nextObject
 				nextObject++
+				uniqueSoftMaskCount++
 				if sharedSoftMaskIndexes == nil {
 					sharedSoftMaskIndexes = make(map[[32]byte][]int, indexCapacity)
 				}
@@ -5748,7 +5760,6 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	}
 	// Digest buckets are only needed while assigning shared object numbers.
 	// Drop their page-index slices before allocating potentially large samples.
-	uniqueImageCount, uniqueSoftMaskCount := len(resourceIndexesByDigest), len(sharedSoftMaskIndexes)
 	resourceIndexesByDigest = nil
 	sharedSoftMaskIndexes = nil
 	pdfPageResources := make([]pdfVectorPageResources, len(pages))
