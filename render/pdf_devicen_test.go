@@ -42,10 +42,7 @@ func TestPDFDeviceNResourceTintFunctionInputArity(t *testing.T) {
 		if number != 12 || generation != 0 { return nil, ErrInvalidOptions }
 		return function, nil
 	}
-	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(context.Background(), []byte("/Spot [/DeviceN [/Cyan /Magenta] /DeviceGray 20 0 R]"), func(number, generation int) ([]byte, error) {
-		if number == 20 && generation == 0 { return []byte("[/DeviceN [/Cyan /Magenta] /DeviceGray 12 0 R]"), nil }
-		return nil, ErrInvalidOptions
-	})
+	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(context.Background(), []byte("/Spot [/DeviceN [/Cyan /Magenta] /DeviceGray 12 0 R]"), nil)
 	if err != nil { t.Fatalf("resource parse error: %v", err) }
 	definition := definitions["Spot"]
 	if aliases["Spot"] != "/DeviceN" || definition.components != 2 || definition.alternateComponents != 1 || definition.functionObject != 12 {
