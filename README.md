@@ -136,6 +136,9 @@ The roadmap is a target plan, not a promise that every feature is equally feasib
 
 ### Testing and quality strategy
 
+
+**Mandatory post-commit handoff:** After every commit that adds or changes code, the development update must end with the exact, copy-ready Bash commands for the user to run in the next validation stage. Commands must match the changed packages/files and newly added tests; include formatting, focused tests, then the full suite and vet when appropriate. Always target Go 1.26 (check with `go version` and stop/report if the installed toolchain is older). Never claim a command passed unless its result was actually observed. If the next step depends on validation, state that dependency explicitly. This handoff is required after each code commit, not merely at the end of a multi-commit batch.
+
 - Unit tests for lexer, parser, objects, VM primitives, and individual operators.
 - Table-driven operator tests grouped by operator domain; related cases should live together rather than being scattered across redundant files.
 - Semantic tests for operand types, stack effects, error names, access attributes, and edge cases.
