@@ -7026,3 +7026,14 @@
 - [ ] Run gofmt, focused tint-function tests, the complete Go test suite, and go vet locally with Go 1.26.
 - **Status: REGRESSION COVERAGE ADDED / LOCAL VALIDATION PENDING.** No production-code behavior changed in this increment.
 - **Next:** Implement DeviceN resource modeling only together with matching multi-input tint-function validation; do not accept a DeviceN resource whose function arity cannot be proven.
+
+
+## Increment 5283 — Multidimensional PDF sampled tint functions
+
+- [x] Extend FunctionType 0 sampled-function validation to accept an explicit input dimension count while preserving the one-input default.
+- [x] Validate `/Domain` as one increasing pair per input dimension.
+- [x] Validate `/Size` arity against the input dimensions and calculate the bounded Cartesian sample count safely.
+- [x] Add two- and three-dimensional valid samples plus Domain, Size, and payload mismatch regressions.
+- [ ] Run gofmt, focused sampled tint-function tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: MULTIDIMENSIONAL FUNCTION VALIDATOR FOUNDATION ADDED / LOCAL VALIDATION PENDING.** Existing Separation validation retains its one-input default; DeviceN resource parsing and graph-level input-arity propagation remain future work.
+- **Next:** Add DeviceN color-space definition parsing, derive its colorant count, and pass that count into compatible multi-input sampled-function validation. Reject unsupported function types when their input arity cannot be established.
