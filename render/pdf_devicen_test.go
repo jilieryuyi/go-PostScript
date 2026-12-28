@@ -300,14 +300,15 @@ func buildDeviceNColorantsObjectGraphPDF(t *testing.T, nestedFunctionObject int,
 	if addFunctionDictionaryToPage {
 		pageFunctionEntries = " /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1"
 	}
-	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << /ColorSpace << /Spot [/DeviceN [/Cyan] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray %d 0 R] >> >>] >> >> /Contents 4 0 R%s >>", nestedFunctionObject, pageFunctionEntries)
+	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << /ColorSpace << /Spot [/DeviceN [/Cyan /Magenta] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray %d 0 R] /Magenta [/Separation /Magenta /DeviceGray 7 0 R] >> >>] >> >> /Contents 4 0 R%s >>", nestedFunctionObject, pageFunctionEntries)
 	objects := []string{
 		"",
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 		page,
 		"<< /Length 0 >>\nstream\n\nendstream",
-		"<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 8 /Range [0 1] /Length 2 >>\nstream\n\x00\xff\nendstream",
+		"<< /FunctionType 0 /Domain [0 1 0 1] /Size [2 2] /BitsPerSample 8 /Range [0 1] /Length 4 >>\nstream\n\x00\x40\x80\xff\nendstream",
+		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
 		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
 	}
 	offsets := make([]int, len(objects))
