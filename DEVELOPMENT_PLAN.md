@@ -5524,3 +5524,14 @@
 - **Status: FIXTURE CORRECTED AND REMOTE CONTENT VERIFIED / GO FORMATTING AND RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestRenderSymbolGreekGlyphsUseDistinctRasterInk`.
 - **Validation boundary:** No Go commands were executed in the GitHub editing environment.
+
+
+## Increment 5183 — correct Symbol raster test documentation
+
+- [x] Remove the orphaned TestSymbolCompleteEncodingRoundTripsThroughVectorBackends documentation line from immediately before TestRenderSymbolGreekGlyphsUseDistinctRasterInk.
+- [x] Keep the raster test's own documentation attached to the raster test and retain the separate vector round-trip test declaration.
+- [x] Inspect the surrounding declarations to verify the comments now describe the correct test functions.
+- [ ] Run gofmt -w render/render_test.go, the focused Symbol raster and vector tests, and go test ./... -json -timeout=300s on this exact revision.
+- **Status: TEST DOCUMENTATION CORRECTED / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/render_test.go, Symbol raster and vector encoding regressions.
+- **Validation boundary:** GitHub source editing does not execute Go commands; no formatting or runtime pass is claimed.
