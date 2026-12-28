@@ -1,3 +1,12 @@
+## Increment 5356 — verify selected-page PDF image and soft-mask reachability
+
+- [x] Add a three-page PostScript fixture with distinct red, green, and blue image resources.
+- [x] Render pages in reverse selection order (3,1) through RenderPDFPageSelection and assert exactly two selected RGB image streams are emitted; the unselected green page is absent.
+- [x] Resolve each selected page's local /Im1 resource to its image XObject, verify the content stream invokes that resource, and follow each image's /SMask reference to a DeviceGray image object.
+- [ ] Run gofmt, focused selected-page/resource tests, render/VM tests, the full suite, and vet with Go 1.26.
+- **Status: END-TO-END REGRESSION ADDED / LOCAL VALIDATION PENDING.** No Go execution is available in this editing environment; no formatting, test, or vet pass is claimed.
+- **Boundary:** Two selected images have distinct RGB samples and identical alpha samples; the test permits one shared or two page-local soft-mask objects and verifies both page references resolve.
+- **Next:** Validate the integration fixture, then extend coverage to repeated identical images across selected pages and page-local resource aliases when selected pages share a canonical XObject.
 ## Increment 5355 — verify selected-page ordering and shared sample ownership
 
 - [x] Add a sparse-capture regression for a caller-ordered selection (`4,2`) and verify output page records follow selector order rather than capture/map order.

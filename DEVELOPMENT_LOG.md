@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5356: selected-page image and soft-mask reachability
+
+- Added a three-page PostScript regression with unique red, green, and blue image payloads; rendered the caller-ordered selection `3,1` through the public `RenderPDFPageSelection` entry point.
+- The test checks that only the two selected RGB payloads are serialized, resolves each selected page's local `/Im1` resource and content invocation, follows each image `/SMask` indirect reference, and validates the referenced mask as a DeviceGray image stream. It permits identical alpha payloads to share one mask object.
+- **Status: END-TO-END REGRESSION ADDED / LOCAL GO 1.26 VALIDATION PENDING.** No gofmt, test, or vet pass is claimed.
+- **Next:** Validate the fixture, then test repeated identical selected-page images and local resource aliases.
+
 ## 2026-12-29 — Increment 5355: selected-page ordering and image sample lifetime
 
 - Added a sparse captured-page regression for selector order `4,2`, proving the output slice follows the caller's page order even though interpreter capture is sequential and the capture map is unordered.

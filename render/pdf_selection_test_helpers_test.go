@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
@@ -253,5 +254,101 @@ func TestOrderedPDFPagesForSelectionRejectsMissingSparseCapture(t *testing.T) {
 	}
 	if pages != nil {
 		t.Fatalf("ordering incomplete selection returned %d pages; want nil", len(pages))
+	}
+}
+
+// TestRenderPDFPageSelectionKeepsOnlySelectedImageXObjectsAndSoftMasks
+// exercises the public interpreter-to-PDF path with image resources on three
+// pages, selecting pages in reverse order. It verifies page-local XObject
+// names resolve to emitted image objects and every selected image's soft mask
+// remains reachable, while the unselected page's unique image is omitted.
+func TestRenderPDFPageSelectionKeepsOnlySelectedImageXObjectsAndSoftMasks(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 4 4
+%%EndComments
+%%Page: red 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: green 2
+0 1 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: blue 3
+0 0 1 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "3,1")
+	if err != nil { t.Fatalf("RenderPDFPageSelection(3,1): %v", err) }
+	if info.Pages != 2 { t.Fatalf("selected PDF pages = %d; want 2", info.Pages) }
+	pdf := output.Bytes()
+
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 { t.Fatalf("PDF object %d is missing", number) }
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 { t.Fatalf("PDF object %d has no endobj marker", number) }
+		return pdf[start : start+end]
+	}
+	pageImageAndMask := func(pageObject, contentObject int) (int, int) {
+		t.Helper()
+		page := string(objectBody(pageObject))
+		const marker = "/XObject << /Im1 "
+		resourceAt := strings.Index(page, marker)
+		if resourceAt < 0 { t.Fatalf("selected page object %d has no page-local Im1 XObject: %s", pageObject, page) }
+		var imageObject int
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+		if !bytes.Contains(content, []byte("/Im1 Do")) { t.Fatalf("selected page %d content does not invoke its local Im1 resource: %s", pageObject, content) }
+		image := string(objectBody(imageObject))
+		if !strings.Contains(image, "/Type /XObject") || !strings.Contains(image, "/Subtype /Image") {
+			t.Fatalf("page %d Im1 reference %d is not an image XObject: %s", pageObject, imageObject, image)
+		}
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 { t.Fatalf("page %d image object %d has no soft-mask reference: %s", pageObject, imageObject, image) }
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse page %d soft-mask reference: %v", pageObject, err)
+		}
+		mask := string(objectBody(maskObject))
+		if !strings.Contains(mask, "/Subtype /Image") || !strings.Contains(mask, "/ColorSpace /DeviceGray") {
+			t.Fatalf("page %d soft-mask object %d is not a DeviceGray image: %s", pageObject, maskObject, mask)
+		}
+		return imageObject, maskObject
+	}
+
+	// The serialized order follows the caller's 3,1 selection, not source
+	// page order. Distinct RGB payloads require distinct image objects; masks
+	// may be shared when their sample payloads are identical.
+	firstImage, firstMask := pageImageAndMask(3, 4)
+	secondImage, secondMask := pageImageAndMask(5, 6)
+	if firstImage == secondImage { t.Fatalf("different selected page images unexpectedly share object %d", firstImage) }
+	if firstMask <= 0 || secondMask <= 0 { t.Fatalf("selected page soft-mask references are invalid: %d, %d", firstMask, secondMask) }
+
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 { t.Fatalf("selected PDF RGB image streams = %d; want 2", len(rgbStreams)) }
+	wantRed := []byte{255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0}
+	wantBlue := []byte{0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255}
+	wantGreen := []byte{0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0}
+	foundRed, foundBlue := false, false
+	for _, samples := range rgbStreams {
+		foundRed = foundRed || bytes.Equal(samples, wantRed)
+		foundBlue = foundBlue || bytes.Equal(samples, wantBlue)
+		if bytes.Equal(samples, wantGreen) { t.Fatal("unselected green page image leaked into the PDF object graph") }
+	}
+	if !foundRed || !foundBlue { t.Fatalf("selected PDF RGB streams do not contain the red and blue page images: %v", rgbStreams) }
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) == 0 || len(maskStreams) > 2 { t.Fatalf("selected PDF soft-mask streams = %d; want one shared or two page-local masks", len(maskStreams)) }
+	for index, samples := range maskStreams {
+		if !bytes.Equal(samples, []byte{255, 0, 0, 255}) { t.Fatalf("selected PDF soft-mask stream %d = %v; want [255 0 0 255]", index, samples) }
 	}
 }
