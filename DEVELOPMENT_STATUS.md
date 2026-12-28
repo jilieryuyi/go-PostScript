@@ -6809,3 +6809,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The project owner reports the focused Symbol vector round-trip test, `go test ./... -json -timeout=300s`, and `go vet ./...` all pass after Increment 4985. The truncated `gofmt` paths and bare `go vet` invocation were command-line errors; they are not code failures.
 - Increment 4986 extends the multi-page PDF image resource regression to verify repeated pages reuse the canonical image object within each interpolation variant, while differing interpolation variants remain separate and share the alpha soft mask.
 - Increment 4986 exact-revision validation is pending; the parent full-suite result does not cover the new assertions.
+
+
+## 2026-12-28 — Symbol raster test documentation cleanup
+
+- Corrected the misplaced documentation comment in render/render_test.go; the Symbol raster regression and vector round-trip regression now have distinct, correctly attached descriptions.
+- This is a test-maintenance-only change; no production feature status changes.
+- Exact-revision focused/full Go validation, gofmt, and vet remain pending.
