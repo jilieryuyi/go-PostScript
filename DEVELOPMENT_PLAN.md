@@ -6597,3 +6597,16 @@
 - **Implementation commit:** `29383ec75d3dc64031ae5694bbb288d4e7f242e4`.
 - **Regression-test commit:** `cd2d309465e35a585eea424a821af3b33eef3ede`.
 - **Validation boundary:** Remote source inspection only; no local Go compiler, test, gofmt, or vet command was executed. CI is not consulted.
+
+
+## Increment 5242 — PDF page image-reference identity regression
+
+- [x] Add focused coverage for the typed boundary between page-local `pdfImageReference` values and canonical `pdfImageResource` payloads.
+- [x] Verify the fallback path derives each reference's resource name and object number from its corresponding image resource.
+- [x] Verify explicit page-local references remain authoritative, including aliases that point to a shared canonical image object.
+- [x] Keep the regression in the existing render integration test file; no new test file or production abstraction is introduced.
+- [ ] Run `gofmt -w render/render_test.go`, the focused regression, `go test ./...`, and `go vet ./...` locally.
+- **Status: REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Test commit:** `1fe800892d249745df6362f6dd1f54d583301fcb`.
+- **Rationale:** The previous compile-time slice mismatch exposed the need to preserve the distinction between resource payloads and page-local references. These assertions protect the mapping and alias semantics that the name-set validator now relies on.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No formatting, test, or vet pass is claimed; CI is not consulted.
