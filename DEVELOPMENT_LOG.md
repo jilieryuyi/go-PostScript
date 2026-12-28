@@ -19423,3 +19423,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added explicit rejection tests for negative and zero reference-scan xref boundaries.
 - Extended graph-integrity coverage with a disconnected two-object cycle: references inside the orphan component resolve, but neither object is reachable from the catalog root, so the complete PDF object graph must be rejected.
 - No Go execution environment is available through the repository editing action; exact-revision formatting, focused tests, full suite, and vet remain pending. No CI status was consulted.
+
+
+## 2026-12-28 — Increment 5195: validate serialized page content resource names
+
+- Identified a gap between object-graph validation and page-content semantics: a page could have a valid /Font, /XObject, or /ExtGState dictionary while its serialized content stream selected an undeclared resource name. Indirect-reference scanning cannot detect these name-based operator bindings.
+- Extended validatePDFResourceObjectTypesContext to read the validated direct /Length content payload, tokenize it, and check Tf against the page's font references, Do against its XObject references, and gs against the page's canonical GSnnn alpha resources.
+- Since the writer emits unfiltered page content streams, this validation path rejects a content /Filter instead of attempting to interpret compressed operator bytes.
+- Added regression mutations for an undeclared font (/F9 Tf), XObject (/Im9 Do), and ExtGState (/GS129 gs).
+- No Go execution environment is available through the repository editing action; exact-revision formatting, focused tests, full suite, and vet remain pending. No CI status was consulted.
