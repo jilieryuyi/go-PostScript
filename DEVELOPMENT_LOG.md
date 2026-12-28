@@ -19392,3 +19392,10 @@ The initial inventory note overstated the object package production-file count. 
 - The vector PDF serializer already built one sorted `pdfObjectExtent` index and reused it for object-boundary and indirect-reference validation. The raster serializer previously rebuilt and sorted that same index independently in each validator.
 - Updated raster serialization to construct the extent index once and pass it to both existing validators, eliminating one full extent-slice allocation and sort per document while retaining the same checks, validation ordering, context handling, and error wrapping.
 - The user reported full `go test ./... -json -timeout=300s` and `go vet ./...` passing on the preceding HEAD. Exact-revision formatting and Go validation remain pending; no benchmark result is claimed.
+
+
+## 2026-12-28 — Increment 5191: correct PDF output Grow boundary regression
+
+- Investigated the reported `TestPDFOutputBufferGrowHonorsOutputLimit` failure. The fixture used a 16-byte limit, wrote the 6-byte string `prefix`, then called `Grow(10)`. Since `bytes.Buffer.Grow(n)` requests at least `n` additional bytes and the remaining budget was exactly 10 bytes, the request was at the boundary rather than beyond it.
+- Updated the test to explicitly assert that `Grow(10)` is accepted without changing output length and that `Grow(11)` records `ErrOutputTooLarge`. No production change was needed: the existing `>` comparison correctly allows exact-budget requests and rejects over-budget requests.
+- User also reported `go vet ./...` passing; a separate reply-wrapper invocation reported `no Go files in D:\\go-PostScript`, which is a working-directory/invocation issue rather than a repository vet diagnostic. Exact-revision gofmt, focused tests, full tests, and vet remain pending.
