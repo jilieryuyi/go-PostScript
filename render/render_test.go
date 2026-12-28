@@ -12888,6 +12888,27 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 		t.Fatalf("valid resource object types rejected: %v", err)
 	}
 
+	// Repeated /Length names in non-key positions must not shadow the real
+	// top-level stream dictionary entry. Exercise each lexical/container form
+	// before the authoritative key in the same object body.
+	dictionaryWithLengthDecoys := bytes.Replace(
+		output.Bytes(),
+		[]byte("<< /Length 7 >>\nstream"),
+		[]byte("<< % /Length 900\n /Literal (/Length 901 (nested)) /Nested << /Length 902 >> /Array [/Length 903] /Hex <2f4c656e677468> /Length 7 >>\nstream"),
+		1,
+	)
+	if bytes.Equal(dictionaryWithLengthDecoys, output.Bytes()) {
+		t.Fatal("stream dictionary repeated-key decoy fixture did not apply")
+	}
+	decoyOffsets := append([]int(nil), objectOffsets...)
+	decoyDelta := len(dictionaryWithLengthDecoys) - output.Len()
+	for number := 5; number < len(decoyOffsets); number++ {
+		decoyOffsets[number] += decoyDelta
+	}
+	if err := validatePDFResourceObjectTypes(dictionaryWithLengthDecoys, decoyOffsets, resources, len(dictionaryWithLengthDecoys)); err != nil {
+		t.Fatalf("stream dictionary with comment/string/nested/array /Length decoys was rejected: %v", err)
+	}
+
 	mismatchedResources := append([]pdfVectorPageResources(nil), resources...)
 	mismatchedResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
 	mismatchedResources[0].images[0].RGB = []byte{0, 0, 1}
