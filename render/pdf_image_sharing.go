@@ -17,11 +17,16 @@ type pdfImageSamplePlaneReference struct {
 	samples []byte
 }
 
+type pdfImageSampleDigestCacheKey struct {
+	first  *byte
+	length int
+}
+
 type pdfPageImageSampleSet struct {
 	rgbPlanes    map[[32]byte][]pdfImageSamplePlaneReference
 	grayPlanes   map[[32]byte][]pdfImageSamplePlaneReference
 	alphaPlanes  map[[32]byte][]pdfImageSamplePlaneReference
-	sampleDigests map[*byte][32]byte
+	sampleDigests map[pdfImageSampleDigestCacheKey][32]byte
 }
 
 func newPDFPageImageSampleSet() *pdfPageImageSampleSet {
@@ -29,7 +34,7 @@ func newPDFPageImageSampleSet() *pdfPageImageSampleSet {
 		rgbPlanes:   make(map[[32]byte][]pdfImageSamplePlaneReference),
 		grayPlanes:  make(map[[32]byte][]pdfImageSamplePlaneReference),
 		alphaPlanes:  make(map[[32]byte][]pdfImageSamplePlaneReference),
-		sampleDigests: make(map[*byte][32]byte),
+		sampleDigests: make(map[pdfImageSampleDigestCacheKey][32]byte),
 	}
 }
 
@@ -142,7 +147,7 @@ func (set *pdfPageImageSampleSet) shareSamplePlaneContext(ctx context.Context, i
 	if set.sampleDigests == nil {
 		set.sampleDigests = make(map[*byte][32]byte)
 	}
-	key := &samples[0]
+	key := pdfImageSampleDigestCacheKey{first: &samples[0], length: len(samples)}
 	digest, ok := set.sampleDigests[key]
 	if !ok {
 		var err error
