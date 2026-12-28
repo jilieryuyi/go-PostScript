@@ -38862,6 +38862,7 @@ func TestParsePDFColorSpaceResourceDictionary(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "device gray alias", dictionary: "/Gray /DeviceGray", want: map[string]string{"Gray": "/DeviceGray"}},
+		{name: "escaped resource alias name", dictionary: "/Gray#31 /DeviceGray", want: map[string]string{"Gray1": "/DeviceGray"}},
 		{name: "multiple device aliases", dictionary: "/RGB /DeviceRGB /CMYK /DeviceCMYK", want: map[string]string{"RGB": "/DeviceRGB", "CMYK": "/DeviceCMYK"}},
 		{name: "comments and PDF whitespace", dictionary: "/RGB % alias\n /DeviceRGB", want: map[string]string{"RGB": "/DeviceRGB"}},
 		{name: "duplicate alias rejected", dictionary: "/RGB /DeviceRGB /RGB /DeviceGray", wantErr: true},
