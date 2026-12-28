@@ -5992,3 +5992,15 @@
 - **Status: SINGLE-PASS STREAM-LENGTH LOOKUP AND ESCAPED-NAME REGRESSION COMMITTED / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, `findUniquePDFDictionaryValueStart`; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Scope:** Stream-dictionary /Length validation now performs one key scan instead of a key lookup followed by a separate duplicate-count scan. Runtime behavior and benchmark gains remain unverified until local Go commands run.
+
+
+## Increment 5229 — single-pass nested resource dictionary lookup (2026-12-28)
+
+- [x] Reuse `findUniquePDFDictionaryValueStart` in `extractPDFDictionary` instead of separately counting the top-level resource key and locating its value.
+- [x] Preserve rejection of missing/duplicate `/Resources` keys and keep nested dictionary decoys from shadowing the page-level resource dictionary.
+- [x] Reuse existing regression coverage for duplicate `/Resources`, nested `/Resources` decoys, and hexadecimal-escaped page resource names in `TestValidatePDFResourceObjectTypes`.
+- [ ] Run `gofmt -w render/pdf.go` and focused resource dictionary validation tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: RESOURCE-DICTIONARY KEY COUNT/LOOKUP MERGED INTO ONE SCAN / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `extractPDFDictionary`.
+- **Scope:** The page-level `/Resources` key no longer triggers a count scan followed by a second value-location scan. No runtime timing or allocation claim is made.
