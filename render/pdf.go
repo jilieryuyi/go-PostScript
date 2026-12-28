@@ -1640,7 +1640,6 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 		// PDF content-stream operands belong only to the next operator. Never
 		// satisfy an operator's arity by reaching backward across an operator.
 		switch token {
-		switch token {
 		case "cm", "c":
 			if len(operands) != 6 || !allPDFNumberOperands(operands) {
 				return ErrInvalidOptions
