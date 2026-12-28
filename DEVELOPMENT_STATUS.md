@@ -6822,3 +6822,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added padded-stride and negative-origin coverage for the PDF raster image/alpha comparison helpers, including independent RGB and alpha mismatch cases.
 - Production conversion status is unchanged. Exact-revision Go formatting and runtime validation remain pending.
+
+
+## 2026-12-28 — PDF raster comparison cancellation coverage
+
+- Added regression coverage confirming image and soft-mask comparisons observe context cancellation within wide scanlines.
+- Production conversion status is unchanged. Exact-revision Go formatting, tests, and vet remain pending.
