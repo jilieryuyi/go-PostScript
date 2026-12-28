@@ -1722,7 +1722,7 @@ func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, 
 	case "Separation":
 		if len(values)!=4||values[1].kind!="name"||values[2].kind!="name"||values[3].kind!="reference"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		components,ok:=deviceComponents(values[2].text)
-		if !ok{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		if !ok || values[3].generation != 0{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		return pdfColorSpaceDefinition{kind:"/Separation",components:1,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
 	default:
 		return pdfColorSpaceDefinition{},end,ErrInvalidOptions
@@ -4139,7 +4139,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					return fmt.Errorf("page %d Separation tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
 				}
 				functionTypeStart, found := findUniquePDFDictionaryValueStart(functionBody, "FunctionType")
-				if !found || functionTypeStart >= len(functionBody) || (functionBody[functionTypeStart] != '0' && functionBody[functionTypeStart] != '2' && functionBody[functionTypeStart] != '3' && functionBody[functionTypeStart] != '4') {
+				functionTypeEnd := functionTypeStart
+				for functionTypeEnd < len(functionBody) && functionBody[functionTypeEnd] >= '0' && functionBody[functionTypeEnd] <= '9' { functionTypeEnd++ }
+				functionType := ""
+				if found && functionTypeEnd > functionTypeStart { functionType = string(functionBody[functionTypeStart:functionTypeEnd]) }
+				if !found || (functionType != "0" && functionType != "2" && functionType != "3" && functionType != "4") {
 					return fmt.Errorf("page %d Separation tint function object %d has unsupported FunctionType: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
 				}
 			}
