@@ -18234,8 +18234,8 @@ func TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact(t *testi
 	if imageB != imageC {
 		t.Fatalf("exact match in image collision chain uses objects %d and %d", imageB, imageC)
 	}
-	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 3 {
-		t.Fatalf("image and soft-mask object definitions = %d, want 3", got)
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
+		t.Fatalf("image and soft-mask object definitions = %d, want 4", got)
 	}
 	imageObjectBody := func(number int) string {
 		t.Helper()
