@@ -13503,6 +13503,10 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(duplicateExtGStateType, duplicateExtGStateTypeOffsets, resources, len(duplicateExtGStateType)); err == nil {
 		t.Fatal("ExtGState object with duplicate /Type keys was accepted")
 	}
+	duplicateExtGStateOpacity, duplicateExtGStateOpacityOffsets := mutateObject(6, "/ca 0.501961", "/ca 0.501961 /ca 0.501961")
+	if err := validatePDFResourceObjectTypes(duplicateExtGStateOpacity, duplicateExtGStateOpacityOffsets, resources, len(duplicateExtGStateOpacity)); err == nil {
+		t.Fatal("ExtGState object with duplicate /ca keys was accepted")
+	}
 	duplicateImageSubtype, duplicateImageSubtypeOffsets := mutateObject(7, "/Subtype /Image", "/Subtype /Image /Subtype /Form")
 	if err := validatePDFResourceObjectTypes(duplicateImageSubtype, duplicateImageSubtypeOffsets, resources, len(duplicateImageSubtype)); err == nil {
 		t.Fatal("image object with duplicate /Subtype keys was accepted")
