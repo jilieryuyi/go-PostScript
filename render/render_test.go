@@ -14315,7 +14315,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 		{name: "unterminated nested dictionary is rejected", output: unterminatedDictionary, offsets: unterminatedDictionaryOffsets, wantErr: true},
 		{name: "unmatched dictionary closer is rejected", output: unmatchedDictionaryCloser, offsets: unmatchedDictionaryOffsets, wantErr: true},
 		{name: "unreachable indirect object is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<<>>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104}, wantErr: true},
-		{name: "disconnected cyclic object group is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<< /Next 5 0 R >>\nendobj\n5 0 obj\n<< /Back 4 0 R >>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104, 139}, wantErr: true},
+		{name: "disconnected cyclic object group is rejected", output: []byte("1 0 obj\n<< /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Kids [3 0 R] >>\nendobj\n3 0 obj\n<< /Parent 2 0 R >>\nendobj\n4 0 obj\n<< /Next 5 0 R >>\nendobj\n5 0 obj\n<< /Back 4 0 R >>\nendobj\n"), offsets: []int{0, 0, 34, 69, 104, 137}, wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
