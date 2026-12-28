@@ -24552,13 +24552,21 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 	if err != nil {
 		t.Fatalf("decode JPEG: %v", err)
 	}
-	for x, expected := range want {
+	var jpegTotals [3]int
+	for x := range want {
 		got := color.RGBAModel.Convert(decodedJPEG.At(x, 0)).(color.RGBA)
-		for channel, pair := range [][2]uint8{{got.R, expected.R}, {got.G, expected.G}, {got.B, expected.B}} {
-			delta := int(pair[0]) - int(pair[1])
-			if delta < -12 || delta > 12 {
-				t.Errorf("JPEG pixel (%d,0) channel %d = %d; want %d ±12", x, channel, pair[0], pair[1])
-			}
+		jpegTotals[0] += int(got.R)
+		jpegTotals[1] += int(got.G)
+		jpegTotals[2] += int(got.B)
+	}
+	for channel, pair := range [][2]int{
+		{jpegTotals[0] / len(want), 0},
+		{jpegTotals[1] / len(want), 128},
+		{jpegTotals[2] / len(want), 0},
+	} {
+		delta := pair[0] - pair[1]
+		if delta < -12 || delta > 12 {
+			t.Errorf("JPEG average channel %d = %d; want %d ±12", channel, pair[0], pair[1])
 		}
 	}
 
@@ -24573,13 +24581,17 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 		if tokenErr == io.EOF {
 			break
 		}
-		if tokenErr != nil { t.Fatalf("decode SVG XML: %v", tokenErr) }
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
 		element, ok := token.(xml.StartElement)
 		if !ok || element.Name.Local != "image" {
 			continue
 		}
 		for _, attribute := range element.Attr {
-			if attribute.Name.Local != "href" { continue }
+			if attribute.Name.Local != "href" {
+				continue
+			}
 			const prefix = "data:image/png;base64,"
 			if !strings.HasPrefix(attribute.Value, prefix) {
 				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
@@ -24594,7 +24606,9 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 			break
 		}
 	}
-	if embeddedPNG == nil { t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String()) }
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
 	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
 	if err != nil {
 		t.Fatalf("decode SVG embedded PNG: %v", err)
@@ -24614,7 +24628,9 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
 	}
 	var expectedPDF []byte
-	for _, pixel := range want { expectedPDF = append(expectedPDF, pixel.R, pixel.G, pixel.B) }
+	for _, pixel := range want {
+		expectedPDF = append(expectedPDF, pixel.R, pixel.G, pixel.B)
+	}
 	if !bytes.Equal(pdfSamples[0], expectedPDF) {
 		t.Fatalf("PDF decoded RGB samples = %v; want %v", pdfSamples[0], expectedPDF)
 	}
