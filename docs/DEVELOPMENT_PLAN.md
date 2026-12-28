@@ -13713,3 +13713,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `gofmt`, the focused PDF Differences and unknown-glyph render tests, `go test ./... -json -timeout=300s`, and `go vet ./...` against this exact main revision.
 - **Status: ROOT-CAUSE FIX AND REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user-provided failures show ordinary Helvetica output incorrectly starting Differences at code 32; the serializer now omits that redundant space while retaining custom glyph names and preserving the intentional ZapfDingbats exception. This GitHub editing environment does not provide a local Go runtime, so no test or vet result is claimed.
 - **Next priority:** Validate this correction locally, then investigate the remaining earlier failures from the reported 49-case batch using their complete diagnostics; prioritize the next common PDF font-resource or text-serialization regression rather than broad unrelated refactoring.
+
+
+### Increment 5247 — reject malformed and duplicate PDF image resource names
+
+- [x] Harden the shared PDF image-reference validator so its resource-name lookup cannot silently collapse duplicate PDF dictionary keys.
+- [x] Reject empty, delimiter-containing, whitespace-containing, and duplicate image resource names at the validator boundary, including when the content stream does not happen to reference them.
+- [x] Add table-driven regression cases to the existing render/render_test.go; keep PDF resource validation tests grouped in the existing render test module.
+- [ ] Run gofmt, focused PDF resource validation tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION LOCAL VALIDATION PENDING.** This GitHub editing environment does not provide a local Go runtime; no test or vet pass is claimed.
+- **Rationale:** The serializer already rejects duplicate image resource names through validatePDFImageResources, but the shared token validator independently constructed a map that silently overwrote duplicate keys. Enforcing the dictionary invariant at this boundary keeps direct/internal callers consistent and prevents ambiguous resource sets from being accepted.
+- **Next:** Continue PDF page-resource graph validation, especially cross-checking that each emitted XObject and soft-mask reference resolves to exactly one compatible image object.

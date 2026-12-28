@@ -1542,6 +1542,15 @@ func validatePDFImageReferenceTokensContext(ctx context.Context, tokens []string
 				return err
 			}
 		}
+		// A resource slice represents a PDF dictionary: names must be valid
+		// and unique. Do not silently collapse duplicate keys while building
+		// the lookup set, even when the content stream never references them.
+		if !validPDFImageResourceName(image.Name) {
+			return ErrInvalidOptions
+		}
+		if _, exists := imageNames[image.Name]; exists {
+			return ErrInvalidOptions
+		}
 		imageNames[image.Name] = struct{}{}
 	}
 	return validatePDFImageReferenceTokenNamesContext(ctx, tokens, imageNames)

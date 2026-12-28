@@ -12839,6 +12839,25 @@ func TestValidatePDFResourceReferencesDecodeEscapedNames(t *testing.T) {
 	}
 }
 
+func TestValidatePDFImageReferenceTokensRejectsInvalidResourceSets(t *testing.T) {
+	tests := []struct {
+		name   string
+		images []pdfImageResource
+	}{
+		{name: "empty resource name", images: []pdfImageResource{{Name: ""}}},
+		{name: "delimiter in resource name", images: []pdfImageResource{{Name: "Im/1"}}},
+		{name: "whitespace in resource name", images: []pdfImageResource{{Name: "Im 1"}}},
+		{name: "duplicate resource name", images: []pdfImageResource{{Name: "Im1"}, {Name: "Im1"}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if err := validatePDFImageReferenceTokens([]string{"q", "Q"}, test.images); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("validatePDFImageReferenceTokens() error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
 func TestValidatePDFAlphaReferences(t *testing.T) {
 	tests := []struct {
 		name    string
