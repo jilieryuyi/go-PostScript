@@ -6846,3 +6846,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Temporary digest indexes are released before sample materialization; canonical image payloads are released immediately after stream validation and before xref construction. Source/page bookkeeping is also shortened after stream emission. No measured memory reduction is claimed until allocation benchmarks are run.
 - Exact-revision formatting, tests, vet, and benchmarks remain pending.
+
+
+## 2026-12-28 — PDF xref buffer reservation
+
+- Both PDF serializers now reserve the exact xref/trailer suffix capacity before appending it. Bounded vector output enforces `MaxOutputBytes` during reservation, with overflow-safe size calculation and regression coverage.
+- The user reported `go test ./... -json -timeout=300s` and `go vet ./...` passing on the preceding revision. Exact-revision formatting, focused tests, full suite, vet, and allocation benchmarks for this increment remain pending.
