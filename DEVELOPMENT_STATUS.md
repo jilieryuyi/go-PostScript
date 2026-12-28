@@ -1,3 +1,12 @@
+## Increment 5177 — nil-context PDF resource helper fast paths (2026-12-28)
+
+- Added a nil-context digest fast path using `sha256.Sum256`, avoiding `sha256.New`, chunk iteration, and `Sum(nil)` allocation/work where cancellation observation is not required.
+- Added a nil-context payload comparison fast path using optimized `bytes.Equal`; non-nil contexts retain chunk-level cancellation responsiveness.
+- Extended tests with a payload larger than one comparison chunk, equal and unequal comparisons, and exact digest equality against `sha256.Sum256`.
+- **Exact-revision validation:** gofmt, focused tests, full tests, vet, and benchmark measurements remain pending. No Go command was executed in the GitHub editing environment.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commits:** `dfd06d3` (implementation), `ca1baff` (regression test).
+
 ## Increment 5176 — skip hashing empty PDF image alpha planes (2026-12-28)
 
 - Optimized `pdfImageResourceDigestWithColorSpace` to calculate an alpha SHA-256 digest only when an alpha plane exists.
