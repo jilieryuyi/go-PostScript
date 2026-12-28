@@ -1951,10 +1951,20 @@ func validatePDFTintFunctionObjectGraphContext(ctx context.Context, body []byte,
 			if resolveObject==nil{return ErrInvalidOptions}
 			functionsStart,found:=findUniquePDFDictionaryValueStart(current,"Functions");if !found{return ErrInvalidOptions}
 			refs,_,err:=parsePDFColorSpaceFunctionReferenceArrayContext(ctx,current,functionsStart);if err!=nil{return err}
-			if len(refs)>16{return ErrInvalidOptions}
-			for _,ref:=range refs{
+			if len(refs)==0||len(refs)>16{return ErrInvalidOptions}
+			encodeStart,found:=findUniquePDFDictionaryValueStart(current,"Encode");if !found||countPDFDictionaryKeys(current,"Encode")!=1{return ErrInvalidOptions}
+			encode,_,err:=parsePDFColorSpaceFunctionNumberArrayContext(ctx,current,encodeStart);if err!=nil||len(encode)!=len(refs)*2{return ErrInvalidOptions}
+			for index,ref:=range refs{
 				if ref.generation!=0{return ErrInvalidOptions}
 				child,err:=resolveObject(ref.number,ref.generation);if err!=nil{return ErrInvalidOptions}
+				if len(child)>1<<20||countPDFDictionaryKeys(child,"Domain")!=1{return ErrInvalidOptions}
+				childDomainStart,found:=findUniquePDFDictionaryValueStart(child,"Domain");if !found{return ErrInvalidOptions}
+				childDomain,domainEnd,err:=parsePDFColorSpaceFunctionNumberArrayContext(ctx,child,childDomainStart)
+				if err!=nil||len(childDomain)!=2||childDomain[0]>=childDomain[1]{return ErrInvalidOptions}
+				domainEnd,err=skipPDFTriviaContext(ctx,child,domainEnd,len(child))
+				if err!=nil||domainEnd<len(child)&&child[domainEnd]!='/'&&!(child[domainEnd]=='>'&&domainEnd+1<len(child)&&child[domainEnd+1]=='>'){return ErrInvalidOptions}
+				encodedLow,encodedHigh:=encode[index*2],encode[index*2+1]
+				if math.Min(encodedLow,encodedHigh)<childDomain[0]||math.Max(encodedLow,encodedHigh)>childDomain[1]{return ErrInvalidOptions}
 				if err=visit(child,ref.number,depth+1);err!=nil{return err}
 			}
 		}
