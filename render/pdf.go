@@ -1963,8 +1963,11 @@ func validatePDFTintFunctionObjectGraphContext(ctx context.Context, body []byte,
 				if err!=nil||len(childDomain)!=2||childDomain[0]>=childDomain[1]{return ErrInvalidOptions}
 				domainEnd,err=skipPDFTriviaContext(ctx,child,domainEnd,len(child))
 				if err!=nil||domainEnd<len(child)&&child[domainEnd]!='/'&&!(child[domainEnd]=='>'&&domainEnd+1<len(child)&&child[domainEnd+1]=='>'){return ErrInvalidOptions}
-				encodedLow,encodedHigh:=encode[index*2],encode[index*2+1]
-				if math.Min(encodedLow,encodedHigh)<childDomain[0]||math.Max(encodedLow,encodedHigh)>childDomain[1]{return ErrInvalidOptions}
+				// Function inputs are clipped to the child Domain before evaluation.
+				// Encode values therefore need to be finite (the array parser guarantees
+				// this), but do not have to lie inside the child's Domain interval.
+				_ = encode[index*2]
+				_ = encode[index*2+1]
 				if err=visit(child,ref.number,depth+1);err!=nil{return err}
 			}
 		}
