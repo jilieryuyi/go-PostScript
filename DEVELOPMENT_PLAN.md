@@ -5431,3 +5431,14 @@
 - **Status: BENCHMARK FIXTURE ASSERTION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `BenchmarkBuildVectorPagesPDFCombinedResources`.
 - **Validation boundary:** GitHub file editing does not execute Go commands; no test, benchmark, vet, or formatting pass is claimed.
+
+
+## Increment 5175 — isolate PDF font-object and ToUnicode sharing costs
+
+- [x] Extend `BenchmarkBuildVectorPagesPDFCombinedResources` with a `unique-font-shared-cmap` scenario: each page has a distinct BaseFont serialization key while all pages reuse one identical ToUnicode payload.
+- [x] Keep image XObjects and alpha states shared in that scenario so the benchmark isolates font-object indexing while still exercising shared CMap stream lookup.
+- [x] Assert distinct CMap, font, image, and alpha cardinalities independently for shared, all-unique, and unique-font/shared-CMap fixtures.
+- [ ] Run `gofmt -w render/render_test.go`, all combined-resource benchmark subcases with `-benchmem`, focused PDF font-sharing tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: BENCHMARK SCENARIO AND FIXTURE ASSERTIONS COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkBuildVectorPagesPDFCombinedResources`.
+- **Validation boundary:** GitHub file editing does not execute Go commands; no formatting, test, benchmark, or vet pass is claimed.
