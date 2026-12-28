@@ -297,8 +297,8 @@ type pdfSharedFontIndexEntry struct {
 }
 
 type pdfToUnicodeReference struct {
-	object     int
-	fontObject int
+	object  int
+	payload []byte
 }
 
 type pdfSoftMaskReference struct {
@@ -4641,7 +4641,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 							return nil, err
 						}
 					}
-					equal, compareErr := pdfResourceBytesEqualContext(ctx, pdfToUnicodePayloadBytes(fontObjects[candidate.fontObject].ToUnicode), font.ToUnicode)
+					equal, compareErr := pdfResourceBytesEqualContext(ctx, candidate.payload, font.ToUnicode)
 					if compareErr != nil {
 						return nil, fmt.Errorf("render: compare shared PDF ToUnicode CMaps: %w", compareErr)
 					}
@@ -4655,7 +4655,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 					font.ToUnicodeObjectNumber = nextObject
 					nextObject++
 					sharedToUnicode[digest] = append(sharedToUnicode[digest], pdfToUnicodeReference{
-						object: font.ToUnicodeObjectNumber, fontObject: fontObject,
+						object: font.ToUnicodeObjectNumber, payload: font.ToUnicode,
 					})
 				}
 			}
