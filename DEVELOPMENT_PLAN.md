@@ -1,3 +1,15 @@
+## Increment 5310 — support DeviceCMYK ImageType 1 images
+
+- [x] Infer four image components from explicit `/ColorSpace /DeviceCMYK` and the active DeviceCMYK color space.
+- [x] Decode 1/2/4/8/12-bit interleaved CMYK samples through the shared packed-sample and per-component Decode path.
+- [x] Convert CMYK samples to RGB using the same subtractive conversion used by graphics-state DeviceCMYK colors.
+- [x] Store converted image snapshots as RGB so PNG/JPEG/SVG/PDF consumers receive consistent pixels.
+- [x] Preserve CMYK channel count through deferred procedure-backed image sources.
+- [x] Add VM pixel tests for explicit 8-bit, current 12-bit with Decode, and procedure-backed CMYK images.
+- [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Boundary:** ImageType 1 DeviceCMYK uses the standard simple subtractive conversion into RGB; device-specific CMYK output profiles, overprint, and color-management transforms are not implemented.
+
 ## Increment 5309 — support 12-bit ImageType 1 samples
 
 - [x] Accept the PostScript ImageType 1 BitsPerComponent value 12 in dictionary image parsing and deferred-source continuation validation.
