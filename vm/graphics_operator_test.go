@@ -4226,6 +4226,59 @@ func TestSeparationNoneColorantDoesNotInvokeTintTransform(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) { t.Fatalf("None colorant pixel = %+v; want no output", got) }
 }
 
+
+func TestDeviceNColorSpaceSetColorAndCurrentColorSpaceFromSource(t *testing.T) {
+	tests := []struct {
+		name, source string
+		want color.RGBA
+		colorants []string
+	}{
+		{name:"two-channel RGB transform", source:"[/DeviceN [/Cyan /Magenta] /DeviceRGB { 3 1 roll 0 exch 0 }] setcolorspace currentcolorspace setcolorspace 0.25 0.75 setcolor 0 0 1 1 rectfill", want:color.RGBA{R:0,G:191,B:0,A:255}, colorants:[]string{"Cyan","Magenta"}},
+		{name:"four-channel CMYK transform", source:"[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { 4 1 roll }] setcolorspace currentcolorspace setcolorspace 0.1 0.2 0.3 0.4 setcolor 0 0 1 1 rectfill", want:color.RGBA{R:138,G:122,B:107,A:255}, colorants:[]string{"Cyan","Magenta","Yellow","Black"}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1,1); if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(32,16,1000); if err != nil { t.Fatal(err) }
+			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(ctx,NewStandardOperatorRegistry(),128); if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(tc.source)); if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("execute DeviceN: %v",err) }
+			if got := surface.RGBA().RGBAAt(0,0); got != tc.want { t.Fatalf("DeviceN pixel = %+v; want %+v",got,tc.want) }
+			descriptor, ok := state.CurrentDeviceNColorSpace(); if !ok { t.Fatal("DeviceN descriptor lost") }
+			if !reflect.DeepEqual(descriptor.Colorants,tc.colorants) { t.Fatalf("colorants = %v; want %v",descriptor.Colorants,tc.colorants) }
+			if !descriptor.TintProgramAvailable || len(descriptor.TintProgram)==0 { t.Fatal("DeviceN TintTransform program not retained") }
+			if ctx.OperandStack.Len()!=0 { t.Fatalf("operand stack depth=%d; want 0",ctx.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestDeviceNColorSpaceGSaveGRestoreAndInvalidColorants(t *testing.T) {
+	surface, err := raster.NewSurface(1,1); if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(32,16,1000); if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(ctx,NewStandardOperatorRegistry(),128); if err != nil { t.Fatal(err) }
+	source := "[/DeviceN [/Orange /Blue] /DeviceRGB { 0 1 0 }] setcolorspace gsave [/DeviceRGB] setcolorspace grestore currentcolorspace pop 0.2 0.3 setcolor 0 0 1 1 rectfill"
+	parsed, err := parser.ParseSource([]byte(source)); if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute state restore: %v",err) }
+	if got := surface.RGBA().RGBAAt(0,0); got != (color.RGBA{G:255,A:255}) { t.Fatalf("restored DeviceN pixel=%+v",got) }
+	if _, ok := state.CurrentDeviceNColorSpace(); !ok { t.Fatal("grestore did not restore DeviceN descriptor") }
+	for _, source := range []string{
+		"[/DeviceN [/None] /DeviceGray { 1 }] setcolorspace",
+		"[/DeviceN [/All] /DeviceGray { 1 }] setcolorspace",
+		"[/DeviceN [/Cyan /Cyan] /DeviceGray { 1 }] setcolorspace",
+		"[/DeviceN [] /DeviceGray { 1 }] setcolorspace",
+	} {
+		parsed, err := parser.ParseSource([]byte(source)); if err != nil { t.Fatal(err) }
+		program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+		if err := interpreter.Execute(program); err == nil { t.Fatalf("expected invalid DeviceN colorants for %q",source) }
+	}
+}
+
 func TestCurrentColorSpacePreservesSeparationDescriptorFromSource(t *testing.T) {
 	tests := []struct {
 		name string
