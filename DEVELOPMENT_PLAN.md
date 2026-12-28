@@ -5576,3 +5576,12 @@
 - [x] Preserve exact decoded-length, zlib checksum, trailing-byte/concatenated-member rejection, first RGB mismatch diagnostics, and context cancellation.
 - [ ] Run gofmt, focused PDF image/soft-mask corruption and cancellation tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: MEMORY-ALLOCATION OPTIMIZATION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
+
+
+## Increment 5188 — shorten raster PDF resource lifetimes
+
+- [x] Release image/soft-mask digest candidate maps immediately after resource object assignment and structural validation.
+- [x] Release the alpha lookup map after its sample slices have been transferred to canonical image payloads.
+- [x] Release source-surface/page and written-object bookkeeping references after stream serialization; release RGB/Alpha payload and page-reference tables immediately after resource stream validation and before xref construction.
+- [ ] Run gofmt, focused multi-page image/soft-mask sharing and output-validation tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: RESOURCE LIFETIME OPTIMIZATION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
