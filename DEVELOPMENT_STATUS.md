@@ -1,3 +1,12 @@
+## Increment 5179 — allocation-free fixed-size PDF image digest composition (2026-12-28)
+
+- Replaced the short fixed-width composite SHA-256 streams with stack-backed byte arrays and `sha256.Sum256`, avoiding hasher construction and `Sum(nil)` result allocation for each composed digest.
+- Kept digest byte layouts unchanged: 49 bytes for opaque samples, 81 bytes with alpha, and a 33-byte color-space wrapper for non-RGB images.
+- Added regression coverage for RGB/Gray and opaque/alpha variants against the previous streaming-hash construction.
+- **Exact-revision validation:** gofmt, focused/full tests, vet, and before/after benchmark measurements remain pending. No Go commands were executed in the GitHub editing environment.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commits:** `d2e6bfb` (implementation), `98d18d0` (compatibility test).
+
 ## Increment 5178 — preallocate multi-page PDF image resource indexes (2026-12-28)
 
 - Counted total page-local image references before PDF resource discovery, checking cancellation periodically and guarding integer overflow.
