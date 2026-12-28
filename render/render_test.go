@@ -39068,6 +39068,31 @@ func TestValidatePDFType0SampledTintFunction(t *testing.T) {
 	if err:=validatePDFSeparationTintFunctionObjectContext(ctx,plain);!errors.Is(err,context.Canceled){t.Fatalf("canceled sampled function error=%v want context.Canceled",err)}
 }
 
+
+func TestValidatePDFType4CalculatorTintFunction(t *testing.T) {
+	makeStream:=func(program []byte,filter string)[]byte{return []byte(fmt.Sprintf("<< /FunctionType 4 /Domain [0 1] /Range [0 1] /Length %d %s >>\nstream\n%s\nendstream",len(program),filter,program))}
+	plain:=makeStream([]byte("{ 0.5 }"),"")
+	var compressed bytes.Buffer
+	writer:=zlib.NewWriter(&compressed);if _,err:=writer.Write([]byte("{ 0.5 }"));err!=nil{t.Fatal(err)};if err:=writer.Close();err!=nil{t.Fatal(err)}
+	flate:=makeStream(compressed.Bytes(),"/Filter /FlateDecode")
+	deep:=[]byte(strings.Repeat("{",33)+strings.Repeat("}",33))
+	tests:=[]struct{name string;body []byte;components int;wantErr bool}{
+		{name:"valid calculator program",body:plain},
+		{name:"valid compressed calculator program",body:flate},
+		{name:"empty identity procedure",body:makeStream([]byte("{}"),"")},
+		{name:"nested procedures and comments",body:makeStream([]byte("{ % comment\n { 1 } pop }"),"")},
+		{name:"unbalanced procedure",body:makeStream([]byte("{ 1"),""),wantErr:true},
+		{name:"unknown calculator token",body:makeStream([]byte("{ run }"),""),wantErr:true},
+		{name:"tokens after root procedure",body:makeStream([]byte("{ 1 } 2"),""),wantErr:true},
+		{name:"excessive procedure nesting",body:makeStream(deep,""),wantErr:true},
+		{name:"range arity mismatch",body:plain,components:3,wantErr:true},
+		{name:"unsupported stream filter",body:makeStream([]byte("{ 1 }"),"/Filter /LZWDecode"),wantErr:true},
+	}
+	for _,test:=range tests{t.Run(test.name,func(t *testing.T){err:=validatePDFSeparationTintFunctionObjectContext(nil,test.body,test.components);if (err!=nil)!=test.wantErr{t.Fatalf("validation error=%v wantErr=%t",err,test.wantErr)}})}
+	ctx,cancel:=context.WithCancel(context.Background());cancel()
+	if err:=validatePDFSeparationTintFunctionObjectContext(ctx,plain);!errors.Is(err,context.Canceled){t.Fatalf("canceled calculator validation error=%v want context.Canceled",err)}
+}
+
 func TestValidatePDFColorSpaceResourcesArePageLocal(t *testing.T) {
 	pageOne:=map[string]string{"RGB":"/DeviceRGB"}
 	pageTwo:=map[string]string{"Gray":"/DeviceGray"}
