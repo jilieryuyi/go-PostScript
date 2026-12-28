@@ -6829,7 +6829,7 @@
 - [x] Implement Separation definitions with a colorant name, supported device alternate space, and a generation-zero indirect tint-function reference.
 - [x] Validate referenced Separation function objects for a unique supported FunctionType entry (0, 2, 3, or 4); reject missing, duplicate, malformed, and unsupported function types.
 - [x] Enforce one component for Indexed and Separation operators; Indexed values must be integer indices within hival and Separation tint values must be within [0,1].
-- [x] Add parser, lookup-size, hival, alternate-space, tint-function, component-count, and value-range regression tests in render/render_test.go.
+- [x] Add parser, lookup-size, hival, alternate-space, tint-function, component-count, value-range, parser-limit/cancellation, and page-local alias-isolation regression tests in render/render_test.go.
 - [ ] Run gofmt, focused render tests, go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
 - **Status: INDEXED AND STRUCTURAL SEPARATION VALIDATION IMPLEMENTED / LOCAL VALIDATION PENDING.** This session has no Go 1.26 checkout/runtime; no formatting, test, or vet pass is claimed.
 - **Code:** render/pdf.go, pdfColorSpaceDefinition, parsePDFColorSpaceArrayValuesContext, parsePDFColorSpaceArrayDefinitionContext, parsePDFColorSpaceResourceDefinitionsContext, validatePDFSeparationTintFunctionObjectContext, and validatePDFContentObjectNestingContext; render/render_test.go, TestParsePDFColorSpaceResourceDefinitions, TestValidatePDFSeparationTintFunctionObject, and TestValidatePDFContentIndexedAndSeparationColorSpaces.
