@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5339: incomplete final DeviceN procedure row
+
+- Added a VM ImageType 1 regression where a 12-bit, two-component DeviceN procedure source returns one complete three-byte row, one byte of the next row, then an empty string.
+- The assertion requires the first half-green pixel to remain visible and the second row to remain transparent, guarding against treating a truncated final row as a complete sample set.
+- **Status: PARTIAL-ROW REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** This runtime has no repository checkout and only Go 1.23.2 while the module requires Go 1.26. No gofmt, test, or vet pass is claimed.
+- **Next:** Validate increments 5334–5339 with Go 1.26 and broaden short-source coverage across bit depths and row widths.
+
 ## 2026-12-29 — Increment 5338: partial DeviceN procedure-source termination
 
 - Added a two-row, 12-bit DeviceN ImageType 1 regression whose data-source procedure yields one complete row and then an empty string.
