@@ -7,7 +7,7 @@
 - [x] Add source-level tests for two- and four-channel transforms, currentcolorspace round trips, actual raster pixels, invalid colorant lists, and `gsave/grestore` restoration.
 - [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No test, vet, or formatting pass is claimed.
-- **Boundary:** only the bounded arithmetic TintTransform subset and DeviceGray/RGB/CMYK alternate spaces are supported; arbitrary PostScript procedures and non-device alternate spaces remain unsupported.
+- **Boundary:** only name-object colorants, the bounded arithmetic TintTransform subset, and DeviceGray/RGB/CMYK alternate spaces are supported; string colorant names, arbitrary PostScript procedures, CIE alternate spaces, and device-specific direct spot-color output remain unsupported.
 
 ## Increment 5306 — implement the special Separation /None no-output semantics
 
