@@ -1,3 +1,11 @@
+## Increment 5323 — associate SVG transforms with pixel-identified resources
+
+- [x] Bind each SVG affine matrix to the embedded image's exact pixel signature rather than XML element order.
+- [x] Compare the first and second source-image transforms after signature matching, allowing serializer reordering.
+- [x] Make the PDF relative X-translation check insensitive to image matrix serialization order while preserving linear-transform and Y-translation checks.
+- [ ] Execute focused multi-image EPS tests under Go 1.26; local validation remains pending.
+- **Status: TRANSFORM ASSERTIONS MADE RESOURCE-ORDER-INDEPENDENT / LOCAL VALIDATION PENDING.**
+
 ## Increment 5322 — verify translated image transforms across SVG and PDF
 
 - [x] Capture each SVG image element's affine transform while decoding its embedded PNG resource.

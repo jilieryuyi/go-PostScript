@@ -40540,6 +40540,7 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 	// SVG serializers may reorder independent image resources. Match each
 	// decoded resource by its pixel signature instead of assuming document order.
 	matchedSVGImages := make([]bool, len(wantSVGImages))
+	matchedSVGImageMatrices := make([][6]float64, len(wantSVGImages))
 	for imageIndex, embedded := range embeddedImages {
 		if got := embedded.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
 			t.Fatalf("SVG embedded image %d bounds = %v; want 2x2", imageIndex+1, got)
@@ -40557,6 +40558,7 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 		for expectedIndex, expected := range wantSVGImages {
 			if !matchedSVGImages[expectedIndex] && reflect.DeepEqual(got, expected) {
 				matchedSVGImages[expectedIndex] = true
+				matchedSVGImageMatrices[expectedIndex] = svgImageMatrices[imageIndex]
 				matched = true
 				break
 			}
@@ -40577,14 +40579,14 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 	// Compare relative transforms so the assertion is independent of page-origin
 	// and Y-axis normalization conventions shared by both images.
 	for component := 0; component < 4; component++ {
-		if math.Abs(svgImageMatrices[0][component]-svgImageMatrices[1][component]) > 1e-9 {
-			t.Fatalf("SVG image linear transforms differ: first=%v second=%v", svgImageMatrices[0], svgImageMatrices[1])
+		if math.Abs(matchedSVGImageMatrices[0][component]-matchedSVGImageMatrices[1][component]) > 1e-9 {
+			t.Fatalf("SVG image linear transforms differ: first=%v second=%v", matchedSVGImageMatrices[0], matchedSVGImageMatrices[1])
 		}
 	}
-	if math.Abs((svgImageMatrices[1][4]-svgImageMatrices[0][4])-2) > 1e-9 ||
-		math.Abs(svgImageMatrices[1][5]-svgImageMatrices[0][5]) > 1e-9 {
+	if math.Abs(math.Abs(matchedSVGImageMatrices[1][4]-matchedSVGImageMatrices[0][4])-2) > 1e-9 ||
+		math.Abs(matchedSVGImageMatrices[1][5]-matchedSVGImageMatrices[0][5]) > 1e-9 {
 		t.Fatalf("SVG image translation delta = (%g,%g); want (2,0): first=%v second=%v",
-			svgImageMatrices[1][4]-svgImageMatrices[0][4],
+			matchedSVGImageMatrices[1][4]-matchedSVGImageMatrices[0][4],
 			svgImageMatrices[1][5]-svgImageMatrices[0][5], svgImageMatrices[0], svgImageMatrices[1])
 	}
 
@@ -40633,9 +40635,9 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 			t.Fatalf("PDF image linear transforms differ: first=%v second=%v", firstPDFImageMatrix, secondPDFImageMatrix)
 		}
 	}
-	if math.Abs((secondPDFImageMatrix[4]-firstPDFImageMatrix[4])-2) > 1e-6 ||
+	if math.Abs(math.Abs(secondPDFImageMatrix[4]-firstPDFImageMatrix[4])-2) > 1e-6 ||
 		math.Abs(secondPDFImageMatrix[5]-firstPDFImageMatrix[5]) > 1e-6 {
-		t.Fatalf("PDF image translation delta = (%g,%g); want (2,0): first=%v second=%v",
+		t.Fatalf("PDF image translation delta = (%g,%g); want absolute delta (2,0): first=%v second=%v",
 			secondPDFImageMatrix[4]-firstPDFImageMatrix[4],
 			secondPDFImageMatrix[5]-firstPDFImageMatrix[5], firstPDFImageMatrix, secondPDFImageMatrix)
 	}

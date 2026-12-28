@@ -1,3 +1,10 @@
+## Increment 5323 — make transformed-image assertions independent of SVG resource order (2026-12-28)
+
+- Follow-up review found the Increment 5322 SVG resource matching was order-independent, but its transform comparison still used the raw XML resource order. The test now associates each transform matrix with the matching decoded pixel signature and compares the expected first/second source images.
+- The PDF relative translation assertion now accepts either serialization order while still requiring a two-unit X displacement, zero Y displacement, and identical linear components.
+- Status: TRANSFORM ASSERTIONS MADE RESOURCE-ORDER-INDEPENDENT / LOCAL VALIDATION PENDING. No runtime result is claimed; Go 1.26 execution remains required.
+- Next: run the focused regression under Go 1.26, then add a controlled scale/rotation case with independently checked SVG and PDF affine components.
+
 ## Increment 5322 — verify translated multi-image placement in SVG and PDF (2026-12-28)
 
 - Extended the two-image EPS integration test to retain the SVG affine matrix for each embedded image. The test compares the linear matrix components and requires the second image's translation delta to be exactly +2 on X and 0 on Y, matching the EPS `gsave 2 0 translate` fixture.
