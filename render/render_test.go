@@ -37146,7 +37146,7 @@ func TestPDFInitialResourceIndexCapacity(t *testing.T) {
 
 
 func TestWriteCompressedPDFRasterStreamsUseBoundedRowBuffers(t *testing.T) {
-	const width, height = 12000, 2
+	const width, height = 40000, 2
 	pixels := image.NewRGBA(image.Rect(-3, 7, -3+width, 7+height))
 	for index := 0; index < len(pixels.Pix); index += 4 {
 		pixels.Pix[index] = byte(index * 3)
