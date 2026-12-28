@@ -36467,8 +36467,8 @@ func TestRenderSymbolGreekGlyphsUseDistinctRasterInk(t *testing.T) {
 		{name: "alpha", code: 97},
 		{name: "beta", code: 98},
 	}
-	var rendered [][]byte
-	for _, test := range tests {
+	rendered := make([][]byte, len(tests))
+	for index, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\\n%%%%BoundingBox: 0 0 100 60\\n"+
 				"/Symbol findfont 36 scalefont setfont 10 10 moveto <%02X> show\\n%%%%EOF\\n", test.code))
@@ -36486,11 +36486,14 @@ func TestRenderSymbolGreekGlyphsUseDistinctRasterInk(t *testing.T) {
 			if ink == 0 {
 				t.Fatalf("Symbol %s produced no raster ink", test.name)
 			}
-			rendered = append(rendered, pixels)
+			rendered[index] = pixels
 		})
 	}
 	for i := range rendered {
 		for j := i + 1; j < len(rendered); j++ {
+			if len(rendered[i]) == 0 || len(rendered[j]) == 0 {
+				continue
+			}
 			if bytes.Equal(rendered[i], rendered[j]) {
 				t.Errorf("Symbol glyphs %s and %s produced identical raster pixels", tests[i].name, tests[j].name)
 			}
