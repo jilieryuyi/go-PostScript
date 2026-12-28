@@ -5513,3 +5513,14 @@
 - **Status: SYMBOL RASTER DISTINCTNESS REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestRenderSymbolGreekGlyphsUseDistinctRasterInk`.
 - **Validation boundary:** No Go commands were executed in the GitHub editing environment; formatting and runtime results remain pending.
+
+
+## Increment 5182 — correct Symbol raster regression EPS fixture
+
+- [x] Replace double-escaped `\\n` sequences in the Symbol raster EPS fixture with actual Go newline escapes so the interpreter receives distinct PostScript lines.
+- [x] Move the Symbol spacing regression's documentation comment back onto its own test after inserting the raster test.
+- [x] Re-fetch and inspect the committed fixture to confirm it contains single Go newline escapes and no double-escaped newline sequences.
+- [ ] Run `gofmt -w render/render_test.go`, the focused Symbol raster test, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: FIXTURE CORRECTED AND REMOTE CONTENT VERIFIED / GO FORMATTING AND RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestRenderSymbolGreekGlyphsUseDistinctRasterInk`.
+- **Validation boundary:** No Go commands were executed in the GitHub editing environment.
