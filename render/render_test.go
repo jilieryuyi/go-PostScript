@@ -38879,7 +38879,7 @@ func TestParsePDFColorSpaceResourceDefinitionsResolveIndexedLookupStreams(t *tes
 	if _,err:=writer.Write(lookup);err!=nil{t.Fatal(err)}
 	if err:=writer.Close();err!=nil{t.Fatal(err)}
 	stream:=func(payload []byte,filter string,length int)[]byte{
-		return []byte(fmt.Sprintf("<< /Length %d %s >>\\nstream\\n%s\\nendstream",length,filter,payload))
+		return []byte(fmt.Sprintf("<< /Length %d %s >>\nstream\n%s\nendstream",length,filter,payload))
 	}
 	objects:=map[int][]byte{
 		30:stream(compressed.Bytes(),"/Filter /FlateDecode",compressed.Len()),
