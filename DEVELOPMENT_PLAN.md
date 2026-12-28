@@ -1,3 +1,10 @@
+## Increment 5318 — unit-test image-specific PDF soft-mask resolution
+
+- [x] Build a compact two-image PDF stream fixture with distinct RGB payloads and different soft-mask patterns.
+- [x] Select the second image by its expected RGB samples and assert the helper returns that image's referenced mask, not the first mask in the file.
+- [ ] Run the focused helper test and render package tests with Go 1.26.
+- **Status: MULTI-IMAGE MASK-ASSOCIATION REGRESSION ADDED / LOCAL VALIDATION PENDING.** No pass is claimed.
+
 ## Increment 5317 — bind PDF image samples to their referenced soft-mask object
 
 - [x] Parse the selected DeviceRGB image object's object number and dictionary.

@@ -40393,3 +40393,46 @@ func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testi
 		})
 	}
 }
+
+
+func TestDecodePDFImageAndSoftMaskSamplesResolvesReferencedMask(t *testing.T) {
+	compress := func(samples []byte) []byte {
+		t.Helper()
+		var output bytes.Buffer
+		writer := zlib.NewWriter(&output)
+		if _, err := writer.Write(samples); err != nil {
+			t.Fatalf("compress PDF test stream: %v", err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatalf("close PDF test stream: %v", err)
+		}
+		return output.Bytes()
+	}
+	appendImage := func(output *bytes.Buffer, imageObject, maskObject int, rgb, alpha []byte) {
+		t.Helper()
+		compressedRGB := compress(rgb)
+		compressedAlpha := compress(alpha)
+		fmt.Fprintf(output, "%d 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask %d 0 R >>\nstream\n", imageObject, len(compressedRGB), maskObject)
+		output.Write(compressedRGB)
+		output.WriteString("\nendstream\nendobj\n")
+		fmt.Fprintf(output, "%d 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length %d >>\nstream\n", maskObject, len(compressedAlpha))
+		output.Write(compressedAlpha)
+		output.WriteString("\nendstream\nendobj\n")
+	}
+
+	firstRGB := []byte{1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12}
+	firstAlpha := []byte{255, 255, 255, 255}
+	secondRGB := []byte{20, 30, 40, 50, 60, 70, 0, 0, 0, 0, 0, 0}
+	secondAlpha := []byte{255, 255, 0, 0}
+	var pdf bytes.Buffer
+	appendImage(&pdf, 5, 6, firstRGB, firstAlpha)
+	appendImage(&pdf, 7, 8, secondRGB, secondAlpha)
+
+	gotRGB, gotAlpha := decodePDFImageAndSoftMaskSamples(t, pdf.Bytes(), secondRGB[:6])
+	if !bytes.Equal(gotRGB, secondRGB) {
+		t.Fatalf("selected RGB samples = %v; want %v", gotRGB, secondRGB)
+	}
+	if !bytes.Equal(gotAlpha, secondAlpha) {
+		t.Fatalf("selected soft-mask samples = %v; want mask %v referenced by image object 7", gotAlpha, secondAlpha)
+	}
+}

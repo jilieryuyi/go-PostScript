@@ -1,3 +1,11 @@
+## Increment 5318 — regression-test image-specific mask selection with two PDF images (2026-12-28)
+
+- Added a synthetic two-image PDF stream fixture. Each DeviceRGB image references its own DeviceGray SMask, and the two masks intentionally have different alpha patterns.
+- The helper is asked to select the second image by its RGB sample prefix; the test asserts both the second RGB payload and its specifically referenced alpha payload are returned.
+- This directly guards against the previous global-first-`/SMask` lookup failure mode. The focused test and package validation still require Go 1.26 execution.
+- Status: MULTI-IMAGE MASK-ASSOCIATION REGRESSION ADDED / LOCAL VALIDATION PENDING. No tests or vet were run or claimed.
+- Next: add a genuine multi-image EPS-to-PDF integration fixture, then execute all related tests under Go 1.26.
+
 ## Increment 5317 — resolve PDF SMask through the image object's indirect reference (2026-12-28)
 
 - Added a test helper that identifies a DeviceRGB image object, reads its dictionary, follows that exact `/SMask N 0 R` reference, and inflates only the referenced grayscale mask stream.
