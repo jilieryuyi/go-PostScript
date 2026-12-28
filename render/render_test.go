@@ -6043,6 +6043,135 @@ func TestBuildVectorPagesPDFPreservesImageRGBAndSoftMaskPerPage(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFSharesOnlyIdenticalSoftMasks(t *testing.T) {
+	makePage := func(samples []byte) pdfVectorPage {
+		t.Helper()
+		pixels := image.NewRGBA(image.Rect(0, 0, 2, 1))
+		// RGBA input is premultiplied: the first pixel is translucent and
+		// the second is opaque. This lets RGB and alpha equality vary
+		// independently across the three pages.
+		copy(pixels.Pix, samples)
+		operation := graphics.ImageOperation{
+			Pixels: pixels,
+			Matrix: graphics.Matrix{A: 1, D: 1},
+		}
+		content, fonts, images, err := pdfContentOrderedWithImages(
+			[]paintEvent{{sequence: 1, image: &operation}},
+			2, 1, 2, 1,
+		)
+		if err != nil {
+			t.Fatalf("encode vector image samples: %v", err)
+		}
+		return pdfVectorPage{content: content, fonts: fonts, images: images}
+	}
+
+	pages := []pdfVectorPage{
+		makePage([]byte{128, 0, 0, 128, 0, 255, 0, 255}),
+		makePage([]byte{0, 0, 128, 128, 255, 255, 0, 255}),
+		makePage([]byte{64, 0, 0, 64, 0, 255, 0, 255}),
+	}
+	pdf, err := buildVectorPagesPDF(pages, 2, 1)
+	if err != nil {
+		t.Fatalf("build vector PDF with independently shared soft masks: %v", err)
+	}
+
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	pageImageAndMask := func(pageObject int) (int, int) {
+		t.Helper()
+		page := objectBody(pageObject)
+		resourceAt := strings.Index(page, "/XObject << /Im1 ")
+		if resourceAt < 0 {
+			t.Fatalf("page %d has no Im1 XObject resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image object: %v", pageObject, err)
+		}
+		image := objectBody(imageObject)
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse image object %d soft mask: %v", imageObject, err)
+		}
+		return imageObject, maskObject
+	}
+
+	type resourcePair struct {
+		image int
+		mask  int
+	}
+	pairs := []resourcePair{
+		func() resourcePair { image, mask := pageImageAndMask(3); return resourcePair{image, mask} }(),
+		func() resourcePair { image, mask := pageImageAndMask(5); return resourcePair{image, mask} }(),
+		func() resourcePair { image, mask := pageImageAndMask(7); return resourcePair{image, mask} }(),
+	}
+	if pairs[0].image == pairs[1].image || pairs[0].image == pairs[2].image || pairs[1].image == pairs[2].image {
+		t.Errorf("pages with different RGB and/or alpha samples unexpectedly share image objects: %+v", pairs)
+	}
+	if pairs[0].mask != pairs[1].mask {
+		t.Errorf("pages 1 and 2 have identical alpha samples but use different soft masks: %d/%d",
+			pairs[0].mask, pairs[1].mask)
+	}
+	if pairs[0].mask == pairs[2].mask {
+		t.Errorf("pages 1 and 3 have different alpha samples but share soft mask %d", pairs[0].mask)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 5 {
+		t.Errorf("PDF image XObject count = %d; want three RGB images and two unique soft masks", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceRGB"); got != 3 {
+		t.Errorf("PDF DeviceRGB image count = %d; want 3", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceGray"); got != 2 {
+		t.Errorf("PDF DeviceGray soft-mask count = %d; want 2 unique masks", got)
+	}
+	for _, contentObject := range []int{4, 6, 8} {
+		if !strings.Contains(objectBody(contentObject), "/Im1 Do") {
+			t.Errorf("page content object %d does not paint its image resource", contentObject)
+		}
+	}
+
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 3 {
+		t.Fatalf("decoded RGB image streams = %d; want 3", len(rgbStreams))
+	}
+	wantRGB := [][]byte{
+		{255, 0, 0, 0, 255, 0},
+		{0, 0, 255, 255, 255, 0},
+		{255, 0, 0, 0, 255, 0},
+	}
+	for page, got := range rgbStreams {
+		if !bytes.Equal(got, wantRGB[page]) {
+			t.Errorf("page %d RGB samples = %v; want %v", page+1, got, wantRGB[page])
+		}
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 2 {
+		t.Fatalf("decoded unique soft-mask streams = %d; want 2", len(alphaStreams))
+	}
+	wantAlpha := [][]byte{{128, 255}, {64, 255}}
+	for index, got := range alphaStreams {
+		if !bytes.Equal(got, wantAlpha[index]) {
+			t.Errorf("unique soft-mask stream %d = %v; want %v", index+1, got, wantAlpha[index])
+		}
+	}
+}
+
 func TestRenderPDFPreservesNativeCubicCommands(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\nnewpath 1 1 moveto 2 8 8 8 9 1 curveto stroke\n")
 	var output bytes.Buffer
