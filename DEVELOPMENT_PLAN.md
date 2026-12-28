@@ -7168,3 +7168,17 @@
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
 - **Status: INDIRECT METADATA REFERENCES IMPLEMENTED / LOCAL VALIDATION PENDING.** PDF Reference examples explicitly permit a shared indirect Colorants dictionary; the parser now supports both indirect metadata layers without weakening object-role or nested function validation.
 - **Next:** Review DeviceN Colorants special names (including `/None`) and duplicate-name constraints against the PDF specification; align parser restrictions with the rendering behavior before changing accepted input.
+
+
+## Increment 5294 — DeviceN special colorant name constraints
+
+- [x] Permit repeated `/None` entries in the DeviceN names array.
+- [x] Reject `/All` in the DeviceN names array.
+- [x] Continue rejecting duplicate ordinary colorant names.
+- [x] Apply special-name checks after PDF name decoding, so escaped spellings receive the same treatment.
+- [x] Add parser regression cases for repeated None, mixed None/ordinary names, All rejection, and existing duplicate ordinary names.
+- [x] Add Fuzz seeds for repeated None and forbidden All.
+- [ ] Implement the DeviceN rendering semantics for None: discard the component for direct colorant output, retain it as an input to the tint transform when using the alternate color space, and discard output entirely when all names are None.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: NAME-ARRAY STRUCTURAL VALIDATION IMPLEMENTED / RENDERING SEMANTICS AND LOCAL VALIDATION PENDING.** The PDF Reference permits repeated None names but prohibits All and other duplicate names. The current code change validates the names array only; it does not claim to implement direct-ink selection or alternate-space rendering.
+- **Next:** Trace DeviceN definitions into the PDF color conversion/rendering path and implement None behavior without changing the tint-transform input arity.
