@@ -6398,6 +6398,10 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 	imageResources := make([]pdfImageResource, 0)
 	fontNames := make(map[string]string)
 	imageIndexesByDigest := make(map[[32]byte][]int)
+	// Source image buffers are immutable during this page conversion. Cache their
+	// fingerprints by pointer and color space so repeated paints of the same
+	// raster avoid rescanning every pixel before the resource deduplication check.
+	imageDigestCache := make(pdfImageDigestCache)
 	for _, event := range events {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -6422,7 +6426,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			if colorSpace != graphics.ImageColorSpaceGray {
 				colorSpace = graphics.ImageColorSpaceRGB
 			}
-			digest, hasTransparency, digestErr := pdfImagePixelsDigestWithColorSpaceContext(ctx, operation.Pixels, colorSpace)
+			digest, hasTransparency, digestErr := imageDigestCache.digestContext(ctx, operation.Pixels, colorSpace)
 			if digestErr != nil {
 				return nil, nil, nil, digestErr
 			}
@@ -6754,6 +6758,36 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 		fontResources[name] = resource
 	}
 	return content.Bytes(), fontResources, imageResources, nil
+}
+
+type pdfImageDigestCacheKey struct {
+	pixels *image.RGBA
+	colorSpace graphics.ImageColorSpace
+}
+
+type pdfImageDigestCacheValue struct {
+	digest          [32]byte
+	hasTransparency bool
+}
+
+type pdfImageDigestCache map[pdfImageDigestCacheKey]pdfImageDigestCacheValue
+
+func (cache pdfImageDigestCache) digestContext(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil {
+			return [32]byte{}, false, err
+		}
+	}
+	key := pdfImageDigestCacheKey{pixels: pixels, colorSpace: colorSpace}
+	if cached, ok := cache[key]; ok {
+		return cached.digest, cached.hasTransparency, nil
+	}
+	digest, hasTransparency, err := pdfImagePixelsDigestWithColorSpaceContext(ctx, pixels, colorSpace)
+	if err != nil {
+		return [32]byte{}, false, err
+	}
+	cache[key] = pdfImageDigestCacheValue{digest: digest, hasTransparency: hasTransparency}
+	return digest, hasTransparency, nil
 }
 
 // validatePDFFontUnicodeMappings ensures every extraction entry is derived
