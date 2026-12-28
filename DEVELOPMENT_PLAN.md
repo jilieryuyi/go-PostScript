@@ -1,3 +1,11 @@
+## Increment 5329 — verify affine image placement remains paired with partial clipping
+
+- [x] Extend the partial reflected/sheared RGB clipping regression to assert the exact SVG image transform matrix.
+- [x] Assert the corresponding PDF image CTM (matrix scaled by source raster width/height) immediately before `/Im1 Do`.
+- [x] Keep PNG outside-clip transparency, SVG transformed clip geometry, PDF clip path, and source RGB sample-order assertions.
+- [ ] Run focused and full render tests, then `go vet ./...` using Go 1.26.
+- **Status: MATRIX/CLIP REGRESSION EXTENDED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5328 — make the sheared RGB clipping regression genuinely partial
 
 - [x] Reduce the active user-space clip from the full image-containing rectangle to x=0..1.5, intersecting only part of the reflected/sheared image footprint.
