@@ -2057,6 +2057,7 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 			return objects, nil
 		}
 		objectToken, next, ok := readToken(index)
+		if contextErr != nil { return nil, contextErr }
 		if !ok {
 			return nil, ErrInvalidOptions
 		}
@@ -2065,6 +2066,7 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 			return nil, ErrInvalidOptions
 		}
 		generationToken, next, ok := readToken(next)
+		if contextErr != nil { return nil, contextErr }
 		if !ok {
 			return nil, ErrInvalidOptions
 		}
@@ -2073,6 +2075,7 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 			return nil, ErrInvalidOptions
 		}
 		referenceToken, next, ok := readToken(next)
+		if contextErr != nil { return nil, contextErr }
 		if !ok || referenceToken != "R" {
 			return nil, ErrInvalidOptions
 		}
