@@ -39078,6 +39078,14 @@ func TestValidatePDFType4CalculatorTintFunction(t *testing.T) {
 	deep:=[]byte(strings.Repeat("{",33)+strings.Repeat("}",33))
 	tests:=[]struct{name string;body []byte;components int;wantErr bool}{
 		{name:"valid calculator program",body:plain},
+		{name:"missing Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1] "),nil),wantErr:true},
+		{name:"empty Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1]"),[]byte("/Domain []")),wantErr:true},
+		{name:"reversed Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1]"),[]byte("/Domain [1 0]")),wantErr:true},
+		{name:"missing Range",body:bytes.ReplaceAll(plain,[]byte("/Range [0 1] "),nil),wantErr:true},
+		{name:"duplicate Domain",body:bytes.ReplaceAll(plain,[]byte("/Domain [0 1]"),[]byte("/Domain [0 1] /Domain [0 1]")),wantErr:true},
+		{name:"duplicate Length",body:bytes.ReplaceAll(plain,[]byte("/Length 7"),[]byte("/Length 7 /Length 7")),wantErr:true},
+		{name:"missing Length",body:bytes.ReplaceAll(plain,[]byte("/Length 7 "),nil),wantErr:true},
+		{name:"duplicate FunctionType",body:bytes.ReplaceAll(plain,[]byte("/FunctionType 4"),[]byte("/FunctionType 4 /FunctionType 4")),wantErr:true},
 		{name:"valid compressed calculator program",body:flate},
 		{name:"empty identity procedure",body:makeStream([]byte("{}"),"")},
 		{name:"nested procedures and comments",body:makeStream([]byte("{ % comment\n { 1 } pop }"),"")},
