@@ -1,3 +1,13 @@
+## Increment 5297 — shared DeviceN tint-transform color application (2026-12-28)
+
+- Added `graphics.State.SetDeviceNColor`, which accepts one tint input per declared colorant and applies a validated DeviceGray, DeviceRGB, or DeviceCMYK alternate result through the existing graphics paint-color path.
+- Repeated `None` colorants are allowed and are not removed from the transform input. The transform receives a defensive copy.
+- Colorant/tint validation and alternate output validation complete before the current stroke/fill colors are changed; transform errors are preserved for `errors.Is`.
+- Added graphics tests for the three-input `None, None, Cyan` case, actual raster paint output, malformed inputs, and failure atomicity.
+- Status: SOURCE AND REGRESSIONS COMMITTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: This is a shared graphics-state application primitive only. It is not yet connected to PostScript `setcolorspace`/`setcolor`, and does not implement parsing or execution of PostScript/PDF tint-function programs.
+- Next: Add PostScript device color-space selection and `setcolor` operator integration, then implement bounded tint-function evaluation.
+
 ## Increment 5296 — DeviceN /None tint-input arity regression (2026-12-28)
 
 - Added a focused regression proving that each `/None` entry remains a DeviceN tint-transform input position.

@@ -1,0 +1,103 @@
+package graphics
+
+import (
+	"errors"
+	"fmt"
+	"math"
+)
+
+// DeviceNAlternateSpace identifies the alternate device color space used by a
+// DeviceN tint transform. The transform output is converted to the renderer's
+// shared opaque RGB paint representation.
+type DeviceNAlternateSpace uint8
+
+const (
+	DeviceNAlternateGray DeviceNAlternateSpace = iota + 1
+	DeviceNAlternateRGB
+	DeviceNAlternateCMYK
+)
+
+var (
+	ErrInvalidDeviceNColorants = errors.New("graphics: invalid DeviceN colorant list")
+	ErrInvalidDeviceNTintValues = errors.New("graphics: invalid DeviceN tint values")
+	ErrInvalidDeviceNAlternate = errors.New("graphics: unsupported DeviceN alternate color space")
+	ErrInvalidDeviceNTintTransform = errors.New("graphics: invalid DeviceN tint transform")
+)
+
+// DeviceNTintTransform maps one tint value per declared colorant to the
+// components of the DeviceN alternate color space. Input values are copied
+// before the callback is invoked. A /None colorant remains an input position:
+// it is not removed or compacted before evaluating the transform.
+type DeviceNTintTransform func(tints []float64) ([]float64, error)
+
+// SetDeviceNColor evaluates a DeviceN tint transform and applies its alternate
+// device color to subsequent stroke and fill operations. Repeated "None"
+// colorant names are permitted and each corresponding tint value is passed to
+// transform. Other duplicate names and "All" are rejected. The receiver's
+// paint colors are changed only after the complete transform output validates.
+func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate DeviceNAlternateSpace, transform DeviceNTintTransform) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if len(colorants) == 0 || len(colorants) > 16 || len(tints) != len(colorants) {
+		return ErrInvalidDeviceNColorants
+	}
+	seen := make(map[string]struct{}, len(colorants))
+	for _, name := range colorants {
+		if name == "" || name == "All" {
+			return ErrInvalidDeviceNColorants
+		}
+		if name == "None" {
+			continue
+		}
+		if _, exists := seen[name]; exists {
+			return ErrInvalidDeviceNColorants
+		}
+		seen[name] = struct{}{}
+	}
+	for _, tint := range tints {
+		if math.IsNaN(tint) || math.IsInf(tint, 0) || tint < 0 || tint > 1 {
+			return ErrInvalidDeviceNTintValues
+		}
+	}
+
+	outputComponents := 0
+	switch alternate {
+	case DeviceNAlternateGray:
+		outputComponents = 1
+	case DeviceNAlternateRGB:
+		outputComponents = 3
+	case DeviceNAlternateCMYK:
+		outputComponents = 4
+	default:
+		return ErrInvalidDeviceNAlternate
+	}
+	if transform == nil {
+		return ErrInvalidDeviceNTintTransform
+	}
+
+	input := append([]float64(nil), tints...)
+	output, err := transform(input)
+	if err != nil {
+		return fmt.Errorf("%w: %w", ErrInvalidDeviceNTintTransform, err)
+	}
+	if len(output) != outputComponents {
+		return ErrInvalidDeviceNTintTransform
+	}
+	for _, component := range output {
+		if math.IsNaN(component) || math.IsInf(component, 0) || component < 0 || component > 1 {
+			return ErrInvalidDeviceNTintTransform
+		}
+	}
+
+	switch alternate {
+	case DeviceNAlternateGray:
+		return s.SetGray(output[0])
+	case DeviceNAlternateRGB:
+		return s.SetRGB(output[0], output[1], output[2])
+	case DeviceNAlternateCMYK:
+		return s.SetCMYK(output[0], output[1], output[2], output[3])
+	default:
+		return ErrInvalidDeviceNAlternate
+	}
+}

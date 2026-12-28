@@ -1,0 +1,85 @@
+package graphics
+
+import (
+	"errors"
+	"image/color"
+	"math"
+	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/raster"
+)
+
+func TestSetDeviceNColorPreservesNoneTintInputs(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	colorants := []string{"None", "None", "Cyan"}
+	tints := []float64{0.2, 0.4, 0.6}
+	called := false
+	transform := func(got []float64) ([]float64, error) {
+		called = true
+		if len(got) != 3 || got[0] != 0.2 || got[1] != 0.4 || got[2] != 0.6 {
+			t.Fatalf("tint inputs = %v; want all three declared positions", got)
+		}
+		got[0] = 1
+		return []float64{0.1, 0.5, 0.9}, nil
+	}
+	if err := state.SetDeviceNColor(colorants, tints, DeviceNAlternateRGB, transform); err != nil {
+		t.Fatalf("SetDeviceNColor: %v", err)
+	}
+	if !called { t.Fatal("tint transform was not called") }
+	if tints[0] != 0.2 { t.Fatalf("caller tint slice was modified: %v", tints) }
+
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(2, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(2, 2); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 2); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R:26, G:128, B:230, A:255}) {
+		t.Fatalf("DeviceN alternate paint = %+v; want quantized RGB result", got)
+	}
+}
+
+func TestSetDeviceNColorValidatesBeforeChangingPaint(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
+
+	tests := []struct {
+		name string
+		colorants []string
+		tints []float64
+		alternate DeviceNAlternateSpace
+		transform DeviceNTintTransform
+		want error
+	}{
+		{name: "mismatched tint arity", colorants: []string{"None", "Cyan"}, tints: []float64{0.5}, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 1, 0}, nil }, want: ErrInvalidDeviceNColorants},
+		{name: "duplicate ordinary colorant", colorants: []string{"Cyan", "Cyan"}, tints: []float64{0.2, 0.3}, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 1, 0}, nil }, want: ErrInvalidDeviceNColorants},
+		{name: "All colorant", colorants: []string{"All"}, tints: []float64{0.2}, alternate: DeviceNAlternateGray, transform: func([]float64) ([]float64, error) { return []float64{0}, nil }, want: ErrInvalidDeviceNColorants},
+		{name: "out of range tint", colorants: []string{"Cyan"}, tints: []float64{1.1}, alternate: DeviceNAlternateGray, transform: func([]float64) ([]float64, error) { return []float64{0}, nil }, want: ErrInvalidDeviceNTintValues},
+		{name: "wrong alternate output arity", colorants: []string{"Cyan"}, tints: []float64{0.2}, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0.5}, nil }, want: ErrInvalidDeviceNTintTransform},
+		{name: "non-finite alternate output", colorants: []string{"Cyan"}, tints: []float64{0.2}, alternate: DeviceNAlternateGray, transform: func([]float64) ([]float64, error) { return []float64{math.NaN()}, nil }, want: ErrInvalidDeviceNTintTransform},
+		{name: "missing transform", colorants: []string{"Cyan"}, tints: []float64{0.2}, alternate: DeviceNAlternateGray, want: ErrInvalidDeviceNTintTransform},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := state.SetDeviceNColor(test.colorants, test.tints, test.alternate, test.transform)
+			if !errors.Is(err, test.want) { t.Fatalf("error = %v; want %v", err, test.want) }
+		})
+	}
+
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(2, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(2, 2); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 2); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Fill(); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R:255, A:255}) {
+		t.Fatalf("failed DeviceN conversion mutated paint: %+v", got)
+	}
+}

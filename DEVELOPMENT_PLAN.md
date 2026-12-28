@@ -1,3 +1,13 @@
+## Increment 5297 — add shared DeviceN tint-transform color application
+
+- [x] Add a graphics-state API that evaluates a caller-supplied DeviceN tint transform and applies its validated DeviceGray, DeviceRGB, or DeviceCMYK alternate output through the existing shared paint-color conversion path.
+- [x] Preserve every declared tint input position, including repeated `/None` entries; pass a defensive copy to the transform.
+- [x] Validate colorant cardinality/uniqueness, tint input ranges, alternate-space output arity/ranges, and transform errors before mutating stroke/fill colors.
+- [x] Add graphics-level positive rendering and negative atomicity regressions.
+- [ ] Run gofmt, focused graphics tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: GRAPHICS COLOR-APPLICATION PRIMITIVE IMPLEMENTED / LOCAL VALIDATION PENDING.** This is not yet wired to PostScript `setcolorspace`/`setcolor`, and it does not parse/evaluate PostScript or PDF FunctionType tint-transform objects.
+- **Next:** Implement bounded PostScript device-color-space selection and `setcolor` integration, then connect supported tint-function evaluation without silently accepting unsupported function types.
+
 ## Increment 5296 — preserve DeviceN /None tint input positions
 
 - [x] Trace the existing PDF DeviceN resource parser and tint-function graph validator; confirm that `/None` is retained in the colorant array and contributes to the sampled function input dimensionality.

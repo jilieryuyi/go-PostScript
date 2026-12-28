@@ -19658,3 +19658,14 @@ The initial inventory note overstated the object package production-file count. 
 - **Boundary:** This increment validates selected fixed-arity operators and compatibility delimiters; variable-arity color operators and the complete semantics of every graphics operator remain outside this pass.
 - **Next:** Audit variable-arity color operators (SC/SCN/sc/scn), marked-content property dictionaries, and page-local resource resolution under compatibility sections.
 
+
+
+## 2026-12-28 — Increment 5297: shared DeviceN tint-transform color application
+
+- Added graphics.State.SetDeviceNColor to apply caller-supplied tint-transform output in DeviceGray, DeviceRGB, or DeviceCMYK through the shared paint-color conversion path.
+- Kept each declared colorant input position, including repeated None entries; the transform receives a defensive copy.
+- Validate colorant count/uniqueness, tint ranges, alternate output arity/ranges, and transform errors before mutating stroke/fill colors.
+- Added graphics-level tests for None input arity, raster paint output, malformed inputs, and failure atomicity.
+- Boundary: this is a graphics-state application primitive. It is not wired to PostScript setcolorspace/setcolor and does not parse or execute PostScript/PDF tint-function programs.
+- Status: SOURCE AND REGRESSIONS COMMITTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local test pass is claimed.
+- Next: implement PostScript device color-space selection and setcolor integration, then connect bounded tint-function evaluation.
