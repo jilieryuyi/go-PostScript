@@ -1,4 +1,5 @@
 ## 2026-12-28 — Increment 5219: require EOL before PDF payload boundary
+- Reviewed the committed fixtures after editing: repaired the nested-dictionary test's two-insertion xref offsets and restored the separate literal-string stress test's original one-insertion offset adjustment.
 
 - Fixed incremental stream-candidate suppression so only a top-level `stream` immediately followed by CR/LF/CRLF marks the beginning of payload bytes.
 - Added a top-level non-EOL stream decoy regression after the nested-dictionary decoy, preserving xref offsets for both insertions.
