@@ -36447,11 +36447,6 @@ func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
 }
 
 // TestSymbolCompleteEncodingRoundTripsThroughVectorBackends verifies the
-// complete built-in Symbol encoding, including every glyph with a defined
-// single-scalar Unicode mapping, rather than only the representative Alpha.
-// TestSymbolUnicodeSurvivesEveryTextSpacingOperator verifies that the
-// Symbol font's alpha glyph keeps its font-specific Unicode mapping when
-// PostScript advances text through every supported show operator.
 // TestRenderSymbolGreekGlyphsUseDistinctRasterInk verifies the compact raster
 // backend paints the dedicated Symbol bitmap repertoire instead of rendering
 // every Unicode-mapped Greek glyph as the generic question-mark fallback.
@@ -36470,8 +36465,8 @@ func TestRenderSymbolGreekGlyphsUseDistinctRasterInk(t *testing.T) {
 	rendered := make([][]byte, len(tests))
 	for index, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\\n%%%%BoundingBox: 0 0 100 60\\n"+
-				"/Symbol findfont 36 scalefont setfont 10 10 moveto <%02X> show\\n%%%%EOF\\n", test.code))
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\n%%%%BoundingBox: 0 0 100 60\n"+
+				"/Symbol findfont 36 scalefont setfont 10 10 moveto <%02X> show\n%%%%EOF\n", test.code))
 			surface, _, err := Render(source, Options{})
 			if err != nil {
 				t.Fatalf("Render Symbol %s: %v", test.name, err)
@@ -36501,6 +36496,9 @@ func TestRenderSymbolGreekGlyphsUseDistinctRasterInk(t *testing.T) {
 	}
 }
 
+// TestSymbolUnicodeSurvivesEveryTextSpacingOperator verifies that the
+// Symbol font's alpha glyph keeps its font-specific Unicode mapping when
+// PostScript advances text through every supported show operator.
 func TestSymbolUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
 	tests := []struct {
 		name string
