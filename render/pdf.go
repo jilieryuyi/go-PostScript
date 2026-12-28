@@ -4505,12 +4505,28 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	for pageIndex := range pages {
 		pages[pageIndex].images = append([]pdfImageResource(nil), inputPages[pageIndex].images...)
 	}
+	imageResourceCount := 0
+	for pageIndex := range pages {
+		if ctx != nil && pageIndex&63 == 0 {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
+		pageImageCount := len(pages[pageIndex].images)
+		if pageImageCount > int(^uint(0)>>1)-imageResourceCount {
+			return nil, ErrInvalidOptions
+		}
+		imageResourceCount += pageImageCount
+	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
 	fontObjects := make(map[int]pdfSerializedFont)
-	sharedImages := make(map[[32]byte]int)
+	// The total number of page image references is a safe upper bound for
+	// distinct image objects. Pre-size the two hot indexes so unique-image
+	// documents do not repeatedly grow and rehash them during discovery.
+	sharedImages := make(map[[32]byte]int, imageResourceCount)
 	imageCollisions := make(map[[32]byte][]int)
-	imageObjects := make(map[int]pdfImageResource)
+	imageObjects := make(map[int]pdfImageResource, imageResourceCount)
 	sharedSoftMasks := make(map[[32]byte]int)
 	softMaskCollisions := make(map[[32]byte][]int)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry)
@@ -4555,6 +4571,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 		// known before appending. Allocate once to avoid growth copies while
 		// retaining the canonical payloads only in the shared object indexes.
 		resources[pageIndex].fonts = make([]pdfFontReference, 0, len(fontNames))
+		resources[pageIndex].imageReferences = make([]pdfImageReference, 0, len(page.images))
 		for fontIndex, name := range fontNames {
 			if fontIndex > 0 && fontIndex&63 == 0 && ctx != nil {
 				if err := ctx.Err(); err != nil {
