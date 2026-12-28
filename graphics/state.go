@@ -859,6 +859,27 @@ func (s *State) DrawDeviceNImageBitsWithDecodeAndInterpolation(width, height, bi
 	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, len(descriptor.Colorants), decode, interpolate, &descriptor)
 }
 
+// readPackedImageSample reads one high-bit-first sample from the continuous
+// image bit stream. The caller supplies a row-relative bit offset so each
+// scanline begins on its required byte boundary, including 12-bit samples.
+func readPackedImageSample(data []byte, bitOffset int64, bitsPerComponent int) (uint16, bool) {
+	if bitOffset < 0 || bitsPerComponent < 1 || bitsPerComponent > 12 {
+		return 0, false
+	}
+	end := bitOffset + int64(bitsPerComponent)
+	if end < bitOffset || (end+7)/8 > int64(len(data)) {
+		return 0, false
+	}
+	var sample uint16
+	for index := 0; index < bitsPerComponent; index++ {
+		position := bitOffset + int64(index)
+		byteIndex := position / 8
+		bitIndex := uint(7 - position%8)
+		sample = sample<<1 | uint16((data[byteIndex]>>bitIndex)&1)
+	}
+	return sample, true
+}
+
 func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
@@ -866,7 +887,7 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	if width <= 0 || height <= 0 || int64(width) > raster.DefaultMaxPixels/int64(height) {
 		return ErrInvalidImageDimensions
 	}
-	if bitsPerComponent != 1 && bitsPerComponent != 2 && bitsPerComponent != 4 && bitsPerComponent != 8 {
+	if bitsPerComponent != 1 && bitsPerComponent != 2 && bitsPerComponent != 4 && bitsPerComponent != 8 && bitsPerComponent != 12 {
 		return ErrUnsupportedImageBits
 	}
 	if decode != nil {
@@ -909,13 +930,13 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
 			bitOffset := int64(x) * int64(bitsPerComponent) * int64(channels)
-			sampleAt := func(channel int) uint8 {
-				offset := bitOffset + int64(channel*bitsPerComponent)
-				byteIndex := int64(y)*rowBytes + offset/8
-				shift := uint(8 - bitsPerComponent - int(offset%8))
-				sample := int((data[byteIndex] >> shift) & byte(maxSample))
+			rowBitOffset := int64(y) * rowBytes * 8
+			sampleAt := func(channel int) (uint8, error) {
+				sampleValue, ok := readPackedImageSample(data, rowBitOffset+bitOffset+int64(channel*bitsPerComponent), bitsPerComponent)
+				if !ok { return 0, ErrInvalidImageData }
+				sample := int(sampleValue)
 				if decode == nil {
-					return uint8((sample*255 + maxSample/2) / maxSample)
+					return uint8((sample*255 + maxSample/2) / maxSample), nil
 				}
 				low, high := decode[channel*2], decode[channel*2+1]
 				decoded := low + float64(sample)/float64(maxSample)*(high-low)
@@ -924,15 +945,14 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 				// after evaluating fractional Decode endpoints in binary floating
 				// point. Advance one representable value before half-away rounding
 				// so equivalent Decode mappings quantize consistently.
-				return uint8(math.Round(math.Nextafter(decoded*255, math.Inf(1))))
+				return uint8(math.Round(math.Nextafter(decoded*255, math.Inf(1)))), nil
 			}
 			if deviceN != nil {
 				tints := make([]float64, channels)
 				for channel := range tints {
-					offset := bitOffset + int64(channel*bitsPerComponent)
-					byteIndex := int64(y)*rowBytes + offset/8
-					shift := uint(8 - bitsPerComponent - int(offset%8))
-					sample := float64((data[byteIndex] >> shift) & byte(maxSample)) / float64(maxSample)
+					sampleValue, ok := readPackedImageSample(data, rowBitOffset+bitOffset+int64(channel*bitsPerComponent), bitsPerComponent)
+					if !ok { return ErrInvalidImageData }
+					sample := float64(sampleValue) / float64(maxSample)
 					if decode != nil { sample = decode[channel*2] + sample*(decode[channel*2+1]-decode[channel*2]) }
 					if !finite(sample) || sample < 0 || sample > 1 { return ErrInvalidDeviceNTintValues }
 					tints[channel] = sample
@@ -941,10 +961,14 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 				if err := converted.SetDeviceNColor(deviceN.Colorants, tints, deviceN.Alternate, deviceN.TintTransform); err != nil { return err }
 				pixels.SetRGBA(x, y, converted.FillColor())
 			} else if channels == 1 {
-				value := sampleAt(0)
+				value, err := sampleAt(0)
+				if err != nil { return err }
 				pixels.SetRGBA(x, y, color.RGBA{R: value, G: value, B: value, A: 255})
 			} else {
-				pixels.SetRGBA(x, y, color.RGBA{R: sampleAt(0), G: sampleAt(1), B: sampleAt(2), A: 255})
+				red, err := sampleAt(0); if err != nil { return err }
+				green, err := sampleAt(1); if err != nil { return err }
+				blue, err := sampleAt(2); if err != nil { return err }
+				pixels.SetRGBA(x, y, color.RGBA{R: red, G: green, B: blue, A: 255})
 			}
 		}
 	}
