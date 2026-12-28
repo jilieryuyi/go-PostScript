@@ -1769,7 +1769,7 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 	fontToUnicode := make(map[int]int)
 	fontSerializationKeys := make(map[int]string)
 	toUnicodeDigests := make(map[int][32]byte)
-	toUnicodePayloads := make(map[int]*pdfToUnicodePayload)
+	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, fontReferenceCount)
 	alphaValues := make(map[int]uint8)
 	sharedImageResources := make(map[int]pdfImageResource)
 	sharedSoftMasks := make(map[int]pdfImageResource)
@@ -4505,7 +4505,8 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	for pageIndex := range pages {
 		pages[pageIndex].images = append([]pdfImageResource(nil), inputPages[pageIndex].images...)
 	}
-	imageResourceCount := 0
+	imageResourceCount, fontReferenceCount := 0, 0
+	maxInt := int(^uint(0) >> 1)
 	for pageIndex := range pages {
 		if ctx != nil && pageIndex&63 == 0 {
 			if err := ctx.Err(); err != nil {
@@ -4513,14 +4514,16 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			}
 		}
 		pageImageCount := len(pages[pageIndex].images)
-		if pageImageCount > int(^uint(0)>>1)-imageResourceCount {
+		pageFontCount := len(pages[pageIndex].fonts)
+		if pageImageCount > maxInt-imageResourceCount || pageFontCount > maxInt-fontReferenceCount {
 			return nil, ErrInvalidOptions
 		}
 		imageResourceCount += pageImageCount
+		fontReferenceCount += pageFontCount
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
-	fontObjects := make(map[int]pdfSerializedFont)
+	fontObjects := make(map[int]pdfSerializedFont, fontReferenceCount)
 	// The total number of page image references is a safe upper bound for
 	// distinct image objects. Pre-size the two hot indexes so unique-image
 	// documents do not repeatedly grow and rehash them during discovery.
@@ -4529,12 +4532,12 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	imageObjects := make(map[int]pdfImageResource, imageResourceCount)
 	sharedSoftMasks := make(map[[32]byte]int)
 	softMaskCollisions := make(map[[32]byte][]int)
-	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry)
+	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry, fontReferenceCount)
 	toUnicodePayloads := make(map[int]*pdfToUnicodePayload)
 	// ToUnicode CMaps are independent PDF stream objects. Deduplicate them
 	// across otherwise distinct font dictionaries when their exact payloads
 	// match; the digest is only a bucket key, never an equality proof.
-	sharedToUnicode := make(map[[32]byte][]pdfToUnicodeReference)
+	sharedToUnicode := make(map[[32]byte][]pdfToUnicodeReference, fontReferenceCount)
 	sharedAlphas := make(map[uint8]int)
 	// Font names are consumed in-page and sorted deterministically. The
 	// context-aware collector bounds cancellation latency during map scans.
