@@ -5291,7 +5291,18 @@
 - [x] Trace the PostScript stack for `/Symbol findfont dup /Encoding get` and the repeated `dup code /glyph put` sequence.
 - [x] Remove the redundant `exch pop` after the Encoding array is discarded; the fixture must leave exactly the font dictionary for `scalefont`.
 - [x] Keep the explicit per-glyph Encoding assignments so the VM's runtime font encoding is deterministic and independent of any assumed default encoding identity.
-- [ ] Run the focused Symbol/Zapf vector round-trip tests and the full Go suite on this exact revision.
-- **Status: FIXTURE STACK-UNDERFLOW ROOT CAUSE CORRECTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Record the project owner's report that the focused Symbol vector round-trip test, `go test ./... -json -timeout=300s`, and `go vet ./...` all passed on this revision.
+- **Status: OWNER-REPORTED FOCUSED AND FULL-SUITE PASS; SYMBOL FIXTURE STACK-UNDERFLOW CLOSED.**
 - **Code:** `render/render_test.go`, `TestSymbolCompleteEncodingRoundTripsThroughVectorBackends`.
 - **Validation boundary:** This GitHub editing environment cannot execute Go tests or gofmt; no local pass is claimed.
+
+
+## Increment 4986 — verify multi-page PDF image reuse within interpolation variants
+
+- [x] Extend the existing multi-page RGB/Gray/alpha PDF regression with a repeated copy of each alpha-bearing RGB image, preserving its interpolation flag but assigning a distinct page-local resource name.
+- [x] Assert each repeated resource resolves to the same canonical image object as its matching interpolation variant.
+- [x] Retain the assertion that otherwise identical samples with different interpolation flags use separate image XObjects and share the same alpha soft-mask object.
+- [ ] Run the focused multi-page image-resource regression and full Go suite on this exact revision.
+- **Status: SAME-VARIANT CROSS-PAGE DEDUPLICATION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages`.
+- **Validation boundary:** The user's reported full-suite pass applies to the parent revision before this test extension; no result is claimed for Increment 4986.
