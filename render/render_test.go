@@ -26910,7 +26910,7 @@ func BenchmarkBuildVectorPagesPDFImageResourceIndex(b *testing.B) {
 					samples := baseSamples
 					if uniqueImages {
 						samples = append([]byte(nil), baseSamples...)
-						samples[pageIndex%len(samples)] ^= byte(pageIndex + 1)
+						samples[pageIndex%len(samples)] ^= byte(pageIndex%255 + 1)
 					}
 					pages[pageIndex] = pdfVectorPage{
 						content: []byte("/Im001 Do\n"),
