@@ -1,3 +1,12 @@
+## Increment 4979 — complete Symbol PDF/SVG encoding round-trip (2026-12-28)
+
+- [x] Add a centralized end-to-end regression that walks the complete built-in Symbol byte encoding instead of testing only representative Greek Alpha.
+- [x] Verify every mapped single-scalar Symbol glyph appears in SVG Unicode text and PDF ToUnicode.
+- [x] Verify PDF retains the Symbol base-font identity and non-StandardEncoding glyph names in its Differences data.
+- [ ] Run gofmt, the focused Symbol and ZapfDingbats complete-encoding regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.** The user's preceding full test and vet passes apply to the parent revision; this new test has not been executed in a Go environment.
+- **Next:** Use the local result to confirm the complete Symbol map and adjust only the test assumptions if the built-in encoding contains intentionally unmapped glyph names.
+
 ## Increment 4978 — complete standard text Core 14 PDF encoding matrix (2026-12-28)
 
 - [x] Expand the end-to-end custom-Encoding regression to all 12 standard text faces: four Courier variants, four Helvetica variants, and four Times variants.
