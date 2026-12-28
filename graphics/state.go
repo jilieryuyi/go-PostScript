@@ -209,6 +209,7 @@ type savedGraphicsState struct {
 	font Font
 	deviceColorSpace DeviceColorSpace
 	separationColorSpace *SeparationColorSpace
+	deviceNColorSpace *DeviceNColorSpace
 	separationNoOutput bool
 }
 
@@ -238,6 +239,7 @@ type State struct {
 	font Font
 	deviceColorSpace DeviceColorSpace
 	separationColorSpace *SeparationColorSpace
+	deviceNColorSpace *DeviceNColorSpace
 	separationNoOutput bool
 }
 
@@ -309,6 +311,7 @@ func (s *State) SetDeviceColorSpace(space DeviceColorSpace) error {
 	case DeviceGrayColorSpace, DeviceRGBColorSpace, DeviceCMYKColorSpace:
 		s.deviceColorSpace = space
 		s.separationColorSpace = nil
+		s.deviceNColorSpace = nil
 		s.separationNoOutput = false
 		return nil
 	default: return ErrInvalidDeviceColorSpace
@@ -325,6 +328,10 @@ func (s *State) SetColor(components []float64) error {
 		if len(components) != 1 { return ErrInvalidColorComponentCount }
 		if !finite(components[0]) || components[0] < 0 || components[0] > 1 { return ErrInvalidNumber }
 		return nil
+	}
+	if s.deviceNColorSpace != nil {
+		if len(components) != len(s.deviceNColorSpace.Colorants) { return ErrInvalidColorComponentCount }
+		return s.SetDeviceNColor(s.deviceNColorSpace.Colorants, components, s.deviceNColorSpace.Alternate, s.deviceNColorSpace.TintTransform)
 	}
 	if s.separationColorSpace != nil {
 		if len(components) != 1 {
@@ -592,6 +599,7 @@ func (s *State) Save() error {
 		font: s.font,
 		deviceColorSpace: s.deviceColorSpace,
 		separationColorSpace: cloneSeparationColorSpace(s.separationColorSpace),
+		deviceNColorSpace: cloneDeviceNColorSpace(s.deviceNColorSpace),
 		separationNoOutput: s.separationNoOutput,
 	})
 	return nil
@@ -623,6 +631,7 @@ func (s *State) Restore() error {
 	s.font = saved.font
 	s.deviceColorSpace = saved.deviceColorSpace
 	s.separationColorSpace = cloneSeparationColorSpace(saved.separationColorSpace)
+	s.deviceNColorSpace = cloneDeviceNColorSpace(saved.deviceNColorSpace)
 	s.separationNoOutput = saved.separationNoOutput
 	return nil
 }
