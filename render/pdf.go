@@ -1837,6 +1837,20 @@ func validatePDFType3TintFunctionContext(ctx context.Context, body []byte) error
 	return nil
 }
 
+func parsePDFColorSpaceFunctionIntegerArrayContext(ctx context.Context, body []byte, start int) ([]int64,int,error) {
+	if len(body)>1<<20||start<0||start>=len(body)||body[start]!='['{return nil,start,ErrInvalidOptions}
+	values:=make([]int64,0,2)
+	for index:=start+1;;{
+		var err error;index,err=skipPDFTriviaContext(ctx,body,index,len(body));if err!=nil{return nil,index,err}
+		if index>=len(body){return nil,index,ErrInvalidOptions};if body[index]==']'{return values,index+1,nil}
+		begin:=index;if body[index]=='+'||body[index]=='-'{index++};digits:=index
+		for index<len(body)&&body[index]>='0'&&body[index]<='9'{if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,index,err}};index++}
+		if index==digits{return nil,index,ErrInvalidOptions}
+		value,parseErr:=strconv.ParseInt(string(body[begin:index]),10,64);if parseErr!=nil{return nil,index,ErrInvalidOptions};values=append(values,value);if len(values)>16{return nil,index,ErrInvalidOptions}
+		if index<len(body)&&!isPDFTokenDelimiter(body[index]){return nil,index,ErrInvalidOptions}
+	}
+}
+
 func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
 	if len(body)>1<<20||outputComponents<1||outputComponents>16{return ErrInvalidOptions}
 	if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
@@ -1847,7 +1861,8 @@ func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte
 		return values,true,nil
 	}
 	domain,found,err:=readArray("Domain");if err!=nil||!found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
-	size,found,err:=readArray("Size");if err!=nil||!found||len(size)!=1||size[0]<1||size[0]>65536||math.Trunc(size[0])!=size[0]{return ErrInvalidOptions}
+	sizeStart,sizeFound:=findUniquePDFDictionaryValueStart(body,"Size");if !sizeFound{return ErrInvalidOptions}
+	sizeValues,_,sizeErr:=parsePDFColorSpaceFunctionIntegerArrayContext(ctx,body,sizeStart);if sizeErr!=nil||len(sizeValues)!=1||sizeValues[0]<1||sizeValues[0]>65536{return ErrInvalidOptions}
 	rangeValues,found,err:=readArray("Range");if err!=nil||!found||len(rangeValues)!=outputComponents*2{return ErrInvalidOptions}
 	for i:=0;i<len(rangeValues);i+=2{if rangeValues[i]>rangeValues[i+1]{return ErrInvalidOptions}}
 	encode,encodeFound,err:=readArray("Encode");if err!=nil{return err};if encodeFound&&len(encode)!=2{return ErrInvalidOptions}
@@ -1860,7 +1875,7 @@ func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte
 	if orderStart,ok:=findUniquePDFDictionaryValueStart(body,"Order");ok{end:=orderStart;for end<len(body)&&body[end]>='0'&&body[end]<='9'{end++};order,parseErr:=strconv.Atoi(string(body[orderStart:end]));if parseErr!=nil||(order!=1&&order!=3){return ErrInvalidOptions}}
 	if countPDFDictionaryKeys(body,"Length")!=1{return ErrInvalidOptions}
 	decoded,err:=decodePDFColorSpaceLookupStreamContext(ctx,body);if err!=nil{return err}
-	samples:=int64(size[0])*int64(outputComponents)
+	samples:=sizeValues[0]*int64(outputComponents)
 	if samples<=0||samples>int64((1<<20)*8)/int64(bits){return ErrInvalidOptions}
 	expected:=(samples*int64(bits)+7)/8
 	if int64(len(decoded))!=expected{return ErrInvalidOptions}
