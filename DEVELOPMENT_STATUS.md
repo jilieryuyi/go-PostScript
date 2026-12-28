@@ -6857,3 +6857,8 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 ## 2026-12-28 — Raster PDF validation index reuse
 
 - Raster PDF object-boundary and reference validation now share one sorted extent index, matching the vector backend and avoiding duplicate index construction/sorting. User-reported full tests and vet passed on the preceding revision; exact-revision formatting, tests, and vet remain pending.
+
+
+## 2026-12-28 — PDF output Grow budget boundary test correction
+
+- Corrected the regression fixture to distinguish the exact remaining-budget case (allowed) from a one-byte-over-budget request (rejected with `ErrOutputTooLarge`). Production Grow budget enforcement was already correct. Exact-revision gofmt/tests/vet remain pending.
