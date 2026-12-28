@@ -7003,3 +7003,15 @@
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Changes are committed directly to main; no local Go commands have been run.
 - **Boundary:** FunctionType 2 Range is an output clipping declaration. This validation checks its structural arity and interval ordering; it does not attempt to prove the mathematical output envelope of the exponentiation for every possible input. FunctionType 3 graph validation continues to enforce consistent output arity across children and validates each child's own declared Range.
 - **Next:** Extend the same duplicate-key and optional output-Range consistency checks to remaining PDF function types where permitted by the PDF function dictionary contract; then add resource-level DeviceN/Separation coverage.
+
+
+## Increment 5281 — PDF sampled-function stream dictionary regression coverage
+
+- [x] Add duplicate `/Domain`, `/Size`, `/BitsPerSample`, and `/Length` cases for FunctionType 0 sampled functions.
+- [x] Add duplicate `/Filter` coverage for FlateDecode lookup streams.
+- [x] Add `/DecodeParms` rejection coverage for the currently supported sampled-function stream subset.
+- [x] Retain existing valid unfiltered and FlateDecode sample cases as positive controls.
+- [ ] Run gofmt, focused sampled tint-function tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: REGRESSION COVERAGE ADDED / LOCAL VALIDATION PENDING.** This increment adds tests against the existing strict parser contract; no production-code behavior was changed.
+- **Boundary:** Predictor and DecodeParms-based sampled-stream decoding remain unsupported. The validator intentionally rejects DecodeParms rather than silently ignoring transformation parameters it does not implement.
+- **Next:** Expand Separation/DeviceN resource handling and test complete resource-to-function reference resolution, keeping unsupported color-space forms explicitly rejected.
