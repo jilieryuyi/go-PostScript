@@ -1654,8 +1654,11 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 		case "TJ":
-			if !inTextObject || index == 0 || validatePDFTJArrayOperandContext(ctx, tokens[index-1]) != nil {
+			if !inTextObject || index == 0 {
 				return ErrInvalidOptions
+			}
+			if err := validatePDFTJArrayOperandContext(ctx, tokens[index-1]); err != nil {
+				return err
 			}
 		case "'":
 			if !inTextObject || index == 0 || !isPDFStringOperandToken(tokens[index-1]) {
