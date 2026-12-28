@@ -7287,3 +7287,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added an indirect Colorants definition test in which both Colorants dictionary entries resolve to separate Separation arrays, which in turn resolve to independent Type 2 Tint Function objects. The test verifies both nested function references are retained.
 - **Status: TESTS ADDED / LOCAL VALIDATION PENDING.** Go 1.23.2 is installed while the project requires Go 1.26 and no local checkout is available; gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Add a complete PDF fixture with indirect Colorants Separation arrays and test shared Tint Function references.
+
+
+## 2026-12-28 — Increment 5290 follow-up: complete indirect Colorants PDF graph
+
+- Extended the complete DeviceN fixture to two colorants, each with an independent Separation Tint Function. The primary DeviceN Type 0 function now uses a two-dimensional domain, a 2×2 sample grid, and four sample bytes.
+- Added a second complete PDF object-table fixture where Colorants dictionary values are indirect references to Separation arrays, and each Separation array references its own Type 2 Tint Function object. The full page resource validator must accept this graph.
+- **Status: DIRECT AND INDIRECT MULTI-COLORANT OBJECT GRAPHS ADDED / LOCAL VALIDATION PENDING.** No local Go 1.26 checkout is available; no gofmt or local tests were run. No CI status was consulted.
+- **Next:** Verify shared Colorants Tint Function object references and cross-role collision behavior.
