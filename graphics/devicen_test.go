@@ -152,30 +152,23 @@ func TestSetSeparationColorValidatesAndPreservesPaint(t *testing.T) {
 	}
 }
 
-func TestSetSeparationColorSupportsNoneColorantInput(t *testing.T) {
-	surface, err := raster.NewSurface(1, 1)
+func TestSetSeparationColorNoneHasNoEffect(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
 	if err != nil { t.Fatal(err) }
 	state, err := NewState(surface)
 	if err != nil { t.Fatal(err) }
+	if err := state.SetRGB(0.2, 0.4, 0.6); err != nil { t.Fatal(err) }
+	before := state.FillColor()
 	called := false
-	err = state.SetSeparationColor("None", 0.625, DeviceNAlternateGray, func(tint float64) ([]float64, error) {
+	if err := state.SetSeparationColor("None", 0.625, DeviceNAlternateGray, func(float64) ([]float64, error) {
 		called = true
-		if tint != 0.625 { t.Fatalf("None tint = %v; want 0.625", tint) }
-		return []float64{0.25}, nil
-	})
-	if err != nil { t.Fatal(err) }
-	if !called { t.Fatal("None colorant did not preserve its tint input position") }
-	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
-	if err := state.LineTo(1, 0); err != nil { t.Fatal(err) }
-	if err := state.LineTo(1, 1); err != nil { t.Fatal(err) }
-	if err := state.LineTo(0, 1); err != nil { t.Fatal(err) }
-	if err := state.ClosePath(); err != nil { t.Fatal(err) }
-	if err := state.Fill(); err != nil { t.Fatal(err) }
-	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R:64, G:64, B:64, A:255}) {
-		t.Fatalf("/None alternate gray paint = %+v; want opaque 25%% gray", got)
-	}
+		return []float64{0}, nil
+	}); err != nil { t.Fatalf("None colorant: %v", err) }
+	if called { t.Fatal("None colorant unexpectedly invoked its tint transform") }
+	if got := state.FillColor(); got != before { t.Fatalf("None colorant changed fill color to %+v; want %+v", got, before) }
+	if err := state.RectFill(0, 0, 2, 2); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) { t.Fatalf("None colorant painted pixel %+v; want transparent untouched pixel", got) }
 }
-
 
 func TestSeparationColorSpaceSetColorAndGraphicsStateRestore(t *testing.T) {
 	surface, err := raster.NewSurface(2, 2)
