@@ -1,3 +1,14 @@
+## Increment 5313 — verify incomplete 12-bit RGB image conversion across backends
+
+- [x] Add an EPS integration fixture whose procedure-backed 12-bit DeviceRGB source ends partway through its second scanline.
+- [x] Exercise PNG, JPEG, SVG, and PDF conversion from the same input.
+- [x] Assert that PNG and SVG-embedded PNG preserve exactly the two complete samples as opaque pixels.
+- [x] Decode JPEG and verify the expected page dimensions.
+- [x] Verify PDF output and its image soft-mask resource for unavailable pixels.
+- [ ] Run gofmt, the focused render regression, `go test ./render`, `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: TEST ADDED / LOCAL VALIDATION PENDING.** No local pass is claimed.
+- **Boundary:** JPEG is checked for successful encoding and page dimensions; its lossy output is not used to assert alpha because JPEG has no transparency channel.
+
 ## Increment 5312 — handle premature ImageType 1 data-source termination
 
 - [x] Treat an empty string returned by a procedure-backed ImageType 1 data source as end-of-data instead of scheduling the procedure again.

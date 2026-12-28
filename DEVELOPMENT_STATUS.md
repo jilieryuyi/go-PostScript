@@ -1,3 +1,11 @@
+## Increment 5313 — incomplete 12-bit RGB image conversion regression (2026-12-28)
+
+- Added one real EPS integration test covering PNG, JPEG, SVG, and PDF conversion when a procedure-backed 12-bit RGB ImageType 1 source ends partway through its second scanline.
+- PNG and SVG-embedded PNG assertions verify exactly two opaque pixels; JPEG is decoded and its dimensions checked; PDF output is checked for a valid header and `/SMask`.
+- Status: TEST ADDED / LOCAL VALIDATION PENDING. No test or vet pass is claimed.
+- Environment limitation: the available shell has Go 1.23.2 rather than the required Go 1.26, and cloning the repository failed because github.com DNS resolution was unavailable. The test must be run in a Go 1.26 checkout.
+- Next: run the focused regression and render package tests locally, then full tests and vet; continue with additional real-file ImageType 1 and font/image compatibility gaps.
+
 ## Increment 5304 — PostScript Separation arrays and restricted TintTransform (2026-12-28)
 
 - `setcolorspace` accepts four-element Separation arrays with DeviceGray/RGB/CMYK alternate spaces and readable procedure transforms.
