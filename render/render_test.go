@@ -19030,6 +19030,9 @@ func BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys(b *testi
 		}},
 	}}
 	pdf := output.Bytes()
+	if err := validatePDFResourceObjectTypes(pdf, objectOffsets, resources, len(pdf)); err != nil {
+		b.Fatalf("validate repeated-decoy benchmark fixture: %v", err)
+	}
 	b.ReportAllocs()
 	b.SetBytes(int64(len(pdf)))
 	b.ResetTimer()
