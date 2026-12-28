@@ -2595,8 +2595,40 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		_, validKey := decodePDFName(body[keyStart:keyEnd])
 		return validKey
 	}
+	// findUniquePDFDictionaryValueStart locates a key's value and rejects
+	// duplicate top-level occurrences in one lexical pass. Stream validation
+	// previously found /Length and then rescanned the same object to count it.
+	findUniquePDFDictionaryValueStart := func(body []byte, key string) (int, bool) {
+		dictionaryKeyPosition := newPDFDictionaryKeyPositionScanner(body)
+		matches := 0
+		valueStart := 0
+		for candidate := 0; candidate < len(body); candidate++ {
+			if candidate&4095 == 0 && !checkScanContext() {
+				return 0, false
+			}
+			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
+				continue
+			}
+			nameEnd := candidate + 1
+			for nameEnd < len(body) && !isPDFDelimiter(body[nameEnd]) {
+				if nameEnd&4095 == 0 && !checkScanContext() {
+					return 0, false
+				}
+				nameEnd++
+			}
+			if !pdfNameEquals(body[candidate+1:nameEnd], key) || !dictionaryKeyPosition(candidate) {
+				continue
+			}
+			matches++
+			if matches > 1 {
+				return 0, false
+			}
+			valueStart = skipTrivia(body, nameEnd, len(body))
+		}
+		return valueStart, matches == 1 && valueStart < len(body)
+	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
-		return findPDFDictionaryValueStart(body, "Length")
+		return findUniquePDFDictionaryValueStart(body, "Length")
 	}
 	findPDFStreamStart := func(body []byte) (int, bool) {
 		streamToken := []byte("stream")
@@ -2636,7 +2668,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		lengthIndex, lengthFound := findPDFLengthIndex(body)
 		// /Length is a top-level stream dictionary key. Nested metadata keys,
 		// name values, comments, and string contents are not stream lengths.
-		if !lengthFound || countPDFDictionaryKeys(body, "Length") != 1 {
+		if !lengthFound {
 			return ErrInvalidOptions
 		}
 		streamStart, streamFound := findPDFStreamStart(body)
