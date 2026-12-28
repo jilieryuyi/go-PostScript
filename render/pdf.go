@@ -1870,6 +1870,7 @@ func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outpu
 func validatePDFTintFunctionObjectGraphContext(ctx context.Context, body []byte, components int, resolveObject func(int,int)([]byte,error)) error {
 	active:=make(map[int]bool)
 	validated:=make(map[int]bool)
+	visitedCount:=0
 	var visit func([]byte,int,int)error
 	visit=func(current []byte, objectNumber, depth int)error{
 		if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
@@ -1877,6 +1878,8 @@ func validatePDFTintFunctionObjectGraphContext(ctx context.Context, body []byte,
 		if objectNumber>0{
 			if active[objectNumber]{return ErrInvalidOptions}
 			if validated[objectNumber]{return nil}
+			visitedCount++
+			if visitedCount>256{return ErrInvalidOptions}
 			active[objectNumber]=true
 			defer delete(active,objectNumber)
 		}
