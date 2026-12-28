@@ -1604,15 +1604,15 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 		}
 		switch token {
 		case "Tc", "Tw", "Tz", "TL", "Tr", "Ts":
-			if index == 0 || !validPDFNumberToken(tokens[index-1]) {
+			if !inTextObject || index == 0 || !validPDFNumberToken(tokens[index-1]) {
 				return ErrInvalidOptions
 			}
 		case "Td", "TD":
-			if index < 2 || !validPDFNumberToken(tokens[index-2]) || !validPDFNumberToken(tokens[index-1]) {
+			if !inTextObject || index < 2 || !validPDFNumberToken(tokens[index-2]) || !validPDFNumberToken(tokens[index-1]) {
 				return ErrInvalidOptions
 			}
 		case "Tm":
-			if index < 6 {
+			if !inTextObject || index < 6 {
 				return ErrInvalidOptions
 			}
 			for operand := index - 6; operand < index; operand++ {
@@ -1637,8 +1637,7 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 			inTextObject = false
-		case "Tc", "Tw", "Tz", "TL", "Tf", "Tr", "Ts",
-			"Td", "TD", "Tm", "T*", "Tj", "TJ", "'", "\"":
+		case "Tf", "T*", "Tj", "TJ", "'", "\"":
 			if !inTextObject {
 				return ErrInvalidOptions
 			}
