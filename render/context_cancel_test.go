@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/raster"
+	"reflect"
 )
 
 func TestRenderHonorsCanceledContextBeforeParsing(t *testing.T) {
@@ -391,5 +392,44 @@ func TestPDFPageKidsParserCancelsDuringLargeReferenceArray(t *testing.T) {
 	}
 	if ctx.checks != 2 {
 		t.Fatalf("context Err checks = %d; want cancellation at the second check", ctx.checks)
+	}
+}
+
+
+func TestPDFObjectExtentSortHonorsCancellation(t *testing.T) {
+	extents := make([]pdfObjectExtent, 2048)
+	for index := range extents {
+		extents[index] = pdfObjectExtent{number: index + 1, start: len(extents) - index}
+	}
+	ctx := &cancelAfterErrChecksContext{
+		Context:     context.Background(),
+		cancelAfter: 1,
+	}
+	err := sortPDFObjectExtentsContext(ctx, extents)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF object extent sort error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 1 {
+		t.Fatalf("context Err checks = %d; want 1", ctx.checks)
+	}
+}
+
+func TestPDFObjectExtentSortOrdersByPhysicalOffset(t *testing.T) {
+	extents := []pdfObjectExtent{
+		{number: 3, start: 90},
+		{number: 1, start: 10},
+		{number: 4, start: 70},
+		{number: 2, start: 30},
+	}
+	if err := sortPDFObjectExtentsContext(context.Background(), extents); err != nil {
+		t.Fatalf("PDF object extent sort error = %v", err)
+	}
+	for index := 1; index < len(extents); index++ {
+		if extents[index-1].start > extents[index].start {
+			t.Fatalf("object extents are not ordered by physical offset: %+v", extents)
+		}
+	}
+	if got := []int{extents[0].number, extents[1].number, extents[2].number, extents[3].number}; !reflect.DeepEqual(got, []int{1, 2, 4, 3}) {
+		t.Fatalf("object number order = %v; want [1 2 4 3]", got)
 	}
 }
