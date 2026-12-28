@@ -5546,3 +5546,14 @@
 - **Status: REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** render/render_test.go, PDF raster image/alpha resource comparison.
 - **Validation boundary:** GitHub source editing does not execute Go commands; no formatting or runtime pass is claimed.
+
+
+## Increment 5185 — verify cancellation during raster resource comparisons
+
+- [x] Add wide-scanline cancellation coverage for PDF raster image-pixel and soft-mask alpha equality checks.
+- [x] Assert cancellation is observed at the in-scanline checkpoint rather than only before comparison or between rows.
+- [x] Keep both cases table-driven beside the raster resource comparison tests.
+- [ ] Run gofmt -w render/render_test.go, focused raster comparison/cancellation and multi-page image sharing tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/render_test.go, cancellation behavior of PDF raster image and soft-mask comparisons.
+- **Validation boundary:** GitHub source editing does not execute Go commands; no formatting or runtime pass is claimed.
