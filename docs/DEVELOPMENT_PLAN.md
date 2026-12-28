@@ -1,3 +1,17 @@
+
+
+### Increment 5257 — cover CRLF PDF stream terminators and xref integrity
+
+- [x] Extend the existing soft-mask stream-boundary regression with a valid CRLF terminator case.
+- [x] Insert the CR byte immediately before the existing LF without changing the declared payload length or binary stream bytes.
+- [x] Recalculate every downstream indirect-object offset, rewrite the fixed-width classic xref entries, and update startxref for the inserted byte.
+- [x] Run the complete resource-object validator against the mutated PDF, not only a terminator helper.
+- [ ] Run gofmt, the focused soft-mask stream-boundary test, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: CRLF STREAM-TERMINATOR REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source editing cannot execute Go commands; no test or formatting pass is claimed.
+- **Code:** render/render_test.go, TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength.
+- **Invariant:** CRLF is accepted as the separator after the exact /Length-delimited payload; the test preserves the PDF's indirect-object offsets and cross-reference integrity after inserting the extra line-ending byte.
+- **Next:** Review content-stream validation boundaries and keep malformed token rejection distinct from valid binary payload contents.
+
 ## Increment 4984 — make Symbol vector fixture encoding explicit (2026-12-28)
 
 - [x] Investigate the repeated SVG failure after excluding unmapped glyph bytes: the fixture's enumeration used `graphics.NewFont("Symbol")`, while execution resolves the PostScript `/Symbol findfont` dictionary; relying on two independently constructed default Encoding arrays made the test's byte selection non-authoritative.
