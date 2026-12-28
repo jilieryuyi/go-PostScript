@@ -6610,3 +6610,16 @@
 - **Test commit:** `1fe800892d249745df6362f6dd1f54d583301fcb`.
 - **Rationale:** The previous compile-time slice mismatch exposed the need to preserve the distinction between resource payloads and page-local references. These assertions protect the mapping and alias semantics that the name-set validator now relies on.
 - **Validation boundary:** GitHub source editing cannot execute Go commands. No formatting, test, or vet pass is claimed; CI is not consulted.
+
+
+## Increment 5243 — shared PDF image objects with page-local aliases
+
+- [x] Extend the existing PDF object-allocation table tests to cover two pages that expose different resource names for the same shared image object.
+- [x] Verify that page-local aliases do not change canonical payload identity and that identical payloads remain eligible for object sharing.
+- [x] Verify that reusing the same image object number with different page-local payload samples is rejected.
+- [x] Keep coverage in the existing render test file; no production behavior or new test file is introduced.
+- [ ] Run `gofmt -w render/render_test.go`, the focused allocation test, `go test ./... -json -timeout=300s`, and `go vet ./...` locally from the module root.
+- **Status: PAGE-LOCAL ALIAS REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.**
+- **Test commit:** `157cf14d4b940d52df2e90a8ab26519f373939d6`.
+- **Rationale:** The preceding increment tested the alias/reference conversion in isolation. This increment carries that identity distinction through shared-object ownership validation across multiple pages, guarding against accidental coupling of page-local names and canonical image payloads.
+- **Validation boundary:** GitHub source editing only. No local formatting, Go tests, or vet command was executed; CI is not consulted.
