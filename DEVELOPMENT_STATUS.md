@@ -1,3 +1,12 @@
+## Test-command handoff format — 2026-12-29
+
+- User requirement: test instructions in chat must be simple Go commands only, each on one line.
+- Allowed examples: `gofmt -w path/to/file.go`, `go test ./render -run '^TestName$' -count=1`, `go test ./...`, and `go vet ./...`.
+- Do not include Go-version detection scripts, shell `case` blocks, conditional logic, environment-probing scripts, or other wrapper scripts.
+- Never use backslash line continuations. Explain the Go 1.26 project requirement in prose when needed, not as a shell preflight script.
+- This rule applies after every code commit and is now part of the mandatory post-commit handoff policy in `DEVELOPMENT_PLAN.md`.
+- **Validation:** Documentation-only policy update. The latest code increment's tests remain locally unverified.
+
 ## Increment 5347 — DeviceN PDF image/soft-mask object graph
 
 - [x] Added a truncated mixed-`/None` DeviceN EPS fixture rendered through `RenderPDF`.
