@@ -6862,3 +6862,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 ## 2026-12-28 — PDF output Grow budget boundary test correction
 
 - Corrected the regression fixture to distinguish the exact remaining-budget case (allowed) from a one-byte-over-budget request (rejected with `ErrOutputTooLarge`). Production Grow budget enforcement was already correct. Exact-revision gofmt/tests/vet remain pending.
+
+
+## 2026-12-28 — Classic PDF xref offset bounds
+
+- pdfCrossReferenceSize now rejects offsets beyond the ten-digit classic cross-reference entry limit, avoiding widened %010d fields and malformed xref tables for oversized outputs.
+- Added tests for the maximum representable offset, out-of-range and negative offsets, and object-count arithmetic overflow.
+- Exact-revision gofmt, focused tests, full tests, and vet have not been run through the GitHub editing environment; the owner's previously reported passing results apply to the parent revision, not this change.
