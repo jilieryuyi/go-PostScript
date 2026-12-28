@@ -1,3 +1,14 @@
+## Increment 5193 — verify independent color and alpha plane sharing
+
+- [x] Add RGB and Gray regressions where two pages have byte-identical color samples but different alpha masks.
+- [x] Assert color-plane backing storage and digests are shared while alpha backing storage and digests remain distinct.
+- [x] Verify page-local image names survive sample-plane canonicalization.
+- [ ] Run gofmt, focused sample-sharing tests, PDF image serialization regressions, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION TEST IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestPDFPageImageSampleSetSharesColorPlaneAcrossDifferentAlpha`.
+- **Coverage:** Both DeviceRGB and DeviceGray paths; same color payload, different alpha payload. This guards the intended independent plane-index behavior against accidental whole-image coupling.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No test or formatting pass is claimed; CI is not consulted.
+
 ## Increment 5192 — cover Gray and alpha planes in cross-page sharing benchmark
 
 - [x] Extend the multi-page sample-sharing benchmark to cover RGB+alpha and Gray+alpha resources independently.
