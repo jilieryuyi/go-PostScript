@@ -1678,7 +1678,7 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 			inTextObject = false
-		case "Tf", "T*", "Tj", "TJ", "'", "\"":
+		case "Tf", "T*":
 			if !inTextObject {
 				return ErrInvalidOptions
 			}
