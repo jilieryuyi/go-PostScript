@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5328: make sheared RGB clipping test exercise a partial intersection
+
+- Changed the sheared RGB image regression so its clip rectangle intersects only part of the transformed image rather than enclosing the entire image.
+- Added PNG visible-coverage and outside-clip transparency assertions, plus exact SVG and PDF clip-geometry checks.
+- Preserved source-order RGB sample checks for SVG and PDF.
+- No production renderer code changed. Local Go 1.26 validation is pending; no runtime pass is claimed.
+
 ## 2026-12-28 — Increment 5327: exact clipped-image geometry across SVG/PDF
 
 - Added exact per-page clip-path geometry checks to the existing offset-BoundingBox image clipping tests.
