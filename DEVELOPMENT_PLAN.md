@@ -7015,3 +7015,14 @@
 - **Status: REGRESSION COVERAGE ADDED / LOCAL VALIDATION PENDING.** This increment adds tests against the existing strict parser contract; no production-code behavior was changed.
 - **Boundary:** Predictor and DecodeParms-based sampled-stream decoding remain unsupported. The validator intentionally rejects DecodeParms rather than silently ignoring transformation parameters it does not implement.
 - **Next:** Expand Separation/DeviceN resource handling and test complete resource-to-function reference resolution, keeping unsupported color-space forms explicitly rejected.
+
+
+## Increment 5282 — PDF exponential-function Domain boundary coverage
+
+- [x] Add duplicate FunctionType 2 `/Domain` rejection coverage.
+- [x] Cover malformed Domain arity, zero-width and reversed intervals.
+- [x] Cover trailing tokens after the Domain array and non-finite numeric bounds.
+- [x] Preserve valid single-input FunctionType 2 cases and existing output Range tests.
+- [ ] Run gofmt, focused tint-function tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: REGRESSION COVERAGE ADDED / LOCAL VALIDATION PENDING.** No production-code behavior changed in this increment.
+- **Next:** Implement DeviceN resource modeling only together with matching multi-input tint-function validation; do not accept a DeviceN resource whose function arity cannot be proven.
