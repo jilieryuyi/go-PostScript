@@ -1,3 +1,15 @@
+## Increment 5201 — verify soft-mask sharing across distinct PDF images
+
+- [x] Add a multi-page PDF regression with distinct RGB payloads but identical dimensions and alpha samples.
+- [x] Require distinct RGB Image XObjects while both pages' image resources point to the same positive /SMask object.
+- [x] Require exactly one serialized shared DeviceGray stream and validate its dimensions and stream length.
+- [x] Verify both distinct RGB payloads are serialized exactly once; allow either object serialization order without weakening the assertion.
+- [ ] Run gofmt, the focused cross-page image/soft-mask regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: CROSS-IMAGE SOFT-MASK SHARING REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages`.
+- **Invariant:** Alpha-plane deduplication is independent from RGB image deduplication: different color samples must retain distinct image objects while identical alpha samples at identical dimensions may share one soft-mask object.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5200 — validate shared PDF soft-mask dictionary invariants
 
 - [x] Extend the cross-page shared RGB image regression to inspect the referenced soft-mask object's complete required image dictionary.
