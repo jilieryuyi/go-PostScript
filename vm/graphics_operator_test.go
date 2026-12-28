@@ -4207,7 +4207,7 @@ func TestSeparationNoneColorantSuppressesPaintingAndRestores(t *testing.T) {
 	if got := surface.RGBA().RGBAAt(1, 1); got != (color.RGBA{R: 0, G: 255, B: 0, A: 255}) {
 		t.Fatalf("pixel after None fill and restored fill = %+v; want green", got)
 	}
-	if len(state.PaintOperations()) != 1 { t.Fatalf("paint operation count = %d; want only post-grestore paint", len(state.PaintOperations())) }
+	if len(state.Operations()) != 1 { t.Fatalf("paint operation count = %d; want only post-grestore paint", len(state.Operations())) }
 }
 
 func TestSeparationNoneColorantDoesNotInvokeTintTransform(t *testing.T) {
