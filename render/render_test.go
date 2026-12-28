@@ -15396,6 +15396,11 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 			Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
 			Interpolate: true,
 		}}},
+		{content: []byte("/Third Do\n"), images: []pdfImageResource{{
+			Name: "Third", Width: 1, Height: 2, RGB: []byte{130, 140, 150, 160, 170, 180},
+			Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			Interpolate: true,
+		}}},
 	}
 	output, err := buildVectorPagesPDF(pages, 10, 10)
 	if err != nil {
@@ -15446,13 +15451,18 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 
 	firstImage := imageReference(3, "First")
 	secondImage := imageReference(5, "Second")
-	if firstImage == secondImage {
-		t.Fatalf("distinct RGB payloads unexpectedly share image object %d", firstImage)
+	thirdImage := imageReference(7, "Third")
+	if firstImage == secondImage || firstImage == thirdImage || secondImage == thirdImage {
+		t.Fatalf("distinct RGB payloads unexpectedly share image objects %d, %d, %d", firstImage, secondImage, thirdImage)
 	}
 	firstMask := softMaskReference(firstImage)
 	secondMask := softMaskReference(secondImage)
+	thirdMask := softMaskReference(thirdImage)
 	if firstMask <= 0 || firstMask != secondMask {
-		t.Fatalf("soft-mask objects = %d and %d; want one shared positive object", firstMask, secondMask)
+		t.Fatalf("same-dimension soft-mask objects = %d and %d; want one shared positive object", firstMask, secondMask)
+	}
+	if thirdMask <= 0 || thirdMask == firstMask {
+		t.Fatalf("different-dimension soft-mask object = %d; want a distinct positive object from %d", thirdMask, firstMask)
 	}
 	if body := objectBody(firstImage); countPDFDictionaryKeys(body, "Interpolate") != 0 {
 		t.Errorf("non-interpolated image unexpectedly has /Interpolate: %s", body)
@@ -15466,30 +15476,50 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", secondImage))); got != 1 {
 		t.Errorf("second image object definition count = %d; want 1", got)
 	}
-	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstMask))); got != 1 {
-		t.Errorf("shared soft-mask object definition count = %d; want 1", got)
-	}
-	if got := decodePDFFlateImageStreams(t, output, "/DeviceRGB"); len(got) != 2 {
-		t.Errorf("RGB image stream count = %d; want 2", len(got))
-	} else {
-		first := []byte{10, 20, 30, 40, 50, 60}
-		second := []byte{70, 80, 90, 100, 110, 120}
-		if !(bytes.Equal(got[0], first) && bytes.Equal(got[1], second)) &&
-			!(bytes.Equal(got[0], second) && bytes.Equal(got[1], first)) {
-			t.Errorf("RGB image streams = %v; want distinct payloads %v and %v", got, first, second)
+	for _, maskObject := range []int{firstMask, thirdMask} {
+		if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", maskObject))); got != 1 {
+			t.Errorf("soft-mask object %d definition count = %d; want 1", maskObject, got)
 		}
 	}
-	if got := decodePDFFlateImageStreams(t, output, "/DeviceGray"); len(got) != 1 || !bytes.Equal(got[0], alpha) {
-		t.Errorf("shared soft-mask streams = %v; want one payload %v", got, alpha)
+	if got := decodePDFFlateImageStreams(t, output, "/DeviceRGB"); len(got) != 3 {
+		t.Errorf("RGB image stream count = %d; want 3", len(got))
+	} else {
+		want := [][]byte{
+			{10, 20, 30, 40, 50, 60},
+			{70, 80, 90, 100, 110, 120},
+			{130, 140, 150, 160, 170, 180},
+		}
+		for _, expected := range want {
+			found := false
+			for _, actual := range got {
+				if bytes.Equal(actual, expected) {
+					found = true
+					break
+				}
+			}
+			if !found {
+				t.Errorf("RGB image streams %v do not contain expected payload %v", got, expected)
+			}
+		}
 	}
-	maskBody := objectBody(firstMask)
-	if !pdfDictionaryEntryMatches(maskBody, "Width", []string{"2"}) ||
-		!pdfDictionaryEntryMatches(maskBody, "Height", []string{"1"}) ||
-		!pdfDictionaryEntryMatches(maskBody, "ColorSpace", []string{"/DeviceGray"}) {
-		t.Errorf("shared soft-mask dictionary has incorrect geometry or color space: %s", maskBody)
+	if got := decodePDFFlateImageStreams(t, output, "/DeviceGray"); len(got) != 2 {
+		t.Errorf("soft-mask stream count = %d; want 2 for distinct dimensions", len(got))
+	} else if !bytes.Equal(got[0], alpha) || !bytes.Equal(got[1], alpha) {
+		t.Errorf("soft-mask streams = %v; want two copies of %v", got, alpha)
 	}
-	if err := validateStreamLength([]byte(maskBody)); err != nil {
-		t.Errorf("shared soft-mask stream has invalid length: %v", err)
+	for object, dimensions := range map[int][2]string{
+		firstMask: {"2", "1"},
+		thirdMask: {"1", "2"},
+	} {
+		maskBody := objectBody(object)
+		if !pdfDictionaryEntryMatches(maskBody, "Width", []string{dimensions[0]}) ||
+			!pdfDictionaryEntryMatches(maskBody, "Height", []string{dimensions[1]}) ||
+			!pdfDictionaryEntryMatches(maskBody, "ColorSpace", []string{"/DeviceGray"}) {
+			t.Errorf("soft-mask object %d has incorrect geometry or color space: %s", object, maskBody)
+		}
+		if err := validateStreamLength([]byte(maskBody)); err != nil {
+			t.Errorf("soft-mask object %d has invalid stream length: %v", object, err)
+		}
 	}
 }
 
