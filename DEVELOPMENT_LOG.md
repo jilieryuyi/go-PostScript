@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5330: verify per-page affine image placement
+
+- Added exact six-component SVG image matrix assertions for each page in the multi-page sheared-image clipping fixture.
+- Parsed PDF page content streams independently and asserted the page-specific dimension-scaled image CTM and translation.
+- Kept page-local clip and image resource count assertions.
+- No runtime test execution; Go 1.26 focused/full tests and vet remain pending.
+
 ## 2026-12-28 — Increment 5329: verify affine image matrix and clipping association
 
 - Added exact SVG image-matrix verification to the partial reflected/sheared RGB clipping regression.
