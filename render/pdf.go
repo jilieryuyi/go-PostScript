@@ -1620,6 +1620,11 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 			inTextObject = false
+		case "Tc", "Tw", "Tz", "TL", "Tf", "Tr", "Ts",
+			"Td", "TD", "Tm", "T*", "Tj", "TJ", "'", "\"":
+			if !inTextObject {
+				return ErrInvalidOptions
+			}
 		}
 	}
 	if graphicsDepth != 0 || inTextObject {
