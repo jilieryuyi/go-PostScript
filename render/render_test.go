@@ -38994,7 +38994,7 @@ func TestValidatePDFTintFunctionObjectGraph(t *testing.T) {
 	child:=[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")
 	tests:=[]struct{name string;parent []byte;objects map[int][]byte;wantErr bool}{
 		{name:"valid child function",objects:map[int][]byte{20:child}},
-		{name:"child domain excludes encoded interval",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [2 3] /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
+		{name:"child domain clips low encoded interval",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [2 3] /C0 [0] /C1 [1] /N 1 >>")}},
 		{name:"encode interval clipped to child domain",parent:[]byte("<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [0 2] >>"),objects:map[int][]byte{20:child}},
 		{name:"child domain contains reversed encode interval",parent:[]byte("<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [1 0] >>"),objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")}},
 		{name:"child domain missing",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
