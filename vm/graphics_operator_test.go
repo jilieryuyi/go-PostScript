@@ -3017,7 +3017,9 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 		interpreter,err:=NewInterpreter(ctx,NewStandardOperatorRegistry(),256);if err!=nil{t.Fatal(err)}
 		if err:=interpreter.Execute(program);err!=nil{t.Fatal(err)}
 		if got:=surface.RGBA().RGBAAt(0,0);got!=test.want{t.Fatalf("DeviceN image pixel=%+v; want %+v",got,test.want)}
-		if len(state.ImageOperations())!=1{t.Fatalf("image operation count=%d; want 1",len(state.ImageOperations()))}
+		operations:=state.ImageOperations()
+		if len(operations)!=1{t.Fatalf("image operation count=%d; want 1",len(operations))}
+		if operations[0].ColorSpace!=graphics.ImageColorSpaceRGB{t.Fatalf("DeviceN image snapshot color space=%v; want converted RGB",operations[0].ColorSpace)}
 	})}
 }
 
