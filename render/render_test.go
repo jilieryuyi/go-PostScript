@@ -7787,6 +7787,28 @@ func TestPDFCrossReferenceSizeMatchesSerializedSuffix(t *testing.T) {
 		}
 	}
 }
+func TestPDFCrossReferenceSizeRejectsUnrepresentableOffsets(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	maxClassicOffset := int64(9_999_999_999)
+	if int64(maxInt) < maxClassicOffset {
+		maxClassicOffset = int64(maxInt)
+	}
+	if _, err := pdfCrossReferenceSize(1, int(maxClassicOffset)); err != nil {
+		t.Fatalf("pdfCrossReferenceSize at maximum representable xref offset: %v", err)
+	}
+	if maxClassicOffset < int64(maxInt) {
+		if _, err := pdfCrossReferenceSize(1, int(maxClassicOffset+1)); !errors.Is(err, ErrInvalidOptions) {
+			t.Fatalf("pdfCrossReferenceSize beyond ten-digit xref offset error = %v, want ErrInvalidOptions", err)
+		}
+	}
+	if _, err := pdfCrossReferenceSize(1, -1); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("pdfCrossReferenceSize with negative xref offset error = %v, want ErrInvalidOptions", err)
+	}
+	if _, err := pdfCrossReferenceSize(maxInt/20+1, 0); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("pdfCrossReferenceSize with overflowing object table error = %v, want ErrInvalidOptions", err)
+	}
+}
+
 func TestPDFOutputBufferBudgetIsExactAndSticky(t *testing.T) {
 	for _, method := range []string{"Write", "WriteString"} {
 		t.Run(method, func(t *testing.T) {
