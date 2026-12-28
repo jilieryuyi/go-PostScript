@@ -19566,3 +19566,17 @@ The initial inventory note overstated the object package production-file count. 
 - Since the writer emits unfiltered page content streams, this validation path rejects a content /Filter instead of attempting to interpret compressed operator bytes.
 - Added regression mutations for an undeclared font (/F9 Tf), XObject (/Im9 Do), and ExtGState (/GS129 gs).
 - No Go execution environment is available through the repository editing action; exact-revision formatting, focused tests, full suite, and vet remain pending. No CI status was consulted.
+
+
+## Increment 5260 — validate numeric PDF text operands
+
+- [x] Extend PDF text-operator structural validation to reject missing or nonnumeric operands for Tc, Tw, Tz, TL, Tr, and Ts.
+- [x] Require two numeric operands for Td and TD, and six numeric operands for Tm.
+- [x] Keep these operators restricted to BT/ET text objects.
+- [x] Add table-driven negative regressions for missing operands, wrong operand types, and incomplete text matrices in the existing render test file.
+- [ ] Run gofmt, focused render tests, go test ./... -json -timeout=300s, and go vet ./... using Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source editing cannot execute Go commands; no formatting, test, or vet pass is claimed.
+- **Code:** render/pdf.go, validatePDFContentObjectNestingContext; render/render_test.go, TestValidatePDFContentObjectNesting.
+- **Boundary:** This increment validates numeric operand contracts for text-state and text-positioning operators. Text-string and TJ-array operands require a tokenizer representation that preserves composite operands and are not claimed as validated here.
+- **Next:** Extend PDF content tokenization to preserve typed string/array operands, then validate Tj, TJ, single-quote, and double-quote operand contracts without mistaking string contents or array members for operators.
+
