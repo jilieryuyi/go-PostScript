@@ -719,7 +719,7 @@ func BenchmarkPDFPageImageSampleDigestCache(b *testing.B) {
 		b.Run(name+"/cached-same-buffer", func(b *testing.B) {
 			set := newPDFPageImageSampleSet()
 			index := make(map[[32]byte][]pdfImageSamplePlaneReference)
-			if _, _, err := set.shareSamplePlaneContext(context.Background(), index, size, 1, samples); err != nil {
+			if _, _, err := set.shareSamplePlaneContext(nil, index, size, 1, samples); err != nil {
 				b.Fatal(err)
 			}
 			b.SetBytes(int64(len(samples)))

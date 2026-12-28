@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5351: align sample digest benchmark fast paths
+
+- Changed the cached benchmark to pass a nil context, matching the ordinary non-cancelable PDF page-collection path. The earlier benchmark used context.Background and therefore included cancellation checks absent from the uncached path.
+- Both benchmark paths now use the same context-free digest and equality implementation; only digest memoization differs.
+- **Status: METHODOLOGY CORRECTED / LOCAL VALIDATION PENDING.** No Go 1.26 benchmark execution is available here; no performance claim is made.
+- **Next:** Run the benchmark with -benchmem -count=5 and inspect ns/op, throughput, and allocations.
+
 ## 2026-12-29 — Increment 5350: PDF sample digest cache benchmarks
 
 - Added BenchmarkPDFPageImageSampleDigestCache with 1 MiB and 4 MiB sample planes.

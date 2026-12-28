@@ -1,3 +1,11 @@
+## Increment 5351 — keep digest-cache benchmark on the production fast path
+
+- [x] Remove the unnecessary non-cancelable context from the cached benchmark path, so it measures the same nil-context hashing/comparison path used by ordinary PDF collection.
+- [x] Keep the uncached and cached paths equivalent apart from digest memoization.
+- [ ] Run the focused benchmark with Go 1.26 and compare repeated measurements.
+- **Status: BENCHMARK METHODOLOGY CORRECTED / MEASUREMENTS PENDING.** No local benchmark execution or speedup is claimed.
+- **Next:** Run the focused benchmark with -benchmem -count=5, then profile multi-page workloads before changing production behavior.
+
 ## Increment 5350 — benchmark repeated PDF image sample digest sharing
 
 - [x] Add 1 MiB and 4 MiB sample-plane benchmarks for uncached SHA-256 and repeated sharing of the same immutable backing buffer.
