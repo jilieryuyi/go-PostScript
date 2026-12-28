@@ -2097,7 +2097,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			validationErr = fmt.Errorf("PDF resource validation stage %q: %w", validationStage, validationErr)
 		}
 	}()
-	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) {
+	if len(offsets) < 4 || !validPDFClassicXrefOffset(xrefOffset) || xrefOffset == 0 || xrefOffset > len(output) {
 		return ErrInvalidOptions
 	}
 	// Match complete PDF token sequences rather than dictionary text prefixes.
@@ -3798,7 +3798,7 @@ func validatePDFObjectReferencesWithExtents(output []byte, offsets []int, xrefOf
 
 func validatePDFObjectReferencesWithExtentsContext(ctx context.Context, output []byte, offsets []int, xrefOffset int, objects []pdfObjectExtent) error {
 	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
-	if len(offsets) < 4 || xrefOffset <= 0 || xrefOffset > len(output) || len(objects) != len(offsets)-1 {
+	if len(offsets) < 4 || !validPDFClassicXrefOffset(xrefOffset) || xrefOffset == 0 || xrefOffset > len(output) || len(objects) != len(offsets)-1 {
 		return ErrInvalidOptions
 	}
 	// Reference scanning also consumes precomputed extents as slice bounds
