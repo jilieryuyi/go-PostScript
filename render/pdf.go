@@ -3564,13 +3564,6 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 			body, err := objectBody(image.ObjectNumber)
 			if err != nil ||
-				countPDFDictionaryKeys(body, "Type") != 1 ||
-				countPDFDictionaryKeys(body, "Subtype") != 1 ||
-				countPDFDictionaryKeys(body, "Width") != 1 ||
-				countPDFDictionaryKeys(body, "Height") != 1 ||
-				countPDFDictionaryKeys(body, "ColorSpace") != 1 ||
-				countPDFDictionaryKeys(body, "BitsPerComponent") != 1 ||
-				countPDFDictionaryKeys(body, "Filter") != 1 ||
 				countPDFDictionaryKeys(body, "Decode") != 0 ||
 				countPDFDictionaryKeys(body, "DecodeParms") != 0 ||
 				countPDFDictionaryKeys(body, "Mask") != 0 ||
@@ -3602,26 +3595,17 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					image.ObjectNumber, len(sourceSamples), mismatch, decodedByte, expectedByte, ErrInvalidOptions)
 			}
 			if image.SoftMaskObjectNumber != 0 {
-				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
-				softMaskReferencePresent := pdfDictionaryEntryMatches(body, "SMask", []string{strconv.Itoa(image.SoftMaskObjectNumber), "0", "R"})
-				if softMaskKeys != 1 || !softMaskReferencePresent {
-					return fmt.Errorf("image object %d has %d top-level /SMask keys (want 1), expected reference to object %d present=%t: %w",
-						image.ObjectNumber, softMaskKeys, image.SoftMaskObjectNumber, softMaskReferencePresent, ErrInvalidOptions)
+				if !pdfDictionaryEntryMatches(body, "SMask", []string{strconv.Itoa(image.SoftMaskObjectNumber), "0", "R"}) {
+					return fmt.Errorf("image object %d has an invalid or non-unique /SMask reference to object %d: %w",
+						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
 				}
 				mask, err := objectBody(image.SoftMaskObjectNumber)
 				if err != nil {
 					return fmt.Errorf("read image object %d soft-mask object %d: %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, err)
 				}
-				maskTypeKeys := countPDFDictionaryKeys(mask, "Type")
 				maskTypeValid := pdfDictionaryEntryMatches(mask, "Type", []string{"/XObject"})
-				maskSubtypeKeys := countPDFDictionaryKeys(mask, "Subtype")
 				maskSubtypeValid := pdfDictionaryEntryMatches(mask, "Subtype", []string{"/Image"})
-				maskWidthKeys := countPDFDictionaryKeys(mask, "Width")
-				maskHeightKeys := countPDFDictionaryKeys(mask, "Height")
-				maskColorSpaceKeys := countPDFDictionaryKeys(mask, "ColorSpace")
-				maskBitsKeys := countPDFDictionaryKeys(mask, "BitsPerComponent")
-				maskFilterKeys := countPDFDictionaryKeys(mask, "Filter")
 				maskDecodeKeys := countPDFDictionaryKeys(mask, "Decode")
 				maskDecodeParmsKeys := countPDFDictionaryKeys(mask, "DecodeParms")
 				maskExplicitMaskKeys := countPDFDictionaryKeys(mask, "Mask")
@@ -3634,9 +3618,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				maskDimensionsValid := pdfDictionaryEntryMatches(mask, "Width", []string{strconv.Itoa(image.Width)}) &&
 					pdfDictionaryEntryMatches(mask, "Height", []string{strconv.Itoa(image.Height)})
 				maskStreamErr := validateStreamLength(mask)
-				if maskTypeKeys != 1 || !maskTypeValid || maskSubtypeKeys != 1 || !maskSubtypeValid ||
-					maskWidthKeys != 1 || maskHeightKeys != 1 || maskColorSpaceKeys != 1 ||
-					maskBitsKeys != 1 || maskFilterKeys != 1 ||
+				if !maskTypeValid || !maskSubtypeValid ||
 					maskDecodeKeys != 0 || maskDecodeParmsKeys != 0 || maskExplicitMaskKeys != 0 ||
 					maskInterpolateKeys != 0 || maskIntentKeys != 0 || maskMatteKeys != 0 ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
