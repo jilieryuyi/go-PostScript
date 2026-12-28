@@ -19415,3 +19415,11 @@ The initial inventory note overstated the object package production-file count. 
 - Reused the same predicate in pdfCrossReferenceSize, preventing serializer preflight and structural validation from drifting apart.
 - Added portable tests for zero/positive/negative offsets, the maximum platform int, and exact ten-digit boundary values on platforms that can represent them.
 - No Go execution environment is available through the repository editing action; exact-revision gofmt, focused tests, full suite, and vet must be run locally. No CI status was consulted.
+
+
+## 2026-12-28 — Increment 5194: apply classic xref bounds across PDF validators
+
+- Follow-up audit found two validation entry points still checked only broad slice bounds for xrefOffset. They now use validPDFClassicXrefOffset as well, so resource-object and indirect-reference validation cannot accept a boundary that the classic xref writer cannot represent.
+- Added explicit rejection tests for negative and zero reference-scan xref boundaries.
+- Extended graph-integrity coverage with a disconnected two-object cycle: references inside the orphan component resolve, but neither object is reachable from the catalog root, so the complete PDF object graph must be rejected.
+- No Go execution environment is available through the repository editing action; exact-revision formatting, focused tests, full suite, and vet remain pending. No CI status was consulted.
