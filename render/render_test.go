@@ -14135,7 +14135,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	}{
 		{name: "escaped parentheses", value: `/Custom (escaped \( and \) delimiters)`},
 		{name: "escaped backslash", value: `/Custom (escaped \\\\ backslash)`},
-		{name: "escaped LF continuation", value: "/Custom (line\ncontinued)"},
+		{name: "escaped LF continuation", value: "/Custom (line\\ncontinued)"},
 		{name: "escaped CR continuation", value: "/Custom (line\\rcontinued)"},
 		{name: "escaped CRLF continuation", value: "/Custom (line\\r\ncontinued)"},
 	}
@@ -14378,7 +14378,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeInHexString, fontTypeInHexStringOffsets, resources, len(fontTypeInHexString)); err == nil {
 		t.Fatal("font type bytes inside a hexadecimal string were accepted as a dictionary token")
 	}
-	fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (escaped \\n /Type /Font) /Type /Pages /Subtype")
+	fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (escaped \\\n /Type /Font) /Type /Pages /Subtype")
 	if err := validatePDFResourceObjectTypes(fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets, resources, len(fontTypeInEscapedLineContinuation)); err == nil {
 		t.Fatal("font type text after an escaped line continuation was accepted as a dictionary token")
 	}
