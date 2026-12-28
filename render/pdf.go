@@ -1738,7 +1738,7 @@ func validatePDFSeparationTintFunctionObjectContext(body []byte) error {
 	if !found || start >= len(body) { return ErrInvalidOptions }
 	end := start
 	for end < len(body) && body[end] >= '0' && body[end] <= '9' { end++ }
-	if end == start { return ErrInvalidOptions }
+	if end == start || (end < len(body) && !isPDFTokenDelimiter(body[end])) { return ErrInvalidOptions }
 	switch string(body[start:end]) {
 	case "0", "2", "3", "4": return nil
 	default: return ErrInvalidOptions
