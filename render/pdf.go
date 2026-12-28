@@ -1642,6 +1642,13 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 					return ErrInvalidOptions
 				}
 			}
+		case "Tf":
+			if !inTextObject || index < 2 ||
+				!strings.HasPrefix(tokens[index-2], "/") ||
+				!validPDFImageResourceName(strings.TrimPrefix(tokens[index-2], "/")) ||
+				!validPDFNumberToken(tokens[index-1]) {
+				return ErrInvalidOptions
+			}
 		case "Tj":
 			if !inTextObject || index == 0 || !isPDFStringOperandToken(tokens[index-1]) {
 				return ErrInvalidOptions
