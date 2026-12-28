@@ -4264,10 +4264,10 @@ type pdfOutputGrower interface {
 func pdfCrossReferenceSize(objectCount, xrefOffset int) (int, error) {
 	maxInt := int(^uint(0) >> 1)
 	// Classic PDF xref entries use a fixed ten-digit byte offset. Letting
-		// fmt widen %010d would silently produce a malformed xref table for
-		// documents whose cross-reference section starts beyond this limit.
-		// Every object begins before xrefOffset, so checking the latter also
-		// bounds every serialized object offset.
+	// fmt widen %010d would silently produce a malformed xref table for
+	// documents whose cross-reference section starts beyond this limit.
+	// Every object begins before xrefOffset, so checking the latter also
+	// bounds every serialized object offset.
 	if objectCount < 1 || objectCount == maxInt || xrefOffset < 0 || int64(xrefOffset) > 9_999_999_999 {
 		return 0, ErrInvalidOptions
 	}
