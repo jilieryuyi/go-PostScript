@@ -6710,3 +6710,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Commit: `0d8b19d3aec4873eb68029805d7134d7f7f88a04`.
 - The SVG makefont and sheared-makefont coefficient mismatch remains unresolved; no further sign heuristic was added without tracing the composed matrix inputs.
 - Go tests, gofmt, and go vet have not been run in this environment.
+
+
+## 2026-12-28 — Symbol vector fixture stack cleanup
+
+- Corrected the PostScript fixture's operand-stack cleanup after explicitly populating the Symbol Encoding array. `/Symbol findfont dup /Encoding get` leaves the font dictionary and Encoding array; after the `put` loop, one `pop` removes the array and leaves the font for `scalefont`.
+- Removed the invalid extra `exch pop`, which would attempt `exch` with only one operand remaining.
+- The focused vector regression and full-suite validation remain pending on the exact updated revision.
