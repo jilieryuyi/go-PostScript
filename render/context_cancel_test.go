@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"compress/zlib"
 	"context"
 	"errors"
 	"fmt"
@@ -591,5 +592,39 @@ func TestPDFDirectLengthParserHonorsCancellationInsideComment(t *testing.T) {
 	}
 	if ctx.checks != 2 {
 		t.Fatalf("Context Err checks = %d; want 2", ctx.checks)
+	}
+}
+
+
+func TestPDFBytesEqualHonorsCancellationAfterProgress(t *testing.T) {
+	left := bytes.Repeat([]byte("A"), 256*1024)
+	right := append([]byte(nil), left...)
+	ctx := &cancelAfterErrChecksContext{Context: context.Background(), cancelAfter: 2}
+	_, err := pdfBytesEqualContext(ctx, left, right)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF byte comparison error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("Context Err checks = %d; want 2", ctx.checks)
+	}
+}
+
+func TestPDFFlateSampleComparisonHonorsCancellationDuringRead(t *testing.T) {
+	var compressed bytes.Buffer
+	writer := zlib.NewWriter(&compressed)
+	samples := bytes.Repeat([]byte("sample-data-"), 32*1024)
+	if _, err := writer.Write(samples); err != nil {
+		t.Fatalf("compress PDF samples: %v", err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("finish PDF sample compression: %v", err)
+	}
+	ctx := &cancelAfterErrChecksContext{Context: context.Background(), cancelAfter: 3}
+	_, _, err := comparePDFFlateSamplesContext(ctx, compressed.Bytes(), samples)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF Flate comparison error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 3 {
+		t.Fatalf("Context Err checks = %d; want 3", ctx.checks)
 	}
 }
