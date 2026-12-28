@@ -28874,6 +28874,55 @@ func payloadForDecodeFixture(name string, payload []byte) []byte {
 	return payload
 }
 
+func TestComparePDFFlateSamplesContextStreamsWithoutDecodedBuffer(t *testing.T) {
+	compress := func(payload []byte) []byte {
+		var encoded bytes.Buffer
+		writer := zlib.NewWriter(&encoded)
+		if _, err := writer.Write(payload); err != nil { t.Fatal(err) }
+		if err := writer.Close(); err != nil { t.Fatal(err) }
+		return encoded.Bytes()
+	}
+	payload := bytes.Repeat([]byte{0x10, 0x20, 0x30, 0x40}, 1<<15)
+	valid := compress(payload)
+	tests := []struct {
+		name string
+		compressed []byte
+		expected []byte
+		wantMismatch int
+		wantErr bool
+	}{
+		{name:"identical large payload", compressed:valid, expected:payload, wantMismatch:-1},
+		{name:"first differing sample", compressed:valid, expected:func() []byte { v:=append([]byte(nil),payload...);v[0]^=0xff;return v }(), wantMismatch:0},
+		{name:"later differing sample", compressed:valid, expected:func() []byte { v:=append([]byte(nil),payload...);v[len(v)-1]^=0xff;return v }(), wantMismatch:len(payload)-1},
+		{name:"short decoded stream", compressed:valid, expected:payload[:len(payload)-1], wantErr:true},
+		{name:"long decoded stream", compressed:valid, expected:append(append([]byte(nil),payload...),0), wantErr:true},
+		{name:"trailing compressed bytes", compressed:append(append([]byte(nil),valid...),0), expected:payload, wantErr:true},
+		{name:"invalid compressed stream", compressed:[]byte("not zlib"), expected:payload, wantErr:true},
+	}
+	for _, testCase := range tests {
+		t.Run(testCase.name,func(t *testing.T){
+			mismatch, decodedByte, err:=comparePDFFlateSamplesContext(nil,testCase.compressed,testCase.expected)
+			if testCase.wantErr { if err==nil {t.Fatal("comparison unexpectedly succeeded")};return }
+			if err!=nil {t.Fatalf("comparison error: %v",err)}
+			if mismatch!=testCase.wantMismatch {t.Fatalf("mismatch=%d, want %d",mismatch,testCase.wantMismatch)}
+			if mismatch>=0 && decodedByte!=payload[mismatch] {t.Fatalf("decoded mismatch byte=%02x, want %02x",decodedByte,payload[mismatch])}
+		})
+	}
+}
+
+func TestComparePDFFlateSamplesContextStopsDuringExpansion(t *testing.T) {
+	payload:=bytes.Repeat([]byte("pdf-flate-stream-compare-"),1<<15)
+	var compressed bytes.Buffer
+	writer:=zlib.NewWriter(&compressed)
+	if _,err:=writer.Write(payload);err!=nil {t.Fatal(err)}
+	if err:=writer.Close();err!=nil {t.Fatal(err)}
+	ctx:=&cancelOnPDFContextCheck{Context:context.Background(),cancelAt:3}
+	if _,_,err:=comparePDFFlateSamplesContext(ctx,compressed.Bytes(),payload);!errors.Is(err,context.Canceled) {
+		t.Fatalf("stream comparison error=%v, want context.Canceled",err)
+	}
+	if ctx.checks!=3 {t.Fatalf("context checked %d times, want 3",ctx.checks)}
+}
+
 func TestDecodePDFFlateSamplesContextStopsDuringExpansion(t *testing.T) {
 	var compressed bytes.Buffer
 	writer := zlib.NewWriter(&compressed)
