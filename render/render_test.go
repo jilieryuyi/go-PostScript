@@ -11477,8 +11477,9 @@ func TestPDFDifferencesKeepsSpaceExplicitOnlyForZapfDingbats(t *testing.T) {
 // overriding StandardEncoding's space slot for ordinary Core 14 fonts.
 func TestRenderPDFStandardEncodingSpaceDifferencesAcrossCoreFonts(t *testing.T) {
 	for _, baseFont := range []string{
-		"Courier", "Courier-Bold", "Helvetica", "Helvetica-Bold",
-		"Times-Roman", "Times-Bold",
+		"Courier", "Courier-Bold", "Courier-Oblique", "Courier-BoldOblique",
+		"Helvetica", "Helvetica-Bold", "Helvetica-Oblique", "Helvetica-BoldOblique",
+		"Times-Roman", "Times-Bold", "Times-Italic", "Times-BoldItalic",
 	} {
 		t.Run(baseFont, func(t *testing.T) {
 			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
