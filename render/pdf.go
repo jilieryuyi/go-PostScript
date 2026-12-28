@@ -5613,8 +5613,8 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	}
 	kids.WriteString(" ]")
 	writeObject(2, []byte(fmt.Sprintf("<< /Type /Pages /Kids %s /Count %d >>", kids.String(), len(pages))))
-	writtenImageObjects := make(map[int]struct{}, len(resourceIndexesByDigest))
-	writtenSoftMaskObjects := make(map[int]struct{}, len(sharedSoftMaskIndexes))
+	writtenImageObjects := make(map[int]struct{}, uniqueImageCount)
+	writtenSoftMaskObjects := make(map[int]struct{}, uniqueSoftMaskCount)
 	for index, page := range pages {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
