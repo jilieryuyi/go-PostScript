@@ -38795,6 +38795,8 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 		{name: "unclosed graphics state", content: "q", wantErr: true},
 		{name: "unclosed text object", content: "BT (text) Tj", wantErr: true},
 		{name: "text object underflow", content: "ET", wantErr: true},
+		{name: "text showing outside text object", content: "(text) Tj", wantErr: true},
+		{name: "font selection outside text object", content: "/F1 12 Tf", wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
