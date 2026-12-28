@@ -1,3 +1,14 @@
+## Increment 5190 — fast-path uncancelable PDF sample-plane hashing
+
+- [x] Use `sha256.Sum256` directly when PDF sample-plane sharing has no cancellation context, avoiding streaming-hasher setup and chunk-loop overhead on the normal page-collection path.
+- [x] Preserve chunked hashing and bounded cancellation checks whenever a non-nil context is supplied.
+- [x] Add regression coverage for empty, one-byte, chunk-boundary, and multi-chunk inputs, comparing the fast path byte-for-byte with the standard SHA-256 result.
+- [ ] Run `gofmt -w render/pdf_image_sharing.go render/render_test.go`, the focused PDF sample-plane sharing tests, the PDF image serialization regressions, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / LOCAL RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf_image_sharing.go`, nil-context digest fast path; `render/render_test.go`, SHA-256 equivalence across empty, small, chunk-boundary, and multi-chunk payloads.
+- **Behavior:** Context-aware callers retain the existing chunked hashing and cancellation behavior; digest bytes and downstream deduplication identity are unchanged.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No test, vet, or formatting pass is claimed for this revision; no CI status is consulted.
+
 ## Increment 5189 — release deduplicated source sample buffers promptly
 
 - [x] Remove a source-buffer digest-cache key immediately when its sample plane resolves to a different canonical backing buffer.
