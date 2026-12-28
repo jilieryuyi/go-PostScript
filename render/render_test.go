@@ -38974,6 +38974,21 @@ func TestParsePDFColorSpaceResourceDefinitions(t *testing.T) {
 	}
 }
 
+func TestValidatePDFTintFunctionObjectGraph(t *testing.T) {
+	parent:=[]byte("<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [0 1] >>")
+	child:=[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")
+	tests:=[]struct{name string;objects map[int][]byte;wantErr bool}{
+		{name:"valid child function",objects:map[int][]byte{20:child}},
+		{name:"missing child function",objects:map[int][]byte{},wantErr:true},
+		{name:"cyclic stitching function",objects:map[int][]byte{20:parent},wantErr:true},
+	}
+	for _,test:=range tests{t.Run(test.name,func(t *testing.T){
+		resolve:=func(number,generation int)([]byte,error){if generation!=0{return nil,ErrInvalidOptions};body,ok:=test.objects[number];if !ok{return nil,ErrInvalidOptions};return body,nil}
+		err:=validatePDFTintFunctionObjectGraphContext(nil,parent,1,resolve)
+		if (err!=nil)!=test.wantErr{t.Fatalf("graph validation error=%v wantErr=%t",err,test.wantErr)}
+	})}
+}
+
 func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 	tests:=[]struct{name string;body string;components int;wantErr bool}{
 		{name:"sampled function",body:"<< /FunctionType 0 /Domain [0 1] /Range [0 1] >>"},
