@@ -7103,3 +7103,17 @@
 - **Status: ATTRIBUTES PARSING AND NESTED TINT ROLE INTEGRATION IMPLEMENTED / LOCAL VALIDATION PENDING.** Only Subtype and Colorants are supported; Process and MixingHints remain intentionally unsupported.
 - **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`, `render/pdf_fuzz_test.go`.
 - **Next:** Add end-to-end PDF object-table fixtures for valid Colorants mappings and nested Tint Function role collisions.
+
+
+## Increment 5289 — DeviceN Colorants PDF object-graph integration
+
+- [x] Add a complete classic-xref PDF fixture with a DeviceN ColorSpace, primary Tint Transform, and nested Colorants Separation Tint Transform.
+- [x] Verify that independent primary and nested Tint Function objects pass the full page resource-object validator.
+- [x] Verify that a nested Colorants function reference aliasing the page object is rejected by object-role ownership validation.
+- [x] Reject missing nested function objects and nonzero Colorants function generations.
+- [x] Reject duplicate Colorants names in the nested dictionary.
+- [x] Correct the Separation definition literal so DeviceN-only attribute state is not attached to Separation resources.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: END-TO-END FIXTURES ADDED / LOCAL VALIDATION PENDING.** The positive fixture exercises the PDF xref/object table and page-level ColorSpace resource validator; the negative fixture uses a syntactically valid FunctionType 2 dictionary embedded on the page object to isolate the incompatible object-role collision.
+- **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`.
+- **Next:** Expand Colorants dictionary coverage for multiple colorants and shared/indirect definitions, then evaluate safe support for DeviceN Process and MixingHints without silently accepting unimplemented semantics.
