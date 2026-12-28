@@ -1,3 +1,12 @@
+## Increment 5337 — multi-row DeviceN 12-bit VM source coverage
+
+- [x] Extend the VM ImageType 1 sample table with a two-row, two-component 12-bit DeviceN image using byte-aligned rows and a non-default per-component Decode interval.
+- [x] Add a procedure-backed DeviceN source case that supplies one packed 12-bit row per source invocation.
+- [ ] Run gofmt and focused VM/render DeviceN tests under Go 1.26, then go test ./..., and go vet ./....
+- **Status: VM ROW AND PROCEDURE REGRESSIONS ADDED / LOCAL VALIDATION BLOCKED.** Both cases are committed directly to main. This environment has no checkout and only Go 1.23.2; no test or formatting pass is claimed.
+- **Boundary:** The new VM cases cover two one-pixel rows, two DeviceN components, 12-bit packed samples, and the bounded RGB TintTransform. They do not validate incomplete procedure output or other bit depths.
+- **Next:** Add a DeviceN procedure-source termination case with an incomplete final row, then validate increments 5334–5337 under Go 1.26.
+
 ## Increment 5336 — 12-bit DeviceN Decode across raster and vector backends
 
 - [x] Add a two-row EPS ImageType 1 DeviceN fixture using interleaved 12-bit samples with byte-aligned scanlines.
