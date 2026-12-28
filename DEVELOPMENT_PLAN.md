@@ -5966,3 +5966,16 @@
 - **Status: ESCAPED-STRING REGRESSION COMMITTED / GO RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Scope:** Test-only lexical coverage; no production PDF behavior changed. This GitHub editing environment does not provide a Go execution result.
+
+
+## Increment 5227 — escaped-backslash PDF string nesting regression (2026-12-28)
+
+- [x] Extend the stream-dictionary decoy fixture to cover a backslash escaped by another backslash immediately before an opening parenthesis.
+- [x] Place another fake `/Length` token inside the subsequently nested literal string, then close that nested string and exercise the existing escaped-CRLF continuation.
+- [x] Preserve the authoritative top-level `/Length` after the literal string; this exercises the scanner's distinction between an escaped backslash and an escaped parenthesis.
+- [ ] Run `gofmt -w render/render_test.go` and focused PDF resource validation tests.
+- [ ] Execute the five-scale scanner benchmark and record real timing/allocation results before attempting production scanner optimization.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: ESCAPED-BACKSLASH/NESTED-STRING REGRESSION COMMITTED / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Scope:** Test-only lexical regression coverage; production parser behavior unchanged. No Go runtime is available in the GitHub editing session.
