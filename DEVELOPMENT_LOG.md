@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5207: ignore PDF stream-token decoys in comments
+
+- Added a regression proving that a complete lexical stream token inside a PDF comment is ignored and does not mask the actual content-stream keyword.
+- The test mutates a generated PDF, repairs all affected classic-xref object offsets, and exercises the full resource-object validator.
+- Exact-revision gofmt, focused tests, full test suite, and vet remain pending because this editing session does not execute Go commands.
+
 ## 2026-12-28 — Increment 5206: exercise all PDF stream-token chunk splits
 
 - Expanded the existing end-to-end PDF stream-keyword boundary fixture from one split location to all five split locations across a 64 KiB scanner boundary.

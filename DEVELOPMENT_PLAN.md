@@ -5777,3 +5777,11 @@
 - Made comment padding robust when the computed alignment would otherwise produce an invalid one-byte-or-empty PDF comment.
 - Status: REGRESSION COVERAGE EXPANDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: this GitHub editing session cannot execute gofmt, focused Go tests, go test ./... -json -timeout=300s, or go vet ./...; no runtime pass is claimed.
+
+
+## Increment 5207 — ignore PDF stream-token decoys in comments
+
+- Added an end-to-end regression that inserts a lexically complete stream token inside a legal PDF comment immediately before the real content-stream keyword.
+- Rebuilds the classic xref offsets and runs complete PDF resource-object validation, proving the bounded keyword search skips the comment decoy and locates the actual stream data.
+- Status: REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused test, full test suite, and vet have not been run in this GitHub editing session; no runtime pass is claimed.

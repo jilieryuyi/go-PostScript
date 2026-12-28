@@ -1,3 +1,11 @@
+## Increment 5207 — ignore PDF stream-token decoys in comments (2026-12-28)
+
+- Added a full-PDF regression with a complete stream token inside a legal comment immediately before the real stream keyword.
+- Rebuilt object offsets and classic xref entries after inserting the comment, then validated the complete PDF resource graph.
+- Status: REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/context_cancel_test.go.
+- Validation: Go runtime checks remain pending; no CI status was consulted.
+
 ## Increment 5206 — cover every PDF stream-keyword chunk split (2026-12-28)
 
 - Expanded the PDF stream-token boundary regression to cover all five possible positions where the six-byte stream keyword crosses a 64 KiB search chunk.
