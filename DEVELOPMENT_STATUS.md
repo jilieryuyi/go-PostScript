@@ -1,3 +1,13 @@
+## Increment 5176 — skip hashing empty PDF image alpha planes (2026-12-28)
+
+- Optimized `pdfImageResourceDigestWithColorSpace` to calculate an alpha SHA-256 digest only when an alpha plane exists.
+- Applied the same conditional hashing in the multi-page PDF serializer's fallback for image resources without cached sample digests.
+- Added a regression assertion confirming opaque RGB digest output is unchanged when the absent alpha digest is represented by its zero value; the digest-parts function intentionally excludes alpha digest bytes when `hasAlpha=false`.
+- **Owner-reported parent-revision validation:** full `go test ./... -json -timeout=300s`, `go vet ./...`, and focused PDF image tests passed. The reported gofmt path `render/render_` was truncated/nonexistent; format the two actual files.
+- **Exact-revision validation:** gofmt, focused/full tests, vet, and benchmark measurements remain pending. No Go command was executed in the GitHub editing environment.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commits:** `5697485` (implementation), `13d6917` (regression test).
+
 ## Increment 5175 — shared and unique PDF image benchmark fixture assertions (2026-12-28)
 
 - Extended `BenchmarkBuildVectorPagesPDFImageResourceIndex` setup validation to cover both repeated and unique workloads.
