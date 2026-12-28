@@ -4768,6 +4768,99 @@ func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 	}
 }
 
+
+// decodePDFImageAndSoftMaskSamples resolves the /SMask reference in the
+// selected DeviceRGB image dictionary and decodes that exact object. It avoids
+// accidentally pairing an image with an unrelated soft mask elsewhere in a
+// PDF containing multiple image XObjects.
+func decodePDFImageAndSoftMaskSamples(t *testing.T, pdf []byte, wantRGB []byte) ([]byte, []byte) {
+	t.Helper()
+	const colorMarker = []byte("/ColorSpace /DeviceRGB")
+	for searchFrom := 0; ; {
+		relative := bytes.Index(pdf[searchFrom:], colorMarker)
+		if relative < 0 {
+			break
+		}
+		dictAt := searchFrom + relative
+		objectHeaderEnd := bytes.LastIndex(pdf[:dictAt], []byte(" obj\n"))
+		if objectHeaderEnd < 0 {
+			t.Fatal("PDF DeviceRGB image has no object header")
+		}
+		objectLineStart := bytes.LastIndexByte(pdf[:objectHeaderEnd], '\n') + 1
+		var imageObject int
+		if _, err := fmt.Sscanf(string(pdf[objectLineStart:objectHeaderEnd+4]), "%d 0 obj", &imageObject); err != nil || imageObject <= 0 {
+			t.Fatalf("parse DeviceRGB image object number: %d (%v)", imageObject, err)
+		}
+		streamMarker := []byte("stream\n")
+		streamRelative := bytes.Index(pdf[dictAt:], streamMarker)
+		if streamRelative < 0 {
+			t.Fatalf("DeviceRGB image object %d has no stream", imageObject)
+		}
+		streamAt := dictAt + streamRelative + len(streamMarker)
+		dictionary := string(pdf[dictAt:streamAt])
+		lengthAt := strings.Index(dictionary, "/Length ")
+		if lengthAt < 0 {
+			t.Fatalf("DeviceRGB image object %d has no stream length", imageObject)
+		}
+		var compressedLength int
+		if _, err := fmt.Sscanf(dictionary[lengthAt:], "/Length %d", &compressedLength); err != nil || compressedLength < 0 || streamAt+compressedLength > len(pdf) {
+			t.Fatalf("invalid DeviceRGB stream length for object %d: %d (%v)", imageObject, compressedLength, err)
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(pdf[streamAt:streamAt+compressedLength]))
+		if err != nil {
+			t.Fatalf("open DeviceRGB image object %d: %v", imageObject, err)
+		}
+		rgb, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil || closeErr != nil {
+			t.Fatalf("decode DeviceRGB image object %d: read=%v close=%v", imageObject, readErr, closeErr)
+		}
+		maskAt := strings.Index(dictionary, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("DeviceRGB image object %d has no /SMask reference", imageObject)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(dictionary[maskAt:], "/SMask %d 0 R", &maskObject); err != nil || maskObject <= 0 {
+			t.Fatalf("invalid /SMask reference in image object %d: object=%d err=%v", imageObject, maskObject, err)
+		}
+		if len(rgb) == 12 && bytes.Equal(rgb[:len(wantRGB)], wantRGB) {
+			maskHeader := []byte(fmt.Sprintf("%d 0 obj\n", maskObject))
+			maskObjectAt := bytes.Index(pdf, maskHeader)
+			if maskObjectAt < 0 {
+				t.Fatalf("image object %d references missing soft-mask object %d", imageObject, maskObject)
+			}
+			maskDictAt := maskObjectAt + len(maskHeader)
+			maskStreamRelative := bytes.Index(pdf[maskDictAt:], streamMarker)
+			if maskStreamRelative < 0 {
+				t.Fatalf("soft-mask object %d has no stream", maskObject)
+			}
+			maskStreamAt := maskDictAt + maskStreamRelative + len(streamMarker)
+			maskDictionary := string(pdf[maskDictAt:maskStreamAt])
+			maskLengthAt := strings.Index(maskDictionary, "/Length ")
+			if maskLengthAt < 0 {
+				t.Fatalf("soft-mask object %d has no stream length", maskObject)
+			}
+			var maskCompressedLength int
+			if _, err := fmt.Sscanf(maskDictionary[maskLengthAt:], "/Length %d", &maskCompressedLength); err != nil || maskCompressedLength < 0 || maskStreamAt+maskCompressedLength > len(pdf) {
+				t.Fatalf("invalid soft-mask stream length for object %d: %d (%v)", maskObject, maskCompressedLength, err)
+			}
+			maskReader, err := zlib.NewReader(bytes.NewReader(pdf[maskStreamAt:maskStreamAt+maskCompressedLength]))
+			if err != nil {
+				t.Fatalf("open referenced soft-mask object %d: %v", maskObject, err)
+			}
+			alpha, readErr := io.ReadAll(maskReader)
+			closeErr := maskReader.Close()
+			if readErr != nil || closeErr != nil {
+				t.Fatalf("decode referenced soft-mask object %d: read=%v close=%v", maskObject, readErr, closeErr)
+			}
+			return rgb, alpha
+		}
+		searchFrom = streamAt + compressedLength
+	}
+	t.Fatalf("no 2x2 DeviceRGB image stream begins with expected samples %v", wantRGB)
+	return nil, nil
+}
+
 func decodePDFSoftMaskSamples(t *testing.T, pdf []byte) []byte {
 	t.Helper()
 	const reference = "/SMask "
@@ -40292,18 +40385,7 @@ func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testi
 			for _, pixel := range test.want {
 				wantRGB = append(wantRGB, pixel.R, pixel.G, pixel.B)
 			}
-			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
-			var imageSamples []byte
-			for _, samples := range rgbStreams {
-				if len(samples) == 12 && bytes.Equal(samples[:len(wantRGB)], wantRGB) {
-					imageSamples = samples
-					break
-				}
-			}
-			if imageSamples == nil {
-				t.Fatalf("PDF DeviceRGB image streams %v do not begin with the expected complete RGB samples %v in a 2x2 image", rgbStreams, wantRGB)
-			}
-			maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
+			imageSamples, maskSamples := decodePDFImageAndSoftMaskSamples(t, pdfBytes, wantRGB)
 			wantMask := []byte{255, 255, 0, 0}
 			if !bytes.Equal(maskSamples, wantMask) {
 				t.Fatalf("PDF soft-mask samples = %v; want %v, aligned with first-row RGB samples %v", maskSamples, wantMask, imageSamples[:len(wantRGB)])

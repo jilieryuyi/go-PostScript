@@ -1,3 +1,11 @@
+## Increment 5317 — bind PDF image samples to their referenced soft-mask object
+
+- [x] Parse the selected DeviceRGB image object's object number and dictionary.
+- [x] Resolve that dictionary's `/SMask` indirect reference and decode only the referenced soft-mask stream.
+- [x] Use the associated RGB/alpha pair in the partial 12-bit CMYK/DeviceN cross-backend regression.
+- [ ] Add a multi-image PDF regression proving a neighboring image's mask cannot satisfy the selected image assertion; validate under Go 1.26.
+- **Status: OBJECT-BOUND IMAGE/MASK ASSERTION ADDED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5316 — assert positional RGB-to-soft-mask correspondence in PDF output
 
 - [x] Strengthen 12-bit CMYK and DeviceN PDF checks from unordered sample containment to an exact 2×2 DeviceRGB sample sequence.

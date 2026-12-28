@@ -1,3 +1,11 @@
+## Increment 5317 — resolve PDF SMask through the image object's indirect reference (2026-12-28)
+
+- Added a test helper that identifies a DeviceRGB image object, reads its dictionary, follows that exact `/SMask N 0 R` reference, and inflates only the referenced grayscale mask stream.
+- Updated the partial 12-bit CMYK/DeviceN PDF regression to validate the RGB bytes and alpha bytes from this associated image/mask pair.
+- This removes the prior helper's ambiguity of selecting the first `/SMask` token globally. A dedicated multi-image ordering regression and Go 1.26 execution remain outstanding.
+- Status: OBJECT-BOUND IMAGE/MASK ASSERTION ADDED / LOCAL VALIDATION PENDING. No tests or vet were run or claimed.
+- Next: add a multi-image EPS/PDF case with distinct alpha patterns and assert each image resolves to its own mask; then validate test expectations locally with Go 1.26.
+
 ## Increment 5316 — PDF image sample and soft-mask positional correspondence (2026-12-28)
 
 - Tightened the 12-bit CMYK/DeviceN PDF integration assertions: the DeviceRGB image stream must be exactly 12 bytes for the 2×2 fixture, and its first scanline must match the two expected converted pixels in order.
