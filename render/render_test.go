@@ -15383,6 +15383,111 @@ func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.
 	}
 }
 
+func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
+	alpha := []byte{64, 192}
+	pages := []pdfVectorPage{
+		{content: []byte("/First Do\n"), images: []pdfImageResource{{
+			Name: "First", Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 60},
+			Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+		}}},
+		{content: []byte("/Second Do\n"), images: []pdfImageResource{{
+			Name: "Second", Width: 2, Height: 1, RGB: []byte{70, 80, 90, 100, 110, 120},
+			Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+		}}},
+	}
+	output, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with distinct images sharing alpha: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(output, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(output[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return string(output[start : start+end])
+	}
+	imageReference := func(pageNumber int, name string) int {
+		t.Helper()
+		body := objectBody(pageNumber)
+		prefix := []byte("/" + name + " ")
+		start := bytes.Index([]byte(body), prefix)
+		if start < 0 {
+			t.Fatalf("page %d does not reference %s: %s", pageNumber, name, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse image reference on page %d: %v", pageNumber, err)
+		}
+		return object
+	}
+	softMaskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		prefix := []byte("/SMask ")
+		start := bytes.Index([]byte(body), prefix)
+		if start < 0 {
+			t.Fatalf("image object %d has no soft-mask reference: %s", imageObject, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[start+len(prefix):], "%d 0 R", &object); err != nil {
+			t.Fatalf("parse soft-mask reference from image object %d: %v", imageObject, err)
+		}
+		return object
+	}
+
+	firstImage := imageReference(3, "First")
+	secondImage := imageReference(5, "Second")
+	if firstImage == secondImage {
+		t.Fatalf("distinct RGB payloads unexpectedly share image object %d", firstImage)
+	}
+	firstMask := softMaskReference(firstImage)
+	secondMask := softMaskReference(secondImage)
+	if firstMask <= 0 || firstMask != secondMask {
+		t.Fatalf("soft-mask objects = %d and %d; want one shared positive object", firstMask, secondMask)
+	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstImage))); got != 1 {
+		t.Errorf("first image object definition count = %d; want 1", got)
+	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", secondImage))); got != 1 {
+		t.Errorf("second image object definition count = %d; want 1", got)
+	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstMask))); got != 1 {
+		t.Errorf("shared soft-mask object definition count = %d; want 1", got)
+	}
+	if got := decodePDFFlateImageStreams(t, output, "/DeviceRGB"); len(got) != 2 {
+		t.Errorf("RGB image stream count = %d; want 2", len(got))
+	} else {
+		want := [][]byte{
+			{10, 20, 30, 40, 50, 60},
+			{70, 80, 90, 100, 110, 120},
+		}
+		for i := range want {
+			if !bytes.Equal(got[i], want[i]) && !bytes.Equal(got[1-i], want[i]) {
+				t.Errorf("RGB image streams %v do not contain expected payload %v", got, want[i])
+			}
+		}
+	}
+	if got := decodePDFFlateImageStreams(t, output, "/DeviceGray"); len(got) != 1 || !bytes.Equal(got[0], alpha) {
+		t.Errorf("shared soft-mask streams = %v; want one payload %v", got, alpha)
+	}
+	maskBody := objectBody(firstMask)
+	if !pdfDictionaryEntryMatches(maskBody, "Width", []string{"2"}) ||
+		!pdfDictionaryEntryMatches(maskBody, "Height", []string{"1"}) ||
+		!pdfDictionaryEntryMatches(maskBody, "ColorSpace", []string{"/DeviceGray"}) {
+		t.Errorf("shared soft-mask dictionary has incorrect geometry or color space: %s", maskBody)
+	}
+	if err := validateStreamLength([]byte(maskBody)); err != nil {
+		t.Errorf("shared soft-mask stream has invalid length: %v", err)
+	}
+}
+
 func TestBuildVectorPagesPDFReusesOpaqueGrayAndRGBImagesAcrossPages(t *testing.T) {
 	tests := []struct {
 		name      string
