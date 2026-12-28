@@ -236,8 +236,9 @@ func cloneDeviceNColorSpace(descriptor *DeviceNColorSpace) *DeviceNColorSpace {
 }
 
 // SetDeviceNColorSpace selects a DeviceN color space for subsequent SetColor
-// calls. The ordered colorant list and restricted TintTransform program are
-// retained in graphics-state snapshots and returned by CurrentDeviceNColorSpace.
+// calls. It initializes the current color with a full tint (1.0) for every
+// declared colorant, then retains the ordered descriptor in graphics-state
+// snapshots and CurrentDeviceNColorSpace results. TintTransform must be pure.
 func (s *State) SetDeviceNColorSpace(colorants []string, alternate DeviceNAlternateSpace, transform DeviceNTintTransform) error {
 	return s.SetDeviceNColorSpaceProgram(colorants, alternate, transform, nil, false)
 }
