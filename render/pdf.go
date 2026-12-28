@@ -2018,7 +2018,7 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 		index = skipSpaceAndComments(index)
 		if contextErr != nil { return "", index, false }
 		if ctx != nil && index&255 == 0 {
-			if err := ctx.Err(); err != nil { return nil, err }
+			if err := ctx.Err(); err != nil { contextErr = err; return "", index, false }
 		}
 		if index >= len(body) || isDelimiter(body[index]) {
 			return "", index, false
