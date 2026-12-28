@@ -26,7 +26,7 @@ func TestPDFDeviceNColorSpaceDefinition(t *testing.T) {
 		{name: "unsupported alternate", input: "[/DeviceN [/Cyan] /Lab 12 0 R]", wantErr: true},
 		{name: "missing tint function", input: "[/DeviceN [/Cyan] /DeviceRGB]", wantErr: true},
 		{name: "nonzero generation", input: "[/DeviceN [/Cyan] /DeviceRGB 12 1 R]", wantErr: true},
-		{name: "attributes dictionary not yet supported", input: "[/DeviceN [/Cyan] /DeviceRGB 12 0 R << >>]", wantErr: true},
+		{name: "attributes dictionary with DeviceN subtype", input: "[/DeviceN [/Cyan] /DeviceRGB 12 0 R << /Subtype /DeviceN >>]", wantColorants: 1},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -237,6 +237,49 @@ func TestPDFDeviceNTintFunctionRejectsInvalidChildReferences(t *testing.T) {
 			}
 			if err := validatePDFTintFunctionObjectGraphContext(context.Background(), function, 1, resolve, 1); err == nil {
 				t.Fatalf("invalid child function reference %q was accepted", test.reference)
+			}
+		})
+	}
+}
+
+
+func TestPDFDeviceNAttributesColorants(t *testing.T) {
+	const sampledFunction = "<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"
+	resolve := func(number, generation int) ([]byte, error) {
+		if generation != 0 || (number != 10 && number != 20) { return nil, ErrInvalidOptions }
+		return []byte(sampledFunction), nil
+	}
+	tests := []struct {
+		name string
+		input string
+		wantErr bool
+	}{
+		{name: "matching separation colorant", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 20 0 R] >> >>]"},
+		{name: "colorant name mismatch", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Magenta [/Separation /Magenta /DeviceGray 20 0 R] >> >>]", wantErr: true},
+		{name: "wrong subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceCMYK >>]", wantErr: true},
+		{name: "unsupported process key", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Process /DeviceCMYK >>]", wantErr: true},
+		{name: "duplicate subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Subtype /DeviceN >>]", wantErr: true},
+		{name: "wrong colorant definition type", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Cyan /DeviceRGB >> >>]", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), []byte(test.input), 0, resolve)
+			if (err != nil) != test.wantErr { t.Fatalf("parse error=%v wantErr=%t", err, test.wantErr) }
+		})
+	}
+}
+
+func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
+	tests := []string{
+		"<< /Colorants << >> >>",
+		"<< /Subtype /DeviceN /Unknown true >>",
+		"<< /Subtype /DeviceN /Colorants << /Cyan [ >> >>",
+		"<< /Subtype /DeviceN /Subtype /DeviceN >>",
+	}
+	for _, input := range tests {
+		t.Run(input, func(t *testing.T) {
+			if err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil); err == nil {
+				t.Fatalf("malformed or unsupported attributes dictionary %q was accepted", input)
 			}
 		})
 	}
