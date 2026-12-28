@@ -39006,7 +39006,7 @@ func TestValidatePDFTintFunctionObjectGraph(t *testing.T) {
 
 func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 	tests:=[]struct{name string;body string;components int;wantErr bool}{
-		{name:"sampled function",body:"<< /FunctionType 0 /Domain [0 1] /Range [0 1] >>"},
+		{name:"sampled function missing stream parameters",body:"<< /FunctionType 0 /Domain [0 1] /Range [0 1] >>",wantErr:true},
 		{name:"exponential function",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"},
 		{name:"exponential function with RGB output",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0 0 0] /C1 [1 1 1] /N 2 >>",components:3},
 		{name:"stitching function",body:"<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [0 1] >>"},
@@ -39037,6 +39037,26 @@ func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 	if err:=validatePDFSeparationTintFunctionObjectContext(ctx,[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"));!errors.Is(err,context.Canceled){
 		t.Fatalf("canceled tint function validation error=%v want context.Canceled",err)
 	}
+}
+
+func TestValidatePDFType0SampledTintFunction(t *testing.T) {
+	makeStream:=func(payload []byte,filter string)[]byte{return []byte(fmt.Sprintf("<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 8 /Range [0 1] /Length %d %s >>\nstream\n%s\nendstream",len(payload),filter,payload))}
+	plain:=makeStream([]byte{0,255},"")
+	var compressed bytes.Buffer
+	writer:=zlib.NewWriter(&compressed);if _,err:=writer.Write([]byte{0,255});err!=nil{t.Fatal(err)};if err:=writer.Close();err!=nil{t.Fatal(err)}
+	flate:=makeStream(compressed.Bytes(),"/Filter /FlateDecode")
+	tests:=[]struct{name string;body []byte;components int;wantErr bool}{
+		{name:"unfiltered samples",body:plain},
+		{name:"FlateDecode samples",body:flate},
+		{name:"sample length mismatch",body:makeStream([]byte{0},"") ,wantErr:true},
+		{name:"unsupported sample bit depth",body:[]byte("<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 7 /Range [0 1] /Length 2 >>\\nstream\\n\\x00\\xff\\nendstream"),wantErr:true},
+		{name:"missing range",body:[]byte("<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 8 /Length 2 >>\\nstream\\n\\x00\\xff\\nendstream"),wantErr:true},
+		{name:"invalid size",body:[]byte("<< /FunctionType 0 /Domain [0 1] /Size [0] /BitsPerSample 8 /Range [0 1] /Length 2 >>\\nstream\\n\\x00\\xff\\nendstream"),wantErr:true},
+		{name:"RGB range arity mismatch",body:plain,components:3,wantErr:true},
+	}
+	for _,test:=range tests{t.Run(test.name,func(t *testing.T){err:=validatePDFSeparationTintFunctionObjectContext(nil,test.body,test.components);if (err!=nil)!=test.wantErr{t.Fatalf("validation error=%v wantErr=%t",err,test.wantErr)}})}
+	ctx,cancel:=context.WithCancel(context.Background());cancel()
+	if err:=validatePDFSeparationTintFunctionObjectContext(ctx,plain);!errors.Is(err,context.Canceled){t.Fatalf("canceled sampled function error=%v want context.Canceled",err)}
 }
 
 func TestValidatePDFColorSpaceResourcesArePageLocal(t *testing.T) {
