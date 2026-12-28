@@ -2016,103 +2016,200 @@ func validatePDFCalculatorProgramContext(ctx context.Context, program []byte) er
 // analysis for the supported calculator subset. It intentionally rejects
 // dynamic stack operators whose effects cannot be proven from literal operands.
 func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte, outputComponents int) error {
-	type node struct { token string; procedure []node }
+	type node struct {
+		token string
+		procedure []node
+		isProcedure bool
+	}
 	index, tokens := 0, 0
 	skip := func() error {
 		for index < len(program) {
-			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return err } }
+			if index&4095 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil { return err }
+			}
 			c := program[index]
-			if c==' ' || c=='\t' || c=='\r' || c=='\n' || c=='\f' || c==0 { index++; continue }
-			if c=='%' { for index<len(program) && program[index]!='\r' && program[index]!='\n' { index++ }; continue }
+			if c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == 0 {
+				index++
+				continue
+			}
+			if c == '%' {
+				for index < len(program) && program[index] != '\r' && program[index] != '\n' { index++ }
+				continue
+			}
 			break
 		}
 		return nil
 	}
-	var parseSequence func(bool) ([]node,error)
-	parseSequence = func(nested bool) ([]node,error) {
+	var parseSequence func(bool) ([]node, error)
+	parseSequence = func(nested bool) ([]node, error) {
 		var result []node
 		for {
-			if err:=skip(); err!=nil { return nil,err }
-			if index>=len(program) { if nested { return nil,ErrInvalidOptions }; return result,nil }
-			if program[index]=='}' { if !nested { return nil,ErrInvalidOptions }; index++; return result,nil }
-			if program[index]=='{' {
-				index++
-				children,err:=parseSequence(true); if err!=nil{return nil,err}
-				result=append(result,node{procedure:children}); continue
+			if err := skip(); err != nil { return nil, err }
+			if index >= len(program) {
+				if nested { return nil, ErrInvalidOptions }
+				return result, nil
 			}
-			if program[index]=='/' || program[index]=='(' || program[index]=='[' || program[index]=='<' || program[index]=='>' { return nil,ErrInvalidOptions }
-			start:=index
-			for index<len(program) {
-				c:=program[index]
-				if c==' '||c=='\t'||c=='\r'||c=='\n'||c=='\f'||c==0||c=='{'||c=='}'||c=='%' { break }
+			if program[index] == '}' {
+				if !nested { return nil, ErrInvalidOptions }
 				index++
-				if index-start>128 { return nil,ErrInvalidOptions }
+				return result, nil
 			}
-			if start==index { return nil,ErrInvalidOptions }
-			word:=string(program[start:index])
-			if !validPDFNumberToken(word) && word!="true" && word!="false" && !isPDFCalculatorFunctionOperator(word) { return nil,ErrInvalidOptions }
-			tokens++; if tokens>4096{return nil,ErrInvalidOptions}
-			result=append(result,node{token:word})
+			if program[index] == '{' {
+				index++
+				children, err := parseSequence(true)
+				if err != nil { return nil, err }
+				result = append(result, node{procedure: children, isProcedure: true})
+				continue
+			}
+			if program[index] == '/' || program[index] == '(' || program[index] == '[' || program[index] == '<' || program[index] == '>' {
+				return nil, ErrInvalidOptions
+			}
+			start := index
+			for index < len(program) {
+				c := program[index]
+				if c == ' ' || c == '\t' || c == '\r' || c == '\n' || c == '\f' || c == 0 || c == '{' || c == '}' || c == '%' { break }
+				index++
+				if index-start > 128 { return nil, ErrInvalidOptions }
+			}
+			if start == index { return nil, ErrInvalidOptions }
+			word := string(program[start:index])
+			if !validPDFNumberToken(word) && word != "true" && word != "false" && !isPDFCalculatorFunctionOperator(word) {
+				return nil, ErrInvalidOptions
+			}
+			tokens++
+			if tokens > 4096 { return nil, ErrInvalidOptions }
+			result = append(result, node{token: word})
 		}
 	}
-	if len(program)==0 || len(program)>1<<20 || outputComponents<1 || outputComponents>16 { return ErrInvalidOptions }
-	if err:=skip();err!=nil{return err}
-	if index>=len(program)||program[index]!='{' { return ErrInvalidOptions }
+	if len(program) == 0 || len(program) > 1<<20 || outputComponents < 1 || outputComponents > 16 {
+		return ErrInvalidOptions
+	}
+	if err := skip(); err != nil { return err }
+	if index >= len(program) || program[index] != '{' { return ErrInvalidOptions }
 	index++
-	body,err:=parseSequence(true);if err!=nil{return err}
-	if err=skip();err!=nil{return err}
-	if index!=len(program){return ErrInvalidOptions}
-	var execute func([]node,int)(int,error)
-	execute=func(nodes []node, depth int)(int,error){
-		stack:=make([]node,0,depth+4); for i:=0;i<depth;i++ { stack=append(stack,node{token:"?"}) }
-		for _,item:=range nodes {
-			if ctx!=nil { if err:=ctx.Err();err!=nil{return 0,err} }
-			if item.procedure!=nil { stack=append(stack,item); continue }
-			word:=item.token
-			if validPDFNumberToken(word)||word=="true"||word=="false" { stack=append(stack,item); continue }
-			pop:=func(n int)error{if len(stack)<n{return ErrInvalidOptions};stack=stack[:len(stack)-n];return nil}
+	body, err := parseSequence(true)
+	if err != nil { return err }
+	if err = skip(); err != nil { return err }
+	if index != len(program) { return ErrInvalidOptions }
+
+	kindOf := func(value node) string {
+		if value.isProcedure { return "procedure" }
+		if value.token == "true" || value.token == "false" || value.token == "#boolean" { return "boolean" }
+		if value.token == "#integer" { return "integer" }
+		if value.token == "#number" || value.token == "#unknown" { return "number" }
+		if validPDFNumberToken(value.token) {
+			if _, parseErr := strconv.ParseInt(value.token, 10, 64); parseErr == nil { return "integer" }
+			return "number"
+		}
+		return "invalid"
+	}
+	compatible := func(left, right node) bool { return kindOf(left) == kindOf(right) && kindOf(left) != "invalid" }
+	var execute func([]node, []node) ([]node, error)
+	execute = func(nodes, initial []node) ([]node, error) {
+		stack := append([]node(nil), initial...)
+		pop := func(count int) ([]node, error) {
+			if count < 0 || len(stack) < count { return nil, ErrInvalidOptions }
+			values := append([]node(nil), stack[len(stack)-count:]...)
+			stack = stack[:len(stack)-count]
+			return values, nil
+		}
+		push := func(kind string) { stack = append(stack, node{token: "#" + kind}) }
+		require := func(values []node, kinds ...string) bool {
+			if len(values) != len(kinds) { return false }
+			for i, kind := range kinds { if kindOf(values[i]) != kind { return false } }
+			return true
+		}
+		for _, item := range nodes {
+			if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
+			if item.isProcedure { stack = append(stack, item); continue }
+			word := item.token
+			if validPDFNumberToken(word) {
+				kind := "number"
+				if _, parseErr := strconv.ParseInt(word, 10, 64); parseErr == nil { kind = "integer" }
+				stack = append(stack, node{token: "#" + kind})
+				continue
+			}
+			if word == "true" || word == "false" { stack = append(stack, node{token: "#boolean"}); continue }
 			switch word {
-			case "if":
-				if len(stack)<2{return 0,ErrInvalidOptions}
-				proc,condition:=stack[len(stack)-1],stack[len(stack)-2]
-				if proc.procedure==nil || (condition.token!="true"&&condition.token!="false"&&condition.token!="#bool"){return 0,ErrInvalidOptions}
-				stack=stack[:len(stack)-2]
-				before:=len(stack)
-				after,e:=execute(proc.procedure,before);if e!=nil{return 0,e}
-				if after!=before{return 0,ErrInvalidOptions}
-			case "ifelse":
-				if len(stack)<3{return 0,ErrInvalidOptions}
-				otherwise,chosen,condition:=stack[len(stack)-1],stack[len(stack)-2],stack[len(stack)-3]
-				if otherwise.procedure==nil||chosen.procedure==nil||(condition.token!="true"&&condition.token!="false"&&condition.token!="#bool"){return 0,ErrInvalidOptions}
-				stack=stack[:len(stack)-3]
-				base:=len(stack)
-				left,e:=execute(chosen.procedure,base);if e!=nil{return 0,e}
-				right,e:=execute(otherwise.procedure,base);if e!=nil{return 0,e}
-				if left!=right{return 0,ErrInvalidOptions}
-				if len(stack)>left { stack=stack[:left] } else { for len(stack)<left { stack=append(stack,node{token:"?"}) } }
-			case "abs","ceiling","cos","cvi","cvr","floor","ln","log","neg","round","sin","sqrt","truncate":
-				if e:=pop(1);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
-			case "add","and","atan","bitshift","div","eq","exp","ge","gt","idiv","le","lt","mod","mul","ne","or","sub","xor":
-				if e:=pop(2);e!=nil{return 0,e};result:="?"; if word=="eq"||word=="ge"||word=="gt"||word=="le"||word=="lt"||word=="ne" { result="#bool" }; stack=append(stack,node{token:result})
+			case "if", "ifelse":
+				needed := 2
+				if word == "ifelse" { needed = 3 }
+				values, popErr := pop(needed)
+				if popErr != nil { return nil, popErr }
+				if kindOf(values[0]) != "boolean" { return nil, ErrInvalidOptions }
+				procedureIndex := 1
+				if word == "if" {
+					if !values[1].isProcedure { return nil, ErrInvalidOptions }
+					before := append([]node(nil), stack...)
+					after, runErr := execute(values[1].procedure, before)
+					if runErr != nil { return nil, runErr }
+					if len(after) != len(before) { return nil, ErrInvalidOptions }
+					for i := range before { if !compatible(before[i], after[i]) { return nil, ErrInvalidOptions } }
+					for i := range stack { stack[i] = before[i] }
+					continue
+				}
+				if !values[1].isProcedure || !values[2].isProcedure { return nil, ErrInvalidOptions }
+				left, runErr := execute(values[1].procedure, stack)
+				if runErr != nil { return nil, runErr }
+				right, runErr := execute(values[2].procedure, stack)
+				if runErr != nil { return nil, runErr }
+				if len(left) != len(right) { return nil, ErrInvalidOptions }
+				for i := range left {
+					if !compatible(left[i], right[i]) { return nil, ErrInvalidOptions }
+				}
+				stack = left
+				_ = procedureIndex
+			case "abs", "ceiling", "cos", "floor", "ln", "log", "neg", "round", "sin", "sqrt", "truncate":
+				values, popErr := pop(1)
+				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
+				push("number")
+			case "cvi":
+				values, popErr := pop(1)
+				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
+				push("integer")
+			case "cvr":
+				values, popErr := pop(1)
+				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
+				push("number")
+			case "add", "atan", "div", "exp", "ge", "gt", "le", "lt", "mul", "sub":
+				values, popErr := pop(2)
+				if popErr != nil || !require(values, "number", "number") && !require(values, "integer", "integer") && !(kindOf(values[0]) == "number" && kindOf(values[1]) == "integer") && !(kindOf(values[0]) == "integer" && kindOf(values[1]) == "number") { return nil, ErrInvalidOptions }
+				if word == "ge" || word == "gt" || word == "le" || word == "lt" { push("boolean") } else { push("number") }
+			case "idiv", "mod", "bitshift":
+				values, popErr := pop(2)
+				if popErr != nil || !require(values, "integer", "integer") { return nil, ErrInvalidOptions }
+				push("integer")
+			case "eq", "ne":
+				values, popErr := pop(2)
+				if popErr != nil || !compatible(values[0], values[1]) { return nil, ErrInvalidOptions }
+				push("boolean")
+			case "and", "or", "xor":
+				values, popErr := pop(2)
+				if popErr != nil || !require(values, "boolean", "boolean") && !require(values, "integer", "integer") { return nil, ErrInvalidOptions }
+				if kindOf(values[0]) == "boolean" { push("boolean") } else { push("integer") }
 			case "not":
-				if e:=pop(1);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
+				values, popErr := pop(1)
+				if popErr != nil || kindOf(values[0]) != "boolean" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
+				push(kindOf(values[0]))
 			case "dup":
-				if len(stack)<1{return 0,ErrInvalidOptions};stack=append(stack,stack[len(stack)-1])
+				if len(stack) < 1 { return nil, ErrInvalidOptions }
+				stack = append(stack, stack[len(stack)-1])
 			case "exch":
-				if len(stack)<2{return 0,ErrInvalidOptions};stack[len(stack)-1],stack[len(stack)-2]=stack[len(stack)-2],stack[len(stack)-1]
+				if len(stack) < 2 { return nil, ErrInvalidOptions }
+				stack[len(stack)-1], stack[len(stack)-2] = stack[len(stack)-2], stack[len(stack)-1]
 			case "pop":
-				if e:=pop(1);e!=nil{return 0,e}
+				if _, popErr := pop(1); popErr != nil { return nil, popErr }
 			default:
-				// copy, index and roll have data-dependent stack effects. They
-				// remain outside this conservative validation subset.
-				return 0,ErrInvalidOptions
+				// Dynamic stack operators need value-sensitive bounds analysis.
+				return nil, ErrInvalidOptions
 			}
 		}
-		return len(stack),nil
+		return stack, nil
 	}
-	finalDepth,err:=execute(body,1)
-	if err!=nil{return err}
-	if finalDepth!=outputComponents{return ErrInvalidOptions}
+	finalStack, err := execute(body, []node{{token: "#number"}})
+	if err != nil { return err }
+	if len(finalStack) != outputComponents { return ErrInvalidOptions }
+	for _, value := range finalStack { if kindOf(value) != "number" && kindOf(value) != "integer" { return ErrInvalidOptions } }
 	return nil
 }
 
