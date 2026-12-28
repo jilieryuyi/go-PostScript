@@ -5450,6 +5450,73 @@ func TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages(t *testing.T) {
 	if got := len(decodePDFFlateImageStreams(t, pdf, "/DeviceGray")); got != 1 {
 		t.Fatalf("decoded soft-mask streams = %d; want one shared alpha payload", got)
 	}
+
+	// Verify the object graph: distinct RGB image objects must point to the
+	// same canonical soft mask, rather than merely producing one gray stream.
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageObject int, name string) int {
+		t.Helper()
+		body := objectBody(pageObject)
+		prefix := "/" + name + " "
+		at := strings.Index(body, prefix)
+		if at < 0 {
+			t.Fatalf("page object %d has no %s resource: %s", pageObject, name, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at:], "/"+name+" %d 0 R", &object); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		return object
+	}
+	softMaskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		at := strings.Index(body, "/SMask ")
+		if at < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at:], "/SMask %d 0 R", &object); err != nil {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return object
+	}
+	firstImage, secondImage := imageReference(3, "Im1"), imageReference(5, "Im2")
+	if firstImage == secondImage {
+		t.Fatalf("different RGB images unexpectedly share image object %d", firstImage)
+	}
+	firstMask, secondMask := softMaskReference(firstImage), softMaskReference(secondImage)
+	if firstMask <= 0 || firstMask != secondMask {
+		t.Fatalf("distinct images reference soft masks %d and %d; want one shared positive object", firstMask, secondMask)
+	}
+	if got := bytes.Count(pdf, []byte(fmt.Sprintf("%d 0 obj\n", firstMask))); got != 1 {
+		t.Fatalf("shared soft-mask object definition count = %d; want 1", got)
+	}
+	maskBody := objectBody(firstMask)
+	if !strings.Contains(maskBody, "/Width 2") || !strings.Contains(maskBody, "/Height 1") ||
+		!strings.Contains(maskBody, "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared soft-mask object has incorrect dimensions or color space: %s", maskBody)
+	}
+	if err := validateStreamLength([]byte(maskBody)); err != nil {
+		t.Fatalf("shared soft-mask stream has invalid length: %v", err)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(alphaStreams) != 1 || !bytes.Equal(alphaStreams[0], []byte{128, 128}) {
+		t.Fatalf("shared alpha samples = %v; want one exact payload [128 128]", alphaStreams)
+	}
 }
 
 // TestBuildRasterPagesPDFDoesNotShareImageOrMaskAcrossDifferentDimensions
