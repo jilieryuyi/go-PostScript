@@ -7141,3 +7141,16 @@
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
 - **Status: SHARED DIRECT/INDIRECT REFERENCES AND PAGE-ROLE COLLISION COVERED / LOCAL VALIDATION PENDING.** Repeated claims for the same object under `tint-function` are accepted; the shared object is still rejected when it aliases the page dictionary.
 - **Next:** Review the PDF DeviceN Process and MixingHints attribute model and decide whether to implement a safe subset or retain explicit rejection.
+
+
+## Increment 5292 — DeviceN attributes PDF specification compatibility
+
+- [x] Treat the DeviceN Attributes `/Subtype` entry as optional, defaulting to `/DeviceN`.
+- [x] Continue rejecting explicit unsupported `/NChannel` and non-DeviceN subtype values.
+- [x] Permit `/Colorants` entries for additional inks not listed in the DeviceN names array.
+- [x] Retain strict validation that every Colorants key matches the Separation colorant name and that its Tint Function graph is valid.
+- [x] Keep `/Process` and `/MixingHints` explicitly unsupported rather than silently accepting unvalidated semantics.
+- [x] Add regression and fuzz seeds for omitted Subtype, empty attributes, and additional Colorants entries.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: SPEC-COMPATIBILITY CORRECTIONS IMPLEMENTED / LOCAL VALIDATION PENDING.** Based on PDF Reference Table 4.21 and its Colorants entry semantics; Process/MixingHints remain rejected until their dictionary models and behavior are implemented.
+- **Next:** Review Colorants dictionary reference forms and resource alias behavior against the specification, then implement bounded support for indirect Attributes dictionaries if the existing array parser can safely resolve them.
