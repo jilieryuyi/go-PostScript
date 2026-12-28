@@ -19856,3 +19856,11 @@ The initial inventory note overstated the object package production-file count. 
 - Local Go 1.26 gofmt/tests/vet remain pending. No test pass is claimed.
 - Full currentcolorspace descriptor serialization and arbitrary procedure semantics remain follow-up work.
 
+
+
+## 2026-12-29 — Increment 5340: mandatory post-commit Bash test handoff
+
+- Recorded a repository-wide rule in README and DEVELOPMENT_PLAN: after every code commit, the user must receive exact, copy-ready Bash validation commands for the next stage.
+- Commands must be tailored to changed packages/files and new regressions, with Go 1.26 verified before execution; focused tests, full `go test ./...`, and `go vet ./...` are included as appropriate.
+- The developer must not claim a command passed without observing its output, and must state when validation is a prerequisite for further work.
+- This increment changes documentation only; it does not claim any source-code or test-suite result.
