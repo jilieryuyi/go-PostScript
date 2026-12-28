@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5259: PDF text-operator scope validation
+
+- Updated validatePDFContentObjectNestingContext to reject text operators outside text objects.
+- Covered text-state, positioning, showing, and quote operators with direct tests and PDF builder integration cases.
+- Go 1.26 formatting, focused/full tests, and vet remain pending; no pass is claimed.
+
 ## 2026-12-28 — Increment 5258: PDF content-object nesting validation
 
 - Implemented validatePDFContentObjectNestingContext and wired it into serialized page content validation.
