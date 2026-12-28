@@ -145,7 +145,8 @@ func (s *State) SetSeparationColor(colorant string, tint float64, alternate Devi
 
 // SetDeviceNColor evaluates a DeviceN tint transform and applies its alternate
 // device color to subsequent stroke and fill operations. Repeated "None"
-// colorant names are permitted and each corresponding tint value is passed to
+// colorant names are permitted and retain their input positions when ordinary
+// colorants are present. An all-"None" list suppresses output without invoking
 // transform. Other duplicate names and "All" are rejected. The receiver's
 // paint colors are changed only after the complete transform output validates.
 func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate DeviceNAlternateSpace, transform DeviceNTintTransform) error {
@@ -250,7 +251,9 @@ func cloneDeviceNColorSpace(descriptor *DeviceNColorSpace) *DeviceNColorSpace {
 // SetDeviceNColorSpace selects a DeviceN color space for subsequent SetColor
 // calls. It initializes the current color with a full tint (1.0) for every
 // declared colorant, then retains the ordered descriptor in graphics-state
-// snapshots and CurrentDeviceNColorSpace results. TintTransform must be pure.
+// snapshots and CurrentDeviceNColorSpace results. Repeated "None" entries are
+// retained; a descriptor containing only "None" suppresses output. TintTransform
+// must be pure.
 func (s *State) SetDeviceNColorSpace(colorants []string, alternate DeviceNAlternateSpace, transform DeviceNTintTransform) error {
 	return s.SetDeviceNColorSpaceProgram(colorants, alternate, transform, nil, false)
 }
