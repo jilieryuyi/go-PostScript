@@ -769,6 +769,16 @@ func (s *State) DrawImageMask(width, height int, polarity bool, imageMatrix Matr
 // The explicit color lets deferred image-source procedures retain the color
 // that was active when imagemask was invoked.
 func (s *State) DrawImageMaskWithColor(width, height int, polarity bool, imageMatrix Matrix, data []byte, paint color.RGBA) error {
+	return s.drawImageMaskWithColorPartial(width, height, polarity, imageMatrix, data, paint, false)
+}
+
+// DrawImageMaskWithColorPartial paints complete rows from a prematurely
+// terminated procedure-backed image-mask data source.
+func (s *State) DrawImageMaskWithColorPartial(width, height int, polarity bool, imageMatrix Matrix, data []byte, paint color.RGBA) error {
+	return s.drawImageMaskWithColorPartial(width, height, polarity, imageMatrix, data, paint, true)
+}
+
+func (s *State) drawImageMaskWithColorPartial(width, height int, polarity bool, imageMatrix Matrix, data []byte, paint color.RGBA, allowPartial bool) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
@@ -776,8 +786,19 @@ func (s *State) DrawImageMaskWithColor(width, height int, polarity bool, imageMa
 		return ErrInvalidImageDimensions
 	}
 	rowBytes := (int64(width) + 7) / 8
-	if int64(height) > int64(^uint64(0)>>1)/rowBytes || rowBytes*int64(height) > int64(len(data)) {
+	if int64(height) > int64(^uint64(0)>>1)/rowBytes {
 		return ErrInvalidImageData
+	}
+	requiredBytes := rowBytes * int64(height)
+	if (!allowPartial && requiredBytes > int64(len(data))) || int64(len(data)) > requiredBytes {
+		return ErrInvalidImageData
+	}
+	rowsToPaint := height
+	if allowPartial {
+		rowsToPaint = int(int64(len(data)) / rowBytes)
+		if rowsToPaint > height { rowsToPaint = height }
+		data = data[:int64(rowsToPaint)*rowBytes]
+		if rowsToPaint == 0 { return nil }
 	}
 	if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
 		return ErrInvalidImageMatrix
@@ -790,7 +811,7 @@ func (s *State) DrawImageMaskWithColor(width, height int, polarity bool, imageMa
 	if s.separationNoOutput { return nil }
 
 	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
-	for y := 0; y < height; y++ {
+	for y := 0; y < rowsToPaint; y++ {
 		for x := 0; x < width; x++ {
 			set := data[int64(y)*rowBytes+int64(x)/8]&byte(1<<uint(7-x%8)) != 0
 			if set == polarity { pixels.SetRGBA(x, y, paint) }
