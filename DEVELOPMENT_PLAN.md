@@ -1,12 +1,13 @@
-## Increment 5307 — begin PostScript DeviceN color-space execution
+## Increment 5307 — integrate PostScript DeviceN color spaces into the VM
 
-- [ ] Add a saved graphics-state descriptor for PostScript DeviceN color spaces, including ordered colorant names, alternate device space, and a bounded TintTransform program.
-- [ ] Parse the four-element `[/DeviceN names alternateSpace tintTransform]` form with strict array/name/arity validation; reject the special Separation-only names `/All` and `/None` in DeviceN colorant lists.
-- [ ] Generalize the restricted TintTransform evaluator to accept one input tint per DeviceN colorant while retaining instruction, stack, finite-number, and arithmetic safety limits.
-- [ ] Route `setcolor` and `currentcolorspace` through the selected DeviceN descriptor and preserve it across `gsave/grestore`.
-- [ ] Add source-level tests for 2- and 4-component DeviceN transforms, malformed colorant lists, invalid tint arity, unsafe operators, output validation, and state restoration; assert actual raster pixels.
-- [ ] Run focused tests and full local verification using Go 1.26; CI remains non-blocking.
-- **Status: TODO.** This is the next planned language/rendering expansion after the special Separation `/None` semantics.
+- [x] Add a defensive-copy DeviceN descriptor to graphics state and preserve it through `gsave/grestore`.
+- [x] Parse `[/DeviceN [/Colorant ...] /DeviceGray|DeviceRGB|DeviceCMYK { ... }]` with bounded colorant count, strict name validation, duplicate rejection, and rejection of `/All` and `/None`.
+- [x] Generalize the restricted TintTransform evaluator to accept one input tint per DeviceN colorant while retaining instruction, stack, finite-number, and arithmetic safety limits.
+- [x] Route `setcolor` through the selected DeviceN descriptor and serialize the descriptor/procedure through `currentcolorspace`.
+- [x] Add source-level tests for two- and four-channel transforms, currentcolorspace round trips, actual raster pixels, invalid colorant lists, and `gsave/grestore` restoration.
+- [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No test, vet, or formatting pass is claimed.
+- **Boundary:** only the bounded arithmetic TintTransform subset and DeviceGray/RGB/CMYK alternate spaces are supported; arbitrary PostScript procedures and non-device alternate spaces remain unsupported.
 
 ## Increment 5306 — implement the special Separation /None no-output semantics
 
