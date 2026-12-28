@@ -1,3 +1,10 @@
+## Increment 5324 — enforce source-identified SVG translation direction
+
+- [x] Tighten the two-image EPS SVG regression to require the second source image's signed X-translation delta to be +2, not merely an absolute displacement of two units.
+- [x] Keep transform-to-pixel-signature association, and report the matched source-image matrices in failure diagnostics rather than raw serializer-order matrices.
+- [ ] Run the focused multi-image EPS regression and render package/full Go 1.26 validation.
+- **Status: SVG SOURCE-IDENTIFIED TRANSLATION ASSERTION STRENGTHENED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5323 — associate SVG transforms with pixel-identified resources
 
 - [x] Bind each SVG affine matrix to the embedded image's exact pixel signature rather than XML element order.
