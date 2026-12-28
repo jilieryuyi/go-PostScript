@@ -2064,7 +2064,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 	if index!=len(program){return ErrInvalidOptions}
 	var execute func([]node,int)(int,error)
 	execute=func(nodes []node, depth int)(int,error){
-		stack:=make([]node,0,depth+4)
+		stack:=make([]node,depth,depth+4); for i:=0;i<depth;i++ { stack=append(stack,node{token:"?"}) }
 		for _,item:=range nodes {
 			if ctx!=nil { if err:=ctx.Err();err!=nil{return 0,err} }
 			if item.procedure!=nil { stack=append(stack,item); continue }
@@ -2075,7 +2075,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 			case "if":
 				if len(stack)<2{return 0,ErrInvalidOptions}
 				proc,condition:=stack[len(stack)-1],stack[len(stack)-2]
-				if proc.procedure==nil || (condition.token!="true"&&condition.token!="false"){return 0,ErrInvalidOptions}
+				if proc.procedure==nil || (condition.token!="true"&&condition.token!="false"&&condition.token!="#bool"){return 0,ErrInvalidOptions}
 				stack=stack[:len(stack)-2]
 				before:=len(stack)
 				after,e:=execute(proc.procedure,before);if e!=nil{return 0,e}
@@ -2083,7 +2083,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 			case "ifelse":
 				if len(stack)<3{return 0,ErrInvalidOptions}
 				otherwise,chosen,condition:=stack[len(stack)-1],stack[len(stack)-2],stack[len(stack)-3]
-				if otherwise.procedure==nil||chosen.procedure==nil||(condition.token!="true"&&condition.token!="false"){return 0,ErrInvalidOptions}
+				if otherwise.procedure==nil||chosen.procedure==nil||(condition.token!="true"&&condition.token!="false"&&condition.token!="#bool"){return 0,ErrInvalidOptions}
 				stack=stack[:len(stack)-3]
 				base:=len(stack)
 				left,e:=execute(chosen.procedure,base);if e!=nil{return 0,e}
@@ -2093,7 +2093,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 			case "abs","ceiling","cos","cvi","cvr","floor","ln","log","neg","round","sin","sqrt","truncate":
 				if e:=pop(1);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
 			case "add","and","atan","bitshift","div","eq","exp","ge","gt","idiv","le","lt","mod","mul","ne","or","sub","xor":
-				if e:=pop(2);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
+				if e:=pop(2);e!=nil{return 0,e};result:="?"; if word=="eq"||word=="ge"||word=="gt"||word=="le"||word=="lt"||word=="ne" { result="#bool" }; stack=append(stack,node{token:result})
 			case "not":
 				if e:=pop(1);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
 			case "dup":
@@ -2108,7 +2108,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 				return 0,ErrInvalidOptions
 			}
 		}
-		return depth+len(stack),nil
+		return len(stack),nil
 	}
 	finalDepth,err:=execute(body,1)
 	if err!=nil{return err}
