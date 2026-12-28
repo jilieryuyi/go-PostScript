@@ -260,6 +260,7 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 		{name: "omitted subtype defaults to DeviceN", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Colorants << /Magenta [/Separation /Magenta /DeviceGray 20 0 R] >> >>]"},
 		{name: "empty attributes dictionary defaults to DeviceN", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << >>]"},
 		{name: "wrong subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceCMYK >>]", wantErr: true},
+		{name: "unsupported NChannel subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /NChannel >>]", wantErr: true},
 		{name: "unsupported process key", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Process /DeviceCMYK >>]", wantErr: true},
 		{name: "duplicate subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Subtype /DeviceN >>]", wantErr: true},
 		{name: "wrong colorant definition type", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Cyan /DeviceRGB >> >>]", wantErr: true},
@@ -289,7 +290,6 @@ func TestPDFDeviceNAttributesOptionalSubtypeDefault(t *testing.T) {
 
 func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
 	tests := []string{
-		"<< /Subtype /DeviceN /Unknown true >>",
 		"<< /Subtype /DeviceN /Unknown true >>",
 		"<< /Subtype /DeviceN /Process << /ColorSpace /DeviceCMYK /Components [/Cyan] >> >>",
 		"<< /Subtype /DeviceN /MixingHints << /Solidities << /Cyan 1 >> >> >>",
