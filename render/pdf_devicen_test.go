@@ -678,6 +678,44 @@ func TestPDFPageImageSampleSetMemoizesAndReleasesSampleDigests(t *testing.T) {
 	}
 }
 
+// TestPDFPageImageSampleSetReusesDigestAcrossPlaneIndexes verifies that an
+// immutable sample buffer shared by RGB, Gray, and alpha resources is hashed
+// once even though each resource class has an independent canonical index.
+func TestPDFPageImageSampleSetReusesDigestAcrossPlaneIndexes(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	samples := []byte{16, 64, 128, 240}
+	indexes := []map[[32]byte][]pdfImageSamplePlaneReference{
+		set.rgbPlanes,
+		set.grayPlanes,
+		set.alphaPlanes,
+	}
+	var wantDigest [32]byte
+	for i, index := range indexes {
+		shared, digest, err := set.shareSamplePlaneContext(context.Background(), index, 2, 1, samples)
+		if err != nil {
+			t.Fatalf("share sample plane in index %d: %v", i, err)
+		}
+		if i == 0 {
+			wantDigest = digest
+		} else if digest != wantDigest {
+			t.Fatalf("index %d digest = %x; want shared digest %x", i, digest, wantDigest)
+		}
+		if len(shared) != len(samples) || &shared[0] != &samples[0] {
+			t.Fatalf("index %d did not retain the common immutable backing buffer", i)
+		}
+		if len(index) != 1 {
+			t.Fatalf("index %d entries = %d; want 1", i, len(index))
+		}
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("cross-index digest cache entries = %d; want 1", len(set.sampleDigests))
+	}
+	set.release()
+	if set.sampleDigests != nil || set.rgbPlanes != nil || set.grayPlanes != nil || set.alphaPlanes != nil {
+		t.Fatal("release should clear cross-index digest and plane references")
+	}
+}
+
 func TestPDFPageImageSampleSetCancellationDoesNotMutateIndexes(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	index := make(map[[32]byte][]pdfImageSamplePlaneReference)
@@ -726,7 +764,7 @@ func BenchmarkPDFPageImageSampleDigestCache(b *testing.B) {
 			b.ReportAllocs()
 			b.ResetTimer()
 			for i := 0; i < b.N; i++ {
-				if _, _, err := set.shareSamplePlaneContext(context.Background(), index, size, 1, samples); err != nil {
+				if _, _, err := set.shareSamplePlaneContext(nil, index, size, 1, samples); err != nil {
 					b.Fatal(err)
 				}
 			}

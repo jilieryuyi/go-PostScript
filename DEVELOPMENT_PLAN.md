@@ -1,3 +1,13 @@
+## Increment 5352 — verify shared digest cache across PDF image plane classes
+
+- [x] Correct the cached benchmark loop to pass a nil context, matching the ordinary PDF collection fast path documented in increment 5351.
+- [x] Add regression coverage proving one immutable backing buffer reuses one digest across independent RGB, Gray, and alpha indexes.
+- [x] Verify each plane-class index retains its own canonical entry and release clears all temporary references.
+- [ ] Run gofmt, the focused digest-cache test and benchmark, render/VM tests, the full suite, and vet with Go 1.26.
+- **Status: BENCHMARK FAST-PATH FIX AND CROSS-INDEX REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No local Go 1.26 execution is available here; no benchmark result or test pass is claimed.
+- **Boundary:** The regression covers one immutable four-byte sample buffer shared across the three plane-class indexes. It does not measure multi-page throughput or prove memory behavior under concurrent collection.
+- **Next:** Run the focused regression and benchmark with Go 1.26; use measured multi-page profiles before changing production cache behavior.
+
 ## Increment 5351 — keep digest-cache benchmark on the production fast path
 
 - [x] Remove the unnecessary non-cancelable context from the cached benchmark path, so it measures the same nil-context hashing/comparison path used by ordinary PDF collection.

@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5352: cross-index sample digest reuse
+
+- Corrected the cached benchmark's timed loop to pass nil context; increment 5351's prior edit had changed only its setup call, leaving context.Background in the measured loop.
+- Added a regression that shares the exact same immutable sample backing buffer through RGB, Gray, and alpha plane indexes and verifies one digest-cache entry, independent canonical index entries, and release cleanup.
+- **Status: CODE AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No Go 1.26 formatting, test, or benchmark execution is claimed.
+- **Next:** Run the focused cross-index test and digest-cache benchmark with Go 1.26, then profile realistic multi-page PDF collection before considering production changes.
+
 ## 2026-12-29 — Increment 5351: align sample digest benchmark fast paths
 
 - Changed the cached benchmark to pass a nil context, matching the ordinary non-cancelable PDF page-collection path. The earlier benchmark used context.Background and therefore included cancellation checks absent from the uncached path.
