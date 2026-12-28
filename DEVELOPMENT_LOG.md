@@ -19334,3 +19334,10 @@ The initial inventory note overstated the object package production-file count. 
 - Extended `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages` with two more pages that repeat the same alpha-bearing image samples under the same interpolation settings, but use distinct page-local resource names.
 - New assertions require both repeated names to resolve to the original canonical image objects. Existing assertions still require false/true interpolation variants to remain distinct and reuse one identical soft-mask object.
 - Increment 4986's new test has not been run; the reported parent full-suite pass does not validate this extension.
+
+
+## 2026-12-28 — Increment 5183: correct Symbol raster test documentation
+
+- Removed the stale vector-test comment that had been left immediately above the Symbol raster regression. The raster test now has only its own description; the vector round-trip test retains its dedicated documentation at its declaration.
+- No production rendering behavior or test expectations changed.
+- **Validation pending:** focused Symbol raster/vector tests, gofmt -w render/render_test.go, go test ./... -json -timeout=300s, and go vet ./... have not been run on this exact revision in the GitHub editing environment.
