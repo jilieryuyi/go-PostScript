@@ -4,6 +4,7 @@
 - [x] Assert the color image objects remain distinct and retain their respective color spaces.
 - [x] Assert both image dictionaries reference the same DeviceGray soft-mask object.
 - [x] Decode image streams and verify the Gray color payload and shared alpha payload remain independently correct.
+- [x] Keep the decoded-stream assertion independent of PDF object allocation order.
 - [ ] Run gofmt, the focused mixed-color-space soft-mask regression, existing soft-mask sharing/dimension tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: PDF SERIALIZATION REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages`.
