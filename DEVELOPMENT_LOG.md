@@ -19407,3 +19407,11 @@ The initial inventory note overstated the object package production-file count. 
 - pdfCrossReferenceSize now rejects an xref start offset outside that representable range before suffix reservation/serialization. Since all indirect objects precede the xref section, this also bounds their byte offsets.
 - Added regression coverage for the largest representable offset, the first unrepresentable offset on platforms whose int can represent it, negative offsets, and object-count sizing overflow.
 - No runtime pass is claimed for this revision; run gofmt, focused PDF xref tests, the full Go suite, and go vet ./... locally.
+
+
+## 2026-12-28 — Increment 5193: centralize classic PDF xref offset validation
+
+- Follow-up inspection found the prior increment guarded xref suffix reservation, but the shared structural validator still had a separate rule: it rejected oversized object offsets while checking only non-negativity for the xref section start. Consolidated the format rule in validPDFClassicXrefOffset and applied it to both the xref start and every object entry.
+- Reused the same predicate in pdfCrossReferenceSize, preventing serializer preflight and structural validation from drifting apart.
+- Added portable tests for zero/positive/negative offsets, the maximum platform int, and exact ten-digit boundary values on platforms that can represent them.
+- No Go execution environment is available through the repository editing action; exact-revision gofmt, focused tests, full suite, and vet must be run locally. No CI status was consulted.
