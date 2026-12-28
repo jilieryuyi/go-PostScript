@@ -7787,6 +7787,7 @@ func TestPDFCrossReferenceSizeMatchesSerializedSuffix(t *testing.T) {
 		}
 	}
 }
+
 func TestPDFCrossReferenceSizeRejectsUnrepresentableOffsets(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	maxClassicOffset := int64(9_999_999_999)
