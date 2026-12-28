@@ -255,6 +255,7 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "matching separation colorant", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 20 0 R] >> >>]"},
+		{name: "comment containing dictionary delimiters", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << % fake >> /Subtype /DeviceCMYK\n /Cyan [/Separation /Cyan /DeviceGray 20 0 R] >> >>]"},
 		{name: "colorant name mismatch", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Magenta [/Separation /Magenta /DeviceGray 20 0 R] >> >>]", wantErr: true},
 		{name: "wrong subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceCMYK >>]", wantErr: true},
 		{name: "unsupported process key", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Process /DeviceCMYK >>]", wantErr: true},
