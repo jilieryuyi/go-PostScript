@@ -6929,3 +6929,20 @@
 - **Code:** render/pdf.go, validatePDFCalculatorStackEffectContext and FunctionType 4 validation integration; render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
 - **Boundary:** This pass proves stack depth for the supported static subset, not operand value ranges, numeric type correctness, runtime tint evaluation, or exact PDF calculator semantics. Branch conditions must be statically known booleans or results of supported comparisons. copy/index/roll are deliberately rejected despite lexical allowlisting. The existing lexical allowlist should be narrowed in a later cleanup so it matches the semantic subset exactly.
 - **Next:** Add abstract operand-type tracking (number/boolean/procedure) and numeric-domain checks, then reconcile the lexical operator allowlist with the semantically supported set. Do not claim full FunctionType 4 execution.
+
+
+## Increment 5276 — PDF FunctionType 4 abstract operand type validation
+
+- [x] Extend calculator abstract values to distinguish integer, real-number, boolean, and procedure values; represent empty procedures explicitly.
+- [x] Require numeric operands for arithmetic and numeric comparison operators; require integer operands for idiv, mod, and bitshift.
+- [x] Validate boolean and integer forms of and/or/xor/not, and require boolean conditions for if/ifelse.
+- [x] Validate equality operands as compatible scalar types, including mixed integer/real numeric values.
+- [x] Require all FunctionType 4 outputs to be numeric values.
+- [x] Merge branch result types conservatively; reject incompatible branch results and prevent integer-only operations after a real-valued branch merge.
+- [x] Remove copy/index/roll from the lexical allowlist because their dynamic stack behavior is not implemented by this bounded analyzer.
+- [x] Add regression cases for invalid arithmetic types, invalid conditions, boolean operators, mixed numeric comparisons/equality, incompatible if/ifelse branch types, nonnumeric outputs, and empty procedure values.
+- [ ] Run gofmt, focused Type 4 tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: CONSERVATIVE ABSTRACT TYPE ANALYSIS IMPLEMENTED / LOCAL VALIDATION PENDING.** Source and test changes were committed directly to main; no local Go command has been run in this environment.
+- **Code:** render/pdf.go, validatePDFCalculatorStackEffectContext and isPDFCalculatorFunctionOperator; render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
+- **Boundary:** This is static validation for a deliberately limited scalar/operator subset, not a calculator interpreter. It does not evaluate numeric values, prove division/domain safety, enforce the function Domain/Range against runtime results, or support arrays, strings, names, or dynamic stack operators. Numeric compatibility is conservatively joined at control-flow branches. Do not claim complete PDF FunctionType 4 execution.
+- **Next:** Add safe literal-value propagation for arithmetic and comparison operations to validate constant branch conditions and catch statically provable invalid numeric operations; keep unknown runtime values conservative. Then validate FunctionType 3 child-function Domain/Range compatibility.
