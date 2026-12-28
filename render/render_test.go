@@ -37120,3 +37120,26 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 		}
 	}
 }
+
+
+func TestPDFInitialResourceIndexCapacity(t *testing.T) {
+	tests := []struct {
+		name string
+		refs int
+		want int
+	}{
+		{name: "negative", refs: -1, want: 0},
+		{name: "zero", refs: 0, want: 0},
+		{name: "small", refs: 17, want: 17},
+		{name: "at limit", refs: maxInitialPDFResourceIndexCapacity, want: maxInitialPDFResourceIndexCapacity},
+		{name: "above limit", refs: maxInitialPDFResourceIndexCapacity + 1, want: maxInitialPDFResourceIndexCapacity},
+		{name: "maximum integer", refs: int(^uint(0) >> 1), want: maxInitialPDFResourceIndexCapacity},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := pdfInitialResourceIndexCapacity(test.refs); got != test.want {
+				t.Fatalf("pdfInitialResourceIndexCapacity(%d) = %d, want %d", test.refs, got, test.want)
+			}
+		})
+	}
+}
