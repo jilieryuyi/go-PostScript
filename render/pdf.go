@@ -1977,7 +1977,7 @@ func validatePDFCalculatorProgramContext(ctx context.Context, program []byte) er
 			continue
 		}
 		if current=='%' {
-			for index<len(program)&&program[index]!='\r'&&program[index]!='\n'{index++}
+			for index<len(program)&&program[index]!='\r'&&program[index]!='\n'{if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return err}};index++}
 			continue
 		}
 		if current=='{' {
