@@ -1,3 +1,10 @@
+## 2026-12-28 — reconcile Symbol stack-underflow report with current main
+
+- The latest owner-reported local failure names `TestSymbolCompleteEncodingRoundTripsThroughVectorBackends` and reports `exch: stack underflow` in the generated EPS program.
+- Current `main` already contains the corresponding fixture correction in commit `7100b701db165eca8114420c7f44fd83b4d69957`: after `/Symbol findfont dup /Encoding get` and the `put` assignments, the fixture executes exactly one `pop` before `12 scalefont setfont`. The invalid `pop exch pop` sequence is absent.
+- Therefore the reported failing execution cannot be produced by the current `render/render_test.go` fixture at this main revision. First synchronize the local checkout to the current `main` head (`83f943f75442b01a90d19b2b4eb03fa37e24e730`) and rerun the focused Symbol test; do not change VM `exch` semantics or weaken the regression to mask a stale test source.
+- The GitHub editing environment cannot execute Go commands. This reconciliation is source-level verification only; no new local test, gofmt, or vet result is claimed.
+
 ## Increment 5153 — correct PDF C-axis mapping and makefont orientation fixtures
 
 - [x] Preserve PDF text-matrix vertical-basis conversion by serializing C as `-operation.Matrix.C`; both reflected/sheared CTM and makefont regressions require this mapping.
