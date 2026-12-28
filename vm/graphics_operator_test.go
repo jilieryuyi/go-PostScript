@@ -4185,6 +4185,73 @@ func TestCurrentColorSpaceOperatorFromSource(t *testing.T) {
 
 
 
+func TestCurrentColorSpacePreservesSeparationDescriptorFromSource(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		wantColorant string
+		wantPixel color.RGBA
+	}{
+		{name: "round trip gray tint transform", source: "[/Separation /SpotGray /DeviceGray { 1 exch sub }] setcolorspace currentcolorspace setcolorspace 0.25 setcolor", wantColorant: "SpotGray", wantPixel: color.RGBA{R: 191, G: 191, B: 191, A: 255}},
+		{name: "round trip RGB arithmetic transform", source: "[/Separation /SpotRGB /DeviceRGB { dup 0.5 mul exch 0 exch }] setcolorspace currentcolorspace setcolorspace 0.5 setcolor", wantColorant: "SpotRGB", wantPixel: color.RGBA{R: 64, B: 128, A: 255}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 1000)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("execute: %v", err) }
+			if got := surface.RGBA().RGBAAt(0, 0); got != tc.wantPixel {
+				t.Fatalf("round-tripped Separation pixel = %+v; want %+v", got, tc.wantPixel)
+			}
+			descriptor, ok := state.CurrentSeparationColorSpace()
+			if !ok { t.Fatal("Separation descriptor was lost after currentcolorspace round trip") }
+			if descriptor.Colorant != tc.wantColorant { t.Fatalf("colorant = %q; want %q", descriptor.Colorant, tc.wantColorant) }
+			if len(descriptor.TintProgram) == 0 { t.Fatal("round-tripped TintTransform program was not retained") }
+			if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestCurrentColorSpaceRestoresSeparationDescriptor(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("gsave [/Separation /Spot /DeviceGray { 1 exch sub }] setcolorspace grestore currentcolorspace"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	value, err := context.OperandStack.Peek(0)
+	if err != nil { t.Fatal(err) }
+	array, ok := value.Value.(*object.Array)
+	if !ok || array == nil { t.Fatalf("currentcolorspace result = %#v; want array", value.Value) }
+	entries, err := array.Values()
+	if err != nil { t.Fatal(err) }
+	if len(entries) != 1 || entries[0].Value != "DeviceGray" {
+		t.Fatalf("restored currentcolorspace = %#v; want [/DeviceGray]", entries)
+	}
+	if _, ok := state.CurrentSeparationColorSpace(); ok {
+		t.Fatal("grestore did not restore the prior device color space")
+	}
+}
+
 func TestSetColorUsesSelectedSeparationTintFromSource(t *testing.T) {
 	surface, err := raster.NewSurface(2, 2)
 	if err != nil { t.Fatal(err) }
