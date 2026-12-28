@@ -1,3 +1,13 @@
+## Increment 4983 — restrict Symbol vector fixture to Unicode-mapped glyphs (2026-12-28)
+
+- [x] Reproduce the SVG failure: the fixture appended every defined Symbol encoding byte before checking whether its glyph had a Unicode mapping.
+- [x] Keep the 25 intentional construction-component non-mappings intact; do not invent Unicode scalars for radical, integral, arrow, or bracket assembly pieces.
+- [x] Append source bytes only after the glyph resolves to one valid BMP Unicode scalar, matching the SVG/PDF text-extraction contract exercised by this regression.
+- [x] Retain exhaustive SVG text, PDF ToUnicode, and PDF Differences assertions for every mapped Symbol glyph, including all 21 newly added semantic mappings.
+- [ ] Run gofmt, focused graphics/render tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact main revision.
+- **Status: TEST FIX COMMITTED / EXACT-REVISION VALIDATION PENDING.** The user's failure is explained by an invalid fixture input, not by a missing U+2217 mapping. No local Go execution is available in this editing session.
+- **Rationale:** SVG text extraction must reject glyphs without Unicode semantics. The complete-encoding inventory test separately verifies that those construction pieces remain explicitly unmapped; the vector round-trip test should submit only representable text glyphs.
+
 ## Increment 4982 — enforce semantic Symbol mappings in vector output (2026-12-28)
 
 - [x] Extend the exhaustive Symbol PDF/SVG round-trip regression with explicit assertions for all 21 semantic glyph mappings added in Increment 4981.
