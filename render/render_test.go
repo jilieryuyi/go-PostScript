@@ -7788,6 +7788,27 @@ func TestPDFCrossReferenceSizeMatchesSerializedSuffix(t *testing.T) {
 	}
 }
 
+func TestPDFClassicXrefOffsetBounds(t *testing.T) {
+	for _, testCase := range []struct {
+		offset int
+		valid  bool
+	}{
+		{offset: 0, valid: true},
+		{offset: 1, valid: true},
+		{offset: 9_999_999_999, valid: int64(int(^uint(0)>>1)) >= 9_999_999_999},
+		{offset: -1, valid: false},
+	} {
+		if got := validPDFClassicXrefOffset(testCase.offset); got != testCase.valid {
+			t.Errorf("validPDFClassicXrefOffset(%d) = %v, want %v", testCase.offset, got, testCase.valid)
+		}
+	}
+	if int64(int(^uint(0)>>1)) > 9_999_999_999 {
+		if validPDFClassicXrefOffset(10_000_000_000) {
+			t.Fatal("validPDFClassicXrefOffset accepted an offset wider than ten digits")
+		}
+	}
+}
+
 func TestPDFCrossReferenceSizeRejectsUnrepresentableOffsets(t *testing.T) {
 	maxInt := int(^uint(0) >> 1)
 	maxClassicOffset := int64(9_999_999_999)
