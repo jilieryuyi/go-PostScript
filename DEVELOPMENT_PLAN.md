@@ -1,3 +1,11 @@
+## Increment 5327 — exact clipped-image geometry across vector backends
+
+- [x] Extend the existing two-page offset-BoundingBox SVG test to verify every clip rectangle vertex after the SVG image-clip Y-axis conversion.
+- [x] Extend the matching PDF test to verify every source clip-path vertex and closed-path operator occur before the clipping operator and image paint.
+- [x] Keep the existing negative/positive page origins, page-local image resources, and distinct per-page image samples.
+- [ ] Run focused render tests and full Go 1.26 validation.
+- **Status: GEOMETRY ASSERTIONS ADDED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5326 — compare offset-page SVG and PDF image matrices
 
 - [x] Reuse the existing negative/positive out-of-document page-origin image fixture rather than duplicating BoundingBox coverage.
