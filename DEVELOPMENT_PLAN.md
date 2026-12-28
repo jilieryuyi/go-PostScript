@@ -1,3 +1,14 @@
+## Increment 5197 — reject shared image objects with divergent soft-mask references
+
+- [x] Add a cross-page allocation regression where the same image object number, dimensions, color space, interpolation setting, color samples, and alpha samples point to two different soft-mask object numbers.
+- [x] Require allocation validation to reject the inconsistent image-object identity.
+- [x] Keep the existing valid case where distinct RGB/Gray image objects share one equivalent soft-mask object.
+- [ ] Run gofmt, `go test ./render -run '^TestValidatePDFObjectAllocations$' -count=1`, focused PDF image/soft-mask serialization tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SOFT-MASK REFERENCE REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestValidatePDFObjectAllocations`.
+- **Invariant:** A shared image XObject must retain one stable soft-mask object reference across all pages, in addition to identical dimensions, color space, interpolation, color samples, and alpha samples.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test or formatting pass is claimed; CI is not consulted.
+
 ## Increment 5196 — reject incompatible shared image-object metadata
 
 - [x] Add an allocation-validator regression rejecting one image object reused with identical sample bytes but different dimensions.
