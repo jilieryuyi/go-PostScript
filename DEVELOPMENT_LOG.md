@@ -19669,3 +19669,14 @@ The initial inventory note overstated the object package production-file count. 
 - Boundary: this is a graphics-state application primitive. It is not wired to PostScript setcolorspace/setcolor and does not parse or execute PostScript/PDF tint-function programs.
 - Status: SOURCE AND REGRESSIONS COMMITTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local test pass is claimed.
 - Next: implement PostScript device color-space selection and setcolor integration, then connect bounded tint-function evaluation.
+
+
+## 2026-12-28 — Increment 5298: PostScript device setcolorspace/setcolor
+
+- Added DeviceGray/RGB/CMYK selected color-space state, defaulting to DeviceGray and included in gsave/grestore snapshots.
+- Implemented setcolorspace for one-element device-space arrays and setcolor with strict component arity/type/range validation.
+- Updated setgray/setrgbcolor/setcmykcolor to track their selected device space.
+- Added VM source-execution tests for rendering, invalid spaces, and save/restore.
+- Boundary: non-device color spaces and tint-function execution remain unsupported.
+- Status: IMPLEMENTATION AND REGRESSIONS COMMITTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Next: currentcolorspace and bounded Separation/DeviceN tint-function evaluation.

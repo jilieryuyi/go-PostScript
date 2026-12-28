@@ -1,3 +1,13 @@
+## Increment 5298 — PostScript device setcolorspace/setcolor (2026-12-28)
+
+- Added DeviceGray/RGB/CMYK selected color-space state, defaulting to DeviceGray and included in gsave/grestore snapshots.
+- Added setcolorspace for one-element device-space arrays and setcolor with strict component arity/type/range validation.
+- Existing setgray/setrgbcolor/setcmykcolor now update the selected device color space.
+- Added VM source-execution raster tests for all three spaces, malformed/unsupported arrays, and gsave/grestore restoration.
+- Status: IMPLEMENTATION AND REGRESSIONS COMMITTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: non-device spaces and tint-function execution remain unsupported.
+- Next: currentcolorspace and bounded Separation/DeviceN tint-function evaluation.
+
 ## Increment 5297 — shared DeviceN tint-transform color application (2026-12-28)
 
 - Added `graphics.State.SetDeviceNColor`, which accepts one tint input per declared colorant and applies a validated DeviceGray, DeviceRGB, or DeviceCMYK alternate result through the existing graphics paint-color path.

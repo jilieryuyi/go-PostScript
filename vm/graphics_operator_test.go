@@ -1296,6 +1296,41 @@ func TestScaleFontPreservesCustomDictionaryEntries(t *testing.T) {
 }
 
 
+func TestSetColorSpaceAndSetColorFromSource(t *testing.T) {
+	cases:=[]struct{name,source string; want color.RGBA}{
+		{"gray","[/DeviceGray] setcolorspace 0.5 setcolor",color.RGBA{R:128,G:128,B:128,A:255}},
+		{"rgb","[/DeviceRGB] setcolorspace 1 0.5 0 setcolor",color.RGBA{R:255,G:128,A:255}},
+		{"cmyk","[/DeviceCMYK] setcolorspace 1 0 0 0 setcolor",color.RGBA{G:255,B:255,A:255}},
+		{"gsave","[/DeviceRGB] setcolorspace gsave [/DeviceGray] setcolorspace grestore 0.2 0.4 0.6 setcolor",color.RGBA{R:51,G:102,B:153,A:255}},
+	}
+	for _,tc:=range cases { t.Run(tc.name,func(t *testing.T){
+		surface,err:=raster.NewSurface(2,2); if err!=nil {t.Fatal(err)}
+		state,err:=graphics.NewState(surface); if err!=nil {t.Fatal(err)}
+		ctx,err:=NewExecutionContext(32,8,256); if err!=nil {t.Fatal(err)}
+		if err:=ctx.AttachGraphicsState(state); err!=nil {t.Fatal(err)}
+		interpreter,err:=NewInterpreter(ctx,NewStandardOperatorRegistry(),128); if err!=nil {t.Fatal(err)}
+		parsed,err:=parser.ParseSource([]byte(tc.source+" 0 0 moveto 2 0 lineto 2 2 lineto 0 2 lineto closepath fill")); if err!=nil {t.Fatal(err)}
+		program,err:=object.Convert(parsed); if err!=nil {t.Fatal(err)}
+		if err:=interpreter.Execute(program); err!=nil {t.Fatal(err)}
+		if got:=surface.RGBA().RGBAAt(0,0); got!=tc.want {t.Fatalf("pixel=%+v want=%+v",got,tc.want)}
+		if ctx.OperandStack.Len()!=0 {t.Fatalf("stack depth=%d",ctx.OperandStack.Len())}
+	})}
+}
+func TestSetColorSpaceRejectsUnsupportedAndMalformedArrays(t *testing.T) {
+	for _,source:=range []string{"[/DeviceN] setcolorspace","[/DeviceRGB /DeviceGray] setcolorspace","[1] setcolorspace"} {
+		surface,err:=raster.NewSurface(1,1); if err!=nil {t.Fatal(err)}
+		state,err:=graphics.NewState(surface); if err!=nil {t.Fatal(err)}
+		ctx,err:=NewExecutionContext(16,8,128); if err!=nil {t.Fatal(err)}
+		if err:=ctx.AttachGraphicsState(state); err!=nil {t.Fatal(err)}
+		parsed,err:=parser.ParseSource([]byte(source)); if err!=nil {t.Fatal(err)}
+		program,err:=object.Convert(parsed); if err!=nil {t.Fatal(err)}
+		interpreter,err:=NewInterpreter(ctx,NewStandardOperatorRegistry(),64); if err!=nil {t.Fatal(err)}
+		if err:=interpreter.Execute(program); err==nil {t.Fatalf("%q succeeded",source)}
+		if ctx.OperandStack.Len()!=1 {t.Fatalf("%q consumed failed operand",source)}
+		if state.CurrentDeviceColorSpace()!=graphics.DeviceGrayColorSpace {t.Fatalf("%q changed color space",source)}
+	}
+}
+
 func TestSetCMYKColorOperatorFromSource(t *testing.T) {
 	tests := []struct {
 		name string

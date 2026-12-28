@@ -15,6 +15,8 @@ import (
 
 var ErrNoCurrentPoint = errors.New("graphics: no current point")
 var ErrInvalidNumber = errors.New("graphics: coordinates and widths must be finite")
+var ErrInvalidDeviceColorSpace = errors.New("graphics: unsupported device color space")
+var ErrInvalidColorComponentCount = errors.New("graphics: incorrect color component count")
 var ErrInvalidLineWidth = errors.New("graphics: line width must be positive")
 var ErrInvalidLineCap = errors.New("graphics: line cap must be 0, 1, or 2")
 var ErrInvalidLineJoin = errors.New("graphics: line join must be 0, 1, or 2")
@@ -184,6 +186,13 @@ type PaintOperation struct {
 	StrokeCTM Matrix
 }
 
+type DeviceColorSpace uint8
+const (
+	DeviceGrayColorSpace DeviceColorSpace = iota + 1
+	DeviceRGBColorSpace
+	DeviceCMYKColorSpace
+)
+
 // savedGraphicsState contains only the PostScript graphics-state parameters.
 // The current path is deliberately excluded: gsave/grestore do not save it.
 type savedGraphicsState struct {
@@ -198,6 +207,7 @@ type savedGraphicsState struct {
 	dashPhase float64
 	clipPaths []ClipRegion
 	font Font
+	deviceColorSpace DeviceColorSpace
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -224,12 +234,13 @@ type State struct {
 	textPosition Point
 	hasTextPosition bool
 	font Font
+	deviceColorSpace DeviceColorSpace
 }
 
 // NewState creates a graphics state bound to a raster surface.
 func NewState(surface *raster.Surface) (*State, error) {
 	if surface == nil || surface.RGBA() == nil { return nil, ErrNilSurface }
-	return &State{surface: surface, ctm: Identity(), current: -1, strokeColor: color.RGBA{A:255}, fillColor: color.RGBA{A:255}, lineWidth: 1, miterLimit: 10}, nil
+	return &State{surface: surface, ctm: Identity(), current: -1, strokeColor: color.RGBA{A:255}, fillColor: color.RGBA{A:255}, lineWidth: 1, miterLimit: 10, deviceColorSpace: DeviceGrayColorSpace}, nil
 }
 
 // Surface returns the target surface.
@@ -276,6 +287,34 @@ func (s *State) SetFont(font Font) error {
 func (s *State) CurrentFont() (Font, bool) {
 	if s == nil || s.font.Name == "" { return Font{}, false }
 	return s.font, true
+}
+
+
+func (s *State) SetDeviceColorSpace(space DeviceColorSpace) error {
+	if s == nil { return ErrNilSurface }
+	switch space {
+	case DeviceGrayColorSpace, DeviceRGBColorSpace, DeviceCMYKColorSpace:
+		s.deviceColorSpace = space
+		return nil
+	default: return ErrInvalidDeviceColorSpace
+	}
+}
+func (s *State) CurrentDeviceColorSpace() DeviceColorSpace {
+	if s == nil { return 0 }
+	if s.deviceColorSpace == 0 { return DeviceGrayColorSpace }
+	return s.deviceColorSpace
+}
+func (s *State) SetColor(components []float64) error {
+	if s == nil { return ErrNilSurface }
+	switch s.CurrentDeviceColorSpace() {
+	case DeviceGrayColorSpace:
+		if len(components)!=1 { return ErrInvalidColorComponentCount }; return s.SetGray(components[0])
+	case DeviceRGBColorSpace:
+		if len(components)!=3 { return ErrInvalidColorComponentCount }; return s.SetRGB(components[0],components[1],components[2])
+	case DeviceCMYKColorSpace:
+		if len(components)!=4 { return ErrInvalidColorComponentCount }; return s.SetCMYK(components[0],components[1],components[2],components[3])
+	default: return ErrInvalidDeviceColorSpace
+	}
 }
 
 // SetRGB sets an opaque RGB paint color for subsequent stroke and fill operations.
@@ -524,6 +563,7 @@ func (s *State) Save() error {
 		dashPhase: s.dashPhase,
 		clipPaths: cloneClipPaths(s.clipPaths),
 		font: s.font,
+		deviceColorSpace: s.deviceColorSpace,
 	})
 	return nil
 }
@@ -552,6 +592,7 @@ func (s *State) Restore() error {
 	s.dashPhase = saved.dashPhase
 	s.clipPaths = cloneClipPaths(saved.clipPaths)
 	s.font = saved.font
+	s.deviceColorSpace = saved.deviceColorSpace
 	return nil
 }
 

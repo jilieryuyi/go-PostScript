@@ -1,3 +1,14 @@
+## Increment 5298 — PostScript device setcolorspace/setcolor
+
+- [x] Add DeviceGray, DeviceRGB, and DeviceCMYK selection to shared graphics state; default to DeviceGray.
+- [x] Include selected device color space in gsave/grestore snapshots.
+- [x] Implement setcolorspace for one-element device color-space arrays and setcolor for the selected component arity.
+- [x] Preserve operands/state on failure and validate component types/ranges before paint mutation.
+- [x] Add source-execution raster tests for all three spaces, malformed/unsupported arrays, and gsave/grestore restoration.
+- [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
+- Status: DEVICE COLOR-SPACE OPERATORS IMPLEMENTED / LOCAL VALIDATION PENDING. Separation, DeviceN, Pattern, Indexed and ICCBased remain unsupported.
+- Next: implement currentcolorspace introspection and bounded Separation/DeviceN tint-function evaluation.
+
 ## Increment 5297 — add shared DeviceN tint-transform color application
 
 - [x] Add a graphics-state API that evaluates a caller-supplied DeviceN tint transform and applies its validated DeviceGray, DeviceRGB, or DeviceCMYK alternate output through the existing shared paint-color conversion path.

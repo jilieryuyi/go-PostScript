@@ -70,6 +70,8 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"clip", operatorClip},
 		{"eoclip", operatorEOClip},
 		{"initclip", operatorInitClip},
+		{"setcolorspace", operatorSetColorSpace},
+		{"setcolor", operatorSetColor},
 		{"setrgbcolor", operatorSetRGBColor},
 		{"setcmykcolor", operatorSetCMYKColor},
 		{"sethsbcolor", operatorSetHSBColor},
@@ -1034,6 +1036,7 @@ func operatorSetRGBColor(context *ExecutionContext) error {
 	state, err := graphicsState(context, "setrgbcolor")
 	if err != nil { return err }
 	if err := state.SetRGB(red, green, blue); err != nil { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setrgbcolor: %v", err)) }
+	if err := state.SetDeviceColorSpace(graphics.DeviceRGBColorSpace); err != nil { return err }
 	stack.values = stack.values[:stack.Len()-3]
 	return nil
 }
@@ -1073,6 +1076,7 @@ func operatorSetCMYKColor(context *ExecutionContext) error {
 	if err := state.SetCMYK(values[0], values[1], values[2], values[3]); err != nil {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setcmykcolor: %v", err))
 	}
+	if err := state.SetDeviceColorSpace(graphics.DeviceCMYKColorSpace); err != nil { return err }
 	stack.values = stack.values[:stack.Len()-4]
 	return nil
 }
@@ -1949,6 +1953,56 @@ func interleaveColorImagePlanes(width, height, bits int, planes [3][]byte) ([]by
 	return output, nil
 }
 
+func operatorSetColorSpace(context *ExecutionContext) error {
+	if context==nil || context.OperandStack==nil { return fmt.Errorf("vm: setcolorspace requires an operand stack") }
+	stack:=context.OperandStack
+	if stack.Len()<1 { return ErrStackUnderflow }
+	value,_:=stack.Peek(0)
+	if value.Kind!=psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck,"setcolorspace requires a color-space array") }
+	array,ok:=value.Value.(*psobject.Array)
+	if !ok || array==nil { return postScriptLanguageError(ErrTypeCheck,"malformed color-space array") }
+	if array.Len()!=1 { return postScriptLanguageError(ErrRangeCheck,"only one-element device color-space arrays are supported") }
+	entries,err:=array.Values()
+	if err!=nil { return postScriptLanguageError(ErrInvalidAccess,err.Error()) }
+	if len(entries)!=1 || (entries[0].Kind!=psobject.NameKind && entries[0].Kind!=psobject.LiteralNameKind) { return postScriptLanguageError(ErrTypeCheck,"device color-space array must contain one name") }
+	name,ok:=entries[0].Value.(string); if !ok { return postScriptLanguageError(ErrTypeCheck,"malformed device color-space name") }
+	var space graphics.DeviceColorSpace
+	switch name {
+	case "DeviceGray": space=graphics.DeviceGrayColorSpace
+	case "DeviceRGB": space=graphics.DeviceRGBColorSpace
+	case "DeviceCMYK": space=graphics.DeviceCMYKColorSpace
+	default: return postScriptLanguageError(ErrRangeCheck,fmt.Sprintf("unsupported color space /%s",name))
+	}
+	state,err:=graphicsState(context,"setcolorspace"); if err!=nil { return err }
+	if err:=state.SetDeviceColorSpace(space); err!=nil { return postScriptLanguageError(ErrRangeCheck,err.Error()) }
+	_,_=stack.Pop(); return nil
+}
+func operatorSetColor(context *ExecutionContext) error {
+	if context==nil || context.OperandStack==nil { return fmt.Errorf("vm: setcolor requires an operand stack") }
+	stack:=context.OperandStack
+	state,err:=graphicsState(context,"setcolor"); if err!=nil { return err }
+	count:=0
+	switch state.CurrentDeviceColorSpace() {
+	case graphics.DeviceGrayColorSpace: count=1
+	case graphics.DeviceRGBColorSpace: count=3
+	case graphics.DeviceCMYKColorSpace: count=4
+	default: return postScriptLanguageError(ErrRangeCheck,"unsupported current device color space")
+	}
+	if stack.Len()<count { return ErrStackUnderflow }
+	values:=make([]float64,count)
+	for i:=range values {
+		value,_:=stack.Peek(count-1-i); number,ok:=numeric(value)
+		if !ok { return postScriptLanguageError(ErrTypeCheck,"setcolor requires finite numeric components") }
+		if number<0 || number>1 { return postScriptLanguageError(ErrRangeCheck,"setcolor components must be within [0,1]") }
+		values[i]=number
+	}
+	if err:=state.SetColor(values); err!=nil {
+		if errors.Is(err,graphics.ErrInvalidNumber)||errors.Is(err,graphics.ErrInvalidColorComponentCount) { return postScriptLanguageError(ErrRangeCheck,err.Error()) }
+		return err
+	}
+	stack.values=stack.values[:stack.Len()-count]; return nil
+}
+
 func operatorSetGray(context *ExecutionContext) error {
 	if context == nil || context.OperandStack == nil {
 		return fmt.Errorf("vm: setgray requires an operand stack")
@@ -1963,6 +2017,7 @@ func operatorSetGray(context *ExecutionContext) error {
 	if err := state.SetGray(gray); err != nil {
 		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: setgray: %v", err))
 	}
+	if err := state.SetDeviceColorSpace(graphics.DeviceGrayColorSpace); err != nil { return err }
 	stack.values = stack.values[:stack.Len()-1]
 	return nil
 }
