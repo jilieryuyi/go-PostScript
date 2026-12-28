@@ -13788,3 +13788,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Add isolated indirect and malformed /Length value cases, then run gofmt, focused soft-mask tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
 - **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** The current environment lacks Go 1.26; no test pass is claimed.
 - **Next:** Exercise indirect, negative, overflowing, and out-of-bounds /Length values while preserving valid xref offsets.
+
+
+### Increment 5254 — reject malformed direct PDF stream lengths
+
+- [x] Add focused parser regressions for valid zero and positive direct lengths.
+- [x] Reject indirect references, negative values, fractional values, integer overflow, truncated numeric tokens, and missing values.
+- [x] Keep parsing bounded by the supplied dictionary limit and verify malformed values return ErrInvalidOptions.
+- [ ] Run gofmt, focused PDF length and soft-mask tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is unavailable in the current environment; no test pass is claimed.
+- **Next:** Add serialized soft-mask cases that mutate declared stream length beyond the actual payload and verify endstream anchoring rejects the object.

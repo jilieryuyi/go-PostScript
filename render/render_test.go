@@ -36363,6 +36363,43 @@ func TestPDFSoftMaskResourceObjectIndexResolvesCanonicalObjects(t *testing.T) {
 
 // TestPatchPDFStreamLength writes fixed-width decimal lengths without changing
 // adjacent PDF dictionary or stream bytes.
+func TestParsePDFDirectLengthContextRejectsMalformedValues(t *testing.T) {
+	maxInt := int(^uint(0) >> 1)
+	overflow := strconv.FormatUint(uint64(maxInt)+1, 10)
+	for _, test := range []struct {
+		name string
+		data string
+		limit int
+		want int
+		wantErr bool
+	}{
+		{name: "zero", data: "0 /Filter /FlateDecode", limit: len("0 /Filter /FlateDecode"), want: 0},
+		{name: "positive", data: "123 /Filter /FlateDecode", limit: len("123 /Filter /FlateDecode"), want: 123},
+		{name: "indirect_reference", data: "12 0 R", limit: len("12 0 R"), wantErr: true},
+		{name: "negative", data: "-1 /Filter /FlateDecode", limit: len("-1 /Filter /FlateDecode"), wantErr: true},
+		{name: "fractional", data: "1.5 /Filter /FlateDecode", limit: len("1.5 /Filter /FlateDecode"), wantErr: true},
+		{name: "integer_overflow", data: overflow + " /Filter /FlateDecode", limit: len(overflow + " /Filter /FlateDecode"), wantErr: true},
+		{name: "truncated_token", data: "123", limit: 2, wantErr: true},
+		{name: "missing_value", data: " /Filter /FlateDecode", limit: len(" /Filter /FlateDecode"), wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			got, _, err := parsePDFDirectLengthContext(nil, []byte(test.data), 0, test.limit)
+			if test.wantErr {
+				if !errors.Is(err, ErrInvalidOptions) {
+					t.Fatalf("parsePDFDirectLengthContext(%q) error = %v; want ErrInvalidOptions", test.data, err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("parsePDFDirectLengthContext(%q): %v", test.data, err)
+			}
+			if got != test.want {
+				t.Fatalf("parsed length = %d, want %d", got, test.want)
+			}
+		})
+	}
+}
+
 func TestPatchPDFStreamLength(t *testing.T) {
 	for _, test := range []struct {
 		length int
