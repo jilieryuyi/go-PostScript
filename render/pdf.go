@@ -1746,6 +1746,13 @@ func validatePDFSeparationTintFunctionObjectContext(body []byte) error {
 }
 
 func parsePDFColorSpaceResourceDefinitionsContext(ctx context.Context, dictionary []byte) (map[string]string,map[string]pdfColorSpaceDefinition,error) {
+	return parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, dictionary, nil)
+}
+
+// parsePDFColorSpaceResourceDefinitionsWithResolverContext resolves direct
+// color-space arrays and generation-zero indirect references to array objects.
+// The resolver is supplied by the enclosing PDF object-table validator.
+func parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx context.Context, dictionary []byte, resolveObject func(int, int) ([]byte, error)) (map[string]string,map[string]pdfColorSpaceDefinition,error) {
 	if len(dictionary) > 1<<20 { return nil, nil, ErrInvalidOptions }
 	if ctx != nil { if err := ctx.Err(); err != nil { return nil, nil, err } }
 	aliases:=make(map[string]string)
@@ -1770,12 +1777,36 @@ func parsePDFColorSpaceResourceDefinitionsContext(ctx context.Context, dictionar
 			aliases[name]=canonical
 			continue
 		}
-		if dictionary[index]!='['{return nil,nil,ErrInvalidOptions}
-		definition,next,parseErr:=parsePDFColorSpaceArrayDefinitionContext(ctx,dictionary,index)
+		if dictionary[index]=='[' {
+			definition,next,parseErr:=parsePDFColorSpaceArrayDefinitionContext(ctx,dictionary,index)
+			if parseErr!=nil{return nil,nil,parseErr}
+			aliases[name]=definition.kind
+			definitions[name]=definition
+			index=next
+			continue
+		}
+		if dictionary[index]<'0'||dictionary[index]>'9'||resolveObject==nil{return nil,nil,ErrInvalidOptions}
+		objectStart:=index
+		for index<len(dictionary)&&dictionary[index]>='0'&&dictionary[index]<='9'{index++}
+		objectNumber,numberErr:=strconv.Atoi(string(dictionary[objectStart:index]))
+		if numberErr!=nil||objectNumber<=0{return nil,nil,ErrInvalidOptions}
+		index,err=skipPDFTriviaContext(ctx,dictionary,index,len(dictionary));if err!=nil{return nil,nil,err}
+		generationStart:=index
+		for index<len(dictionary)&&dictionary[index]>='0'&&dictionary[index]<='9'{index++}
+		if generationStart==index{return nil,nil,ErrInvalidOptions}
+		generation,generationErr:=strconv.Atoi(string(dictionary[generationStart:index]))
+		if generationErr!=nil||generation!=0{return nil,nil,ErrInvalidOptions}
+		index,err=skipPDFTriviaContext(ctx,dictionary,index,len(dictionary));if err!=nil{return nil,nil,err}
+		if index>=len(dictionary)||dictionary[index]!='R'||(index+1<len(dictionary)&&!isPDFTokenDelimiter(dictionary[index+1])){return nil,nil,ErrInvalidOptions}
+		index++
+		objectBody,resolveErr:=resolveObject(objectNumber,generation)
+		if resolveErr!=nil||len(objectBody)>1<<20{return nil,nil,ErrInvalidOptions}
+		definition,arrayEnd,parseErr:=parsePDFColorSpaceArrayDefinitionContext(ctx,objectBody,0)
 		if parseErr!=nil{return nil,nil,parseErr}
+		arrayEnd,parseErr=skipPDFTriviaContext(ctx,objectBody,arrayEnd,len(objectBody))
+		if parseErr!=nil||arrayEnd!=len(objectBody){return nil,nil,ErrInvalidOptions}
 		aliases[name]=definition.kind
 		definitions[name]=definition
-		index=next
 	}
 	return aliases,definitions,nil
 }
