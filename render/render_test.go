@@ -36258,7 +36258,7 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 900 80\n" +
 		"/Symbol findfont dup /Encoding get" + encodingSetup.String() +
-		" pop exch pop 12 scalefont setfont " +
+		" pop 12 scalefont setfont " +
 		"5 35 moveto <" + sourceCodes.String() + "> show\n%%EOF\n")
 
 	var svg bytes.Buffer
