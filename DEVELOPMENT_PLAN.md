@@ -1,3 +1,12 @@
+## Increment 5331 — multi-page RGB image and soft-mask isolation
+
+- [x] Use distinct chunky RGB color samples on the two offset pages.
+- [x] Give the second page a different page-local clip rectangle so its alpha coverage differs.
+- [x] Resolve each page's own `/Im1` resource, follow its `/SMask` reference, and decode the referenced Flate streams.
+- [x] Assert distinct RGB image objects, distinct soft-mask objects, different decoded RGB samples, different alpha samples, and expected sample dimensions.
+- [ ] Run focused/full render tests and `go vet ./...` under Go 1.26.
+- **Status: REGRESSION ASSERTIONS ADDED / LOCAL VALIDATION PENDING.**
+
 ## Increment 5330 — exact per-page affine placement assertions
 
 - [x] Replace the multi-page sheared-image test's determinant-only SVG matrix check with six-component expected matrices for each page.
