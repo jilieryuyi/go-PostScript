@@ -5595,3 +5595,11 @@
 - [x] Add tests for exact suffix sizing and bounded/unbounded buffer growth.
 - [ ] Run gofmt, focused xref/output-budget tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: IMPLEMENTED / EXACT-REVISION GO VALIDATION PENDING.**
+
+
+## Increment 5190 — reuse raster PDF validation extents
+
+- [x] Build the raster PDF physical object-order extent index once and reuse it for complete-object boundary and indirect-reference validation.
+- [x] Keep the existing validation order, bounds checks, context cancellation behavior, and error wrapping unchanged.
+- [ ] Run gofmt, raster/vector PDF validation regressions, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION GO VALIDATION PENDING.**
