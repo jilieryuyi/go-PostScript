@@ -1,3 +1,12 @@
+## Increment 5327 — exact clipped-image geometry (2026-12-28)
+
+- Strengthened the two-page offset-BoundingBox SVG and PDF clipping regressions.
+- SVG now checks the full four-vertex clip rectangle after its image-clip Y flip for both positive- and negative-origin pages.
+- PDF now checks the full source clip path (move, three line segments, close) before the clipping operator and image paint on each page.
+- These assertions detect stale, page-wide, or incorrectly transformed clip geometry even when clip IDs and clipping operators are still present.
+- Status: ASSERTIONS ADDED / LOCAL VALIDATION PENDING. Go 1.26 test and vet runs remain outstanding.
+- Next: run the focused tests and verify the expected clip path coordinates against actual backend output.
+
 ## Increment 5326 — offset-page image matrix cross-check (2026-12-28)
 
 - Strengthened the existing two-page fixture whose HiRes page boxes lie outside the document box on negative and positive coordinates.
