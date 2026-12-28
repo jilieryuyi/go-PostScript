@@ -295,13 +295,16 @@ func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
 func buildDeviceNColorantsObjectGraphPDF(t *testing.T, nestedFunctionObject int, addFunctionDictionaryToPage bool, indirectColorants ...bool) ([]byte, []int, int) {
 	t.Helper()
 	indirect := len(indirectColorants) > 0 && indirectColorants[0]
+	sharedFunction := len(indirectColorants) > 1 && indirectColorants[1]
 	var pdf bytes.Buffer
 	pdf.WriteString("%PDF-1.7\n")
 	pageFunctionEntries := ""
 	if addFunctionDictionaryToPage {
 		pageFunctionEntries = " /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1"
 	}
-	colorantEntries := fmt.Sprintf("/Cyan [/Separation /Cyan /DeviceGray %d 0 R] /Magenta [/Separation /Magenta /DeviceGray 7 0 R]", nestedFunctionObject)
+	magentaFunctionObject := 7
+	if sharedFunction { magentaFunctionObject = nestedFunctionObject }
+	colorantEntries := fmt.Sprintf("/Cyan [/Separation /Cyan /DeviceGray %d 0 R] /Magenta [/Separation /Magenta /DeviceGray %d 0 R]", nestedFunctionObject, magentaFunctionObject)
 	objects := []string{
 		"",
 		"<< /Type /Catalog /Pages 2 0 R >>",
@@ -312,9 +315,11 @@ func buildDeviceNColorantsObjectGraphPDF(t *testing.T, nestedFunctionObject int,
 	}
 	if indirect {
 		colorantEntries = "/Cyan 6 0 R /Magenta 7 0 R"
+		magentaFunctionRef := 9
+		if sharedFunction { magentaFunctionRef = 8 }
 		objects = append(objects,
 			"[/Separation /Cyan /DeviceGray 8 0 R]",
-			"[/Separation /Magenta /DeviceGray 9 0 R]",
+			fmt.Sprintf("[/Separation /Magenta /DeviceGray %d 0 R]", magentaFunctionRef),
 			"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
 			"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
 		)
@@ -366,6 +371,29 @@ func TestPDFDeviceNColorantsCompleteObjectGraph(t *testing.T) {
 	}
 }
 
+
+func TestPDFDeviceNColorantsSharedTintFunctionObjectGraph(t *testing.T) {
+	tests := []struct {
+		name string
+		nestedFunctionObject int
+		pageDictionary bool
+		indirect bool
+		wantErr bool
+	}{
+		{name: "direct shared function", nestedFunctionObject: 6},
+		{name: "indirect shared function", indirect: true},
+		{name: "shared function aliases page object", nestedFunctionObject: 3, pageDictionary: true, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf, offsets, xrefOffset := buildDeviceNColorantsObjectGraphPDF(t, test.nestedFunctionObject, test.pageDictionary, test.indirect, true)
+			resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4}}
+			err := validatePDFResourceObjectTypesContext(context.Background(), pdf, offsets, resources, xrefOffset)
+			if (err != nil) != test.wantErr { t.Fatalf("shared Colorants graph error=%v wantErr=%t", err, test.wantErr) }
+			if test.wantErr && !errors.Is(err, ErrInvalidOptions) { t.Fatalf("shared cross-role alias error=%v; want ErrInvalidOptions", err) }
+		})
+	}
+}
 
 func TestPDFDeviceNColorantsIndirectCompleteObjectGraph(t *testing.T) {
 	pdf, offsets, xrefOffset := buildDeviceNColorantsObjectGraphPDF(t, 0, false, true)
