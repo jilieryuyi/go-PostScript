@@ -1615,48 +1615,160 @@ func validatePDFImageReferenceTokenNamesContext(ctx context.Context, tokens []st
 // page-local ColorSpace resource form. This increment deliberately supports
 // aliases to built-in device spaces only; array color spaces are parsed by a
 // later resource-model increment rather than being guessed from token shape.
-func parsePDFColorSpaceResourceDictionaryContext(ctx context.Context, dictionary []byte) (map[string]string, error) {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil { return nil, err }
+type pdfColorSpaceDefinition struct {
+	kind string
+	components int
+	hival int
+	lookup []byte
+	alternate string
+	functionObject int
+	functionGeneration int
+}
+
+type pdfColorSpaceArrayValue struct {
+	kind string
+	text string
+	bytes []byte
+	number int
+	generation int
+}
+
+// parsePDFColorSpaceArrayValuesContext parses a bounded, flat color-space
+// definition array. Nested arrays/dictionaries and arbitrary objects are
+// rejected until their semantics are explicitly implemented.
+func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, start int) ([]pdfColorSpaceArrayValue, int, error) {
+	if len(data) > 1<<20 || start < 0 || start >= len(data) || data[start] != '[' {
+		return nil, start, ErrInvalidOptions
 	}
-	entries := make(map[string]string)
-	for index := 0; index < len(dictionary); {
+	values := make([]pdfColorSpaceArrayValue, 0, 6)
+	index := start + 1
+	for {
 		var err error
-		index, err = skipPDFTriviaContext(ctx, dictionary, index, len(dictionary))
-		if err != nil { return nil, err }
-		if index == len(dictionary) { break }
-		if dictionary[index] != '/' { return nil, ErrInvalidOptions }
-		nameStart := index + 1
-		index = nameStart
-		for index < len(dictionary) && !isPDFTokenDelimiter(dictionary[index]) {
-			if index&4095 == 0 && ctx != nil {
-				if err := ctx.Err(); err != nil { return nil, err }
-			}
+		index, err = skipPDFTriviaContext(ctx, data, index, len(data))
+		if err != nil { return nil, index, err }
+		if index >= len(data) { return nil, index, ErrInvalidOptions }
+		if data[index] == ']' { return values, index + 1, nil }
+		if len(values) >= 8 { return nil, index, ErrInvalidOptions }
+		if data[index] == '/' {
+			begin := index + 1
+			index = begin
+			for index < len(data) && !isPDFTokenDelimiter(data[index]) { index++ }
+			decoded, valid := decodePDFName(data[begin:index])
+			if !valid || len(decoded) == 0 { return nil, index, ErrInvalidOptions }
+			values = append(values, pdfColorSpaceArrayValue{kind:"name", text:string(decoded)})
+			continue
+		}
+		if data[index] == '<' {
+			if index+1 < len(data) && data[index+1] == '<' { return nil, index, ErrInvalidOptions }
 			index++
-		}
-		nameBytes, valid := decodePDFName(dictionary[nameStart:index])
-		name := string(nameBytes)
-		if !valid || !validPDFImageResourceName(name) { return nil, ErrInvalidOptions }
-		index, err = skipPDFTriviaContext(ctx, dictionary, index, len(dictionary))
-		if err != nil { return nil, err }
-		if index >= len(dictionary) || dictionary[index] != '/' { return nil, ErrInvalidOptions }
-		valueStart := index + 1
-		index = valueStart
-		for index < len(dictionary) && !isPDFTokenDelimiter(dictionary[index]) {
-			if index&4095 == 0 && ctx != nil {
-				if err := ctx.Err(); err != nil { return nil, err }
+			nibbles := make([]byte, 0, 64)
+			for index < len(data) && data[index] != '>' {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil,index,err } }
+				v := data[index]
+				if v == 0 || v == '\t' || v == '\n' || v == '\f' || v == '\r' || v == ' ' { index++; continue }
+				if !isPDFHexDigit(v) { return nil,index,ErrInvalidOptions }
+				nibbles = append(nibbles,v)
+				index++
 			}
+			if index >= len(data) { return nil,index,ErrInvalidOptions }
 			index++
+			decoded := make([]byte,0,(len(nibbles)+1)/2)
+			hexValue := func(v byte) byte { if v >= '0' && v <= '9' { return v-'0' }; if v >= 'a' && v <= 'f' { return v-'a'+10 }; return v-'A'+10 }
+			for n:=0;n<len(nibbles);n+=2 { hi:=hexValue(nibbles[n]); lo:=byte(0); if n+1<len(nibbles) { lo=hexValue(nibbles[n+1]) }; decoded=append(decoded,hi<<4|lo) }
+			values=append(values,pdfColorSpaceArrayValue{kind:"hex",bytes:decoded})
+			continue
 		}
-		valueBytes, valid := decodePDFName(dictionary[valueStart:index])
-		value := "/" + string(valueBytes)
-		if !valid || (value != "/DeviceGray" && value != "/DeviceRGB" && value != "/DeviceCMYK") {
-			return nil, ErrInvalidOptions
+		if data[index] == '[' || data[index] == '(' || data[index] == '{' { return nil,index,ErrInvalidOptions }
+		begin:=index
+		for index<len(data)&&!isPDFTokenDelimiter(data[index]) { index++ }
+		if begin==index { return nil,index,ErrInvalidOptions }
+		token:=string(data[begin:index])
+		if !validPDFNumberToken(token) { return nil,index,ErrInvalidOptions }
+		if index&4095==0&&ctx!=nil { if err:=ctx.Err();err!=nil{return nil,index,err} }
+		value,err:=strconv.Atoi(token)
+		if err!=nil { return nil,index,ErrInvalidOptions }
+		next,err:=skipPDFTriviaContext(ctx,data,index,len(data))
+		if err!=nil{return nil,next,err}
+		if next<len(data)&&data[next]!=']'&&data[next]>='0'&&data[next]<='9' {
+			secondStart:=next
+			secondEnd:=secondStart
+			for secondEnd<len(data)&&data[secondEnd]>='0'&&data[secondEnd]<='9'{secondEnd++}
+			third,err:=skipPDFTriviaContext(ctx,data,secondEnd,len(data));if err!=nil{return nil,third,err}
+			if secondEnd>secondStart&&third<len(data)&&data[third]=='R'&&(third+1==len(data)||isPDFTokenDelimiter(data[third+1])){
+				generation,e:=strconv.Atoi(string(data[secondStart:secondEnd]))
+				if e!=nil||value<=0||generation<0{return nil,third,ErrInvalidOptions}
+				values=append(values,pdfColorSpaceArrayValue{kind:"reference",number:value,generation:generation})
+				index=third+1
+				continue
+			}
 		}
-		if _, exists := entries[name]; exists { return nil, ErrInvalidOptions }
-		entries[name] = value
+		values=append(values,pdfColorSpaceArrayValue{kind:"number",number:value,text:token})
 	}
-	return entries, nil
+}
+
+func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, start int) (pdfColorSpaceDefinition, int, error) {
+	values,end,err:=parsePDFColorSpaceArrayValuesContext(ctx,data,start)
+	if err!=nil{return pdfColorSpaceDefinition{},end,err}
+	if len(values)==0||values[0].kind!="name"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+	deviceComponents:=func(name string)(int,bool){switch name{case "DeviceGray":return 1,true;case "DeviceRGB":return 3,true;case "DeviceCMYK":return 4,true};return 0,false}
+	switch values[0].text {
+	case "Indexed":
+		if len(values)!=4||values[1].kind!="name"||values[2].kind!="number"||values[3].kind!="hex"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		components,ok:=deviceComponents(values[1].text)
+		if !ok||values[2].number<0||values[2].number>255{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		expected:=(values[2].number+1)*components
+		if len(values[3].bytes)!=expected{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		return pdfColorSpaceDefinition{kind:"/Indexed",components:1,hival:values[2].number,lookup:values[3].bytes,alternate:"/"+values[1].text},end,nil
+	case "Separation":
+		if len(values)!=4||values[1].kind!="name"||values[2].kind!="name"||values[3].kind!="reference"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		components,ok:=deviceComponents(values[2].text)
+		if !ok{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		return pdfColorSpaceDefinition{kind:"/Separation",components:1,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
+	default:
+		return pdfColorSpaceDefinition{},end,ErrInvalidOptions
+	}
+}
+
+func parsePDFColorSpaceResourceDefinitionsContext(ctx context.Context, dictionary []byte) (map[string]string,map[string]pdfColorSpaceDefinition,error) {
+	aliases:=make(map[string]string)
+	definitions:=make(map[string]pdfColorSpaceDefinition)
+	for index:=0;index<len(dictionary);{
+		var err error
+		index,err=skipPDFTriviaContext(ctx,dictionary,index,len(dictionary));if err!=nil{return nil,nil,err}
+		if index==len(dictionary){break}
+		if dictionary[index]!='/'{return nil,nil,ErrInvalidOptions}
+		nameStart:=index+1;index=nameStart
+		for index<len(dictionary)&&!isPDFTokenDelimiter(dictionary[index]){index++}
+		decoded,valid:=decodePDFName(dictionary[nameStart:index]);name:=string(decoded)
+		if !valid||!validPDFImageResourceName(name){return nil,nil,ErrInvalidOptions}
+		if _,exists:=aliases[name];exists{return nil,nil,ErrInvalidOptions}
+		index,err=skipPDFTriviaContext(ctx,dictionary,index,len(dictionary));if err!=nil{return nil,nil,err}
+		if index>=len(dictionary){return nil,nil,ErrInvalidOptions}
+		if dictionary[index]=='/'{
+			valueStart:=index+1;index=valueStart
+			for index<len(dictionary)&&!isPDFTokenDelimiter(dictionary[index]){index++}
+			value,ok:=decodePDFName(dictionary[valueStart:index]);canonical:="/"+string(value)
+			if !ok||(canonical!="/DeviceGray"&&canonical!="/DeviceRGB"&&canonical!="/DeviceCMYK"){return nil,nil,ErrInvalidOptions}
+			aliases[name]=canonical
+			continue
+		}
+		if dictionary[index]!='['{return nil,nil,ErrInvalidOptions}
+		definition,next,parseErr:=parsePDFColorSpaceArrayDefinitionContext(ctx,dictionary,index)
+		if parseErr!=nil{return nil,nil,parseErr}
+		aliases[name]=definition.kind
+		definitions[name]=definition
+		index=next
+	}
+	return aliases,definitions,nil
+}
+
+// parsePDFColorSpaceResourceDictionaryContext retains the simple alias parser
+// API for focused compatibility tests; generated pages use the typed parser.
+func parsePDFColorSpaceResourceDictionaryContext(ctx context.Context, dictionary []byte) (map[string]string, error) {
+	aliases,definitions,err:=parsePDFColorSpaceResourceDefinitionsContext(ctx,dictionary)
+	if err!=nil{return nil,err}
+	if len(definitions)!=0{return nil,ErrInvalidOptions}
+	return aliases,nil
 }
 
 // validatePDFContentObjectNestingContext checks the paired structural
@@ -1745,9 +1857,18 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			if len(operands) == 0 || !allPDFNumberOperands(operands) {
 				return ErrInvalidOptions
 			}
-			if components, known := pdfBuiltinColorSpaceComponentCount(colorSpace); known && len(operands) != components {
-				return ErrInvalidOptions
+			components, known := pdfBuiltinColorSpaceComponentCount(colorSpace)
+			if len(colorSpaceResourceMaps) > 1 {
+				if definition, exists := colorSpaceResourceMaps[1][strings.TrimPrefix(colorSpace, "/")]; exists {
+					components, known = definition.components, true
+					if definition.kind == "/Indexed" {
+						if !validPDFIntegerTokenInRange(operands[0], 0, int64(definition.hival)) { return ErrInvalidOptions }
+					} else if definition.kind == "/Separation" && !allPDFNumberOperandsInRange(operands, 0, 1) {
+						return ErrInvalidOptions
+					}
+				}
 			}
+			if known && len(operands) != components { return ErrInvalidOptions }
 			if colorSpace == "/Pattern" {
 				return ErrInvalidOptions
 			}
@@ -1769,10 +1890,18 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				}
 				patternName = true
 			}
-			if components, known := pdfBuiltinColorSpaceComponentCount(colorSpace); known &&
-				(len(operands) != components || patternName) {
-				return ErrInvalidOptions
+			components, known := pdfBuiltinColorSpaceComponentCount(colorSpace)
+			if len(colorSpaceResourceMaps) > 1 {
+				if definition, exists := colorSpaceResourceMaps[1][strings.TrimPrefix(colorSpace, "/")]; exists {
+					components, known = definition.components, true
+					if definition.kind == "/Indexed" {
+						if !validPDFIntegerTokenInRange(operands[0], 0, int64(definition.hival)) { return ErrInvalidOptions }
+					} else if definition.kind == "/Separation" && !allPDFNumberOperandsInRange(operands, 0, 1) {
+						return ErrInvalidOptions
+					}
+				}
 			}
+			if known && (len(operands) != components || patternName) { return ErrInvalidOptions }
 			if colorSpace == "/Pattern" && !patternName {
 				return ErrInvalidOptions
 			}
@@ -3989,13 +4118,25 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		validationStage = fmt.Sprintf("page %d ColorSpace resource dictionary validation", page.pageObject)
 		colorSpaceResources := make(map[string]string)
+		colorSpaceDefinitions := make(map[string]pdfColorSpaceDefinition)
 		colorSpaceKeyCount := countPDFDictionaryKeys(resourceDictionary, "ColorSpace")
 		if colorSpaceKeyCount > 1 { return fmt.Errorf("page %d has duplicate /ColorSpace resource dictionaries: %w", page.pageObject, ErrInvalidOptions) }
 		if colorSpaceKeyCount == 1 {
 			colorSpaceDictionary, colorSpaceErr := extractPDFDictionary(resourceDictionary, "ColorSpace")
 			if colorSpaceErr != nil { return fmt.Errorf("page %d: extract /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
-			colorSpaceResources, colorSpaceErr = parsePDFColorSpaceResourceDictionaryContext(ctx, colorSpaceDictionary)
+			colorSpaceResources, colorSpaceDefinitions, colorSpaceErr = parsePDFColorSpaceResourceDefinitionsContext(ctx, colorSpaceDictionary)
 			if colorSpaceErr != nil { return fmt.Errorf("page %d: parse /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
+			for _, definition := range colorSpaceDefinitions {
+				if definition.functionObject == 0 { continue }
+				functionBody, functionErr := objectBody(definition.functionObject)
+				if functionErr != nil || countPDFDictionaryKeys(functionBody, "FunctionType") != 1 {
+					return fmt.Errorf("page %d Separation tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
+				}
+				functionTypeStart, found := findUniquePDFDictionaryValueStart(functionBody, "FunctionType")
+				if !found || functionTypeStart >= len(functionBody) || (functionBody[functionTypeStart] != '0' && functionBody[functionTypeStart] != '2' && functionBody[functionTypeStart] != '3' && functionBody[functionTypeStart] != '4') {
+					return fmt.Errorf("page %d Separation tint function object %d has unsupported FunctionType: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
+				}
+			}
 		}
 		validationStage = fmt.Sprintf("page %d content stream validation", page.pageObject)
 		content, err := objectBody(page.contentObject)
@@ -4016,7 +4157,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if tokenErr != nil {
 			return fmt.Errorf("tokenize page %d content stream: %w", page.pageObject, tokenErr)
 		}
-		if err := validatePDFContentObjectNestingContext(ctx, contentTokens, colorSpaceResources); err != nil {
+		if err := validatePDFContentObjectNestingContext(ctx, contentTokens, colorSpaceResources, colorSpaceDefinitions); err != nil {
 			return fmt.Errorf("page %d content stream has unbalanced graphics-state or text-object operators: %w", page.pageObject, err)
 		}
 		fontResources := make(map[string]pdfFontResource, len(page.fonts))
