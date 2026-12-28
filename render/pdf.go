@@ -733,6 +733,57 @@ func decodePDFFlateSamples(compressedData []byte, expectedLength int) ([]byte, e
 	return decodePDFFlateSamplesContext(nil, compressedData, expectedLength)
 }
 
+// comparePDFFlateSamplesContext validates a complete zlib stream while comparing
+// decoded bytes directly against canonical samples. It avoids allocating a
+// second full-size decoded image buffer during PDF resource validation.
+// A mismatch index of -1 means the streams match.
+func comparePDFFlateSamplesContext(ctx context.Context, compressedData, expected []byte) (mismatch int, decodedByte byte, resultErr error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return -1, 0, err }
+	}
+	compressed := bytes.NewReader(compressedData)
+	reader, err := zlib.NewReader(compressed)
+	if err != nil { return -1, 0, err }
+	defer func() {
+		if closeErr := reader.Close(); resultErr == nil && closeErr != nil {
+			resultErr = closeErr
+		}
+	}()
+	var buffer [pdfContextWriteChunkSize]byte
+	mismatch = -1
+	for offset := 0; offset < len(expected); {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil { return -1, 0, err }
+		}
+		count := len(expected)-offset
+		if count > len(buffer) { count = len(buffer) }
+		n, readErr := io.ReadFull(pdfContextReader{ctx: ctx, reader: reader}, buffer[:count])
+		if readErr != nil { return -1, 0, readErr }
+		if mismatch < 0 {
+			for index := 0; index < n; index++ {
+				if buffer[index] != expected[offset+index] {
+					mismatch = offset+index
+					decodedByte = buffer[index]
+					break
+				}
+			}
+		}
+		offset += n
+	}
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return -1, 0, err }
+	}
+	var extra [1]byte
+	n, readErr := reader.Read(extra[:])
+	if n != 0 { return -1, 0, ErrInvalidOptions }
+	if readErr != io.EOF { 
+		if readErr == nil { return -1, 0, io.ErrNoProgress }
+		return -1, 0, readErr
+	}
+	if compressed.Len() != 0 { return -1, 0, ErrInvalidOptions }
+	return mismatch, decodedByte, nil
+}
+
 func decodePDFFlateSamplesContext(ctx context.Context, compressedData []byte, expectedLength int) ([]byte, error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -2634,28 +2685,24 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		return ErrInvalidOptions
 	}
-	// decodeFlateStream returns the exact decoded sample bytes from a
-	// validated direct-length Flate stream. Stream boundaries are derived
-	// from /Length, never by searching binary payloads for endstream.
-	decodeFlateStream := func(body []byte, expectedLength int) ([]byte, error) {
+	// compareFlateStream validates direct-length Flate streams and compares
+	// decoded samples without materializing a second full-size byte slice.
+	decodeFlateStream := func(body, expected []byte) (int, byte, error) {
 		lengthIndex, lengthFound := findPDFLengthIndex(body)
 		streamStart, streamFound := findPDFStreamStart(body)
 		if !lengthFound || !streamFound || lengthIndex > streamStart {
-			return nil, ErrInvalidOptions
+			return -1, 0, ErrInvalidOptions
 		}
 		declared, _, lengthErr := parsePDFDirectLength(body, lengthIndex, streamStart)
-		if lengthErr != nil { return nil, ErrInvalidOptions }
-
+		if lengthErr != nil { return -1, 0, ErrInvalidOptions }
 		start := streamStart
 		end := start + declared
 		if end < start || end > len(body) {
-			return nil, ErrInvalidOptions
+			return -1, 0, ErrInvalidOptions
 		}
-		// bytes.Reader implements io.ByteReader. zlib therefore leaves any
-		// bytes after the first complete zlib member unread, allowing us to
-		// reject trailing garbage and concatenated members rather than silently
-		// accepting a valid prefix of the declared PDF stream payload.
-		return decodePDFFlateSamplesContext(ctx, body[start:end], expectedLength)
+		// bytes.Reader implements io.ByteReader, allowing the comparison helper
+		// to reject trailing garbage and concatenated zlib members.
+		return comparePDFFlateSamplesContext(ctx, body[start:end], expected)
 	}
 	type pdfObjectExtent struct {
 		number int
@@ -3405,42 +3452,17 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				validateStreamLength(body) != nil {
 				return ErrInvalidOptions
 			}
-			decodedSamples, decodeErr := decodeFlateStream(body, len(sourceSamples))
+			mismatch, decodedByte, decodeErr := decodeFlateStream(body, sourceSamples)
 			if decodeErr != nil {
 				if ctx != nil {
-					if contextErr := ctx.Err(); contextErr != nil {
-						return contextErr
-					}
+					if contextErr := ctx.Err(); contextErr != nil { return contextErr }
 				}
 				return fmt.Errorf("image object %d decoded samples: %v: %w", image.ObjectNumber, decodeErr, ErrInvalidOptions)
 			}
-			samplesMatch, compareErr := pdfBytesEqualContext(ctx, decodedSamples, sourceSamples)
-			if compareErr != nil {
-				return compareErr
-			}
-			if !samplesMatch {
-				mismatch := 0
-				limit := len(decodedSamples)
-				if len(sourceSamples) < limit {
-					limit = len(sourceSamples)
-				}
-				for mismatch < limit && decodedSamples[mismatch] == sourceSamples[mismatch] {
-					if mismatch&32767 == 0 && ctx != nil {
-						if contextErr := ctx.Err(); contextErr != nil {
-							return contextErr
-						}
-					}
-					mismatch++
-				}
-				var decodedByte, expectedByte any = "<end>", "<end>"
-				if mismatch < len(decodedSamples) {
-					decodedByte = fmt.Sprintf("%02x", decodedSamples[mismatch])
-				}
-				if mismatch < len(sourceSamples) {
-					expectedByte = fmt.Sprintf("%02x", sourceSamples[mismatch])
-				}
-				return fmt.Errorf("image object %d decoded samples do not match source samples (decoded=%d bytes, source=%d bytes, first mismatch at byte %d: decoded=%v source=%v): %w",
-					image.ObjectNumber, len(decodedSamples), len(sourceSamples), mismatch, decodedByte, expectedByte, ErrInvalidOptions)
+			if mismatch >= 0 {
+				expectedByte := sourceSamples[mismatch]
+				return fmt.Errorf("image object %d decoded samples do not match source samples (%d bytes, first mismatch at byte %d: decoded=%02x source=%02x): %w",
+					image.ObjectNumber, len(sourceSamples), mismatch, decodedByte, expectedByte, ErrInvalidOptions)
 			}
 			if image.SoftMaskObjectNumber != 0 {
 				softMaskKeys := countPDFDictionaryKeys(body, "SMask")
@@ -3486,21 +3508,15 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 						maskSubtypeKeys, maskSubtypeValid, maskColorSpaceValid, maskBitsValid,
 						maskFilterValid, maskDimensionsValid, maskStreamErr, ErrInvalidOptions)
 				}
-				decodedMask, maskDecodeErr := decodeFlateStream(mask, len(image.Alpha))
+				maskMismatch, _, maskDecodeErr := decodeFlateStream(mask, image.Alpha)
 				if maskDecodeErr != nil {
 					if ctx != nil {
-						if contextErr := ctx.Err(); contextErr != nil {
-							return contextErr
-						}
+						if contextErr := ctx.Err(); contextErr != nil { return contextErr }
 					}
 					return fmt.Errorf("image object %d soft-mask object %d decoded samples do not match source alpha: %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
 				}
-				maskMatches, compareErr := pdfBytesEqualContext(ctx, decodedMask, image.Alpha)
-				if compareErr != nil {
-					return compareErr
-				}
-				if !maskMatches {
+				if maskMismatch >= 0 {
 					return fmt.Errorf("image object %d soft-mask object %d decoded samples do not match source alpha: %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, ErrInvalidOptions)
 				}
