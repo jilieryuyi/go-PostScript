@@ -3023,6 +3023,61 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 	})}
 }
 
+func TestImageDictionarySupportsTwelveBitSamples(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		width, height int
+		want []color.RGBA
+	}{
+		{
+			name: "DeviceGray rows are independently byte aligned",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource <abc01230> put image",
+			width: 1, height: 2, want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
+		},
+		{
+			name: "DeviceRGB samples straddle byte boundaries",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource <123abcfff0> put image",
+			width: 1, height: 1, want: []color.RGBA{{R:18,G:171,B:255,A:255}},
+		},
+		{
+			name: "DeviceN two-channel TintTransform consumes 12-bit samples",
+			source: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource <800fff> put image",
+			width: 1, height: 1, want: []color.RGBA{{G:255,A:255}},
+		},
+		{
+			name: "DeviceGray procedure source supplies 12-bit rows",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <abc01230> } put image",
+			width: 1, height: 2, want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(test.width, test.height)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			operations := state.ImageOperations()
+			if len(operations) != 1 { t.Fatalf("image operation count = %d; want 1", len(operations)) }
+			pixels := operations[0].Pixels
+			for index, want := range test.want {
+				x, y := index%test.width, index/test.width
+				if got := pixels.RGBAAt(x,y); got != want { t.Errorf("pixel (%d,%d) = %+v; want %+v",x,y,got,want) }
+			}
+		})
+	}
+}
+
 func TestImageOperatorSupportsLevelTwoDecodeDictionaries(t *testing.T) {
 	tests := []struct {
 		name string
