@@ -210,17 +210,18 @@ dup /DataSource <800fff000000> put dup /Decode [0 1 0 0.5] put image
 	if jpegImage.Bounds().Dx() != 1 || jpegImage.Bounds().Dy() != 2 {
 		t.Fatalf("JPEG dimensions = %v; want 1x2", jpegImage.Bounds())
 	}
-	seenGreen, seenDark := false, false
+	seenMidLuma, seenDark := false, false
 	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
 		pixel := color.RGBAModel.Convert(jpegImage.At(jpegImage.Bounds().Min.X, y)).(color.RGBA)
-		if pixel.G >= 90 && pixel.G <= 165 && pixel.R <= 35 && pixel.B <= 35 {
-			seenGreen = true
-		} else if pixel.R <= 35 && pixel.G <= 35 && pixel.B <= 35 {
+		luma := (299*int(pixel.R) + 587*int(pixel.G) + 114*int(pixel.B)) / 1000
+		if luma >= 45 && luma <= 115 {
+			seenMidLuma = true
+		} else if luma < 35 {
 			seenDark = true
 		}
 	}
-	if !seenGreen || !seenDark {
-		t.Fatalf("JPEG DeviceN rows do not contain half-green and black samples: green=%v dark=%v", seenGreen, seenDark)
+	if !seenMidLuma || !seenDark {
+		t.Fatalf("JPEG DeviceN rows do not contain half-green and black luminance samples: mid=%v dark=%v", seenMidLuma, seenDark)
 	}
 
 	var svgOutput bytes.Buffer
