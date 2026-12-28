@@ -6946,3 +6946,18 @@
 - **Code:** render/pdf.go, validatePDFCalculatorStackEffectContext and isPDFCalculatorFunctionOperator; render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
 - **Boundary:** This is static validation for a deliberately limited scalar/operator subset, not a calculator interpreter. It does not evaluate numeric values, prove division/domain safety, enforce the function Domain/Range against runtime results, or support arrays, strings, names, or dynamic stack operators. Numeric compatibility is conservatively joined at control-flow branches. Do not claim complete PDF FunctionType 4 execution.
 - **Next:** Add safe literal-value propagation for arithmetic and comparison operations to validate constant branch conditions and catch statically provable invalid numeric operations; keep unknown runtime values conservative. Then validate FunctionType 3 child-function Domain/Range compatibility.
+
+
+## Increment 5277 — PDF FunctionType 4 constant propagation and numeric safety
+
+- [x] Preserve finite numeric literal values and known boolean literal values in abstract calculator operands.
+- [x] Fold supported constant arithmetic, unary numeric operations, numeric comparisons, equality, and boolean operations where operands are known.
+- [x] Resolve statically known if/ifelse conditions and analyze only the reachable procedure; retain conservative two-path analysis for unknown conditions.
+- [x] Detect statically provable division/modulo by zero, invalid square roots/logarithms, non-finite arithmetic results, and out-of-range constant cvi conversions.
+- [x] Preserve known values through cvi/cvr and use PostScript-style nearest-integer rounding for negative half values.
+- [x] Add regression coverage for constant branches, arithmetic/comparison folding, zero divisors, invalid numeric domains, overflow, conversions, and conservative unknown runtime values.
+- [ ] Run gofmt, focused Type 4 tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: BOUNDED CONSTANT PROPAGATION IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source edits and regression tests are committed to main. This environment has not executed Go commands.
+- **Code:** render/pdf.go, validatePDFCalculatorStackEffectContext; render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
+- **Boundary:** Only statically known scalar values are folded. Unknown input-dependent values remain abstract; the validator does not execute calculator programs, prove all runtime numeric domains, clamp outputs to Range, or validate exact runtime results. Do not treat successful static analysis as a guarantee that every input in Domain is safe.
+- **Next:** Add output Range-aware constant checks using the already parsed FunctionType 4 Range array; then validate FunctionType 3 child-function Domain/Range arity and interval compatibility.
