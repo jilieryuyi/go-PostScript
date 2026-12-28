@@ -2166,9 +2166,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	scanOperations := 0
 	checkScanContext := func() bool {
 		scanOperations++
-		if scanOperations&1023 != 0 || ctx == nil || scanContextErr != nil {
+		if ctx == nil || scanContextErr != nil {
 			return scanContextErr == nil
 		}
+		// Callers invoke this checkpoint at byte offsets spaced 4 KiB apart.
+		// Check every invocation so a single large token cannot defer cancel.
 		scanContextErr = ctx.Err()
 		return scanContextErr == nil
 	}
@@ -2224,6 +2226,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			switch body[index] {
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+					if index&4095 == 0 && !checkScanContext() { return false }
 					index++
 				}
 			case '(':
@@ -2231,6 +2234,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				depth := 1
 				index++
 				for index < len(body) && depth > 0 {
+					if index&4095 == 0 && !checkScanContext() { return false }
 					switch body[index] {
 					case '\\':
 						index++
@@ -2337,6 +2341,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 			if body[first] == '%' {
 				for first < len(body) && body[first] != '\n' && body[first] != '\r' {
+					if first&4095 == 0 && !checkScanContext() { return count }
 					first++
 				}
 				continue
@@ -2363,6 +2368,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				nesting := 1
 				index++
 				for index < len(body) && nesting > 0 {
+					if index&4095 == 0 && !checkScanContext() { return count }
 					switch body[index] {
 					case '\\':
 						index++
@@ -2386,6 +2392,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				} else {
 					index++
 					for index < len(body) && body[index] != '>' {
+					if index&4095 == 0 && !checkScanContext() { return count }
 						index++
 					}
 					if index < len(body) {
