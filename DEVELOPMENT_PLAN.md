@@ -7098,8 +7098,8 @@
 - [x] Require each Colorants key to match a declared DeviceN colorant and its Separation colorant name.
 - [x] Reject duplicate/unknown attribute keys, malformed dictionaries, unsupported Process/MixingHints semantics, and non-Separation Colorants values.
 - [x] Add parser regressions and fuzz seeds for attributes dictionaries.
-- [ ] Extend object-role ownership validation to Tint Function objects referenced by nested Colorants Separation definitions.
+- [x] Retain nested Colorants Separation definitions and register their Tint Function objects with the page-level object-role validator.
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
-- **Status: CORE ATTRIBUTES SUBSET IMPLEMENTED / LOCAL VALIDATION PENDING.** Only Subtype and Colorants are supported; Process and MixingHints remain intentionally unsupported.
+- **Status: ATTRIBUTES PARSING AND NESTED TINT ROLE INTEGRATION IMPLEMENTED / LOCAL VALIDATION PENDING.** Only Subtype and Colorants are supported; Process and MixingHints remain intentionally unsupported.
 - **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`, `render/pdf_fuzz_test.go`.
-- **Next:** Integrate nested Colorants Tint Function references into the page-level PDF object-role registry, then add end-to-end object-table fixtures for valid and conflicting Colorants functions.
+- **Next:** Add end-to-end PDF object-table fixtures for valid Colorants mappings and nested Tint Function role collisions.
