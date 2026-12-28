@@ -3386,6 +3386,33 @@ func TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted(
 	}
 }
 
+func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitRows(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(32, 8, 256)
+	if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <abc012> () } put image"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	operations := state.ImageOperations()
+	if len(operations) != 1 { t.Fatalf("image operations = %d; want 1", len(operations)) }
+	pixels := operations[0].Pixels
+	if got := pixels.RGBAAt(0, 0); got != (color.RGBA{R: 171, G: 171, B: 171, A: 255}) {
+		t.Fatalf("complete 12-bit row pixel = %+v; want gray 171", got)
+	}
+	if got := pixels.RGBAAt(0, 1).A; got != 0 {
+		t.Fatalf("incomplete 12-bit row alpha = %d; want transparent", got)
+	}
+}
+
 func TestImageDictionaryProcedureDataSourceRejectsNonStringChunks(t *testing.T) {
 	surface, err := raster.NewSurface(1, 1)
 	if err != nil {
