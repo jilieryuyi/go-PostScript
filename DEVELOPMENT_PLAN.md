@@ -1,3 +1,14 @@
+## Increment 5333 — PostScript DeviceN /None colorant semantics
+
+- [x] Accept repeated `/None` entries in DeviceN colorant arrays while rejecting `/All`, empty names, and duplicate ordinary names.
+- [x] Preserve `/None` tint positions for mixed DeviceN colorant lists and pass all declared tints to the alternate TintTransform.
+- [x] Suppress painting for all-`/None` DeviceN spaces without invoking the TintTransform or mutating the active paint color.
+- [x] Add graphics-state and VM integration regressions for mixed and all-`/None`` colorants, including path and image/mask no-output behavior.
+- [ ] Run `gofmt`, focused graphics/VM tests, `go test ./...`, and `go vet ./...` under Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION BLOCKED.** The source and regression changes are committed to `main`; the current execution environment has no repository checkout and cannot resolve github.com to obtain one. No test pass is claimed.
+- **Boundary:** `/None` remains a tint-transform input position when combined with real colorants. If every declared colorant is `/None`, the transform is not evaluated and all paint operations are suppressed. Arbitrary TintTransform procedures and direct spot-ink preservation remain outside the supported subset.
+- **Next:** Run exact-revision Go 1.26 validation and exercise DeviceN raster/vector image conversions against representative PS/EPS samples.
+
 ## Increment 5332 — independent image and soft-mask deduplication
 
 - [x] Add a three-page vector-PDF fixture that varies RGB and alpha independently.
