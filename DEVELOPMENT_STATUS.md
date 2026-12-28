@@ -1,3 +1,12 @@
+## Increment 5257 — CRLF PDF stream terminator regression (2026-12-28)
+
+- Extended the existing soft-mask stream-boundary test with a full-PDF CRLF terminator case.
+- The fixture inserts CR before LF, updates downstream object offsets, rewrites classic xref entries, and adjusts startxref; the declared payload length and binary payload remain unchanged.
+- The complete PDF resource-object validator is exercised.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local validation pass is claimed.
+- Next: Review content-stream validation boundaries and malformed token handling.
+
+
 ## Increment 5224 — repeated PDF dictionary-key benchmark (2026-12-28)
 
 - Added a dedicated benchmark for `validatePDFResourceObjectTypes` using 512 repeated `/Length` decoys distributed across comments and nested dictionaries in the stream object's dictionary.
