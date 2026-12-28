@@ -39981,3 +39981,119 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 	}
 }
 
+// TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends
+// verifies that a procedure-backed ImageType 1 source which ends in the middle
+// of its second scanline preserves the complete first row and leaves the
+// unavailable row transparent in raster, SVG, and PDF output.
+func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n" +
+		"%%BoundingBox: 0 0 2 2\\n" +
+		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceRGB put " +
+		"dup /DataSource { <000fff800fff0004001234> () } put " +
+		"dup /Decode [1 0 0 1 0 1] put image\\n%%EOF\\n")
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(incomplete 12-bit RGB image): %v", err)
+	}
+	decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := decodedPNG.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+		t.Fatalf("PNG bounds = %v; want 2x2", got)
+	}
+	opaquePixels := 0
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if color.NRGBAModel.Convert(decodedPNG.At(x, y)).(color.NRGBA).A == 0 {
+				continue
+			}
+			opaquePixels++
+		}
+	}
+	if opaquePixels != 2 {
+		t.Fatalf("PNG opaque pixel count = %d; want 2 complete samples", opaquePixels)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG(incomplete 12-bit RGB image): %v", err)
+	}
+	decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := decodedJPEG.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+		t.Fatalf("JPEG bounds = %v; want 2x2", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(incomplete 12-bit RGB image): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedPNG []byte
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			break
+		}
+		if embeddedPNG != nil {
+			break
+		}
+	}
+	if embeddedPNG == nil {
+		t.Fatalf("SVG contains no embedded PNG image: %s", svgOutput.String())
+	}
+	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	svgOpaquePixels := 0
+	for y := 0; y < svgImage.Bounds().Dy(); y++ {
+		for x := 0; x < svgImage.Bounds().Dx(); x++ {
+			_, _, _, alpha := svgImage.At(x, y).RGBA()
+			if alpha != 0 {
+				svgOpaquePixels++
+			}
+		}
+	}
+	if svgOpaquePixels != 2 {
+		t.Fatalf("SVG embedded PNG opaque pixel count = %d; want 2", svgOpaquePixels)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF(incomplete 12-bit RGB image): %v", err)
+	}
+	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+		t.Fatalf("PDF output has invalid header: %q", pdfOutput.Bytes()[:min(8, pdfOutput.Len())])
+	}
+	if !bytes.Contains(pdfOutput.Bytes(), []byte("/SMask")) {
+		t.Fatal("PDF output does not contain a soft mask for unavailable image pixels")
+	}
+}
