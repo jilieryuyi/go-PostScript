@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5325: rotated non-uniform image transform regression
+
+- Added an independent EPS integration case for a quarter-turn combined with unequal axis scales.
+- Added explicit SVG/PDF affine matrix expectations and a cross-backend transform comparison; also checks PNG/JPEG agreement and preservation of grayscale image samples in SVG/PDF.
+- No production renderer behavior changed. Go 1.26 focused/full tests and vet remain pending; no runtime pass is claimed.
+
 ## 2026-12-28 — Increment 5324: enforce source-identified SVG translation direction
 
 - Strengthened the multi-image EPS regression to require the second pixel-signature-identified source image's signed SVG X-translation delta to be +2, with zero Y delta. This rejects a mirrored -2 displacement that the previous absolute-value assertion accepted.
