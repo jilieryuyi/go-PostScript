@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5350: PDF sample digest cache benchmarks
+
+- Added BenchmarkPDFPageImageSampleDigestCache with 1 MiB and 4 MiB sample planes.
+- Compared uncached sample sharing against repeated sharing of the exact same immutable backing buffer through the digest cache. Both benchmark paths retain the canonical-plane equality check.
+- This is a measurement-only increment; no production behavior changed and no speedup is claimed before local execution.
+- **Status: BENCHMARK ADDED / MEASUREMENTS PENDING.** This editing environment has no local Go 1.26 checkout.
+- **Next:** Run the focused benchmark with -benchmem -count=5, then use measured CPU/allocation results to guide any cache optimization.
+
 ## 2026-12-29 — Increment 5347: DeviceN PDF image/soft-mask object graph
 
 - Added `TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph` in `render/devicen_image_test.go`.

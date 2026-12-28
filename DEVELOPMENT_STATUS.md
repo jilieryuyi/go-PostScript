@@ -1,3 +1,12 @@
+## Increment 5350 — benchmark repeated PDF image sample digest sharing
+
+- [x] Add 1 MiB and 4 MiB sample-plane benchmarks for uncached SHA-256 and repeated sharing of the same immutable backing buffer.
+- [x] Keep canonical-plane equality checks in both benchmark paths so the measurement isolates digest memoization rather than removing deduplication work.
+- [ ] Run the focused benchmarks with Go 1.26 and record ns/op, MB/s, and allocations before changing production behavior.
+- **Status: BENCHMARK ADDED / MEASUREMENTS PENDING.** No local Go 1.26 execution environment is available here; no performance gain is claimed.
+- **Boundary:** Benchmarks use one 1-row sample plane and repeatedly reference the same immutable buffer. They do not model multi-page allocation churn, alpha/RGB plane mixes, collision-heavy inputs, or end-to-end PDF serialization.
+- **Next:** Run the focused benchmark with -benchmem and -count=5; use the results to decide whether further cache/index changes are justified.
+
 ## Increment 5349 — PDF image sample digest cache lifecycle
 
 - [x] Add focused coverage for digest reuse when the same immutable sample backing buffer is shared repeatedly.

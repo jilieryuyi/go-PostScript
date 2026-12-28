@@ -692,3 +692,44 @@ func TestPDFPageImageSampleSetCancellationDoesNotMutateIndexes(t *testing.T) {
 		t.Fatal("canceled sample-plane sharing must not mutate indexes")
 	}
 }
+
+
+// BenchmarkPDFPageImageSampleDigestCache compares repeated sample-plane sharing
+// with and without the per-buffer digest cache. Both paths still perform the
+// canonical-plane equality check; the difference is whether SHA-256 is
+// recomputed for the same immutable backing buffer.
+func BenchmarkPDFPageImageSampleDigestCache(b *testing.B) {
+	for _, size := range []int{1 << 20, 4 << 20} {
+		name := fmt.Sprintf("%dMiB", size>>20)
+		samples := make([]byte, size)
+		for i := range samples {
+			samples[i] = byte(i*31 + i/251)
+		}
+		b.Run(name+"/uncached", func(b *testing.B) {
+			index := make(map[[32]byte][]pdfImageSamplePlaneReference)
+			b.SetBytes(int64(len(samples)))
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, _, err := sharePDFImageSamplePlaneWithDigestContext(nil, index, size, 1, samples); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+		b.Run(name+"/cached-same-buffer", func(b *testing.B) {
+			set := newPDFPageImageSampleSet()
+			index := make(map[[32]byte][]pdfImageSamplePlaneReference)
+			if _, _, err := set.shareSamplePlaneContext(context.Background(), index, size, 1, samples); err != nil {
+				b.Fatal(err)
+			}
+			b.SetBytes(int64(len(samples)))
+			b.ReportAllocs()
+			b.ResetTimer()
+			for i := 0; i < b.N; i++ {
+				if _, _, err := set.shareSamplePlaneContext(context.Background(), index, size, 1, samples); err != nil {
+					b.Fatal(err)
+				}
+			}
+		})
+	}
+}
