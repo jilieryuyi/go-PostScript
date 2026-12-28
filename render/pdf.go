@@ -4683,7 +4683,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			sampleDigest, alphaDigest := image.sampleDigest, image.alphaDigest
 			if !image.sampleDigestsValid {
 				sampleDigest = sha256.Sum256(samples)
-				alphaDigest = sha256.Sum256(image.Alpha)
+				alphaDigest = [32]byte{}
+				if len(image.Alpha) > 0 {
+					alphaDigest = sha256.Sum256(image.Alpha)
+				}
 			}
 			digest := pdfImageResourceDigestFromDigests(
 				image.Width, image.Height, image.ColorSpace, sampleDigest, alphaDigest, len(image.Alpha) > 0,
@@ -5670,8 +5673,12 @@ func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
 }
 
 func pdfImageResourceDigestWithColorSpace(width, height int, colorSpace graphics.ImageColorSpace, samples, alpha []byte) [32]byte {
+	var alphaDigest [32]byte
+	if len(alpha) > 0 {
+		alphaDigest = sha256.Sum256(alpha)
+	}
 	return pdfImageResourceDigestFromDigests(
-		width, height, colorSpace, sha256.Sum256(samples), sha256.Sum256(alpha), len(alpha) > 0,
+		width, height, colorSpace, sha256.Sum256(samples), alphaDigest, len(alpha) > 0,
 	)
 }
 
