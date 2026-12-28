@@ -14551,6 +14551,10 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, Interpolate: false}}},
 			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, Interpolate: true}}},
 		}, count: 7, wantErr: true},
+		{name: "shared image object changes soft mask reference", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 9}}},
+		}, count: 9, wantErr: true},
 
 		{name: "shared soft mask changes alpha samples", resources: []pdfVectorPageResources{
 			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
