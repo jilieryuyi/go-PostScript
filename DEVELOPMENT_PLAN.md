@@ -1,3 +1,15 @@
+## Increment 5209 — exact raster PDF resource counts under digest collisions
+
+- [x] Identify that digest-map key counts are not equivalent to canonical PDF object counts: a single digest bucket can contain multiple distinct resources after full-pixel collision checks.
+- [x] Track unique raster image and soft-mask object counts at the exact point where each canonical object number is assigned; use these counts to size payload maps.
+- [x] Add a private digest-injectable raster builder seam while keeping the public/internal production entry point wired to the normal SHA-256 digest implementation.
+- [x] Add a forced-collision regression with four translucent pages: three distinct RGB images, two distinct alpha planes, and one exact repeated image; assert exactly three DeviceRGB and two DeviceGray image XObjects.
+- [ ] Run gofmt, focused collision/resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: EXACT RESOURCE OBJECT COUNTS AND RASTER DIGEST-COLLISION REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `buildRasterPagesPDFWithDigestContext`; `render/render_test.go`, `TestBuildRasterPagesPDFDigestCollisionsKeepCanonicalObjectCounts`.
+- **Rationale:** Digest buckets are lookup structures, not a count of unique canonical resources. Counting at object creation keeps payload-map capacity estimates correct even when forced collisions place distinct resources in the same bucket.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local formatting, test, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5208 — bounded raster PDF index capacity and scaling benchmark
 
 - [x] Reconcile raster digest-index allocation with the vector PDF serializer's existing bounded initial-capacity policy.
