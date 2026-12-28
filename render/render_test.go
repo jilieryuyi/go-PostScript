@@ -18208,11 +18208,17 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 	alphaAlias := alpha
 	alphaAlias.Name = "ImAlphaB"
 	alphaAlias.Interpolate = true
+	alphaRepeat := alpha
+	alphaRepeat.Name = "ImAlphaARepeat"
+	alphaAliasRepeat := alphaAlias
+	alphaAliasRepeat.Name = "ImAlphaBRepeat"
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
 		{content: []byte("/ImRGB Do\n"), images: []pdfImageResource{rgb}},
 		{content: []byte("/ImGray Do\n"), images: []pdfImageResource{gray}},
 		{content: []byte("/ImAlphaA Do\n"), images: []pdfImageResource{alpha}},
 		{content: []byte("/ImAlphaB Do\n"), images: []pdfImageResource{alphaAlias}},
+		{content: []byte("/ImAlphaARepeat Do\n"), images: []pdfImageResource{alphaRepeat}},
+		{content: []byte("/ImAlphaBRepeat Do\n"), images: []pdfImageResource{alphaAliasRepeat}}
 	}, 1, 1)
 	if err != nil {
 		t.Fatalf("build multi-page PDF with RGB, Gray, and alpha images: %v", err)
@@ -18226,10 +18232,10 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 	if got := strings.Count(string(pdf), "/Interpolate true"); got != 1 {
 		t.Fatalf("interpolated image dictionary count = %d; want only the second alpha-bearing image", got)
 	}
-	if !bytes.Contains(pdf, []byte("/Count 4")) {
-		t.Fatal("PDF page tree does not retain all four image pages")
+	if !bytes.Contains(pdf, []byte("/Count 6")) {
+		t.Fatal("PDF page tree does not retain all six image pages")
 	}
-	for _, name := range []string{"ImRGB", "ImGray", "ImAlphaA", "ImAlphaB"} {
+	for _, name := range []string{"ImRGB", "ImGray", "ImAlphaA", "ImAlphaB", "ImAlphaARepeat", "ImAlphaBRepeat"} {
 		if !bytes.Contains(pdf, []byte("/"+name+" Do")) {
 			t.Errorf("page content does not contain /%s Do", name)
 		}
@@ -18250,6 +18256,12 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 	firstImage, secondImage := resourceObject("ImAlphaA"), resourceObject("ImAlphaB")
 	if firstImage == secondImage {
 		t.Fatalf("alpha-bearing image objects = %s and %s; want separate objects for different interpolation flags", firstImage, secondImage)
+	}
+	if repeated := resourceObject("ImAlphaARepeat"); repeated != firstImage {
+		t.Fatalf("repeated non-interpolated alpha image object = %s; want canonical object %s", repeated, firstImage)
+	}
+	if repeated := resourceObject("ImAlphaBRepeat"); repeated != secondImage {
+		t.Fatalf("repeated interpolated alpha image object = %s; want canonical object %s", repeated, secondImage)
 	}
 	imageDictionary := func(objectNumber string) string {
 		t.Helper()
