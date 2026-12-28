@@ -6046,3 +6046,16 @@
 - **Status: REQUIRED FONT DICTIONARY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, Type1 font resource validation; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Scope:** Optional `/ToUnicode` absence semantics and nested Encoding dictionary validation are preserved. No runtime performance claim is made.
+
+
+## Increment 5233 — consolidate PDF page dictionary validation (2026-12-28)
+
+- [x] Replace separate count-plus-value scans for required page `/Type`, `/Parent`, and `/Contents` entries with unique-key value matching.
+- [x] Preserve page resource-category parsing as the authoritative validation for the required `/Resources` dictionary and each resource category.
+- [x] Add regression cases rejecting duplicate top-level page `/Parent` and `/Contents` keys.
+- [x] Retain existing incorrect-parent, nested-resource, duplicate-resource-category, and duplicate-resource-name coverage.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go` and focused PDF page/resource validation tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: REQUIRED PAGE DICTIONARY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, page dictionary validation in `validatePDFResourceObjectTypes`; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Scope:** Resource category parsing continues to enforce presence and uniqueness of `/Resources` and category keys. No runtime performance claim is made.
