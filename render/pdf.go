@@ -2334,6 +2334,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		// while ordinary indirect-object bodies begin with an explicit <<.
 		first := 0
 		for first < len(body) {
+			if first&4095 == 0 && !checkScanContext() { return count }
 			if body[first] == 0 || body[first] == '\t' || body[first] == '\n' ||
 				body[first] == '\f' || body[first] == '\r' || body[first] == ' ' {
 				first++
