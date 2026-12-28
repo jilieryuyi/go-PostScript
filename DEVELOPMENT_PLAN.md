@@ -6059,3 +6059,16 @@
 - **Status: REQUIRED PAGE DICTIONARY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, page dictionary validation in `validatePDFResourceObjectTypes`; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Scope:** Resource category parsing continues to enforce presence and uniqueness of `/Resources` and category keys. No runtime performance claim is made.
+
+
+## Increment 5234 — reuse extracted PDF page resources (2026-12-28)
+
+- [x] Extract the page-level `/Resources` dictionary once per page rather than once for each Font, ExtGState, and XObject category.
+- [x] Re-wrap the extracted dictionary fragment once and pass the same immutable byte slice to all three category parsers.
+- [x] Preserve each category's independent top-level key count, syntax validation, entry parsing, and expected-resource comparison.
+- [x] Preserve missing/malformed `/Resources` rejection at the page boundary.
+- [ ] Run `gofmt -w render/pdf.go` and focused PDF resource validation tests covering Font, ExtGState, XObject, nested dictionaries, and duplicate categories.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: PAGE RESOURCE DICTIONARY EXTRACTION REUSED ACROSS THREE CATEGORIES / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `validatePDFResourceObjectTypes` local `parseResourceDictionary` closure and per-page resource validation.
+- **Scope:** Category parsing remains independent; only the common enclosing `/Resources` extraction and delimiter restoration are shared. No runtime performance claim is made.
