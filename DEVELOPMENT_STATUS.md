@@ -7279,3 +7279,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added parser regressions for missing nested function objects, nonzero generations, duplicate Colorants names, and comments containing dictionary delimiter decoys. The Colorants scanner now skips comments and passes the inner dictionary entries to the resource parser. Fixed an accidental Separation struct literal that referenced the DeviceN-only attributeFunctions field, and removed a call to a validator-local dictionary extractor from the standalone attributes parser.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Source and test commits were read back from GitHub. The local environment still has Go 1.23.2 rather than the required Go 1.26 and no local checkout; gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Expand Colorants coverage for multiple colorants and shared/indirect definitions, then assess strict, bounded support for DeviceN Process and MixingHints.
+
+
+## 2026-12-28 — Increment 5290: multi-colorant and indirect Colorants coverage
+
+- Expanded the end-to-end DeviceN PDF fixture to declare Cyan and Magenta, with two independent Separation Colorants Tint Functions. The primary DeviceN FunctionType 0 now exercises two input dimensions and four sampled values. The page-object alias negative case still includes a second valid Colorants function.
+- Added an indirect Colorants definition test in which both Colorants dictionary entries resolve to separate Separation arrays, which in turn resolve to independent Type 2 Tint Function objects. The test verifies both nested function references are retained.
+- **Status: TESTS ADDED / LOCAL VALIDATION PENDING.** Go 1.23.2 is installed while the project requires Go 1.26 and no local checkout is available; gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
+- **Next:** Add a complete PDF fixture with indirect Colorants Separation arrays and test shared Tint Function references.
