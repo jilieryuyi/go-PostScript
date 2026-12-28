@@ -19319,3 +19319,10 @@ The initial inventory note overstated the object package production-file count. 
 
 - Added per-scenario expected XObject counts to BenchmarkBuildRasterPagesPDFSoftMaskReuse: identical image+mask reuse expects 2 total image objects and 1 mask; distinct images with shared mask expects 3 total image objects and 1 mask; distinct images with distinct masks expects 16 total image objects and 8 masks. Each benchmark iteration now fails if serialized counts differ, ensuring the emitted resource metrics are checked against the intended fixture semantics.
 - Exact-revision full-suite validation and benchmark measurements remain pending; no Go tests or benchmark runs were executed in this environment.
+
+
+## 2026-12-28 — Symbol fixture operand-stack correction
+
+- Audited the explicit Symbol Encoding setup expression against PostScript stack semantics. The sequence starts with `/Symbol findfont dup /Encoding get`, which leaves `[font-dictionary, encoding-array]`; each `dup code /glyph put` preserves those two operands.
+- The previous `pop exch pop` discarded the array and then attempted `exch` with only the font dictionary left. Replaced it with a single `pop`, preserving exactly the font dictionary required by `12 scalefont setfont`.
+- This corrects the test fixture only; Unicode mapping behavior and production rendering policy are unchanged. Exact-revision Go validation remains pending.
