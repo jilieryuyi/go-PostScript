@@ -15389,10 +15389,12 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 		{content: []byte("/First Do\n"), images: []pdfImageResource{{
 			Name: "First", Width: 2, Height: 1, RGB: []byte{10, 20, 30, 40, 50, 60},
 			Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			Interpolate: false,
 		}}},
 		{content: []byte("/Second Do\n"), images: []pdfImageResource{{
 			Name: "Second", Width: 2, Height: 1, RGB: []byte{70, 80, 90, 100, 110, 120},
 			Alpha: append([]byte(nil), alpha...), ColorSpace: graphics.ImageColorSpaceRGB,
+			Interpolate: true,
 		}}},
 	}
 	output, err := buildVectorPagesPDF(pages, 10, 10)
@@ -15451,6 +15453,12 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 	secondMask := softMaskReference(secondImage)
 	if firstMask <= 0 || firstMask != secondMask {
 		t.Fatalf("soft-mask objects = %d and %d; want one shared positive object", firstMask, secondMask)
+	}
+	if body := objectBody(firstImage); countPDFDictionaryKeys(body, "Interpolate") != 0 {
+		t.Errorf("non-interpolated image unexpectedly has /Interpolate: %s", body)
+	}
+	if body := objectBody(secondImage); !pdfDictionaryEntryMatches(body, "Interpolate", []string{"true"}) {
+		t.Errorf("interpolated image does not preserve /Interpolate true: %s", body)
 	}
 	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstImage))); got != 1 {
 		t.Errorf("first image object definition count = %d; want 1", got)
