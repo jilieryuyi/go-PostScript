@@ -20,6 +20,8 @@ func FuzzPDFColorSpaceArrayDefinition(f *testing.F) {
 		"[/DeviceN [/Cyan] /DeviceGray 12 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 13 0 R] >> >>]",
 		"[/DeviceN [/Cyan] /DeviceGray 12 0 R << /Colorants << /SpotOrange [/Separation /SpotOrange /DeviceGray 13 0 R] >> >>]",
 		"[/DeviceN [/Cyan] /DeviceGray 12 0 R << >>]",
+		"[/DeviceN [/Cyan] /DeviceGray 12 0 R 14 0 R]",
+		"[/DeviceN [/Cyan] /DeviceGray 12 0 R << /Colorants 15 0 R >>]",
 		"[/DeviceN [/Cyan /Magenta] /DeviceGray 12 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 13 0 R] /Magenta [/Separation /Magenta /DeviceGray 13 0 R] >> >>]",
 		"[/Indexed /DeviceRGB 255 <00>]",
 		"[/Separation /Spot /DeviceGray 0 0 R]",
