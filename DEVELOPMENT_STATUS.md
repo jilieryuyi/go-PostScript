@@ -6884,3 +6884,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Applied validPDFClassicXrefOffset to resource-object and indirect-reference validation, extending the shared ten-digit classic-xref boundary beyond output sizing and xref-table parsing.
 - Added regression coverage for negative/zero xref boundaries and disconnected cyclic indirect-object groups, which must remain unreachable from the catalog root and be rejected.
 - Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
+
+## 2026-12-28 — Post-serialization PDF page resource-name validation
+
+- The PDF resource validator now extracts the exact direct-length content-stream payload and tokenizes the emitted operators after serialization.
+- Added page-local consistency checks for Tf font names, Do XObject names, and gs ExtGState names. Content streams with unsupported filters are rejected in this serializer-specific validation path rather than tokenizing compressed bytes.
+- Added regressions that mutate valid content streams to reference missing font, image, and ExtGState resources.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
