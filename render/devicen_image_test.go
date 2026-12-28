@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"fmt"
 	"encoding/base64"
 	"encoding/xml"
 	"image"
