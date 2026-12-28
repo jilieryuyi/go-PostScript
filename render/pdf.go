@@ -2162,8 +2162,21 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		image.Name, image.ObjectNumber = reference.Name, reference.ObjectNumber
 		return image, true
 	}
+	var scanContextErr error
+	scanOperations := 0
+	checkScanContext := func() bool {
+		scanOperations++
+		if scanOperations&1023 != 0 || ctx == nil || scanContextErr != nil {
+			return scanContextErr == nil
+		}
+		scanContextErr = ctx.Err()
+		return scanContextErr == nil
+	}
 	validationStage := "initial PDF object table validation"
 	defer func() {
+		if scanContextErr != nil {
+			validationErr = scanContextErr
+		}
 		if validationErr != nil {
 			validationErr = fmt.Errorf("PDF resource validation stage %q: %w", validationStage, validationErr)
 		}
@@ -2207,6 +2220,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		// This makes the candidate test independent of where the token falls
 		// relative to escaped delimiters and nested parentheses.
 		for index := 0; index < len(body); {
+			if index&4095 == 0 && !checkScanContext() { return false }
 			switch body[index] {
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
@@ -2247,6 +2261,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return false
 		}
 		for index := 0; index <= target; {
+			if index&4095 == 0 && !checkScanContext() { return false }
 			switch body[index] {
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
@@ -2333,6 +2348,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		expectingKey := true
 		for index := 0; index < len(body); {
+			if index&4095 == 0 && !checkScanContext() { return count }
 			switch body[index] {
 			case 0, '\t', '\n', '\f', '\r', ' ':
 				// PDF whitespace separates a dictionary key from its value.
@@ -2445,6 +2461,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			depth = 1
 		}
 		for index := 0; index < target; {
+			if index&4095 == 0 && !checkScanContext() { return false }
 			switch body[index] {
 			case 0, '\t', '\n', '\f', '\r', ' ':
 				index++
@@ -2540,6 +2557,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	}
 	findPDFDictionaryKey := func(body []byte, key string) int {
 		for candidate := 0; candidate < len(body); candidate++ {
+			if candidate&4095 == 0 && !checkScanContext() { return -1 }
 			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
 				continue
 			}
@@ -2679,6 +2697,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	findPDFStreamStart := func(body []byte) (int, bool) {
 		streamToken := []byte("stream")
 		for searchFrom := 0; searchFrom <= len(body)-len(streamToken); {
+			if !checkScanContext() { return 0, false }
 			candidate := bytes.Index(body[searchFrom:], streamToken)
 			if candidate < 0 {
 				return 0, false
