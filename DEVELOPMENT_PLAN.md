@@ -5866,6 +5866,7 @@
 - **Validation:** No Go commands were executed in the GitHub editing environment. Run gofmt, PDF stream-token regressions, full `go test ./... -json -timeout=300s`, `go vet ./...`, and the relevant PDF resource-validation benchmarks locally.
 
 ## Increment 5218 — scan PDF stream syntax incrementally
+- Payload-boundary tracking is activated only for a stream token at top-level syntax depth; `stream` values nested in arrays or dictionaries must not suppress discovery of the actual top-level operator.
 
 - Replaced per-candidate rescanning from byte zero with a per-object lexical scanner that retains its cursor plus array/dictionary nesting depths while candidates are visited in ascending order.
 - Literal strings (including nested/escaped delimiters and CRLF continuations), comments, and hexadecimal strings are skipped once; malformed unmatched closers and unterminated strings/hex strings keep the scanner invalid.
