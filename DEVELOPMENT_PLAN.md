@@ -5845,3 +5845,13 @@
 - Strengthened the literal-string decoy regression to include nested parentheses and escaped delimiters.
 - Status: SCANNER SIMPLIFICATION AND REGRESSION UPDATE ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
+
+
+## Increment 5216 — exercise nested and continued PDF literal-string decoys
+
+- Corrected the stream-token decoy fixture so it contains genuinely nested parentheses, separately escaped parentheses, and a backslash-CRLF line continuation before the `stream` text.
+- The previous fixture escaped both parentheses and therefore did not actually exercise nested-string depth despite its description. The updated fixture now protects all three lexical cases in the full PDF resource-validation path.
+- No production parser behavior changed; this is a focused regression-quality correction for the scanner simplification in Increment 5215.
+- **Status: TEST FIXTURE UPDATED / EXACT-REVISION VALIDATION PENDING.**
+- **Code:** `render/context_cancel_test.go`, `TestPDFStreamKeywordSearchSkipsLiteralStringDecoy`.
+- **Validation:** The connected GitHub editing environment cannot execute Go commands. Run gofmt, the focused PDF stream-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` locally.
