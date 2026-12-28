@@ -6623,3 +6623,16 @@
 - **Test commit:** `157cf14d4b940d52df2e90a8ab26519f373939d6`.
 - **Rationale:** The preceding increment tested the alias/reference conversion in isolation. This increment carries that identity distinction through shared-object ownership validation across multiple pages, guarding against accidental coupling of page-local names and canonical image payloads.
 - **Validation boundary:** GitHub source editing only. No local formatting, Go tests, or vet command was executed; CI is not consulted.
+
+
+## Increment 5244 — same-page PDF image aliases
+
+- [x] Extend the existing PDF object-allocation regression table to cover one page exposing a shared image object under two distinct XObject resource names.
+- [x] Verify that repeated aliases with identical canonical samples are accepted without allocating a second image object.
+- [x] Verify that aliases claiming the same image object number with conflicting sample payloads are rejected.
+- [x] Keep the coverage in the existing render test file and avoid production changes where existing ownership validation already enforces the invariant.
+- [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestValidatePDFObjectAllocations$' -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` locally.
+- **Status: SAME-PAGE ALIAS REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.**
+- **Test commit:** `52040bb7984b2e0a78f265b70907644b9d3b5c49`.
+- **Rationale:** The previous increment covered page-local aliases across two pages. This adds the complementary case where one page exposes the same canonical image object through multiple names, protecting both the accepted sharing path and conflicting-payload rejection.
+- **Validation boundary:** GitHub source editing only. No local formatting, Go tests, or vet command was executed; CI is not consulted.
