@@ -7134,10 +7134,10 @@
 
 ## Increment 5291 — shared Colorants Tint Function ownership
 
-- [ ] Add a Colorants fixture where multiple Separation definitions intentionally reference one shared Tint Function object.
-- [ ] Verify shared Tint Function references are accepted as the same object role without duplicate ownership errors.
-- [ ] Verify a shared nested Tint Function still conflicts with a page/content/image role.
-- [ ] Add shared-reference and duplicate-role regression cases to the fuzz corpus where structurally useful.
+- [x] Add a Colorants fixture where multiple Separation definitions intentionally reference one shared Tint Function object.
+- [x] Verify shared Tint Function references are accepted as the same object role without duplicate ownership errors.
+- [x] Verify a shared nested Tint Function still conflicts with a page object role.
+- [x] Add shared-reference parser regression coverage and a shared Colorants fuzz seed.
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
-- **Status: PLANNED.** Existing role ownership semantics allow same-role sharing; this increment will prove it for Colorants definitions and retain cross-role rejection.
-- **Next:** Assess safe support for DeviceN Process and MixingHints dictionaries after shared-reference validation.
+- **Status: SHARED DIRECT/INDIRECT REFERENCES AND PAGE-ROLE COLLISION COVERED / LOCAL VALIDATION PENDING.** Repeated claims for the same object under `tint-function` are accepted; the shared object is still rejected when it aliases the page dictionary.
+- **Next:** Review the PDF DeviceN Process and MixingHints attribute model and decide whether to implement a safe subset or retain explicit rejection.
