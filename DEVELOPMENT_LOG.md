@@ -19326,3 +19326,11 @@ The initial inventory note overstated the object package production-file count. 
 - Audited the explicit Symbol Encoding setup expression against PostScript stack semantics. The sequence starts with `/Symbol findfont dup /Encoding get`, which leaves `[font-dictionary, encoding-array]`; each `dup code /glyph put` preserves those two operands.
 - The previous `pop exch pop` discarded the array and then attempted `exch` with only the font dictionary left. Replaced it with a single `pop`, preserving exactly the font dictionary required by `12 scalefont setfont`.
 - This corrects the test fixture only; Unicode mapping behavior and production rendering policy are unchanged. Exact-revision Go validation remains pending.
+
+
+## 2026-12-28 — Symbol fixture validation and same-variant PDF image reuse
+
+- Recorded the owner's passing focused Symbol vector round-trip test, full `go test ./... -json -timeout=300s`, and `go vet ./...` for the revision containing the Increment 4985 stack cleanup. The malformed partial `gofmt` paths and bare `go vet` command were invocation errors.
+- Extended `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages` with two more pages that repeat the same alpha-bearing image samples under the same interpolation settings, but use distinct page-local resource names.
+- New assertions require both repeated names to resolve to the original canonical image objects. Existing assertions still require false/true interpolation variants to remain distinct and reuse one identical soft-mask object.
+- Increment 4986's new test has not been run; the reported parent full-suite pass does not validate this extension.
