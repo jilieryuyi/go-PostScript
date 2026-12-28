@@ -209,6 +209,7 @@ type savedGraphicsState struct {
 	font Font
 	deviceColorSpace DeviceColorSpace
 	separationColorSpace *SeparationColorSpace
+	separationNoOutput bool
 }
 
 // State owns the current path, transform, paint colors, and target surface.
@@ -237,6 +238,7 @@ type State struct {
 	font Font
 	deviceColorSpace DeviceColorSpace
 	separationColorSpace *SeparationColorSpace
+	separationNoOutput bool
 }
 
 // NewState creates a graphics state bound to a raster surface.
@@ -307,6 +309,7 @@ func (s *State) SetDeviceColorSpace(space DeviceColorSpace) error {
 	case DeviceGrayColorSpace, DeviceRGBColorSpace, DeviceCMYKColorSpace:
 		s.deviceColorSpace = space
 		s.separationColorSpace = nil
+		s.separationNoOutput = false
 		return nil
 	default: return ErrInvalidDeviceColorSpace
 	}
@@ -318,6 +321,10 @@ func (s *State) CurrentDeviceColorSpace() DeviceColorSpace {
 }
 func (s *State) SetColor(components []float64) error {
 	if s == nil { return ErrNilSurface }
+	if s.separationNoOutput {
+		if len(components) != 1 || !finite(components[0]) || components[0] < 0 || components[0] > 1 { return ErrInvalidNumber }
+		return nil
+	}
 	if s.separationColorSpace != nil {
 		if len(components) != 1 {
 			return ErrInvalidColorComponentCount
@@ -584,6 +591,7 @@ func (s *State) Save() error {
 		font: s.font,
 		deviceColorSpace: s.deviceColorSpace,
 		separationColorSpace: cloneSeparationColorSpace(s.separationColorSpace),
+		separationNoOutput: s.separationNoOutput,
 	})
 	return nil
 }
@@ -614,6 +622,7 @@ func (s *State) Restore() error {
 	s.font = saved.font
 	s.deviceColorSpace = saved.deviceColorSpace
 	s.separationColorSpace = cloneSeparationColorSpace(saved.separationColorSpace)
+	s.separationNoOutput = saved.separationNoOutput
 	return nil
 }
 
@@ -765,6 +774,7 @@ func (s *State) DrawImageMaskWithColor(width, height int, polarity bool, imageMa
 	}
 	inverseCTM, ok := inverseAffine(s.ctm)
 	if !ok { return ErrInvalidImageMatrix }
+	if s.separationNoOutput { return nil }
 	deviceToImage := imageMatrix.Multiply(inverseCTM)
 	imageToDevice, ok := inverseAffine(deviceToImage)
 	if !ok { return ErrInvalidImageMatrix }
@@ -871,6 +881,7 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	if !ok {
 		return ErrInvalidImageMatrix
 	}
+	if s.separationNoOutput { return nil }
 	deviceToImage := imageMatrix.Multiply(inverseCTM)
 	imageToDevice, ok := inverseAffine(deviceToImage)
 	if !ok {
@@ -1495,7 +1506,7 @@ func (s *State) Show(data []byte) error {
 		if !finite(glyphOrigin.X, glyphOrigin.Y) {
 			return ErrInvalidNumber
 		}
-		if run.paint {
+		if !s.separationNoOutput && run.paint {
 			if run.markMask != ([7]byte{}) {
 				if err := s.drawStandaloneCombiningMark(run.markMask, matrix, run.anchorOrigin, run.anchorAdvance, s.fillColor); err != nil {
 					return err
@@ -1504,7 +1515,8 @@ func (s *State) Show(data []byte) error {
 				return err
 			}
 		}
-		s.textOperations = append(s.textOperations, TextOperation{
+		if !s.separationNoOutput {
+			s.textOperations = append(s.textOperations, TextOperation{
 			Sequence: s.nextOperationSequence,
 			Text: string(append([]byte(nil), run.data...)),
 			FontName: s.font.Name,
@@ -1515,7 +1527,8 @@ func (s *State) Show(data []byte) error {
 			EncodingSet: s.font.EncodingSet,
 			ClipPaths: cloneClipPaths(s.clipPaths),
 		})
-		s.nextOperationSequence++
+			s.nextOperationSequence++
+		}
 		s.textPosition.X += run.advance.X
 		s.textPosition.Y += run.advance.Y
 	}
@@ -2240,6 +2253,7 @@ func pointInPath(path []Subpath, x, y float64, rule ClipRule) bool {
 // Stroke paints each path segment, records its vector representation, and clears the path.
 func (s *State) Stroke() error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
+	if s.separationNoOutput { s.NewPath(); return nil }
 	img := s.surface.RGBA()
 	if len(s.path) > 0 {
 		s.operations = append(s.operations, PaintOperation{Sequence:s.nextOperationSequence, Path: cloneSubpaths(s.path), ClipPaths: cloneClipPaths(s.clipPaths), Stroke: true, StrokeColor: s.strokeColor, FillColor: s.fillColor, LineWidth: s.lineWidth, VectorLineWidth: s.lineWidth, LineCap: s.lineCap, LineJoin: s.lineJoin, MiterLimit: s.MiterLimit(), DashArray: append([]float64(nil), s.dashArray...), DashPhase: s.dashPhase, StrokeCTM: s.ctm})
@@ -3213,6 +3227,7 @@ func (s *State) fill(rule ClipRule) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
+	if s.separationNoOutput { s.NewPath(); return nil }
 	if len(s.path) > 0 {
 		s.operations = append(s.operations, PaintOperation{
 			Sequence: s.nextOperationSequence,
