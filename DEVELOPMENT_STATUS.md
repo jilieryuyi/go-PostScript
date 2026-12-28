@@ -1,3 +1,11 @@
+## Increment 5213 — reject unmatched PDF string and hex-string closers (2026-12-28)
+
+- Rejects stray `)` and single `>` delimiters during PDF stream syntax scanning.
+- Adds full-PDF regressions for both malformed delimiter cases.
+- Status: FIX AND REGRESSIONS ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/pdf.go; render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
+
 ## Increment 5212 — reject unmatched PDF array and dictionary closers (2026-12-28)
 
 - Syntax-position scanning now stops on unmatched `]` and `>>` delimiters.

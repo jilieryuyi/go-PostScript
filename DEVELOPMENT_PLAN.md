@@ -5823,3 +5823,10 @@
 - Added end-to-end malformed-PDF regressions for both unmatched closing delimiters; each inserts the malformed token before the real content stream and expects resource validation to fail.
 - Status: SCANNER HARDENING AND REGRESSIONS ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
+
+## Increment 5213 — reject unmatched PDF string and hex-string closers
+
+- The PDF stream syntax-position scanner now rejects a stray `)` and a stray single `>` outside their corresponding string-token states.
+- Added end-to-end malformed-PDF regressions for both delimiters, preserving the real stream and adjusting classic-xref offsets.
+- Status: SCANNER HARDENING AND REGRESSIONS ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.

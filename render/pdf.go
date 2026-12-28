@@ -2294,6 +2294,8 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					if index&4095 == 0 && !checkScanContext() { return false }
 					index++
 				}
+			case ')':
+				return false
 			case '(':
 				depth := 1
 				index++
@@ -2334,7 +2336,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					dictionaryDepth--
 					index += 2
 				} else {
-					index++
+					return false
 				}
 			default:
 				if isPDFStreamKeywordAt(body, index) {

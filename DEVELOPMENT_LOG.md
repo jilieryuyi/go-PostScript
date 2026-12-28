@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5213: reject unmatched PDF string delimiters
+
+- Reject unmatched `)` and single `>` delimiters in the PDF syntax-position scanner.
+- Added end-to-end malformed-object regressions before a real content stream.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
 ## 2026-12-28 — Increment 5212: reject unmatched PDF closing delimiters
 
 - Rejected unmatched array and dictionary closers in PDF stream syntax-position scanning.
