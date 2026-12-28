@@ -1,3 +1,18 @@
+## Increment 5188 — memoize repeated PDF sample-plane fingerprints
+
+- [x] Extend the page image sample-sharing set with a temporary digest cache keyed by the first-byte pointer of each non-empty immutable sample backing buffer.
+- [x] Reuse the cached SHA-256 when the same RGB, Gray, or alpha sample plane is encountered again, while retaining independent dimension-aware plane indexes and exact byte comparison.
+- [x] Keep empty planes on the existing constant-size digest path; do not create invalid pointer keys for zero-length slices.
+- [x] Preserve bounded context checks before cache lookup, during first-time hashing, and during collision comparison.
+- [x] Release the backing-buffer digest cache together with the three plane indexes after page collection.
+- [x] Add regression coverage proving shared backing buffers create one digest entry, share canonical storage, and are released.
+- [ ] Run gofmt, focused sample-sharing tests, PDF image deduplication tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark multi-page documents that reuse sample backing buffers versus distinct-but-equal buffers with `-benchmem`.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf_image_sharing.go`, sample backing-buffer digest memoization; `render/render_test.go`, reuse and release regression coverage.
+- **Safety:** cache keys identify the exact first byte of immutable sample slices; width/height and exact bytes remain part of the canonical plane match, and the cache is released after page collection.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5187 — bypass repeated PDF image hashing and equality scans
 
 - [x] Replace digest-only memoization with a page-local source-resource index keyed by exact RGBA pointer, effective color space, and interpolation mode.
