@@ -324,14 +324,14 @@ func (s *State) CurrentDeviceColorSpace() DeviceColorSpace {
 }
 func (s *State) SetColor(components []float64) error {
 	if s == nil { return ErrNilSurface }
+	if s.deviceNColorSpace != nil {
+		if len(components) != len(s.deviceNColorSpace.Colorants) { return ErrInvalidColorComponentCount }
+		return s.SetDeviceNColor(s.deviceNColorSpace.Colorants, components, s.deviceNColorSpace.Alternate, s.deviceNColorSpace.TintTransform)
+	}
 	if s.separationNoOutput {
 		if len(components) != 1 { return ErrInvalidColorComponentCount }
 		if !finite(components[0]) || components[0] < 0 || components[0] > 1 { return ErrInvalidNumber }
 		return nil
-	}
-	if s.deviceNColorSpace != nil {
-		if len(components) != len(s.deviceNColorSpace.Colorants) { return ErrInvalidColorComponentCount }
-		return s.SetDeviceNColor(s.deviceNColorSpace.Colorants, components, s.deviceNColorSpace.Alternate, s.deviceNColorSpace.TintTransform)
 	}
 	if s.separationColorSpace != nil {
 		if len(components) != 1 {
