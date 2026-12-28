@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5324: enforce source-identified SVG translation direction
+
+- Strengthened the multi-image EPS regression to require the second pixel-signature-identified source image's signed SVG X-translation delta to be +2, with zero Y delta. This rejects a mirrored -2 displacement that the previous absolute-value assertion accepted.
+- Corrected failure diagnostics to print the matched source-image matrices rather than unassociated raw SVG resource-order matrices.
+- No production renderer behavior changed. Go 1.26 focused/full tests and vet remain pending; no runtime pass is claimed.
+
 ## 2026-12-28 — Increment 5259: PDF text-operator scope validation
 
 - Updated validatePDFContentObjectNestingContext to reject text operators outside text objects.
