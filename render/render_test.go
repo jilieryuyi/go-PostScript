@@ -38802,6 +38802,12 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 		{name: "text object underflow", content: "ET", wantErr: true},
 		{name: "text showing outside text object", content: "(text) Tj", wantErr: true},
 		{name: "font selection outside text object", content: "/F1 12 Tf", wantErr: true},
+		{name: "text spacing missing operand", content: "BT Tc ET", wantErr: true},
+		{name: "text spacing nonnumeric operand", content: "BT /wide Tw ET", wantErr: true},
+		{name: "text positioning missing operand", content: "BT 10 Td ET", wantErr: true},
+		{name: "text matrix incomplete", content: "BT 1 0 0 1 10 Tm ET", wantErr: true},
+		{name: "text matrix nonnumeric operand", content: "BT 1 0 0 1 /x 10 Tm ET", wantErr: true},
+		{name: "valid text-state and positioning operands", content: "BT 1 Tc 2 Tw 100 Tz 12 TL 0 Tr 0 Ts 10 20 Td 10 20 TD 1 0 0 1 10 20 Tm ET"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
