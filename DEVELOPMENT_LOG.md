@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5327: exact clipped-image geometry across SVG/PDF
+
+- Added exact per-page clip-path geometry checks to the existing offset-BoundingBox image clipping tests.
+- SVG assertions cover the Y-flipped path vertices; PDF assertions cover the original path vertices and closed-path sequence before W n and image paint.
+- Existing multi-page resource separation and image sample assertions remain in place.
+- No renderer production code changed. Local Go 1.26 validation is pending; no test pass is claimed.
+
 ## 2026-12-28 — Increment 5326: compare offset-page SVG/PDF image matrices
 
 - Extended the existing negative/positive out-of-document page-origin image fixture with a six-component SVG-to-PDF placement comparison for both pages.
