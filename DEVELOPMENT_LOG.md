@@ -19349,3 +19349,10 @@ The initial inventory note overstated the object package production-file count. 
 - The test verifies active pixel equality, padding independence, RGB-only changes preserving alpha-mask equality, and alpha changes separating both resource classes.
 - No production behavior changed; this increment hardens verification of the existing resource sharing implementation.
 - **Validation pending:** gofmt, focused raster comparison and multi-page image/soft-mask tests, and go test ./... -json -timeout=300s have not been run on this exact revision.
+
+
+## 2026-12-28 — Increment 5185: raster resource comparison cancellation coverage
+
+- Added wide-scanline cancellation tests for the PDF raster image equality and soft-mask alpha equality helpers. Both fixtures exceed the 4096-pixel cancellation-check interval and assert cancellation at the first in-scanline checkpoint.
+- This protects cancellation responsiveness for large single-row images as well as multi-row inputs; production behavior is unchanged.
+- **Validation pending:** gofmt, focused raster comparison/cancellation and multi-page image sharing tests, full go test ./... -json -timeout=300s, and go vet ./... have not been run on this exact revision.
