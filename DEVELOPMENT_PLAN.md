@@ -5906,3 +5906,14 @@
 - **Status: INCREMENTAL SCANNER COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
 - **Code:** `render/pdf.go`, `newPDFDictionaryKeyPositionScanner` and `findPDFDictionaryKey` inside PDF resource validation.
 - **Validation boundary:** No Go commands were run in this editing session.
+
+
+## Increment 5222 — PDF dictionary-key decoy regression coverage
+
+- [x] Extend the resource-object validation fixture with repeated `/Length` names in a comment, nested literal string, nested dictionary, array, name-valued entry, and hexadecimal-string payload before the real top-level `/Length` key.
+- [x] Keep xref object offsets consistent after expanding the stream dictionary fixture and require full resource validation to accept the valid object.
+- [ ] Run gofmt and focused `TestValidatePDFResourceObjectTypes`, then full `go test ./... -json -timeout=300s` and `go vet ./...`.
+- [ ] Add and execute a large repeated-decoy benchmark to quantify scanner scaling and allocations.
+- **Status: REGRESSION FIXTURE COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
+- **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Validation boundary:** No Go commands were run in this editing session.
