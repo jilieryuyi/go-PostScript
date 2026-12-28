@@ -6828,3 +6828,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Added regression coverage confirming image and soft-mask comparisons observe context cancellation within wide scanlines.
 - Production conversion status is unchanged. Exact-revision Go formatting, tests, and vet remain pending.
+
+
+## 2026-12-28 — PDF raster serialization optimization
+
+- PDF raster image and soft-mask streams now reuse canonical sample buffers produced during resource validation, avoiding a second full pixel conversion pass.
+- Existing context-aware chunked compression and decoded-stream validation are retained. Exact-revision Go formatting, tests, vet, and performance benchmarks remain pending.
