@@ -40529,7 +40529,13 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 		{{R: 255, A: 255}: 1, {G: 255, A: 255}: 1},
 		{{B: 255, A: 255}: 1, {R: 255, A: 255}: 1, {G: 255, B: 255, A: 255}: 1, {A: 255}: 1},
 	}
+	// SVG serializers may reorder independent image resources. Match each
+	// decoded resource by its pixel signature instead of assuming document order.
+	matchedSVGImages := make([]bool, len(wantSVGImages))
 	for imageIndex, embedded := range embeddedImages {
+		if got := embedded.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+			t.Fatalf("SVG embedded image %d bounds = %v; want 2x2", imageIndex+1, got)
+		}
 		got := make(map[color.NRGBA]int)
 		for y := 0; y < embedded.Bounds().Dy(); y++ {
 			for x := 0; x < embedded.Bounds().Dx(); x++ {
@@ -40539,8 +40545,21 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 				}
 			}
 		}
-		if !reflect.DeepEqual(got, wantSVGImages[imageIndex]) {
-			t.Fatalf("SVG embedded image %d opaque pixels = %#v; want %#v", imageIndex+1, got, wantSVGImages[imageIndex])
+		matched := false
+		for expectedIndex, expected := range wantSVGImages {
+			if !matchedSVGImages[expectedIndex] && reflect.DeepEqual(got, expected) {
+				matchedSVGImages[expectedIndex] = true
+				matched = true
+				break
+			}
+		}
+		if !matched {
+			t.Fatalf("SVG embedded image %d has unexpected opaque pixel signature: %#v", imageIndex+1, got)
+		}
+	}
+	for expectedIndex, matched := range matchedSVGImages {
+		if !matched {
+			t.Errorf("SVG did not contain expected source image signature %d: %#v", expectedIndex+1, wantSVGImages[expectedIndex])
 		}
 	}
 

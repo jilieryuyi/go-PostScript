@@ -1,3 +1,10 @@
+## Increment 5321 — order-independent SVG multi-image resource verification (2026-12-28)
+
+- Changed the two-image SVG regression so it no longer assumes `<image>` resource order matches PostScript painting order. Each decoded embedded PNG is matched against the expected exact opaque-pixel histogram, and each expected source signature must appear exactly once.
+- Added explicit 2×2 dimensions for both embedded resources. The existing EPS fixture already places its second image under a translated graphics state; PNG composite and PDF object/mask assertions remain in place.
+- Status: SVG RESOURCE MATCHING MADE ORDER-INDEPENDENT / LOCAL VALIDATION PENDING. Go 1.26 execution is still required to establish the fixture's actual raster bounds and expected samples.
+- Next: execute the focused test with Go 1.26; then extend transformed-image assertions to verify emitted SVG transform matrices and PDF image placement against a controlled fixture.
+
 ## Increment 5320 — multi-image EPS parity across PNG, SVG, and PDF (2026-12-28)
 
 - Expanded `TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks` beyond PDF. PNG output now checks the 4×2 composite canvas, exact opaque RGB histogram for both source images, and two transparent pixels from the incomplete first image.

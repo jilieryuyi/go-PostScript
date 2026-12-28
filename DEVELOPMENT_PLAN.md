@@ -1,3 +1,11 @@
+## Increment 5321 — order-independent SVG image-resource assertions
+
+- [x] Replace SVG embedded-image positional assumptions with exact per-resource pixel-signature matching.
+- [x] Assert each embedded image has the expected 2×2 source dimensions and match both expected resource signatures exactly once.
+- [x] Preserve the PNG composite/alpha checks and PDF per-image SMask association checks, including the existing translated second image.
+- [ ] Execute focused multi-image EPS tests and render package validation with Go 1.26; local runtime validation remains pending.
+- **Status: SVG RESOURCE MATCHING MADE ORDER-INDEPENDENT / LOCAL VALIDATION PENDING.**
+
 ## Increment 5320 — multi-image EPS raster/vector backend parity
 
 - [x] Extend the two-image procedure-backed EPS fixture to PNG output and assert the combined 4×2 canvas has the expected RGB histogram and transparent-pixel count.
