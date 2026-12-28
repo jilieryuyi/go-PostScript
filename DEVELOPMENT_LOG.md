@@ -19364,3 +19364,10 @@ The initial inventory note overstated the object package production-file count. 
 - Compression still uses the existing context-aware chunked stream writer. Image and soft-mask object sharing and post-serialization source-vs-stream validation remain intact; the same canonical samples feed both serialization and validation.
 - This removes duplicate per-pixel unpremultiplication and alpha extraction work. No benchmark result is claimed because Go execution is unavailable in this remote editing session.
 - **Validation pending:** gofmt, focused raster PDF stream/soft-mask/resource validation tests, go test ./... -json -timeout=300s, and go vet ./... have not been run on this exact revision.
+
+
+## 2026-12-28 — Increment 5187: streaming PDF raster sample validation
+
+- Replaced full-buffer Flate decoding in PDF image and soft-mask resource validation with a bounded chunk comparison against canonical samples. Validation no longer allocates an additional decoded RGB/Gray or Alpha-sized buffer.
+- The streaming comparator still consumes the complete zlib member (therefore checking its checksum), rejects short/long decoded data and trailing/concatenated compressed payloads, records the first RGB mismatch, and observes cancellation through the context-aware reader.
+- No memory benchmark or Go test result is claimed; gofmt, focused regressions, full suite, and vet remain pending on this exact revision.
