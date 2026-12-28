@@ -1,3 +1,11 @@
+## Increment 5316 — PDF image sample and soft-mask positional correspondence (2026-12-28)
+
+- Tightened the 12-bit CMYK/DeviceN PDF integration assertions: the DeviceRGB image stream must be exactly 12 bytes for the 2×2 fixture, and its first scanline must match the two expected converted pixels in order.
+- The soft-mask data must be exactly `[255, 255, 0, 0]`, linking opaque alpha positions to the first-row RGB samples instead of accepting any permutation with two opaque pixels.
+- This is a stricter regression contract, not a claimed runtime result; actual PDF row ordering still requires execution under Go 1.26.
+- Status: POSITIONAL REGRESSION ASSERTIONS ADDED / LOCAL VALIDATION PENDING. No tests or vet were run or claimed.
+- Next: validate strict sample ordering locally; then parse PDF image and SMask object references together to avoid accidentally comparing unrelated resources in multi-image pages, and add multi-image EPS integration coverage.
+
 ## Increment 5315 — partial 12-bit CMYK and DeviceN cross-backend regressions (2026-12-28)
 
 - Added two EPS-level ImageType 1 cases: procedure-backed 12-bit DeviceCMYK with per-component Decode and procedure-backed two-colorant DeviceN with per-colorant Decode. Both sources terminate partway through the second scanline.

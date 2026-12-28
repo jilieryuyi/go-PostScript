@@ -1,3 +1,11 @@
+## Increment 5316 — assert positional RGB-to-soft-mask correspondence in PDF output
+
+- [x] Strengthen 12-bit CMYK and DeviceN PDF checks from unordered sample containment to an exact 2×2 DeviceRGB sample sequence.
+- [x] Require the first two RGB pixels to match the complete first scanline and the remaining image data to have the expected 2×2 byte length.
+- [x] Assert the PDF soft-mask sample sequence is exactly `[255, 255, 0, 0]`, not merely two opaque and two transparent values.
+- [ ] Validate the expected PDF row ordering against actual generated output with Go 1.26; run focused EPS regressions, `go test ./render`, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: POSITIONAL REGRESSION ASSERTIONS ADDED / LOCAL VALIDATION PENDING.** The row-order assertion is intentionally strict and remains unverified until the test runs locally.
+
 ## Increment 5315 — verify incomplete 12-bit CMYK and DeviceN EPS output across backends
 
 - [x] Add real EPS integration fixtures for procedure-backed 12-bit DeviceCMYK and DeviceN ImageType 1 sources that end partway through the second scanline.

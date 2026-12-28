@@ -40293,33 +40293,20 @@ func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testi
 				wantRGB = append(wantRGB, pixel.R, pixel.G, pixel.B)
 			}
 			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
-			foundRGB := false
+			var imageSamples []byte
 			for _, samples := range rgbStreams {
-				if bytes.Contains(samples, wantRGB) {
-					foundRGB = true
+				if len(samples) == 12 && bytes.Equal(samples[:len(wantRGB)], wantRGB) {
+					imageSamples = samples
 					break
 				}
 			}
-			if !foundRGB {
-				t.Fatalf("PDF DeviceRGB streams %v do not contain expected RGB samples %v", rgbStreams, wantRGB)
+			if imageSamples == nil {
+				t.Fatalf("PDF DeviceRGB image streams %v do not begin with the expected complete RGB samples %v in a 2x2 image", rgbStreams, wantRGB)
 			}
 			maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
-			if len(maskSamples) != 4 {
-				t.Fatalf("PDF soft-mask samples = %v; want four pixels", maskSamples)
-			}
-			opaqueMask, transparentMask := 0, 0
-			for _, alpha := range maskSamples {
-				switch alpha {
-				case 0:
-					transparentMask++
-				case 255:
-					opaqueMask++
-				default:
-					t.Fatalf("PDF soft-mask sample = %d; want 0 or 255", alpha)
-				}
-			}
-			if opaqueMask != 2 || transparentMask != 2 {
-				t.Fatalf("PDF soft-mask alpha distribution = %v; want two opaque and two transparent", maskSamples)
+			wantMask := []byte{255, 255, 0, 0}
+			if !bytes.Equal(maskSamples, wantMask) {
+				t.Fatalf("PDF soft-mask samples = %v; want %v, aligned with first-row RGB samples %v", maskSamples, wantMask, imageSamples[:len(wantRGB)])
 			}
 		})
 	}
