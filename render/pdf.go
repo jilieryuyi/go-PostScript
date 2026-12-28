@@ -5653,8 +5653,11 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	// share one image/soft-mask pair across pages.
 	pages := make([]pdfRasterPage, len(surfaces))
 	nextObject := 3
-	resourceIndexesByDigest := make(map[[32]byte][]int, len(surfaces))
-	sharedSoftMaskIndexes := make(map[[32]byte][]int, len(surfaces))
+	// Grow digest indexes with observed unique resources instead of
+	// reserving space for every page. Documents with many repeated pages
+	// should not pay the full-page-count map allocation twice.
+	resourceIndexesByDigest := make(map[[32]byte][]int)
+	sharedSoftMaskIndexes := make(map[[32]byte][]int)
 	for i, surface := range surfaces {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
