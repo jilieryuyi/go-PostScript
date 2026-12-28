@@ -1954,6 +1954,83 @@ func validatePDFTintFunctionObjectGraphContext(ctx context.Context, body []byte,
 	return visit(body,0,0)
 }
 
+
+func isPDFCalculatorFunctionOperator(token string) bool {
+	switch token {
+	case "abs","add","and","atan","bitshift","ceiling","cos","cvi","cvr","div","eq","exp","false","floor","ge","gt","idiv","if","ifelse","index","le","ln","log","lt","mod","mul","ne","neg","not","or","pop","roll","round","sin","sqrt","sub","true","truncate","xor","copy","dup","exch":
+		return true
+	default:
+		return false
+	}
+}
+
+func validatePDFCalculatorProgramContext(ctx context.Context, program []byte) error {
+	if len(program)==0||len(program)>1<<20{return ErrInvalidOptions}
+	depth:=0
+	closed:=false
+	tokens:=0
+	for index:=0;index<len(program);{
+		if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
+		current:=program[index]
+		if current==' '||current=='\t'||current=='\r'||current=='\n'||current=='\f'||current==0 {
+			index++
+			continue
+		}
+		if current=='%' {
+			for index<len(program)&&program[index]!='\r'&&program[index]!='\n'{index++}
+			continue
+		}
+		if current=='{' {
+			if closed{return ErrInvalidOptions}
+			depth++
+			if depth>32{return ErrInvalidOptions}
+			index++
+			continue
+		}
+		if current=='}' {
+			depth--
+			if depth<0{return ErrInvalidOptions}
+			if depth==0{closed=true}
+			index++
+			continue
+		}
+		if closed||depth==0{return ErrInvalidOptions}
+		begin:=index
+		for index<len(program) {
+			value:=program[index]
+			if value==' '||value=='\t'||value=='\r'||value=='\n'||value=='\f'||value==0||value=='{'||value=='}'||value=='%'{break}
+			index++
+			if index-begin>128{return ErrInvalidOptions}
+		}
+		if begin==index{return ErrInvalidOptions}
+		token:=string(program[begin:index])
+		if !validPDFNumberToken(token)&&token!="true"&&token!="false"&&!isPDFCalculatorFunctionOperator(token){return ErrInvalidOptions}
+		tokens++
+		if tokens>4096{return ErrInvalidOptions}
+	}
+	if !closed||depth!=0||tokens==0{return ErrInvalidOptions}
+	return nil
+}
+
+func validatePDFType4CalculatorTintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
+	if len(body)>1<<20||outputComponents<1||outputComponents>16{return ErrInvalidOptions}
+	if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
+	readArray:=func(key string)([]float64,bool,error){
+		if countPDFDictionaryKeys(body,key)>1{return nil,false,ErrInvalidOptions}
+		start,found:=findUniquePDFDictionaryValueStart(body,key);if !found{return nil,false,nil}
+		values,end,err:=parsePDFColorSpaceFunctionNumberArrayContext(ctx,body,start);if err!=nil{return nil,true,err}
+		end,err=skipPDFTriviaContext(ctx,body,end,len(body));if err!=nil{return nil,true,err}
+		if end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return nil,true,ErrInvalidOptions}
+		return values,true,nil
+	}
+	domain,found,err:=readArray("Domain");if err!=nil{return err};if !found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
+	rangeValues,found,err:=readArray("Range");if err!=nil{return err};if !found||len(rangeValues)!=outputComponents*2{return ErrInvalidOptions}
+	for index:=0;index<len(rangeValues);index+=2{if rangeValues[index]>rangeValues[index+1]{return ErrInvalidOptions}}
+	if countPDFDictionaryKeys(body,"Length")!=1{return ErrInvalidOptions}
+	program,err:=decodePDFColorSpaceLookupStreamContext(ctx,body);if err!=nil{return err}
+	return validatePDFCalculatorProgramContext(ctx,program)
+}
+
 func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []byte, alternateComponents ...int) error {
 	start, found := findUniquePDFDictionaryValueStart(body, "FunctionType")
 	if !found || start >= len(body) { return ErrInvalidOptions }
@@ -1962,7 +2039,7 @@ func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []
 	if end == start || (end < len(body) && !isPDFTokenDelimiter(body[end])) { return ErrInvalidOptions }
 	switch string(body[start:end]) {
 	case "0": return validatePDFType0SampledTintFunctionContext(ctx,body,components)
-	case "4": return nil
+	case "4": return validatePDFType4CalculatorTintFunctionContext(ctx,body,components)
 	case "3": return validatePDFType3TintFunctionContext(ctx,body)
 	case "2":
 		components:=1
