@@ -34,6 +34,9 @@ func readDocument(reader io.Reader, options Options) ([]byte, error) {
 			}
 		}
 		n, err := reader.Read(buffer)
+		if n < 0 || n > len(buffer) {
+			return nil, fmt.Errorf("render: invalid PS/EPS reader count %d for buffer length %d", n, len(buffer))
+		}
 		// A reader may unblock because its context was canceled while Read was
 		// in progress. Check again before accepting bytes or treating EOF as a
 		// successful completion, including the final read.
