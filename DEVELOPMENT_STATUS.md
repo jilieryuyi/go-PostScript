@@ -1,3 +1,11 @@
+## Increment 5329 — affine image matrix and clip pairing (2026-12-28)
+
+- Extended the partial reflected/sheared RGB image test to verify the SVG image transform is exactly the expected six-component source-to-page matrix.
+- Added a PDF assertion for the dimension-scaled image CTM immediately adjacent to the image paint operation, ensuring the image resource is placed using the same affine mapping as the clip geometry.
+- Retained actual PNG transparency checks outside the clip, exact SVG/PDF clip geometry checks, and SVG/PDF source RGB sample checks.
+- No production renderer changes. Local Go 1.26 test/vet execution remains pending.
+- Next: add a multi-page affine image regression that verifies page-specific clipping and image transforms are associated with the correct page, rather than only counting page resources.
+
 ## Increment 5328 — partial clipping coverage (2026-12-28)
 
 - Corrected a weakness in TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends: its previous clip rectangle enclosed the complete transformed image, so a missing clip could escape detection.
