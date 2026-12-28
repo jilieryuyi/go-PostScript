@@ -7,7 +7,8 @@
 - [x] Preserve normal exact-byte-count behavior when the procedure supplies all required bytes.
 - [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Boundary:** Premature EOF in MultipleDataSources remains unsupported. Empty procedure-backed imagemask sources paint no additional samples; partial imagemask rows remain a separate follow-up.
+- [x] Apply the same complete-row EOF behavior to procedure-backed one-bit imagemask sources.
+- **Boundary:** Premature EOF in MultipleDataSources remains unsupported.
 
 ## Increment 5311 — repair deferred DeviceCMYK image continuation
 
