@@ -1,3 +1,12 @@
+## Increment 5181 — reject invalid io.Reader byte counts safely
+
+- [x] Validate every PS/EPS reader return count before slicing or appending the shared read buffer; reject negative counts and counts larger than the supplied buffer with a diagnostic error instead of risking a slice-bounds panic.
+- [x] Add regression cases for both invalid Reader contract violations alongside the existing bounded-input, cancellation, and no-progress tests.
+- [ ] Run gofmt, focused reader tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/reader.go`, `render/reader_test.go`.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5180 — preallocate multi-page PDF font and CMap indexes
 
 - [x] Count page-local font references alongside image references before resource discovery, with periodic cancellation checks and integer-overflow guards.
