@@ -1609,8 +1609,12 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 		data = data[:remaining]
 	}
 	marker.imageData = append(marker.imageData, data...)
-	if len(marker.imageData) < marker.imageBytes {
+	prematureEnd := len(data) == 0
+	if len(marker.imageData) < marker.imageBytes && !prematureEnd {
 		return scheduleImageSource(stack, marker)
+	}
+	if prematureEnd && marker.imageMulti {
+		return postScriptLanguageError(ErrRangeCheck, "premature end of multiple image data sources is not supported")
 	}
 	if marker.imageMulti {
 		marker.imagePlanes[marker.imageSourceIndex] = append([]byte(nil), marker.imageData...)
@@ -1646,7 +1650,13 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	var drawErr error
 	if marker.imageMask {
 		paint := color.RGBA{R: marker.imageMaskColor[0], G: marker.imageMaskColor[1], B: marker.imageMaskColor[2], A: marker.imageMaskColor[3]}
-		drawErr = state.DrawImageMaskWithColor(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
+		if prematureEnd {
+			drawErr = nil // An empty imagemask source paints no additional samples.
+		} else {
+			drawErr = state.DrawImageMaskWithColor(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
+		}
+	} else if prematureEnd {
+		drawErr = state.DrawImageDataPartialWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageChannels, marker.imageDecode, marker.imageInterpolate, marker.imageDeviceN)
 	} else if marker.imageDeviceN != nil {
 		drawErr = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate, *marker.imageDeviceN)
 	} else if marker.imageChannels == 3 {
