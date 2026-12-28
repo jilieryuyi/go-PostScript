@@ -1,3 +1,10 @@
+## Increment 5211 — ignore stream tokens inside nested PDF dictionaries (2026-12-28)
+
+- The PDF syntax scanner now tracks nested `<< >>` dictionaries and rejects stream-token candidates inside nested dictionary values, alongside array values.
+- Added an end-to-end regression with a nested dictionary decoy and repaired classic-xref offsets.
+- Status: FIX AND REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/pdf.go; render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
 ## Increment 5210 — ignore stream tokens nested in PDF arrays (2026-12-28)
 
 - PDF stream-token syntax scanning now tracks square-bracket nesting and refuses candidates inside array values.

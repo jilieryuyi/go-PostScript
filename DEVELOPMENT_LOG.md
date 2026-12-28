@@ -1,3 +1,8 @@
+## 2026-12-28 — Increment 5211: ignore nested-dictionary stream decoys
+
+- Added dictionary-depth tracking to the PDF syntax-position scanner so nested dictionary values cannot masquerade as stream operators.
+- Added a generated-PDF regression that inserts a nested dictionary decoy and exercises full resource validation.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
 ## 2026-12-28 — Increment 5210: ignore stream tokens nested in PDF arrays
 
 - Tracked nested PDF array depth in syntax-position checks so array values cannot be mistaken for stream operators.

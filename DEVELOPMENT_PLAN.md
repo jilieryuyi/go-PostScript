@@ -5808,3 +5808,11 @@
 - Added an end-to-end generated-PDF regression that inserts a `stream` token inside a nested array in the content-stream dictionary, repairs classic-xref offsets, and validates the complete resource graph.
 - Status: SCANNER FIX AND REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
+
+## Increment 5211 — ignore stream tokens inside nested PDF dictionaries
+
+- Extended PDF syntax-position tracking to maintain nested dictionary depth in addition to array depth.
+- A `stream` candidate is accepted only outside both array and dictionary values, preventing nested dictionary content from being mistaken for the object's stream operator.
+- Added an end-to-end PDF regression with a nested-dictionary decoy, corrected classic-xref offsets, and full resource validation.
+- Status: SCANNER FIX AND REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
