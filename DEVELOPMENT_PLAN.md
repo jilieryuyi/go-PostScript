@@ -5611,3 +5611,14 @@
 - [x] Keep the production `pdfOutputBuffer.Grow` implementation unchanged; its boundary comparison already implements the intended inclusive budget correctly.
 - [ ] Run gofmt, the focused Grow budget tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: TEST CORRECTED / EXACT-REVISION GO VALIDATION PENDING.**
+
+
+## Increment 5192 — enforce classic PDF xref offset width
+
+- [x] Reject PDF cross-reference offsets above the ten-digit limit required by classic xref table entries.
+- [x] Keep the exact suffix-size calculation and bounded output reservation unchanged for representable documents.
+- [x] Add regression coverage for the maximum representable offset, one-byte overflow where the platform integer permits it, negative offsets, and object-table size overflow.
+- [ ] Run gofmt -w render/pdf.go render/render_test.go, focused PDF xref tests, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED WITH REGRESSION COVERAGE / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/pdf.go, pdfCrossReferenceSize; render/render_test.go, PDF xref boundary tests.
+- **Compatibility:** prevents emitting malformed classic xref entries when an output exceeds the format's fixed-width offset range; such output now fails explicitly with ErrInvalidOptions.
