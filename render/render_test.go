@@ -27018,28 +27018,30 @@ func BenchmarkBuildVectorPagesPDFImageResourceIndex(b *testing.B) {
 // when font, ToUnicode, image, soft-mask, and alpha resources are shared or unique.
 func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 	for _, pageCount := range []int{4, 64, 256} {
-		for _, unique := range []bool{false, true} {
-			name := "shared"
-			if unique {
-				name = "unique"
-			}
-			b.Run(fmt.Sprintf("pages-%03d/%s", pageCount, name), func(b *testing.B) {
+		for _, scenario := range []string{"shared", "unique", "unique-font-shared-cmap"} {
+			b.Run(fmt.Sprintf("pages-%03d/%s", pageCount, scenario), func(b *testing.B) {
+				uniqueResources := scenario == "unique"
+				uniqueFonts := scenario == "unique-font-shared-cmap"
 				pages := make([]pdfVectorPage, pageCount)
 				for pageIndex := range pages {
 					fontName := fmt.Sprintf("F%03d", pageIndex+1)
 					imageName := fmt.Sprintf("Im%03d", pageIndex+1)
 					alpha := byte(128)
+					fontBase := "Helvetica"
 					cmap := []byte("begincmap\n1 begincodespacerange\n<00> <FF>\nendcodespacerange\nendcmap")
 					rgb := []byte{32, 96, 160}
-					if unique {
+					if uniqueResources {
 						alpha = byte(pageIndex)
 						cmap = []byte(fmt.Sprintf("begincmap\n%% page-%03d\nendcmap", pageIndex))
 						rgb = []byte{byte(pageIndex), byte(pageIndex >> 1), byte(pageIndex >> 2)}
 					}
+					if uniqueFonts {
+						fontBase = fmt.Sprintf("Helvetica-%03d", pageIndex)
+					}
 					pages[pageIndex] = pdfVectorPage{
 						content: []byte(fmt.Sprintf("q\n/GS%03d gs\nBT /%s 12 Tf <41> Tj ET\n/%s Do\nQ\n", alpha, fontName, imageName)),
 						fonts: map[string]pdfFontResource{
-							fontName: {BaseFont: "Helvetica", ToUnicode: cmap},
+							fontName: {BaseFont: fontBase, ToUnicode: cmap},
 						},
 						images: []pdfImageResource{{
 							Name: imageName, Width: 1, Height: 1,
@@ -27070,14 +27072,19 @@ func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 						}
 					}
 				}
-				wantDistinct := 1
-				if unique {
-					wantDistinct = pageCount
+				wantDistinctCMaps, wantDistinctFonts, wantDistinctImages, wantDistinctAlphas := 1, 1, 1, 1
+				if uniqueResources {
+					wantDistinctCMaps, wantDistinctFonts = pageCount, pageCount
+					wantDistinctImages, wantDistinctAlphas = pageCount, pageCount
 				}
-				if len(seenCMaps) != wantDistinct || len(seenFonts) != wantDistinct ||
-					len(seenImages) != wantDistinct || len(seenAlphas) != wantDistinct {
-					b.Fatalf("combined-resource benchmark fixture has %d CMaps, %d font resources, %d images, and %d alpha states; want %d of each",
-						len(seenCMaps), len(seenFonts), len(seenImages), len(seenAlphas), wantDistinct)
+				if uniqueFonts {
+					wantDistinctFonts = pageCount
+				}
+				if len(seenCMaps) != wantDistinctCMaps || len(seenFonts) != wantDistinctFonts ||
+					len(seenImages) != wantDistinctImages || len(seenAlphas) != wantDistinctAlphas {
+					b.Fatalf("combined-resource benchmark fixture has %d CMaps, %d font resources, %d images, and %d alpha states; want %d, %d, %d, and %d",
+						len(seenCMaps), len(seenFonts), len(seenImages), len(seenAlphas),
+						wantDistinctCMaps, wantDistinctFonts, wantDistinctImages, wantDistinctAlphas)
 				}
 				b.ReportAllocs()
 				b.ResetTimer()
@@ -27094,7 +27101,6 @@ func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 		}
 	}
 }
-
 func TestRenderVectorBackendsPreserveRectStrokeArrayAndMatrix(t *testing.T) {
 	arraySource := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 24 16
