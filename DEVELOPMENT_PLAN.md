@@ -19,7 +19,7 @@
 - [x] Assert DeviceN image snapshots are labeled as converted RGB for downstream PNG/JPEG/SVG/PDF consumers.
 - [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Boundary:** ImageType 1 packed 1/2/4/8-bit interleaved samples only; 12-bit samples, MultipleDataSources, and non-DeviceN non-device color spaces remain unsupported.
+- **Boundary:** ImageType 1 packed 1/2/4/8/12-bit interleaved samples; MultipleDataSources and non-DeviceN non-device color spaces remain unsupported. 12-bit decoding was added in Increment 5309.
 
 ## Increment 5307 — integrate PostScript DeviceN color spaces into the VM
 
