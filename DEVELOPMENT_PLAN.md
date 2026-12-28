@@ -1,3 +1,15 @@
+## Increment 5208 — bounded raster PDF index capacity and scaling benchmark
+
+- [x] Reconcile raster digest-index allocation with the vector PDF serializer's existing bounded initial-capacity policy.
+- [x] Reuse `pdfInitialResourceIndexCapacity` for both raster image and soft-mask digest indexes, limiting speculative capacity to 1024 entries while allowing normal growth for larger unique-resource sets.
+- [x] Add `BenchmarkBuildRasterPagesPDFResourceIndex` for 4, 64, and 256 pages with repeated and unique translucent image resources; this isolates index scaling from large image conversion.
+- [x] Keep the image and soft-mask digest buckets and full equality checks unchanged.
+- [ ] Run gofmt, the new benchmark, focused raster resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: BOUNDED INITIAL INDEX CAPACITY AND SCALING BENCHMARK ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `buildRasterPagesPDFContext`; `render/render_test.go`, `BenchmarkBuildRasterPagesPDFResourceIndex`.
+- **Trade-off:** Repeated-page documents no longer reserve map capacity proportional to arbitrarily large page counts; unique-resource documents avoid starting from zero and can grow beyond the 1024-entry initial cap as required. Benchmark results are pending, so no performance improvement magnitude is claimed.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local formatting, test, benchmark, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5207 — avoid page-count-sized raster PDF digest indexes
 
 - [x] Inspect raster PDF resource-index lifetime and allocation behavior in `buildRasterPagesPDFContext`.
