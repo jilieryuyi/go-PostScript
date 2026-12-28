@@ -15130,8 +15130,10 @@ func BenchmarkPDFPageImageSampleSetRepeatedPages(b *testing.B) {
 		grayBase[index] = byte(index*17 + 3)
 		alphaBase[index] = byte(index*13 + 91)
 	}
+
 	for _, colorSpace := range []graphics.ImageColorSpace{
-		graphics.ImageColorSpaceRGB, graphics.ImageColorSpaceGray,
+		graphics.ImageColorSpaceRGB,
+		graphics.ImageColorSpaceGray,
 	} {
 		colorName := "rgb"
 		if colorSpace == graphics.ImageColorSpaceGray {
@@ -15149,35 +15151,41 @@ func BenchmarkPDFPageImageSampleSetRepeatedPages(b *testing.B) {
 					colorBase = grayBase
 				}
 				b.SetBytes(int64(pageCount * (len(colorBase) + len(alphaBase))))
+
 				for iteration := 0; iteration < b.N; iteration++ {
 					pages := make([]pdfVectorPage, pageCount)
 					for pageIndex := range pages {
-						colorSamples, alphaSamples := colorBase, alphaBase
+						colorSamples := colorBase
+						alphaSamples := alphaBase
 						if !sharedBacking {
 							colorSamples = append([]byte(nil), colorBase...)
 							alphaSamples = append([]byte(nil), alphaBase...)
 						}
+
 						resource := pdfImageResource{
-							Name: fmt.Sprintf("Im%d", pageIndex+1),
-							Width: width, Height: height, Alpha: alphaSamples,
+							Name:       fmt.Sprintf("Im%d", pageIndex+1),
+							Width:      width,
+							Height:     height,
+							Alpha:      alphaSamples,
 							ColorSpace: colorSpace,
+						}
+						if colorSpace == graphics.ImageColorSpaceGray {
+							resource.Gray = colorSamples
+						} else {
+							resource.RGB = colorSamples
+						}
+						pages[pageIndex].images = []pdfImageResource{resource}
 					}
-					if colorSpace == graphics.ImageColorSpaceGray {
-						resource.Gray = colorSamples
-					} else {
-						resource.RGB = colorSamples
+
+					set := newPDFPageImageSampleSet()
+					for pageIndex := range pages {
+						if err := set.sharePageContext(nil, &pages[pageIndex]); err != nil {
+							b.Fatal(err)
+						}
 					}
-					pages[pageIndex].images = []pdfImageResource{resource}
+					set.release()
 				}
-				set := newPDFPageImageSampleSet()
-				for pageIndex := range pages {
-					if err := set.sharePageContext(nil, &pages[pageIndex]); err != nil {
-						b.Fatal(err)
-					}
-				}
-				set.release()
-				}
-				})
+			})
 		}
 	}
 }
