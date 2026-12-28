@@ -479,6 +479,8 @@ VM 新增 `cvs` 和 `cvrs`，将格式化结果写入可写字符串缓冲区，
 
 DeviceN ImageType 1 VM regressions also cover multi-row 12-bit procedure sources and early empty-string termination: complete rows are retained while an incomplete image tail remains transparent. These are focused fixtures, not a claim of general PostScript data-source compatibility; see `DEVELOPMENT_PLAN.md` for validation status.
 
+DeviceN ImageType 1 VM coverage additionally checks early procedure-source termination after a complete row and after a one-byte fragment of the next 12-bit row; incomplete trailing data must remain transparent. See `DEVELOPMENT_PLAN.md` for the narrow fixture boundary and pending Go 1.26 validation.
+
 ## PS/EPS rendering and conversion API
 
 The current renderer exposes a shared PS/EPS execution pipeline with output-specific encoders. The supported entry points are:
