@@ -19378,3 +19378,10 @@ The initial inventory note overstated the object package production-file count. 
 - Released digest-to-page candidate maps after deduplication/structural validation, before RGB and Alpha sample allocation. The alpha lookup map is released after its slices are aliased by canonical image payloads.
 - After raster stream emission, source-surface/page and written-object bookkeeping references are cleared. After stream/resource validation, the canonical RGB/Alpha payload map and page-reference table are cleared before cross-reference serialization, reducing peak live memory during the PDF tail-validation phase.
 - Output semantics and resource sharing are unchanged. Exact-revision gofmt, focused tests, full suite, vet, and allocation benchmarks remain pending.
+
+
+## 2026-12-28 — Increment 5189: reserve PDF cross-reference capacity
+
+- Added overflow-safe exact sizing for the canonical xref/trailer suffix and reserve it once before serialization in both raster and vector PDF paths. This avoids repeated backing-buffer growth/copy operations during the large-object-table tail phase.
+- Extended the bounded PDF output buffer with budget-aware capacity reservation, so a reservation cannot bypass `MaxOutputBytes`; exact suffix sizing avoids rejecting output merely due to an oversized estimate.
+- Added regression tests for exact xref suffix sizing and bounded/unbounded output-buffer growth. User-reported full tests and vet passed on the prior HEAD; this new revision still requires gofmt and local Go validation. No measured allocation improvement is claimed without a benchmark.
