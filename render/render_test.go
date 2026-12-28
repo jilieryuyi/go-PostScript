@@ -37145,37 +37145,22 @@ func TestPDFInitialResourceIndexCapacity(t *testing.T) {
 }
 
 
-func TestPDFImageDigestCacheReusesPointerAndColorSpaceEntries(t *testing.T) {
-	pixels := image.NewRGBA(image.Rect(0, 0, 3, 2))
-	for index := range pixels.Pix {
-		pixels.Pix[index] = byte(index * 13)
+func TestPDFImageSourceResourceCacheKeysRenderingIdentity(t *testing.T) {
+	first := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	second := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	cache := make(pdfImageSourceResourceCache)
+	cache.remember(first, graphics.ImageColorSpaceRGB, false, 3)
+	if index, ok := cache.resourceIndex(first, graphics.ImageColorSpaceRGB, false); !ok || index != 3 {
+		t.Fatalf("same source lookup = (%d, %v), want (3, true)", index, ok)
 	}
-	cache := make(pdfImageDigestCache)
-	rgbDigest, rgbAlpha, err := cache.digestContext(nil, pixels, graphics.ImageColorSpaceRGB)
-	if err != nil {
-		t.Fatalf("compute RGB digest: %v", err)
+	if _, ok := cache.resourceIndex(second, graphics.ImageColorSpaceRGB, false); ok {
+		t.Fatal("distinct source buffers must not share pointer cache entries")
 	}
-	if len(cache) != 1 {
-		t.Fatalf("cache entries after first RGB digest = %d, want 1", len(cache))
+	if _, ok := cache.resourceIndex(first, graphics.ImageColorSpaceGray, false); ok {
+		t.Fatal("different color spaces must not share pointer cache entries")
 	}
-	repeatedDigest, repeatedAlpha, err := cache.digestContext(nil, pixels, graphics.ImageColorSpaceRGB)
-	if err != nil {
-		t.Fatalf("reuse RGB digest: %v", err)
-	}
-	if repeatedDigest != rgbDigest || repeatedAlpha != rgbAlpha || len(cache) != 1 {
-		t.Fatal("repeated pointer/color-space lookup did not reuse its cached digest")
-	}
-	grayDigest, _, err := cache.digestContext(nil, pixels, graphics.ImageColorSpaceGray)
-	if err != nil {
-		t.Fatalf("compute Gray digest: %v", err)
-	}
-	if grayDigest == rgbDigest || len(cache) != 2 {
-		t.Fatal("different color spaces must have independent digest cache entries")
-	}
-	ctx, cancel := context.WithCancel(context.Background())
-	cancel()
-	if _, _, err := cache.digestContext(ctx, pixels, graphics.ImageColorSpaceRGB); !errors.Is(err, context.Canceled) {
-		t.Fatalf("cached lookup with canceled context = %v, want context.Canceled", err)
+	if _, ok := cache.resourceIndex(first, graphics.ImageColorSpaceRGB, true); ok {
+		t.Fatal("different interpolation modes must not share pointer cache entries")
 	}
 }
 
