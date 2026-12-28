@@ -19084,7 +19084,7 @@ func TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact(t *testi
 	imageB := pageResourceObject(5, "ImB")
 	imageC := pageResourceObject(7, "ImC")
 	imageD := pageResourceObject(9, "ImD")
-	if imageA == imageB || imageB == imageC {
+	if imageA == imageB || imageA == imageC || imageB == imageC {
 		t.Fatalf("distinct RGB samples incorrectly share image objects: A=%d B=%d C=%d", imageA, imageB, imageC)
 	}
 	if imageB != imageD {
@@ -19125,6 +19125,53 @@ func TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact(t *testi
 	}
 	if maskB != maskC || maskB != maskD {
 		t.Fatalf("exact alpha matches failed to reuse soft-mask object: B=%s C=%s D=%s", maskB, maskC, maskD)
+	}
+	maskAObject, err := strconv.Atoi(maskA)
+	if err != nil {
+		t.Fatalf("parse first soft-mask object number %q: %v", maskA, err)
+	}
+	maskBObject, err := strconv.Atoi(maskB)
+	if err != nil {
+		t.Fatalf("parse second soft-mask object number %q: %v", maskB, err)
+	}
+	for _, object := range []int{imageA, imageB, imageC, maskAObject, maskBObject} {
+		if got := bytes.Count(pdf, []byte(fmt.Sprintf("%d 0 obj\n", object))); got != 1 {
+			t.Errorf("canonical image/mask object %d definition count = %d; want 1", object, got)
+		}
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	wantRGB := [][]byte{{10, 20, 30}, {40, 50, 60}, {70, 80, 90}}
+	if len(rgbStreams) != len(wantRGB) {
+		t.Fatalf("decoded RGB streams = %v; want %d distinct payloads", rgbStreams, len(wantRGB))
+	}
+	for _, want := range wantRGB {
+		found := false
+		for _, got := range rgbStreams {
+			if bytes.Equal(got, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("decoded RGB streams %v do not contain %v", rgbStreams, want)
+		}
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	wantAlpha := [][]byte{{64}, {128}}
+	if len(alphaStreams) != len(wantAlpha) {
+		t.Fatalf("decoded soft-mask streams = %v; want %d distinct payloads", alphaStreams, len(wantAlpha))
+	}
+	for _, want := range wantAlpha {
+		found := false
+		for _, got := range alphaStreams {
+			if bytes.Equal(got, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("decoded soft-mask streams %v do not contain %v", alphaStreams, want)
+		}
 	}
 }
 func TestBuildVectorPagesPDFRejectsDuplicateOrUnboundImageNames(t *testing.T) {
