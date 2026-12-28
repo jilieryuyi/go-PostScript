@@ -39066,6 +39066,35 @@ func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 	}
 }
 
+func TestValidatePDFType0MultidimensionalTintFunction(t *testing.T) {
+	makeStream := func(domain, size string, payload []byte) []byte {
+		return []byte(fmt.Sprintf("<< /FunctionType 0 /Domain %s /Size %s /BitsPerSample 8 /Range [0 1] /Length %d >>\\nstream\\n%s\\nendstream", domain, size, len(payload), payload))
+	}
+	tests := []struct {
+		name string
+		domain string
+		size string
+		inputs int
+		payload []byte
+		wantErr bool
+	}{
+		{name: "two-dimensional samples", domain: "[0 1 0 1]", size: "[2 2]", inputs: 2, payload: []byte{0, 64, 128, 255}},
+		{name: "three-dimensional samples", domain: "[0 1 0 1 0 1]", size: "[2 2 2]", inputs: 3, payload: make([]byte, 8)},
+		{name: "domain dimension mismatch", domain: "[0 1]", size: "[2 2]", inputs: 2, payload: []byte{0, 64, 128, 255}, wantErr: true},
+		{name: "size dimension mismatch", domain: "[0 1 0 1]", size: "[4]", inputs: 2, payload: []byte{0, 64, 128, 255}, wantErr: true},
+		{name: "sample product mismatch", domain: "[0 1 0 1]", size: "[2 2]", inputs: 2, payload: []byte{0, 64}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			body := makeStream(test.domain, test.size, test.payload)
+			err := validatePDFType0SampledTintFunctionContext(nil, body, 1, test.inputs)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validation error=%v wantErr=%t", err, test.wantErr)
+			}
+		})
+	}
+}
+
 func TestValidatePDFType0SampledTintFunction(t *testing.T) {
 	makeStream:=func(payload []byte,filter string)[]byte{return []byte(fmt.Sprintf("<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 8 /Range [0 1] /Length %d %s >>\nstream\n%s\nendstream",len(payload),filter,payload))}
 	plain:=makeStream([]byte{0,255},"")
