@@ -260,3 +260,156 @@ dup /DataSource <800fff000000> put dup /Decode [0 1 0 0.5] put image
 		t.Fatalf("PDF 12-bit DeviceN samples = %v; want one half-green and one black pixel", rgbStreams[0])
 	}
 }
+
+// TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends verifies that
+// mixed /None colorants retain their packed tint slots and per-component
+// Decode mapping when a procedure-backed image source ends mid-scanline.
+func TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends(t *testing.T) {
+	const width, height, completeRows = 16, 16, 4
+	firstRow := strings.Repeat("40c080ff", width/2)
+	source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+[/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 %d 0 0] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource {
+  n %d lt { /n n 1 add def <%s> }
+  { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
+} put image
+%%%%EOF
+`, width, height, width, height, width, height, completeRows, firstRow, completeRows))
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG mixed /None truncated DeviceN: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode mixed /None PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("PNG dimensions = %v; want %dx%d", got, width, height)
+	}
+	pngColors := map[color.NRGBA]int{}
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			pixel := color.NRGBAModel.Convert(pngImage.At(x, y)).(color.NRGBA)
+			pngColors[pixel]++
+		}
+	}
+	wantPNGColors := map[color.NRGBA]int{
+		{G: 96, A: 255}:  completeRows * width / 2,
+		{G: 128, A: 255}: completeRows * width / 2,
+		{}:               width * (height - completeRows),
+	}
+	if !reflect.DeepEqual(pngColors, wantPNGColors) {
+		t.Fatalf("PNG pixels = %v; want %v", pngColors, wantPNGColors)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG mixed /None truncated DeviceN: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode mixed /None JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+	nearWhite, green := 0, 0
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			r, g, b, _ := jpegImage.At(x, y).RGBA()
+			if r >= 0xe000 && g >= 0xe000 && b >= 0xe000 {
+				nearWhite++
+			}
+			if r <= 0x5000 && g >= 0x7000 && b <= 0x5000 {
+				green++
+			}
+		}
+	}
+	if nearWhite < width*(height-completeRows)/2 {
+		t.Fatalf("JPEG near-white pixels = %d; want transparent remainder composited onto white", nearWhite)
+	}
+	if green == 0 {
+		t.Fatal("JPEG contains no recognizable green samples from the decoded DeviceN rows")
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG mixed /None truncated DeviceN: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode mixed /None SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG image count/data URI = %d/%q; want one embedded PNG", len(svgDocument.Images), svgDocument.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode SVG image data URI: %v", err)
+	}
+	embeddedImage, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	svgColors := map[color.NRGBA]int{}
+	for y := embeddedImage.Bounds().Min.Y; y < embeddedImage.Bounds().Max.Y; y++ {
+		for x := embeddedImage.Bounds().Min.X; x < embeddedImage.Bounds().Max.X; x++ {
+			pixel := color.NRGBAModel.Convert(embeddedImage.At(x, y)).(color.NRGBA)
+			svgColors[pixel]++
+		}
+	}
+	if !reflect.DeepEqual(svgColors, wantPNGColors) {
+		t.Fatalf("SVG embedded PNG pixels = %v; want %v", svgColors, wantPNGColors)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF mixed /None truncated DeviceN: %v", err)
+	}
+	pdfBytes := pdfOutput.Bytes()
+	if !bytes.HasPrefix(pdfBytes, []byte("%PDF-")) {
+		t.Fatal("mixed /None truncated DeviceN PDF has invalid header")
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+	green96, green128 := 0, 0
+	for _, samples := range rgbStreams {
+		for offset := 0; offset+2 < len(samples); offset += 3 {
+			switch {
+			case samples[offset] == 0 && samples[offset+1] == 96 && samples[offset+2] == 0:
+				green96++
+			case samples[offset] == 0 && samples[offset+1] == 128 && samples[offset+2] == 0:
+				green128++
+			}
+		}
+	}
+	wantEach := completeRows * width / 2
+	if green96 != wantEach || green128 != wantEach {
+		t.Fatalf("PDF decoded RGB samples green-96/green-128 = %d/%d; want %d/%d", green96, green128, wantEach, wantEach)
+	}
+	maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
+	if len(maskSamples) != width*height {
+		t.Fatalf("PDF soft-mask length = %d; want %d", len(maskSamples), width*height)
+	}
+	opaque, transparent := 0, 0
+	for _, alpha := range maskSamples {
+		switch alpha {
+		case 255:
+			opaque++
+		case 0:
+			transparent++
+		default:
+			t.Fatalf("PDF soft-mask alpha = %d; want 0 or 255", alpha)
+		}
+	}
+	if opaque != completeRows*width || transparent != width*(height-completeRows) {
+		t.Fatalf("PDF soft-mask opaque/transparent counts = %d/%d; want %d/%d",
+			opaque, transparent, completeRows*width, width*(height-completeRows))
+	}
+}
+
