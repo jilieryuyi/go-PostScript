@@ -5522,9 +5522,8 @@ func TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages(t *testing.T) {
 // TestBuildRasterPagesPDFDoesNotShareImageOrMaskAcrossDifferentDimensions
 // ensures identical sample bytes are not treated as interchangeable resources
 // when their raster geometry differs.
-// TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences
-// exercises repeated image and alpha candidates after several distinct entries
-// have already populated the resource indexes.
+// TestBuildRasterPagesPDFDigestCollisionsKeepCanonicalObjectCounts verifies
+// exact object accounting when distinct raster resources share digest buckets.
 func TestBuildRasterPagesPDFDigestCollisionsKeepCanonicalObjectCounts(t *testing.T) {
 	makeSurface := func(pixel [4]byte) *raster.Surface {
 		t.Helper()
@@ -5565,6 +5564,9 @@ func TestBuildRasterPagesPDFDigestCollisionsKeepCanonicalObjectCounts(t *testing
 	}
 }
 
+// TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences
+// exercises repeated image and alpha candidates after several distinct entries
+// have already populated the resource indexes.
 func TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences(t *testing.T) {
 	surfaces := make([]*raster.Surface, 6)
 	pixels := [][]byte{
