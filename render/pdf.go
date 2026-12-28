@@ -1863,8 +1863,11 @@ func parsePDFColorSpaceFunctionIntegerArrayContext(ctx context.Context, body []b
 	}
 }
 
-func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
-	if len(body)>1<<20||outputComponents<1||outputComponents>16{return ErrInvalidOptions}
+func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte, outputComponents int, inputDimensions ...int) error {
+	inputComponents := 1
+	if len(inputDimensions) > 1 { return ErrInvalidOptions }
+	if len(inputDimensions) == 1 { inputComponents = inputDimensions[0] }
+	if len(body)>1<<20||outputComponents<1||outputComponents>16||inputComponents<1||inputComponents>16{return ErrInvalidOptions}
 	if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
 	readArray:=func(key string)([]float64,bool,error){
 		if countPDFDictionaryKeys(body,key)>1{return nil,false,ErrInvalidOptions}
@@ -1873,9 +1876,12 @@ func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte
 		end,err=skipPDFTriviaContext(ctx,body,end,len(body));if err!=nil||end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return nil,true,ErrInvalidOptions}
 		return values,true,nil
 	}
-	domain,found,err:=readArray("Domain");if err!=nil{return err};if !found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
+	domain,found,err:=readArray("Domain");if err!=nil{return err};if !found||len(domain)!=inputComponents*2{return ErrInvalidOptions}
+	for i:=0;i<len(domain);i+=2{if domain[i]>=domain[i+1]{return ErrInvalidOptions}}
 	sizeStart,sizeFound:=findUniquePDFDictionaryValueStart(body,"Size");if !sizeFound{return ErrInvalidOptions}
-	sizeValues,sizeEnd,sizeErr:=parsePDFColorSpaceFunctionIntegerArrayContext(ctx,body,sizeStart);if sizeErr!=nil{return sizeErr};if len(sizeValues)!=1||sizeValues[0]<1||sizeValues[0]>65536||countPDFDictionaryKeys(body,"Size")!=1{return ErrInvalidOptions}
+	sizeValues,sizeEnd,sizeErr:=parsePDFColorSpaceFunctionIntegerArrayContext(ctx,body,sizeStart);if sizeErr!=nil{return sizeErr};if len(sizeValues)!=inputComponents||countPDFDictionaryKeys(body,"Size")!=1{return ErrInvalidOptions}
+	sampleCount:=int64(outputComponents)
+	for _,dimension:=range sizeValues{if dimension<1||dimension>65536||sampleCount>int64((1<<20)*8)/dimension{return ErrInvalidOptions};sampleCount*=dimension}
 	sizeEnd,sizeErr=skipPDFTriviaContext(ctx,body,sizeEnd,len(body));if sizeErr!=nil{return sizeErr};if sizeEnd<len(body)&&body[sizeEnd]!='/'&&!(body[sizeEnd]=='>'&&sizeEnd+1<len(body)&&body[sizeEnd+1]=='>'){return ErrInvalidOptions}
 	rangeValues,found,err:=readArray("Range");if err!=nil{return err};if !found||len(rangeValues)!=outputComponents*2{return ErrInvalidOptions}
 	for i:=0;i<len(rangeValues);i+=2{if rangeValues[i]>rangeValues[i+1]{return ErrInvalidOptions}}
@@ -1890,9 +1896,8 @@ func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte
 	if orderStart,ok:=findUniquePDFDictionaryValueStart(body,"Order");ok{end:=orderStart;for end<len(body)&&body[end]>='0'&&body[end]<='9'{if end&4095==0&&ctx!=nil{if contextErr:=ctx.Err();contextErr!=nil{return contextErr}};end++};if end==orderStart||end<len(body)&&!isPDFTokenDelimiter(body[end]){return ErrInvalidOptions};order,parseErr:=strconv.Atoi(string(body[orderStart:end]));if parseErr!=nil||(order!=1&&order!=3){return ErrInvalidOptions}}
 	if countPDFDictionaryKeys(body,"Length")!=1{return ErrInvalidOptions}
 	decoded,err:=decodePDFColorSpaceLookupStreamContext(ctx,body);if err!=nil{return err}
-	samples:=sizeValues[0]*int64(outputComponents)
-	if samples<=0||samples>int64((1<<20)*8)/int64(bits){return ErrInvalidOptions}
-	expected:=(samples*int64(bits)+7)/8
+	if sampleCount<=0||sampleCount>int64((1<<20)*8)/int64(bits){return ErrInvalidOptions}
+	expected:=(sampleCount*int64(bits)+7)/8
 	if int64(len(decoded))!=expected{return ErrInvalidOptions}
 	return nil
 }
