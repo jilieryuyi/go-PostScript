@@ -2015,7 +2015,7 @@ func validatePDFCalculatorProgramContext(ctx context.Context, program []byte) er
 // validatePDFCalculatorStackEffectContext performs conservative abstract stack
 // analysis for the supported calculator subset. It intentionally rejects
 // dynamic stack operators whose effects cannot be proven from literal operands.
-func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte, outputComponents int) error {
+func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte, outputComponents int, outputRanges ...float64) error {
 	type node struct {
 		token string
 		procedure []node
@@ -2287,7 +2287,14 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 	finalStack, err := execute(body, []node{{token: "#number"}})
 	if err != nil { return err }
 	if len(finalStack) != outputComponents { return ErrInvalidOptions }
-	for _, value := range finalStack { if kindOf(value) != "number" && kindOf(value) != "integer" { return ErrInvalidOptions } }
+	if len(outputRanges) != 0 && len(outputRanges) != outputComponents*2 { return ErrInvalidOptions }
+	for index, value := range finalStack {
+		if kindOf(value) != "number" && kindOf(value) != "integer" { return ErrInvalidOptions }
+		if len(outputRanges) != 0 && value.hasNumber {
+			lower, upper := outputRanges[index*2], outputRanges[index*2+1]
+			if value.number < lower || value.number > upper { return ErrInvalidOptions }
+		}
+	}
 	return nil
 }
 
@@ -2308,7 +2315,7 @@ func validatePDFType4CalculatorTintFunctionContext(ctx context.Context, body []b
 	if countPDFDictionaryKeys(body,"Length")!=1{return ErrInvalidOptions}
 	program,err:=decodePDFColorSpaceLookupStreamContext(ctx,body);if err!=nil{return err}
 	if err=validatePDFCalculatorProgramContext(ctx,program);err!=nil{return err}
-	return validatePDFCalculatorStackEffectContext(ctx,program,outputComponents)
+	return validatePDFCalculatorStackEffectContext(ctx,program,outputComponents,rangeValues...)
 }
 
 func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []byte, alternateComponents ...int) error {
