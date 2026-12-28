@@ -37,6 +37,22 @@ if ([IO.Path]::GetFullPath($reportedModule) -ne [IO.Path]::GetFullPath($goMod)) 
 
 $pdfPath = Join-Path $repoRoot 'render/pdf.go'
 $pdf = [IO.File]::ReadAllText($pdfPath)
+
+# Compare the exact local file bytes (Git blob hash) with origin/main. This
+# catches stale files and local edits even when helper-name counts look valid.
+$localPDFBlob = Get-GitValue @('hash-object', 'render/pdf.go')
+$remotePDFBlob = Get-GitValue @('rev-parse', 'origin/main:render/pdf.go')
+Write-Host "render/pdf.go local blob:  $localPDFBlob"
+Write-Host "render/pdf.go main blob:   $remotePDFBlob"
+if ($localPDFBlob -ne $remotePDFBlob) {
+    throw "Local render/pdf.go differs from origin/main. Preserve local changes, inspect 'git diff origin/main -- render/pdf.go', and reconcile before running PDF tests."
+}
+
+$headPDFBlob = Get-GitValue @('rev-parse', 'HEAD:render/pdf.go')
+Write-Host "render/pdf.go HEAD blob:   $headPDFBlob"
+if ($headPDFBlob -ne $remotePDFBlob) {
+    throw "HEAD tracks a different render/pdf.go revision than origin/main. Inspect commit ancestry and fast-forward only if safe."
+}
 $checks = @(
     @{ Name = 'dictionary-key counter closure'; Pattern = '(?m)^\s*countPDFDictionaryKeys\s*:=\s*func\('; Expected = 1 },
     @{ Name = 'pdfObjectExtent type'; Pattern = '(?m)^type\s+pdfObjectExtent\s+struct\s*\{'; Expected = 1 },
@@ -55,4 +71,4 @@ if ($failed) {
     throw "render/pdf.go does not contain the repaired helper declarations exactly once. Do not run PDF tests against this checkout."
 }
 
-Write-Host "PDF source preflight passed. This checks source identity and declarations only; it does not run Go tests or vet."
+Write-Host "PDF source preflight passed: local file, HEAD file, and origin/main file are byte-identical. This does not run Go tests or vet."
