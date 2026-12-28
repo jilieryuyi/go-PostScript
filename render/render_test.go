@@ -38959,7 +38959,7 @@ func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 		{name:"malformed function type",body:"<< /FunctionType 2.0 >>",wantErr:true},
 	}
 	for _,test:=range tests{t.Run(test.name,func(t *testing.T){
-		err:=validatePDFSeparationTintFunctionObjectContext([]byte(test.body),test.components)
+		err:=validatePDFSeparationTintFunctionObjectContext(nil, []byte(test.body),test.components)
 		if (err!=nil)!=test.wantErr{t.Fatalf("validation error=%v wantErr=%t",err,test.wantErr)}
 	})}
 }
