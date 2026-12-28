@@ -7313,3 +7313,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added tests for omitted Subtype, empty Attributes dictionaries, additional Colorants, explicit unsupported NChannel, and valid-shaped Process/MixingHints dictionaries that remain intentionally unsupported. Added fuzz seeds for default Subtype and additional Colorants.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Source and tests were committed and read back from GitHub. Local Go 1.26 is unavailable, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Review indirect Attributes dictionary references and Colorants alias/reference behavior for safe bounded support.
+
+
+## 2026-12-28 — Increment 5293: indirect DeviceN metadata object references
+
+- Added support for a generation-zero indirect object as the fifth DeviceN Attributes parameter, in addition to an inline dictionary.
+- Added support for an indirect `/Colorants` dictionary value. Resolved dictionaries still pass through the existing bounded ColorSpace resource parser; each entry must remain a matching Separation definition with a valid Tint Function graph.
+- Retained the indirect Attributes and Colorants dictionary object numbers and assigned `devicen-attributes` / `devicen-colorants` roles during page resource validation. Reuse under the same role is permitted; conflicting object roles are rejected.
+- Added parser tests for inline/indirect combinations and malformed references, a complete PDF resource graph where two DeviceN spaces share the same indirect Attributes and Colorants objects, and fuzz seeds.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source and tests have been committed and read back. Local Go 1.26 is unavailable, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
+- **Next:** Review DeviceN Colorants special names (including `/None`) and duplicate-name constraints against the PDF specification and current rendering semantics.
