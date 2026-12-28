@@ -775,10 +775,10 @@ func (s *State) DrawImageMaskWithColor(width, height int, polarity bool, imageMa
 	}
 	inverseCTM, ok := inverseAffine(s.ctm)
 	if !ok { return ErrInvalidImageMatrix }
-	if s.separationNoOutput { return nil }
 	deviceToImage := imageMatrix.Multiply(inverseCTM)
 	imageToDevice, ok := inverseAffine(deviceToImage)
 	if !ok { return ErrInvalidImageMatrix }
+	if s.separationNoOutput { return nil }
 
 	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
 	for y := 0; y < height; y++ {
@@ -882,12 +882,12 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	if !ok {
 		return ErrInvalidImageMatrix
 	}
-	if s.separationNoOutput { return nil }
 	deviceToImage := imageMatrix.Multiply(inverseCTM)
 	imageToDevice, ok := inverseAffine(deviceToImage)
 	if !ok {
 		return ErrInvalidImageMatrix
 	}
+	if s.separationNoOutput { return nil }
 
 	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
 	maxSample := (1 << uint(bitsPerComponent)) - 1
