@@ -26790,6 +26790,19 @@ func BenchmarkBuildVectorPagesPDFFontResources(b *testing.B) {
 						},
 					}
 				}
+				seenCMaps := make(map[[32]byte]struct{}, pageCount)
+				for _, page := range pages {
+					for _, font := range page.fonts {
+						seenCMaps[sha256.Sum256(font.ToUnicode)] = struct{}{}
+					}
+				}
+				wantDistinctCMaps := 1
+				if unique {
+					wantDistinctCMaps = pageCount
+				}
+				if len(seenCMaps) != wantDistinctCMaps {
+					b.Fatalf("font benchmark fixture has %d distinct ToUnicode maps, want %d", len(seenCMaps), wantDistinctCMaps)
+				}
 				b.ReportAllocs()
 				b.ResetTimer()
 				var outputBytes int
