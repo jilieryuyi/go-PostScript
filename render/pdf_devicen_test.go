@@ -256,7 +256,9 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 	}{
 		{name: "matching separation colorant", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 20 0 R] >> >>]"},
 		{name: "comment containing dictionary delimiters", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << % fake >> /Subtype /DeviceCMYK\n /Cyan [/Separation /Cyan /DeviceGray 20 0 R] >> >>]"},
-		{name: "colorant name mismatch", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Magenta [/Separation /Magenta /DeviceGray 20 0 R] >> >>]", wantErr: true},
+		{name: "additional colorant not in DeviceN names", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Colorants << /Magenta [/Separation /Magenta /DeviceGray 20 0 R] >> >>]"},
+		{name: "omitted subtype defaults to DeviceN", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Colorants << /Magenta [/Separation /Magenta /DeviceGray 20 0 R] >> >>]"},
+		{name: "empty attributes dictionary defaults to DeviceN", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << >>]"},
 		{name: "wrong subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceCMYK >>]", wantErr: true},
 		{name: "unsupported process key", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Process /DeviceCMYK >>]", wantErr: true},
 		{name: "duplicate subtype", input: "[/DeviceN [/Cyan] /DeviceGray 10 0 R << /Subtype /DeviceN /Subtype /DeviceN >>]", wantErr: true},
@@ -266,7 +268,7 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			definition, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), []byte(test.input), 0, resolve)
 			if (err != nil) != test.wantErr { t.Fatalf("parse error=%v wantErr=%t", err, test.wantErr) }
-			if !test.wantErr && test.name == "matching separation colorant" {
+			if !test.wantErr && (test.name == "matching separation colorant" || test.name == "additional colorant not in DeviceN names" || test.name == "omitted subtype defaults to DeviceN") {
 				if len(definition.attributeFunctions) != 1 || definition.attributeFunctions[0].functionObject != 20 {
 					t.Fatalf("nested Colorants Tint Function reference was not retained: %#v", definition.attributeFunctions)
 				}
@@ -275,10 +277,22 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 	}
 }
 
+func TestPDFDeviceNAttributesOptionalSubtypeDefault(t *testing.T) {
+	for _, input := range []string{"<< >>", "<< /Colorants << >> >>"} {
+		t.Run(input, func(t *testing.T) {
+			definitions, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil)
+			if err != nil { t.Fatalf("optional Subtype default rejected %q: %v", input, err) }
+			if len(definitions) != 0 { t.Fatalf("unexpected Colorants definitions: %#v", definitions) }
+		})
+	}
+}
+
 func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
 	tests := []string{
-		"<< /Colorants << >> >>",
 		"<< /Subtype /DeviceN /Unknown true >>",
+		"<< /Subtype /DeviceN /Unknown true >>",
+		"<< /Subtype /DeviceN /Process << /ColorSpace /DeviceCMYK /Components [/Cyan] >> >>",
+		"<< /Subtype /DeviceN /MixingHints << /Solidities << /Cyan 1 >> >> >>",
 		"<< /Subtype /DeviceN /Colorants << /Cyan [ >> >>",
 		"<< /Subtype /DeviceN /Subtype /DeviceN >>",
 	}
