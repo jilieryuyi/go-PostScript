@@ -38732,3 +38732,44 @@ func TestPDFPageImageReferencesPreservesResourceIdentity(t *testing.T) {
 		t.Fatalf("explicit references = %#v, want the page-local alias to object 7", explicit)
 	}
 }
+
+
+func TestValidatePDFContentObjectNesting(t *testing.T) {
+	tests := []struct {
+		name    string
+		tokens  []string
+		wantErr bool
+	}{
+		{name: "empty content"},
+		{name: "balanced graphics state", tokens: []string{"q", "q", "cm", "Q", "Q"}},
+		{name: "balanced text object", tokens: []string{"BT", "Tf", "Tj", "ET"}},
+		{name: "independent graphics and text objects", tokens: []string{"q", "BT", "Tj", "ET", "Q"}},
+		{name: "unrelated operators", tokens: []string{"m", "l", "S", "Do", "gs"}},
+		{name: "graphics state underflow", tokens: []string{"Q"}, wantErr: true},
+		{name: "graphics state left open", tokens: []string{"q"}, wantErr: true},
+		{name: "graphics state nesting mismatch", tokens: []string{"q", "q", "Q"}, wantErr: true},
+		{name: "text object underflow", tokens: []string{"ET"}, wantErr: true},
+		{name: "text object left open", tokens: []string{"BT", "Tj"}, wantErr: true},
+		{name: "nested text object", tokens: []string{"BT", "BT", "ET"}, wantErr: true},
+		{name: "two sequential text objects", tokens: []string{"BT", "Tj", "ET", "BT", "Tj", "ET"}},
+		{name: "text and graphics state mismatch", tokens: []string{"q", "BT", "ET"}, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFContentObjectNestingContext(nil, test.tokens)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFContentObjectNestingContext() error = %v, wantErr %t", err, test.wantErr)
+			}
+			if test.wantErr && !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("validation error = %v, want ErrInvalidOptions", err)
+			}
+		})
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := validatePDFContentObjectNestingContext(ctx, []string{"q", "Q"}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled context error = %v, want %v", err, context.Canceled)
+	}
+}
+
