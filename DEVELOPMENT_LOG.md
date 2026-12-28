@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5206: exercise all PDF stream-token chunk splits
+
+- Expanded the existing end-to-end PDF stream-keyword boundary fixture from one split location to all five split locations across a 64 KiB scanner boundary.
+- The test continues to rebuild the xref offsets and invoke the complete PDF resource-object validator for each mutation.
+- Ensured the inserted PDF comment remains syntactically valid even if alignment padding would otherwise be shorter than two bytes.
+- Exact-revision gofmt, focused tests, full test suite, and vet remain pending because this editing session does not execute Go commands. No CI status was consulted.
+
 ## Increment 5060 — reduce PDF font-index payload references
 
 - Removed the redundant `toUnicode []byte` field from `pdfSharedFontIndexEntry`; shared-font comparisons now use the canonical `pdfSerializedFont` payload in `fontObjects`.

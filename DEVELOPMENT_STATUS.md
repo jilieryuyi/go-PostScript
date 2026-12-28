@@ -1,3 +1,12 @@
+## Increment 5206 — cover every PDF stream-keyword chunk split (2026-12-28)
+
+- Expanded the PDF stream-token boundary regression to cover all five possible positions where the six-byte stream keyword crosses a 64 KiB search chunk.
+- Each case validates a complete mutated PDF resource-object graph after inserting a legal comment and adjusting xref object offsets.
+- Hardened fixture padding to always emit a valid PDF comment.
+- Status: REGRESSION COVERAGE EXPANDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/context_cancel_test.go.
+- Validation: no Go runtime is available in this GitHub editing session; gofmt, focused tests, full tests, and vet remain pending.
+
 ## Increment 5180 — preallocate multi-page PDF font and CMap indexes (2026-12-28)
 
 - Counted all page-local font references in the initial resource-count pass, sharing its periodic Context cancellation checks and guarding integer overflow.

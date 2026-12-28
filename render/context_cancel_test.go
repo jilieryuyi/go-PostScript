@@ -631,91 +631,99 @@ func TestPDFFlateSampleComparisonHonorsCancellationDuringRead(t *testing.T) {
 
 
 func TestPDFStreamKeywordAcrossSearchChunkBoundary(t *testing.T) {
-	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte("q\\nQ\\n")}}, 10, 10)
-	if err != nil {
-		t.Fatalf("build PDF fixture: %v", err)
-	}
-	oldXrefOffset := bytes.LastIndex(pdf, []byte("xref\\n0 "))
-	if oldXrefOffset < 0 {
-		t.Fatal("PDF fixture has no classic xref table")
-	}
-	headerLineEnd := bytes.IndexByte(pdf[oldXrefOffset:], '\\n')
-	countLineEndRelative := bytes.IndexByte(pdf[oldXrefOffset+headerLineEnd+1:], '\\n')
-	if headerLineEnd < 0 || countLineEndRelative < 0 {
-		t.Fatal("PDF xref header is malformed")
-	}
-	headerLength := headerLineEnd + 1 + countLineEndRelative + 1
-	var objectCount int
-	if _, err := fmt.Sscanf(string(pdf[oldXrefOffset:oldXrefOffset+headerLength]), "xref\\n0 %d", &objectCount); err != nil {
-		t.Fatalf("parse PDF xref object count: %v", err)
-	}
-
-	contentHeader := []byte("4 0 obj\\n")
-	contentObject := bytes.Index(pdf[:oldXrefOffset], contentHeader)
-	if contentObject < 0 {
-		t.Fatal("PDF fixture has no content stream object")
-	}
-	streamRelative := bytes.Index(pdf[contentObject+len(contentHeader):oldXrefOffset], []byte("stream\\n"))
-	if streamRelative < 0 {
-		t.Fatal("PDF content object has no stream keyword")
-	}
-	streamAbsolute := contentObject + len(contentHeader) + streamRelative
 	const chunkSize = 64 * 1024
-	const boundaryOffset = chunkSize - 3
-	currentBodyOffset := streamAbsolute - contentObject - len(contentHeader)
-	paddingSize := (boundaryOffset - currentBodyOffset + chunkSize) % chunkSize
-	padding := append([]byte("%"), bytes.Repeat([]byte("x"), paddingSize-2)...)
-	padding = append(padding, '\\n')
-	if len(padding) != paddingSize {
-		t.Fatalf("padding length = %d; want %d", len(padding), paddingSize)
-	}
+	for splitAfter := 1; splitAfter <= len("stream")-1; splitAfter++ {
+		t.Run(fmt.Sprintf("split_after_%d_bytes", splitAfter), func(t *testing.T) {
+			pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte("q\nQ\n")}}, 10, 10)
+			if err != nil {
+				t.Fatalf("build PDF fixture: %v", err)
+			}
+			oldXrefOffset := bytes.LastIndex(pdf, []byte("xref\n0 "))
+			if oldXrefOffset < 0 {
+				t.Fatal("PDF fixture has no classic xref table")
+			}
+			headerLineEnd := bytes.IndexByte(pdf[oldXrefOffset:], '\n')
+			if headerLineEnd < 0 {
+				t.Fatal("PDF xref header is malformed")
+			}
+			countLineEndRelative := bytes.IndexByte(pdf[oldXrefOffset+headerLineEnd+1:], '\n')
+			if countLineEndRelative < 0 {
+				t.Fatal("PDF xref object count line is malformed")
+			}
+			headerLength := headerLineEnd + 1 + countLineEndRelative + 1
+			var objectCount int
+			if _, err := fmt.Sscanf(string(pdf[oldXrefOffset:oldXrefOffset+headerLength]), "xref\n0 %d", &objectCount); err != nil {
+				t.Fatalf("parse PDF xref object count: %v", err)
+			}
 
-	expanded := make([]byte, 0, len(pdf)+len(padding))
-	expanded = append(expanded, pdf[:streamAbsolute]...)
-	expanded = append(expanded, padding...)
-	expanded = append(expanded, pdf[streamAbsolute:]...)
-	newXrefOffset := oldXrefOffset + len(padding)
-	newStreamOffset := streamAbsolute + len(padding)
-	newBodyOffset := newStreamOffset - contentObject - len(contentHeader)
-	if newBodyOffset%chunkSize != boundaryOffset {
-		t.Fatalf("stream keyword body offset = %d (mod %d); want %d", newBodyOffset, chunkSize, boundaryOffset)
-	}
+			contentHeader := []byte("4 0 obj\n")
+			contentObject := bytes.Index(pdf[:oldXrefOffset], contentHeader)
+			if contentObject < 0 {
+				t.Fatal("PDF fixture has no content stream object")
+			}
+			streamRelative := bytes.Index(pdf[contentObject+len(contentHeader):oldXrefOffset], []byte("stream\n"))
+			if streamRelative < 0 {
+				t.Fatal("PDF content object has no stream keyword")
+			}
+			streamAbsolute := contentObject + len(contentHeader) + streamRelative
+			boundaryOffset := chunkSize - splitAfter
+			currentBodyOffset := streamAbsolute - contentObject - len(contentHeader)
+			paddingSize := (boundaryOffset - currentBodyOffset + chunkSize) % chunkSize
+			// A PDF comment needs at least its '%' marker and terminating newline.
+			if paddingSize < 2 {
+				paddingSize += chunkSize
+			}
+			padding := append([]byte("%"), bytes.Repeat([]byte("x"), paddingSize-2)...)
+			padding = append(padding, '\n')
 
-	// Update every in-use xref entry because the inserted comment moves the
-	// content object and all following objects without changing stream length.
-	for number := 1; number < objectCount; number++ {
-		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
-		offset := bytes.Index(pdf[:oldXrefOffset], header)
-		if offset < 0 {
-			t.Fatalf("PDF fixture has no object %d", number)
-		}
-		if offset >= streamAbsolute {
-			offset += len(padding)
-		}
-		entryOffset := newXrefOffset + headerLength + (number-1)*20
-		entry := []byte(fmt.Sprintf("%010d 00000 n \\n", offset))
-		if len(entry) != 20 || entryOffset+20 > len(expanded) {
-			t.Fatalf("invalid xref entry bounds for object %d", number)
-		}
-		copy(expanded[entryOffset:entryOffset+20], entry)
-	}
+			expanded := make([]byte, 0, len(pdf)+len(padding))
+			expanded = append(expanded, pdf[:streamAbsolute]...)
+			expanded = append(expanded, padding...)
+			expanded = append(expanded, pdf[streamAbsolute:]...)
+			newXrefOffset := oldXrefOffset + len(padding)
+			newStreamOffset := streamAbsolute + len(padding)
+			newBodyOffset := newStreamOffset - contentObject - len(contentHeader)
+			if newBodyOffset%chunkSize != boundaryOffset {
+				t.Fatalf("stream keyword body offset = %d (mod %d); want %d", newBodyOffset, chunkSize, boundaryOffset)
+			}
 
-	offsets := make([]int, objectCount)
-	for number := 1; number < objectCount; number++ {
-		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
-		offsets[number] = bytes.Index(expanded[:newXrefOffset], header)
-		if offsets[number] < 0 {
-			t.Fatalf("expanded PDF has no object %d", number)
-		}
-	}
-	if got := bytes.Index(expanded[streamAbsolute+len(padding):newXrefOffset], []byte("stream")); got != 0 {
-		t.Fatalf("stream keyword moved unexpectedly: relative search index = %d", got)
-	}
-	if err := validatePDFResourceObjectTypesContext(
-		context.Background(), expanded, offsets,
-		[]pdfVectorPageResources{{pageObject: 3, contentObject: 4}},
-		newXrefOffset,
-	); err != nil {
-		t.Fatalf("validate PDF with chunk-boundary stream keyword: %v", err)
+			// Update every in-use xref entry because the inserted comment moves
+			// the content stream and all following objects without changing data.
+			for number := 1; number < objectCount; number++ {
+				header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+				offset := bytes.Index(pdf[:oldXrefOffset], header)
+				if offset < 0 {
+					t.Fatalf("PDF fixture has no object %d", number)
+				}
+				if offset >= streamAbsolute {
+					offset += len(padding)
+				}
+				entryOffset := newXrefOffset + headerLength + (number-1)*20
+				entry := []byte(fmt.Sprintf("%010d 00000 n \n", offset))
+				if len(entry) != 20 || entryOffset+20 > len(expanded) {
+					t.Fatalf("invalid xref entry bounds for object %d", number)
+				}
+				copy(expanded[entryOffset:entryOffset+20], entry)
+			}
+
+			offsets := make([]int, objectCount)
+			for number := 1; number < objectCount; number++ {
+				header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+				offsets[number] = bytes.Index(expanded[:newXrefOffset], header)
+				if offsets[number] < 0 {
+					t.Fatalf("expanded PDF has no object %d", number)
+				}
+			}
+			if got := bytes.Index(expanded[streamAbsolute+len(padding):newXrefOffset], []byte("stream")); got != 0 {
+				t.Fatalf("stream keyword moved unexpectedly: relative search index = %d", got)
+			}
+			if err := validatePDFResourceObjectTypesContext(
+				context.Background(), expanded, offsets,
+				[]pdfVectorPageResources{{pageObject: 3, contentObject: 4}},
+				newXrefOffset,
+			); err != nil {
+				t.Fatalf("validate PDF with stream keyword split after %d bytes at a 64 KiB boundary: %v", splitAfter, err)
+			}
+		})
 	}
 }

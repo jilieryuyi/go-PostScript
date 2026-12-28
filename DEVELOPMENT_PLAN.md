@@ -5768,3 +5768,12 @@
 - The fixture positions the six-byte `stream` keyword across the validator's 64 KiB search-chunk boundary. It then runs full PDF resource-object validation, covering the overlap logic and syntax-position checks together rather than testing a detached byte-search helper.
 - **Status: IMPLEMENTED; exact-revision Go validation pending.**
 - **Validation:** gofmt, focused tests, full go test, and go vet were not run in this environment.
+
+
+## Increment 5206 — cover every PDF stream-keyword chunk split
+
+- Expanded TestPDFStreamKeywordAcrossSearchChunkBoundary into table-driven subtests that place the six-byte stream keyword across a 64 KiB search boundary after each of its first five bytes.
+- Retained end-to-end PDF resource-object validation for every fixture, including adjusted object offsets and classic-xref entries; the test exercises the actual bounded stream-keyword scan rather than a detached search helper.
+- Made comment padding robust when the computed alignment would otherwise produce an invalid one-byte-or-empty PDF comment.
+- Status: REGRESSION COVERAGE EXPANDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: this GitHub editing session cannot execute gofmt, focused Go tests, go test ./... -json -timeout=300s, or go vet ./...; no runtime pass is claimed.
