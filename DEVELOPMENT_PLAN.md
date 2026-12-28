@@ -6460,3 +6460,15 @@
 - **Code:** `render/pdf.go`, `pdfContentOrderedWithImagesForPageAtScaleContext`; `render/render_test.go`, `BenchmarkPDFPageImageSampleSetRepeatedPages`.
 - **Root causes:** an extra `}` prematurely ended the image-event loop, moving the remaining text/paint event handling outside that loop and making the following `for` appear at declaration scope; the benchmark lacked the close for its per-iteration loop and contained an extra function-call close, cascading parser errors into subsequent test declarations.
 - **Validation boundary:** Structural brace checks pass in the retrieved source, but this session cannot execute `gofmt`, `go test`, or `go vet`. No Go validation pass is claimed; CI is not consulted.
+
+## Increment 5213 — reconcile compiler diagnostics with the corrected main revision (2026-12-28)
+
+- [x] Re-read the current `main` versions of `render/context_cancel_test.go`, `render/pdf.go`, and `render/render_test.go` after the reported `go vet` failures.
+- [x] Confirm the cancellation fixture now uses valid single-escaped Go newline literals (`'\\n'` in the rendered patch representation, i.e. source ` '\n' `), and the associated PDF fixture strings contain real newline escapes rather than literal backslash-plus-n sequences.
+- [x] Confirm the extra closing brace was removed from `pdfContentOrderedWithImagesForPageAtScaleContext`; the event loop remains open across image, text, and paint event branches, so their `continue` statements are inside the event loop. The font-resource validation loop remains inside the function after the event loop.
+- [x] Confirm the repeated-page benchmark's iteration loop is closed after `set.release()` and the `b.Run` closure is retained.
+- [x] Correlate the reported `pdf.go` diagnostics (reported lines 6619/6621/6623/6781) with the pre-fix file's line positions: the current `main` file is one line shorter after commit `d44ca7fd926f5eaaaaff9d045f590cc7d464a0a0`. The reported invalid rune literal also matches the pre-fix version changed by commit `8557685bd53b378f6673c971b113be309794071d`.
+- [ ] Re-run validation after updating the local checkout to the current `main` HEAD `f0f5d9ac02683974f3eafc6da01855e845b6c19a`.
+- **Status: CURRENT MAIN SOURCE RECONCILED WITH REPORTED PRE-FIX DIAGNOSTICS / USER LOCAL VALIDATION STILL REQUIRED.**
+- **Required local sync:** `git fetch origin && git pull --ff-only origin main`; then verify `git rev-parse HEAD` equals the current main SHA before rerunning `gofmt` and `go vet`. Do not reset or discard local modifications.
+- **Validation boundary:** This session inspected GitHub source and commit patches but did not execute the Go compiler or vet against the complete repository. No Go validation pass is claimed; CI is not consulted.
