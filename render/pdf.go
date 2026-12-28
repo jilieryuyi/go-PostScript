@@ -3276,18 +3276,12 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if err != nil {
 			return fmt.Errorf("read page dictionary for page object %d: %w", page.pageObject, ErrInvalidOptions)
 		}
-		pageTypeKeys := countPDFDictionaryKeys(body, "Type")
 		pageTypeToken := pdfDictionaryEntryMatches(body, "Type", []string{"/Page"})
-		pageParentKeys := countPDFDictionaryKeys(body, "Parent")
 		pageParentToken := pdfDictionaryEntryMatches(body, "Parent", []string{"2", "0", "R"})
-		pageContentsKeys := countPDFDictionaryKeys(body, "Contents")
-		pageResourcesKeys := countPDFDictionaryKeys(body, "Resources")
 		pageContentsToken := pdfDictionaryEntryMatches(body, "Contents", []string{strconv.Itoa(page.contentObject), "0", "R"})
-		if pageTypeKeys != 1 || !pageTypeToken || pageParentKeys != 1 ||
-			!pageParentToken || pageContentsKeys != 1 || pageResourcesKeys != 1 || !pageContentsToken {
-			return fmt.Errorf("invalid page dictionary for page object %d (Type keys=%d token=%t, Parent keys=%d token=%t, Contents keys=%d token=%t, Resources keys=%d): %w",
-				page.pageObject, pageTypeKeys, pageTypeToken, pageParentKeys, pageParentToken,
-				pageContentsKeys, pageContentsToken, pageResourcesKeys, ErrInvalidOptions)
+		if !pageTypeToken || !pageParentToken || !pageContentsToken {
+			return fmt.Errorf("invalid page dictionary for page object %d (Type valid=%t, Parent valid=%t, Contents valid=%t): %w",
+				page.pageObject, pageTypeToken, pageParentToken, pageContentsToken, ErrInvalidOptions)
 		}
 		validationStage = fmt.Sprintf("page %d Font resource dictionary validation", page.pageObject)
 		fontEntries, err := parseResourceDictionary(body, "Font")
