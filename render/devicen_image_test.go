@@ -89,3 +89,73 @@ dup /DataSource <40c0> put dup /Decode [0 1 0 1] put image
 		t.Fatalf("PDF DeviceN RGB streams = %v; want one exact [0 192 0] stream", rgbStreams)
 	}
 }
+
+
+// TestRenderEPSDeviceNAllNoneImageProducesNoVisibleOutput verifies that an
+// all-/None DeviceN image is suppressed consistently by every public backend.
+func TestRenderEPSDeviceNAllNoneImageProducesNoVisibleOutput(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 2
+[/DeviceN [/None /None] /DeviceRGB { 1 0 0 }] setcolorspace
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 2 0 0] put
+dup /DataSource <ffffffffffffffff> put image
+%%EOF
+`)
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG all-/None DeviceN image: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode all-/None PNG: %v", err)
+	}
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			if got := color.RGBAModel.Convert(pngImage.At(x, y)).(color.RGBA); got.A != 0 {
+				t.Fatalf("PNG pixel (%d,%d) = %+v; want transparent", x, y, got)
+			}
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG all-/None DeviceN image: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode all-/None JPEG: %v", err)
+	}
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			got := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+			if got.R < 245 || got.G < 245 || got.B < 245 {
+				t.Fatalf("JPEG pixel (%d,%d) = %+v; want white background", x, y, got)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG all-/None DeviceN image: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode all-/None SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 0 {
+		t.Fatalf("SVG contains %d image elements; want none: %s", len(svgDocument.Images), svgOutput.String())
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF all-/None DeviceN image: %v", err)
+	}
+	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+		t.Fatalf("all-/None PDF has invalid header")
+	}
+	if bytes.Contains(pdfOutput.Bytes(), []byte("/Subtype /Image")) {
+		t.Fatalf("PDF contains an image XObject for an all-/None image")
+	}
+}
