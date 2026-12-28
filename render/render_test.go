@@ -39058,6 +39058,10 @@ func TestValidatePDFType0SampledTintFunction(t *testing.T) {
 		{name:"invalid encode arity",body:bytes.ReplaceAll(plain,[]byte("/Range [0 1]"),[]byte("/Range [0 1] /Encode [0 1 0 1]")),wantErr:true},
 		{name:"invalid decode arity",body:bytes.ReplaceAll(plain,[]byte("/Range [0 1]"),[]byte("/Range [0 1] /Decode [0 1 0 1]")),wantErr:true},
 		{name:"unsupported order",body:bytes.ReplaceAll(plain,[]byte("/Range [0 1]"),[]byte("/Range [0 1] /Order 2")),wantErr:true},
+		{name:"duplicate range",body:bytes.ReplaceAll(plain,[]byte("/Range [0 1]"),[]byte("/Range [0 1] /Range [0 1]")),wantErr:true},
+		{name:"stream trailing garbage",body:bytes.ReplaceAll(plain,[]byte("endstream"),[]byte("endstream junk")),wantErr:true},
+		{name:"size trailing token",body:bytes.ReplaceAll(plain,[]byte("/Size [2]"),[]byte("/Size [2] junk")),wantErr:true},
+		{name:"malformed order token",body:bytes.ReplaceAll(plain,[]byte("/Range [0 1]"),[]byte("/Range [0 1] /Order 1junk")),wantErr:true},
 	}
 	for _,test:=range tests{t.Run(test.name,func(t *testing.T){err:=validatePDFSeparationTintFunctionObjectContext(nil,test.body,test.components);if (err!=nil)!=test.wantErr{t.Fatalf("validation error=%v wantErr=%t",err,test.wantErr)}})}
 	ctx,cancel:=context.WithCancel(context.Background());cancel()
