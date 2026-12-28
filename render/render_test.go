@@ -36452,6 +36452,52 @@ func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
 // TestSymbolUnicodeSurvivesEveryTextSpacingOperator verifies that the
 // Symbol font's alpha glyph keeps its font-specific Unicode mapping when
 // PostScript advances text through every supported show operator.
+// TestRenderSymbolGreekGlyphsUseDistinctRasterInk verifies the compact raster
+// backend paints the dedicated Symbol bitmap repertoire instead of rendering
+// every Unicode-mapped Greek glyph as the generic question-mark fallback.
+func TestRenderSymbolGreekGlyphsUseDistinctRasterInk(t *testing.T) {
+	tests := []struct {
+		name string
+		code byte
+	}{
+		{name: "Alpha", code: 65},
+		{name: "Beta", code: 66},
+		{name: "Delta", code: 68},
+		{name: "Omega", code: 87},
+		{name: "alpha", code: 97},
+		{name: "beta", code: 98},
+	}
+	var rendered [][]byte
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf("%%!PS-Adobe-3.0 EPSF-3.0\\n%%%%BoundingBox: 0 0 100 60\\n"+
+				"/Symbol findfont 36 scalefont setfont 10 10 moveto <%02X> show\\n%%%%EOF\\n", test.code))
+			surface, _, err := Render(source, Options{})
+			if err != nil {
+				t.Fatalf("Render Symbol %s: %v", test.name, err)
+			}
+			pixels := append([]byte(nil), surface.RGBA().Pix...)
+			ink := 0
+			for offset := 3; offset < len(pixels); offset += 4 {
+				if pixels[offset] != 0 {
+					ink++
+				}
+			}
+			if ink == 0 {
+				t.Fatalf("Symbol %s produced no raster ink", test.name)
+			}
+			rendered = append(rendered, pixels)
+		})
+	}
+	for i := range rendered {
+		for j := i + 1; j < len(rendered); j++ {
+			if bytes.Equal(rendered[i], rendered[j]) {
+				t.Errorf("Symbol glyphs %s and %s produced identical raster pixels", tests[i].name, tests[j].name)
+			}
+		}
+	}
+}
+
 func TestSymbolUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
 	tests := []struct {
 		name string
