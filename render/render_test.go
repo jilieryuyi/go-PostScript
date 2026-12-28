@@ -27049,11 +27049,17 @@ func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 					}
 				}
 				seenCMaps := make(map[[32]byte]struct{}, pageCount)
+				seenFonts := make(map[pdfFontResourceShareKey]struct{}, pageCount)
 				seenImages := make(map[[32]byte]struct{}, pageCount)
 				seenAlphas := make(map[uint8]struct{}, pageCount)
 				for _, page := range pages {
 					for _, font := range page.fonts {
-						seenCMaps[sha256.Sum256(font.ToUnicode)] = struct{}{}
+						digest := sha256.Sum256(font.ToUnicode)
+						seenCMaps[digest] = struct{}{}
+						seenFonts[pdfFontResourceShareKey{
+							serializationKey: pdfFontResourceSerializationKey(font),
+							toUnicodeDigest:  digest,
+						}] = struct{}{}
 					}
 					for _, image := range page.images {
 						seenImages[pdfImageResourceDigestWithColorSpace(
@@ -27068,9 +27074,10 @@ func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 				if unique {
 					wantDistinct = pageCount
 				}
-				if len(seenCMaps) != wantDistinct || len(seenImages) != wantDistinct || len(seenAlphas) != wantDistinct {
-					b.Fatalf("combined-resource benchmark fixture has %d CMaps, %d images, and %d alpha states; want %d of each",
-						len(seenCMaps), len(seenImages), len(seenAlphas), wantDistinct)
+				if len(seenCMaps) != wantDistinct || len(seenFonts) != wantDistinct ||
+					len(seenImages) != wantDistinct || len(seenAlphas) != wantDistinct {
+					b.Fatalf("combined-resource benchmark fixture has %d CMaps, %d font resources, %d images, and %d alpha states; want %d of each",
+						len(seenCMaps), len(seenFonts), len(seenImages), len(seenAlphas), wantDistinct)
 				}
 				b.ReportAllocs()
 				b.ResetTimer()
