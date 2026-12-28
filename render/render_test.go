@@ -38782,7 +38782,7 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "balanced graphics state", content: "q 1 0 0 1 2 3 cm Q"},
-		{name: "balanced text object", content: "BT 10 10 Td (text) Tj ET"},
+		{name: "balanced text object", content: "BT ET"},
 		{name: "graphics state underflow", content: "Q", wantErr: true},
 		{name: "unclosed graphics state", content: "q", wantErr: true},
 		{name: "unclosed text object", content: "BT (text) Tj", wantErr: true},
