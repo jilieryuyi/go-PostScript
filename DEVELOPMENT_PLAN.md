@@ -1,3 +1,10 @@
+## Increment 5331 follow-up — decode SVG image payloads
+
+- [x] Decode each page's embedded SVG PNG data URI and inspect its 2×2 RGBA samples.
+- [x] Assert that the two SVG pages carry different source image samples, rather than merely checking that each href is a PNG URI.
+- [ ] Run Go 1.26 focused/full render tests and vet.
+- **Status: SVG PAYLOAD ASSERTIONS ADDED / LOCAL VALIDATION PENDING.**
+
 ## Increment 5331 — multi-page RGB image and soft-mask isolation
 
 - [x] Use distinct chunky RGB color samples on the two offset pages.
