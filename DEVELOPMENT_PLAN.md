@@ -7126,7 +7126,18 @@
 - [x] Exercise two-dimensional primary DeviceN FunctionType 0 samples in the complete PDF object graph.
 - [x] Verify an object-role collision remains rejected when another Colorants entry is valid.
 - [x] Add indirect Colorants Separation-array references and verify both nested Tint Function object numbers are retained.
-- [ ] Add a complete PDF fixture with indirect Colorants Separation arrays and independently allocated Tint Functions.
+- [x] Add a complete PDF fixture with indirect Colorants Separation arrays and independently allocated Tint Functions.
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
 - **Status: MULTI-COLORANT DIRECT AND INDIRECT PARSER COVERAGE ADDED / LOCAL VALIDATION PENDING.**
 - **Next:** Add the indirect Colorants fixture to the complete PDF object graph and investigate shared Tint Function references across multiple Colorants entries.
+
+
+## Increment 5291 — shared Colorants Tint Function ownership
+
+- [ ] Add a Colorants fixture where multiple Separation definitions intentionally reference one shared Tint Function object.
+- [ ] Verify shared Tint Function references are accepted as the same object role without duplicate ownership errors.
+- [ ] Verify a shared nested Tint Function still conflicts with a page/content/image role.
+- [ ] Add shared-reference and duplicate-role regression cases to the fuzz corpus where structurally useful.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: PLANNED.** Existing role ownership semantics allow same-role sharing; this increment will prove it for Colorants definitions and retain cross-role rejection.
+- **Next:** Assess safe support for DeviceN Process and MixingHints dictionaries after shared-reference validation.
