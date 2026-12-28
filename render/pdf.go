@@ -2020,6 +2020,10 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 		token string
 		procedure []node
 		isProcedure bool
+		number float64
+		hasNumber bool
+		boolean bool
+		hasBoolean bool
 	}
 	index, tokens := 0, 0
 	skip := func() error {
@@ -2132,10 +2136,12 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 			if validPDFNumberToken(word) {
 				kind := "number"
 				if _, parseErr := strconv.ParseInt(word, 10, 64); parseErr == nil { kind = "integer" }
-				stack = append(stack, node{token: "#" + kind})
+				value, parseErr := strconv.ParseFloat(word, 64)
+				if parseErr != nil || math.IsNaN(value) || math.IsInf(value, 0) { return nil, ErrInvalidOptions }
+				stack = append(stack, node{token: "#" + kind, number: value, hasNumber: true})
 				continue
 			}
-			if word == "true" || word == "false" { stack = append(stack, node{token: "#boolean"}); continue }
+			if word == "true" || word == "false" { stack = append(stack, node{token: "#boolean", boolean: word == "true", hasBoolean: true}); continue }
 			switch word {
 			case "if", "ifelse":
 				needed := 2
@@ -2145,6 +2151,10 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 				if kindOf(values[0]) != "boolean" { return nil, ErrInvalidOptions }
 				if word == "if" {
 					if !values[1].isProcedure { return nil, ErrInvalidOptions }
+					if values[0].hasBoolean {
+						if values[0].boolean { stack, popErr = execute(values[1].procedure, stack); if popErr != nil { return nil, popErr } }
+						continue
+					}
 					before := append([]node(nil), stack...)
 					after, runErr := execute(values[1].procedure, before)
 					if runErr != nil { return nil, runErr }
@@ -2153,6 +2163,13 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 					continue
 				}
 				if !values[1].isProcedure || !values[2].isProcedure { return nil, ErrInvalidOptions }
+				if values[0].hasBoolean {
+					selected := values[2]
+					if values[0].boolean { selected = values[1] }
+					stack, popErr = execute(selected.procedure, stack)
+					if popErr != nil { return nil, popErr }
+					continue
+				}
 				left, runErr := execute(values[1].procedure, stack)
 				if runErr != nil { return nil, runErr }
 				right, runErr := execute(values[2].procedure, stack)
@@ -2166,7 +2183,26 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 			case "abs", "ceiling", "cos", "floor", "ln", "log", "neg", "round", "sin", "sqrt", "truncate":
 				values, popErr := pop(1)
 				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
-				push("number")
+				result := node{token:"#number"}
+				if values[0].hasNumber {
+					v := values[0].number
+					switch word {
+					case "abs": result.number = math.Abs(v)
+					case "ceiling": result.number = math.Ceil(v)
+					case "floor": result.number = math.Floor(v)
+					case "neg": result.number = -v
+					case "round": result.number = math.Floor(v+0.5)
+					case "truncate": result.number = math.Trunc(v)
+					case "sqrt": if v < 0 { return nil, ErrInvalidOptions }; result.number = math.Sqrt(v)
+					case "ln": if v <= 0 { return nil, ErrInvalidOptions }; result.number = math.Log(v)
+					case "log": if v <= 0 { return nil, ErrInvalidOptions }; result.number = math.Log10(v)
+					case "sin": result.number = math.Sin(v*math.Pi/180)
+					case "cos": result.number = math.Cos(v*math.Pi/180)
+					}
+					if math.IsNaN(result.number) || math.IsInf(result.number,0) { return nil, ErrInvalidOptions }
+					result.hasNumber = true
+				}
+				stack = append(stack,result)
 			case "cvi":
 				values, popErr := pop(1)
 				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
@@ -2178,23 +2214,55 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 			case "add", "atan", "div", "exp", "ge", "gt", "le", "lt", "mul", "sub":
 				values, popErr := pop(2)
 				if popErr != nil || !require(values, "number", "number") && !require(values, "integer", "integer") && !(kindOf(values[0]) == "number" && kindOf(values[1]) == "integer") && !(kindOf(values[0]) == "integer" && kindOf(values[1]) == "number") { return nil, ErrInvalidOptions }
-				if word == "ge" || word == "gt" || word == "le" || word == "lt" { push("boolean") } else { push("number") }
+				if word == "ge" || word == "gt" || word == "le" || word == "lt" {
+					result := node{token:"#boolean"}
+					if values[0].hasNumber && values[1].hasNumber {
+						switch word { case "ge": result.boolean=values[0].number>=values[1].number; case "gt": result.boolean=values[0].number>values[1].number; case "le": result.boolean=values[0].number<=values[1].number; case "lt": result.boolean=values[0].number<values[1].number }
+						result.hasBoolean=true
+					}
+					stack=append(stack,result)
+				} else {
+					result:=node{token:"#number"}
+					if values[0].hasNumber && values[1].hasNumber {
+						a,b:=values[0].number,values[1].number
+						switch word { case "add": result.number=a+b; case "sub": result.number=a-b; case "mul": result.number=a*b; case "div": if b==0{return nil,ErrInvalidOptions}; result.number=a/b; case "exp": result.number=math.Pow(a,b); case "atan": if a==0&&b==0{return nil,ErrInvalidOptions}; result.number=math.Atan2(a,b)*180/math.Pi }
+						if math.IsNaN(result.number)||math.IsInf(result.number,0){return nil,ErrInvalidOptions}
+						result.hasNumber=true
+					}
+					stack=append(stack,result)
+				}
 			case "idiv", "mod", "bitshift":
 				values, popErr := pop(2)
 				if popErr != nil || !require(values, "integer", "integer") { return nil, ErrInvalidOptions }
-				push("integer")
+				result:=node{token:"#integer"}
+				if values[0].hasNumber&&values[1].hasNumber {
+					a,b:=int64(values[0].number),int64(values[1].number)
+					switch word { case "idiv": if b==0{return nil,ErrInvalidOptions}; result.number=float64(a/b)
+					case "mod": if b==0{return nil,ErrInvalidOptions}; result.number=float64(a%b)
+					case "bitshift": if b>63||b < -63{return nil,ErrInvalidOptions}; if b>=0 { result.number=float64(a<<uint(b)) } else { result.number=float64(a>>uint(-b)) } }
+					result.hasNumber=true
+				}
+				stack=append(stack,result)
 			case "eq", "ne":
 				values, popErr := pop(2)
 				if popErr != nil || !compatible(values[0], values[1]) { return nil, ErrInvalidOptions }
-				push("boolean")
+				result:=node{token:"#boolean"}
+				if values[0].hasNumber&&values[1].hasNumber { result.boolean=values[0].number==values[1].number; result.hasBoolean=true
+				} else if values[0].hasBoolean&&values[1].hasBoolean { result.boolean=values[0].boolean==values[1].boolean; result.hasBoolean=true }
+				if word=="ne"&&result.hasBoolean { result.boolean=!result.boolean }
+				stack=append(stack,result)
 			case "and", "or", "xor":
 				values, popErr := pop(2)
 				if popErr != nil || !require(values, "boolean", "boolean") && !require(values, "integer", "integer") { return nil, ErrInvalidOptions }
-				if kindOf(values[0]) == "boolean" { push("boolean") } else { push("integer") }
+				if kindOf(values[0]) == "boolean" {
+					result:=node{token:"#boolean"}
+					if values[0].hasBoolean&&values[1].hasBoolean { switch word { case "and":result.boolean=values[0].boolean&&values[1].boolean;case "or":result.boolean=values[0].boolean||values[1].boolean;case "xor":result.boolean=values[0].boolean!=values[1].boolean };result.hasBoolean=true }
+					stack=append(stack,result)
+				} else { push("integer") }
 			case "not":
 				values, popErr := pop(1)
 				if popErr != nil || kindOf(values[0]) != "boolean" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
-				push(kindOf(values[0]))
+				if kindOf(values[0])=="boolean" { result:=node{token:"#boolean"}; if values[0].hasBoolean { result.boolean=!values[0].boolean;result.hasBoolean=true };stack=append(stack,result) } else { push("integer") }
 			case "dup":
 				if len(stack) < 1 { return nil, ErrInvalidOptions }
 				stack = append(stack, stack[len(stack)-1])
