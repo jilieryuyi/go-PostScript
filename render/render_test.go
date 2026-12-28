@@ -12908,6 +12908,23 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(dictionaryWithLengthDecoys, decoyOffsets, resources, len(dictionaryWithLengthDecoys)); err != nil {
 		t.Fatalf("stream dictionary with comment/string/nested/array /Length decoys was rejected: %v", err)
 	}
+	duplicateTopLevelLength := bytes.Replace(
+		dictionaryWithLengthDecoys,
+		[]byte("/Length 7 >>"),
+		[]byte("/Length 7 /Length 8 >>"),
+		1,
+	)
+	if bytes.Equal(duplicateTopLevelLength, dictionaryWithLengthDecoys) {
+		t.Fatal("duplicate top-level /Length fixture did not apply")
+	}
+	duplicateLengthOffsets := append([]int(nil), decoyOffsets...)
+	duplicateLengthDelta := len(duplicateTopLevelLength) - len(dictionaryWithLengthDecoys)
+	for number := 5; number < len(duplicateLengthOffsets); number++ {
+		duplicateLengthOffsets[number] += duplicateLengthDelta
+	}
+	if err := validatePDFResourceObjectTypes(duplicateTopLevelLength, duplicateLengthOffsets, resources, len(duplicateTopLevelLength)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("stream dictionary with duplicate top-level /Length keys error = %v; want ErrInvalidOptions", err)
+	}
 
 	mismatchedResources := append([]pdfVectorPageResources(nil), resources...)
 	mismatchedResources[0].images = append([]pdfImageResource(nil), resources[0].images...)
