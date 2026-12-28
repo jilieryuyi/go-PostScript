@@ -8491,6 +8491,56 @@ func TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength(t *
 			t.Fatalf("valid CR-terminated soft-mask stream rejected: %v", err)
 		}
 	})
+	t.Run("carriage_return_line_feed_terminator", func(t *testing.T) {
+		mutated := make([]byte, 0, len(pdf)+1)
+		mutated = append(mutated, pdf[:payloadEnd]...)
+		mutated = append(mutated, '\r')
+		mutated = append(mutated, pdf[payloadEnd:]...)
+
+		mutatedOffsets := append([]int(nil), offsets...)
+		for objectNumber := 1; objectNumber < len(mutatedOffsets); objectNumber++ {
+			if mutatedOffsets[objectNumber] > payloadEnd {
+				mutatedOffsets[objectNumber]++
+			}
+		}
+		mutatedXRefOffset := xrefOffset + 1
+
+		xrefAt := bytes.Index(mutated, []byte("xref\n0 "))
+		if xrefAt < 0 {
+			t.Fatal("mutated PDF has no classic xref table")
+		}
+		xrefHeaderEnd := bytes.IndexByte(mutated[xrefAt:], '\n') + xrefAt + 1
+		subsectionEnd := bytes.IndexByte(mutated[xrefHeaderEnd:], '\n') + xrefHeaderEnd
+		if subsectionEnd < xrefHeaderEnd {
+			t.Fatal("mutated PDF has a truncated xref subsection")
+		}
+		entryStart := subsectionEnd + 1
+		for objectNumber := 1; objectNumber < len(mutatedOffsets); objectNumber++ {
+			entryAt := entryStart + objectNumber*20
+			if entryAt+10 > len(mutated) {
+				t.Fatalf("mutated PDF xref entry %d is truncated", objectNumber)
+			}
+			copy(mutated[entryAt:entryAt+10], fmt.Sprintf("%010d", mutatedOffsets[objectNumber]))
+		}
+
+		startXRefMarker := []byte("startxref\n")
+		startXRefAt := bytes.Index(mutated, startXRefMarker)
+		if startXRefAt < 0 {
+			t.Fatal("mutated PDF has no startxref marker")
+		}
+		startXRefValueAt := startXRefAt + len(startXRefMarker)
+		startXRefEnd := bytes.IndexByte(mutated[startXRefValueAt:], '\n') + startXRefValueAt
+		oldStartXRef := string(mutated[startXRefValueAt:startXRefEnd])
+		newStartXRef := strconv.Itoa(mutatedXRefOffset)
+		if len(newStartXRef) != len(oldStartXRef) {
+			t.Fatalf("updated startxref width = %d; want %d", len(newStartXRef), len(oldStartXRef))
+		}
+		copy(mutated[startXRefValueAt:startXRefEnd], newStartXRef)
+
+		if err := validatePDFResourceObjectTypesContext(nil, mutated, mutatedOffsets, resources, mutatedXRefOffset, payloads); err != nil {
+			t.Fatalf("valid CRLF-terminated soft-mask stream rejected: %v", err)
+		}
+	})
 	t.Run("malformed_endstream_token", func(t *testing.T) {
 		mutated := append([]byte(nil), pdf...)
 		keywordEnd := payloadEnd + 1 + len("endstream")
