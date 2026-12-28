@@ -1,3 +1,10 @@
+## Increment 5348 — DeviceN PDF image and soft-mask sharing across pages
+
+- Added `TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages` in `render/devicen_image_test.go`.
+- The test creates multiple DeviceN image instances across two pages, checks RGB image objects and page-local XObject references, and asserts identical alpha planes share a soft-mask object while a different alpha plane remains separate.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.** No Go 1.26 gofmt or test execution is available in this editing environment; no pass is claimed.
+- **Next:** Run the focused test, resolve any reported failures, then run render/VM and full-suite validation.
+
 ## Test-command handoff format — 2026-12-29
 
 - User requirement: test instructions in chat must be simple Go commands only, each on one line.
