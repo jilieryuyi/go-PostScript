@@ -211,3 +211,74 @@ func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate D
 		return ErrInvalidDeviceNAlternate
 	}
 }
+
+ 
+// DeviceNColorSpace is an immutable-by-copy description of a selected
+// PostScript DeviceN color space. Colorant order is significant because it
+// determines the corresponding setcolor tint operand positions.
+type DeviceNColorSpace struct {
+	Colorants []string
+	Alternate DeviceNAlternateSpace
+	TintTransform DeviceNTintTransform
+	TintProgram []SeparationTintInstruction
+	TintProgramAvailable bool
+}
+
+func cloneDeviceNColorSpace(descriptor *DeviceNColorSpace) *DeviceNColorSpace {
+	if descriptor == nil { return nil }
+	clone := *descriptor
+	clone.Colorants = append([]string(nil), descriptor.Colorants...)
+	clone.TintProgram = append([]SeparationTintInstruction(nil), descriptor.TintProgram...)
+	return &clone
+}
+
+// SetDeviceNColorSpace selects a DeviceN color space for subsequent SetColor
+// calls. The ordered colorant list and restricted TintTransform program are
+// retained in graphics-state snapshots and returned by CurrentDeviceNColorSpace.
+func (s *State) SetDeviceNColorSpace(colorants []string, alternate DeviceNAlternateSpace, transform DeviceNTintTransform) error {
+	return s.SetDeviceNColorSpaceProgram(colorants, alternate, transform, nil, false)
+}
+
+// SetDeviceNColorSpaceProgram selects DeviceN and optionally retains a
+// serializable restricted TintTransform instruction sequence.
+func (s *State) SetDeviceNColorSpaceProgram(colorants []string, alternate DeviceNAlternateSpace, transform DeviceNTintTransform, program []SeparationTintInstruction, programAvailable bool) error {
+	if s == nil { return ErrNilSurface }
+	if len(colorants) == 0 || len(colorants) > 16 || transform == nil { return ErrInvalidDeviceNColorants }
+	seen := make(map[string]struct{}, len(colorants))
+	for _, name := range colorants {
+		if name == "" || name == "All" || name == "None" { return ErrInvalidDeviceNColorants }
+		if _, exists := seen[name]; exists { return ErrInvalidDeviceNColorants }
+		seen[name] = struct{}{}
+	}
+	switch alternate {
+	case DeviceNAlternateGray, DeviceNAlternateRGB, DeviceNAlternateCMYK:
+	default: return ErrInvalidDeviceNAlternate
+	}
+	if len(program) > 256 { return ErrInvalidDeviceNTintTransform }
+	for _, instruction := range program {
+		if instruction.IsNumber {
+			if math.IsNaN(instruction.Number) || math.IsInf(instruction.Number, 0) { return ErrInvalidDeviceNTintTransform }
+		} else {
+			switch instruction.Operator {
+			case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt":
+			default: return ErrInvalidDeviceNTintTransform
+			}
+		}
+	}
+	s.deviceNColorSpace = &DeviceNColorSpace{
+		Colorants: append([]string(nil), colorants...),
+		Alternate: alternate,
+		TintTransform: transform,
+		TintProgram: append([]SeparationTintInstruction(nil), program...),
+		TintProgramAvailable: programAvailable,
+	}
+	s.separationColorSpace = nil
+	s.separationNoOutput = false
+	return nil
+}
+
+// CurrentDeviceNColorSpace returns a defensive copy of the selected descriptor.
+func (s *State) CurrentDeviceNColorSpace() (DeviceNColorSpace, bool) {
+	if s == nil || s.deviceNColorSpace == nil { return DeviceNColorSpace{}, false }
+	return *cloneDeviceNColorSpace(s.deviceNColorSpace), true
+}
