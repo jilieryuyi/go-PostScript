@@ -1,3 +1,5 @@
+- Follow-up: decode each page's embedded SVG PNG data URI, assert 2×2 dimensions, and compare RGBA samples so distinct per-page source colors are verified in SVG as well as PDF.
+
 ## 2026-12-28 — Increment 5331: multi-page RGB and soft-mask pairing
 
 - Replaced grayscale page fixtures with distinct chunky RGB image samples.
