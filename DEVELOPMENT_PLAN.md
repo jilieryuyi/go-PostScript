@@ -5645,3 +5645,16 @@
 - **Status: IMPLEMENTED WITH REGRESSION COVERAGE / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** render/pdf.go, validatePDFResourceObjectTypesContext and validatePDFObjectReferencesWithExtentsContext; render/render_test.go, PDF reference reachability and xref-boundary tests.
 - **Compatibility:** all structural validation stages now share the same classic-xref address-space limit; orphaned cyclic object components remain invalid even when every internal reference resolves.
+
+
+## Increment 5195 — validate page content against page-local resources
+
+- [x] Extract each serialized page content stream using its validated direct /Length boundary.
+- [x] Re-tokenize the serialized content and verify every Tf font name and Do XObject name resolves in that page's declared resources.
+- [x] Verify every gs ExtGState name is syntactically valid and exists in the page-local /ExtGState dictionary.
+- [x] Reject filtered content streams in this validation path because the serializer emits unfiltered content streams and resource-name checks must inspect decoded operators, not compressed bytes.
+- [x] Add mutation regressions for missing font, image XObject, and ExtGState names in otherwise structurally valid page content.
+- [ ] Run gofmt, focused PDF resource-validation tests, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED WITH REGRESSION COVERAGE / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/pdf.go, validatePDFResourceObjectTypesContext; render/render_test.go, TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics.
+- **Compatibility:** serialized content streams can no longer silently reference resource names absent from their own page dictionary, even when all indirect-object references and resource dictionaries are individually valid.
