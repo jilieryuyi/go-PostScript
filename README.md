@@ -477,6 +477,8 @@ The VM registers `cvs` and `cvrs` for bounded writes into writable string buffer
 VM 新增 `cvs` 和 `cvrs`，将格式化结果写入可写字符串缓冲区，并返回与缓冲区共享存储的有效前缀视图；`cvrs` 支持 2 到 36 进制整数。`exec` 现在支持可执行字符串，复用项目 Lexer、Parser 和对象转换流程解析并调度执行。execute-only 字符串可以执行，但普通读取接口仍不能读取其内容。
 
 
+DeviceN ImageType 1 VM regressions also cover multi-row 12-bit procedure sources and early empty-string termination: complete rows are retained while an incomplete image tail remains transparent. These are focused fixtures, not a claim of general PostScript data-source compatibility; see `DEVELOPMENT_PLAN.md` for validation status.
+
 ## PS/EPS rendering and conversion API
 
 The current renderer exposes a shared PS/EPS execution pipeline with output-specific encoders. The supported entry points are:
