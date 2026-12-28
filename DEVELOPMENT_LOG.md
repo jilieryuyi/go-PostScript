@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5343: packed ImageType 1 truncation across public renderers
+
+- Added a 12-case EPS regression matrix covering procedure-backed DeviceGray, DeviceRGB, and DeviceCMYK images at 1/2/4/8 bits per component.
+- Each fixture returns one complete packed scanline, one non-empty byte fragment of the next scanline, then an empty string. Widths deliberately exercise byte-aligned row strides and non-byte-aligned sample counts.
+- Ran each source through RenderPNG, RenderJPEG, RenderSVG, and RenderPDF. PNG and SVG-embedded PNG assert exact opaque sample colors and transparent-pixel counts; JPEG asserts decodability and dimensions; PDF asserts DeviceRGB sample presence and exact opaque/transparent soft-mask counts.
+- **Status: CROSS-BACKEND PACKED-DEPTH REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** No Go 1.26 checkout is available in this runtime; no gofmt, test, or vet pass is claimed.
+- **Next:** Validate increments 5340–5343 under Go 1.26, then extend public-renderer truncation coverage to DeviceN and JPEG background compositing.
+
 ## 2026-12-29 — Increment 5342: packed DeviceCMYK procedure-source truncation
 
 - Added ImageType 1 procedure-source tests for DeviceCMYK at 1-, 2-, and 4-bit component depths, supplementing the existing 8-bit case.
