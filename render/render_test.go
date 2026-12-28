@@ -22649,6 +22649,75 @@ func TestRenderMultiPageVectorImagesOutsideDocumentBounds(t *testing.T) {
 	if !strings.Contains(pdf, "/MediaBox [0 0 20.000000 20.000000]") {
 		t.Fatalf("PDF page-local MediaBox was not preserved: %s", pdf)
 	}
+
+	// The SVG page transform is outside each image element's own matrix. Fold
+	// that page-local translation into the image matrix before converting the
+	// downward-positive SVG page coordinates to PDF coordinates. This catches
+	// regressions where a negative page origin is applied to paths but omitted
+	// from image placement.
+	paintOffsets := make([]int, 0, 2)
+	for searchFrom := 0; searchFrom < len(pdf); {
+		relative := strings.Index(pdf[searchFrom:], "/Im1 Do")
+		if relative < 0 {
+			break
+		}
+		paint := searchFrom + relative
+		paintOffsets = append(paintOffsets, paint)
+		searchFrom = paint + len("/Im1 Do")
+	}
+	if len(paintOffsets) != 2 {
+		t.Fatalf("PDF image paint offsets = %v; want one image paint per page", paintOffsets)
+	}
+	for pageIndex, page := range svgPages {
+		var svgDocument svgTestImageDocument
+		if err := xml.Unmarshal(page, &svgDocument); err != nil {
+			t.Fatalf("decode SVG page %d for matrix comparison: %v", pageIndex+1, err)
+		}
+		if len(svgDocument.Images) != 1 {
+			t.Fatalf("SVG page %d image count = %d; want 1 for matrix comparison", pageIndex+1, len(svgDocument.Images))
+		}
+		var svgMatrix [6]float64
+		if n, scanErr := fmt.Sscanf(svgDocument.Images[0].Transform,
+			"matrix(%f %f %f %f %f %f)",
+			&svgMatrix[0], &svgMatrix[1], &svgMatrix[2],
+			&svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); scanErr != nil || n != len(svgMatrix) {
+			t.Fatalf("parse SVG page %d image matrix: n=%d err=%v value=%q",
+				pageIndex+1, n, scanErr, svgDocument.Images[0].Transform)
+		}
+
+		output := string(page)
+		groupStart := strings.Index(output, "<g transform=\\\"")
+		if groupStart < 0 {
+			t.Fatalf("SVG page %d is missing its page-local transform group: %s", pageIndex+1, output)
+		}
+		valueStart := groupStart + len("<g transform=\\\"")
+		valueEnd := strings.Index(output[valueStart:], "\\\"")
+		if valueEnd < 0 {
+			t.Fatalf("SVG page %d page-local transform is unterminated: %s", pageIndex+1, output)
+		}
+		pageTransform := output[valueStart : valueStart+valueEnd]
+		var translateX, translateY float64
+		if n, scanErr := fmt.Sscanf(pageTransform, "translate(%f %f)", &translateX, &translateY); scanErr != nil || n != 2 {
+			t.Fatalf("parse SVG page %d translation: n=%d err=%v value=%q",
+				pageIndex+1, n, scanErr, pageTransform)
+		}
+		svgMatrix[4] += translateX
+		svgMatrix[5] += translateY
+		pdfCoordinateMatrix := svgImageMatrixInPDFCoordinates(svgMatrix, 20)
+		wantPDFMatrix := [6]float64{
+			pdfCoordinateMatrix[0] * 2, pdfCoordinateMatrix[1] * 2,
+			pdfCoordinateMatrix[2] * 2, pdfCoordinateMatrix[3] * 2,
+			pdfCoordinateMatrix[4], pdfCoordinateMatrix[5],
+		}
+		gotPDFMatrix := pdfImageDeviceMatrixBeforePaint(t, pdf[:paintOffsets[pageIndex]])
+		for component, want := range wantPDFMatrix {
+			if math.Abs(gotPDFMatrix[component]-want) > 1e-6 {
+				t.Errorf("page %d PDF/SVG offset image matrix differs at component %d: PDF=%v SVG-derived=%v (page transform %q)",
+					pageIndex+1, component, gotPDFMatrix, wantPDFMatrix, pageTransform)
+				break
+			}
+		}
+	}
 }
 
 func TestRenderSVGPagesUsePageLocalBoundingBoxes(t *testing.T) {
