@@ -1,3 +1,12 @@
+## Increment 5332 — independent image and soft-mask deduplication
+
+- [x] Add a three-page vector-PDF fixture that varies RGB and alpha independently.
+- [x] Assert different RGB with identical alpha produces distinct image XObjects but one shared soft-mask object.
+- [x] Assert identical RGB with different alpha produces distinct image and soft-mask objects.
+- [x] Decode emitted RGB and unique soft-mask streams and compare their exact samples.
+- [ ] Run focused/full render tests and `go vet ./...` under Go 1.26.
+- **Status: RESOURCE-SHARING REGRESSION TEST ADDED / LOCAL VALIDATION PENDING.**
+
 ## Increment 5331 follow-up — decode SVG image payloads
 
 - [x] Decode each page's embedded SVG PNG data URI and inspect its 2×2 RGBA samples.
