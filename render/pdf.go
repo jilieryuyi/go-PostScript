@@ -2348,139 +2348,6 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return false
 		}
 	}
-	countPDFDictionaryKeys := func(body []byte, key string) int {
-		count := 0
-		depth, arrayDepth := 0, 0
-		// extractPDFDictionary returns the contents between the enclosing
-		// delimiters. Treat such a fragment as the dictionary's top level,
-		// while ordinary indirect-object bodies begin with an explicit <<.
-		first := 0
-		for first < len(body) {
-			if first&4095 == 0 && !checkScanContext() { return count }
-			if body[first] == 0 || body[first] == '\t' || body[first] == '\n' ||
-				body[first] == '\f' || body[first] == '\r' || body[first] == ' ' {
-				first++
-				continue
-			}
-			if body[first] == '%' {
-				for first < len(body) && body[first] != '\n' && body[first] != '\r' {
-					if first&4095 == 0 && !checkScanContext() { return count }
-					first++
-				}
-				continue
-			}
-			break
-		}
-		if first+1 >= len(body) || body[first] != '<' || body[first+1] != '<' {
-			depth = 1
-		}
-		expectingKey := true
-		for index := 0; index < len(body); {
-			if index&4095 == 0 && !checkScanContext() { return count }
-			switch body[index] {
-			case 0, '\t', '\n', '\f', '\r', ' ':
-				// PDF whitespace separates a dictionary key from its value.
-				// Preserve expectingKey across trivia instead of treating the
-				// delimiter as an empty token.
-				index++
-			case '%':
-				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
-					if index&4095 == 0 && !checkScanContext() { return count }
-					index++
-				}
-			case '(':
-				nesting := 1
-				index++
-				for index < len(body) && nesting > 0 {
-					if index&4095 == 0 && !checkScanContext() { return count }
-					switch body[index] {
-					case '\\':
-						index++
-						if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
-							index++
-						}
-					case '(':
-						nesting++
-					case ')':
-						nesting--
-					}
-					index++
-				}
-				if depth == 1 && arrayDepth == 0 && !expectingKey {
-					expectingKey = true
-				}
-			case '<':
-				if index+1 < len(body) && body[index+1] == '<' {
-					depth++
-					index += 2
-				} else {
-					index++
-					for index < len(body) && body[index] != '>' {
-					if index&4095 == 0 && !checkScanContext() { return count }
-						index++
-					}
-					if index < len(body) {
-						index++
-					}
-					if depth == 1 && arrayDepth == 0 && !expectingKey {
-						expectingKey = true
-					}
-				}
-			case '>':
-				if index+1 < len(body) && body[index+1] == '>' {
-					depth--
-					index += 2
-					if depth <= 0 {
-						return count
-					}
-					if depth == 1 && arrayDepth == 0 && !expectingKey {
-						expectingKey = true
-					}
-				} else {
-					index++
-				}
-			case '[':
-				arrayDepth++
-				index++
-			case ']':
-				if arrayDepth > 0 {
-					arrayDepth--
-				}
-				index++
-				if depth == 1 && arrayDepth == 0 && !expectingKey {
-					expectingKey = true
-				}
-			case '/':
-				start := index + 1
-				index++
-				for index < len(body) && !isPDFDelimiter(body[index]) {
-					index++
-				}
-				if depth == 1 && arrayDepth == 0 {
-					if expectingKey {
-						if decoded, valid := decodePDFName(body[start:index]); valid && string(decoded) == key {
-							count++
-						}
-						expectingKey = false
-					} else {
-						// A name object is the complete value for the
-						// preceding key; it is not another dictionary key.
-						expectingKey = true
-					}
-				}
-			default:
-				if depth == 1 && arrayDepth == 0 && !expectingKey {
-					for index < len(body) && !isPDFDelimiter(body[index]) {
-						index++
-					}
-					expectingKey = true
-				} else {
-					index++
-				}
-			}
-		}
-		return count
-	}
 	isPDFTopLevelDictionaryKeyPosition := func(body []byte, target int) bool {
 		if target < 0 || target >= len(body) || body[target] != '/' {
 			return false
@@ -2630,9 +2497,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			if !isPDFTopLevelDictionaryKeyPosition(body, candidate) {
 				continue
 			}
-			if countPDFDictionaryKeys(body[:end], key) == countPDFDictionaryKeys(body[:candidate], key)+1 {
-				return candidate
-			}
+			// The lexical-position and dictionary-state checks above already
+			// establish that this exact name is a top-level key. Recounting
+			// every matching prefix here duplicated two full body scans and
+			// made repeated key decoys quadratic.
+			return candidate
 		}
 		return -1
 	}
