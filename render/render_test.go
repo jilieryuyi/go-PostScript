@@ -40145,3 +40145,182 @@ func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends
 		t.Fatalf("PDF soft-mask alpha distribution = %v; want two opaque and two transparent pixels", maskSamples)
 	}
 }
+
+
+func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testing.T) {
+	tests := []struct {
+		name       string
+		imageSetup string
+		want       []color.NRGBA
+	}{
+		{
+			name: "DeviceCMYK with component Decode",
+			imageSetup: "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /ColorSpace /DeviceCMYK put " +
+				"dup /DataSource { <000fff800000fff00000080012ab> () } put " +
+				"dup /Decode [0 1 0 1 0 1 0 1] put image",
+			want: []color.NRGBA{
+				{R: 255, G: 0, B: 127, A: 255},
+				{R: 0, G: 127, B: 127, A: 255},
+			},
+		},
+		{
+			name: "DeviceN with per-colorant Decode",
+			imageSetup: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+				"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /DataSource { <800fff00040012> () } put " +
+				"dup /Decode [0 1 0 1] put image",
+			want: []color.NRGBA{
+				{G: 255, A: 255},
+				{G: 64, A: 255},
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+				"%%BoundingBox: 0 0 2 2\n" + test.imageSetup + "\n%%EOF\n")
+			wantPixels := make(map[color.NRGBA]int, len(test.want))
+			for _, pixel := range test.want {
+				wantPixels[pixel]++
+			}
+			assertOpaquePixels := func(t *testing.T, decoded image.Image) {
+				t.Helper()
+				got := make(map[color.NRGBA]int)
+				opaque, transparent := 0, 0
+				for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
+					for x := decoded.Bounds().Min.X; x < decoded.Bounds().Max.X; x++ {
+						pixel := color.NRGBAModel.Convert(decoded.At(x, y)).(color.NRGBA)
+						if pixel.A == 0 {
+							transparent++
+							continue
+						}
+						opaque++
+						got[pixel]++
+					}
+				}
+				if !reflect.DeepEqual(got, wantPixels) {
+					t.Fatalf("opaque pixels = %#v; want %#v", got, wantPixels)
+				}
+				if opaque != 2 || transparent != 2 {
+					t.Fatalf("opaque/transparent pixel counts = %d/%d; want 2/2", opaque, transparent)
+				}
+			}
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			if got := decodedPNG.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+				t.Fatalf("PNG bounds = %v; want 2x2", got)
+			}
+			assertOpaquePixels(t, decodedPNG)
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+				t.Fatalf("RenderJPEG: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			if got := decodedJPEG.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+				t.Fatalf("JPEG bounds = %v; want 2x2", got)
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+			var embeddedPNG []byte
+			for {
+				token, tokenErr := decoder.Token()
+				if tokenErr == io.EOF {
+					break
+				}
+				if tokenErr != nil {
+					t.Fatalf("decode SVG XML: %v", tokenErr)
+				}
+				element, ok := token.(xml.StartElement)
+				if !ok || element.Name.Local != "image" {
+					continue
+				}
+				for _, attribute := range element.Attr {
+					if attribute.Name.Local != "href" {
+						continue
+					}
+					const prefix = "data:image/png;base64,"
+					if !strings.HasPrefix(attribute.Value, prefix) {
+						t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+					}
+					embeddedPNG, err = base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+					if err != nil {
+						t.Fatalf("decode SVG image data URI: %v", err)
+					}
+					break
+				}
+				if embeddedPNG != nil {
+					break
+				}
+			}
+			if embeddedPNG == nil {
+				t.Fatalf("SVG has no embedded PNG image: %s", svgOutput.String())
+			}
+			svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG: %v", err)
+			}
+			assertOpaquePixels(t, svgImage)
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			pdfBytes := pdfOutput.Bytes()
+			if !bytes.HasPrefix(pdfBytes, []byte("%PDF-")) {
+				t.Fatalf("PDF has invalid header: %q", pdfBytes[:min(8, len(pdfBytes))])
+			}
+			wantRGB := make([]byte, 0, len(test.want)*3)
+			for _, pixel := range test.want {
+				wantRGB = append(wantRGB, pixel.R, pixel.G, pixel.B)
+			}
+			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+			foundRGB := false
+			for _, samples := range rgbStreams {
+				if bytes.Contains(samples, wantRGB) {
+					foundRGB = true
+					break
+				}
+			}
+			if !foundRGB {
+				t.Fatalf("PDF DeviceRGB streams %v do not contain expected RGB samples %v", rgbStreams, wantRGB)
+			}
+			maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
+			if len(maskSamples) != 4 {
+				t.Fatalf("PDF soft-mask samples = %v; want four pixels", maskSamples)
+			}
+			opaqueMask, transparentMask := 0, 0
+			for _, alpha := range maskSamples {
+				switch alpha {
+				case 0:
+					transparentMask++
+				case 255:
+					opaqueMask++
+				default:
+					t.Fatalf("PDF soft-mask sample = %d; want 0 or 255", alpha)
+				}
+			}
+			if opaqueMask != 2 || transparentMask != 2 {
+				t.Fatalf("PDF soft-mask alpha distribution = %v; want two opaque and two transparent", maskSamples)
+			}
+		})
+	}
+}

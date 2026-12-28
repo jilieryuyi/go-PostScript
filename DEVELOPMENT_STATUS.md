@@ -1,3 +1,14 @@
+## Increment 5315 — partial 12-bit CMYK and DeviceN cross-backend regressions (2026-12-28)
+
+- Added two EPS-level ImageType 1 cases: procedure-backed 12-bit DeviceCMYK with per-component Decode and procedure-backed two-colorant DeviceN with per-colorant Decode. Both sources terminate partway through the second scanline.
+- PNG and SVG embedded PNG are checked for exact converted RGB sample multisets and two transparent unavailable pixels.
+- JPEG output is decoded and checked for expected 2×2 dimensions.
+- PDF DeviceRGB streams are inflated and checked against expected converted samples; SMask streams are inflated and checked for exactly two opaque and two transparent pixels.
+- The fixtures and expected pixels match the existing VM-level 12-bit CMYK/DeviceN multi-pixel regression cases.
+- Status: CROSS-BACKEND REGRESSIONS ADDED / LOCAL VALIDATION PENDING. No test or vet pass is claimed.
+- Local validation remains blocked by the available Go 1.23.2 shell toolchain and prior github.com DNS failure preventing a local checkout; required validation target is Go 1.26.
+- Next: run the focused cross-backend tests in a Go 1.26 environment; then strengthen PDF sample-to-mask pixel correspondence and cover ImageType 1 with real EPS image fixtures beyond synthetic inline sources.
+
 ## Increment 5314 — decoded sample and PDF transparency assertions (2026-12-28)
 
 - Strengthened the incomplete 12-bit DeviceRGB EPS conversion test across PNG, JPEG, SVG, and PDF.

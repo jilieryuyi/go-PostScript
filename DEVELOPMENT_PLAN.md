@@ -1,3 +1,15 @@
+## Increment 5315 — verify incomplete 12-bit CMYK and DeviceN EPS output across backends
+
+- [x] Add real EPS integration fixtures for procedure-backed 12-bit DeviceCMYK and DeviceN ImageType 1 sources that end partway through the second scanline.
+- [x] Verify PNG dimensions, exact opaque RGB samples, and transparent unavailable pixels for both color spaces.
+- [x] Verify JPEG encoding and decoded dimensions for both color spaces.
+- [x] Decode SVG embedded PNGs and verify exact RGB samples and transparency.
+- [x] Inflate PDF DeviceRGB image streams and verify expected converted samples.
+- [x] Inflate PDF soft masks and verify two opaque and two transparent samples.
+- [ ] Run gofmt, focused EPS integration tests, `go test ./render`, `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: CROSS-BACKEND REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** No test pass is claimed.
+- **Coverage boundary:** DeviceCMYK and DeviceN samples reuse the existing VM-level 12-bit fixtures and Decode expectations; JPEG is validated for successful decoding and dimensions, not exact lossy pixel values or transparency.
+
 ## Increment 5314 — assert decoded pixels and PDF soft-mask payload for partial 12-bit RGB images
 
 - [x] Strengthen the EPS integration regression to assert the exact decoded RGB values of both complete first-row pixels in PNG output.
