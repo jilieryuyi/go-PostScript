@@ -1,3 +1,13 @@
+## Increment 4981 — complete semantic Symbol glyph Unicode mappings (2026-12-28)
+
+- [x] Audit all 189 glyph names in the built-in Symbol encoding against the Unicode glyph-name resolver.
+- [x] Add Unicode mappings for semantic Symbol glyphs that previously fell through to unknown-glyph handling, including card suits, mathematical operators, Fraktur symbols, legal marks, and angle brackets.
+- [x] Preserve deliberate non-mappings for 25 composite construction pieces (radical/arrow extenders, integral pieces, and bracket/parenthesis/brace assemblies) that have no standalone Unicode scalar.
+- [x] Add a full-encoding regression requiring every Symbol glyph to resolve or be explicitly classified as a construction component, plus exact scalar checks for the newly mapped names.
+- [ ] Run gofmt, focused Symbol glyph/encoding tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact main revision.
+- **Status: MAPPINGS AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The user's latest passing full-suite and vet reports precede this change; no execution is claimed for the new revision.
+- **Rationale:** The vector-backend regression previously skipped every Symbol name without a Unicode mapping, masking missing extraction support for real semantic glyphs. This increment closes those gaps without assigning fake Unicode values to font construction fragments.
+
 ## Increment 4980 — Symbol and ZapfDingbats AFM coverage (2026-12-28)
 
 - [x] Add a centralized table-integrity regression for both symbolic Core 14 encodings.
