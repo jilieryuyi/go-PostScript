@@ -1,3 +1,12 @@
+## Increment 5218 — incremental PDF stream syntax scanning (2026-12-28)
+
+- Stream-token candidate classification now uses a per-object forward-only lexical scanner with retained cursor and array/dictionary nesting state; it no longer reparses the object prefix for each candidate.
+- Comments, nested/escaped literal strings, CRLF line continuations, and hexadecimal strings are skipped as lexical units. Unmatched closing delimiters and unterminated strings/hex strings invalidate the scan.
+- Expanded the literal-string regression to 1,024 complete `stream` decoys in one value, followed by the real stream operator.
+- Status: IMPLEMENTATION AND STRESS REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.
+- Code: `render/pdf.go`; `render/context_cancel_test.go`.
+- No Go commands or CI checks were run in this editing session.
+
 ## Increment 5217 — remove temporary PDF stream-token bytes (2026-12-28)
 
 - The shared stream-keyword matcher now compares the six token bytes directly, avoiding temporary token-slice construction on candidate scans.
