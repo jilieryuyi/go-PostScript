@@ -6862,6 +6862,7 @@
 - [x] Verify stream payload boundaries against /Length and require a complete endstream token; reject unsupported filters, malformed lengths, missing stream delimiters, and trailing compressed data.
 - [x] Validate Separation FunctionType 3 Domain, Functions references, increasing Bounds, and Encode vector arity.
 - [x] Resolve referenced stitching child functions through the validated PDF object-body resolver; reject missing children, unsupported generations, cycles, and excessive nesting.
+- [x] Bound recursive stitching-function graph validation to 8 levels and 256 distinct child objects.
 - [x] Add regression tests for FlateDecode/unfiltered Indexed Lookup streams, unsupported filters, incorrect lengths, nonzero generations, Type 3 array arity/order, child resolution, missing children, and cycles.
 - [ ] Run gofmt, focused render tests, go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
 - **Status: INDEXED LOOKUP STREAM RESOLUTION AND SEPARATION TYPE 3 STRUCTURAL/REFERENCE VALIDATION IMPLEMENTED / LOCAL VALIDATION PENDING.** No local Go 1.26 test, formatting, or vet pass is claimed.
