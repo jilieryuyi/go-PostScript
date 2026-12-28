@@ -26922,6 +26922,19 @@ func BenchmarkBuildVectorPagesPDFImageResourceIndex(b *testing.B) {
 						}},
 					}
 				}
+				if uniqueImages {
+					seen := make(map[[32]byte]struct{}, pageCount)
+					for _, page := range pages {
+						image := page.images[0]
+						digest := pdfImageResourceDigestWithColorSpace(
+							image.Width, image.Height, image.ColorSpace, image.RGB, image.Alpha,
+						)
+						if _, exists := seen[digest]; exists {
+							b.Fatalf("unique-image benchmark fixture contains duplicate image digest %x", digest)
+						}
+						seen[digest] = struct{}{}
+					}
+				}
 				b.ReportAllocs()
 				b.ResetTimer()
 				for iteration := 0; iteration < b.N; iteration++ {
