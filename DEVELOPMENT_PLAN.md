@@ -1,3 +1,14 @@
+## Increment 5185 — exercise multi-chunk PDF alpha raster compression
+
+- [x] Re-examine PDF zlib writer lifecycle before introducing renderer-level reuse; retain the current per-stream writer lifecycle rather than adding cross-object mutable compressor state, since Go's flate implementation already pools compressor internals and the current close/reset boundary protects independent PDF streams.
+- [x] Expand the wide-raster regression fixture from 12,000 to 40,000 pixels so both RGB (three-byte samples) and alpha (one-byte samples) cross their 32 KiB scratch-buffer boundaries.
+- [x] Keep byte-for-byte decompressed stream comparisons against the reference raster conversion for both color and alpha data.
+- [ ] Run gofmt, focused wide-raster and compressed-stream tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark narrow and ultra-wide image serialization with `-benchmem`; compare compressor allocations and chunked throughput before considering any lifecycle changes.
+- **Status: REGRESSION COVERAGE COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/render_test.go`, 40,000-pixel fixture forces multi-chunk RGB and alpha output; no production compressor lifecycle change was justified.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5184 — bound PDF raster compression scratch buffers
 
 - [x] Limit temporary RGB and alpha scanline conversion buffers to 32 KiB instead of allocating a full-width row for every image stream.
