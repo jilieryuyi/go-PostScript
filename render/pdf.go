@@ -3420,12 +3420,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			// Count only keys at the font dictionary's own level. Nested
 			// dictionaries such as /Encoding may declare their own /Type,
 			// while duplicate top-level /Type keys remain malformed.
-			fontTypeKeys := countPDFDictionaryKeys(fontBody, "Type")
 			fontTypeValid := pdfDictionaryEntryMatches(fontBody, "Type", []string{"/Font"})
-			fontSubtypeKeys := countPDFDictionaryKeys(fontBody, "Subtype")
 			fontSubtypeValid := pdfDictionaryEntryMatches(fontBody, "Subtype", []string{"/Type1"})
-			baseFontKeys := countPDFDictionaryKeys(fontBody, "BaseFont")
-			baseFontStart, baseFontFound := findPDFDictionaryValueStart(fontBody, "BaseFont")
+			baseFontStart, baseFontFound := findUniquePDFDictionaryValueStart(fontBody, "BaseFont")
 			baseFontValid := false
 			if baseFontFound && baseFontStart < len(fontBody) && fontBody[baseFontStart] == '/' {
 				baseFontEnd := baseFontStart + 1
@@ -3436,14 +3433,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				baseFontValid = validName && baseFontEnd > baseFontStart+1 &&
 					font.baseFont != "" && bytes.Equal(decodedBaseFont, []byte(font.baseFont))
 			}
-			if fontTypeKeys != 1 || !fontTypeValid || fontSubtypeKeys != 1 ||
-				!fontSubtypeValid || baseFontKeys != 1 || !baseFontValid {
-				return fmt.Errorf("font object %d has invalid Type1 font dictionary (Type keys=%d valid=%t, Subtype keys=%d valid=%t, BaseFont keys=%d matches-expected=%t): %w",
-					font.object, fontTypeKeys, fontTypeValid, fontSubtypeKeys, fontSubtypeValid,
-					baseFontKeys, baseFontValid, ErrInvalidOptions)
+			if !fontTypeValid || !fontSubtypeValid || !baseFontValid {
+				return fmt.Errorf("font object %d has invalid or non-unique Type1 font dictionary entries (Type valid=%t, Subtype valid=%t, BaseFont matches-expected=%t): %w",
+					font.object, fontTypeValid, fontSubtypeValid, baseFontValid, ErrInvalidOptions)
 			}
-			encodingKeys := countPDFDictionaryKeys(fontBody, "Encoding")
-			encodingStart, encodingFound := findPDFDictionaryValueStart(fontBody, "Encoding")
+			encodingStart, encodingFound := findUniquePDFDictionaryValueStart(fontBody, "Encoding")
 			encodingValid := false
 			if encodingFound && encodingStart < len(fontBody) {
 				if !font.encodingSet {
@@ -3454,16 +3448,15 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					encodingValid = encodingErr == nil && bytes.Equal(bytes.TrimSpace(encodingBody), []byte(strings.TrimSpace(expectedEncodingBody)))
 				}
 			}
-			if encodingKeys != 1 || !encodingValid {
-				return fmt.Errorf("font object %d has %d top-level /Encoding keys (want 1), encoding matches allocated resource=%t: %w",
-					font.object, encodingKeys, encodingValid, ErrInvalidOptions)
+			if !encodingValid {
+				return fmt.Errorf("font object %d has an invalid or non-unique top-level /Encoding entry, encoding matches allocated resource=%t: %w",
+					font.object, encodingValid, ErrInvalidOptions)
 			}
-			toUnicodeKeys := countPDFDictionaryKeys(fontBody, "ToUnicode")
 			if font.toUnicodeObject != 0 {
 				toUnicodeReferenceValid := pdfDictionaryEntryMatches(fontBody, "ToUnicode", []string{strconv.Itoa(font.toUnicodeObject), "0", "R"})
-				if toUnicodeKeys != 1 || !toUnicodeReferenceValid {
-					return fmt.Errorf("font object %d has %d top-level /ToUnicode keys (want 1), expected reference present=%t: %w",
-						font.object, toUnicodeKeys, toUnicodeReferenceValid, ErrInvalidOptions)
+				if !toUnicodeReferenceValid {
+					return fmt.Errorf("font object %d has an invalid or non-unique /ToUnicode reference to object %d: %w",
+						font.object, font.toUnicodeObject, ErrInvalidOptions)
 				}
 				cmap, err := objectBody(font.toUnicodeObject)
 				if err != nil {
@@ -3504,8 +3497,8 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				if !cmapMatches {
 					return fmt.Errorf("font object %d ToUnicode object %d payload does not match its allocated CMap: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
 				}
-			} else if toUnicodeKeys != 0 {
-				return fmt.Errorf("font object %d has %d unexpected top-level /ToUnicode keys: %w", font.object, toUnicodeKeys, ErrInvalidOptions)
+			} else if countPDFDictionaryKeys(fontBody, "ToUnicode") != 0 {
+				return fmt.Errorf("font object %d has an unexpected top-level /ToUnicode key: %w", font.object, ErrInvalidOptions)
 			}
 		}
 		validationStage = fmt.Sprintf("page %d ExtGState object validation", page.pageObject)
