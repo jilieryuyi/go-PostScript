@@ -18218,7 +18218,7 @@ func TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages(t *testing.T
 		{content: []byte("/ImAlphaA Do\n"), images: []pdfImageResource{alpha}},
 		{content: []byte("/ImAlphaB Do\n"), images: []pdfImageResource{alphaAlias}},
 		{content: []byte("/ImAlphaARepeat Do\n"), images: []pdfImageResource{alphaRepeat}},
-		{content: []byte("/ImAlphaBRepeat Do\n"), images: []pdfImageResource{alphaAliasRepeat}}
+		{content: []byte("/ImAlphaBRepeat Do\n"), images: []pdfImageResource{alphaAliasRepeat}},
 	}, 1, 1)
 	if err != nil {
 		t.Fatalf("build multi-page PDF with RGB, Gray, and alpha images: %v", err)
