@@ -6496,3 +6496,17 @@
 - **Status: SCOPE CLARIFICATION COMMITTED / GO TOOLCHAIN VALIDATION PENDING.**
 - **Code commit:** `759f5af3a23a903953964df2bcf79a2e2cd1a582`.
 - **Validation boundary:** remote source inspection only; this session did not execute `gofmt`, `go vet`, or `go test`. CI was not consulted.
+
+
+## Increment 5235 — repair PDF validator helper regressions and duplicate extent declarations (2026-12-28)
+
+- [x] Restore the top-level dictionary-key counting closure removed by the prefix-scan optimization while multiple validation call sites still depended on its duplicate-key and absence counts.
+- [x] Preserve its lexical handling of comments, nested dictionaries, arrays, literal strings, hexadecimal strings, escaped PDF names, and cancellation checks.
+- [x] Consolidate the two conflicting `pdfObjectExtent` declarations into one record supporting both full object spans (`start`/`end`) and reference-only offsets (`offset`).
+- [x] Consolidate the duplicate `sortPDFObjectExtentsContext` implementations into one cancellation-aware heapsort that orders either representation by its populated offset.
+- [x] Re-read the updated source and verify there is exactly one extent type declaration, one sorter declaration, one restored dictionary counter, and both extent-construction paths remain present.
+- [ ] Run `gofmt -w render/pdf.go`, `go vet ./...`, and `go test ./... -json -timeout=300s` locally on this exact commit.
+- **Status: REPORTED PACKAGE-LEVEL SYMBOL ERRORS REPAIRED IN SOURCE / LOCAL GO VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `validatePDFResourceObjectTypesContext` dictionary scanner; shared `pdfObjectExtent` and `sortPDFObjectExtentsContext`.
+- **Root causes:** Incremental dictionary-scan optimization removed a still-used local key counter, leaving 23 call sites unresolved; separate object-span and reference-extent implementations introduced duplicate package-level type and sorter declarations. The unified extent record retains both data layouts and uses the populated offset for ordering.
+- **Validation boundary:** GitHub source inspection confirms the duplicate declarations are consolidated and all counter call sites have a declaration. This editing session cannot execute the repository's Go compiler or vet. No test, vet, or gofmt pass is claimed; CI is not consulted.
