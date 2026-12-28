@@ -1849,7 +1849,7 @@ func parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx context.Contex
 		if numberErr!=nil||objectNumber<=0{return nil,nil,ErrInvalidOptions}
 		index,err=skipPDFTriviaContext(ctx,dictionary,index,len(dictionary));if err!=nil{return nil,nil,err}
 		generationStart:=index
-		for index<len(dictionary)&&dictionary[index]>='0'&&dictionary[index]<='9'{index++}
+		for index<len(dictionary)&&dictionary[index]>='0'&&dictionary[index]<='9'{if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,nil,err}};index++}
 		if generationStart==index{return nil,nil,ErrInvalidOptions}
 		generation,generationErr:=strconv.Atoi(string(dictionary[generationStart:index]))
 		if generationErr!=nil||generation!=0{return nil,nil,ErrInvalidOptions}
