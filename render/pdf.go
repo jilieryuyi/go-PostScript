@@ -4228,6 +4228,21 @@ func (output *pdfOutputBuffer) WriteString(value string) (int, error) {
 	return output.Buffer.WriteString(value)
 }
 
+func (output *pdfOutputBuffer) Grow(n int) {
+	if output.writeErr != nil {
+		return
+	}
+	if n < 0 {
+		output.writeErr = ErrInvalidOptions
+		return
+	}
+	if output.limit > 0 && int64(n) > output.limit-int64(output.Len()) {
+		output.writeErr = fmt.Errorf("%w: limit %d bytes", ErrOutputTooLarge, output.limit)
+		return
+	}
+	output.Buffer.Grow(n)
+}
+
 func (output *pdfOutputBuffer) Err() error {
 	return output.writeErr
 }
@@ -4235,6 +4250,47 @@ func (output *pdfOutputBuffer) Err() error {
 func pdfOutputWriteError(output pdfOutputWriter) error {
 	if checked, ok := output.(interface{ Err() error }); ok {
 		return checked.Err()
+	}
+	return nil
+}
+
+type pdfOutputGrower interface {
+	Grow(int)
+}
+
+// pdfCrossReferenceSize returns the exact number of bytes in the canonical
+// xref/trailer suffix. Reserving it once avoids repeated whole-buffer growth
+// while serializing large multi-page documents.
+func pdfCrossReferenceSize(objectCount, xrefOffset int) (int, error) {
+	maxInt := int(^uint(0) >> 1)
+	if objectCount < 1 || objectCount == maxInt || xrefOffset < 0 {
+		return 0, ErrInvalidOptions
+	}
+	decimalDigits := func(value int) int {
+		var buffer [20]byte
+		return len(strconv.AppendInt(buffer[:0], int64(value), 10))
+	}
+	size := len("xref\n0 ") + decimalDigits(objectCount+1) +
+		len("\n0000000000 65535 f \n") + objectCount*len("0000000000 00000 n \n") +
+		len("trailer\n<< /Size ") + decimalDigits(objectCount+1) +
+		len(" /Root 1 0 R >>\nstartxref\n") + decimalDigits(xrefOffset) + len("\n%%EOF\n")
+	if size < 0 || objectCount > (maxInt-size)/len("0000000000 00000 n \n") {
+		return 0, ErrInvalidOptions
+	}
+	return size, nil
+}
+
+func growPDFCrossReference(output pdfOutputWriter, objectCount, xrefOffset int) error {
+	if output == nil {
+		return ErrInvalidOptions
+	}
+	size, err := pdfCrossReferenceSize(objectCount, xrefOffset)
+	if err != nil {
+		return err
+	}
+	if grower, ok := output.(pdfOutputGrower); ok {
+		grower.Grow(size)
+		return pdfOutputWriteError(output)
 	}
 	return nil
 }
@@ -5066,6 +5122,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	// object-type validation; release the canonical image table before xref.
 	imageObjects = nil
 	resources = nil
+	if err := growPDFCrossReference(output, objectCount, output.Len()); err != nil {
+		return nil, err
+	}
 	fmt.Fprintf(output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
 		if number > 1 && number&255 == 0 && ctx != nil {
@@ -5684,6 +5743,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	// construction, which can be substantial for documents with many objects.
 	imagePayloads = nil
 	pdfPageResources = nil
+	if err := growPDFCrossReference(&output, objectCount, output.Len()); err != nil {
+		return nil, err
+	}
 	fmt.Fprintf(&output, "xref\n0 %d\n0000000000 65535 f \n", objectCount+1)
 	for number := 1; number <= objectCount; number++ {
 		fmt.Fprintf(&output, "%010d 00000 n \n", offsets[number])
