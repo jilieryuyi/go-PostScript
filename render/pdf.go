@@ -2005,6 +2005,7 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 			}
 			if body[index] == '%' {
 				for index < len(body) && body[index] != '\r' && body[index] != '\n' {
+					if index&4095 == 0 && ctx != nil && contextErr == nil { contextErr = ctx.Err() }
 					index++
 				}
 				continue
@@ -2015,7 +2016,7 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 	}
 	readToken := func(index int) (string, int, bool) {
 		index = skipSpaceAndComments(index)
-		if contextErr != nil { return nil, contextErr }
+		if contextErr != nil { return "", index, false }
 		if ctx != nil && index&255 == 0 {
 			if err := ctx.Err(); err != nil { return nil, err }
 		}
@@ -2037,6 +2038,10 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 	objects := make([]int, 0, 4)
 	for index := start + 1; ; {
 		index = skipSpaceAndComments(index)
+		if contextErr != nil { return nil, contextErr }
+		if len(objects)&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil { return nil, err }
+		}
 		if index >= len(body) {
 			return nil, ErrInvalidOptions
 		}
@@ -2044,6 +2049,7 @@ func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) (
 			// A closed array must be followed by a valid dictionary key or
 			// the enclosing dictionary terminator, never arbitrary bare data.
 			next := skipSpaceAndComments(index + 1)
+			if contextErr != nil { return nil, contextErr }
 			if next < len(body) && body[next] != '/' &&
 				!(body[next] == '>' && next+1 < len(body) && body[next+1] == '>') {
 				return nil, ErrInvalidOptions
