@@ -19942,3 +19942,12 @@ The initial inventory note overstated the object package production-file count. 
 - The Go 1.26 target may be stated in prose; it must not be turned into a shell preflight script in the user-facing command list.
 - Recorded the requirement in `DEVELOPMENT_PLAN.md` and `DEVELOPMENT_STATUS.md`. This is documentation-only and does not claim validation of the latest code test.
 
+## 2026-12-29 — Increment 5348: DeviceN PDF image/soft-mask sharing across pages
+
+- Added `TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages` in `render/devicen_image_test.go`.
+- The fixture covers multiple mixed-`/None` DeviceN images across two pages, different RGB sample planes, equal and different alpha planes, PDF indirect image objects, and per-page XObject references.
+- The intended regression checks canonical soft-mask sharing for identical alpha content and separate mask objects for distinct alpha content.
+- Code commit: `28ce9d878bd1bc582b1cdbe37ce4b67d5ece0127`.
+- Local Go 1.26 formatting and tests have not been run; no validation pass is claimed.
+- **Next:** Run the focused regression and fix any fixture/parser/assertion failures before expanding all-`/None` resource suppression coverage.
+
