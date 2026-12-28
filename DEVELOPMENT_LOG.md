@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5221: incremental PDF dictionary-key scanning
+
+- Replaced repeated per-candidate calls to `isPDFSyntaxPosition` and `isPDFTopLevelDictionaryKeyPosition` with a single stateful scanner per object body. The scanner advances monotonically across comments, literal/hex strings, arrays, nested dictionaries, and names, retaining top-level key/value state.
+- Kept malformed unmatched closing delimiters invalid, retained periodic context checkpoints, and reused the leading-trivia cursor to avoid a second pass over long leading comments.
+- Exact-revision gofmt, focused/full tests, vet, and repeated-decoy benchmarks remain pending; no CI was checked.
+
 ## 2026-12-28 — Increment 5220: remove redundant PDF dictionary prefix recounts
 
 - Removed the repeated `countPDFDictionaryKeys(body[:end], key)` and `countPDFDictionaryKeys(body[:candidate], key)` calls from each matching dictionary-name candidate. The already-required lexical-position and top-level-key checks establish the same candidate classification, without independently reparsing both prefixes.
