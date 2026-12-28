@@ -6569,3 +6569,16 @@
 - **Status: EXACT SOURCE-IDENTITY DIAGNOSTIC COMMITTED / LOCAL PREFLIGHT AND TESTS PENDING.**
 - **Script commit:** `c9942d8d90d34b0b051809de533565932530270f`.
 - **Validation boundary:** GitHub source inspection and commit verification only. The PowerShell script and Go tests were not executed in this session; CI is not consulted.
+
+
+## Increment 5240 — correct root-level Go test invocation (2026-12-28)
+
+- [x] Classify the reported `go test -timeout=60s` output: Go attempted to test the current directory package (`.`) and failed because the repository root contains no Go source files.
+- [x] Confirm the root is a Go module (`go.mod`, module `github.com/jilieryuyi/go-PostScript`) but package source lives in subdirectories; repository-wide testing must use the recursive package pattern.
+- [x] Add `scripts/test-all.ps1`, which anchors execution at the repository root, verifies `go env GOMOD`, reports the root Go-file count, and runs `go test ./... -timeout=60s`.
+- [x] Add optional `-Vet` switch to run `go vet ./...` only after tests pass.
+- [ ] Run `.scripts\test-all.ps1` from any working directory in the local checkout; the script changes to the repository root itself.
+- [ ] If a test failure occurs after package discovery, address the actual failing package/test output rather than reverting to bare `go test`.
+- **Status: ROOT PACKAGE-SELECTION ERROR DIAGNOSED / REPOSITORY-WIDE TEST RUNNER ADDED.**
+- **Runner commit:** `279fa0fe2f79992d25465ee12033ae1699574cc9`.
+- **Validation boundary:** Script source committed through GitHub. It was not executed in this session; no Go test or vet pass is claimed. CI is not consulted.
