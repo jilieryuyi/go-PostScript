@@ -18192,7 +18192,11 @@ func TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact(t *testi
 	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
 		makePage("ImA", []byte{10, 20, 30}, []byte{64}),
 		makePage("ImB", []byte{40, 50, 60}, []byte{128}),
-		makePage("ImC", []byte{40, 50, 60}, []byte{128}),
+		// Different RGB forces an image miss; matching alpha must be found
+		// after the first soft-mask candidate fails its exact byte comparison.
+		makePage("ImC", []byte{70, 80, 90}, []byte{128}),
+		// An exact repeat must still be found behind the primary image entry.
+		makePage("ImD", []byte{40, 50, 60}, []byte{128}),
 	}, 10, 10)
 	if err != nil {
 		t.Fatalf("build PDF with forced image and soft-mask digest collisions: %v", err)
@@ -18228,14 +18232,15 @@ func TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact(t *testi
 	imageA := pageResourceObject(3, "ImA")
 	imageB := pageResourceObject(5, "ImB")
 	imageC := pageResourceObject(7, "ImC")
-	if imageA == imageB {
-		t.Fatalf("distinct RGB samples incorrectly share image object %d", imageA)
+	imageD := pageResourceObject(9, "ImD")
+	if imageA == imageB || imageB == imageC {
+		t.Fatalf("distinct RGB samples incorrectly share image objects: A=%d B=%d C=%d", imageA, imageB, imageC)
 	}
-	if imageB != imageC {
-		t.Fatalf("exact match in image collision chain uses objects %d and %d", imageB, imageC)
+	if imageB != imageD {
+		t.Fatalf("exact image match in collision chain uses objects %d and %d", imageB, imageD)
 	}
-	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 4 {
-		t.Fatalf("image and soft-mask object definitions = %d, want 4", got)
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 5 {
+		t.Fatalf("image and soft-mask object definitions = %d, want 5", got)
 	}
 	imageObjectBody := func(number int) string {
 		t.Helper()
@@ -18263,15 +18268,14 @@ func TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact(t *testi
 		}
 		return fields[0]
 	}
-	maskA, maskB, maskC := maskObject(imageA), maskObject(imageB), maskObject(imageC)
+	maskA, maskB, maskC, maskD := maskObject(imageA), maskObject(imageB), maskObject(imageC), maskObject(imageD)
 	if maskA == maskB {
 		t.Fatalf("different alpha samples incorrectly share soft-mask object %s", maskA)
 	}
-	if maskB != maskC {
-		t.Fatalf("exact alpha match in soft-mask collision chain uses objects %s and %s", maskB, maskC)
+	if maskB != maskC || maskB != maskD {
+		t.Fatalf("exact alpha matches failed to reuse soft-mask object: B=%s C=%s D=%s", maskB, maskC, maskD)
 	}
 }
-
 func TestBuildVectorPagesPDFRejectsDuplicateOrUnboundImageNames(t *testing.T) {
 	valid := pdfImageResource{
 		Name: "Im1", Width: 1, Height: 1,
