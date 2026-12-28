@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5222: PDF dictionary-key decoy regression coverage
+
+- Extended `TestValidatePDFResourceObjectTypes` with repeated `/Length` decoys in a comment, nested literal string, nested dictionary, array, name-valued entry, and hex-string payload before the real stream `/Length` key.
+- Updated subsequent object offsets for the expanded fixture and asserted that resource validation still accepts the legitimate top-level stream dictionary.
+- Exact-revision gofmt, focused/full tests, vet, and performance benchmark remain pending; no Go commands were run.
+
 ## 2026-12-28 — Increment 5221: incremental PDF dictionary-key scanning
 
 - Replaced repeated per-candidate calls to `isPDFSyntaxPosition` and `isPDFTopLevelDictionaryKeyPosition` with a single stateful scanner per object body. The scanner advances monotonically across comments, literal/hex strings, arrays, nested dictionaries, and names, retaining top-level key/value state.
