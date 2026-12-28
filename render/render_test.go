@@ -15476,6 +15476,9 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", secondImage))); got != 1 {
 		t.Errorf("second image object definition count = %d; want 1", got)
 	}
+	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", thirdImage))); got != 1 {
+		t.Errorf("third image object definition count = %d; want 1", got)
+	}
 	for _, maskObject := range []int{firstMask, thirdMask} {
 		if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", maskObject))); got != 1 {
 			t.Errorf("soft-mask object %d definition count = %d; want 1", maskObject, got)
