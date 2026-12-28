@@ -1,3 +1,13 @@
+## Increment 5314 — assert decoded pixels and PDF soft-mask payload for partial 12-bit RGB images
+
+- [x] Strengthen the EPS integration regression to assert the exact decoded RGB values of both complete first-row pixels in PNG output.
+- [x] Apply the same exact pixel assertion to the PNG image embedded in SVG output.
+- [x] Decode the PDF DeviceRGB Flate stream and verify the complete source RGB samples are preserved.
+- [x] Decode the PDF soft-mask Flate stream and verify exactly two opaque and two transparent pixels.
+- [ ] Run gofmt, the focused regression, `go test ./render`, `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: TEST STRENGTHENED / LOCAL VALIDATION PENDING.** No test pass is claimed.
+- **Expected samples:** the EPS uses `/Decode [1 0 0 1 0 1]`, so the complete source pixels are RGB (255,255,128) and (0,0,64); these values match the existing VM-level 12-bit multi-pixel Decode regression.
+
 ## Increment 5313 — verify incomplete 12-bit RGB image conversion across backends
 
 - [x] Add an EPS integration fixture whose procedure-backed 12-bit DeviceRGB source ends partway through its second scanline.

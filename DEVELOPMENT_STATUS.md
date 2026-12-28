@@ -1,3 +1,13 @@
+## Increment 5314 — decoded sample and PDF transparency assertions (2026-12-28)
+
+- Strengthened the incomplete 12-bit DeviceRGB EPS conversion test across PNG, JPEG, SVG, and PDF.
+- PNG and SVG-embedded PNG now compare the exact opaque RGB sample multiset, not just opaque-pixel counts.
+- PDF verification now inflates the DeviceRGB image stream and soft-mask stream, checks the exact complete RGB samples, and requires two fully opaque plus two fully transparent pixels.
+- The expected RGB values account for the EPS Decode array `[1 0 0 1 0 1]` and match the VM's existing 12-bit multi-pixel regression.
+- Status: TEST STRENGTHENED / LOCAL VALIDATION PENDING. No test or vet pass is claimed.
+- Environment limitation remains: the prior attempt established only Go 1.23.2 in the shell and failed repository cloning due to DNS resolution. Validation under Go 1.26 is still required.
+- Next: validate this integration test on Go 1.26; then add equivalent output-level checks for partial CMYK and DeviceN image data sources, followed by real EPS samples with embedded images.
+
 ## Increment 5313 — incomplete 12-bit RGB image conversion regression (2026-12-28)
 
 - Added one real EPS integration test covering PNG, JPEG, SVG, and PDF conversion when a procedure-backed 12-bit RGB ImageType 1 source ends partway through its second scanline.

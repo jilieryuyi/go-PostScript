@@ -40017,6 +40017,26 @@ func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends
 	if opaquePixels != 2 {
 		t.Fatalf("PNG opaque pixel count = %d; want 2 complete samples", opaquePixels)
 	}
+	assertCompleteSamples := func(t *testing.T, decoded image.Image) {
+		t.Helper()
+		got := make(map[color.NRGBA]int)
+		for y := decoded.Bounds().Min.Y; y < decoded.Bounds().Max.Y; y++ {
+			for x := decoded.Bounds().Min.X; x < decoded.Bounds().Max.X; x++ {
+				pixel := color.NRGBAModel.Convert(decoded.At(x, y)).(color.NRGBA)
+				if pixel.A != 0 {
+					got[pixel]++
+				}
+			}
+		}
+		want := map[color.NRGBA]int{
+			{R: 255, G: 255, B: 128, A: 255}: 1,
+			{R: 0, G: 0, B: 64, A: 255}: 1,
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Fatalf("opaque image samples = %#v; want exactly %#v", got, want)
+		}
+	}
+	assertCompleteSamples(t, decodedPNG)
 
 	var jpegOutput bytes.Buffer
 	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
@@ -40085,6 +40105,7 @@ func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends
 	if svgOpaquePixels != 2 {
 		t.Fatalf("SVG embedded PNG opaque pixel count = %d; want 2", svgOpaquePixels)
 	}
+	assertCompleteSamples(t, svgImage)
 
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
@@ -40093,7 +40114,34 @@ func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends
 	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
 		t.Fatalf("PDF output has invalid header: %q", pdfOutput.Bytes()[:min(8, pdfOutput.Len())])
 	}
-	if !bytes.Contains(pdfOutput.Bytes(), []byte("/SMask")) {
-		t.Fatal("PDF output does not contain a soft mask for unavailable image pixels")
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	wantRGB := []byte{255, 255, 128, 0, 0, 64}
+	foundCompleteRGBSamples := false
+	for _, samples := range rgbStreams {
+		if bytes.Contains(samples, wantRGB) {
+			foundCompleteRGBSamples = true
+			break
+		}
+	}
+	if !foundCompleteRGBSamples {
+		t.Fatalf("PDF DeviceRGB streams %v do not contain complete source samples %v", rgbStreams, wantRGB)
+	}
+	maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
+	if len(maskSamples) != 4 {
+		t.Fatalf("PDF soft-mask samples = %v; want four pixels", maskSamples)
+	}
+	opaqueMaskSamples, transparentMaskSamples := 0, 0
+	for _, alpha := range maskSamples {
+		switch alpha {
+		case 0:
+			transparentMaskSamples++
+		case 255:
+			opaqueMaskSamples++
+		default:
+			t.Fatalf("PDF soft-mask sample = %d; want fully opaque or transparent", alpha)
+		}
+	}
+	if opaqueMaskSamples != 2 || transparentMaskSamples != 2 {
+		t.Fatalf("PDF soft-mask alpha distribution = %v; want two opaque and two transparent pixels", maskSamples)
 	}
 }
