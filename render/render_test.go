@@ -38826,6 +38826,34 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 
 
 
+func TestValidatePDFContentColorSpaceResourceAliases(t *testing.T) {
+	resources := map[string]string{
+		"GrayAlias": "/DeviceGray",
+		"RGBAlias": "/DeviceRGB",
+		"CMYKAlias": "/DeviceCMYK",
+	}
+	tests := []struct {
+		name string
+		tokens []string
+		wantErr bool
+	}{
+		{name: "gray alias uses one component", tokens: []string{"/GrayAlias", "CS", "0.5", "SC"}},
+		{name: "rgb alias uses three components", tokens: []string{"/RGBAlias", "cs", "0.1", "0.2", "0.3", "sc"}},
+		{name: "cmyk alias uses four components", tokens: []string{"/CMYKAlias", "CS", "0.1", "0.2", "0.3", "0.4", "SC"}},
+		{name: "rgb alias rejects wrong component count", tokens: []string{"/RGBAlias", "CS", "0.5", "SC"}, wantErr: true},
+		{name: "undefined alias rejected", tokens: []string{"/Missing", "CS", "0.5", "SC"}, wantErr: true},
+		{name: "stroking and nonstroking aliases remain independent", tokens: []string{"/RGBAlias", "CS", "/CMYKAlias", "cs", "0.1", "0.2", "0.3", "SC", "0.1", "0.2", "0.3", "0.4", "sc"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFContentObjectNestingContext(nil, test.tokens, resources)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFContentObjectNestingContext() error = %v, wantErr %t", err, test.wantErr)
+			}
+		})
+	}
+}
+
 func TestParsePDFColorSpaceResourceDictionary(t *testing.T) {
 	tests := []struct {
 		name string
