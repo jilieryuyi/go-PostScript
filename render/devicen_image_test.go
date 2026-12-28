@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"compress/zlib"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"io"
 	"reflect"
 	"strings"
 	"testing"
@@ -729,5 +731,230 @@ dup /DataSource {
 	if opaque != completeRows*width || transparent != width*(height-completeRows) {
 		t.Fatalf("soft-mask opaque/transparent counts = %d/%d; want %d/%d",
 			opaque, transparent, completeRows*width, width*(height-completeRows))
+	}
+}
+
+
+// TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages verifies that
+// distinct DeviceN RGB images can share an identical soft mask, while a
+// different alpha plane receives its own mask and page-local references
+// continue to resolve to the canonical image objects across showpage.
+func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
+	const width, height = 2, 3
+	drawImage := func(x int, rows []string, partial string) string {
+		var source strings.Builder
+		fmt.Fprintf(&source, "gsave %d 0 translate\n/n 0 def\n", x)
+		fmt.Fprintf(&source,
+			"8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put "+
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 %d 0 0] put "+
+				"dup /Decode [0 1 0 1] put dup /DataSource {\n",
+			width, height, width, height)
+		source.WriteString("n 0 eq { /n 1 def <")
+		source.WriteString(rows[0])
+		source.WriteString("> }\n")
+		for rowIndex := 1; rowIndex < len(rows); rowIndex++ {
+			fmt.Fprintf(&source, "{ n %d eq { /n %d def <", rowIndex, rowIndex+1)
+			source.WriteString(rows[rowIndex])
+			source.WriteString("> }\n")
+		}
+		fmt.Fprintf(&source, "{ n %d eq { /n %d def <%s> } { <> } ifelse } ", len(rows), len(rows)+1, partial)
+		for range rows {
+			source.WriteString("ifelse ")
+		}
+		source.WriteString("} put image\ngrestore\n")
+		return source.String()
+	}
+
+	// The first two images have different RGB samples but identical alpha:
+	// one complete row followed by a partial row and EOF. The third image has
+	// two complete rows, so its mask must be distinct from the first pair.
+	imageA := drawImage(0, []string{"00400080"}, "ff")
+	imageB := drawImage(4, []string{"00c000e0"}, "ff")
+	imageC := drawImage(8, []string{"00200040", "006000a0"}, "ff")
+	var document strings.Builder
+	document.WriteString("%!PS-Adobe-3.0\n%%BoundingBox: 0 0 12 3\n")
+	document.WriteString("[/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace\n")
+	for page := 0; page < 2; page++ {
+		document.WriteString(imageA)
+		document.WriteString(imageB)
+		document.WriteString(imageC)
+		if page == 0 {
+			document.WriteString("showpage\n")
+		}
+	}
+	document.WriteString("%%EOF\n")
+
+	var output bytes.Buffer
+	info, err := RenderPDF([]byte(document.String()), &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF multi-page DeviceN images: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdfBytes := output.Bytes()
+	if !bytes.HasPrefix(pdfBytes, []byte("%PDF-")) {
+		t.Fatal("multi-page DeviceN PDF has invalid header")
+	}
+
+	type parsedObject struct {
+		dictionary []byte
+		stream     []byte
+	}
+	xrefAt := bytes.Index(pdfBytes, []byte("\nxref\n"))
+	if xrefAt < 0 {
+		t.Fatal("PDF has no classic xref table")
+	}
+	xrefAt++
+	var objectCount int
+	if _, err := fmt.Sscanf(string(pdfBytes[xrefAt:]), "xref\n0 %d", &objectCount); err != nil {
+		t.Fatalf("parse xref object count: %v", err)
+	}
+	headerEnd := bytes.IndexByte(pdfBytes[xrefAt:], '\n')
+	if headerEnd < 0 {
+		t.Fatal("PDF xref subsection header is truncated")
+	}
+	entryAt := xrefAt + headerEnd + 1
+	objects := make(map[int]parsedObject, objectCount)
+	for number := 1; number < objectCount; number++ {
+		if entryAt+20 > len(pdfBytes) {
+			t.Fatalf("xref entry %d is truncated", number)
+		}
+		var offset, generation int
+		var status byte
+		if _, err := fmt.Sscanf(string(pdfBytes[entryAt:entryAt+20]), "%d %d %c", &offset, &generation, &status); err != nil {
+			t.Fatalf("parse xref entry %d: %v", number, err)
+		}
+		entryAt += 20
+		if status != 'n' {
+			continue
+		}
+		if offset < 0 || offset >= len(pdfBytes) {
+			t.Fatalf("object %d has invalid xref offset %d", number, offset)
+		}
+		objectEnd := bytes.Index(pdfBytes[offset:], []byte("\nendobj"))
+		if objectEnd < 0 {
+			t.Fatalf("object %d has no endobj marker", number)
+		}
+		objectBytes := pdfBytes[offset : offset+objectEnd]
+		parsed := parsedObject{dictionary: objectBytes}
+		streamAt := bytes.Index(objectBytes, []byte("\nstream\n"))
+		if streamAt >= 0 {
+			streamStart := streamAt + len("\nstream\n")
+			streamEnd := bytes.Index(objectBytes[streamStart:], []byte("\nendstream"))
+			if streamEnd < 0 {
+				t.Fatalf("object %d stream has no endstream marker", number)
+			}
+			parsed.dictionary = objectBytes[:streamAt]
+			reader, err := zlib.NewReader(bytes.NewReader(objectBytes[streamStart : streamStart+streamEnd]))
+			if err != nil {
+				t.Fatalf("open object %d Flate stream: %v", number, err)
+			}
+			parsed.stream, err = io.ReadAll(reader)
+			closeErr := reader.Close()
+			if err != nil {
+				t.Fatalf("decode object %d Flate stream: %v", number, err)
+			}
+			if closeErr != nil {
+				t.Fatalf("close object %d Flate stream: %v", number, closeErr)
+			}
+		}
+		objects[number] = parsed
+	}
+
+	rgbBySamples := make(map[string]int)
+	grayObjects := make(map[int]parsedObject)
+	rgbMaskReferences := make(map[int]int)
+	for number, object := range objects {
+		if !bytes.Contains(object.dictionary, []byte("/Subtype /Image")) {
+			continue
+		}
+		switch {
+		case bytes.Contains(object.dictionary, []byte("/ColorSpace /DeviceRGB")):
+			key := string(object.stream)
+			if _, exists := rgbBySamples[key]; exists {
+				t.Fatalf("duplicate RGB image stream unexpectedly has separate objects %d and %d", rgbBySamples[key], number)
+			}
+			rgbBySamples[key] = number
+			maskAt := bytes.Index(object.dictionary, []byte("/SMask "))
+			if maskAt < 0 {
+				t.Fatalf("RGB image object %d has no /SMask: %s", number, object.dictionary)
+			}
+			var maskNumber int
+			if _, err := fmt.Sscanf(string(object.dictionary[maskAt:]), "/SMask %d 0 R", &maskNumber); err != nil {
+				t.Fatalf("parse RGB image object %d /SMask: %v", number, err)
+			}
+			rgbMaskReferences[number] = maskNumber
+		case bytes.Contains(object.dictionary, []byte("/ColorSpace /DeviceGray")):
+			grayObjects[number] = object
+		default:
+			t.Fatalf("image object %d has unknown color space: %s", number, object.dictionary)
+		}
+	}
+	if len(rgbBySamples) != 3 || len(grayObjects) != 2 {
+		t.Fatalf("PDF Image XObject counts: RGB=%d DeviceGray=%d; want 3 RGB and 2 shared masks", len(rgbBySamples), len(grayObjects))
+	}
+
+	wantRGB := map[string]int{
+		string([]byte{0, 64, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}): 1,
+		string([]byte{0, 192, 0, 0, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0}): 2,
+		string([]byte{0, 32, 0, 0, 64, 0, 0, 96, 0, 0, 160, 0, 0, 0, 0, 0, 0, 0}): 3,
+	}
+	for samples, wantIndex := range wantRGB {
+		objectNumber, ok := rgbBySamples[samples]
+		if !ok {
+			t.Fatalf("PDF RGB sample plane %d was not serialized exactly; got sample planes %v", wantIndex, len(rgbBySamples))
+		}
+		if objectNumber <= 0 {
+			t.Fatalf("RGB sample plane %d has invalid object number %d", wantIndex, objectNumber)
+		}
+	}
+	maskFor := func(samples []byte) int {
+		return rgbMaskReferences[rgbBySamples[string(samples)]]
+	}
+	maskA := maskFor([]byte{0, 64, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	maskB := maskFor([]byte{0, 192, 0, 0, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0})
+	maskC := maskFor([]byte{0, 32, 0, 0, 64, 0, 0, 96, 0, 0, 160, 0, 0, 0, 0, 0, 0, 0})
+	if maskA == 0 || maskA != maskB {
+		t.Fatalf("equal alpha planes should share one soft-mask object: A=%d B=%d", maskA, maskB)
+	}
+	if maskC == 0 || maskC == maskA {
+		t.Fatalf("different alpha planes must use distinct soft-mask objects: shared=%d distinct=%d", maskA, maskC)
+	}
+	for objectNumber, want := range map[int][]byte{
+		maskA: {255, 255, 0, 0, 0, 0},
+		maskC: {255, 255, 255, 255, 0, 0},
+	} {
+		mask, ok := grayObjects[objectNumber]
+		if !ok {
+			t.Fatalf("/SMask reference %d does not resolve to a DeviceGray image object", objectNumber)
+		}
+		if !bytes.Equal(mask.stream, want) {
+			t.Fatalf("soft-mask object %d samples = %v; want %v", objectNumber, mask.stream, want)
+		}
+	}
+
+	var pageObjects []int
+	for number, object := range objects {
+		if bytes.Contains(object.dictionary, []byte("/Type /Page /Parent")) {
+			pageObjects = append(pageObjects, number)
+		}
+	}
+	if len(pageObjects) != 2 {
+		t.Fatalf("PDF page object count = %d; want 2", len(pageObjects))
+	}
+	for _, pageNumber := range pageObjects {
+		page := objects[pageNumber].dictionary
+		for name, samples := range map[string][]byte{
+			"Im1": {0, 64, 0, 0, 128, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+			"Im2": {0, 192, 0, 0, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0},
+			"Im3": {0, 32, 0, 0, 64, 0, 0, 96, 0, 0, 160, 0, 0, 0, 0, 0, 0, 0},
+		} {
+			imageNumber := rgbBySamples[string(samples)]
+			reference := []byte(fmt.Sprintf("/%s %d 0 R", name, imageNumber))
+			if !bytes.Contains(page, reference) {
+				t.Fatalf("page object %d does not map %s to canonical image object %d", pageNumber, name, imageNumber)
+			}
+		}
 	}
 }
