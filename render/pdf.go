@@ -5658,7 +5658,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	// should not pay the full-page-count map allocation twice.
 	indexCapacity := pdfInitialResourceIndexCapacity(len(surfaces))
 	resourceIndexesByDigest := make(map[[32]byte][]int, indexCapacity)
-	sharedSoftMaskIndexes := make(map[[32]byte][]int, indexCapacity)
+	// Most opaque raster PDFs have no soft-mask resources. Keep this index
+	// nil until the first transparent page actually needs a mask candidate.
+	var sharedSoftMaskIndexes map[[32]byte][]int
 	for i, surface := range surfaces {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -5732,6 +5734,9 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 			if !maskReused {
 				pages[i].maskObject = nextObject
 				nextObject++
+				if sharedSoftMaskIndexes == nil {
+					sharedSoftMaskIndexes = make(map[[32]byte][]int, indexCapacity)
+				}
 				sharedSoftMaskIndexes[maskKey] = append(sharedSoftMaskIndexes[maskKey], i)
 			}
 		}
