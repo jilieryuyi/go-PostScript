@@ -38163,3 +38163,19 @@ func TestPDFImageResourcesEqualIncludesInterpolationAndPayloadMetadata(t *testin
 		})
 	}
 }
+
+func TestPDFImageResourcesEqualComparesGraySamples(t *testing.T) {
+	first := pdfImageResource{
+		Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceGray,
+		Gray: []byte{32, 224}, Alpha: []byte{255, 128},
+	}
+	identical := first
+	different := first
+	different.Gray = []byte{32, 223}
+	if !pdfImageResourcesEqual(first, identical) {
+		t.Fatal("identical DeviceGray image resources should compare equal")
+	}
+	if pdfImageResourcesEqual(first, different) {
+		t.Fatal("DeviceGray image resources with different samples must not compare equal")
+	}
+}
