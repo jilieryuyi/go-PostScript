@@ -1,3 +1,14 @@
+## Increment 5295 — restore conversion-first execution order and reconcile plan (2026-12-28)
+
+- [x] Reconcile the plan's recorded development sequence with the latest project status/log increment (5294).
+- [x] Reaffirm the product gate: PS/EPS-to-PNG, JPEG, SVG, and PDF rendering fidelity takes priority over unrelated PostScript/PDF feature-count expansion and 100% statement coverage.
+- [x] Preserve the four backends as PARTIAL until representative real-file output is independently validated; successful encoding or structural serialization alone is insufficient.
+- [x] Record the outstanding DeviceN `/None` rendering semantics as a color/rendering task, not as completed merely because the PDF name-array parser accepts the name.
+- [ ] Resume implementation with an end-to-end PS/EPS color-space/rendering case that exercises DeviceN colorants, including `/None`, through the shared graphics model and relevant output backends; add positive and negative regressions.
+- [ ] Run gofmt, focused tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: PLAN RECONCILED / IMPLEMENTATION AND LOCAL VALIDATION PENDING.** This increment changes project tracking only; it does not claim new rendering behavior or passing tests. The connected GitHub editing tools cannot execute Go commands.
+- **Next:** Trace the existing PostScript color-space operators and graphics color representation before implementing DeviceN `/None` behavior; preserve tint-transform input arity and avoid accepting unsupported output semantics silently.
+
 ## Increment 5265 — validate PDF graphics, path, color, and compatibility operands
 
 - [x] Validate fixed-arity graphics and path operators including cm, m, l, c, v, y, and re.
