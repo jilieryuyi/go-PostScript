@@ -6976,3 +6976,17 @@
 - **Status: CONSTANT OUTPUT RANGE CHECKS AND STITCHING DICTIONARY VALIDATION IMPLEMENTED / LOCAL VALIDATION PENDING.** Source, tests, and this plan update are committed directly to main. No local Go command has been run.
 - **Boundary:** FunctionType 4 Range checks apply only to outputs proven constant by the bounded analyzer. Unknown input-dependent values are not range-proven. FunctionType 3 Range remains optional; when present, its arity and interval ordering are checked, while child functions are still validated through the existing bounded object-graph traversal. This does not execute PDF functions or establish full interval compatibility across every runtime input.
 - **Next:** Strengthen FunctionType 3 child-function compatibility by validating child input Domain against each Encode interval and reconciling child output arity/Range with the stitching function's output contract; add focused graph tests for mismatched children and boundary intervals.
+
+
+## Increment 5279 — PDF stitching child-function compatibility
+
+- [x] Resolve each FunctionType 3 child object through the existing bounded object-graph resolver before validating the child contract.
+- [x] Require each child to expose exactly one valid two-value Domain interval; reject missing, duplicate, malformed, or reversed child Domains.
+- [x] Validate every child using the parent stitching function's expected output component count, so Type 0/2/3/4 child validators enforce consistent output arity and their own Range contracts.
+- [x] Validate the parent Encode array arity against the child count and parse every Encode endpoint as a finite numeric value.
+- [x] Preserve PDF input clipping semantics: encoded values are not required to lie inside the child Domain, because function inputs are clipped to Domain before evaluation.
+- [x] Add graph regression cases for excluded/reversed child domains, reversed Encode endpoints, Encode values outside the child Domain, duplicate/missing child Domain, missing references, cycles, and child output-arity mismatch.
+- [ ] Run gofmt, focused tint-function graph tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: CHILD DOMAIN AND OUTPUT CONTRACT VALIDATION IMPLEMENTED / LOCAL VALIDATION PENDING.** Changes are committed directly to main. No local Go command has been run.
+- **Boundary:** The validator checks structural Domain validity and shared output arity, but does not execute child functions, compute their output intervals, or prove semantic equivalence of adjacent stitching segments. Encode values are checked for numeric finiteness and arity, not range containment, in accordance with PDF function input clipping.
+- **Next:** Improve cross-function interval reasoning for FunctionType 3 output ranges where child Range declarations are available; then broaden resource-level coverage for DeviceN tint functions and multi-input function limitations.
