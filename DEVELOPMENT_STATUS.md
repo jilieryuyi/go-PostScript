@@ -6834,3 +6834,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - PDF raster image and soft-mask streams now reuse canonical sample buffers produced during resource validation, avoiding a second full pixel conversion pass.
 - Existing context-aware chunked compression and decoded-stream validation are retained. Exact-revision Go formatting, tests, vet, and performance benchmarks remain pending.
+
+
+## 2026-12-28 — PDF resource validation memory optimization
+
+- PDF image and soft-mask Flate streams are now compared to canonical samples incrementally, removing the extra full-size decoded sample allocation during validation. Compression integrity, sample length, trailing-data rejection, and cancellation checks are preserved by the streaming path.
+- Exact-revision formatting, tests, vet, and allocation benchmarks remain pending.
