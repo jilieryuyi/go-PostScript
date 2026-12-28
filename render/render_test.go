@@ -15325,6 +15325,24 @@ func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.
 	if softMask <= 0 {
 		t.Fatalf("shared image soft mask object = %d; want positive object number", softMask)
 	}
+	maskBody := objectBody(softMask)
+	for _, entry := range []string{
+		"/Type /XObject", "/Subtype /Image", "/Width 1", "/Height 1",
+		"/ColorSpace /DeviceGray", "/BitsPerComponent 8", "/Filter /FlateDecode",
+	} {
+		if !strings.Contains(maskBody, entry) {
+			t.Errorf("shared soft-mask object %d dictionary is missing %q: %s", softMask, entry, maskBody)
+		}
+	}
+	for _, key := range []string{"Decode", "DecodeParms", "Mask", "SMask", "Interpolate", "Intent", "Matte"} {
+		if countPDFDictionaryKeys([]byte(maskBody), key) != 0 {
+			t.Errorf("shared soft-mask object %d unexpectedly contains /%s: %s", softMask, key, maskBody)
+		}
+	}
+	if err := validateStreamLength([]byte(maskBody)); err != nil {
+		t.Errorf("shared soft-mask object %d has invalid stream length: %v", softMask, err)
+	}
+
 	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstImage))); got != 1 {
 		t.Fatalf("shared image object definition count = %d; want 1", got)
 	}
