@@ -19681,6 +19681,24 @@ func BenchmarkBuildRasterPagesPDFResourceIndex(b *testing.B) {
 					})
 					surfaces[pageIndex] = surface
 				}
+				seenImages := make(map[[32]byte]struct{}, pageCount)
+				for _, surface := range surfaces {
+					digest, hasTransparency, _, err := pdfImagePixelsDigestsContext(nil, surface.RGBA(), graphics.ImageColorSpaceRGB)
+					if err != nil {
+						b.Fatalf("inspect raster benchmark fixture: %v", err)
+					}
+					if !hasTransparency {
+						b.Fatal("raster benchmark fixture must exercise soft-mask resources")
+					}
+					seenImages[digest] = struct{}{}
+				}
+				wantImages := 1
+				if uniqueImages {
+					wantImages = pageCount
+				}
+				if len(seenImages) != wantImages {
+					b.Fatalf("raster benchmark fixture has %d unique images, want %d", len(seenImages), wantImages)
+				}
 				b.ReportAllocs()
 				b.ResetTimer()
 				var outputBytes int
