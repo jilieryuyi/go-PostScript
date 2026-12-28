@@ -36446,7 +36446,6 @@ func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
 	}
 }
 
-// TestSymbolCompleteEncodingRoundTripsThroughVectorBackends verifies the
 // TestRenderSymbolGreekGlyphsUseDistinctRasterInk verifies the compact raster
 // backend paints the dedicated Symbol bitmap repertoire instead of rendering
 // every Unicode-mapped Greek glyph as the generic question-mark fallback.
