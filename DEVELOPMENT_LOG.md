@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5217: avoid temporary token bytes in PDF stream scanning
+
+- Replaced temporary `[]byte("stream")` creation and `bytes.Equal` with direct six-byte matching in the shared PDF stream-token helper.
+- Kept the same delimiter semantics and shared use by syntax classification and stream-data discovery.
+- Exact-revision Go tests, vet, and benchmark validation remain pending; no CI was checked.
+
 ## 2026-12-28 — Increment 5216: exercise nested and continued PDF literal-string decoys
 
 - Corrected the PDF stream-token decoy fixture to include actual nested parentheses, escaped parentheses, and a backslash-CRLF line continuation.
