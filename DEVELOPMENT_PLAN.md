@@ -1,3 +1,13 @@
+## Increment 5307 — begin PostScript DeviceN color-space execution
+
+- [ ] Add a saved graphics-state descriptor for PostScript DeviceN color spaces, including ordered colorant names, alternate device space, and a bounded TintTransform program.
+- [ ] Parse the four-element `[/DeviceN names alternateSpace tintTransform]` form with strict array/name/arity validation; reject the special Separation-only names `/All` and `/None` in DeviceN colorant lists.
+- [ ] Generalize the restricted TintTransform evaluator to accept one input tint per DeviceN colorant while retaining instruction, stack, finite-number, and arithmetic safety limits.
+- [ ] Route `setcolor` and `currentcolorspace` through the selected DeviceN descriptor and preserve it across `gsave/grestore`.
+- [ ] Add source-level tests for 2- and 4-component DeviceN transforms, malformed colorant lists, invalid tint arity, unsafe operators, output validation, and state restoration; assert actual raster pixels.
+- [ ] Run focused tests and full local verification using Go 1.26; CI remains non-blocking.
+- **Status: TODO.** This is the next planned language/rendering expansion after the special Separation `/None` semantics.
+
 ## Increment 5306 — implement the special Separation /None no-output semantics
 
 - [x] Match the PostScript Separation special colorant rule: /None must never produce visible output and its alternate space/TintTransform are ignored for painting.
