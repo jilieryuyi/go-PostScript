@@ -5525,6 +5525,46 @@ func TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages(t *testing.T) {
 // TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences
 // exercises repeated image and alpha candidates after several distinct entries
 // have already populated the resource indexes.
+func TestBuildRasterPagesPDFDigestCollisionsKeepCanonicalObjectCounts(t *testing.T) {
+	makeSurface := func(pixel [4]byte) *raster.Surface {
+		t.Helper()
+		surface, err := raster.NewSurface(1, 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		copy(surface.RGBA().Pix, pixel[:])
+		return surface
+	}
+	surfaces := []*raster.Surface{
+		makeSurface([4]byte{64, 0, 0, 64}),
+		makeSurface([4]byte{0, 128, 0, 128}),
+		makeSurface([4]byte{0, 0, 128, 128}),
+		makeSurface([4]byte{0, 128, 0, 128}),
+	}
+	forcedImageDigest := sha256.Sum256([]byte("forced raster image digest collision"))
+	forcedAlphaDigest := sha256.Sum256([]byte("forced raster alpha digest collision"))
+	digestPixels := func(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, [32]byte, error) {
+		_, hasTransparency, _, err := pdfImagePixelsDigestsContext(ctx, pixels, colorSpace)
+		if err != nil {
+			return [32]byte{}, false, [32]byte{}, err
+		}
+		return forcedImageDigest, hasTransparency, forcedAlphaDigest, nil
+	}
+	pdf, err := buildRasterPagesPDFWithDigestContext(nil, surfaces, 1, 1, digestPixels)
+	if err != nil {
+		t.Fatalf("build raster PDF with forced digest collisions: %v", err)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 5 {
+		t.Fatalf("image XObject definitions = %d; want 3 RGB images plus 2 shared soft masks", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceRGB"); got != 3 {
+		t.Fatalf("RGB image XObject definitions = %d; want 3 distinct resources", got)
+	}
+	if got := strings.Count(string(pdf), "/ColorSpace /DeviceGray"); got != 2 {
+		t.Fatalf("soft-mask XObject definitions = %d; want 2 distinct alpha planes", got)
+	}
+}
+
 func TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences(t *testing.T) {
 	surfaces := make([]*raster.Surface, 6)
 	pixels := [][]byte{
