@@ -1,3 +1,12 @@
+## Increment 5326 — compare offset-page SVG and PDF image matrices
+
+- [x] Reuse the existing negative/positive out-of-document page-origin image fixture rather than duplicating BoundingBox coverage.
+- [x] Parse each page's SVG image matrix and its outer page-local translation.
+- [x] Compose the page translation into the SVG image matrix, convert Y-down SVG coordinates to PDF coordinates, and account for the 2x2 source image sample dimensions.
+- [x] Compare all six composed affine components against the corresponding PDF image placement matrix for both pages.
+- [ ] Run the focused regression and render package/full Go 1.26 validation.
+- **Status: OFFSET-PAGE IMAGE MATRIX CROSS-CHECK ADDED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5325 — verify rotated non-uniform image transforms across backends
 
 - [x] Add an independent EPS fixture combining a quarter-turn with unequal axis scales.
