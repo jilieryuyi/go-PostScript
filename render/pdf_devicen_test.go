@@ -281,9 +281,76 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 func TestPDFDeviceNAttributesOptionalSubtypeDefault(t *testing.T) {
 	for _, input := range []string{"<< >>", "<< /Colorants << >> >>"} {
 		t.Run(input, func(t *testing.T) {
-			definitions, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil)
+			definitions, _, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil)
 			if err != nil { t.Fatalf("optional Subtype default rejected %q: %v", input, err) }
 			if len(definitions) != 0 { t.Fatalf("unexpected Colorants definitions: %#v", definitions) }
+		})
+	}
+}
+
+func TestPDFDeviceNIndirectAttributesAndColorantsReferences(t *testing.T) {
+	const function = "<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"
+	tests := []struct {
+		name string
+		input string
+		objects map[int]string
+		wantAttributeObject int
+		wantColorantsObject int
+		wantFunctionObject int
+	}{
+		{
+			name: "indirect attributes and indirect Colorants",
+			input: "[/DeviceN [/Cyan] /DeviceGray 5 0 R 20 0 R]",
+			objects: map[int]string{
+				5: function,
+				20: "<< /Colorants 21 0 R >>",
+				21: "<< /Cyan [/Separation /Cyan /DeviceGray 22 0 R] >>",
+				22: function,
+			},
+			wantAttributeObject: 20, wantColorantsObject: 21, wantFunctionObject: 22,
+		},
+		{
+			name: "inline attributes and indirect Colorants",
+			input: "[/DeviceN [/Cyan] /DeviceGray 5 0 R << /Colorants 21 0 R >>]",
+			objects: map[int]string{5:function,21:"<< /Cyan [/Separation /Cyan /DeviceGray 22 0 R] >>",22:function},
+			wantColorantsObject: 21, wantFunctionObject: 22,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			resolve := func(number, generation int) ([]byte, error) {
+				if generation != 0 { return nil, ErrInvalidOptions }
+				body, ok := test.objects[number]
+				if !ok { return nil, ErrInvalidOptions }
+				return []byte(body), nil
+			}
+			definition, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), []byte(test.input), 0, resolve)
+			if err != nil { t.Fatalf("parse indirect DeviceN metadata: %v", err) }
+			if definition.attributeObject != test.wantAttributeObject || definition.colorantsObject != test.wantColorantsObject {
+				t.Fatalf("retained attributes/colorants objects = %d/%d, want %d/%d", definition.attributeObject, definition.colorantsObject, test.wantAttributeObject, test.wantColorantsObject)
+			}
+			if len(definition.attributeFunctions) != 1 || definition.attributeFunctions[0].functionObject != test.wantFunctionObject {
+				t.Fatalf("nested Colorants functions = %#v, want function object %d", definition.attributeFunctions, test.wantFunctionObject)
+			}
+		})
+	}
+}
+
+func TestPDFDeviceNIndirectAttributesRejectInvalidReferences(t *testing.T) {
+	for _, input := range []string{
+		"[/DeviceN [/Cyan] /DeviceGray 5 0 R 20 1 R]",
+		"[/DeviceN [/Cyan] /DeviceGray 5 0 R 99 0 R]",
+		"[/DeviceN [/Cyan] /DeviceGray 5 0 R << /Colorants 21 1 R >>]",
+		"[/DeviceN [/Cyan] /DeviceGray 5 0 R << /Colorants 99 0 R >>]",
+	} {
+		t.Run(input, func(t *testing.T) {
+			resolve := func(number, generation int) ([]byte, error) {
+				if generation == 0 && number == 5 { return []byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"), nil }
+				return nil, ErrInvalidOptions
+			}
+			if _, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), []byte(input), 0, resolve); err == nil {
+				t.Fatalf("invalid indirect DeviceN metadata reference accepted: %s", input)
+			}
 		})
 	}
 }
@@ -298,7 +365,7 @@ func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
 	}
 	for _, input := range tests {
 		t.Run(input, func(t *testing.T) {
-			if _, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil); err == nil {
+			if _, _, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil); err == nil {
 				t.Fatalf("malformed or unsupported attributes dictionary %q was accepted", input)
 			}
 		})
