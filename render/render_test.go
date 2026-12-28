@@ -38187,3 +38187,37 @@ func TestPDFImageResourcesEqualComparesGraySamples(t *testing.T) {
 		t.Fatal("DeviceGray image resources with different samples must not compare equal")
 	}
 }
+
+
+func TestValidatePDFImageReferenceTokenNamesContext(t *testing.T) {
+	available := map[string]struct{}{
+		"Im1": {},
+		"Im2": {},
+	}
+	tests := []struct {
+		name   string
+		tokens []string
+		wantErr bool
+	}{
+		{name: "known image", tokens: []string{"/Im1", "Do"}},
+		{name: "multiple known images", tokens: []string{"/Im1", "Do", "/Im2", "Do"}},
+		{name: "unknown image", tokens: []string{"/Im3", "Do"}, wantErr: true},
+		{name: "missing operand", tokens: []string{"Do"}, wantErr: true},
+		{name: "invalid resource name", tokens: []string{"/Im#G1", "Do"}, wantErr: true},
+		{name: "no image operation", tokens: []string{"q", "Q"}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			err := validatePDFImageReferenceTokenNamesContext(nil, test.tokens, available)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("validatePDFImageReferenceTokenNamesContext() error = %v, wantErr %t", err, test.wantErr)
+			}
+		})
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if err := validatePDFImageReferenceTokenNamesContext(ctx, []string{"q", "Q"}, available); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled context error = %v, want %v", err, context.Canceled)
+	}
+}
