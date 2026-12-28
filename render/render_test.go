@@ -11472,6 +11472,37 @@ func TestPDFDifferencesKeepsSpaceExplicitOnlyForZapfDingbats(t *testing.T) {
 	}
 }
 
+// TestRenderPDFStandardEncodingSpaceDifferencesAcrossCoreFonts verifies that
+// custom encodings retain their non-standard glyph names without redundantly
+// overriding StandardEncoding's space slot for ordinary Core 14 fonts.
+func TestRenderPDFStandardEncodingSpaceDifferencesAcrossCoreFonts(t *testing.T) {
+	for _, baseFont := range []string{
+		"Courier", "Courier-Bold", "Helvetica", "Helvetica-Bold",
+		"Times-Roman", "Times-Bold",
+	} {
+		t.Run(baseFont, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+				"%%BoundingBox: 0 0 100 40\n" +
+				"/" + baseFont + " findfont dup /Encoding get dup 66 /notARealGlyph put pop " +
+				"12 scalefont setfont 5 20 moveto (B) show\n%%EOF\n")
+			var output bytes.Buffer
+			if _, err := RenderPDF(source, &output, Options{}); err != nil {
+				t.Fatalf("RenderPDF custom %s encoding: %v", baseFont, err)
+			}
+			pdf := output.String()
+			if !strings.Contains(pdf, "/BaseFont /"+baseFont) {
+				t.Fatalf("PDF omitted requested BaseFont %q: %s", baseFont, pdf)
+			}
+			if !strings.Contains(pdf, "/Differences [ 66 /notARealGlyph ]") {
+				t.Fatalf("%s Differences redundantly overrides StandardEncoding space or loses custom glyph: %s", baseFont, pdf)
+			}
+			if strings.Contains(pdf, "/Differences [ 32 /space") {
+				t.Fatalf("%s Differences must not redundantly override StandardEncoding space: %s", baseFont, pdf)
+			}
+		})
+	}
+}
+
 func TestPDFDifferencesEscapesPDFNameDelimiters(t *testing.T) {
 	var encoding [256]string
 	for code := 0; code < 256; code++ {
