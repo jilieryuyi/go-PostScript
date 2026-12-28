@@ -2419,16 +2419,22 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					}
 				case '>':
 					if index+1 < len(body) && body[index+1] == '>' {
+						if depth == 0 { invalid = true; return false }
 						depth--
 						index += 2
 						if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
-					} else { index++ }
+					} else { invalid = true; return false }
 				case '[':
 					arrayDepth++
 					index++
 				case ']':
-					if arrayDepth > 0 { arrayDepth-- }
+					if arrayDepth == 0 { invalid = true; return false }
+					arrayDepth--
 					index++
+					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+				case ')':
+					invalid = true
+					return false
 					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
 				case '/':
 					isTarget := index == target
