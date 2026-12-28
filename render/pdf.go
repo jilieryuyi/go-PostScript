@@ -625,86 +625,84 @@ func isPDFTokenDelimiter(value byte) bool {
 
 // skipPDFTrivia advances over PDF whitespace and comments, stopping at limit.
 func skipPDFTrivia(data []byte, index, limit int) int {
-	if limit > len(data) {
-		limit = len(data)
+	next, _ := skipPDFTriviaContext(nil, data, index, limit)
+	return next
+}
+
+// skipPDFTriviaContext advances over PDF whitespace and comments while
+// periodically observing cancellation, including inside very long comments.
+func skipPDFTriviaContext(ctx context.Context, data []byte, index, limit int) (int, error) {
+	if limit > len(data) { limit = len(data) }
+	operations := 0
+	check := func() error {
+		operations++
+		if operations&4095 != 0 || ctx == nil { return nil }
+		return ctx.Err()
 	}
 	for index < limit {
+		if err := check(); err != nil { return index, err }
 		switch data[index] {
 		case 0, '\t', '\n', '\f', '\r', ' ':
 			index++
 		case '%':
 			for index < limit && data[index] != '\n' && data[index] != '\r' {
+				if err := check(); err != nil { return index, err }
 				index++
 			}
 		default:
-			return index
+			return index, nil
 		}
 	}
-	return index
+	if ctx != nil { return index, ctx.Err() }
+	return index, nil
 }
 
 // parsePDFDirectLength reads a non-negative direct integer and returns the
 // first position after its token. Only another dictionary key or dictionary
 // close may follow; this rejects indirect-reference length values.
 func parsePDFDirectLength(data []byte, start, limit int) (int, int, error) {
-	start = skipPDFTrivia(data, start, limit)
-	if start >= limit {
-		return 0, start, ErrInvalidOptions
-	}
+	return parsePDFDirectLengthContext(nil, data, start, limit)
+}
+
+func parsePDFDirectLengthContext(ctx context.Context, data []byte, start, limit int) (int, int, error) {
+	var err error
+	start, err = skipPDFTriviaContext(ctx, data, start, limit)
+	if err != nil { return 0, start, err }
+	if start >= limit { return 0, start, ErrInvalidOptions }
 	end := start
 	for end < limit && data[end] >= '0' && data[end] <= '9' {
+		if end&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return 0, end, err } }
 		end++
 	}
-	if end == start || (end < limit && !isPDFTokenDelimiter(data[end])) {
-		return 0, end, ErrInvalidOptions
-	}
+	if end == start || (end < limit && !isPDFTokenDelimiter(data[end])) { return 0, end, ErrInvalidOptions }
 	value, err := strconv.Atoi(string(data[start:end]))
-	if err != nil || value < 0 {
-		return 0, end, ErrInvalidOptions
-	}
-	next := skipPDFTrivia(data, end, limit)
-	// The integer must be a complete dictionary value. Reaching the stream
-	// keyword boundary without a following key or ">>" means the dictionary
-	// was never closed and must not be accepted as a valid /Length entry.
-	if next >= limit {
-		return 0, next, ErrInvalidOptions
-	}
+	if err != nil || value < 0 { return 0, end, ErrInvalidOptions }
+	next, err := skipPDFTriviaContext(ctx, data, end, limit)
+	if err != nil { return 0, next, err }
+	if next >= limit { return 0, next, ErrInvalidOptions }
 	if data[next] == '/' {
 		keyStart := next + 1
 		keyEnd := keyStart
 		for keyEnd < limit && !isPDFTokenDelimiter(data[keyEnd]) {
+			if keyEnd&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return 0, keyEnd, err } }
 			keyEnd++
 		}
-		if keyEnd == keyStart {
-			return 0, keyEnd, ErrInvalidOptions
-		}
-		if _, valid := decodePDFName(data[keyStart:keyEnd]); !valid {
-			return 0, keyEnd, ErrInvalidOptions
-		}
-		// A following dictionary key must itself have a value. Otherwise
-		// malformed input such as "/Length 7 /Filter >> stream" can pass
-		// the length check even though the stream dictionary is incomplete.
-		valueStart := skipPDFTrivia(data, keyEnd, limit)
-		if valueStart >= limit {
-			return 0, valueStart, ErrInvalidOptions
-		}
-		// Closing delimiters cannot begin a PDF object value. In particular,
-		// reject a lone '>' as well as unmatched array, string, or brace closes.
+		if keyEnd == keyStart { return 0, keyEnd, ErrInvalidOptions }
+		if _, valid := decodePDFName(data[keyStart:keyEnd]); !valid { return 0, keyEnd, ErrInvalidOptions }
+		valueStart, err := skipPDFTriviaContext(ctx, data, keyEnd, limit)
+		if err != nil { return 0, valueStart, err }
+		if valueStart >= limit { return 0, valueStart, ErrInvalidOptions }
 		switch data[valueStart] {
-		case '>', ']', ')', '}':
-			return 0, valueStart, ErrInvalidOptions
+		case '>', ']', ')', '}': return 0, valueStart, ErrInvalidOptions
 		case '/':
 			nameStart := valueStart + 1
 			nameEnd := nameStart
 			for nameEnd < limit && !isPDFTokenDelimiter(data[nameEnd]) {
+				if nameEnd&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return 0, nameEnd, err } }
 				nameEnd++
 			}
-			if nameEnd == nameStart {
-				return 0, nameEnd, ErrInvalidOptions
-			}
-			if _, valid := decodePDFName(data[nameStart:nameEnd]); !valid {
-				return 0, nameEnd, ErrInvalidOptions
-			}
+			if nameEnd == nameStart { return 0, nameEnd, ErrInvalidOptions }
+			if _, valid := decodePDFName(data[nameStart:nameEnd]); !valid { return 0, nameEnd, ErrInvalidOptions }
 		}
 	} else if !(next+1 < limit && data[next] == '>' && data[next+1] == '>') {
 		return 0, next, ErrInvalidOptions
