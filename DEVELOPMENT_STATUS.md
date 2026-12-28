@@ -1,3 +1,11 @@
+## Increment 5216 — strengthen PDF literal-string decoy regression (2026-12-28)
+
+- The stream-token decoy now exercises real nested parentheses, escaped parentheses, and CRLF line continuation inside a literal string.
+- Corrects a gap between the prior test's description and its actual escaped-parenthesis-only input.
+- Status: TEST UPDATED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: `render/context_cancel_test.go`, `TestPDFStreamKeywordSearchSkipsLiteralStringDecoy`.
+- No Go commands were executed in this GitHub editing session.
+
 ## Increment 5215 — remove redundant PDF literal-string pre-scan (2026-12-28)
 
 - Removed the duplicate literal-string scan before syntax-position classification; the primary scanner already skips complete nested/escaped strings.
