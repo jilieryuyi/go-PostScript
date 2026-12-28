@@ -5535,3 +5535,14 @@
 - **Status: TEST DOCUMENTATION CORRECTED / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** render/render_test.go, Symbol raster and vector encoding regressions.
 - **Validation boundary:** GitHub source editing does not execute Go commands; no formatting or runtime pass is claimed.
+
+
+## Increment 5184 — verify raster PDF resource comparisons with padded rows
+
+- [x] Add regression coverage for image and alpha resource comparisons using negative image origins and independently padded row strides.
+- [x] Verify row-padding bytes do not affect equality, RGB-only differences preserve soft-mask sharing, and alpha differences separate both image and mask resources.
+- [x] Keep the coverage beside the existing raster PDF resource comparison tests.
+- [ ] Run gofmt -w render/render_test.go, the focused raster comparison and multi-page image/soft-mask sharing tests, and go test ./... -json -timeout=300s on this exact revision.
+- **Status: REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/render_test.go, PDF raster image/alpha resource comparison.
+- **Validation boundary:** GitHub source editing does not execute Go commands; no formatting or runtime pass is claimed.
