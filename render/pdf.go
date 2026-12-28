@@ -1611,11 +1611,72 @@ func validatePDFImageReferenceTokenNamesContext(ctx context.Context, tokens []st
 }
 
 
+// parsePDFColorSpaceResourceDictionaryContext resolves the initial, name-valued
+// page-local ColorSpace resource form. This increment deliberately supports
+// aliases to built-in device spaces only; array color spaces are parsed by a
+// later resource-model increment rather than being guessed from token shape.
+func parsePDFColorSpaceResourceDictionaryContext(ctx context.Context, dictionary []byte) (map[string]string, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return nil, err }
+	}
+	entries := make(map[string]string)
+	for index := 0; index < len(dictionary); {
+		var err error
+		index, err = skipPDFTriviaContext(ctx, dictionary, index, len(dictionary))
+		if err != nil { return nil, err }
+		if index == len(dictionary) { break }
+		if dictionary[index] != '/' { return nil, ErrInvalidOptions }
+		nameStart := index + 1
+		index = nameStart
+		for index < len(dictionary) && !isPDFTokenDelimiter(dictionary[index]) {
+			if index&4095 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil { return nil, err }
+			}
+			index++
+		}
+		nameBytes, valid := decodePDFName(dictionary[nameStart:index])
+		name := string(nameBytes)
+		if !valid || !validPDFImageResourceName(name) { return nil, ErrInvalidOptions }
+		index, err = skipPDFTriviaContext(ctx, dictionary, index, len(dictionary))
+		if err != nil { return nil, err }
+		if index >= len(dictionary) || dictionary[index] != '/' { return nil, ErrInvalidOptions }
+		valueStart := index + 1
+		index = valueStart
+		for index < len(dictionary) && !isPDFTokenDelimiter(dictionary[index]) {
+			if index&4095 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil { return nil, err }
+			}
+			index++
+		}
+		valueBytes, valid := decodePDFName(dictionary[valueStart:index])
+		value := "/" + string(valueBytes)
+		if !valid || (value != "/DeviceGray" && value != "/DeviceRGB" && value != "/DeviceCMYK") {
+			return nil, ErrInvalidOptions
+		}
+		if _, exists := entries[name]; exists { return nil, ErrInvalidOptions }
+		entries[name] = value
+	}
+	return entries, nil
+}
+
 // validatePDFContentObjectNestingContext checks the paired structural
 // operators that delimit graphics-state saves and text objects. These
 // boundaries are independent of resource lookup: an otherwise valid Do/Tf/gs
 // reference must not make a malformed page content stream acceptable.
-func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string) error {
+func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string, colorSpaceResourceMaps ...map[string]string) error {
+	var colorSpaceResources map[string]string
+	if len(colorSpaceResourceMaps) > 0 {
+		colorSpaceResources = colorSpaceResourceMaps[0]
+	}
+	resolveColorSpace := func(name string) (string, bool) {
+		switch name {
+		case "/DeviceGray", "/DeviceRGB", "/DeviceCMYK", "/Pattern":
+			return name, true
+		}
+		if colorSpaceResources == nil { return name, true }
+		resolved, exists := colorSpaceResources[strings.TrimPrefix(name, "/")]
+		return resolved, exists
+	}
 	graphicsDepth := 0
 	compatibilityDepth := 0
 	inTextObject := false
@@ -1729,10 +1790,12 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			if len(operands) != 1 || !isPDFNameOperand(operands[0]) {
 				return ErrInvalidOptions
 			}
+			resolved, exists := resolveColorSpace(operands[0])
+			if !exists { return ErrInvalidOptions }
 			if token == "CS" {
-				strokingColorSpace = operands[0]
+				strokingColorSpace = resolved
 			} else {
-				nonStrokingColorSpace = operands[0]
+				nonStrokingColorSpace = resolved
 			}
 		case "ri", "gs", "sh", "Do":
 			if len(operands) != 1 || !isPDFNameOperand(operands[0]) {
@@ -3922,6 +3985,16 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					page.pageObject, image.Name, actualObject, exists, image.ObjectNumber, ErrInvalidOptions)
 			}
 		}
+		validationStage = fmt.Sprintf("page %d ColorSpace resource dictionary validation", page.pageObject)
+		colorSpaceResources := make(map[string]string)
+		colorSpaceKeyCount := countPDFDictionaryKeys(resourceDictionary, "ColorSpace")
+		if colorSpaceKeyCount > 1 { return fmt.Errorf("page %d has duplicate /ColorSpace resource dictionaries: %w", page.pageObject, ErrInvalidOptions) }
+		if colorSpaceKeyCount == 1 {
+			colorSpaceDictionary, colorSpaceErr := extractPDFDictionary(resourceDictionary, "ColorSpace")
+			if colorSpaceErr != nil { return fmt.Errorf("page %d: extract /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
+			colorSpaceResources, colorSpaceErr = parsePDFColorSpaceResourceDictionaryContext(ctx, colorSpaceDictionary)
+			if colorSpaceErr != nil { return fmt.Errorf("page %d: parse /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
+		}
 		validationStage = fmt.Sprintf("page %d content stream validation", page.pageObject)
 		content, err := objectBody(page.contentObject)
 		if err != nil || validateStreamLength(content) != nil || countPDFDictionaryKeys(content, "Filter") != 0 {
@@ -3941,7 +4014,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if tokenErr != nil {
 			return fmt.Errorf("tokenize page %d content stream: %w", page.pageObject, tokenErr)
 		}
-		if err := validatePDFContentObjectNestingContext(ctx, contentTokens); err != nil {
+		if err := validatePDFContentObjectNestingContext(ctx, contentTokens, colorSpaceResources); err != nil {
 			return fmt.Errorf("page %d content stream has unbalanced graphics-state or text-object operators: %w", page.pageObject, err)
 		}
 		fontResources := make(map[string]pdfFontResource, len(page.fonts))
