@@ -7112,6 +7112,7 @@
 - [x] Verify that a nested Colorants function reference aliasing the page object is rejected by object-role ownership validation.
 - [x] Reject missing nested function objects and nonzero Colorants function generations.
 - [x] Reject duplicate Colorants names in the nested dictionary.
+- [x] Make nested dictionary scanning comment-aware and pass only the Colorants dictionary entries to the resource parser.
 - [x] Correct the Separation definition literal so DeviceN-only attribute state is not attached to Separation resources.
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
 - **Status: END-TO-END FIXTURES ADDED / LOCAL VALIDATION PENDING.** The positive fixture exercises the PDF xref/object table and page-level ColorSpace resource validator; the negative fixture uses a syntactically valid FunctionType 2 dictionary embedded on the page object to isolate the incompatible object-role collision.
