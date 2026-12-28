@@ -3586,7 +3586,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return fmt.Errorf("tokenize page %d content stream: %w", page.pageObject, tokenErr)
 		}
 		if err := validatePDFContentObjectNestingContext(ctx, contentTokens); err != nil {
-			return fmt.Errorf("page %d content stream has unbalanced graphics-state or text-object operators: %w", page.pageObject, ErrInvalidOptions)
+			return fmt.Errorf("page %d content stream has unbalanced graphics-state or text-object operators: %w", page.pageObject, err)
 		}
 		fontResources := make(map[string]pdfFontResource, len(page.fonts))
 		for _, font := range page.fonts {
