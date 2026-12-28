@@ -1,3 +1,11 @@
+## Increment 5261 — PDF text-show operand validation (2026-12-28)
+
+- Preserved typed literal/hex strings, arrays, and dictionaries in an opt-in content-token mode.
+- Added validation for Tj, TJ, single-quote, and double-quote operand types/order. TJ arrays accept only strings and numeric adjustments.
+- Added PDF builder regression tests, including malformed TJ array elements.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local pass is claimed.
+- Next: Validate Tf name/size operands and run local Go 1.26 checks.
+
 ## Increment 5260 — PDF text operand validation (2026-12-28)
 
 - Added numeric operand validation for Tc/Tw/Tz/TL/Tr/Ts, Td/TD, and Tm, while preserving BT/ET scope enforcement.
