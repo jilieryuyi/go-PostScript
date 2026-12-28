@@ -13747,3 +13747,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No Go 1.26 runtime or local checkout is available in this editing environment; no test pass is claimed.
 - **Rationale:** The serializer passes its canonical imageObjects table to the allocator validator. Previously, lookup checked only that referenced entries existed; unreferenced entries were ignored, and a mismatched embedded ObjectNumber was overwritten during resolution. Exact set validation closes both gaps without disallowing legitimate cross-page sharing.
 - **Next:** Extend object-graph checks to confirm emitted image dictionaries and /SMask references agree with the validated canonical resource graph.
+
+
+### Increment 5250 — reject nested soft masks in PDF image dictionaries
+
+- [x] Extend canonical soft-mask dictionary validation to reject any /SMask entry on a soft-mask image object.
+- [x] Add a serialized-PDF regression test that injects a nested /SMask reference into an otherwise valid generated soft-mask dictionary and invokes the resource-object validator.
+- [x] Keep ordinary image-to-DeviceGray soft-mask references and shared masks supported.
+- [ ] Run gofmt, focused soft-mask object-validation tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** This environment does not provide the project Go 1.26 toolchain; no test pass is claimed.
+- **Rationale:** A soft mask is itself a grayscale image XObject, not another transparency-grouped image requiring an additional soft mask. Rejecting nested /SMask prevents recursive mask chains and keeps the emitted resource graph acyclic at this edge.
+- **Next:** Audit other unsupported image-dictionary entries on canonical soft-mask objects and ensure malformed mask metadata cannot alter interpretation of alpha samples.

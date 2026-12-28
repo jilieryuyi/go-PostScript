@@ -3782,6 +3782,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				maskDecodeKeys := countPDFDictionaryKeys(mask, "Decode")
 				maskDecodeParmsKeys := countPDFDictionaryKeys(mask, "DecodeParms")
 				maskExplicitMaskKeys := countPDFDictionaryKeys(mask, "Mask")
+				maskSoftMaskKeys := countPDFDictionaryKeys(mask, "SMask")
 				maskInterpolateKeys := countPDFDictionaryKeys(mask, "Interpolate")
 				maskIntentKeys := countPDFDictionaryKeys(mask, "Intent")
 				maskMatteKeys := countPDFDictionaryKeys(mask, "Matte")
@@ -3793,7 +3794,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				maskStreamErr := validateStreamLength(mask)
 				if !maskTypeValid || !maskSubtypeValid ||
 					maskDecodeKeys != 0 || maskDecodeParmsKeys != 0 || maskExplicitMaskKeys != 0 ||
-					maskInterpolateKeys != 0 || maskIntentKeys != 0 || maskMatteKeys != 0 ||
+					maskSoftMaskKeys != 0 || maskInterpolateKeys != 0 || maskIntentKeys != 0 || maskMatteKeys != 0 ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
 					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type valid=%t, Subtype valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeValid,

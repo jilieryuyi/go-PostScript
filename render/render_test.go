@@ -8258,6 +8258,79 @@ func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
 	}
 }
 
+func TestValidatePDFResourceObjectTypesRejectsNestedSoftMask(t *testing.T) {
+	pages := []pdfVectorPage{{
+		content: []byte("/Im1 Do\n"),
+		images: []pdfImageResource{{
+			Name: "Im1", Width: 1, Height: 1,
+			RGB: []byte{10, 20, 30}, Alpha: []byte{128},
+			ColorSpace: graphics.ImageColorSpaceRGB,
+		}},
+	}}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF fixture: %v", err)
+	}
+	xrefOffset := bytes.Index(pdf, []byte("\nxref\n")) + 1
+	if xrefOffset <= 0 {
+		t.Fatal("PDF fixture has no classic xref table")
+	}
+	var objectCount int
+	if _, err := fmt.Sscanf(string(pdf[xrefOffset:]), "xref\n0 %d", &objectCount); err != nil || objectCount < 7 {
+		t.Fatalf("parse xref object count %d: %v", objectCount, err)
+	}
+	offsets := make([]int, objectCount)
+	xrefHeaderEnd := bytes.IndexByte(pdf[xrefOffset:], '\n') + xrefOffset + 1
+	subsectionEnd := bytes.IndexByte(pdf[xrefHeaderEnd:], '\n') + xrefHeaderEnd
+	entryStart := subsectionEnd + 1
+	for objectNumber := range offsets {
+		lineEnd := bytes.IndexByte(pdf[entryStart:], '\n')
+		if lineEnd < 0 {
+			t.Fatalf("xref entry %d is truncated", objectNumber)
+		}
+		line := string(pdf[entryStart : entryStart+lineEnd])
+		var generation int
+		var status byte
+		if _, err := fmt.Sscanf(line, "%d %d %c", &offsets[objectNumber], &generation, &status); err != nil {
+			t.Fatalf("parse xref entry %d %q: %v", objectNumber, line, err)
+		}
+		entryStart += lineEnd + 1
+	}
+	maskReferenceAt := bytes.Index(pdf, []byte("/SMask "))
+	if maskReferenceAt < 0 {
+		t.Fatal("generated image has no soft-mask reference")
+	}
+	var maskObject int
+	if _, err := fmt.Sscanf(string(pdf[maskReferenceAt:]), "/SMask %d 0 R", &maskObject); err != nil || maskObject <= 0 {
+		t.Fatalf("parse canonical soft-mask reference %d: %v", maskObject, err)
+	}
+	marker := []byte(fmt.Sprintf("%d 0 obj\n", maskObject))
+	maskStart := bytes.Index(pdf, marker)
+	if maskStart < 0 {
+		t.Fatalf("soft-mask object %d is missing", maskObject)
+	}
+	dictionaryEnd := bytes.Index(pdf[maskStart:], []byte(" >>"))
+	if dictionaryEnd < 0 {
+		t.Fatal("soft-mask dictionary has no closing delimiter")
+	}
+	insertAt := maskStart + dictionaryEnd
+	mutated := make([]byte, 0, len(pdf)+len(" /SMask 5 0 R"))
+	mutated = append(mutated, pdf[:insertAt]...)
+	mutated = append(mutated, []byte(" /SMask 5 0 R")...)
+	mutated = append(mutated, pdf[insertAt:]...)
+	resources := []pdfVectorPageResources{{
+		pageObject: 3, contentObject: 4,
+		imageReferences: []pdfImageReference{{Name: "Im1", ObjectNumber: 5}},
+	}}
+	payloads := map[int]pdfImageResource{
+		5: {Width: 1, Height: 1, RGB: []byte{10, 20, 30}, Alpha: []byte{128},
+			ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5, SoftMaskObjectNumber: maskObject},
+	}
+	if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset, payloads); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("nested soft-mask dictionary validation error = %v; want ErrInvalidOptions", err)
+	}
+}
+
 func TestBuildVectorPagesPDFStreamsImageAndSoftMaskPayloads(t *testing.T) {
 	pages := []pdfVectorPage{{
 		content: []byte("/ImRGB Do\n/ImGray Do\n"),
