@@ -1,6 +1,9 @@
 package graphics
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestStandardEncodingPrintableASCII(t *testing.T) {
 	for code := byte(32); code <= 126; code++ {
@@ -470,13 +473,28 @@ func TestCore14SymbolicEncodingsHaveAFMMetrics(t *testing.T) {
 			if len(tt.encoding) == 0 {
 				t.Fatal("built-in encoding is empty")
 			}
+			font, err := NewFont(tt.fontName, Matrix{A: 0.001, D: 0.001})
+			if err != nil {
+				t.Fatalf("NewFont: %v", err)
+			}
 			for code, glyphName := range tt.encoding {
 				if glyphName == "" {
 					t.Errorf("encoding byte 0x%02X has an empty glyph name", code)
 					continue
 				}
-				if width := tt.widths[glyphName]; width == 0 {
+				advance := tt.widths[glyphName]
+				if advance == 0 {
 					t.Errorf("encoding byte 0x%02X glyph %q has no positive AFM advance", code, glyphName)
+					continue
+				}
+				width, err := font.StringWidth([]byte{code})
+				if err != nil {
+					t.Errorf("StringWidth for byte 0x%02X glyph %q: %v", code, glyphName, err)
+					continue
+				}
+				want := float64(advance) / 1000
+				if math.Abs(width.X-want) > 1e-9 || math.Abs(width.Y) > 1e-9 {
+					t.Errorf("byte 0x%02X glyph %q StringWidth = %+v; want (%.3f,0) from AFM advance %d", code, glyphName, width, want, advance)
 				}
 			}
 		})
