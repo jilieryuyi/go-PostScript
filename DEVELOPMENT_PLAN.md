@@ -6648,3 +6648,13 @@
 - **Test commit:** `faa05e20728468d264f5e57751921c5eea14ce23`.
 - **Rationale:** Existing object-allocation tests already permitted RGB and Gray images to share a compatible soft mask, while existing end-to-end serialization coverage exercised RGB-only sharing. This closes that integration-level coverage gap.
 - **Validation boundary:** GitHub source editing only. No local formatting, Go tests, or vet command was executed; CI is not consulted.
+
+## Increment 5246 — require Go 1.26
+
+- [x] Update the module `go` directive in `go.mod` from `1.22` to `1.26`.
+- [x] Update the GitHub Actions setup-go toolchain from `1.22.x` to `1.26.x` so the build environment matches the module requirement.
+- [ ] Run `go version`, `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: MODULE AND HOSTED TOOLCHAIN VERSION UPDATED / LOCAL VALIDATION PENDING.**
+- **Module commit:** `711b380956b6a1155c975dab9b3098d9753fc87a`.
+- **Workflow commit:** `6c9dbbee39e0d6d307e96fad27b69df439d91fb4`.
+- **Validation boundary:** GitHub source editing only; no local Go commands were executed. CI is not consulted.
