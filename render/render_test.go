@@ -38768,6 +38768,10 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "text rendering mode rejects value above range", tokens: []string{"BT", "8", "Tr", "ET"}, wantErr: true},
 		{name: "text rendering mode rejects fractional value", tokens: []string{"BT", "1.5", "Tr", "ET"}, wantErr: true},
 		{name: "text showing accepts typed literal string", tokens: []string{"BT", "\x00pdf-string:(text)", "Tj", "ET"}},
+		{name: "text spacing cannot borrow operand from prior operator", tokens: []string{"BT", "1", "Tc", "Td", "ET"}, wantErr: true},
+		{name: "font selection cannot borrow operands across operator", tokens: []string{"BT", "/F1", "12", "Tc", "Tf", "ET"}, wantErr: true},
+		{name: "text showing cannot borrow string across operator", tokens: []string{"BT", "\x00pdf-string:(text)", "Tc", "Tj", "ET"}, wantErr: true},
+		{name: "text matrix rejects surplus operands", tokens: []string{"BT", "9", "1", "0", "0", "1", "10", "20", "Tm", "ET"}, wantErr: true},
 		{name: "text showing accepts typed hex string", tokens: []string{"BT", "\x00pdf-string:<74657874>", "Tj", "ET"}},
 		{name: "TJ accepts typed array", tokens: []string{"BT", "\x00pdf-array:[(text) -20 <41>]", "TJ", "ET"}},
 		{name: "double quote accepts operands in order", tokens: []string{"BT", "1", "2", "\x00pdf-string:(text)", "\"", "ET"}},
@@ -38778,7 +38782,7 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "text matrix rejects nonnumeric operand", tokens: []string{"BT", "1", "0", "0", "1", "/x", "10", "Tm", "ET"}, wantErr: true},
 		{name: "single quote text operator outside text object", tokens: []string{"(text)", "'"}, wantErr: true},
 		{name: "double quote text operator outside text object", tokens: []string{"1", "2", "0", "(text)", "\""}, wantErr: true},
-		{name: "text state and showing operators inside text object", tokens: []string{"BT", "1", "Tc", "2", "Tw", "100", "Tz", "12", "TL", "/F1", "10", "Tf", "0", "Tr", "0", "Ts", "10", "10", "Td", "10", "10", "TD", "1", "0", "0", "1", "10", "10", "Tm", "T*", "(text)", "Tj", "[", "(text)", "]", "TJ", "(next)", "'", "1", "2", "(last)", "\"", "ET"}},
+		{name: "text state and showing operators inside text object", tokens: []string{"BT", "1", "Tc", "2", "Tw", "100", "Tz", "12", "TL", "/F1", "10", "Tf", "0", "Tr", "0", "Ts", "10", "10", "Td", "10", "10", "TD", "1", "0", "0", "1", "10", "10", "Tm", "T*", "(text)", "Tj", "\x00pdf-array:[(text)]", "TJ", "(next)", "'", "1", "2", "(last)", "\"", "ET"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -38819,6 +38823,9 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 		{name: "font selection missing size", content: "BT /F1 Tf ET", wantErr: true},
 		{name: "font selection nonnumeric size", content: "BT /F1 /large Tf ET", wantErr: true},
 		{name: "text spacing missing operand", content: "BT Tc ET", wantErr: true},
+		{name: "text positioning cannot borrow operands from prior operator", content: "BT 1 Tc Td ET", wantErr: true},
+		{name: "text showing cannot borrow string from prior operator", content: "BT (text) Tc Tj ET", wantErr: true},
+		{name: "text matrix rejects surplus operands", content: "BT 9 1 0 0 1 10 20 Tm ET", wantErr: true},
 		{name: "text spacing nonnumeric operand", content: "BT /wide Tw ET", wantErr: true},
 		{name: "text positioning missing operand", content: "BT 10 Td ET", wantErr: true},
 		{name: "text matrix incomplete", content: "BT 1 0 0 1 10 Tm ET", wantErr: true},
