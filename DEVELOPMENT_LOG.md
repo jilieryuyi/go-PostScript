@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5219: require EOL before PDF payload boundary
+
+- Fixed incremental stream-candidate suppression so only a top-level `stream` immediately followed by CR/LF/CRLF marks the beginning of payload bytes.
+- Added a top-level non-EOL stream decoy regression after the nested-dictionary decoy, preserving xref offsets for both insertions.
+- Exact-revision gofmt, focused/full tests, and vet remain pending; no CI was checked.
+
 ## 2026-12-28 — Increment 5218: incremental PDF stream syntax scanning
 - Kept the stream-payload boundary guard limited to top-level syntax tokens, so valid `stream` decoys inside arrays/dictionaries do not hide the actual stream operator.
 
