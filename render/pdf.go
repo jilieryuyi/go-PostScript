@@ -6455,7 +6455,8 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 						break
 					}
 				}
-				var rgb, gray []byte
+				if matchedIndex < 0 {
+					var rgb, gray []byte
 				if colorSpace == graphics.ImageColorSpaceGray {
 					gray = make([]byte, int(width64*height64))
 				} else {
@@ -6502,6 +6503,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 					imageIndexesByDigest[digest] = append(imageIndexesByDigest[digest], len(imageResources))
 					imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Interpolate: operation.Interpolate, Alpha: alpha})
 					matchedIndex = len(imageResources) - 1
+					}
 				}
 				imageSourceResources.remember(operation.Pixels, colorSpace, operation.Interpolate, matchedIndex)
 			}
