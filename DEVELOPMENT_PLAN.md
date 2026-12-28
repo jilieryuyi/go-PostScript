@@ -1,3 +1,15 @@
+## Increment 5199 — validate serialized metadata and compressed payload of shared images
+
+- [x] Extend the cross-page shared-image test to inspect the canonical Image XObject dictionary for type, subtype, width, height, DeviceRGB color space, 8-bit samples, and FlateDecode filter.
+- [x] Decode the emitted RGB stream and require exactly one shared stream with the original RGB sample bytes.
+- [x] Decode the DeviceGray soft-mask stream and require exactly one shared stream with the original alpha sample bytes.
+- [x] Keep the existing checks that both pages resolve their local names to the same image object and that the image points to one emitted mask object.
+- [ ] Run gofmt, the focused cross-page image-sharing regression, focused PDF image/soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SHARED IMAGE DICTIONARY / DEFLATE PAYLOAD ASSERTIONS ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages`.
+- **Invariant:** Cross-page image deduplication must preserve the canonical object's dimensions, color space, compression filter, RGB payload, and soft-mask alpha payload—not merely its object number.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test or formatting pass is claimed; CI is not consulted.
+
 ## Increment 5198 — verify page-local names for shared image XObjects
 
 - [x] Extend the cross-page identical-image serialization regression to resolve each page's indirect `/Contents` stream.
