@@ -624,3 +624,71 @@ func TestPDFDeviceNColorantsIndirectSeparationDefinitions(t *testing.T) {
 		t.Fatalf("indirect Colorants Tint Function objects = %v; want 8 and 9", objects)
 	}
 }
+
+
+// TestPDFPageImageSampleSetMemoizesAndReleasesSampleDigests verifies that
+// repeated references to one sample buffer reuse its digest, duplicate
+// buffers are discarded after canonicalization, and temporary indexes are
+// released after page collection.
+func TestPDFPageImageSampleSetMemoizesAndReleasesSampleDigests(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	index := make(map[[32]byte][]pdfImageSamplePlaneReference)
+	samples := []byte{0, 64, 128, 255}
+
+	shared, digest, err := set.shareSamplePlaneContext(context.Background(), index, 2, 1, samples)
+	if err != nil {
+		t.Fatalf("share original sample plane: %v", err)
+	}
+	if len(shared) != len(samples) || &shared[0] != &samples[0] {
+		t.Fatal("first sample plane should remain the canonical backing buffer")
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("digest cache entries after first share = %d; want 1", len(set.sampleDigests))
+	}
+
+	again, againDigest, err := set.shareSamplePlaneContext(context.Background(), index, 2, 1, samples)
+	if err != nil {
+		t.Fatalf("share repeated sample buffer: %v", err)
+	}
+	if againDigest != digest || &again[0] != &samples[0] {
+		t.Fatal("repeated sample buffer should reuse its digest and canonical storage")
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("digest cache entries after repeated share = %d; want 1", len(set.sampleDigests))
+	}
+
+	duplicate := append([]byte(nil), samples...)
+	canonical, duplicateDigest, err := set.shareSamplePlaneContext(context.Background(), index, 2, 1, duplicate)
+	if err != nil {
+		t.Fatalf("share duplicate sample buffer: %v", err)
+	}
+	if duplicateDigest != digest || &canonical[0] != &samples[0] {
+		t.Fatal("equal sample buffers should resolve to the original canonical storage")
+	}
+	if len(index) != 1 || len(index[pdfImageResourceDigestParts(2, 1, false, digest, [32]byte{})]) != 1 {
+		t.Fatal("equal sample buffers should create exactly one canonical index entry")
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("digest cache retained discarded duplicate storage: entries=%d; want 1", len(set.sampleDigests))
+	}
+
+	set.release()
+	if set.rgbPlanes != nil || set.grayPlanes != nil || set.alphaPlanes != nil || set.sampleDigests != nil {
+		t.Fatal("release should clear all temporary sample-plane indexes")
+	}
+}
+
+func TestPDFPageImageSampleSetCancellationDoesNotMutateIndexes(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	index := make(map[[32]byte][]pdfImageSamplePlaneReference)
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	_, _, err := set.shareSamplePlaneContext(ctx, index, 1, 1, []byte{1, 2, 3})
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("share canceled sample plane error = %v; want context.Canceled", err)
+	}
+	if len(index) != 0 || len(set.sampleDigests) != 0 {
+		t.Fatal("canceled sample-plane sharing must not mutate indexes")
+	}
+}

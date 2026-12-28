@@ -19951,3 +19951,10 @@ The initial inventory note overstated the object package production-file count. 
 - Local Go 1.26 formatting and tests have not been run; no validation pass is claimed.
 - **Next:** Run the focused regression and fix any fixture/parser/assertion failures before expanding all-`/None` resource suppression coverage.
 
+
+## 2026-12-29 — Increment 5349: PDF image sample digest cache lifecycle
+
+- Added focused tests in `render/pdf_devicen_test.go` for repeated-buffer digest reuse, duplicate-buffer canonicalization and eviction, temporary-index release, and pre-canceled context handling.
+- No production behavior changed; the increment protects the memory-lifecycle and cancellation guarantees of the PDF sample-plane sharing optimization.
+- Local Go 1.26 formatting and test execution have not been run; no validation pass is claimed.
+- **Next:** Validate increments 5348–5349 with Go 1.26, then profile large multi-page PDF image workloads.
