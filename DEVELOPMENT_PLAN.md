@@ -6030,3 +6030,5 @@
 - **Status: REQUIRED IMAGE/SOFT-MASK KEY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, image and soft-mask validation in `validatePDFResourceObjectTypes`; existing regression cases in `render/render_test.go`.
 - **Scope:** Optional-key counts remain explicit to preserve missing-versus-present semantics. No runtime performance claim is made.
+
+- [x] Update soft-mask validation diagnostics after removing the redundant required-key counters; report the remaining value-validity checks without referencing deleted counters.
