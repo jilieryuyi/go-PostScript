@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5224: repeated PDF dictionary-key benchmark
+
+- Added `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys`, constructing a valid nine-object PDF resource fixture with 512 `/Length` decoys in comments and nested dictionaries before the authoritative top-level stream key.
+- The fixture's object offsets are generated from the expanded output, and a validation preflight runs before the timer. The benchmark reports allocations and bytes processed so the scanner's cost can be measured independently of fixture construction.
+- No Go commands or benchmark measurements were produced; exact-revision gofmt, focused/full tests, vet, and benchmark execution remain pending.
+
 ## 2026-12-28 — Increment 5223: duplicate top-level PDF length-key validation
 
 - Added the negative counterpart to the repeated `/Length` decoy fixture: after confirming comment/string/nested/array/name-value/hex decoys do not shadow the real key, the test now inserts a second actual top-level `/Length` key and requires `ErrInvalidOptions`.
