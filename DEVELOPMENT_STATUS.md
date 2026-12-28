@@ -1,3 +1,13 @@
+## Increment 5173 — unique-image PDF benchmark fixture correction (2026-12-28)
+
+- Corrected the 256-page unique-image benchmark fixture. Its previous `byte(pageIndex + 1)` delta wrapped to zero at page index 255, making the last supposedly unique page identical to the baseline image.
+- Changed the delta to `byte(pageIndex%255 + 1)`, which remains nonzero for every generated page in the benchmark's 4/64/256-page cases.
+- Added a setup-time digest uniqueness assertion in the unique-image branch, ensuring benchmark output cannot silently claim a unique-resource workload when its fixture contains duplicate image payloads.
+- Repeated-image fixtures are unchanged.
+- **Validation:** user-reported full Go suite and `go vet ./...` success apply to the parent revision only. Benchmark execution with `-benchmem`, gofmt, focused/full tests, and vet on this exact revision remain pending; no Go runtime is available in the GitHub editing session.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commits:** `c3c3125` (fixture delta), `343885c` (uniqueness guard).
+
 ## Increment 5172 — PDF image interpolation resource-index key (2026-12-28)
 
 - Updated the multi-page vector PDF image index to incorporate the `Interpolate` flag into its digest key. Previously, semantically different interpolation variants landed in the same digest bucket and relied on exact equality/collision-chain checks to avoid incorrect sharing; the output was correct but the index caused avoidable collisions.
