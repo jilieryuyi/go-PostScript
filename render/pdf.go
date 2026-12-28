@@ -1603,6 +1603,23 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			}
 		}
 		switch token {
+		case "Tc", "Tw", "Tz", "TL", "Tr", "Ts":
+			if index == 0 || !validPDFNumberToken(tokens[index-1]) {
+				return ErrInvalidOptions
+			}
+		case "Td", "TD":
+			if index < 2 || !validPDFNumberToken(tokens[index-2]) || !validPDFNumberToken(tokens[index-1]) {
+				return ErrInvalidOptions
+			}
+		case "Tm":
+			if index < 6 {
+				return ErrInvalidOptions
+			}
+			for operand := index - 6; operand < index; operand++ {
+				if !validPDFNumberToken(tokens[operand]) {
+					return ErrInvalidOptions
+				}
+			}
 		case "q":
 			graphicsDepth++
 		case "Q":
