@@ -1,3 +1,14 @@
+## Increment 5308 — render ImageType 1 samples through active DeviceN color spaces
+
+- [x] Infer the active DeviceN color space for ImageType 1 dictionaries when ColorSpace is omitted.
+- [x] Decode one packed sample component per DeviceN colorant and apply one Decode pair per channel.
+- [x] Run the bounded TintTransform per sample and convert alternate DeviceGray/RGB/CMYK output to raster RGB.
+- [x] Preserve the DeviceN descriptor across deferred procedure data-source execution.
+- [x] Add two-channel string-source and four-channel procedure-source pixel regressions.
+- [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Boundary:** ImageType 1 packed 1/2/4/8-bit interleaved samples only; 12-bit samples, MultipleDataSources, and non-DeviceN non-device color spaces remain unsupported.
+
 ## Increment 5307 — integrate PostScript DeviceN color spaces into the VM
 
 - [x] Add a defensive-copy DeviceN descriptor to graphics state and preserve it through `gsave/grestore`.
