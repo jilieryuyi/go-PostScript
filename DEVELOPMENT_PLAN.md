@@ -6423,3 +6423,15 @@
 - **Status: PAGE RESOURCE DICTIONARY EXTRACTION REUSED ACROSS THREE CATEGORIES / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, `validatePDFResourceObjectTypes` local `parseResourceDictionary` closure and per-page resource validation.
 - **Scope:** Category parsing remains independent; only the common enclosing `/Resources` extraction and delimiter restoration are shared. No runtime performance claim is made.
+
+## Increment 5210 — lock down PDF image-resource equality semantics (2026-12-28)
+
+- [x] Add a table-driven regression for PDF image-resource equality.
+- [x] Verify identical image resources remain eligible for deduplication.
+- [x] Verify interpolation mode, dimensions, color space, RGB samples, alpha samples, and presence/absence of a soft mask prevent incorrect resource sharing.
+- [x] Keep the regression in the existing render/render_test.go module test file.
+- [ ] Run gofmt, the focused equality regression, `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: REGRESSION COMMITTED / EXACT-REVISION LOCAL VALIDATION PENDING.**
+- **Code:** render/render_test.go, `TestPDFImageResourcesEqualIncludesInterpolationAndPayloadMetadata`.
+- **Rationale:** PDF image deduplication is valid only when both sample payloads and rendering metadata agree. In particular, `/Interpolate` changes sampling behavior even when the decoded pixels are identical; dimensions, color space, and alpha/soft-mask state also define resource identity.
+- **Validation boundary:** This GitHub editing session has no local Go checkout/runtime. The test has been committed but has not been executed or formatted locally; no test or vet pass is claimed. CI is not consulted.
