@@ -3160,6 +3160,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		fontNames := make(map[string]struct{}, len(page.fonts))
 		for _, font := range page.fonts {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			if err := claimObjectRole(font.object, "font"); err != nil {
 				return err
 			}
@@ -3178,6 +3183,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		alphaValues := make(map[uint8]struct{}, len(page.alphas))
 		for _, alpha := range page.alphas {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			if err := claimObjectRole(alpha.object, "ext-gstate"); err != nil {
 				return err
 			}
@@ -3189,6 +3199,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		imageReferences := pdfPageImageReferences(page)
 		imageNames := make(map[string]struct{}, len(imageReferences))
 		for imageIndex, image := range imageReferences {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			if err := claimObjectRole(image.ObjectNumber, "image"); err != nil {
 				return err
 			}
@@ -3236,6 +3251,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return fmt.Errorf("page %d /Font resource count %d does not match expected %d: %w", page.pageObject, len(fontEntries), len(page.fonts), ErrInvalidOptions)
 		}
 		for _, font := range page.fonts {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			actualObject, exists := fontEntries[font.name]
 			if !exists || actualObject != font.object {
 				return fmt.Errorf("page %d /Font entry /%s resolves to object %d (present=%t), expected object %d: %w", page.pageObject, font.name, actualObject, exists, font.object, ErrInvalidOptions)
@@ -3250,6 +3270,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return fmt.Errorf("page %d /ExtGState resource count %d does not match expected %d: %w", page.pageObject, len(alphaEntries), len(page.alphas), ErrInvalidOptions)
 		}
 		for _, alpha := range page.alphas {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			name := fmt.Sprintf("GS%03d", alpha.value)
 			actualObject, exists := alphaEntries[name]
 			if !exists || actualObject != alpha.object {
@@ -3292,6 +3317,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		fontResources := make(map[string]pdfFontResource, len(page.fonts))
 		for _, font := range page.fonts {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			fontResources[font.name] = pdfFontResource{}
 		}
 		if err := validatePDFFontReferenceTokensContext(ctx, contentTokens, fontResources); err != nil {
@@ -3305,6 +3335,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		alphaNames := make(map[string]struct{}, len(page.alphas))
 		for _, alpha := range page.alphas {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			alphaNames[fmt.Sprintf("GS%03d", alpha.value)] = struct{}{}
 		}
 		for tokenIndex, token := range contentTokens {
@@ -3326,6 +3361,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		validationStage = fmt.Sprintf("page %d font object validation", page.pageObject)
 		for _, font := range page.fonts {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			fontBody, err := objectBody(font.object)
 			if err != nil {
 				return fmt.Errorf("read font object %d: %w", font.object, err)
@@ -3423,6 +3463,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		validationStage = fmt.Sprintf("page %d ExtGState object validation", page.pageObject)
 		for _, alpha := range page.alphas {
+			if ctx != nil {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			body, err := objectBody(alpha.object)
 			value := float64(alpha.value) / 255
 			expectedOpacity := fmt.Sprintf("%.6f", value)
