@@ -372,3 +372,24 @@ func TestPDFResourceValidationCancelsDuringLargeObjectIndex(t *testing.T) {
 		t.Fatalf("context Err checks = %d; want cancellation at the second check", ctx.checks)
 	}
 }
+
+
+func TestPDFPageKidsParserCancelsDuringLargeReferenceArray(t *testing.T) {
+	var body bytes.Buffer
+	body.WriteByte('[')
+	for index := 0; index < 300; index++ {
+		body.WriteString("1 0 R ")
+	}
+	body.WriteString("] /Count 300")
+	ctx := &cancelAfterErrChecksContext{
+		Context:     context.Background(),
+		cancelAfter: 2, // initial parser check, then the first periodic array check
+	}
+	_, err := parsePDFPageKidsArrayContext(ctx, body.Bytes(), 0)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF page Kids parser error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context Err checks = %d; want cancellation at the second check", ctx.checks)
+	}
+}
