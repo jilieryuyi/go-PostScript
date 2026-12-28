@@ -2269,12 +2269,14 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			switch body[index] {
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+					if index&4095 == 0 && !checkScanContext() { return false }
 					index++
 				}
 			case '(':
 				depth := 1
 				index++
 				for index < len(body) && depth > 0 {
+					if index&4095 == 0 && !checkScanContext() { return false }
 					switch body[index] {
 					case '\\':
 						index++
@@ -2294,6 +2296,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				} else {
 					index++
 					for index < len(body) && body[index] != '>' {
+						if index&4095 == 0 && !checkScanContext() { return false }
 						index++
 					}
 					if index < len(body) {
@@ -2476,12 +2479,14 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				index++
 			case '%':
 				for index < target && body[index] != '\n' && body[index] != '\r' {
+					if index&4095 == 0 && !checkScanContext() { return false }
 					index++
 				}
 			case '(':
 				nesting := 1
 				index++
 				for index < target && nesting > 0 {
+					if index&4095 == 0 && !checkScanContext() { return false }
 					switch body[index] {
 					case '\\':
 						index++
@@ -2508,6 +2513,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				} else {
 					index++
 					for index < target && body[index] != '>' {
+						if index&4095 == 0 && !checkScanContext() { return false }
 						index++
 					}
 					if index >= target {
@@ -2542,6 +2548,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			case '/':
 				index++
 				for index < target && !isPDFDelimiter(body[index]) {
+					if index&4095 == 0 && !checkScanContext() { return false }
 					index++
 				}
 				if depth == 1 && arrayDepth == 0 {
@@ -2576,6 +2583,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			// walk the body prefix and are comparatively expensive.
 			end := candidate + 1
 			for end < len(body) && !isPDFDelimiter(body[end]) {
+				if end&4095 == 0 && !checkScanContext() { return -1 }
 				end++
 			}
 			if !pdfNameEquals(body[candidate+1:end], key) {
@@ -2707,9 +2715,13 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		streamToken := []byte("stream")
 		for searchFrom := 0; searchFrom <= len(body)-len(streamToken); {
 			if !checkScanContext() { return 0, false }
-			candidate := bytes.Index(body[searchFrom:], streamToken)
+			searchEnd := searchFrom + 64*1024
+			if searchEnd > len(body) { searchEnd = len(body) }
+			candidate := bytes.Index(body[searchFrom:searchEnd], streamToken)
 			if candidate < 0 {
-				return 0, false
+				if searchEnd == len(body) { return 0, false }
+				searchFrom = searchEnd - len(streamToken) + 1
+				continue
 			}
 			candidate += searchFrom
 			end := candidate + len(streamToken)
