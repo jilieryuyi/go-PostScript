@@ -108,6 +108,12 @@ func pdfSamplePlaneContextError(ctx context.Context) error {
 }
 
 func pdfSamplePlaneDigestContext(ctx context.Context, samples []byte) ([32]byte, error) {
+	// The common PDF page-collection path has no cancellation context. Use
+	// the standard one-shot implementation there instead of allocating a
+	// streaming hasher and iterating over fixed-size chunks.
+	if ctx == nil {
+		return sha256.Sum256(samples), nil
+	}
 	hasher := sha256.New()
 	for offset := 0; offset < len(samples); {
 		if err := pdfSamplePlaneContextError(ctx); err != nil { return [32]byte{}, err }
