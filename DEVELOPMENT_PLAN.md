@@ -1,3 +1,22 @@
+## Increment 5172 — include PDF interpolation semantics in image resource indexing
+
+- [x] Include `pdfImageResource.Interpolate` in the multi-page vector PDF image digest key using the existing `pdfImageRenderingDigest` helper.
+- [x] Keep soft-mask indexing independent of interpolation so identical alpha planes remain shareable across interpolation variants.
+- [x] Add a deterministic unit regression proving interpolated and non-interpolated image resources receive different keys while the non-interpolated key remains backward-compatible.
+- [x] Retain the existing multi-page integration regression that verifies separate image XObjects for different interpolation modes, same-mode reuse across pages, and shared soft masks.
+- [ ] Run focused PDF image-resource tests, full `go test ./... -json -timeout=300s`, `gofmt`, and `go vet ./...` on the exact resulting revision.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `pdfImageRenderingDigest`; `render/render_test.go`, `TestPDFImageRenderingDigestSeparatesInterpolationSemantics`.
+- **Validation boundary:** The owner reports the preceding main revision passed the Symbol/Zapf focused tests, full Go suite, and `go vet ./...`. Those results predate this increment and do not validate the new digest-key change.
+
+## Increment 5171 — multi-page PDF image interpolation resource correctness
+
+- [x] Correct the expected RGB image stream count for opaque and both interpolation-specific alpha image objects.
+- [x] Verify same-interpolation images are reused across pages and differing interpolation modes remain distinct.
+- [x] Verify alpha soft-mask resources are shared independently of image interpolation.
+- [x] Owner-reported full `go test ./... -json -timeout=300s` and `go vet ./...` pass on the parent revision; this includes the multi-page PDF regression.
+- **Status: IMPLEMENTED / OWNER-REPORTED FULL-SUITE VALIDATED.**
+
 ## 2026-12-28 — reconcile Symbol stack-underflow report with current main
 
 - The latest owner-reported local failure names `TestSymbolCompleteEncodingRoundTripsThroughVectorBackends` and reports `exch: stack underflow` in the generated EPS program.
