@@ -197,13 +197,14 @@ func TestPDFDeviceNTintFunctionReferenceValidation(t *testing.T) {
 		t.Run(test.name, func(t *testing.T) {
 			dictionary := []byte(fmt.Sprintf("/Spot [/DeviceN [/Cyan] /DeviceGray 5 %d R]", test.generation))
 			_, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(context.Background(), dictionary, nil)
+			if test.wantErr {
+				if err == nil { t.Fatal("nonzero tint-function generation was accepted") }
+				return
+			}
 			if err != nil { t.Fatalf("parse DeviceN resource: %v", err) }
 			definition := definitions["Spot"]
-			if definition.functionObject != 5 || definition.functionGeneration != test.generation {
+			if definition.functionObject != 5 || definition.functionGeneration != 0 {
 				t.Fatalf("unexpected tint reference: %#v", definition)
-			}
-			if test.wantErr && definition.functionGeneration == 0 {
-				t.Fatal("nonzero generation was lost")
 			}
 		})
 	}
