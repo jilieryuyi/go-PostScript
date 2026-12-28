@@ -3417,9 +3417,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			if err != nil {
 				return fmt.Errorf("read font object %d: %w", font.object, err)
 			}
-			// Count only keys at the font dictionary's own level. Nested
-			// dictionaries such as /Encoding may declare their own /Type,
-			// while duplicate top-level /Type keys remain malformed.
+			// Match only unique keys at the font dictionary's own level.
+			// Nested dictionaries such as /Encoding may declare their own /Type,
+			// while duplicate top-level entries remain malformed.
 			fontTypeValid := pdfDictionaryEntryMatches(fontBody, "Type", []string{"/Font"})
 			fontSubtypeValid := pdfDictionaryEntryMatches(fontBody, "Subtype", []string{"/Type1"})
 			baseFontStart, baseFontFound := findUniquePDFDictionaryValueStart(fontBody, "BaseFont")
