@@ -5466,3 +5466,15 @@
 - **Status: COLLISION-CHAIN LOOKUP SIMPLIFIED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, multi-page PDF image and soft-mask digest indexes.
 - **Validation boundary:** GitHub file editing does not execute Go commands; no formatting, test, benchmark, or vet pass is claimed.
+
+
+## Increment 5178 — prove PDF image and soft-mask digest collision safety
+
+- [x] Add a multi-page regression that deliberately supplies identical precomputed image digests for different RGB payloads and identical precomputed alpha digests for different soft-mask payloads.
+- [x] Verify distinct RGB and alpha payloads remain separate resources despite sharing digest buckets.
+- [x] Verify a later exact match is found after traversing both image and soft-mask collision chains, and reuses the corresponding canonical PDF objects.
+- [x] Exercise the production serializer and inspect page-local XObject references plus emitted image-object cardinality.
+- [ ] Run the focused collision regression, related image/soft-mask sharing tests, `gofmt -w render/render_test.go`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: COLLISION-SAFETY REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, multi-page PDF image and soft-mask resource sharing.
+- **Validation boundary:** GitHub file editing does not execute Go commands; no formatting or test pass is claimed.
