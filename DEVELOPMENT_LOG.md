@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5326: compare offset-page SVG/PDF image matrices
+
+- Extended the existing negative/positive out-of-document page-origin image fixture with a six-component SVG-to-PDF placement comparison for both pages.
+- The comparison explicitly includes the SVG outer page translation, Y-axis convention conversion, and 2x2 source image dimensions.
+- No production renderer behavior changed. Go 1.26 focused/full tests and vet remain pending; no runtime pass is claimed.
+
 ## 2026-12-28 — Increment 5325: rotated non-uniform image transform regression
 
 - Added an independent EPS integration case for a quarter-turn combined with unequal axis scales.
