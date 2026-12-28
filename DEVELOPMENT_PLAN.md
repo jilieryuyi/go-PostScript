@@ -1,3 +1,13 @@
+## Increment 5336 — 12-bit DeviceN Decode across raster and vector backends
+
+- [x] Add a two-row EPS ImageType 1 DeviceN fixture using interleaved 12-bit samples with byte-aligned scanlines.
+- [x] Apply a non-default per-colorant Decode interval and assert the converted sample values in PNG and SVG-embedded PNG output.
+- [x] Check the lossy JPEG color result and the exact decoded PDF DeviceRGB samples without assuming scanline orientation.
+- [ ] Run gofmt and the focused DeviceN render test under Go 1.26, followed by go test ./render, go test ./..., and go vet ./....
+- **Status: CROSS-BACKEND 12-BIT REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** The test is committed directly to main. The current environment has no repository checkout and Go 1.23.2; a prior GitHub DNS failure prevented cloning. No runtime test pass is claimed.
+- **Boundary:** This covers a two-component DeviceN image, one non-default Decode interval, two one-pixel rows, and the existing bounded RGB TintTransform. It does not establish all bit depths, arbitrary transforms, or broad real-world EPS compatibility.
+- **Next:** Validate increments 5334–5336 under Go 1.26, then add representative multi-row DeviceN samples at other supported bit depths and malformed/incomplete-row cases.
+
 ## Increment 5335 — all-/None DeviceN image suppression across backends
 
 - [x] Add an EPS ImageType 1 fixture with repeated all-/None DeviceN colorants and a TintTransform that would produce visible red if evaluated.
