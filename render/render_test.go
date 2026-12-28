@@ -19654,6 +19654,54 @@ func BenchmarkBuildRasterPagesPDFMultiPage(b *testing.B) {
 	}
 }
 
+// BenchmarkBuildRasterPagesPDFResourceIndex measures resource-index scaling
+// independently of large pixel payload conversion. Repeated pages exercise a
+// tiny canonical resource set; unique pages exercise index growth and rehashing.
+func BenchmarkBuildRasterPagesPDFResourceIndex(b *testing.B) {
+	for _, pageCount := range []int{4, 64, 256} {
+		for _, uniqueImages := range []bool{false, true} {
+			name := "repeated"
+			if uniqueImages {
+				name = "unique"
+			}
+			b.Run(fmt.Sprintf("pages-%03d/%s", pageCount, name), func(b *testing.B) {
+				surfaces := make([]*raster.Surface, pageCount)
+				for pageIndex := range surfaces {
+					surface, err := raster.NewSurface(2, 1)
+					if err != nil {
+						b.Fatal(err)
+					}
+					variant := 0
+					if uniqueImages {
+						variant = pageIndex
+					}
+					copy(surface.RGBA().Pix, []byte{
+						byte(24 + variant%100), 16, 8, 128,
+						byte(40 + variant%80), 24, 12, 128,
+					})
+					surfaces[pageIndex] = surface
+				}
+				wantImages := 1
+				if uniqueImages {
+					wantImages = pageCount
+				}
+				b.ReportAllocs()
+				b.ResetTimer()
+				var outputBytes int
+				for iteration := 0; iteration < b.N; iteration++ {
+					pdf, err := buildRasterPagesPDF(surfaces, 2, 1)
+					if err != nil {
+						b.Fatalf("buildRasterPagesPDF: %v", err)
+					}
+					outputBytes = len(pdf)
+				}
+				b.ReportMetric(float64(outputBytes), "pdf-bytes/op")
+				_ = wantImages // fixture cardinality is encoded by variant selection.
+			})
+		}
+	}
+}
+
 func BenchmarkBuildRasterPagesPDFLargeOpaquePages(b *testing.B) {
 	const width, height, pageCount = 1024, 1024, 4
 	for _, uniquePages := range []bool{false, true} {
