@@ -1,3 +1,15 @@
+## Increment 5191 — benchmark cross-page PDF sample-plane sharing
+
+- [x] Add a focused allocation-reporting benchmark for 32-page RGB workloads with either one shared immutable backing buffer or equal-but-distinct per-page buffers.
+- [x] Include page/resource construction in the measured workload so the distinct-buffer case reflects its real allocation cost; explicitly release temporary sharing indexes after each iteration.
+- [ ] Run `gofmt -w render/render_test.go` and `go test ./render -run '^$' -bench '^BenchmarkPDFPageImageSampleSetRepeatedPages$' -benchmem` on this exact revision; compare ns/op, B/op, and allocs/op.
+- [ ] Run focused PDF sample-sharing tests, PDF image serialization regressions, `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: BENCHMARK IMPLEMENTED / MEASUREMENTS AND LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkPDFPageImageSampleSetRepeatedPages`.
+- **Workloads:** 32 pages × 128 × 128 RGB samples, shared-pointer reuse versus distinct-but-equal source allocations. The benchmark measures page setup, canonicalization, and index release.
+- **Purpose:** Establish reproducible evidence for the sample digest memoization and deduplication changes in Increments 5186–5190 before making further optimization decisions.
+- **Validation boundary:** GitHub source editing cannot run Go benchmarks or tests. No performance gain or passing local test is claimed; CI is not consulted.
+
 ## Increment 5190 — fast-path uncancelable PDF sample-plane hashing
 
 - [x] Use `sha256.Sum256` directly when PDF sample-plane sharing has no cancellation context, avoiding streaming-hasher setup and chunk-loop overhead on the normal page-collection path.
