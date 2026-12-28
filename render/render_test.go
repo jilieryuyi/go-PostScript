@@ -9850,10 +9850,10 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		"%%Pages: 2\n%%BoundingBox: -10 -5 40 35\n%%EndComments\n" +
 		"%%Page: 1 1\n%%PageBoundingBox: 5 7 25 27\n" +
 		"newpath 6 8 moveto 18 8 lineto 18 19 lineto 6 19 lineto closepath clip\n" +
-		"2 2 8 [2 0.5 1 3 0 0] <0a50a0f0> image\nshowpage\n" +
+		"2 2 8 [2 0.5 1 3 0 0] <ff000000ff00000000ffffffffff00> false 3 colorimage\nshowpage\n" +
 		"%%Page: 2 2\n%%PageBoundingBox: -5 -2 15 18\n" +
-		"newpath -4 -1 moveto 8 -1 lineto 8 10 lineto -4 10 lineto closepath clip\n" +
-		"2 2 8 [2 0.5 1 3 1 0] <14283c50> image\nshowpage\n%%EOF\n")
+		"newpath -3 0 moveto 5 0 lineto 5 8 lineto -3 8 lineto closepath clip\n" +
+		"2 2 8 [2 0.5 1 3 1 0] <0000ffff000000ff0000ffff00> false 3 colorimage\nshowpage\n%%EOF\n")
 
 	svgPages, svgInfo, err := RenderSVGPages(source, Options{})
 	if err != nil {
@@ -9966,7 +9966,85 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 				index+1, wantPDFMatrices[index], content)
 		}
 	}
-}
+
+	decodeObjectStream := func(objectNumber int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+		objectAt := bytes.Index(pdfOutput.Bytes(), header)
+		if objectAt < 0 {
+			t.Fatalf("PDF stream object %d is missing", objectNumber)
+		}
+		dictionaryStart := objectAt + len(header)
+		streamRelative := bytes.Index(pdfOutput.Bytes()[dictionaryStart:], []byte("\nstream\n"))
+		if streamRelative < 0 {
+			t.Fatalf("PDF object %d has no stream", objectNumber)
+		}
+		streamAt := dictionaryStart + streamRelative + len("\nstream\n")
+		dictionary := string(pdfOutput.Bytes()[dictionaryStart:streamAt])
+		var compressedLength int
+		if _, err := fmt.Sscanf(dictionary[strings.Index(dictionary, "/Length "):], "/Length %d", &compressedLength); err != nil ||
+			compressedLength < 0 || streamAt+compressedLength > pdfOutput.Len() {
+			t.Fatalf("PDF object %d has invalid stream length %d: %v", objectNumber, compressedLength, err)
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(pdfOutput.Bytes()[streamAt : streamAt+compressedLength]))
+		if err != nil {
+			t.Fatalf("open PDF stream object %d: %v", objectNumber, err)
+		}
+		decoded, readErr := io.ReadAll(reader)
+		closeErr := reader.Close()
+		if readErr != nil || closeErr != nil {
+			t.Fatalf("decode PDF stream object %d: read=%v close=%v", objectNumber, readErr, closeErr)
+		}
+		return decoded
+	}
+	var imageObjects, maskObjects []int
+	var rgbStreams, alphaStreams [][]byte
+	for _, pageNumber := range []int{3, 5} {
+		page := string(objectBody(pageNumber))
+		resourceAt := strings.Index(page, "/Im1 ")
+		if resourceAt < 0 {
+			t.Fatalf("PDF page %d has no /Im1 resource: %s", pageNumber, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[resourceAt:], "/Im1 %d 0 R", &imageObject); err != nil || imageObject <= 0 {
+			t.Fatalf("parse PDF page %d image resource: object=%d err=%v", pageNumber, imageObject, err)
+		}
+		imageBody := objectBody(imageObject)
+		maskAt := strings.Index(imageBody, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("PDF page %d image object %d has no soft mask", pageNumber, imageObject)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(imageBody[maskAt:], "/SMask %d 0 R", &maskObject); err != nil || maskObject <= 0 {
+			t.Fatalf("parse PDF image object %d soft mask: object=%d err=%v", imageObject, maskObject, err)
+		}
+		imageObjects = append(imageObjects, imageObject)
+		maskObjects = append(maskObjects, maskObject)
+		rgbStreams = append(rgbStreams, decodeObjectStream(imageObject))
+		alphaStreams = append(alphaStreams, decodeObjectStream(maskObject))
+	}
+	if imageObjects[0] == imageObjects[1] {
+		t.Errorf("both pages reference the same image object %d; want page-local images", imageObjects[0])
+	}
+	if maskObjects[0] == maskObjects[1] {
+		t.Errorf("both page images reference the same soft-mask object %d; want distinct masks", maskObjects[0])
+	}
+	if bytes.Equal(rgbStreams[0], rgbStreams[1]) {
+		t.Errorf("decoded page RGB image samples are identical; want page-specific color samples")
+	}
+	if bytes.Equal(alphaStreams[0], alphaStreams[1]) {
+		t.Errorf("decoded page soft-mask samples are identical; want masks reflecting the distinct page clips")
+	}
+	for index, samples := range rgbStreams {
+		if got, want := len(samples), 20*20*3; got != want {
+			t.Errorf("page %d decoded RGB sample count = %d; want %d", index+1, got, want)
+		}
+	}
+	for index, samples := range alphaStreams {
+		if got, want := len(samples), 20*20; got != want {
+			t.Errorf("page %d decoded soft-mask sample count = %d; want %d", index+1, got, want)
+		}
+	}
 
 
 func TestRenderEPSReflectedShearedImageMaskPreservesClipAcrossBackends(t *testing.T) {
