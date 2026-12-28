@@ -1,3 +1,14 @@
+## Increment 5198 — verify page-local names for shared image XObjects
+
+- [x] Extend the cross-page identical-image serialization regression to resolve each page's indirect `/Contents` stream.
+- [x] Assert page 3 invokes only `/ImA Do` and page 5 invokes only `/ImB Do`.
+- [x] Cross-check each page-local name against its own `/XObject` resource mapping and require both mappings to resolve to the one shared image object.
+- [ ] Run gofmt, the focused cross-page image-sharing regression, focused PDF image/soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PAGE-LOCAL IMAGE NAME / CONTENT-STREAM REGRESSION EXTENDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages`.
+- **Invariant:** Deduplicating an Image XObject must not deduplicate or leak its page-local resource name; each page's content operands must resolve through that same page's resource dictionary.
+- **Validation boundary:** Go commands cannot be executed through the GitHub source-editing connector. No local test or formatting pass is claimed; CI is not consulted.
+
 ## Increment 5197 — reject shared image objects with divergent soft-mask references
 
 - [x] Add a cross-page allocation regression where the same image object number, dimensions, color space, interpolation setting, color samples, and alpha samples point to two different soft-mask object numbers.
