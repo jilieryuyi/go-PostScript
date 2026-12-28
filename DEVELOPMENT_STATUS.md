@@ -1,3 +1,12 @@
+## Increment 5299 — PostScript currentcolorspace (2026-12-28)
+
+- Added the registered `currentcolorspace` operator. It returns a fresh one-element array with the selected DeviceGray, DeviceRGB, or DeviceCMYK literal name.
+- Added source-execution tests for the default, explicit selection, color shorthand operators, and gsave/grestore restoration.
+- Confirmed test assertions cover result type/arity and that querying does not invalidate the current selected color space.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: only the three supported device spaces can currently be returned; non-device color spaces and tint-function execution remain unsupported.
+- Next: bounded Separation color-space parsing and tint-transform execution.
+
 ## Increment 5298 — PostScript device setcolorspace/setcolor (2026-12-28)
 
 - Added DeviceGray/RGB/CMYK selected color-space state, defaulting to DeviceGray and included in gsave/grestore snapshots.

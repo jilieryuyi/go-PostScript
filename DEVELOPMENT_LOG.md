@@ -19680,3 +19680,13 @@ The initial inventory note overstated the object package production-file count. 
 - Boundary: non-device color spaces and tint-function execution remain unsupported.
 - Status: IMPLEMENTATION AND REGRESSIONS COMMITTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
 - Next: currentcolorspace and bounded Separation/DeviceN tint-function evaluation.
+
+
+## 2026-12-28 — Increment 5299: PostScript currentcolorspace
+
+- Registered currentcolorspace and returned a fresh one-element array containing the selected DeviceGray/RGB/CMYK literal name.
+- Added source-execution coverage for the default, explicit selection, setgray/setrgbcolor/setcmykcolor shorthand behavior, and gsave/grestore restoration.
+- Verified the operator returns one array operand and leaves graphics-state selection intact.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Boundary: Separation/DeviceN/Pattern/Indexed/ICCBased remain unsupported.
+- Next: bounded Separation color-space parsing and tint-transform execution.

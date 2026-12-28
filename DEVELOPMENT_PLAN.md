@@ -1,3 +1,12 @@
+## Increment 5299 — implement PostScript currentcolorspace
+
+- [x] Register the `currentcolorspace` operator and return a fresh one-element array containing the currently selected device color-space literal name.
+- [x] Cover the default DeviceGray selection, explicit DeviceRGB selection, setgray/setrgbcolor/setcmykcolor shorthand selection, and gsave/grestore restoration.
+- [x] Verify the operator returns exactly one array operand and leaves the selected graphics-state color space intact.
+- [ ] Run gofmt, focused VM/graphics tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The operator reports only the three currently supported device spaces; it does not imply support for Separation, DeviceN, Pattern, Indexed, or ICCBased.
+- **Next:** Replace the single-name-only setcolorspace parser with bounded Separation color-space support and a validated tint-transform execution interface.
+
 ## Increment 5298 — PostScript device setcolorspace/setcolor
 
 - [x] Add DeviceGray, DeviceRGB, and DeviceCMYK selection to shared graphics state; default to DeviceGray.

@@ -4131,3 +4131,54 @@ func TestMakeFontShowComposesCurrentTransformationMatrix(t *testing.T) {
 		t.Errorf("recorded text glyph matrix translation = (%g,%g); want zero because text origin is tracked separately", operation.Matrix.TX, operation.Matrix.TY)
 	}
 }
+
+
+func TestCurrentColorSpaceOperatorFromSource(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want string
+	}{
+		{name: "default", source: "currentcolorspace", want: "DeviceGray"},
+		{name: "explicit RGB", source: "[/DeviceRGB] setcolorspace currentcolorspace", want: "DeviceRGB"},
+		{name: "setrgbcolor shorthand", source: "1 0 0 setrgbcolor currentcolorspace", want: "DeviceRGB"},
+		{name: "setgray shorthand", source: "0.5 setgray currentcolorspace", want: "DeviceGray"},
+		{name: "setcmykcolor shorthand", source: "0 0 0 1 setcmykcolor currentcolorspace", want: "DeviceCMYK"},
+		{name: "gsave grestore", source: "[/DeviceRGB] setcolorspace gsave [/DeviceCMYK] setcolorspace grestore currentcolorspace", want: "DeviceRGB"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 128)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("operand stack depth = %d, want one returned color-space array", got)
+			}
+			value, err := context.OperandStack.Peek(0)
+			if err != nil { t.Fatal(err) }
+			if value.Kind != object.ArrayKind { t.Fatalf("result kind = %s, want array", value.Kind) }
+			array, ok := value.Value.(*object.Array)
+			if !ok || array == nil { t.Fatalf("result array payload = %#v", value.Value) }
+			entries, err := array.Values()
+			if err != nil { t.Fatal(err) }
+			if len(entries) != 1 || entries[0].Kind != object.LiteralNameKind || entries[0].Value != test.want {
+				t.Fatalf("currentcolorspace result = %#v; want [/ %s]", entries, test.want)
+			}
+			if got := state.CurrentDeviceColorSpace(); got == 0 {
+				t.Fatal("currentcolorspace changed or invalidated the graphics-state selection")
+			}
+		})
+	}
+}
+

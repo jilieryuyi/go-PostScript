@@ -71,6 +71,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"eoclip", operatorEOClip},
 		{"initclip", operatorInitClip},
 		{"setcolorspace", operatorSetColorSpace},
+		{"currentcolorspace", operatorCurrentColorSpace},
 		{"setcolor", operatorSetColor},
 		{"setrgbcolor", operatorSetRGBColor},
 		{"setcmykcolor", operatorSetCMYKColor},
@@ -1951,6 +1952,29 @@ func interleaveColorImagePlanes(width, height, bits int, planes [3][]byte) ([]by
 		}
 	}
 	return output, nil
+}
+
+func operatorCurrentColorSpace(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: currentcolorspace requires an operand stack")
+	}
+	state, err := graphicsState(context, "currentcolorspace")
+	if err != nil {
+		return err
+	}
+	var name string
+	switch state.CurrentDeviceColorSpace() {
+	case graphics.DeviceGrayColorSpace:
+		name = "DeviceGray"
+	case graphics.DeviceRGBColorSpace:
+		name = "DeviceRGB"
+	case graphics.DeviceCMYKColorSpace:
+		name = "DeviceCMYK"
+	default:
+		return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered an unsupported device color space")
+	}
+	array := psobject.ArrayFrom([]psobject.Object{{Kind: psobject.LiteralNameKind, Value: name}})
+	return context.OperandStack.Push(psobject.Object{Kind: psobject.ArrayKind, Value: array})
 }
 
 func operatorSetColorSpace(context *ExecutionContext) error {
