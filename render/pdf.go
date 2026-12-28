@@ -2361,9 +2361,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		for first < len(body) {
 			if first&4095 == 0 && !checkScanContext() { invalid = true; break }
 			value := body[first]
-			if value == 0 || value == '\\t' || value == '\\n' || value == '\\f' || value == '\\r' || value == ' ' { first++; continue }
+			if value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' ' { first++; continue }
 			if value == '%' {
-				for first < len(body) && body[first] != '\\n' && body[first] != '\\r' {
+				for first < len(body) && body[first] != '\n' && body[first] != '\r' {
 					if first&4095 == 0 && !checkScanContext() { invalid = true; break }
 					first++
 				}
@@ -2378,10 +2378,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			for index <= target && index < len(body) {
 				if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
 				switch body[index] {
-				case 0, '\\t', '\\n', '\\f', '\\r', ' ':
+				case 0, '\t', '\n', '\f', '\r', ' ':
 					index++
 				case '%':
-					for index < len(body) && body[index] != '\\n' && body[index] != '\\r' {
+					for index < len(body) && body[index] != '\n' && body[index] != '\r' {
 						if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
 						index++
 					}
@@ -2391,9 +2391,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					for index < len(body) && nesting > 0 {
 						if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
 						switch body[index] {
-						case '\\\\':
+						case '\\':
 							index++
-							if index < len(body) && body[index] == '\\r' && index+1 < len(body) && body[index+1] == '\\n' { index++ }
+							if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' { index++ }
 						case '(':
 							nesting++
 						case ')':
@@ -2465,7 +2465,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			// Most PDF names are unrelated to the key being searched for.
 			// Decode and compare the cheap name token before running the
 			// syntax-position and top-level dictionary scans, both of which
-			// walk the body prefix and are comparatively expensive.
+			// used to walk the body prefix and were comparatively expensive.
 			end := candidate + 1
 			for end < len(body) && !isPDFDelimiter(body[end]) {
 				if end&4095 == 0 && !checkScanContext() { return -1 }
