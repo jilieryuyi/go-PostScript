@@ -39085,6 +39085,8 @@ func TestValidatePDFType4CalculatorTintFunction(t *testing.T) {
 		{name:"unknown calculator token",body:makeStream([]byte("{ run }"),""),wantErr:true},
 		{name:"tokens after root procedure",body:makeStream([]byte("{ 1 } 2"),""),wantErr:true},
 		{name:"excessive procedure nesting",body:makeStream(deep,""),wantErr:true},
+		{name:"calculator token count limit",body:makeStream([]byte("{ "+strings.Repeat("1 ",4097)+"}"),""),wantErr:true},
+		{name:"calculator token length limit",body:makeStream([]byte("{ "+strings.Repeat("1",129)+" }"),""),wantErr:true},
 		{name:"range arity mismatch",body:plain,components:3,wantErr:true},
 		{name:"unsupported stream filter",body:makeStream([]byte("{ 1 }"),"/Filter /LZWDecode"),wantErr:true},
 	}
