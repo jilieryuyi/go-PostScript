@@ -1,3 +1,10 @@
+## Increment 5210 — ignore stream tokens nested in PDF arrays (2026-12-28)
+
+- PDF stream-token syntax scanning now tracks square-bracket nesting and refuses candidates inside array values.
+- Added a full-PDF regression with an array-contained decoy and corrected classic-xref offsets.
+- Status: FIX AND REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/pdf.go; render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
 ## Increment 5209 — cover stream-token decoys in hexadecimal strings (2026-12-28)
 
 - Added a full-PDF regression for the word stream encoded as hexadecimal bytes inside a dictionary hex string.

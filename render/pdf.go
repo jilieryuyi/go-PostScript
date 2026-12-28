@@ -2276,9 +2276,18 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if target < 0 || target >= len(body) {
 			return false
 		}
+		arrayDepth := 0
 		for index := 0; index <= target; {
 			if index&4095 == 0 && !checkScanContext() { return false }
 			switch body[index] {
+			case '[':
+				arrayDepth++
+				index++
+			case ']':
+				if arrayDepth > 0 {
+					arrayDepth--
+				}
+				index++
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
 					if index&4095 == 0 && !checkScanContext() { return false }
@@ -2331,7 +2340,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					}
 				}
 				if index == target {
-					return true
+					// A stream keyword inside an array is an array value,
+					// not the stream operator following an object's dictionary.
+					return arrayDepth == 0
 				}
 				index++
 			}

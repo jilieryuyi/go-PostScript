@@ -5801,3 +5801,10 @@
 - Repairs classic-xref offsets after inserting the decoy and runs complete PDF resource-object validation, protecting the syntax scanner's hex-string skipping path.
 - Status: REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet remain unexecuted in this GitHub editing session.
+
+## Increment 5210 — ignore stream tokens nested in PDF arrays
+
+- Updated the PDF syntax-position scanner to track nested array depth and reject a `stream` candidate while it is inside an array value.
+- Added an end-to-end generated-PDF regression that inserts a `stream` token inside a nested array in the content-stream dictionary, repairs classic-xref offsets, and validates the complete resource graph.
+- Status: SCANNER FIX AND REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
