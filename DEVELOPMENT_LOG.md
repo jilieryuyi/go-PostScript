@@ -1,3 +1,14 @@
+## 2026-12-29 — Increment 5347: DeviceN PDF image/soft-mask object graph
+
+- Added `TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph` in `render/devicen_image_test.go`.
+- The fixture uses a mixed `[/None /Blue]` DeviceN image with a procedure-backed source that returns complete rows followed by an incomplete row and EOF.
+- The test reads the generated classic xref table, inspects indirect objects, and asserts exactly two image XObjects: one DeviceRGB image and one DeviceGray soft mask.
+- It verifies the RGB image's `/SMask` points to the distinct DeviceGray image object, both objects have the expected dimensions, and the mask has no nested `/SMask`.
+- It also verifies decoded mask samples are opaque for complete rows and transparent for the truncated remainder.
+- Code commits: `60f90abf26e22d2b1007010053b7eed82c75edea` (initial test) and `3547b2663017bb0c151b205172a21e3a07166dbb` (missing-reference guard).
+- Local Go 1.26 checkout is unavailable; gofmt, focused tests, full tests, and vet have not been run. No validation pass is claimed.
+- **Next:** Run the focused structural test and accumulated DeviceN regressions with Go 1.26; then extend resource-reference isolation coverage to multiple images/pages.
+
 ## 2026-12-29 — Increment 5346: packed mixed-/None DeviceN Decode truncation at low bit depths
 
 - Added a 1/2/4-bit matrix for DeviceN colorants `[/None /Blue]`, using Decode `[0 1 0 0.5]` and a tint transform that maps the ordinary colorant into green. Packed source bytes preserve the `/None` tint slot and exercise row-byte padding.
