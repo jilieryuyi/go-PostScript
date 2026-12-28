@@ -15464,14 +15464,11 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 	if got := decodePDFFlateImageStreams(t, output, "/DeviceRGB"); len(got) != 2 {
 		t.Errorf("RGB image stream count = %d; want 2", len(got))
 	} else {
-		want := [][]byte{
-			{10, 20, 30, 40, 50, 60},
-			{70, 80, 90, 100, 110, 120},
-		}
-		for i := range want {
-			if !bytes.Equal(got[i], want[i]) && !bytes.Equal(got[1-i], want[i]) {
-				t.Errorf("RGB image streams %v do not contain expected payload %v", got, want[i])
-			}
+		first := []byte{10, 20, 30, 40, 50, 60}
+		second := []byte{70, 80, 90, 100, 110, 120}
+		if !(bytes.Equal(got[0], first) && bytes.Equal(got[1], second)) &&
+			!(bytes.Equal(got[0], second) && bytes.Equal(got[1], first)) {
+			t.Errorf("RGB image streams = %v; want distinct payloads %v and %v", got, first, second)
 		}
 	}
 	if got := decodePDFFlateImageStreams(t, output, "/DeviceGray"); len(got) != 1 || !bytes.Equal(got[0], alpha) {
