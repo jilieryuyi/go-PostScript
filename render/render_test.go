@@ -15316,6 +15316,38 @@ func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.
 	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", softMask))); got != 1 {
 		t.Fatalf("shared soft-mask object definition count = %d; want 1", got)
 	}
+
+	// The page-local resource name must resolve through that page's own
+	// /XObject dictionary and be the exact operand used by its content stream.
+	contentStream := func(pageNumber int) string {
+		t.Helper()
+		body := objectBody(pageNumber)
+		contentsIndex := strings.Index(body, "/Contents ")
+		if contentsIndex < 0 {
+			t.Fatalf("page %d has no /Contents reference: %s", pageNumber, body)
+		}
+		var contentObject int
+		if _, err := fmt.Sscanf(body[contentsIndex+len("/Contents "):], "%d 0 R", &contentObject); err != nil {
+			t.Fatalf("parse page %d content reference: %v", pageNumber, err)
+		}
+		return objectBody(contentObject)
+	}
+	for _, page := range []struct {
+		object int
+		name   string
+		other  string
+	}{{object: 3, name: "ImA", other: "ImB"}, {object: 5, name: "ImB", other: "ImA"}} {
+		stream := contentStream(page.object)
+		if !strings.Contains(stream, "/"+page.name+" Do") {
+			t.Errorf("page %d content stream does not invoke its local resource /%s: %s", page.object, page.name, stream)
+		}
+		if strings.Contains(stream, "/"+page.other+" Do") {
+			t.Errorf("page %d content stream unexpectedly invokes other page's resource /%s: %s", page.object, page.other, stream)
+		}
+		if got := imageReference(page.object, page.name); got != firstImage {
+			t.Errorf("page %d local resource /%s resolves to object %d; shared image object is %d", page.object, page.name, got, firstImage)
+		}
+	}
 }
 
 func TestBuildVectorPagesPDFReusesOpaqueGrayAndRGBImagesAcrossPages(t *testing.T) {
