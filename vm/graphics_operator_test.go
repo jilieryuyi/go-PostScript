@@ -1966,6 +1966,30 @@ func TestImageMaskOperatorSupportsProcedureDataSource(t *testing.T) {
 	}
 }
 
+func TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(32, 8, 256)
+	if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("1 2 true [1 0 0 1 0 0] { <80> () } imagemask"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+	operations := state.ImageOperations()
+	if len(operations) != 1 { t.Fatalf("image operations = %d; want 1", len(operations)) }
+	pixels := operations[0].Pixels
+	if got := pixels.RGBAAt(0, 0).A; got != 255 { t.Fatalf("complete mask row alpha = %d; want 255", got) }
+	if got := pixels.RGBAAt(0, 1).A; got != 0 { t.Fatalf("missing mask row alpha = %d; want transparent", got) }
+	if got := surface.RGBA().RGBAAt(0, 0).A; got != 255 { t.Fatalf("painted mask row alpha = %d; want 255", got) }
+	if got := surface.RGBA().RGBAAt(0, 1).A; got != 0 { t.Fatalf("unavailable mask row alpha = %d; want 0", got) }
+}
+
 func TestColorImageOperatorSupportsProcedureDataSource(t *testing.T) {
 	tests := []struct {
 		name   string
