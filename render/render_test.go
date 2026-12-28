@@ -38843,6 +38843,8 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 		{name: "SC accepts DeviceRGB components after CS", content: "/DeviceRGB CS 0.1 0.2 0.3 SC"},
 		{name: "sc accepts DeviceCMYK components after cs", content: "/DeviceCMYK cs 0.1 0.2 0.3 0.4 sc"},
 		{name: "stroking and nonstroking color spaces are independent", content: "/DeviceRGB CS /DeviceCMYK cs 0.1 0.2 0.3 SC 0.1 0.2 0.3 0.4 sc"},
+		{name: "q and Q restore stroking and nonstroking color spaces", content: "/DeviceRGB CS /DeviceCMYK cs q /DeviceGray CS /DeviceRGB cs 0.5 SC 0.1 0.2 0.3 sc Q 0.1 0.2 0.3 SC 0.1 0.2 0.3 0.4 sc"},
+		{name: "Q restores DeviceGray color space", content: "/DeviceRGB CS q /DeviceGray CS 0.5 SC Q 0.1 0.2 0.3 SC"},
 		{name: "SC rejects DeviceRGB wrong component count", content: "/DeviceRGB CS 0.1 0.2 SC", wantErr: true},
 		{name: "sc rejects DeviceCMYK wrong component count", content: "/DeviceCMYK cs 0.1 0.2 0.3 sc", wantErr: true},
 		{name: "SC rejects missing components", content: "SC", wantErr: true},
