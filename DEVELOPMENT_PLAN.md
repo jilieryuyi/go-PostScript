@@ -5420,3 +5420,14 @@
 - **Status: SAME-VARIANT CROSS-PAGE DEDUPLICATION REGRESSION ADDED / EXACT-REVISION VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages`.
 - **Validation boundary:** The user's reported full-suite pass applies to the parent revision before this test extension; no result is claimed for Increment 4986.
+
+
+## Increment 5174 — assert distinct font resources in the combined PDF benchmark
+
+- [x] Extend the combined-resource PDF benchmark fixture guard to count canonical font serialization keys (font dictionary semantics plus ToUnicode digest), not only distinct CMaps.
+- [x] Require the shared-resource scenario to produce exactly one canonical font resource and the unique-resource scenario to produce one per page, matching the font-index allocation workload.
+- [x] Keep benchmark page generation, rendering, and output behavior unchanged; this is a fixture-validity guard only.
+- [ ] Run `gofmt -w render/render_test.go`, the combined-resource benchmark with `-benchmem`, focused PDF resource tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: BENCHMARK FIXTURE ASSERTION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkBuildVectorPagesPDFCombinedResources`.
+- **Validation boundary:** GitHub file editing does not execute Go commands; no test, benchmark, vet, or formatting pass is claimed.
