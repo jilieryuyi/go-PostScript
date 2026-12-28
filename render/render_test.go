@@ -21136,11 +21136,13 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	rgbSamples := compressSamples([]byte{0, 0, 0})
 	alphaSamples := compressSamples([]byte{128})
 	var output bytes.Buffer
+	contentPayload := []byte("BT /F1 12 Tf /Im1 Do /GS128 gs ET")
+	contentStream := fmt.Sprintf("<< /Length %d >>\nstream\n%s\nendstream", len(contentPayload), contentPayload)
 	objects := []string{
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /XObject << /Im1 7 0 R >> >> >>",
-		"<< /Length 7 >>\nstream\ncontent\nendstream",
+		"<< /Type /Page /Parent 2 0 R /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> /ExtGState << /GS128 6 0 R >> /XObject << /Im1 7 0 R >> >> >>",
+		contentStream,
 		"<< /Encoding /StandardEncoding /Type /Font /Subtype /Type1 /BaseFont /Helvetica /ToUnicode 9 0 R >>",
 		"<< /Type /ExtGState /ca 0.501961 /CA 0.501961 >>",
 		fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length %d /SMask 8 0 R >>\nstream\n%s\nendstream", len(rgbSamples), string(rgbSamples)),
@@ -21154,6 +21156,7 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	resources := []pdfVectorPageResources{{
 		pageObject: 3, contentObject: 4,
 		fonts: []pdfFontReference{{name: "F1", baseFont: "Helvetica", object: 5, toUnicodeObject: 9, toUnicodeDigest: sha256.Sum256([]byte("cmap")), toUnicode: &pdfToUnicodePayload{payload: []byte("cmap")}}},
+		alphas: []pdfAlphaReference{{value: 128, object: 6}},
 		images: []pdfImageResource{{Name: "Im1", Width: 1, Height: 1, RGB: []byte{0, 0, 0}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}},
 	}}
 	validateFixture := func(pdf []byte) error {
@@ -21247,9 +21250,9 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	// A payload may legitimately contain the bytes "endstream". The
 	// validator must trust the declared /Length boundary rather than scanning
 	// binary or uncompressed stream data for the first matching keyword.
-	contentPayload := []byte("prefix\nendstream\nsuffix")
-	contentBody := fmt.Sprintf("<< /Length %d >>\nstream\n%s\nendstream", len(contentPayload), contentPayload)
-	embeddedEndstream := bytes.Replace(output.Bytes(), []byte("<< /Length 7 >>\nstream\ncontent\nendstream"), []byte(contentBody), 1)
+	embeddedPayload := []byte("prefix\nendstream\nsuffix")
+	contentBody := fmt.Sprintf("<< /Length %d >>\nstream\n%s\nendstream", len(embeddedPayload), embeddedPayload)
+	embeddedEndstream := bytes.Replace(output.Bytes(), []byte(contentStream), []byte(contentBody), 1)
 	if bytes.Equal(embeddedEndstream, output.Bytes()) {
 		t.Fatal("embedded-endstream fixture did not replace the page content stream")
 	}
@@ -21279,6 +21282,22 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 	}
 	if err := validateFixture(emptyFontKey); !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("font dictionary with an empty name key was accepted: %v", err)
+	}
+
+	wrongContentFont := bytes.Replace(output.Bytes(), []byte("/F1 12 Tf"), []byte("/F9 12 Tf"), 1)
+	if err := validateFixture(wrongContentFont); !errors.Is(err, ErrInvalidOptions) ||
+		!strings.Contains(err.Error(), "content references an unavailable font resource") {
+		t.Fatalf("content selecting an undeclared font resource error = %v; want unavailable-font diagnostic", err)
+	}
+	wrongContentImage := bytes.Replace(output.Bytes(), []byte("/Im1 Do"), []byte("/Im9 Do"), 1)
+	if err := validateFixture(wrongContentImage); !errors.Is(err, ErrInvalidOptions) ||
+		!strings.Contains(err.Error(), "content references an unavailable XObject resource") {
+		t.Fatalf("content invoking an undeclared XObject error = %v; want unavailable-XObject diagnostic", err)
+	}
+	wrongContentAlpha := bytes.Replace(output.Bytes(), []byte("/GS128 gs"), []byte("/GS129 gs"), 1)
+	if err := validateFixture(wrongContentAlpha); !errors.Is(err, ErrInvalidOptions) ||
+		!strings.Contains(err.Error(), "content references missing ExtGState resource /GS129") {
+		t.Fatalf("content selecting an undeclared ExtGState error = %v; want missing-resource diagnostic", err)
 	}
 
 	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
