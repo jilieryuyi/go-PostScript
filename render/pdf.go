@@ -4179,7 +4179,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if colorSpaceKeyCount == 1 {
 			colorSpaceDictionary, colorSpaceErr := extractPDFDictionary(resourceDictionary, "ColorSpace")
 			if colorSpaceErr != nil { return fmt.Errorf("page %d: extract /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
-			colorSpaceResources, colorSpaceDefinitions, colorSpaceErr = parsePDFColorSpaceResourceDefinitionsContext(ctx, colorSpaceDictionary)
+			colorSpaceResources, colorSpaceDefinitions, colorSpaceErr = parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorSpaceDictionary, func(number, generation int) ([]byte, error) {
+				if generation != 0 { return nil, ErrInvalidOptions }
+				return objectBody(number)
+			})
 			if colorSpaceErr != nil { return fmt.Errorf("page %d: parse /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
 			for _, definition := range colorSpaceDefinitions {
 				if definition.functionObject == 0 { continue }
