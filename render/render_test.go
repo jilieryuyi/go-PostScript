@@ -28923,6 +28923,21 @@ func TestComparePDFFlateSamplesContextStopsDuringExpansion(t *testing.T) {
 	if ctx.checks!=3 {t.Fatalf("context checked %d times, want 3",ctx.checks)}
 }
 
+func TestComparePDFFlateSamplesContextChecksCancellationAtStreamEnd(t *testing.T) {
+	payload:=[]byte("complete")
+	var compressed bytes.Buffer
+	writer:=zlib.NewWriter(&compressed)
+	if _,err:=writer.Write(payload);err!=nil {t.Fatal(err)}
+	if err:=writer.Close();err!=nil {t.Fatal(err)}
+	// Checks occur before decoding, at the chunk boundary, after the expected
+	// samples, and immediately before the final EOF/checksum read.
+	ctx:=&cancelOnPDFContextCheck{Context:context.Background(),cancelAt:5}
+	if _,_,err:=comparePDFFlateSamplesContext(ctx,compressed.Bytes(),payload);!errors.Is(err,context.Canceled) {
+		t.Fatalf("stream-end comparison error=%v, want context.Canceled",err)
+	}
+	if ctx.checks!=5 {t.Fatalf("context checked %d times, want 5",ctx.checks)}
+}
+
 func TestDecodePDFFlateSamplesContextStopsDuringExpansion(t *testing.T) {
 	var compressed bytes.Buffer
 	writer := zlib.NewWriter(&compressed)
