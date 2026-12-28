@@ -26994,6 +26994,30 @@ func BenchmarkBuildVectorPagesPDFCombinedResources(b *testing.B) {
 						}},
 					}
 				}
+				seenCMaps := make(map[[32]byte]struct{}, pageCount)
+				seenImages := make(map[[32]byte]struct{}, pageCount)
+				seenAlphas := make(map[uint8]struct{}, pageCount)
+				for _, page := range pages {
+					for _, font := range page.fonts {
+						seenCMaps[sha256.Sum256(font.ToUnicode)] = struct{}{}
+					}
+					for _, image := range page.images {
+						seenImages[pdfImageResourceDigestWithColorSpace(
+							image.Width, image.Height, image.ColorSpace, image.RGB, image.Alpha,
+						)] = struct{}{}
+						if len(image.Alpha) > 0 {
+							seenAlphas[image.Alpha[0]] = struct{}{}
+						}
+					}
+				}
+				wantDistinct := 1
+				if unique {
+					wantDistinct = pageCount
+				}
+				if len(seenCMaps) != wantDistinct || len(seenImages) != wantDistinct || len(seenAlphas) != wantDistinct {
+					b.Fatalf("combined-resource benchmark fixture has %d CMaps, %d images, and %d alpha states; want %d of each",
+						len(seenCMaps), len(seenImages), len(seenAlphas), wantDistinct)
+				}
 				b.ReportAllocs()
 				b.ResetTimer()
 				var outputBytes int
