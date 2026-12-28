@@ -5979,3 +5979,16 @@
 - **Status: ESCAPED-BACKSLASH/NESTED-STRING REGRESSION COMMITTED / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Scope:** Test-only lexical regression coverage; production parser behavior unchanged. No Go runtime is available in the GitHub editing session.
+
+
+## Increment 5228 — single-pass unique PDF stream length lookup (2026-12-28)
+
+- [x] Replace the separate top-level `/Length` lookup and duplicate-key count in stream validation with `findUniquePDFDictionaryValueStart`, which locates the value and rejects a second top-level match during one incremental lexical traversal.
+- [x] Preserve lexical filtering for comments, literal strings, hexadecimal strings, arrays, nested dictionaries, and escaped PDF names through the existing dictionary-key position scanner and `pdfNameEquals`.
+- [x] Extend `TestValidatePDFResourceObjectTypes` to accept a hexadecimal-escaped unique top-level `/L#65ngth` key and reject a duplicate where the second spelling is plain `/Length`.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go` and focused PDF resource validation tests.
+- [ ] Run the five-scale repeated-decoy benchmark with `-benchmem` and record actual measurements; no performance numbers are inferred from source inspection.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: SINGLE-PASS STREAM-LENGTH LOOKUP AND ESCAPED-NAME REGRESSION COMMITTED / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `findUniquePDFDictionaryValueStart`; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Scope:** Stream-dictionary /Length validation now performs one key scan instead of a key lookup followed by a separate duplicate-count scan. Runtime behavior and benchmark gains remain unverified until local Go commands run.
