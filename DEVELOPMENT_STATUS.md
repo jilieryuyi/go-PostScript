@@ -1,3 +1,13 @@
+## Increment 5340 — packed DeviceN procedure-source row termination
+
+- [x] Add VM regressions for procedure-backed DeviceN ImageType 1 sources at 1-, 2-, 4-, and 8-bit component depths.
+- [x] Verify packed samples in the complete first row decode to exact RGB values.
+- [x] Verify a partial final row at 4- and 8-bit depths remains transparent; 1- and 2-bit cases verify clean end-of-source after the complete packed row.
+- [ ] Run gofmt, the focused VM test, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: PACKED-BIT-DEPTH REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** No local checkout or Go 1.26 toolchain is available in this runtime; no test pass is claimed.
+- **Boundary:** Two-pixel-wide, two-row, two-colorant DeviceN images with the bounded RGB TintTransform and default per-component Decode. The 4- and 8-bit tests include a non-empty truncated final row. This does not establish all image widths, Decode intervals, color-space families, or real-world EPS compatibility.
+- **Next:** Validate increments 5334–5340 under Go 1.26. Then extend packed short-source tests to grayscale/RGB/CMYK and widths that create non-byte-aligned row padding.
+
 ## Increment 5332 — PDF image/soft-mask sharing semantics (2026-12-28)
 
 - Added TestBuildVectorPagesPDFSharesOnlyIdenticalSoftMasks with three pages.
