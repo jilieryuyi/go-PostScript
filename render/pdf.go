@@ -4168,7 +4168,7 @@ func validatePDFCrossReferenceContext(ctx context.Context, output []byte, offset
 	for number := 1; number < len(offsets); number++ {
 		if ctx != nil && number&255 == 0 { if err := ctx.Err(); err != nil { return err } }
 		offset := offsets[number]
-		if offset < 0 || int64(offset) > 9999999999 {
+		if !validPDFClassicXrefOffset(offset) {
 			return ErrInvalidOptions
 		}
 		digits := appendNumber(int64(offset))
