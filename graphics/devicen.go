@@ -156,6 +156,7 @@ func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate D
 		return ErrInvalidDeviceNColorants
 	}
 	seen := make(map[string]struct{}, len(colorants))
+	allNone := true
 	for _, name := range colorants {
 		if name == "" || name == "All" {
 			return ErrInvalidDeviceNColorants
@@ -163,6 +164,7 @@ func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate D
 		if name == "None" {
 			continue
 		}
+		allNone = false
 		if _, exists := seen[name]; exists {
 			return ErrInvalidDeviceNColorants
 		}
@@ -188,6 +190,10 @@ func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate D
 	if transform == nil {
 		return ErrInvalidDeviceNTintTransform
 	}
+	if allNone {
+		s.separationNoOutput = true
+		return nil
+	}
 
 	input := append([]float64(nil), tints...)
 	output, err := transform(input)
@@ -203,16 +209,22 @@ func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate D
 		}
 	}
 
+	var paintErr error
 	switch alternate {
 	case DeviceNAlternateGray:
-		return s.SetGray(output[0])
+		paintErr = s.SetGray(output[0])
 	case DeviceNAlternateRGB:
-		return s.SetRGB(output[0], output[1], output[2])
+		paintErr = s.SetRGB(output[0], output[1], output[2])
 	case DeviceNAlternateCMYK:
-		return s.SetCMYK(output[0], output[1], output[2], output[3])
+		paintErr = s.SetCMYK(output[0], output[1], output[2], output[3])
 	default:
 		return ErrInvalidDeviceNAlternate
 	}
+	if paintErr != nil {
+		return paintErr
+	}
+	s.separationNoOutput = false
+	return nil
 }
 
  
@@ -250,8 +262,11 @@ func (s *State) SetDeviceNColorSpaceProgram(colorants []string, alternate Device
 	if len(colorants) == 0 || len(colorants) > 16 { return ErrInvalidDeviceNColorants }
 	if transform == nil { return ErrInvalidDeviceNTintTransform }
 	seen := make(map[string]struct{}, len(colorants))
+	allNone := true
 	for _, name := range colorants {
-		if name == "" || name == "All" || name == "None" { return ErrInvalidDeviceNColorants }
+		if name == "" || name == "All" { return ErrInvalidDeviceNColorants }
+		if name == "None" { continue }
+		allNone = false
 		if _, exists := seen[name]; exists { return ErrInvalidDeviceNColorants }
 		seen[name] = struct{}{}
 	}
@@ -281,7 +296,7 @@ func (s *State) SetDeviceNColorSpaceProgram(colorants []string, alternate Device
 		TintProgramAvailable: programAvailable,
 	}
 	s.separationColorSpace = nil
-	s.separationNoOutput = false
+	s.separationNoOutput = allNone
 	return nil
 }
 
