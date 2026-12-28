@@ -1,3 +1,14 @@
+## Increment 5257 — cover CRLF PDF stream terminators and xref integrity
+
+- [x] Extend the existing soft-mask stream-boundary regression with a valid CRLF terminator case.
+- [x] Insert CR immediately before LF while preserving the declared payload length and binary stream bytes.
+- [x] Recalculate downstream indirect-object offsets, rewrite fixed-width classic xref entries, and update startxref.
+- [x] Exercise the complete PDF resource-object validator against the mutated document.
+- [ ] Run gofmt, the focused soft-mask stream-boundary test, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: CRLF STREAM-TERMINATOR REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.** No formatting or test pass is claimed.
+- **Code:** render/render_test.go, TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength.
+- **Next:** Review content-stream validation boundaries and malformed token handling.
+
 ## Increment 5209 — exact raster PDF resource counts under digest collisions
 
 - [x] Identify that digest-map key counts are not equivalent to canonical PDF object counts: a single digest bucket can contain multiple distinct resources after full-pixel collision checks.
