@@ -1,3 +1,12 @@
+## Increment 5311 — repair deferred DeviceCMYK image continuation
+
+- [x] Allow four-channel DeviceCMYK image descriptors through execution-marker validation.
+- [x] Exercise procedure-backed DeviceCMYK using packed 12-bit samples, covering the deferred source and CMYK-to-RGB conversion together.
+- [ ] Extend procedure-source handling for premature end-of-data and verify that incomplete image regions remain unpainted.
+- [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Boundary:** This increment fixes continuation validation; early-EOF partial-image painting remains a follow-up.
+
 ## Increment 5310 — support DeviceCMYK ImageType 1 images
 
 - [x] Infer four image components from explicit `/ColorSpace /DeviceCMYK` and the active DeviceCMYK color space; ImageType 1 accepts DeviceGray, DeviceRGB, DeviceCMYK, and bounded DeviceN.
