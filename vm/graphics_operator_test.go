@@ -4903,3 +4903,45 @@ func TestSeparationTintProcedureRejectsUnsafeOperator(t *testing.T) {
 		t.Fatalf("unsafe TintTransform error = %v; want %v", err, ErrUndefined)
 	}
 }
+
+
+func TestDeviceNNoneColorantsFromSource(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want color.RGBA
+	}{
+		{
+			name: "repeated None positions remain in TintTransform input",
+			source: "[/DeviceN [/None /None /Cyan] /DeviceRGB { pop pop pop 0.2 0.4 0.6 }] setcolorspace 0.2 0.4 0.6 setcolor 0 0 moveto 1 0 lineto 1 1 lineto 0 1 lineto closepath fill",
+			want: color.RGBA{R: 51, G: 102, B: 153, A: 255},
+		},
+		{
+			name: "all None colorants produce no paint",
+			source: "[/DeviceN [/None /None] /DeviceRGB { pop pop 1 0 0 }] setcolorspace 0.2 0.8 setcolor 0 0 moveto 1 0 lineto 1 1 lineto 0 1 lineto closepath fill",
+			want: color.RGBA{},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 8, 512)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("execute DeviceN source: %v", err) }
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("DeviceN /None pixel = %+v; want %+v", got, test.want)
+			}
+			if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len()) }
+		})
+	}
+}
