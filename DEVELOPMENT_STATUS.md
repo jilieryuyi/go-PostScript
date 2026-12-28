@@ -7260,3 +7260,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added regressions for nonzero DeviceN tint-function generations, missing child function objects, nonzero child generations, and cyclic FunctionType 3 function graphs.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Source and documentation are committed and read-back verified. Go 1.23.2 is installed while the project requires Go 1.26; no local checkout is available, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Implement strict parsing for the optional DeviceN attributes dictionary, initially supporting /Subtype and /Colorants with bounded and duplicate-safe validation.
+
+
+## 2026-12-28 — Increment 5288: DeviceN attributes dictionary
+
+- Extended the color-space array parser to recognize bounded inline dictionaries and implemented a strict DeviceN attributes subset.
+- Required `/Subtype /DeviceN`; added optional `/Colorants` mappings to validated Separation definitions, with key/name consistency checks against the DeviceN colorant list.
+- Rejected duplicate and unknown attribute keys, malformed dictionaries, unsupported Process/MixingHints semantics, and invalid Colorants values. Added parser tests and fuzz seeds.
+- **Known follow-up:** nested Colorants Separation Tint Function objects are structurally validated but still need to be registered with the page-level object-role ownership checks.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Go 1.23.2 is installed while the project requires Go 1.26; no local checkout is available, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
+- **Next:** Add nested Colorants Tint Function object-role validation and complete PDF object-table integration fixtures.
