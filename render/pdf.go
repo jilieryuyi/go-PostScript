@@ -1729,6 +1729,22 @@ func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, 
 	}
 }
 
+// validatePDFSeparationTintFunctionObjectContext validates the referenced
+// function dictionary's unique FunctionType entry. Function execution is
+// outside this structural resource validator.
+func validatePDFSeparationTintFunctionObjectContext(body []byte) error {
+	if countPDFDictionaryKeys(body, "FunctionType") != 1 { return ErrInvalidOptions }
+	start, found := findUniquePDFDictionaryValueStart(body, "FunctionType")
+	if !found || start >= len(body) { return ErrInvalidOptions }
+	end := start
+	for end < len(body) && body[end] >= '0' && body[end] <= '9' { end++ }
+	if end == start { return ErrInvalidOptions }
+	switch string(body[start:end]) {
+	case "0", "2", "3", "4": return nil
+	default: return ErrInvalidOptions
+	}
+}
+
 func parsePDFColorSpaceResourceDefinitionsContext(ctx context.Context, dictionary []byte) (map[string]string,map[string]pdfColorSpaceDefinition,error) {
 	aliases:=make(map[string]string)
 	definitions:=make(map[string]pdfColorSpaceDefinition)
@@ -4135,16 +4151,8 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			for _, definition := range colorSpaceDefinitions {
 				if definition.functionObject == 0 { continue }
 				functionBody, functionErr := objectBody(definition.functionObject)
-				if functionErr != nil || countPDFDictionaryKeys(functionBody, "FunctionType") != 1 {
+				if functionErr != nil || validatePDFSeparationTintFunctionObjectContext(functionBody) != nil {
 					return fmt.Errorf("page %d Separation tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
-				}
-				functionTypeStart, found := findUniquePDFDictionaryValueStart(functionBody, "FunctionType")
-				functionTypeEnd := functionTypeStart
-				for functionTypeEnd < len(functionBody) && functionBody[functionTypeEnd] >= '0' && functionBody[functionTypeEnd] <= '9' { functionTypeEnd++ }
-				functionType := ""
-				if found && functionTypeEnd > functionTypeStart { functionType = string(functionBody[functionTypeStart:functionTypeEnd]) }
-				if !found || (functionType != "0" && functionType != "2" && functionType != "3" && functionType != "4") {
-					return fmt.Errorf("page %d Separation tint function object %d has unsupported FunctionType: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
 				}
 			}
 		}
