@@ -6852,3 +6852,8 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - Both PDF serializers now reserve the exact xref/trailer suffix capacity before appending it. Bounded vector output enforces `MaxOutputBytes` during reservation, with overflow-safe size calculation and regression coverage.
 - The user reported `go test ./... -json -timeout=300s` and `go vet ./...` passing on the preceding revision. Exact-revision formatting, focused tests, full suite, vet, and allocation benchmarks for this increment remain pending.
+
+
+## 2026-12-28 — Raster PDF validation index reuse
+
+- Raster PDF object-boundary and reference validation now share one sorted extent index, matching the vector backend and avoiding duplicate index construction/sorting. User-reported full tests and vet passed on the preceding revision; exact-revision formatting, tests, and vet remain pending.
