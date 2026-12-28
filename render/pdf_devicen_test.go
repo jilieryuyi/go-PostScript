@@ -263,8 +263,13 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			_, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), []byte(test.input), 0, resolve)
+			definition, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), []byte(test.input), 0, resolve)
 			if (err != nil) != test.wantErr { t.Fatalf("parse error=%v wantErr=%t", err, test.wantErr) }
+			if !test.wantErr && test.name == "matching separation colorant" {
+				if len(definition.attributeFunctions) != 1 || definition.attributeFunctions[0].functionObject != 20 {
+					t.Fatalf("nested Colorants Tint Function reference was not retained: %#v", definition.attributeFunctions)
+				}
+			}
 		})
 	}
 }
