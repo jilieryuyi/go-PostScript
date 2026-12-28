@@ -19,7 +19,7 @@
 - [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No test or formatting pass is claimed.
 - **Reference:** Adobe PostScript Language Reference, third edition, section 4.8 states /None never produces visible output and ignores alternateSpace/tintTransform for painting.
-- **Boundary:** /All remains unsupported; DeviceN PostScript color-space array execution remains future work.
+- **Boundary:** /All remains unsupported. DeviceN PostScript color-space arrays are implemented in Increment 5307.
 
 ## Increment 5305 — preserve Separation descriptors through currentcolorspace
 
@@ -30,7 +30,7 @@
 - [x] Add a `gsave/grestore` regression proving a temporary Separation selection does not leak after restoration.
 - [ ] Run `gofmt`, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source editing does not execute Go commands; no formatting, test, or vet pass is claimed.
-- **Boundary:** This round-trip preserves only the deliberately restricted arithmetic TintTransform subset. Arbitrary PostScript procedures, DeviceN, Pattern, Indexed, and ICCBased execution remain unsupported.
+- **Boundary:** This round-trip preserves only the deliberately restricted arithmetic TintTransform subset. Arbitrary PostScript procedures, Pattern, Indexed, and ICCBased execution remain unsupported; the bounded DeviceN subset is implemented in Increment 5307.
 
 ## Increment 5304 — parse Separation arrays with a restricted TintTransform evaluator
 
