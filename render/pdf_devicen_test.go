@@ -278,7 +278,7 @@ func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
 	}
 	for _, input := range tests {
 		t.Run(input, func(t *testing.T) {
-			if err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil); err == nil {
+			if _, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil); err == nil {
 				t.Fatalf("malformed or unsupported attributes dictionary %q was accepted", input)
 			}
 		})
