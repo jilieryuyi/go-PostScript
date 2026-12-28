@@ -4192,8 +4192,8 @@ func TestCurrentColorSpacePreservesSeparationDescriptorFromSource(t *testing.T) 
 		wantColorant string
 		wantPixel color.RGBA
 	}{
-		{name: "round trip gray tint transform", source: "[/Separation /SpotGray /DeviceGray { 1 exch sub }] setcolorspace currentcolorspace setcolorspace 0.25 setcolor", wantColorant: "SpotGray", wantPixel: color.RGBA{R: 191, G: 191, B: 191, A: 255}},
-		{name: "round trip RGB arithmetic transform", source: "[/Separation /SpotRGB /DeviceRGB { dup 0.5 mul exch 0 exch }] setcolorspace currentcolorspace setcolorspace 0.5 setcolor", wantColorant: "SpotRGB", wantPixel: color.RGBA{R: 64, B: 128, A: 255}},
+		{name: "round trip gray tint transform", source: "[/Separation /SpotGray /DeviceGray { 1 exch sub }] setcolorspace currentcolorspace setcolorspace 0.25 setcolor 0 0 1 1 rectfill", wantColorant: "SpotGray", wantPixel: color.RGBA{R: 191, G: 191, B: 191, A: 255}},
+		{name: "round trip RGB arithmetic transform", source: "[/Separation /SpotRGB /DeviceRGB { dup 0.5 mul exch 0 exch }] setcolorspace currentcolorspace setcolorspace 0.5 setcolor 0 0 1 1 rectfill", wantColorant: "SpotRGB", wantPixel: color.RGBA{R: 64, B: 128, A: 255}},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -4358,8 +4358,8 @@ func TestSeparationColorSpaceArrayAndTintProcedureFromSource(t *testing.T) {
 		source string
 		want color.RGBA
 	}{
-		{name: "gray complement", source: "[/Separation /SpotGray /DeviceGray { 1 exch sub }] setcolorspace 0.25 setcolor", want: color.RGBA{R:191,G:191,B:191,A:255}},
-		{name: "rgb arithmetic", source: "[/Separation /SpotRGB /DeviceRGB { dup 0.5 mul exch 0 exch }] setcolorspace 0.5 setcolor", want: color.RGBA{R:64,B:128,A:255}},
+		{name: "gray complement", source: "[/Separation /SpotGray /DeviceGray { 1 exch sub }] setcolorspace 0.25 setcolor 0 0 1 1 rectfill", want: color.RGBA{R:191,G:191,B:191,A:255}},
+		{name: "rgb arithmetic", source: "[/Separation /SpotRGB /DeviceRGB { dup 0.5 mul exch 0 exch }] setcolorspace 0.5 setcolor 0 0 1 1 rectfill", want: color.RGBA{R:64,B:128,A:255}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
