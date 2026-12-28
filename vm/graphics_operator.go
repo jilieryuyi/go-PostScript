@@ -1962,6 +1962,45 @@ func operatorCurrentColorSpace(context *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if descriptor, ok := state.CurrentSeparationColorSpace(); ok {
+		var alternate string
+		switch descriptor.Alternate {
+		case graphics.DeviceNAlternateGray:
+			alternate = "DeviceGray"
+		case graphics.DeviceNAlternateRGB:
+			alternate = "DeviceRGB"
+		case graphics.DeviceNAlternateCMYK:
+			alternate = "DeviceCMYK"
+		default:
+			return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered an unsupported Separation alternate space")
+		}
+		if len(descriptor.TintProgram) > separationTintProcedureStepLimit {
+			return ErrExecutionLimit
+		}
+		procedure := make([]psobject.Object, 0, len(descriptor.TintProgram))
+		for _, instruction := range descriptor.TintProgram {
+			if instruction.IsNumber {
+				if math.IsNaN(instruction.Number) || math.IsInf(instruction.Number, 0) {
+					return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered a non-finite TintTransform number")
+				}
+				procedure = append(procedure, psobject.Object{Kind: psobject.RealKind, Value: instruction.Number})
+				continue
+			}
+			switch instruction.Operator {
+			case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt":
+				procedure = append(procedure, psobject.Object{Kind: psobject.NameKind, Value: instruction.Operator, Executable: true})
+			default:
+				return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered an invalid TintTransform instruction")
+			}
+		}
+		array := psobject.ArrayFrom([]psobject.Object{
+			{Kind: psobject.LiteralNameKind, Value: "Separation"},
+			{Kind: psobject.LiteralNameKind, Value: descriptor.Colorant},
+			{Kind: psobject.LiteralNameKind, Value: alternate},
+			{Kind: psobject.ProcedureKind, Children: procedure},
+		})
+		return context.OperandStack.Push(psobject.Object{Kind: psobject.ArrayKind, Value: array})
+	}
 	var name string
 	switch state.CurrentDeviceColorSpace() {
 	case graphics.DeviceGrayColorSpace:
@@ -2118,7 +2157,23 @@ func operatorSetColorSpace(context *ExecutionContext) error {
 	state, err := graphicsState(context, "setcolorspace")
 	if err != nil { return err }
 	transform := func(tint float64) ([]float64, error) { return evaluateSeparationTintProcedure(procedure, tint) }
-	if err := state.SetSeparationColorSpace(colorant, alternate, transform); err != nil {
+	program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
+	for _, instruction := range procedure.Children {
+		if instruction.Kind == psobject.IntegerKind || instruction.Kind == psobject.RealKind {
+			number, ok := numeric(instruction)
+			if !ok || math.IsNaN(number) || math.IsInf(number, 0) {
+				return postScriptLanguageError(ErrTypeCheck, "TintTransform contains an invalid number")
+			}
+			program = append(program, graphics.SeparationTintInstruction{Number: number, IsNumber: true})
+			continue
+		}
+		name, ok := instruction.Value.(string)
+		if instruction.Kind != psobject.NameKind || !instruction.Executable || !ok {
+			return postScriptLanguageError(ErrTypeCheck, "TintTransform contains an unsupported object")
+		}
+		program = append(program, graphics.SeparationTintInstruction{Operator: name})
+	}
+	if err := state.SetSeparationColorSpaceProgram(colorant, alternate, transform, program); err != nil {
 		return postScriptLanguageError(ErrRangeCheck, err.Error())
 	}
 	_, _ = stack.Pop()
