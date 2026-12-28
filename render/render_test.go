@@ -17531,6 +17531,52 @@ func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T)
 }
 
 
+func TestPDFImageResourceDigestMatchesLegacyCompositeHash(t *testing.T) {
+	sampleDigest := sha256.Sum256([]byte("sample-plane"))
+	alphaDigest := sha256.Sum256([]byte("alpha-plane"))
+	for _, testCase := range []struct {
+		name      string
+		color     graphics.ImageColorSpace
+		hasAlpha  bool
+	}{
+		{name: "opaque RGB", color: graphics.ImageColorSpaceRGB},
+		{name: "alpha RGB", color: graphics.ImageColorSpaceRGB, hasAlpha: true},
+		{name: "opaque gray", color: graphics.ImageColorSpaceGray},
+		{name: "alpha gray", color: graphics.ImageColorSpaceGray, hasAlpha: true},
+	} {
+		t.Run(testCase.name, func(t *testing.T) {
+			var payload [81]byte
+			binary.LittleEndian.PutUint64(payload[0:8], 17)
+			binary.LittleEndian.PutUint64(payload[8:16], 9)
+			if testCase.hasAlpha {
+				payload[16] = 1
+			}
+			copy(payload[17:49], sampleDigest[:])
+			length := 49
+			if testCase.hasAlpha {
+				copy(payload[49:81], alphaDigest[:])
+				length = 81
+			}
+			legacyHash := sha256.New()
+			_, _ = legacyHash.Write(payload[:length])
+			var want [32]byte
+			copy(want[:], legacyHash.Sum(nil))
+			if testCase.color != graphics.ImageColorSpaceRGB {
+				var colorPayload [33]byte
+				colorPayload[0] = byte(testCase.color)
+				copy(colorPayload[1:], want[:])
+				legacyHash = sha256.New()
+				_, _ = legacyHash.Write(colorPayload[:])
+				copy(want[:], legacyHash.Sum(nil))
+			}
+			got := pdfImageResourceDigestFromDigests(17, 9, testCase.color, sampleDigest, alphaDigest, testCase.hasAlpha)
+			if got != want {
+				t.Fatalf("digest = %x, want legacy digest %x", got, want)
+			}
+		})
+	}
+}
+
 // TestPDFImageRenderingDigestSeparatesInterpolationSemantics verifies that
 // otherwise identical PDF image samples use distinct resource-index keys
 // when their interpolation behavior differs.
