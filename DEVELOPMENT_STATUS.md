@@ -1,3 +1,11 @@
+## Increment 5326 — offset-page image matrix cross-check (2026-12-28)
+
+- Strengthened the existing two-page fixture whose HiRes page boxes lie outside the document box on negative and positive coordinates.
+- For each page, the regression now composes the SVG outer page translation with the image's six-component matrix, converts from SVG's downward-positive coordinates to PDF coordinates, applies source image sample scaling, and compares all six components with the PDF image placement matrix.
+- This closes a gap in the previous fixture, which checked the presence of page translations and image resources but did not compare their composed placement numerically across vector backends.
+- Status: ASSERTION ADDED / LOCAL VALIDATION PENDING. Go 1.26 focused/full tests remain required.
+- Next: run the focused test and inspect any matrix mismatch before changing renderer code.
+
 ## Increment 5325 — rotated non-uniform image transform regression (2026-12-28)
 
 - Added a standalone EPS integration fixture with a quarter-turn and unequal axis scales, independent of the existing shear-only fixture.
