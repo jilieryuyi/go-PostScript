@@ -1,3 +1,11 @@
+## Increment 5219 — require EOL before PDF payload boundary (2026-12-28)
+
+- Later candidate scanning is blocked only after a top-level `stream` token with an immediate CR, LF, or CRLF delimiter. A top-level non-EOL token no longer hides the real stream operator.
+- Extended `TestPDFStreamKeywordSearchSkipsNestedDictionaryDecoy` to cover both a nested dictionary decoy and a top-level non-EOL decoy before the real stream operator; xref offsets account for both inserted fragments.
+- Status: BOUNDARY FIX AND REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: `render/pdf.go`; `render/context_cancel_test.go`.
+- No Go commands or CI checks were run in this editing session.
+
 ## Increment 5218 — incremental PDF stream syntax scanning (2026-12-28)
 - Payload-boundary tracking applies only to a top-level stream token; nested array/dictionary decoys do not block the real stream operator.
 
