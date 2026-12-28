@@ -1957,7 +1957,7 @@ func validatePDFTintFunctionObjectGraphContext(ctx context.Context, body []byte,
 
 func isPDFCalculatorFunctionOperator(token string) bool {
 	switch token {
-	case "abs","add","and","atan","bitshift","ceiling","cos","cvi","cvr","div","eq","exp","false","floor","ge","gt","idiv","if","ifelse","index","le","ln","log","lt","mod","mul","ne","neg","not","or","pop","roll","round","sin","sqrt","sub","true","truncate","xor","copy","dup","exch":
+	case "abs","add","and","atan","bitshift","ceiling","cos","cvi","cvr","div","eq","exp","false","floor","ge","gt","idiv","if","ifelse","le","ln","log","lt","mod","mul","ne","neg","not","or","pop","round","sin","sqrt","sub","true","truncate","xor","dup","exch":
 		return true
 	default:
 		return false
@@ -2104,6 +2104,12 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 		return "invalid"
 	}
 	compatible := func(left, right node) bool { leftKind, rightKind := kindOf(left), kindOf(right); return leftKind != "invalid" && rightKind != "invalid" && (leftKind == rightKind || (leftKind == "number" || leftKind == "integer") && (rightKind == "number" || rightKind == "integer")) }
+	merge := func(left, right node) node {
+		if kindOf(left) == "integer" && kindOf(right) == "number" || kindOf(left) == "number" && kindOf(right) == "integer" {
+			return node{token: "#number"}
+		}
+		return left
+	}
 	var execute func([]node, []node) ([]node, error)
 	execute = func(nodes, initial []node) ([]node, error) {
 		stack := append([]node(nil), initial...)
@@ -2143,8 +2149,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 					after, runErr := execute(values[1].procedure, before)
 					if runErr != nil { return nil, runErr }
 					if len(after) != len(before) { return nil, ErrInvalidOptions }
-					for i := range before { if !compatible(before[i], after[i]) { return nil, ErrInvalidOptions } }
-					for i := range stack { stack[i] = before[i] }
+					for i := range before { if !compatible(before[i], after[i]) { return nil, ErrInvalidOptions }; stack[i] = merge(before[i], after[i]) }
 					continue
 				}
 				if !values[1].isProcedure || !values[2].isProcedure { return nil, ErrInvalidOptions }
@@ -2155,6 +2160,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 				if len(left) != len(right) { return nil, ErrInvalidOptions }
 				for i := range left {
 					if !compatible(left[i], right[i]) { return nil, ErrInvalidOptions }
+					left[i] = merge(left[i], right[i])
 				}
 				stack = left
 			case "abs", "ceiling", "cos", "floor", "ln", "log", "neg", "round", "sin", "sqrt", "truncate":
