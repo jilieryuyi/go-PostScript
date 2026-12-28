@@ -1757,6 +1757,8 @@ func parsePDFColorSpaceFunctionNumberArrayContext(ctx context.Context, body []by
 }
 
 func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
+	if len(body)>1<<20{return ErrInvalidOptions}
+	if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
 	readArray:=func(key string)([]float64,bool,error){
 		start,found:=findUniquePDFDictionaryValueStart(body,key)
 		if !found{return nil,false,nil}
@@ -1784,7 +1786,7 @@ func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outpu
 	return nil
 }
 
-func validatePDFSeparationTintFunctionObjectContext(body []byte, alternateComponents ...int) error {
+func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []byte, alternateComponents ...int) error {
 	start, found := findUniquePDFDictionaryValueStart(body, "FunctionType")
 	if !found || start >= len(body) { return ErrInvalidOptions }
 	end := start
@@ -1795,7 +1797,7 @@ func validatePDFSeparationTintFunctionObjectContext(body []byte, alternateCompon
 	case "2":
 		components:=1
 		if len(alternateComponents)>0&&alternateComponents[0]>0{components=alternateComponents[0]}
-		return validatePDFType2TintFunctionContext(nil,body,components)
+		return validatePDFType2TintFunctionContext(ctx,body,components)
 	default: return ErrInvalidOptions
 	}
 }
@@ -4242,7 +4244,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			for _, definition := range colorSpaceDefinitions {
 				if definition.functionObject == 0 { continue }
 				functionBody, functionErr := objectBody(definition.functionObject)
-				if functionErr != nil || validatePDFSeparationTintFunctionObjectContext(functionBody, definition.alternateComponents) != nil {
+				if functionErr != nil || validatePDFSeparationTintFunctionObjectContext(ctx, functionBody, definition.alternateComponents) != nil {
 					return fmt.Errorf("page %d Separation tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
 				}
 			}
