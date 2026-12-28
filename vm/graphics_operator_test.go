@@ -4256,6 +4256,19 @@ func TestDeviceNColorSpaceSetColorAndCurrentColorSpaceFromSource(t *testing.T) {
 }
 
 
+func TestDeviceNSetColorSpaceInitializesFullTintColor(t *testing.T) {
+	surface, err := raster.NewSurface(1,1); if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(32,16,1000); if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(ctx,NewStandardOperatorRegistry(),128); if err != nil { t.Fatal(err) }
+	source := "[/DeviceN [/Cyan /Magenta] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 0 0 1 1 rectfill"
+	parsed, err := parser.ParseSource([]byte(source)); if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute default DeviceN color: %v",err) }
+	if got := surface.RGBA().RGBAAt(0,0); got != (color.RGBA{G:255,A:255}) { t.Fatalf("default DeviceN paint=%+v; want full tint transform output",got) }
+}
+
 func TestDeviceNSetColorRequiresEveryTintOperand(t *testing.T) {
 	surface, err := raster.NewSurface(1,1); if err != nil { t.Fatal(err) }
 	state, err := graphics.NewState(surface); if err != nil { t.Fatal(err) }
