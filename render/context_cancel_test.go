@@ -565,3 +565,31 @@ func TestPDFDictionaryCommentScanHonorsCancellation(t *testing.T) {
 		t.Fatalf("context Err checks = %d; want cancellation inside the large dictionary comment", ctx.checks)
 	}
 }
+
+
+func TestPDFTriviaScannerHonorsCancellationInsideLongComment(t *testing.T) {
+	data := append([]byte("%"), bytes.Repeat([]byte("x"), 32*1024)...)
+	data = append(data, '\n', '/', 'K', 'e', 'y')
+	ctx := &cancelAfterErrChecksContext{Context: context.Background(), cancelAfter: 2}
+	_, err := skipPDFTriviaContext(ctx, data, 0, len(data))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF trivia scan error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("Context Err checks = %d; want 2", ctx.checks)
+	}
+}
+
+func TestPDFDirectLengthParserHonorsCancellationInsideComment(t *testing.T) {
+	data := append([]byte("123 %"), bytes.Repeat([]byte("x"), 32*1024)...)
+	data = append(data, '\n')
+	data = append(data, []byte("/Filter /FlateDecode >>")...)
+	ctx := &cancelAfterErrChecksContext{Context: context.Background(), cancelAfter: 2}
+	_, _, err := parsePDFDirectLengthContext(ctx, data, 0, len(data))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF direct length parser error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("Context Err checks = %d; want 2", ctx.checks)
+	}
+}
