@@ -854,6 +854,13 @@ func (s *State) DrawColorImageBitsWithDecodeAndInterpolation(width, height, bits
 }
 
 // DrawDeviceNImageBitsWithDecodeAndInterpolation paints packed samples using a DeviceN descriptor.
+// DrawCMYKImageBitsWithDecodeAndInterpolation paints interleaved DeviceCMYK
+// image samples after applying one Decode pair to each component. Pixels are
+// converted to RGB for the shared raster and document image backends.
+func (s *State) DrawCMYKImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool) error {
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 4, decode, interpolate, nil)
+}
+
 func (s *State) DrawDeviceNImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool, descriptor DeviceNColorSpace) error {
 	if len(descriptor.Colorants) == 0 || len(descriptor.Colorants) > 16 || descriptor.TintTransform == nil { return ErrInvalidDeviceNColorants }
 	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, len(descriptor.Colorants), decode, interpolate, &descriptor)
@@ -964,11 +971,20 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 				value, err := sampleAt(0)
 				if err != nil { return err }
 				pixels.SetRGBA(x, y, color.RGBA{R: value, G: value, B: value, A: 255})
-			} else {
+			} else if channels == 3 {
 				red, err := sampleAt(0); if err != nil { return err }
 				green, err := sampleAt(1); if err != nil { return err }
 				blue, err := sampleAt(2); if err != nil { return err }
 				pixels.SetRGBA(x, y, color.RGBA{R: red, G: green, B: blue, A: 255})
+			} else if channels == 4 {
+				cyan, err := sampleAt(0); if err != nil { return err }
+				magenta, err := sampleAt(1); if err != nil { return err }
+				yellow, err := sampleAt(2); if err != nil { return err }
+				black, err := sampleAt(3); if err != nil { return err }
+				convert := func(component uint8) uint8 {
+					return uint8(math.Round(float64(255-component) * float64(255-black) / 255))
+				}
+				pixels.SetRGBA(x, y, color.RGBA{R: convert(cyan), G: convert(magenta), B: convert(yellow), A: 255})
 			}
 		}
 	}
@@ -992,7 +1008,7 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
 
 	colorSpace := ImageColorSpaceGray
-	if channels == 3 || deviceN != nil {
+	if channels == 3 || channels == 4 || deviceN != nil {
 		// DeviceN samples have already passed through their alternate space
 		// and are stored as converted RGB pixels in the image snapshot.
 		colorSpace = ImageColorSpaceRGB
