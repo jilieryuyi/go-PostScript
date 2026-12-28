@@ -1662,8 +1662,35 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 			values = append(values, pdfColorSpaceArrayValue{kind:"name", text:string(decoded)})
 			continue
 		}
+		if data[index] == '<' && index+1 < len(data) && data[index+1] == '<' {
+			begin := index
+			depth := 0
+			for index < len(data) {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, index, err } }
+				if data[index] == '%' {
+					for index < len(data) && data[index] != '\\n' && data[index] != '\\r' { index++ }
+					continue
+				}
+				if data[index] == '<' && index+1 < len(data) && data[index+1] == '<' {
+					depth++
+					index += 2
+					continue
+				}
+				if data[index] == '>' && index+1 < len(data) && data[index+1] == '>' {
+					depth--
+					index += 2
+					if depth == 0 { break }
+					if depth < 0 { return nil, index, ErrInvalidOptions }
+					continue
+				}
+				if data[index] == '(' || data[index] == '{' { return nil, index, ErrInvalidOptions }
+				index++
+			}
+			if depth != 0 { return nil, index, ErrInvalidOptions }
+			values = append(values, pdfColorSpaceArrayValue{kind:"dictionary", text:string(data[begin:index])})
+			continue
+		}
 		if data[index] == '<' {
-			if index+1 < len(data) && data[index+1] == '<' { return nil, index, ErrInvalidOptions }
 			index++
 			nibbles := make([]byte, 0, 64)
 			for index < len(data) && data[index] != '>' {
@@ -1793,17 +1820,18 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 		if len(values)!=4||values[1].kind!="name"||values[2].kind!="name"||values[3].kind!="reference"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		components,ok:=deviceComponents(values[2].text)
 		if !ok || values[3].generation != 0{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
-		return pdfColorSpaceDefinition{kind:"/Separation",components:1,alternateComponents:components,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
+		return pdfColorSpaceDefinition{kind:"/Separation",components:1,colorants:[]string{values[1].text},alternateComponents:components,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
 	case "DeviceN":
-		// DeviceN's fifth attributes-dictionary element is not interpreted yet.
-		// Accept only the four-element form whose colorants, alternate device
-		// space, and generation-zero tint-function reference can be validated.
-		if len(values)!=4 || values[1].kind!="names" || values[2].kind!="name" || values[3].kind!="reference" || values[3].generation!=0 {
+		if (len(values)!=4 && len(values)!=5) || values[1].kind!="names" || values[2].kind!="name" || values[3].kind!="reference" || values[3].generation!=0 {
 			return pdfColorSpaceDefinition{},end,ErrInvalidOptions
 		}
 		alternateComponents,ok:=deviceComponents(values[2].text)
 		if !ok || len(values[1].names)<1 || len(values[1].names)>16 {
 			return pdfColorSpaceDefinition{},end,ErrInvalidOptions
+		}
+		if len(values)==5 {
+			if values[4].kind!="dictionary" { return pdfColorSpaceDefinition{},end,ErrInvalidOptions }
+			if err:=validatePDFDeviceNAttributesDictionaryContext(ctx, []byte(values[4].text), values[1].names, resolveObject); err!=nil { return pdfColorSpaceDefinition{},end,err }
 		}
 		colorants:=append([]string(nil),values[1].names...)
 		return pdfColorSpaceDefinition{kind:"/DeviceN",components:len(colorants),colorants:colorants,alternateComponents:alternateComponents,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
