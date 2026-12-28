@@ -5472,9 +5472,10 @@
 
 - [x] Add a multi-page regression that deliberately supplies identical precomputed image digests for different RGB payloads and identical precomputed alpha digests for different soft-mask payloads.
 - [x] Verify distinct RGB and alpha payloads remain separate resources despite sharing digest buckets.
-- [x] Verify a later exact match is found after traversing both image and soft-mask collision chains, and reuses the corresponding canonical PDF objects.
+- [x] Verify a later exact image match is found behind the primary image digest entry and reuses its canonical image object.
+- [x] Use a different RGB payload with a repeated Alpha payload to force traversal of the soft-mask collision chain and verify canonical mask-object reuse.
 - [x] Exercise the production serializer and inspect page-local XObject references plus emitted image-object cardinality.
 - [ ] Run the focused collision regression, related image/soft-mask sharing tests, `gofmt -w render/render_test.go`, and `go test ./... -json -timeout=300s` on this exact revision.
-- **Status: COLLISION-SAFETY REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Status: IMAGE AND SOFT-MASK COLLISION-CHAIN REGRESSION REFINED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, multi-page PDF image and soft-mask resource sharing.
 - **Validation boundary:** GitHub file editing does not execute Go commands; no formatting or test pass is claimed.
