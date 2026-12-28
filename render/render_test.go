@@ -14723,6 +14723,71 @@ func TestPDFImageSamplePlaneIndexHandlesDigestCollisions(t *testing.T) {
 	}
 }
 
+func TestPDFPageImageSampleSetSharesColorPlaneAcrossDifferentAlpha(t *testing.T) {
+	for _, colorSpace := range []graphics.ImageColorSpace{
+		graphics.ImageColorSpaceRGB, graphics.ImageColorSpaceGray,
+	} {
+		name := "rgb"
+		firstColor := []byte{10, 20, 30, 40, 50, 60}
+		secondColor := append([]byte(nil), firstColor...)
+		if colorSpace == graphics.ImageColorSpaceGray {
+			name = "gray"
+			firstColor = []byte{10, 20}
+			secondColor = append([]byte(nil), firstColor...)
+		}
+		t.Run(name, func(t *testing.T) {
+			set := newPDFPageImageSampleSet()
+			makeResource := func(name string, samples, alpha []byte) pdfImageResource {
+				resource := pdfImageResource{
+					Name: name, Width: 2, Height: 1, Alpha: alpha,
+					ColorSpace: colorSpace,
+				}
+				if colorSpace == graphics.ImageColorSpaceGray {
+					resource.Gray = samples
+				} else {
+					resource.RGB = samples
+				}
+				return resource
+			}
+			first := pdfVectorPage{images: []pdfImageResource{
+				makeResource("First", firstColor, []byte{64, 128}),
+			}}
+			second := pdfVectorPage{images: []pdfImageResource{
+				makeResource("Second", secondColor, []byte{192, 255}),
+			}}
+			if err := set.sharePageContext(context.Background(), &first); err != nil {
+				t.Fatalf("share first page: %v", err)
+			}
+			if err := set.sharePageContext(context.Background(), &second); err != nil {
+				t.Fatalf("share second page: %v", err)
+			}
+			firstImage, secondImage := first.images[0], second.images[0]
+			firstPlane, secondPlane := firstImage.RGB, secondImage.RGB
+			if colorSpace == graphics.ImageColorSpaceGray {
+				firstPlane, secondPlane = firstImage.Gray, secondImage.Gray
+			}
+			if &firstPlane[0] != &secondPlane[0] {
+				t.Fatal("identical color samples were not shared across distinct alpha planes")
+			}
+			if &firstImage.Alpha[0] == &secondImage.Alpha[0] {
+				t.Fatal("different alpha samples unexpectedly shared a backing buffer")
+			}
+			if bytes.Equal(firstImage.Alpha, secondImage.Alpha) {
+				t.Fatal("test fixture must use distinct alpha contents")
+			}
+			if firstImage.Name != "First" || secondImage.Name != "Second" {
+				t.Fatal("sample sharing changed page-local image names")
+			}
+			if firstImage.sampleDigest != secondImage.sampleDigest {
+				t.Fatal("shared color plane did not retain one canonical digest")
+			}
+			if firstImage.alphaDigest == secondImage.alphaDigest {
+				t.Fatal("different alpha planes unexpectedly produced the same digest")
+			}
+		})
+	}
+}
+
 func TestPDFPageImageSampleSetKeepsDifferentGeometrySeparate(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	pages := []pdfVectorPage{
