@@ -4183,3 +4183,78 @@ func TestCurrentColorSpaceOperatorFromSource(t *testing.T) {
 	}
 }
 
+
+
+func TestSetColorUsesSelectedSeparationTintFromSource(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	calls := 0
+	transform := func(tint float64) ([]float64, error) {
+		calls++
+		return []float64{tint, 0, 1 - tint}, nil
+	}
+	if err := state.SetSeparationColorSpace("SpotOrange", graphics.DeviceNAlternateRGB, transform); err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 128)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("0.25 setcolor"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute Separation setcolor: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	if calls != 1 {
+		t.Fatalf("tint transform calls = %d; want 1", calls)
+	}
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R:64, B:191, A:255}); got != want {
+		t.Fatalf("Separation setcolor output = %+v; want %+v", got, want)
+	}
+}
+
+func TestSetColorSeparationTintValidationPreservesOperands(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want error
+	}{
+		{name: "underflow", source: "setcolor", want: ErrStackUnderflow},
+		{name: "rangecheck", source: "1.5 setcolor", want: ErrRangeCheck},
+		{name: "typecheck", source: "(bad) setcolor", want: ErrTypeCheck},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			transform := func(tint float64) ([]float64, error) { return []float64{tint}, nil }
+			if err := state.SetSeparationColorSpace("SpotGray", graphics.DeviceNAlternateGray, transform); err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(16, 8, 128)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(program)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("execute error = %v; want %v", err, test.want)
+			}
+			if context.OperandStack.Len() == 0 && test.name != "underflow" {
+				t.Fatal("failed setcolor unexpectedly consumed its tint operand")
+			}
+		})
+	}
+}

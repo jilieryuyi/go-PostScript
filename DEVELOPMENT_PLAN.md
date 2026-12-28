@@ -1,3 +1,13 @@
+## Increment 5303 — route VM setcolor through active Separation tint
+
+- [x] Make the VM `setcolor` operand arity follow the selected Separation descriptor (one tint component) instead of the fallback Device color-space enum.
+- [x] Add source-execution coverage for Separation tint transformation and actual raster output.
+- [x] Add source-level underflow, rangecheck, and typecheck regressions; verify failed tint validation preserves operands.
+- [ ] Parse PostScript Separation color-space arrays and safely execute their TintTransform procedures under a dedicated restricted operator set and execution budget.
+- [ ] Serialize the full Separation descriptor from `currentcolorspace`.
+- [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: VM setcolor DISPATCH FIXED FOR PROGRAMMATICALLY SELECTED SEPARATION / LOCAL VALIDATION PENDING.** This increment does not claim that PostScript `setcolorspace` can yet parse Separation arrays or execute their procedures.
+
 ## Increment 5302 — persist Separation descriptors and route setcolor through tint transforms
 
 - [x] Add a graphics-state Separation descriptor containing colorant, alternate device space, and tint-transform callback.

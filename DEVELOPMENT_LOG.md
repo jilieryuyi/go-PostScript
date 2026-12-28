@@ -19720,3 +19720,12 @@ The initial inventory note overstated the object package production-file count. 
 - Boundary: no PostScript Separation parser or PostScript procedure execution is claimed.
 - Next: bounded VM Separation array parsing and execution-budgeted tint procedure adapter.
 
+
+
+## 2026-12-28 — Increment 5303: VM setcolor Separation arity
+
+- Fixed VM setcolor to recognize an active graphics-state Separation descriptor and consume one tint operand rather than consulting only the Device color-space enum.
+- Added source execution and raster output regression, plus underflow/typecheck/rangecheck cases that verify rejected inputs remain on the operand stack.
+- Local Go 1.26 formatting, focused/full tests, and vet remain pending; no pass is claimed.
+- Separation array parsing and execution of PostScript TintTransform procedures are still not implemented.
+

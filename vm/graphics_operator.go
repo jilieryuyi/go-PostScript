@@ -2005,12 +2005,20 @@ func operatorSetColor(context *ExecutionContext) error {
 	if context==nil || context.OperandStack==nil { return fmt.Errorf("vm: setcolor requires an operand stack") }
 	stack:=context.OperandStack
 	state,err:=graphicsState(context,"setcolor"); if err!=nil { return err }
-	count:=0
-	switch state.CurrentDeviceColorSpace() {
-	case graphics.DeviceGrayColorSpace: count=1
-	case graphics.DeviceRGBColorSpace: count=3
-	case graphics.DeviceCMYKColorSpace: count=4
-	default: return postScriptLanguageError(ErrRangeCheck,"unsupported current device color space")
+	count := 0
+	if _, isSeparation := state.CurrentSeparationColorSpace(); isSeparation {
+		count = 1
+	} else {
+		switch state.CurrentDeviceColorSpace() {
+		case graphics.DeviceGrayColorSpace:
+			count = 1
+		case graphics.DeviceRGBColorSpace:
+			count = 3
+		case graphics.DeviceCMYKColorSpace:
+			count = 4
+		default:
+			return postScriptLanguageError(ErrRangeCheck, "unsupported current device color space")
+		}
 	}
 	if stack.Len()<count { return ErrStackUnderflow }
 	values:=make([]float64,count)

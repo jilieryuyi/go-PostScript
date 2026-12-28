@@ -1,3 +1,10 @@
+## Increment 5303 — VM setcolor Separation arity (2026-12-28)
+
+- VM `setcolor` now consumes exactly one tint component when a Separation descriptor is selected, and delegates transform/application to graphics state.
+- Added PostScript-source tests for tint execution/raster output and underflow, rangecheck, and typecheck operand preservation.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No pass is claimed.
+- Boundary: PostScript Separation array parsing, sandboxed procedure execution, and full `currentcolorspace` serialization remain unimplemented.
+
 ## Increment 5302 — persist Separation descriptors and route setcolor (2026-12-28)
 
 - Added a graphics-state Separation descriptor with colorant, alternate device color space, and tint-transform callback.
