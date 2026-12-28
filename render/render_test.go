@@ -24520,12 +24520,12 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNProcedureDecodeAcrossBackends(t *testi
 
 func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
-		"%%BoundingBox: 0 0 2 1\n" +
+		"%%BoundingBox: 0 0 2 2\n" +
 		"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace\n" +
-		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 1 0 0] put " +
-		"dup /DataSource { <000400fffc00> } put dup /Decode [0 1 0 1] put image\n%%EOF\n")
-	want := []color.RGBA{{G: 64, A: 255}, {G: 192, A: 255}}
+		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put " +
+		"dup /DataSource { <000400000c00000200000e00> } put dup /Decode [0 1 0 1] put image\n%%EOF\n")
+	want := [][]color.RGBA{{{G: 64, A: 255}, {G: 192, A: 255}}, {{G: 32, A: 255}, {G: 224, A: 255}}}
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -24535,12 +24535,14 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 	if err != nil {
 		t.Fatalf("decode PNG: %v", err)
 	}
-	if decodedPNG.Bounds().Dx() != len(want) || decodedPNG.Bounds().Dy() != 1 {
-		t.Fatalf("PNG bounds = %v; want %dx1", decodedPNG.Bounds(), len(want))
+	if decodedPNG.Bounds().Dx() != len(want[0]) || decodedPNG.Bounds().Dy() != len(want) {
+		t.Fatalf("PNG bounds = %v; want %dx%d", decodedPNG.Bounds(), len(want[0]), len(want))
 	}
-	for x, expected := range want {
-		if got := color.RGBAModel.Convert(decodedPNG.At(x, 0)).(color.RGBA); got != expected {
-			t.Errorf("PNG pixel (%d,0) = %+v; want %+v", x, got, expected)
+	for y, row := range want {
+		for x, expected := range row {
+			if got := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA); got != expected {
+				t.Errorf("PNG pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
 		}
 	}
 
@@ -24553,16 +24555,20 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 		t.Fatalf("decode JPEG: %v", err)
 	}
 	var jpegTotals [3]int
-	for x := range want {
-		got := color.RGBAModel.Convert(decodedJPEG.At(x, 0)).(color.RGBA)
-		jpegTotals[0] += int(got.R)
-		jpegTotals[1] += int(got.G)
-		jpegTotals[2] += int(got.B)
+	pixelCount := 0
+	for y, row := range want {
+		for x := range row {
+			got := color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA)
+			jpegTotals[0] += int(got.R)
+			jpegTotals[1] += int(got.G)
+			jpegTotals[2] += int(got.B)
+			pixelCount++
+		}
 	}
 	for channel, pair := range [][2]int{
-		{jpegTotals[0] / len(want), 0},
-		{jpegTotals[1] / len(want), 128},
-		{jpegTotals[2] / len(want), 0},
+		{jpegTotals[0] / pixelCount, 0},
+		{jpegTotals[1] / pixelCount, 128},
+		{jpegTotals[2] / pixelCount, 0},
 	} {
 		delta := pair[0] - pair[1]
 		if delta < -12 || delta > 12 {
@@ -24613,9 +24619,11 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 	if err != nil {
 		t.Fatalf("decode SVG embedded PNG: %v", err)
 	}
-	for x, expected := range want {
-		if got := color.RGBAModel.Convert(svgImage.At(x, 0)).(color.RGBA); got != expected {
-			t.Errorf("SVG embedded pixel (%d,0) = %+v; want %+v", x, got, expected)
+	for y, row := range want {
+		for x, expected := range row {
+			if got := color.RGBAModel.Convert(svgImage.At(x, y)).(color.RGBA); got != expected {
+				t.Errorf("SVG embedded pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
 		}
 	}
 
@@ -24628,8 +24636,10 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 		t.Fatalf("PDF DeviceRGB image stream count = %d; want 1", len(pdfSamples))
 	}
 	var expectedPDF []byte
-	for _, pixel := range want {
-		expectedPDF = append(expectedPDF, pixel.R, pixel.G, pixel.B)
+	for _, row := range want {
+		for _, pixel := range row {
+			expectedPDF = append(expectedPDF, pixel.R, pixel.G, pixel.B)
+		}
 	}
 	if !bytes.Equal(pdfSamples[0], expectedPDF) {
 		t.Fatalf("PDF decoded RGB samples = %v; want %v", pdfSamples[0], expectedPDF)
