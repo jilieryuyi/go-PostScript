@@ -6032,3 +6032,17 @@
 - **Scope:** Optional-key counts remain explicit to preserve missing-versus-present semantics. No runtime performance claim is made.
 
 - [x] Update soft-mask validation diagnostics after removing the redundant required-key counters; report the remaining value-validity checks without referencing deleted counters.
+
+
+## Increment 5232 — consolidate PDF font dictionary validation (2026-12-28)
+
+- [x] Replace separate count-plus-match scans for required font `/Type` and `/Subtype` entries with unique-key value matching.
+- [x] Resolve `/BaseFont` through the unique-key locator before validating the decoded font name against the allocated resource.
+- [x] Resolve `/Encoding` through the unique-key locator while retaining both StandardEncoding and Differences dictionary validation.
+- [x] Validate required `/ToUnicode` references through unique-key value matching; retain the explicit count check when no ToUnicode object is allocated because unexpected presence must still be rejected.
+- [x] Add regression cases rejecting duplicate top-level `/BaseFont` and `/Encoding` keys; retain the existing duplicate `/Type` coverage.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go` and focused PDF font resource validation tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: REQUIRED FONT DICTIONARY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, Type1 font resource validation; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Scope:** Optional `/ToUnicode` absence semantics and nested Encoding dictionary validation are preserved. No runtime performance claim is made.
