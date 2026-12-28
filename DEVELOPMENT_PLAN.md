@@ -7075,3 +7075,16 @@
 - **Status: INTEGRATION GUARD IMPLEMENTED / LOCAL VALIDATION PENDING.** The negative object-table integration fixture and role guard are committed. Positive end-to-end rendering/resource validation and broader malformed-reference matrix remain open.
 - **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`.
 - **Next:** Add a positive end-to-end PDF fixture with a dedicated FunctionType 0 object, then cover missing, wrong-generation, and cyclic referenced function objects.
+
+
+## Increment 5287 — positive DeviceN PDF object graph and reference regressions
+
+- [x] Add a minimal classic-xref PDF fixture containing Catalog, Pages, Page, content stream, and an independent DeviceN Tint Transform object.
+- [x] Validate a legal two-colorant DeviceN resource whose FunctionType 0 sampled transform has two input dimensions and a DeviceGray alternate output.
+- [x] Cover rejection of nonzero generations on DeviceN Tint Transform references.
+- [x] Cover missing child function objects and nonzero child generations in stitching-function graphs.
+- [x] Cover cyclic FunctionType 3 child references.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: POSITIVE AND NEGATIVE OBJECT-GRAPH FIXTURES ADDED / LOCAL VALIDATION PENDING.** The positive fixture exercises the complete PDF object-table and page-resource validator rather than only the color-space parser. Runtime execution is still pending.
+- **Code:** `render/pdf_devicen_test.go`.
+- **Next:** Add support for the optional DeviceN attributes dictionary, beginning with strict parsing of /Subtype and /Colorants while preserving the current bounded component and tint-function checks.
