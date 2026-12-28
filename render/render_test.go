@@ -38826,6 +38826,36 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 
 
 
+func TestParsePDFColorSpaceResourceDictionary(t *testing.T) {
+	tests := []struct {
+		name string
+		dictionary string
+		want map[string]string
+		wantErr bool
+	}{
+		{name: "device gray alias", dictionary: "/Gray /DeviceGray", want: map[string]string{"Gray": "/DeviceGray"}},
+		{name: "multiple device aliases", dictionary: "/RGB /DeviceRGB /CMYK /DeviceCMYK", want: map[string]string{"RGB": "/DeviceRGB", "CMYK": "/DeviceCMYK"}},
+		{name: "comments and PDF whitespace", dictionary: "/RGB % alias\n /DeviceRGB", want: map[string]string{"RGB": "/DeviceRGB"}},
+		{name: "duplicate alias rejected", dictionary: "/RGB /DeviceRGB /RGB /DeviceGray", wantErr: true},
+		{name: "non-device array definition deferred", dictionary: "/Indexed [/Indexed /DeviceRGB 255 <00>]", wantErr: true},
+		{name: "unknown direct definition rejected", dictionary: "/Spot /Separation", wantErr: true},
+		{name: "missing value rejected", dictionary: "/RGB", wantErr: true},
+		{name: "non-name key rejected", dictionary: "RGB /DeviceRGB", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := parsePDFColorSpaceResourceDictionaryContext(nil, []byte(test.dictionary))
+			if (err != nil) != test.wantErr {
+				t.Fatalf("parsePDFColorSpaceResourceDictionaryContext() error = %v, wantErr %t", err, test.wantErr)
+			}
+			if test.wantErr { return }
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("parsePDFColorSpaceResourceDictionaryContext() = %#v, want %#v", got, test.want)
+			}
+		})
+	}
+}
+
 func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 	tests := []struct {
 		name    string
