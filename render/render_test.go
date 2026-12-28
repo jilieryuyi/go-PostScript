@@ -14539,6 +14539,14 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
 			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
 		}, count: 7},
+		{name: "shared image object rejects different dimensions", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 2, RGB: []byte{1, 2, 3, 4, 5, 6}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 2, Height: 1, RGB: []byte{1, 2, 3, 4, 5, 6}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
+		}, count: 7, wantErr: true},
+		{name: "shared image object rejects different color spaces", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, Gray: []byte{1}, ColorSpace: graphics.ImageColorSpaceGray, ObjectNumber: 7}}},
+		}, count: 7, wantErr: true},
 		{name: "shared image object changes interpolation semantics", resources: []pdfVectorPageResources{
 			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, Interpolate: false}}},
 			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, Interpolate: true}}},
