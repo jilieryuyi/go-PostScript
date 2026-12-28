@@ -1685,7 +1685,7 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 			inTextObject = false
-		case "Tf", "T*":
+		case "T*":
 			if !inTextObject {
 				return ErrInvalidOptions
 			}
@@ -1700,10 +1700,6 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 	return nil
 }
 
-// validatePDFFontReferences ensures every text font selected by Tf is present
-// in the page-local font resource dictionary. Shared indirect font objects do
-// not make resource names interchangeable between pages.
-// isPDFStringOperandToken identifies opaque literal and hexadecimal string operands.
 // validatePDFTJArrayOperandContext accepts only strings and numeric kerning
 // adjustments in a TJ array. Nested composites, names, and operators are invalid.
 func validatePDFTJArrayOperandContext(ctx context.Context, token string) error {
@@ -1727,6 +1723,7 @@ func validatePDFTJArrayOperandContext(ctx context.Context, token string) error {
 	return nil
 }
 
+// isPDFStringOperandToken identifies opaque literal and hexadecimal string operands.
 func isPDFStringOperandToken(token string) bool {
 	return strings.HasPrefix(token, "\x00pdf-string:")
 }
@@ -1761,6 +1758,9 @@ func validPDFNumberToken(token string) bool {
 	return err == nil
 }
 
+// validatePDFFontReferences ensures every text font selected by Tf is present
+// in the page-local font resource dictionary. Shared indirect font objects do
+// not make resource names interchangeable between pages.
 func validatePDFFontReferences(content []byte, fonts map[string]pdfFontResource) error {
 	return validatePDFFontReferencesContext(nil, content, fonts)
 }
