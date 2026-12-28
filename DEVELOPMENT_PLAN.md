@@ -5939,3 +5939,17 @@
 - **Status: REPEATED-DECOY BENCHMARK COMMITTED / EXACT-REVISION GO VALIDATION AND MEASUREMENTS PENDING.**
 - **Code:** `render/render_test.go`, `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys`.
 - **Validation boundary:** No Go commands or benchmark measurements were produced in this editing session.
+
+
+## Increment 5225 — measure PDF dictionary-key scanner scaling (2026-12-28)
+
+- Expanded `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys` into sub-benchmarks with 32, 128, 512, 2,048, and 4,096 decoys.
+- Each fixture contains both comment decoys and nested-dictionary `/Length` decoys before the single valid top-level stream length; fixture validation remains outside the timed region.
+- Reports allocations and processed bytes independently for each input size, making linear-versus-superlinear scan behavior and allocation growth observable without changing production validation semantics.
+- [ ] Run `gofmt -w render/render_test.go`.
+- [ ] Run focused `TestValidatePDFResourceObjectTypes` regressions.
+- [ ] Run `go test ./render -run '^$' -bench '^BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys$' -benchmem` and record all five scaling points.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on this exact revision.
+- **Status: BENCHMARK SCALING COVERAGE COMMITTED / RUNTIME VALIDATION AND MEASUREMENTS PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys`.
+- **Scope:** Benchmark-only change; no PDF parser or serializer behavior changed. No Go commands were executed in this GitHub editing environment.
