@@ -36212,6 +36212,39 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 		t.Fatalf("built-in Symbol encoding has only %d mapped single-scalar glyphs; want broad AGL coverage", len(expectedGlyphs))
 	}
 
+	// Keep the newly completed semantic Symbol mappings in the vector
+	// round-trip contract, not merely in the graphics glyph-name table.
+	newSemanticMappings := map[string]rune{
+		"asteriskmath": '\\u2217', "minute": '\\u2032',
+		"club": '\\u2663', "diamond": '\\u2666',
+		"heart": '\\u2665', "spade": '\\u2660',
+		"second": '\\u2033', "carriagereturn": '\\u21b5',
+		"aleph": '\\u2135', "Ifraktur": '\\u2111',
+		"Rfraktur": '\\u211c', "weierstrass": '\\u2118',
+		"registerserif": '\\u00ae', "copyrightserif": '\\u00a9',
+		"trademarkserif": '\\u2122', "dotmath": '\\u22c5',
+		"angleleft": '\\u2329', "registersans": '\\u00ae',
+		"copyrightsans": '\\u00a9', "trademarksans": '\\u2122',
+		"angleright": '\\u232a',
+	}
+	for name, want := range newSemanticMappings {
+		got, ok := graphics.GlyphNameUnicodeForFont("Symbol", name)
+		if !ok || got != want {
+			t.Errorf("Symbol glyph %q resolves to %U, %v; want %U", name, got, ok, want)
+			continue
+		}
+		found := false
+		for _, glyph := range expectedGlyphs {
+			if glyph.name == name && glyph.text == string(want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("Symbol vector round-trip fixture omitted newly mapped glyph %q (Unicode %U)", name, want)
+		}
+	}
+
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 900 80\n" +
 		"/Symbol findfont 12 scalefont setfont " +
