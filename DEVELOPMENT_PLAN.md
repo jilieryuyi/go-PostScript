@@ -1,3 +1,16 @@
+## Increment 5205 — assert exact payloads and serialization under forced PDF digest collisions
+
+- [x] Strengthen the existing forced image/soft-mask digest-collision regression without creating another test file.
+- [x] Assert all three distinct RGB payloads resolve to distinct image objects, while the exact fourth-page repeat reuses the correct prior image.
+- [x] Resolve and compare soft-mask object references: distinct alpha remains separate and equal alpha is shared across distinct RGB images.
+- [x] Require each canonical RGB image and soft-mask object to be serialized exactly once.
+- [x] Decode the emitted DeviceRGB and DeviceGray streams and verify every expected source payload survives collision-chain lookup.
+- [ ] Run gofmt, focused digest-collision and multi-page PDF image tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FORCED-COLLISION PAYLOAD AND OBJECT-GRAPH ASSERTIONS ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact`.
+- **Invariant:** A digest bucket may contain multiple distinct images and masks. Full byte comparisons must keep distinct resources separate, still find later exact matches, preserve all decoded samples, and serialize each canonical object once.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5204 — verify raster PDF shared soft-mask object graphs
 
 - [x] Strengthen the distinct-RGB/shared-alpha raster-page regression to resolve each page's image object reference.
