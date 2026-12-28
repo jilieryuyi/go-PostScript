@@ -5855,3 +5855,12 @@
 - **Status: TEST FIXTURE UPDATED / EXACT-REVISION VALIDATION PENDING.**
 - **Code:** `render/context_cancel_test.go`, `TestPDFStreamKeywordSearchSkipsLiteralStringDecoy`.
 - **Validation:** The connected GitHub editing environment cannot execute Go commands. Run gofmt, the focused PDF stream-token tests, `go test ./... -json -timeout=300s`, and `go vet ./...` locally.
+
+## Increment 5217 — avoid temporary token bytes in PDF stream scanning
+
+- Replaced per-candidate `[]byte("stream")` construction and `bytes.Equal` with six direct byte comparisons in the shared PDF stream-keyword boundary helper.
+- Preserved the exact left/right PDF delimiter checks, including rejection of `/stream` names and acceptance only of complete `stream` tokens.
+- The helper is used by both syntax-position validation and stream-data discovery, so the change removes temporary token construction from both paths without changing lexical rules.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, `isPDFStreamKeywordAt` inside PDF resource validation.
+- **Validation:** No Go commands were executed in the GitHub editing environment. Run gofmt, PDF stream-token regressions, full `go test ./... -json -timeout=300s`, `go vet ./...`, and the relevant PDF resource-validation benchmarks locally.
