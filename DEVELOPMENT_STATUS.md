@@ -1,3 +1,12 @@
+## Increment 5295 — conversion-first plan reconciliation (2026-12-28)
+
+- Reconciled the project plan with the latest development-log increment (5294).
+- Reasserted that practical PS/EPS rendering fidelity across PNG, JPEG, SVG, and PDF is the product priority; LanguageLevel completeness and 100% statement coverage are not blockers.
+- Kept all four output backends at PARTIAL; no new output behavior is claimed by this documentation-only increment.
+- Identified DeviceN `/None` as an outstanding rendering/color-semantics task; parser acceptance is not equivalent to correct rendering.
+- Status: PLAN RECONCILED / IMPLEMENTATION AND LOCAL VALIDATION PENDING. No Go commands were run and no test pass is claimed.
+- Next: Trace PostScript color-space operators and the shared graphics color model, then implement and test DeviceN `/None` semantics end to end.
+
 ## Increment 5265 — PDF graphics/path/color/compatibility validation (2026-12-28)
 
 - Added exact operand checks for common graphics and path operators, RGB/CMYK component ranges, dash arrays, marked-content/resource names, and Type 3 d0/d1.
