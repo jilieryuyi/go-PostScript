@@ -5953,3 +5953,16 @@
 - **Status: BENCHMARK SCALING COVERAGE COMMITTED / RUNTIME VALIDATION AND MEASUREMENTS PENDING.**
 - **Code:** `render/render_test.go`, `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys`.
 - **Scope:** Benchmark-only change; no PDF parser or serializer behavior changed. No Go commands were executed in this GitHub editing environment.
+
+
+## Increment 5226 — escaped PDF literal-string decoys (2026-12-28)
+
+- [x] Strengthen the existing PDF resource-object regression fixture with escaped opening/closing parentheses inside a literal string.
+- [x] Include a PostScript/PDF-style escaped CRLF line continuation followed by a fake `/Length` token; the incremental dictionary-key scanner must keep both decoys inside the literal string and still locate the authoritative top-level stream `/Length`.
+- [x] Keep the regression in the existing `TestValidatePDFResourceObjectTypes` test rather than creating another narrowly scoped test file.
+- [ ] Run `gofmt -w render/render_test.go` and focused `go test ./render -run '^TestValidatePDFResourceObjectTypes$'`.
+- [ ] Run the five-scale `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys` with `-benchmem`; record actual timings and allocations.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: ESCAPED-STRING REGRESSION COMMITTED / GO RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Scope:** Test-only lexical coverage; no production PDF behavior changed. This GitHub editing environment does not provide a Go execution result.
