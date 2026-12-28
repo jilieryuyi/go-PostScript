@@ -1893,6 +1893,10 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 		depth := 0
 		for index < len(body) {
 			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
+			if body[index] == '%' {
+				for index < len(body) && body[index] != '\n' && body[index] != '\r' { index++ }
+				continue
+			}
 			if body[index] == '<' && index+1 < len(body) && body[index+1] == '<' { depth++; index += 2; continue }
 			if body[index] == '>' && index+1 < len(body) && body[index+1] == '>' {
 				depth--; index += 2
