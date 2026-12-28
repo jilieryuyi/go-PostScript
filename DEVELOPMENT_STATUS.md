@@ -7323,3 +7323,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added parser tests for inline/indirect combinations and malformed references, a complete PDF resource graph where two DeviceN spaces share the same indirect Attributes and Colorants objects, and fuzz seeds.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source and tests have been committed and read back. Local Go 1.26 is unavailable, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Review DeviceN Colorants special names (including `/None`) and duplicate-name constraints against the PDF specification and current rendering semantics.
+
+
+## 2026-12-28 — Increment 5294: DeviceN special colorant name constraints
+
+- Updated the PDF color-space names-array parser to allow repeated `/None`, while rejecting `/All` and duplicate ordinary names. Validation is performed on decoded PDF names, so escaped spellings are covered by the same rule.
+- Added DeviceN parser regression cases for repeated None, None mixed with an ordinary colorant, All rejection, and ordinary duplicate rejection. Added Fuzz seeds for repeated None and All.
+- The PDF Reference also specifies rendering behavior: None components are discarded for direct colorant output but remain inputs to the tint transform when the alternate color space is used; an all-None DeviceN color space discards its output. This increment deliberately does not claim to implement those rendering semantics.
+- **Status: STRUCTURAL VALIDATION IMPLEMENTED / RENDERING SEMANTICS AND LOCAL VALIDATION PENDING.** GitHub source and tests were committed and read back. Local Go 1.26 is unavailable, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
+- **Next:** Trace DeviceN definitions into the PDF color conversion/rendering path and implement None behavior without changing tint-transform input arity.
