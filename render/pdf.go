@@ -1619,6 +1619,11 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 	graphicsDepth := 0
 	compatibilityDepth := 0
 	inTextObject := false
+	// PDF content streams begin in DeviceGray independently for stroking
+	// and nonstroking operations. Named resource color spaces remain unknown
+	// here and retain variable arity until the page resource dictionary is resolved.
+	strokingColorSpace := "/DeviceGray"
+	nonStrokingColorSpace := "/DeviceGray"
 	operands := make([]string, 0, 6)
 	for index, token := range tokens {
 		if index&255 == 0 && ctx != nil {
@@ -1665,13 +1670,28 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 		case "SC", "sc":
+			colorSpace := strokingColorSpace
+			if token == "sc" {
+				colorSpace = nonStrokingColorSpace
+			}
 			if len(operands) == 0 || !allPDFNumberOperands(operands) {
 				return ErrInvalidOptions
 			}
+			if components, known := pdfBuiltinColorSpaceComponentCount(colorSpace); known && len(operands) != components {
+				return ErrInvalidOptions
+			}
+			if colorSpace == "/Pattern" {
+				return ErrInvalidOptions
+			}
 		case "SCN", "scn":
+			colorSpace := strokingColorSpace
+			if token == "scn" {
+				colorSpace = nonStrokingColorSpace
+			}
 			if len(operands) == 0 {
 				return ErrInvalidOptions
 			}
+			patternName := false
 			for index, operand := range operands {
 				if validPDFNumberToken(operand) {
 					continue
@@ -1679,6 +1699,14 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				if index != len(operands)-1 || !isPDFNameOperand(operand) {
 					return ErrInvalidOptions
 				}
+				patternName = true
+			}
+			if components, known := pdfBuiltinColorSpaceComponentCount(colorSpace); known &&
+				(len(operands) != components || patternName) {
+				return ErrInvalidOptions
+			}
+			if colorSpace == "/Pattern" && !patternName {
+				return ErrInvalidOptions
 			}
 		case "K", "k":
 			if len(operands) != 4 || !allPDFNumberOperandsInRange(operands, 0, 1) {
@@ -1692,7 +1720,16 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			if len(operands) != 6 || !allPDFNumberOperands(operands) {
 				return ErrInvalidOptions
 			}
-		case "ri", "gs", "sh", "Do", "CS", "cs":
+		case "CS", "cs":
+			if len(operands) != 1 || !isPDFNameOperand(operands[0]) {
+				return ErrInvalidOptions
+			}
+			if token == "CS" {
+				strokingColorSpace = operands[0]
+			} else {
+				nonStrokingColorSpace = operands[0]
+			}
+		case "ri", "gs", "sh", "Do":
 			if len(operands) != 1 || !isPDFNameOperand(operands[0]) {
 				return ErrInvalidOptions
 			}
@@ -1807,6 +1844,22 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 		return ctx.Err()
 	}
 	return nil
+}
+
+// pdfBuiltinColorSpaceComponentCount returns the fixed component count for
+// the built-in device color spaces. Named resource spaces are intentionally
+// unresolved here; their arity is checked by the page-resource validation layer.
+func pdfBuiltinColorSpaceComponentCount(name string) (int, bool) {
+	switch name {
+	case "/DeviceGray":
+		return 1, true
+	case "/DeviceRGB":
+		return 3, true
+	case "/DeviceCMYK":
+		return 4, true
+	default:
+		return 0, false
+	}
 }
 
 func allPDFNumberOperandsInRange(operands []string, minimum, maximum float64) bool {
