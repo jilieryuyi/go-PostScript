@@ -1617,6 +1617,7 @@ func validatePDFImageReferenceTokenNamesContext(ctx context.Context, tokens []st
 // reference must not make a malformed page content stream acceptable.
 func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string) error {
 	graphicsDepth := 0
+	compatibilityDepth := 0
 	inTextObject := false
 	operands := make([]string, 0, 6)
 	for index, token := range tokens {
@@ -1626,6 +1627,12 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			}
 		}
 		if !isPDFContentOperatorToken(token) {
+			if compatibilityDepth > 0 && isPDFBareWordToken(token) {
+				// Unknown bare words are extension operators inside BX/EX.
+				// Their operands are intentionally opaque to this validator.
+				operands = operands[:0]
+				continue
+			}
 			operands = append(operands, token)
 			continue
 		}
@@ -1679,10 +1686,20 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				!(isPDFNameOperand(operands[1]) || strings.HasPrefix(operands[1], "\x00pdf-dict:")) {
 				return ErrInvalidOptions
 			}
-		case "S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "W", "W*", "EMC", "BX", "EX":
+		case "S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "W", "W*", "EMC":
 			if len(operands) != 0 {
 				return ErrInvalidOptions
 			}
+		case "BX":
+			if len(operands) != 0 {
+				return ErrInvalidOptions
+			}
+			compatibilityDepth++
+		case "EX":
+			if len(operands) != 0 || compatibilityDepth == 0 {
+				return ErrInvalidOptions
+			}
+			compatibilityDepth--
 		case "Tc", "Tw", "Tz", "TL", "Ts":
 			if !inTextObject || len(operands) != 1 || !validPDFNumberToken(operands[0]) {
 				return ErrInvalidOptions
@@ -1757,13 +1774,21 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 		}
 		operands = operands[:0]
 	}
-	if len(operands) != 0 || graphicsDepth != 0 || inTextObject {
+	if len(operands) != 0 || graphicsDepth != 0 || compatibilityDepth != 0 || inTextObject {
 		return ErrInvalidOptions
 	}
 	if ctx != nil {
 		return ctx.Err()
 	}
 	return nil
+}
+
+func isPDFBareWordToken(token string) bool {
+	if token == "" || strings.HasPrefix(token, "/") ||
+		strings.HasPrefix(token, "\x00pdf-") || validPDFNumberToken(token) {
+		return false
+	}
+	return true
 }
 
 func allPDFNumberOperands(operands []string) bool {
