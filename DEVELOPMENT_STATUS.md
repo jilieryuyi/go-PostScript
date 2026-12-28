@@ -7244,3 +7244,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added positive and negative parser/resource/function-arity tests and a valid DeviceN fuzz seed.
 - **Status: PARTIAL IMPLEMENTATION / LOCAL VALIDATION PENDING.** GitHub commits are verified. Go 1.23.2 is installed here while the module requires Go 1.26; no local checkout is available, so gofmt, go test, and go vet were not run. No CI status was consulted.
 - **Next:** Add a complete PDF object-graph fixture proving DeviceN resource validation end-to-end, then expand supported attributes and alternate color spaces.
+
+
+## 2026-12-28 — Increment 5286: DeviceN tint-function object-role validation
+
+- Added a dedicated `tint-function` object role to the PDF page-resource validator. DeviceN/Separation Tint Transform references can no longer alias an object already assigned an incompatible role, such as a page content stream, image, or soft mask.
+- Added an end-to-end negative PDF fixture by injecting a DeviceN ColorSpace resource into a generated PDF and pointing its Tint Transform at the existing soft-mask object. The validator is expected to reject the role collision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source commits are verified. This environment has Go 1.23.2 while the module requires Go 1.26, and has no repository checkout; gofmt, go test, and go vet were not run. No CI status was consulted.
+- **Next:** Add a positive end-to-end DeviceN fixture with a dedicated multi-input sampled function object, then test missing/wrong-generation/cyclic references.
