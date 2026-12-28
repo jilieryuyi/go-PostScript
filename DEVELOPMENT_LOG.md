@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5336: 12-bit DeviceN Decode across output backends
+
+- Added a two-row EPS ImageType 1 DeviceN sample with packed 12-bit interleaved components and a non-default Decode interval on the second tint.
+- Assert exact per-pixel RGBA values in PNG and the PNG embedded by SVG; check JPEG's lossy half-green and black samples; decode the PDF DeviceRGB stream and assert both exact samples.
+- The PDF assertion accepts either scanline ordering while still requiring exactly one half-green and one black pixel.
+- **Status: CROSS-BACKEND 12-BIT REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** The change is committed directly to main; this runtime has no repository checkout and only Go 1.23.2, and GitHub DNS resolution previously blocked cloning. No gofmt, test, or vet pass is claimed.
+- **Next:** Validate increments 5334–5336 under Go 1.26 and expand the DeviceN corpus to other bit depths and incomplete-row boundaries.
+
 ## 2026-12-29 — Increment 5335: all-/None DeviceN image suppression across backends
 
 - Added a repeated all-/None DeviceN EPS ImageType 1 fixture whose TintTransform would produce visible red if evaluated.
