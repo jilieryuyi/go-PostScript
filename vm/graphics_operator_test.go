@@ -5140,7 +5140,7 @@ func TestImageProcedureDataSourcePrematureEndAlignsPackedDeviceRows(t *testing.T
 		firstRow, partialRow string
 		want []color.RGBA
 	}{
-		{name: "DeviceGray 1-bit nine-pixel row", colorSpace: "/DeviceGray", width: 9, bits: 1, firstRow: "aa80", partialRow: "ff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}, {}, {R:255,G:255,B:255,A:255}}},
+		{name: "DeviceGray 1-bit nine-pixel row", colorSpace: "/DeviceGray", width: 9, bits: 1, firstRow: "aa80", partialRow: "ff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {A:255}, {R:255,G:255,B:255,A:255}, {A:255}, {R:255,G:255,B:255,A:255}, {A:255}, {R:255,G:255,B:255,A:255}, {A:255}, {R:255,G:255,B:255,A:255}}},
 		{name: "DeviceGray 2-bit five-pixel row", colorSpace: "/DeviceGray", width: 5, bits: 2, firstRow: "c9c0", partialRow: "ff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {R:0,G:0,B:0,A:255}, {R:170,G:170,B:170,A:255}, {R:85,G:85,B:85,A:255}, {R:255,G:255,B:255,A:255}}},
 		{name: "DeviceGray 4-bit three-pixel row", colorSpace: "/DeviceGray", width: 3, bits: 4, firstRow: "f080", partialRow: "ff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {R:0,G:0,B:0,A:255}, {R:136,G:136,B:136,A:255}}},
 		{name: "DeviceGray 8-bit three-pixel row", colorSpace: "/DeviceGray", width: 3, bits: 8, firstRow: "ff0080", partialRow: "ffff", want: []color.RGBA{{R:255,G:255,B:255,A:255}, {R:0,G:0,B:0,A:255}, {R:128,G:128,B:128,A:255}}},
