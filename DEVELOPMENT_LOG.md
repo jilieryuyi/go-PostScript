@@ -19341,3 +19341,11 @@ The initial inventory note overstated the object package production-file count. 
 - Removed the stale vector-test comment that had been left immediately above the Symbol raster regression. The raster test now has only its own description; the vector round-trip test retains its dedicated documentation at its declaration.
 - No production rendering behavior or test expectations changed.
 - **Validation pending:** focused Symbol raster/vector tests, gofmt -w render/render_test.go, go test ./... -json -timeout=300s, and go vet ./... have not been run on this exact revision in the GitHub editing environment.
+
+
+## 2026-12-28 — Increment 5184: padded-stride PDF raster comparison regression
+
+- Added a regression for the equality helpers used by PDF raster image and soft-mask resource deduplication. The fixtures use negative image origins, different padded strides, and deliberately different row-padding bytes.
+- The test verifies active pixel equality, padding independence, RGB-only changes preserving alpha-mask equality, and alpha changes separating both resource classes.
+- No production behavior changed; this increment hardens verification of the existing resource sharing implementation.
+- **Validation pending:** gofmt, focused raster comparison and multi-page image/soft-mask tests, and go test ./... -json -timeout=300s have not been run on this exact revision.
