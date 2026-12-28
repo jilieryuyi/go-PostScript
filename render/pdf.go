@@ -1834,7 +1834,7 @@ func validatePDFType3TintFunctionContext(ctx context.Context, body []byte, outpu
 	}
 	domain,found,err:=readNumbers("Domain");if err!=nil||!found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
 	functionsStart,found:=findUniquePDFDictionaryValueStart(body,"Functions");if !found{return ErrInvalidOptions}
-	functions,end,err:=parsePDFColorSpaceFunctionReferenceArrayContext(ctx,body,functionsStart);if err!=nil||len(functions)==0{return ErrInvalidOptions}
+	functions,end,err:=parsePDFColorSpaceFunctionReferenceArrayContext(ctx,body,functionsStart);if err!=nil||len(functions)==0||len(functions)>16{return ErrInvalidOptions}
 	end,err=skipPDFTriviaContext(ctx,body,end,len(body));if err!=nil||end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return ErrInvalidOptions}
 	bounds,found,err:=readNumbers("Bounds");if err!=nil||!found||len(bounds)!=len(functions)-1{return ErrInvalidOptions}
 	for index,value:=range bounds{if value<=domain[0]||value>=domain[1]||index>0&&value<=bounds[index-1]{return ErrInvalidOptions}}
@@ -2218,7 +2218,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
 				result:=node{token:"#integer"}
 				if values[0].hasNumber {
-					if values[0].number > math.MaxInt64 || values[0].number < math.MinInt64 { return nil, ErrInvalidOptions }
+					if values[0].number >= float64(math.MaxInt64) || values[0].number < float64(math.MinInt64) { return nil, ErrInvalidOptions }
 					result.number=float64(int64(values[0].number));result.hasNumber=true
 				}
 				stack=append(stack,result)
