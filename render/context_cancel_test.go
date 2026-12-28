@@ -847,7 +847,7 @@ func TestPDFStreamKeywordSearchSkipsLiteralStringDecoy(t *testing.T) {
 		t.Fatal("PDF content stream dictionary has no closing delimiter")
 	}
 	insertAt := contentObject + dictionaryEnd
-	decoy := []byte(" /Probe (stream decoy) ")
+	decoy := []byte(" /Probe (outer \\(nested\\) stream decoy) ")
 	expanded := make([]byte, 0, len(pdf)+len(decoy))
 	expanded = append(expanded, pdf[:insertAt]...)
 	expanded = append(expanded, decoy...)

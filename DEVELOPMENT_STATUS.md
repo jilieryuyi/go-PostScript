@@ -1,3 +1,11 @@
+## Increment 5215 — remove redundant PDF literal-string pre-scan (2026-12-28)
+
+- Removed the duplicate literal-string scan before syntax-position classification; the primary scanner already skips complete nested/escaped strings.
+- Strengthened the stream-decoy regression with nested and escaped parentheses.
+- Status: IMPLEMENTED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/pdf.go; render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
+
 ## Increment 5214 — cover unterminated PDF lexical containers (2026-12-28)
 
 - Added full-PDF rejection regressions for unterminated arrays, nested dictionaries, literal strings, and hexadecimal strings.

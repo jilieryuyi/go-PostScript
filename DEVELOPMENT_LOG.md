@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5215: remove redundant PDF literal-string pre-scan
+
+- Eliminated a repeated prefix scan for each stream candidate by relying on the existing syntax scanner's literal-string state handling.
+- Expanded the literal-string decoy fixture to cover nested and escaped parentheses.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
 ## 2026-12-28 — Increment 5214: cover unterminated PDF lexical containers
 
 - Added malformed-PDF regressions for unclosed array, nested dictionary, literal string, and hex string tokens before a real stream.

@@ -2217,62 +2217,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			(index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
 			(end == len(body) || isPDFDelimiter(body[end]))
 	}
-	// isPDFLiteralStringPosition rejects candidate names embedded in PDF
-	// literal strings before the general syntax-position scan. Keeping this
-	// check explicit prevents string payload text from being mistaken for
-	// structural dictionary tokens when a candidate occurs after nested
-	// parentheses or escaped delimiters.
-	isPDFLiteralStringPosition := func(body []byte, target int) bool {
-		if target < 0 || target >= len(body) {
-			return false
-		}
-		// Scan complete literal strings rather than stopping at the candidate.
-		// This makes the candidate test independent of where the token falls
-		// relative to escaped delimiters and nested parentheses.
-		for index := 0; index < len(body); {
-			if index&4095 == 0 && !checkScanContext() { return false }
-			switch body[index] {
-			case '%':
-				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
-					if index&4095 == 0 && !checkScanContext() { return false }
-					index++
-				}
-			case '(':
-				start := index
-				depth := 1
-				index++
-				for index < len(body) && depth > 0 {
-					if index&4095 == 0 && !checkScanContext() { return false }
-					switch body[index] {
-					case '\\':
-						index++
-						if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
-							index++
-						}
-					case '(':
-						depth++
-					case ')':
-						depth--
-					}
-					index++
-				}
-				if target > start && target < index {
-					return true
-				}
-			default:
-				index++
-			}
-			// Later strings cannot contain a candidate that the scan has passed.
-			if index > target {
-				return false
-			}
-		}
-		return false
-	}
+	// The syntax-position scan itself skips complete literal strings,
+	// including nested and escaped parentheses, so no separate prefix
+	// scan is needed for each candidate.
 	isPDFSyntaxPosition := func(body []byte, target int) bool {
-		if isPDFLiteralStringPosition(body, target) {
-			return false
-		}
 		if target < 0 || target >= len(body) {
 			return false
 		}

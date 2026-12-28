@@ -5837,3 +5837,11 @@
 - Each fixture retains the original stream bytes, repairs classic-xref offsets, and expects resource-object validation to reject the malformed object.
 - Status: REGRESSION COVERAGE ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
+
+## Increment 5215 — remove redundant PDF literal-string pre-scan
+
+- Removed the separate literal-string prefix scanner from stream-candidate classification. The main syntax-position scanner already skips nested and escaped literal strings and rejects a candidate when scanning advances past it.
+- This avoids a second object-prefix traversal for every candidate `stream` token, reducing repeated work on inputs containing many string decoys.
+- Strengthened the literal-string decoy regression to include nested parentheses and escaped delimiters.
+- Status: SCANNER SIMPLIFICATION AND REGRESSION UPDATE ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
