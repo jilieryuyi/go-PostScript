@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/xml"
-	"image/color"
+	"image/color"\n\t"image"\n\t"reflect"
 	"image/jpeg"
 	"image/png"
 	"strings"
@@ -157,5 +157,103 @@ dup /DataSource <ffffffffffffffff> put image
 	}
 	if bytes.Contains(pdfOutput.Bytes(), []byte("/Subtype /Image")) {
 		t.Fatalf("PDF contains an image XObject for an all-/None image")
+	}
+}
+
+
+// TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends verifies row-aligned
+// 12-bit DeviceN samples and per-colorant Decode mapping through all public
+// output backends. The second colorant is decoded from [0, 1] into [0, 0.5],
+// so its full-scale first-row sample becomes half-intensity green.
+func TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 2
+[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 2 0 0] put
+dup /DataSource <800fff000000> put dup /Decode [0 1 0 0.5] put image
+%%EOF
+`)
+	wantPixels := map[color.RGBA]int{{G: 128, A: 255}: 1, {A: 255}: 1}
+	assertPixels := func(t *testing.T, img image.Image) {
+		t.Helper()
+		got := make(map[color.RGBA]int)
+		for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+			for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+				pixel := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+				got[pixel]++
+			}
+		}
+		if !reflect.DeepEqual(got, wantPixels) {
+			t.Fatalf("DeviceN pixels = %v; want %v", got, wantPixels)
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG 12-bit DeviceN: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 12-bit DeviceN PNG: %v", err)
+	}
+	assertPixels(t, pngImage)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG 12-bit DeviceN: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 12-bit DeviceN JPEG: %v", err)
+	}
+	if jpegImage.Bounds().Dx() != 1 || jpegImage.Bounds().Dy() != 2 {
+		t.Fatalf("JPEG dimensions = %v; want 1x2", jpegImage.Bounds())
+	}
+	seenGreen, seenDark := false, false
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		pixel := color.RGBAModel.Convert(jpegImage.At(jpegImage.Bounds().Min.X, y)).(color.RGBA)
+		if pixel.G >= 90 && pixel.G <= 165 && pixel.R <= 35 && pixel.B <= 35 {
+			seenGreen = true
+		} else if pixel.R <= 35 && pixel.G <= 35 && pixel.B <= 35 {
+			seenDark = true
+		}
+	}
+	if !seenGreen || !seenDark {
+		t.Fatalf("JPEG DeviceN rows do not contain half-green and black samples: green=%v dark=%v", seenGreen, seenDark)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG 12-bit DeviceN: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode 12-bit DeviceN SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode 12-bit SVG image data URI: %v", err)
+	}
+	embeddedImage, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode 12-bit SVG embedded PNG: %v", err)
+	}
+	assertPixels(t, embeddedImage)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF 12-bit DeviceN: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	wantPDFSamples := []byte{0, 128, 0, 0, 0, 0}
+	if len(rgbStreams) != 1 || len(rgbStreams[0]) != len(wantPDFSamples) {
+		t.Fatalf("PDF DeviceN RGB streams = %v; want one 6-byte two-pixel stream", rgbStreams)
+	}
+	if !bytes.Equal(rgbStreams[0], wantPDFSamples) && !bytes.Equal(rgbStreams[0], []byte{0, 0, 0, 0, 128, 0}) {
+		t.Fatalf("PDF 12-bit DeviceN samples = %v; want one half-green and one black pixel", rgbStreams[0])
 	}
 }
