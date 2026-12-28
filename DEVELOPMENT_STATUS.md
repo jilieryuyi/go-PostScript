@@ -1,3 +1,10 @@
+## Increment 5324 — strengthen source-identified SVG translation assertion (2026-12-28)
+
+- The multi-image EPS SVG test now verifies the second source image is translated by a signed +2 user-space units on X and 0 on Y. The previous absolute-delta assertion could incorrectly accept a -2 displacement.
+- Failure diagnostics now print the pixel-signature-matched matrices, ensuring the reported matrices correspond to the first and second source images rather than raw SVG serialization order.
+- Status: TEST ASSERTION STRENGTHENED / LOCAL VALIDATION PENDING. Go 1.26 execution is still required.
+- Next: run the focused multi-image EPS test; then add an independent controlled scale/rotation case with explicit SVG and PDF affine-component expectations.
+
 ## Increment 5323 — make transformed-image assertions independent of SVG resource order (2026-12-28)
 
 - Follow-up review found the Increment 5322 SVG resource matching was order-independent, but its transform comparison still used the raw XML resource order. The test now associates each transform matrix with the matching decoded pixel signature and compares the expected first/second source images.
