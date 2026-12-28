@@ -1,3 +1,15 @@
+## Increment 5200 — validate shared PDF soft-mask dictionary invariants
+
+- [x] Extend the cross-page shared RGB image regression to inspect the referenced soft-mask object's complete required image dictionary.
+- [x] Require DeviceGray, matching 1×1 dimensions, 8-bit samples, and FlateDecode on the referenced mask object.
+- [x] Reject unexpected Decode, DecodeParms, Mask, SMask, Interpolate, Intent, or Matte entries for this canonical default soft mask.
+- [x] Validate the soft-mask stream's declared /Length against its serialized payload boundary.
+- [ ] Run gofmt, the focused cross-page image-sharing regression, focused PDF image/soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: SOFT-MASK DICTIONARY / STREAM-LENGTH REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages`.
+- **Invariant:** The shared image's /SMask reference must resolve to a structurally valid DeviceGray image XObject with the expected geometry and compressed-stream boundary, not merely a positive object number.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5199 — validate serialized metadata and compressed payload of shared images
 
 - [x] Extend the cross-page shared-image test to inspect the canonical Image XObject dictionary for type, subtype, width, height, DeviceRGB color space, 8-bit samples, and FlateDecode filter.
