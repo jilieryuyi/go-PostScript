@@ -2008,7 +2008,7 @@ func validatePDFCalculatorProgramContext(ctx context.Context, program []byte) er
 		tokens++
 		if tokens>4096{return ErrInvalidOptions}
 	}
-	if !closed||depth!=0||tokens==0{return ErrInvalidOptions}
+	if !closed||depth!=0{return ErrInvalidOptions}
 	return nil
 }
 
