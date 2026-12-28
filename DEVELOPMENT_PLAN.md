@@ -5864,3 +5864,13 @@
 - **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARK COMPARISON PENDING.**
 - **Code:** `render/pdf.go`, `isPDFStreamKeywordAt` inside PDF resource validation.
 - **Validation:** No Go commands were executed in the GitHub editing environment. Run gofmt, PDF stream-token regressions, full `go test ./... -json -timeout=300s`, `go vet ./...`, and the relevant PDF resource-validation benchmarks locally.
+
+## Increment 5218 — scan PDF stream syntax incrementally
+
+- Replaced per-candidate rescanning from byte zero with a per-object lexical scanner that retains its cursor plus array/dictionary nesting depths while candidates are visited in ascending order.
+- Literal strings (including nested/escaped delimiters and CRLF continuations), comments, and hexadecimal strings are skipped once; malformed unmatched closers and unterminated strings/hex strings keep the scanner invalid.
+- Added a stress regression containing 1,024 complete `stream` decoys inside one valid literal-string value before the real stream operator.
+- This changes repeated-prefix work into a single forward lexical pass for candidate classification; stream-token discovery remains bounded by the existing chunked `bytes.Index` scan.
+- **Status: IMPLEMENTATION AND STRESS REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `newPDFSyntaxPositionScanner` and `findPDFStreamStart`; `render/context_cancel_test.go`, `TestPDFStreamKeywordSearchSkipsLiteralStringDecoy`.
+- **Validation:** Go formatting, focused stream-token regressions, full tests, vet, and a local benchmark comparison remain pending; no hosted CI checks are used.
