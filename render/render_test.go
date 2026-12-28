@@ -40652,3 +40652,147 @@ func svgTestAttribute(element xml.StartElement, name string) string {
 	}
 	return ""
 }
+
+
+// TestRenderEPSRotatedNonUniformImageMatrixAcrossBackends verifies a quarter-turn
+// combined with unequal axis scales. The fixture is intentionally independent of
+// the sheared-image case so sign and axis swaps cannot hide behind shear coverage.
+func TestRenderEPSRotatedNonUniformImageMatrixAcrossBackends(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 4 4\n" +
+		"2 2 8 [0 2 -3 0 0 0] <0a50a0f0> image\n%%EOF\n")
+	wantSamples := []byte{10, 80, 160, 240}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG with rotated non-uniform image matrix: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rotated non-uniform PNG: %v", err)
+	}
+	if pngImage.Bounds().Empty() {
+		t.Fatalf("rotated non-uniform PNG has empty bounds: %v", pngImage.Bounds())
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+		t.Fatalf("RenderJPEG with rotated non-uniform image matrix: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rotated non-uniform JPEG: %v", err)
+	}
+	if jpegImage.Bounds() != pngImage.Bounds() {
+		t.Fatalf("JPEG bounds = %v; PNG bounds = %v", jpegImage.Bounds(), pngImage.Bounds())
+	}
+	for y := pngImage.Bounds().Min.Y; y < pngImage.Bounds().Max.Y; y++ {
+		for x := pngImage.Bounds().Min.X; x < pngImage.Bounds().Max.X; x++ {
+			pngPixel := color.RGBAModel.Convert(pngImage.At(x, y)).(color.RGBA)
+			jpegPixel := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+			if absInt(int(jpegPixel.R)-int(pngPixel.R)) > 45 ||
+				absInt(int(jpegPixel.G)-int(pngPixel.G)) > 45 ||
+				absInt(int(jpegPixel.B)-int(pngPixel.B)) > 45 {
+				t.Errorf("JPEG pixel (%d,%d) = %+v; PNG reference = %+v", x, y, jpegPixel, pngPixel)
+			}
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG with rotated non-uniform image matrix: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode rotated non-uniform SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1: %s", len(svgDocument.Images), svgOutput.String())
+	}
+	var svgMatrix [6]float64
+	if n, err := fmt.Sscanf(svgDocument.Images[0].Transform,
+		"matrix(%f %f %f %f %f %f)",
+		&svgMatrix[0], &svgMatrix[1], &svgMatrix[2],
+		&svgMatrix[3], &svgMatrix[4], &svgMatrix[5]); err != nil || n != len(svgMatrix) {
+		t.Fatalf("parse rotated SVG image matrix (%d values, %v): %q", n, err, svgDocument.Images[0].Transform)
+	}
+	// [0 2 -3 0] maps image coordinates through a quarter-turn and
+	// unequal scales. Its inverse is [0 -1/3 1/2 0]; SVG flips Y.
+	wantSVG := [6]float64{0, 1.0 / 3, 1.0 / 2, 0, 0, 4}
+	for index, want := range wantSVG {
+		if math.Abs(svgMatrix[index]-want) > 1e-8 {
+			t.Errorf("SVG rotated non-uniform matrix = %v; want %v (component %d)", svgMatrix, wantSVG, index)
+		}
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG image href = %q; want embedded PNG", svgDocument.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode rotated SVG image data URI: %v", err)
+	}
+	embedded, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode rotated SVG embedded PNG: %v", err)
+	}
+	var embeddedSamples []byte
+	for y := 0; y < embedded.Bounds().Dy(); y++ {
+		for x := 0; x < embedded.Bounds().Dx(); x++ {
+			pixel := color.RGBAModel.Convert(embedded.At(x, y)).(color.RGBA)
+			if pixel.R != pixel.G || pixel.G != pixel.B || pixel.A != 255 {
+				t.Errorf("rotated SVG embedded pixel (%d,%d) = %+v; want opaque grayscale", x, y, pixel)
+			}
+			embeddedSamples = append(embeddedSamples, pixel.R)
+		}
+	}
+	if !bytes.Equal(embeddedSamples, wantSamples) {
+		t.Errorf("rotated SVG embedded samples = %v; want %v", embeddedSamples, wantSamples)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF with rotated non-uniform image matrix: %v", err)
+	}
+	pdf := pdfOutput.String()
+	if !strings.Contains(pdf, "/Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceGray") ||
+		!strings.Contains(pdf, "/Im1 Do") {
+		t.Fatalf("PDF rotated image is missing its DeviceGray XObject or paint operation: %s", pdf)
+	}
+	pdfMatrices := make([][6]float64, 0, 2)
+	for _, line := range strings.Split(pdf, "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if n, err := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err == nil && n == len(matrix) {
+			pdfMatrices = append(pdfMatrices, matrix)
+		}
+	}
+	if len(pdfMatrices) < 2 {
+		t.Fatalf("PDF has %d transformation matrices; want page and image matrices: %s", len(pdfMatrices), pdf)
+	}
+	// PDF image-space basis vectors include the 2x2 source dimensions.
+	wantPDF := [6]float64{0, 2.0 / 3, 1, 0, 0, 4}
+	gotPDF := pdfMatrices[len(pdfMatrices)-1]
+	for index, want := range wantPDF {
+		if math.Abs(gotPDF[index]-want) > 1e-6 {
+			t.Errorf("PDF rotated non-uniform matrix = %v; want %v (component %d)", gotPDF, wantPDF, index)
+		}
+	}
+	for index, svgValue := range svgMatrix {
+		want := svgValue
+		if index < 4 {
+			want *= 2
+		}
+		if math.Abs(gotPDF[index]-want) > 1e-6 {
+			t.Errorf("PDF/SVG rotated image transform differs at component %d: PDF=%v SVG-derived=%v",
+				index, gotPDF, want)
+			break
+		}
+	}
+	grayStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	if len(grayStreams) != 1 || !bytes.Equal(grayStreams[0], wantSamples) {
+		t.Errorf("PDF rotated grayscale samples = %v; want %v", grayStreams, wantSamples)
+	}
+}
