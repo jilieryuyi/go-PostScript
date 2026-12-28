@@ -38778,7 +38778,7 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "text matrix rejects nonnumeric operand", tokens: []string{"BT", "1", "0", "0", "1", "/x", "10", "Tm", "ET"}, wantErr: true},
 		{name: "single quote text operator outside text object", tokens: []string{"(text)", "'"}, wantErr: true},
 		{name: "double quote text operator outside text object", tokens: []string{"1", "2", "0", "(text)", "\""}, wantErr: true},
-		{name: "text state and showing operators inside text object", tokens: []string{"BT", "1", "Tc", "2", "Tw", "100", "Tz", "12", "TL", "/F1", "10", "Tf", "0", "Tr", "0", "Ts", "10", "10", "Td", "10", "10", "TD", "1", "0", "0", "1", "10", "10", "Tm", "T*", "(text)", "Tj", "[", "(text)", "]", "TJ", "(next)", "'", "1", "2", "0", "(last)", "\"", "ET"}},
+		{name: "text state and showing operators inside text object", tokens: []string{"BT", "1", "Tc", "2", "Tw", "100", "Tz", "12", "TL", "/F1", "10", "Tf", "0", "Tr", "0", "Ts", "10", "10", "Td", "10", "10", "TD", "1", "0", "0", "1", "10", "10", "Tm", "T*", "(text)", "Tj", "[", "(text)", "]", "TJ", "(next)", "'", "1", "2", "(last)", "\"", "ET"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
