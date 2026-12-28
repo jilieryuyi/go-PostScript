@@ -1644,7 +1644,7 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 		case "TJ":
-			if !inTextObject || index == 0 || !strings.HasPrefix(tokens[index-1], "\x00pdf-array:") {
+			if !inTextObject || index == 0 || validatePDFTJArrayOperandContext(ctx, tokens[index-1]) != nil {
 				return ErrInvalidOptions
 			}
 		case "'":
@@ -1694,6 +1694,29 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 // in the page-local font resource dictionary. Shared indirect font objects do
 // not make resource names interchangeable between pages.
 // isPDFStringOperandToken identifies opaque literal and hexadecimal string operands.
+// validatePDFTJArrayOperandContext accepts only strings and numeric kerning
+// adjustments in a TJ array. Nested composites, names, and operators are invalid.
+func validatePDFTJArrayOperandContext(ctx context.Context, token string) error {
+	const prefix = "\x00pdf-array:"
+	if !strings.HasPrefix(token, prefix) {
+		return ErrInvalidOptions
+	}
+	raw := strings.TrimPrefix(token, prefix)
+	if len(raw) < 2 || raw[0] != '[' || raw[len(raw)-1] != ']' {
+		return ErrInvalidOptions
+	}
+	items, err := pdfContentTokensModeContext(ctx, []byte(raw[1:len(raw)-1]), true)
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		if !isPDFStringOperandToken(item) && !validPDFNumberToken(item) {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
+
 func isPDFStringOperandToken(token string) bool {
 	return strings.HasPrefix(token, "\x00pdf-string:")
 }
