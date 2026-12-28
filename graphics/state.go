@@ -322,7 +322,8 @@ func (s *State) CurrentDeviceColorSpace() DeviceColorSpace {
 func (s *State) SetColor(components []float64) error {
 	if s == nil { return ErrNilSurface }
 	if s.separationNoOutput {
-		if len(components) != 1 || !finite(components[0]) || components[0] < 0 || components[0] > 1 { return ErrInvalidNumber }
+		if len(components) != 1 { return ErrInvalidColorComponentCount }
+		if !finite(components[0]) || components[0] < 0 || components[0] > 1 { return ErrInvalidNumber }
 		return nil
 	}
 	if s.separationColorSpace != nil {
