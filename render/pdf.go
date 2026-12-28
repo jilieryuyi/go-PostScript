@@ -1624,6 +1624,11 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 	// here and retain variable arity until the page resource dictionary is resolved.
 	strokingColorSpace := "/DeviceGray"
 	nonStrokingColorSpace := "/DeviceGray"
+	type pdfColorSpaceState struct {
+		stroking    string
+		nonStroking string
+	}
+	colorSpaceStack := make([]pdfColorSpaceState, 0, 8)
 	operands := make([]string, 0, 6)
 	for index, token := range tokens {
 		if index&255 == 0 && ctx != nil {
@@ -1814,12 +1819,19 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			if len(operands) != 0 {
 				return ErrInvalidOptions
 			}
+			colorSpaceStack = append(colorSpaceStack, pdfColorSpaceState{
+				stroking: strokingColorSpace, nonStroking: nonStrokingColorSpace,
+			})
 			graphicsDepth++
 		case "Q":
-			if len(operands) != 0 || graphicsDepth == 0 {
+			if len(operands) != 0 || graphicsDepth == 0 || len(colorSpaceStack) == 0 {
 				return ErrInvalidOptions
 			}
 			graphicsDepth--
+			previous := colorSpaceStack[len(colorSpaceStack)-1]
+			colorSpaceStack = colorSpaceStack[:len(colorSpaceStack)-1]
+			strokingColorSpace = previous.stroking
+			nonStrokingColorSpace = previous.nonStroking
 		case "BT":
 			if len(operands) != 0 || inTextObject {
 				return ErrInvalidOptions
