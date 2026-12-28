@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/xml"
-	"image/color"\n\t"image"\n\t"reflect"
+	"image"\n\t"image/color"\n\t"reflect"
 	"image/jpeg"
 	"image/png"
 	"strings"
