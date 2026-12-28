@@ -1856,6 +1856,7 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 	}
 	seen := make(map[string]bool, 2)
 	subtypeValid, colorantsPresent := false, false
+	var colorantBody []byte
 	for index := 2; ; {
 		var err error
 		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
@@ -1888,6 +1889,7 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 		}
 		if index+1 >= len(body) || body[index] != '<' || body[index+1] != '<' { return nil, ErrInvalidOptions }
 		colorantsPresent = true
+		valueStart := index
 		depth := 0
 		for index < len(body) {
 			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
@@ -1902,11 +1904,10 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 			index++
 		}
 		if depth != 0 { return nil, ErrInvalidOptions }
+		colorantBody = body[valueStart:index]
 	}
 	if !subtypeValid { return nil, ErrInvalidOptions }
 	if !colorantsPresent { return nil, nil }
-	colorantBody, err := extractPDFDictionary(body, "Colorants")
-	if err != nil { return nil, ErrInvalidOptions }
 	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
 	if err != nil || len(aliases) != len(definitions) { return nil, ErrInvalidOptions }
 	allowed := make(map[string]struct{}, len(colorants))
