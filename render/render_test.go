@@ -36449,6 +36449,51 @@ func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
 // TestSymbolCompleteEncodingRoundTripsThroughVectorBackends verifies the
 // complete built-in Symbol encoding, including every glyph with a defined
 // single-scalar Unicode mapping, rather than only the representative Alpha.
+// TestSymbolUnicodeSurvivesEveryTextSpacingOperator verifies that the
+// Symbol font's alpha glyph keeps its font-specific Unicode mapping when
+// PostScript advances text through every supported show operator.
+func TestSymbolUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
+	tests := []struct {
+		name string
+		show string
+	}{
+		{name: "show", show: "(a) show"},
+		{name: "ashow", show: "1 0 (a) ashow"},
+		{name: "widthshow", show: "1 0 97 (a) widthshow"},
+		{name: "xshow", show: "(a) [1] xshow"},
+		{name: "yshow", show: "(a) [1] yshow"},
+		{name: "xyshow", show: "(a) [1 2] xyshow"},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+				"%%BoundingBox: 0 0 100 40\n" +
+				"/Symbol findfont 12 scalefont setfont " +
+				"5 20 moveto " + test.show + "\n%%EOF\n")
+
+			var svg bytes.Buffer
+			if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+				t.Fatalf("RenderSVG %s: %v", test.name, err)
+			}
+			if !strings.Contains(svg.String(), `font-family="Symbol"`) ||
+				!strings.Contains(svg.String(), ">α</text>") {
+				t.Errorf("SVG %s lost the Symbol alpha → U+03B1 mapping: %s", test.name, svg.String())
+			}
+
+			var pdf bytes.Buffer
+			if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+				t.Fatalf("RenderPDF %s: %v", test.name, err)
+			}
+			for _, expected := range []string{"/BaseFont /Symbol", "/ToUnicode", "<61> <03B1>"} {
+				if !strings.Contains(pdf.String(), expected) {
+					t.Errorf("PDF %s is missing %q: %s", test.name, expected, pdf.String())
+				}
+			}
+		})
+	}
+}
+
 func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 	font, err := graphics.NewFont("Symbol", graphics.Identity())
 	if err != nil {
