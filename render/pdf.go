@@ -5729,11 +5729,18 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 	pages = nil
 	writtenImageObjects = nil
 	writtenSoftMaskObjects = nil
-	if err := validatePDFWrittenObjectsContext(ctx, output.Bytes(), offsets); err != nil {
+	xrefOffset := output.Len()
+	// Share one physical-order index across object-boundary and reference
+	// validation. The vector serializer already does this; rebuilding and
+	// sorting the same offset table twice adds avoidable allocations here.
+	objectExtents, err := pdfObjectExtentsContext(ctx, offsets, xrefOffset)
+	if err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
 	}
-	xrefOffset := output.Len()
-	if err := validatePDFObjectReferencesContext(ctx, output.Bytes(), offsets, xrefOffset); err != nil {
+	if err := validatePDFWrittenObjectsWithExtentsContext(ctx, output.Bytes(), offsets, objectExtents); err != nil {
+		return nil, fmt.Errorf("render: invalid PDF object offsets: %w", err)
+	}
+	if err := validatePDFObjectReferencesWithExtentsContext(ctx, output.Bytes(), offsets, xrefOffset, objectExtents); err != nil {
 		return nil, fmt.Errorf("render: invalid PDF object reference: %w", err)
 	}
 	if err := validatePDFResourceObjectTypesContext(ctx, output.Bytes(), offsets, pdfPageResources, xrefOffset, imagePayloads); err != nil {
