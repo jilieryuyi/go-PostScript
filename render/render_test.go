@@ -17495,6 +17495,12 @@ func TestPDFReusesDeviceGrayImagesWithDifferentUnusedRGBChannels(t *testing.T) {
 func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T) {
 	rgb := []byte{0x12, 0x34, 0x56, 0x78, 0x9a, 0xbc}
 	base := pdfImageResourceDigest(2, 1, rgb, nil)
+	wantOpaque := pdfImageResourceDigestFromDigests(
+		2, 1, graphics.ImageColorSpaceRGB, sha256.Sum256(rgb), [32]byte{}, false,
+	)
+	if base != wantOpaque {
+		t.Fatal("opaque image digest changed when the empty alpha plane is omitted")
+	}
 	cases := []struct {
 		name   string
 		width  int
