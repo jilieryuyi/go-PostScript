@@ -3003,8 +3003,8 @@ func TestGraphicsRectStrokeOperandErrorsPreserveStack(t *testing.T) {
 
 func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 	tests := []struct { name, source string; want color.RGBA }{
-		{name:"two component DeviceN with Decode",source:"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource <40c0> put dup /Decode [0 1 0 1] put image",want:color.RGBA{G:191,A:255}},
-		{name:"four component DeviceN procedure source",source:"[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceRGB { 0 0 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource { <20406080> } put image",want:color.RGBA{R:255,G:255,B:255,A:255}},
+		{name:"two component DeviceN with Decode",source:"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource <40c0> put dup /Decode [0 1 0 1] put image",want:color.RGBA{G:192,A:255}},
+		{name:"four component DeviceN procedure source",source:"[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceRGB { pop pop pop pop 1 1 1 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource { <20406080> } put image",want:color.RGBA{R:255,G:255,B:255,A:255}},
 	}
 	for _, test := range tests { t.Run(test.name,func(t *testing.T){
 		surface,err:=raster.NewSurface(1,1);if err!=nil{t.Fatal(err)}
