@@ -1681,7 +1681,7 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 		}
 		if data[index] == '[' || data[index] == '(' || data[index] == '{' { return nil,index,ErrInvalidOptions }
 		begin:=index
-		for index<len(data)&&!isPDFTokenDelimiter(data[index]) { index++ }
+		for index<len(data)&&!isPDFTokenDelimiter(data[index]) { if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,index,err}};index++ }
 		if begin==index { return nil,index,ErrInvalidOptions }
 		token:=string(data[begin:index])
 		if !validPDFNumberToken(token) { return nil,index,ErrInvalidOptions }
@@ -1693,7 +1693,7 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 		if next<len(data)&&data[next]!=']'&&data[next]>='0'&&data[next]<='9' {
 			secondStart:=next
 			secondEnd:=secondStart
-			for secondEnd<len(data)&&data[secondEnd]>='0'&&data[secondEnd]<='9'{secondEnd++}
+			for secondEnd<len(data)&&data[secondEnd]>='0'&&data[secondEnd]<='9'{if secondEnd&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,secondEnd,err}};secondEnd++}
 			third,err:=skipPDFTriviaContext(ctx,data,secondEnd,len(data));if err!=nil{return nil,third,err}
 			if secondEnd>secondStart&&third<len(data)&&data[third]=='R'&&(third+1==len(data)||isPDFTokenDelimiter(data[third+1])){
 				generation,e:=strconv.Atoi(string(data[secondStart:secondEnd]))
