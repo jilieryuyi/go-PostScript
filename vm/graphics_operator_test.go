@@ -3087,7 +3087,7 @@ func TestImageDictionarySupportsDeviceCMYK(t *testing.T) {
 	tests := []struct { name, source string; want color.RGBA }{
 		{name:"explicit CMYK 8-bit string samples",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource <00ff0080> put image",want:color.RGBA{R:127,G:0,B:127,A:255}},
 		{name:"current CMYK 12-bit samples with Decode",source:"/DeviceCMYK setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource <000fff800000> put dup /Decode [0 1 0 1 0 1 0 1] put image",want:color.RGBA{R:255,G:0,B:127,A:255}},
-		{name:"procedure source CMYK samples",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource { <00ff0080> } put image",want:color.RGBA{R:127,G:0,B:127,A:255}},
+		{name:"procedure source CMYK 12-bit samples",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource { <000fff800000> } put image",want:color.RGBA{R:255,G:0,B:127,A:255}},
 	}
 	for _, test := range tests { t.Run(test.name,func(t *testing.T){
 		surface,err:=raster.NewSurface(1,1);if err!=nil{t.Fatal(err)}
