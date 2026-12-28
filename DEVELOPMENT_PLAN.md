@@ -5490,3 +5490,14 @@
 - **Status: CROSS-BACKEND SYMBOL REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, Symbol text extraction and glyph positioning integration coverage.
 - **Validation boundary:** No Go commands were executed in the GitHub editing environment; formatting and runtime results remain pending.
+
+
+## Increment 5180 — verify every symbolic font AFM advance through StringWidth
+
+- [x] Extend the Symbol and ZapfDingbats metric regression beyond map-presence checks.
+- [x] For every defined byte in both built-in encodings, instantiate the font with a 0.001 scale and compare `StringWidth` against the corresponding AFM width in 1/1000 em units.
+- [x] Check both horizontal advance and zero vertical advance, covering all 189 Symbol and 202 ZapfDingbats encoding entries.
+- [ ] Run the focused graphics metric test, related font tests, `gofmt -w graphics/encoding_test.go`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: COMPLETE SYMBOLIC AFM LOOKUP-PATH REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `graphics/encoding_test.go`, `TestCore14SymbolicEncodingsHaveAFMMetrics`.
+- **Validation boundary:** No Go commands were executed in the GitHub editing environment; formatting and runtime results remain pending.
