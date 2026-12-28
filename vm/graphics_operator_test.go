@@ -4945,3 +4945,53 @@ func TestDeviceNNoneColorantsFromSource(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDeviceNNoneColorantsInImageDictionary(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want color.RGBA
+		wantOperations int
+	}{
+		{
+			name: "mixed None positions convert DeviceN image samples",
+			source: "[/DeviceN [/None /None /Cyan] /DeviceRGB { pop pop pop 0.2 0.4 0.6 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceN put dup /DataSource <204060> put image",
+			want: color.RGBA{R: 51, G: 102, B: 153, A: 255},
+			wantOperations: 1,
+		},
+		{
+			name: "all None suppresses DeviceN image output",
+			source: "[/DeviceN [/None /None] /DeviceRGB { pop pop 1 0 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceN put dup /DataSource <2040> put image",
+			want: color.RGBA{},
+			wantOperations: 0,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(64, 16, 1024)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("execute DeviceN image: %v", err) }
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("DeviceN image pixel = %+v; want %+v", got, test.want)
+			}
+			if got := len(state.ImageOperations()); got != test.wantOperations {
+				t.Fatalf("DeviceN image operation count = %d; want %d", got, test.wantOperations)
+			}
+			if context.OperandStack.Len() != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+			}
+		})
+	}
+}
