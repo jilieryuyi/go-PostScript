@@ -73,6 +73,7 @@ func (s *State) SetSeparationColorSpace(colorant string, alternate DeviceNAltern
 	default:
 		return ErrInvalidDeviceNAlternate
 	}
+	s.deviceNColorSpace = nil
 	s.separationColorSpace = &SeparationColorSpace{
 		Colorant: colorant,
 		Alternate: alternate,
@@ -121,6 +122,8 @@ func (s *State) SetSeparationColor(colorant string, tint float64, alternate Devi
 	}
 	if colorant == "None" {
 		if math.IsNaN(tint) || math.IsInf(tint, 0) || tint < 0 || tint > 1 { return ErrInvalidDeviceNTintValues }
+		s.deviceNColorSpace = nil
+		s.separationColorSpace = nil
 		s.separationNoOutput = true
 		return nil
 	}
