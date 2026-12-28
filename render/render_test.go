@@ -38855,6 +38855,23 @@ func TestValidatePDFContentColorSpaceResourceAliases(t *testing.T) {
 	}
 }
 
+func TestParsePDFColorSpaceDefinitionsHonorsBoundsAndCancellation(t *testing.T) {
+	if _,_,err:=parsePDFColorSpaceResourceDefinitionsContext(nil,bytes.Repeat([]byte{' '},(1<<20)+1));!errors.Is(err,ErrInvalidOptions){
+		t.Fatalf("oversized resource dictionary error=%v want ErrInvalidOptions",err)
+	}
+	if _,_,err:=parsePDFColorSpaceArrayValuesContext(nil,bytes.Repeat([]byte{' '},(1<<20)+1),0);!errors.Is(err,ErrInvalidOptions){
+		t.Fatalf("oversized array error=%v want ErrInvalidOptions",err)
+	}
+	ctx,cancel:=context.WithCancel(context.Background())
+	cancel()
+	if _,_,err:=parsePDFColorSpaceResourceDefinitionsContext(ctx,[]byte("/Gray /DeviceGray"));!errors.Is(err,context.Canceled){
+		t.Fatalf("canceled parser error=%v want context.Canceled",err)
+	}
+	if _,_,err:=parsePDFColorSpaceArrayValuesContext(ctx,[]byte("[/Indexed /DeviceGray 0 <00>]"),0);!errors.Is(err,context.Canceled){
+		t.Fatalf("canceled array parser error=%v want context.Canceled",err)
+	}
+}
+
 func TestParsePDFColorSpaceResourceDefinitions(t *testing.T) {
 	tests := []struct {
 		name string
