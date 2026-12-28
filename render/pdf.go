@@ -2064,7 +2064,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 	if index!=len(program){return ErrInvalidOptions}
 	var execute func([]node,int)(int,error)
 	execute=func(nodes []node, depth int)(int,error){
-		stack:=make([]node,depth,depth+4); for i:=0;i<depth;i++ { stack=append(stack,node{token:"?"}) }
+		stack:=make([]node,0,depth+4); for i:=0;i<depth;i++ { stack=append(stack,node{token:"?"}) }
 		for _,item:=range nodes {
 			if ctx!=nil { if err:=ctx.Err();err!=nil{return 0,err} }
 			if item.procedure!=nil { stack=append(stack,item); continue }
