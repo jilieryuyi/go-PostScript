@@ -1,3 +1,8 @@
+## 2026-12-28 — Increment 5208: bound PDF literal-string candidate scanning
+
+- Added a safe early-exit condition to avoid rescanning later object bytes when a stream-token candidate is already known to be outside a literal string.
+- Added a valid PDF dictionary literal-string decoy regression that exercises full resource validation and classic-xref offset updates.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
 ## 2026-12-28 — Increment 5207: ignore PDF stream-token decoys in comments
 
 - Added a regression proving that a complete lexical stream token inside a PDF comment is ignored and does not mask the actual content-stream keyword.

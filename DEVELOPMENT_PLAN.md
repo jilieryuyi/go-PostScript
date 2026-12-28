@@ -5785,3 +5785,12 @@
 - Rebuilds the classic xref offsets and runs complete PDF resource-object validation, proving the bounded keyword search skips the comment decoy and locates the actual stream data.
 - Status: REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused test, full test suite, and vet have not been run in this GitHub editing session; no runtime pass is claimed.
+
+
+## Increment 5208 — bound PDF literal-string candidate scanning
+
+- Short-circuit the literal-string position scan once it passes a candidate outside any literal string. Later strings cannot contain that earlier candidate, avoiding rescans of the remainder of large objects for every decoy token.
+- Added an end-to-end PDF regression with a complete stream token inside a valid literal-string dictionary value before the actual stream keyword.
+- Rebuilds classic-xref offsets and validates the complete resource-object graph.
+- Status: SCANNER WORK REDUCED / REGRESSION TEST ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet remain unexecuted in this GitHub editing session.

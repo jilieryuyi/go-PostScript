@@ -2262,6 +2262,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			default:
 				index++
 			}
+			// Later strings cannot contain a candidate that the scan has passed.
+			if index > target {
+				return false
+			}
 		}
 		return false
 	}

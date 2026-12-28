@@ -1,3 +1,10 @@
+## Increment 5208 — bound PDF literal-string candidate scanning (2026-12-28)
+
+- Added an early exit to the PDF literal-string candidate scan once it has passed the candidate outside a literal string, avoiding unnecessary scans of the rest of an object for each decoy token.
+- Added a full-PDF regression for a complete stream token inside a valid literal-string dictionary value, with repaired object offsets and classic xref entries.
+- Status: IMPLEMENTED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/pdf.go; render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
 ## Increment 5207 — ignore PDF stream-token decoys in comments (2026-12-28)
 
 - Added a full-PDF regression with a complete stream token inside a legal comment immediately before the real stream keyword.
