@@ -38773,3 +38773,31 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 	}
 }
 
+
+
+func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
+	tests := []struct {
+		name    string
+		content string
+		wantErr bool
+	}{
+		{name: "balanced graphics state", content: "q 1 0 0 1 2 3 cm Q"},
+		{name: "balanced text object", content: "BT /F1 12 Tf (text) Tj ET"},
+		{name: "graphics state underflow", content: "Q", wantErr: true},
+		{name: "unclosed graphics state", content: "q", wantErr: true},
+		{name: "unclosed text object", content: "BT (text) Tj", wantErr: true},
+		{name: "text object underflow", content: "ET", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte(test.content)}}, 10, 10)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("buildVectorPagesPDF() error = %v, wantErr %t", err, test.wantErr)
+			}
+			if test.wantErr && !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("buildVectorPagesPDF() error = %v, want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
