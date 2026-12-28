@@ -1830,12 +1830,15 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 		if !ok || len(values[1].names)<1 || len(values[1].names)>16 {
 			return pdfColorSpaceDefinition{},end,ErrInvalidOptions
 		}
+		var attributeFunctions []pdfColorSpaceDefinition
 		if len(values)==5 {
 			if values[4].kind!="dictionary" { return pdfColorSpaceDefinition{},end,ErrInvalidOptions }
-			attributeFunctions, attrErr := validatePDFDeviceNAttributesDictionaryContext(ctx, []byte(values[4].text), values[1].names, resolveObject); if attrErr != nil { return pdfColorSpaceDefinition{},end,attrErr }
+			var attrErr error
+			attributeFunctions, attrErr = validatePDFDeviceNAttributesDictionaryContext(ctx, []byte(values[4].text), values[1].names, resolveObject)
+			if attrErr != nil { return pdfColorSpaceDefinition{},end,attrErr }
 		}
 		colorants:=append([]string(nil),values[1].names...)
-		return pdfColorSpaceDefinition{kind:"/DeviceN",components:len(colorants),colorants:colorants,alternateComponents:alternateComponents,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
+		return pdfColorSpaceDefinition{kind:"/DeviceN",components:len(colorants),colorants:colorants,alternateComponents:alternateComponents,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation,attributeFunctions:attributeFunctions},end,nil
 	default:
 		return pdfColorSpaceDefinition{},end,ErrInvalidOptions
 	}
