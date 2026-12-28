@@ -1,3 +1,13 @@
+## Increment 5334 — DeviceN /None image parity across output backends
+
+- [x] Add a real EPS ImageType 1 fixture with a mixed /None and ordinary DeviceN colorant list and explicit per-component Decode.
+- [x] Exercise the public PNG, JPEG, SVG, and PDF conversion entry points with the same source fixture.
+- [x] Assert exact RGB samples in lossless PNG, the SVG-embedded PNG, and the decoded PDF DeviceRGB Flate stream; apply a bounded lossy JPEG color check.
+- [ ] Run gofmt and the focused render test under Go 1.26, then run go test ./render, go test ./..., and go vet ./....
+- **Status: CROSS-BACKEND REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** The test is committed to main; this execution environment still has no checkout and only Go 1.23.2, while GitHub DNS resolution previously failed. No runtime pass is claimed.
+- **Boundary:** This fixture validates mixed /None tint-slot preservation through one RGB alternate-space ImageType 1 image. It does not establish arbitrary TintTransform support, direct spot-ink output, or all-/None behavior in every file backend.
+- **Next:** Execute the regression with Go 1.26, add all-/None backend suppression coverage where applicable, and expand the PS/EPS DeviceN corpus.
+
 ## Increment 5333 — PostScript DeviceN /None colorant semantics
 
 - [x] Accept repeated `/None` entries in DeviceN colorant arrays while rejecting `/All`, empty names, and duplicate ordinary names.
