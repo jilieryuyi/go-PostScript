@@ -7088,3 +7088,18 @@
 - **Status: POSITIVE AND NEGATIVE OBJECT-GRAPH FIXTURES ADDED / LOCAL VALIDATION PENDING.** The positive fixture exercises the complete PDF object-table and page-resource validator rather than only the color-space parser. Runtime execution is still pending.
 - **Code:** `render/pdf_devicen_test.go`.
 - **Next:** Add support for the optional DeviceN attributes dictionary, beginning with strict parsing of /Subtype and /Colorants while preserving the current bounded component and tint-function checks.
+
+
+## Increment 5288 — bounded DeviceN attributes and Colorants support
+
+- [x] Extend the bounded color-space array parser to retain an inline attributes dictionary as a typed value.
+- [x] Accept the optional fifth DeviceN array element and require a unique `/Subtype /DeviceN`.
+- [x] Parse optional `/Colorants` entries as Separation color-space definitions.
+- [x] Require each Colorants key to match a declared DeviceN colorant and its Separation colorant name.
+- [x] Reject duplicate/unknown attribute keys, malformed dictionaries, unsupported Process/MixingHints semantics, and non-Separation Colorants values.
+- [x] Add parser regressions and fuzz seeds for attributes dictionaries.
+- [ ] Extend object-role ownership validation to Tint Function objects referenced by nested Colorants Separation definitions.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: CORE ATTRIBUTES SUBSET IMPLEMENTED / LOCAL VALIDATION PENDING.** Only Subtype and Colorants are supported; Process and MixingHints remain intentionally unsupported.
+- **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`, `render/pdf_fuzz_test.go`.
+- **Next:** Integrate nested Colorants Tint Function references into the page-level PDF object-role registry, then add end-to-end object-table fixtures for valid and conflicting Colorants functions.
