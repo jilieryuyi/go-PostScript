@@ -1317,7 +1317,7 @@ func TestSetColorSpaceAndSetColorFromSource(t *testing.T) {
 	})}
 }
 func TestSetColorSpaceRejectsUnsupportedAndMalformedArrays(t *testing.T) {
-	for _,source:=range []string{"[/DeviceN] setcolorspace","[/DeviceRGB /DeviceGray] setcolorspace","[1] setcolorspace"} {
+	for _,source:=range []string{"[/DeviceN] setcolorspace","[/DeviceRGB /DeviceGray] setcolorspace","[1] setcolorspace","[/DeviceN [/Cyan /Cyan] /DeviceRGB { pop 0 0 0 }] setcolorspace","[/DeviceN [/All] /DeviceRGB { pop 0 0 0 }] setcolorspace"} {
 		surface,err:=raster.NewSurface(1,1); if err!=nil {t.Fatal(err)}
 		state,err:=graphics.NewState(surface); if err!=nil {t.Fatal(err)}
 		ctx,err:=NewExecutionContext(16,8,128); if err!=nil {t.Fatal(err)}
