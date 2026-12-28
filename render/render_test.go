@@ -18171,6 +18171,107 @@ func TestBuildVectorPagesPDFSharesIdenticalImagesWithPageLocalNames(t *testing.T
 	}
 }
 
+// TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact verifies
+// that forced digest collisions never merge distinct sample planes, while a
+// later exact match is still found inside both image and soft-mask collision
+// chains.
+func TestBuildVectorPagesPDFImageAndSoftMaskDigestCollisionsRemainExact(t *testing.T) {
+	sharedSampleDigest := sha256.Sum256([]byte("forced image digest collision"))
+	sharedAlphaDigest := sha256.Sum256([]byte("forced alpha digest collision"))
+	makePage := func(name string, rgb, alpha []byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/" + name + " Do\n"),
+			images: []pdfImageResource{{
+				Name: name, Width: 1, Height: 1,
+				RGB: rgb, Alpha: alpha, ColorSpace: graphics.ImageColorSpaceRGB,
+				sampleDigest: sharedSampleDigest, alphaDigest: sharedAlphaDigest,
+				sampleDigestsValid: true,
+			}},
+		}
+	}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		makePage("ImA", []byte{10, 20, 30}, []byte{64}),
+		makePage("ImB", []byte{40, 50, 60}, []byte{128}),
+		makePage("ImC", []byte{40, 50, 60}, []byte{128}),
+	}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF with forced image and soft-mask digest collisions: %v", err)
+	}
+	pageResourceObject := func(pageObject int, name string) int {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", pageObject))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("page object %d is missing", pageObject)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("page object %d is unterminated", pageObject)
+		}
+		body := string(pdf[start : start+end])
+		needle := "/" + name + " "
+		index := strings.Index(body, needle)
+		if index < 0 {
+			t.Fatalf("page object %d has no resource %s", pageObject, name)
+		}
+		fields := strings.Fields(body[index+len(needle):])
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid object reference for %s: %q", name, fields)
+		}
+		object, parseErr := strconv.Atoi(fields[0])
+		if parseErr != nil {
+			t.Fatalf("parse object reference for %s: %v", name, parseErr)
+		}
+		return object
+	}
+	imageA := pageResourceObject(3, "ImA")
+	imageB := pageResourceObject(5, "ImB")
+	imageC := pageResourceObject(7, "ImC")
+	if imageA == imageB {
+		t.Fatalf("distinct RGB samples incorrectly share image object %d", imageA)
+	}
+	if imageB != imageC {
+		t.Fatalf("exact match in image collision chain uses objects %d and %d", imageB, imageC)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 3 {
+		t.Fatalf("image and soft-mask object definitions = %d, want 3", got)
+	}
+	imageObjectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("image object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("image object %d is unterminated", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	maskObject := func(imageObject int) string {
+		body := imageObjectBody(imageObject)
+		index := strings.Index(body, "/SMask ")
+		if index < 0 {
+			t.Fatalf("image object %d has no soft-mask reference", imageObject)
+		}
+		fields := strings.Fields(body[index+len("/SMask "):])
+		if len(fields) < 3 || fields[1] != "0" || fields[2] != "R" {
+			t.Fatalf("invalid soft-mask reference in image object %d: %q", imageObject, fields)
+		}
+		return fields[0]
+	}
+	maskA, maskB, maskC := maskObject(imageA), maskObject(imageB), maskObject(imageC)
+	if maskA == maskB {
+		t.Fatalf("different alpha samples incorrectly share soft-mask object %s", maskA)
+	}
+	if maskB != maskC {
+		t.Fatalf("exact alpha match in soft-mask collision chain uses objects %s and %s", maskB, maskC)
+	}
+}
+
 func TestBuildVectorPagesPDFRejectsDuplicateOrUnboundImageNames(t *testing.T) {
 	valid := pdfImageResource{
 		Name: "Im1", Width: 1, Height: 1,
