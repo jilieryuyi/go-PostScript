@@ -14809,6 +14809,43 @@ func TestPDFPageImageSampleSetMemoizesSharedBackingPlaneDigests(t *testing.T) {
 	}
 }
 
+func TestPDFPageImageSampleSetDropsDigestKeysForDeduplicatedBuffers(t *testing.T) {
+	set := newPDFPageImageSampleSet()
+	canonical := []byte{12, 34, 56, 78, 90, 123}
+	duplicate := append([]byte(nil), canonical...)
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Canonical", Width: 2, Height: 1, RGB: canonical,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Duplicate", Width: 2, Height: 1, RGB: duplicate,
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	if err := set.sharePageContext(context.Background(), &first); err != nil {
+		t.Fatalf("share canonical page: %v", err)
+	}
+	canonicalKey := pdfImageSampleDigestCacheKey{first: &canonical[0], length: len(canonical)}
+	duplicateKey := pdfImageSampleDigestCacheKey{first: &duplicate[0], length: len(duplicate)}
+	if _, ok := set.sampleDigests[canonicalKey]; !ok {
+		t.Fatal("canonical sample digest was not cached")
+	}
+	if err := set.sharePageContext(context.Background(), &second); err != nil {
+		t.Fatalf("share duplicate page: %v", err)
+	}
+	if &second.images[0].RGB[0] != &first.images[0].RGB[0] {
+		t.Fatal("duplicate page did not reuse canonical sample storage")
+	}
+	if _, ok := set.sampleDigests[duplicateKey]; ok {
+		t.Fatal("digest cache retained the discarded duplicate sample backing buffer")
+	}
+	if _, ok := set.sampleDigests[canonicalKey]; !ok {
+		t.Fatal("digest cache discarded the canonical sample backing buffer")
+	}
+	if len(set.sampleDigests) != 1 {
+		t.Fatalf("digest cache entries = %d, want only the canonical backing buffer", len(set.sampleDigests))
+	}
+}
+
 func TestPDFPageImageSampleSetSharesSamplesIncrementally(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	first := pdfVectorPage{images: []pdfImageResource{{
