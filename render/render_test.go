@@ -40583,11 +40583,12 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 			t.Fatalf("SVG image linear transforms differ: first=%v second=%v", matchedSVGImageMatrices[0], matchedSVGImageMatrices[1])
 		}
 	}
-	if math.Abs(math.Abs(matchedSVGImageMatrices[1][4]-matchedSVGImageMatrices[0][4])-2) > 1e-9 ||
+	if math.Abs((matchedSVGImageMatrices[1][4]-matchedSVGImageMatrices[0][4])-2) > 1e-9 ||
 		math.Abs(matchedSVGImageMatrices[1][5]-matchedSVGImageMatrices[0][5]) > 1e-9 {
-		t.Fatalf("SVG image translation delta = (%g,%g); want (2,0): first=%v second=%v",
+		t.Fatalf("SVG image translation delta = (%g,%g); want signed delta (2,0): first=%v second=%v",
 			matchedSVGImageMatrices[1][4]-matchedSVGImageMatrices[0][4],
-			svgImageMatrices[1][5]-svgImageMatrices[0][5], svgImageMatrices[0], svgImageMatrices[1])
+			matchedSVGImageMatrices[1][5]-matchedSVGImageMatrices[0][5],
+			matchedSVGImageMatrices[0], matchedSVGImageMatrices[1])
 	}
 
 	var output bytes.Buffer
