@@ -1733,7 +1733,6 @@ func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, 
 // function dictionary's unique FunctionType entry. Function execution is
 // outside this structural resource validator.
 func validatePDFSeparationTintFunctionObjectContext(body []byte) error {
-	if countPDFDictionaryKeys(body, "FunctionType") != 1 { return ErrInvalidOptions }
 	start, found := findUniquePDFDictionaryValueStart(body, "FunctionType")
 	if !found || start >= len(body) { return ErrInvalidOptions }
 	end := start
