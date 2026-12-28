@@ -339,3 +339,36 @@ showpage
 		t.Fatalf("delivered page indexes = %v; want [0] (source order, stop on error)", delivered)
 	}
 }
+
+
+type cancelAfterErrChecksContext struct {
+	context.Context
+	checks      int
+	cancelAfter int
+}
+
+func (ctx *cancelAfterErrChecksContext) Err() error {
+	ctx.checks++
+	if ctx.checks >= ctx.cancelAfter {
+		return context.Canceled
+	}
+	return nil
+}
+
+func TestPDFResourceValidationCancelsDuringLargeObjectIndex(t *testing.T) {
+	ctx := &cancelAfterErrChecksContext{
+		Context:     context.Background(),
+		cancelAfter: 2, // initial validation check, then the periodic object-index check
+	}
+	offsets := make([]int, 300)
+	for index := range offsets {
+		offsets[index] = 1
+	}
+	err := validatePDFResourceObjectTypesContext(ctx, []byte("0123456789"), offsets, nil, 9)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF resource validation error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context Err checks = %d; want cancellation at the second check", ctx.checks)
+	}
+}
