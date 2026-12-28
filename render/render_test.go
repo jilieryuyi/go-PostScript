@@ -38221,3 +38221,34 @@ func TestValidatePDFImageReferenceTokenNamesContext(t *testing.T) {
 		t.Fatalf("canceled context error = %v, want %v", err, context.Canceled)
 	}
 }
+
+
+func TestPDFPageImageReferencesPreservesResourceIdentity(t *testing.T) {
+	page := pdfVectorPageResources{
+		images: []pdfImageResource{
+			{Name: "Im1", ObjectNumber: 7},
+			{Name: "Im2", ObjectNumber: 11},
+		},
+	}
+
+	fallback := pdfPageImageReferences(page)
+	if len(fallback) != 2 {
+		t.Fatalf("fallback reference count = %d, want 2", len(fallback))
+	}
+	for index, want := range []pdfImageReference{
+		{Name: "Im1", ObjectNumber: 7},
+		{Name: "Im2", ObjectNumber: 11},
+	} {
+		if fallback[index] != want {
+			t.Errorf("fallback reference %d = %#v, want %#v", index, fallback[index], want)
+		}
+	}
+
+	// Explicit page-local references are authoritative: they may carry a
+	// resource alias while pointing at a shared canonical image object.
+	page.imageReferences = []pdfImageReference{{Name: "Alias", ObjectNumber: 7}}
+	explicit := pdfPageImageReferences(page)
+	if len(explicit) != 1 || explicit[0] != (pdfImageReference{Name: "Alias", ObjectNumber: 7}) {
+		t.Fatalf("explicit references = %#v, want the page-local alias to object 7", explicit)
+	}
+}
