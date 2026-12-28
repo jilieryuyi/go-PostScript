@@ -19356,3 +19356,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added wide-scanline cancellation tests for the PDF raster image equality and soft-mask alpha equality helpers. Both fixtures exceed the 4096-pixel cancellation-check interval and assert cancellation at the first in-scanline checkpoint.
 - This protects cancellation responsiveness for large single-row images as well as multi-row inputs; production behavior is unchanged.
 - **Validation pending:** gofmt, focused raster comparison/cancellation and multi-page image sharing tests, full go test ./... -json -timeout=300s, and go vet ./... have not been run on this exact revision.
+
+
+## 2026-12-28 — Increment 5186: reuse canonical PDF raster samples
+
+- Updated raster PDF serialization to compress the RGB/Alpha byte slices already generated for canonical resource validation, rather than rescanning and reconverting source RGBA pixels a second time.
+- Compression still uses the existing context-aware chunked stream writer. Image and soft-mask object sharing and post-serialization source-vs-stream validation remain intact; the same canonical samples feed both serialization and validation.
+- This removes duplicate per-pixel unpremultiplication and alpha extraction work. No benchmark result is claimed because Go execution is unavailable in this remote editing session.
+- **Validation pending:** gofmt, focused raster PDF stream/soft-mask/resource validation tests, go test ./... -json -timeout=300s, and go vet ./... have not been run on this exact revision.
