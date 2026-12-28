@@ -6913,3 +6913,19 @@
 - **Code:** render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
 - **Scope:** This increment hardens test coverage for malformed Type 4 function dictionaries. It does not implement calculator stack execution or tint-function evaluation; the FunctionType 4 program validator remains lexical/structural only.
 - **Next:** Implement bounded stack-effect analysis for the supported calculator operator subset, including branch stack consistency for if and ifelse, before claiming semantic validation.
+
+
+## Increment 5275 — bounded PDF FunctionType 4 calculator stack-effect analysis
+
+- [x] Add a second validation pass after lexical validation, starting with the single Separation tint input on the calculator operand stack.
+- [x] Model stack effects for literals, supported unary/binary operators, dup, exch, and pop; detect operand underflow.
+- [x] Analyze if procedures conservatively and require the conditional procedure to preserve stack depth.
+- [x] Analyze both ifelse branches and require identical resulting stack depth.
+- [x] Require the final stack depth to equal the alternate color-space output component count.
+- [x] Reject dynamic stack operators (copy, index, roll) in this semantic subset because their effects require value tracking not provided by this pass.
+- [x] Add regression cases for valid arithmetic, valid if/ifelse branches, underflow, wrong output count, mismatched ifelse branches, and dynamic stack operators.
+- [ ] Run gofmt, focused Type 4 tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: CONSERVATIVE STACK-DEPTH ANALYSIS IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source edits were committed directly to main. This environment did not run Go commands; no test, vet, or formatting pass is claimed.
+- **Code:** render/pdf.go, validatePDFCalculatorStackEffectContext and FunctionType 4 validation integration; render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
+- **Boundary:** This pass proves stack depth for the supported static subset, not operand value ranges, numeric type correctness, runtime tint evaluation, or exact PDF calculator semantics. Branch conditions must be statically known booleans or results of supported comparisons. copy/index/roll are deliberately rejected despite lexical allowlisting. The existing lexical allowlist should be narrowed in a later cleanup so it matches the semantic subset exactly.
+- **Next:** Add abstract operand-type tracking (number/boolean/procedure) and numeric-domain checks, then reconcile the lexical operator allowlist with the semantically supported set. Do not claim full FunctionType 4 execution.
