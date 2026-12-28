@@ -15299,6 +15299,21 @@ func TestBuildVectorPagesPDFReusesIdenticalImageResourcesAcrossPages(t *testing.
 		t.Fatalf("identical cross-page image objects = %d and %d; want shared object", firstImage, secondImage)
 	}
 	imageBody := objectBody(firstImage)
+	for _, entry := range []string{
+		"/Type /XObject", "/Subtype /Image", "/Width 1", "/Height 1",
+		"/ColorSpace /DeviceRGB", "/BitsPerComponent 8", "/Filter /FlateDecode",
+	} {
+		if !strings.Contains(imageBody, entry) {
+			t.Errorf("shared image object %d dictionary is missing %q: %s", firstImage, entry, imageBody)
+		}
+	}
+	if got := decodePDFFlateImageStreams(t, output, "/DeviceRGB"); len(got) != 1 || !bytes.Equal(got[0], pixels) {
+		t.Errorf("shared RGB image streams = %v; want exactly one payload %v", got, pixels)
+	}
+	maskSamples := decodePDFFlateImageStreams(t, output, "/DeviceGray")
+	if len(maskSamples) != 1 || !bytes.Equal(maskSamples[0], alpha) {
+		t.Errorf("shared soft-mask streams = %v; want exactly one payload %v", maskSamples, alpha)
+	}
 	maskIndex := strings.Index(imageBody, "/SMask ")
 	if maskIndex < 0 {
 		t.Fatalf("shared image has no soft mask: %s", imageBody)
