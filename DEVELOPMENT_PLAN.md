@@ -1,3 +1,18 @@
+## Increment 5187 — bypass repeated PDF image hashing and equality scans
+
+- [x] Replace digest-only memoization with a page-local source-resource index keyed by exact RGBA pointer, effective color space, and interpolation mode.
+- [x] For repeated paints of the same immutable source buffer in the same rendering mode, reuse the already selected image resource without rescanning pixels for SHA-256 or performing byte-for-byte candidate comparisons.
+- [x] Preserve digest-based deduplication and exact pixel comparison for distinct source buffers, including distinct buffers with equal content.
+- [x] Keep color-space and interpolation identity in the source cache key so incompatible PDF image dictionaries are never conflated.
+- [x] Validate cached resource indices before dereferencing and retain per-event context cancellation checks.
+- [x] Replace the previous digest-cache unit test with cache-key isolation coverage.
+- [ ] Run gofmt, focused source-resource and PDF image tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark repeated paints sharing one pointer against distinct-but-equal RGBA buffers with `-benchmem`.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, direct source-resource reuse; `render/render_test.go`, cache-key identity coverage.
+- **Safety:** pointer reuse assumes source pixel buffers remain immutable during one page conversion; distinct pointers still take the digest plus exact-content comparison path.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5186 — memoize repeated PDF image fingerprints per page
 
 - [x] Cache source-raster SHA-256 fingerprints within a single page conversion by immutable image pointer and effective PDF color space.
