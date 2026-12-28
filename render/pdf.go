@@ -4527,10 +4527,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	// The total number of page image references is a safe upper bound for
 	// distinct image objects. Pre-size the two hot indexes so unique-image
 	// documents do not repeatedly grow and rehash them during discovery.
-	sharedImages := make(map[[32]byte]pdfImageResource, imageResourceCount)
+	sharedImages := make(map[[32]byte]int, imageResourceCount)
 	imageCollisions := make(map[[32]byte][]pdfImageResource)
 	imageObjects := make(map[int]pdfImageResource, imageResourceCount)
-	sharedSoftMasks := make(map[[32]byte]pdfImageResource)
+	sharedSoftMasks := make(map[[32]byte]int)
 	softMaskCollisions := make(map[[32]byte][]pdfImageResource)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry, fontReferenceCount)
 	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, fontReferenceCount)
@@ -4719,7 +4719,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			digest = pdfImageRenderingDigest(digest, image.Interpolate)
 			var existingImage pdfImageResource
 			imageShared := false
-			if candidate, ok := sharedImages[digest]; ok {
+			if candidateObject, ok := sharedImages[digest]; ok {
+				candidate, exists := imageObjects[candidateObject]
+				if !exists { return nil, fmt.Errorf("render: missing indexed PDF image object %d: %w", candidateObject, ErrInvalidOptions) }
 				if equal, compareErr := pdfImageResourcesEqualContext(ctx, candidate, image); compareErr != nil {
 					return nil, fmt.Errorf("render: compare PDF image resources: %w", compareErr)
 				} else if equal {
@@ -4746,8 +4748,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 						image.Width, image.Height, true, sha256.Sum256(nil), alphaDigest,
 					)
 					maskShared := false
-					if candidate, ok := sharedSoftMasks[maskDigest]; ok {
-						if candidate.SoftMaskObjectNumber == 0 {
+					if candidateImageObject, ok := sharedSoftMasks[maskDigest]; ok {
+						candidate, exists := imageObjects[candidateImageObject]
+						if !exists || candidate.SoftMaskObjectNumber == 0 {
 							return nil, fmt.Errorf("render: missing indexed PDF soft-mask object: %w", ErrInvalidOptions)
 						}
 						if equal, compareErr := pdfSoftMaskResourcesEqualContext(ctx, pdfSoftMaskReference{
@@ -4777,14 +4780,14 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 						if _, exists := sharedSoftMasks[maskDigest]; exists {
 							softMaskCollisions[maskDigest] = append(softMaskCollisions[maskDigest], image)
 						} else {
-							sharedSoftMasks[maskDigest] = image
+							sharedSoftMasks[maskDigest] = image.ObjectNumber
 						}
 					}
 				}
 				if _, exists := sharedImages[digest]; exists {
 					imageCollisions[digest] = append(imageCollisions[digest], image)
 				} else {
-					sharedImages[digest] = image
+					sharedImages[digest] = image.ObjectNumber
 				}
 				imageObjects[image.ObjectNumber] = image
 			}
