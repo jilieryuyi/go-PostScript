@@ -4489,6 +4489,8 @@ func writeCompressedPDFStreamObjectFromWriterContext(ctx context.Context, output
 	return pdfOutputWriteError(output)
 }
 
+const pdfRasterSampleChunkSize = 32 * 1024
+
 func writeCompressedPDFRasterImageObject(output *bytes.Buffer, offsets []int, number int, dictionaryPrefix, dictionarySuffix string, pixels *image.RGBA) error {
 	return writeCompressedPDFRasterImageObjectContext(nil, output, offsets, number, dictionaryPrefix, dictionarySuffix, pixels)
 }
@@ -4498,7 +4500,7 @@ func writeCompressedPDFRasterImageObjectContext(ctx context.Context, output *byt
 		return ErrInvalidOptions
 	}
 	bounds := pixels.Bounds()
-	row := make([]byte, bounds.Dx()*3)
+	row := make([]byte, min(bounds.Dx()*3, pdfRasterSampleChunkSize))
 	return writeCompressedPDFStreamObjectFromWriterContext(ctx, output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 			if ctx != nil {
@@ -4507,18 +4509,22 @@ func writeCompressedPDFRasterImageObjectContext(ctx context.Context, output *byt
 				}
 			}
 			rowOffset := pixels.PixOffset(bounds.Min.X, y)
-			for x := 0; x < bounds.Dx(); x++ {
-				if ctx != nil && x > 0 && x%4096 == 0 {
-					if err := ctx.Err(); err != nil {
-						return err
+			for startX := 0; startX < bounds.Dx(); startX += len(row) / 3 {
+				chunkPixels := min(len(row)/3, bounds.Dx()-startX)
+				for column := 0; column < chunkPixels; column++ {
+					x := startX + column
+					if ctx != nil && x > 0 && x%4096 == 0 {
+						if err := ctx.Err(); err != nil {
+							return err
+						}
 					}
+					offset := rowOffset + x*4
+					red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
+					row[column*3], row[column*3+1], row[column*3+2] = red, green, blue
 				}
-				offset := rowOffset + x*4
-				red, green, blue := pdfUnpremultiplyRGBA(pixels.Pix[offset], pixels.Pix[offset+1], pixels.Pix[offset+2], pixels.Pix[offset+3])
-				row[x*3], row[x*3+1], row[x*3+2] = red, green, blue
-			}
-			if _, err := writer.Write(row); err != nil {
-				return err
+				if _, err := writer.Write(row[:chunkPixels*3]); err != nil {
+					return err
+				}
 			}
 		}
 		return nil
@@ -4534,7 +4540,7 @@ func writeCompressedPDFRasterAlphaObjectContext(ctx context.Context, output *byt
 		return ErrInvalidOptions
 	}
 	bounds := pixels.Bounds()
-	row := make([]byte, bounds.Dx())
+	row := make([]byte, min(bounds.Dx(), pdfRasterSampleChunkSize))
 	return writeCompressedPDFStreamObjectFromWriterContext(ctx, output, offsets, number, dictionaryPrefix, dictionarySuffix, func(writer io.Writer) error {
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 			if ctx != nil {
@@ -4543,16 +4549,20 @@ func writeCompressedPDFRasterAlphaObjectContext(ctx context.Context, output *byt
 				}
 			}
 			rowOffset := pixels.PixOffset(bounds.Min.X, y)
-			for x := 0; x < bounds.Dx(); x++ {
-				if ctx != nil && x > 0 && x%4096 == 0 {
-					if err := ctx.Err(); err != nil {
-						return err
+			for startX := 0; startX < bounds.Dx(); startX += len(row) {
+				chunkPixels := min(len(row), bounds.Dx()-startX)
+				for column := 0; column < chunkPixels; column++ {
+					x := startX + column
+					if ctx != nil && x > 0 && x%4096 == 0 {
+						if err := ctx.Err(); err != nil {
+							return err
+						}
 					}
+					row[column] = pixels.Pix[rowOffset+x*4+3]
 				}
-				row[x] = pixels.Pix[rowOffset+x*4+3]
-			}
-			if _, err := writer.Write(row); err != nil {
-				return err
+				if _, err := writer.Write(row[:chunkPixels]); err != nil {
+					return err
+				}
 			}
 		}
 		return nil
