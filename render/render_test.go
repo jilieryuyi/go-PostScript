@@ -38741,7 +38741,7 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		wantErr bool
 	}{
 		{name: "empty content"},
-		{name: "balanced graphics state", tokens: []string{"q", "q", "cm", "Q", "Q"}},
+		{name: "balanced graphics state", tokens: []string{"q", "q", "1", "0", "0", "1", "2", "3", "cm", "Q", "Q"}},
 		{name: "graphics transform requires six numbers", tokens: []string{"1", "0", "0", "1", "2", "3", "cm"}},
 		{name: "graphics transform rejects surplus operands", tokens: []string{"9", "1", "0", "0", "1", "2", "3", "cm"}, wantErr: true},
 		{name: "move path requires two numbers", tokens: []string{"10", "20", "m"}},
@@ -38758,7 +38758,7 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "compatibility section rejects unclosed begin", tokens: []string{"BX"}, wantErr: true},
 		{name: "balanced text object", tokens: []string{"BT", "ET"}},
 		{name: "independent graphics and text objects", tokens: []string{"q", "BT", "\x00pdf-string:(text)", "Tj", "ET", "Q"}},
-		{name: "unrelated operators", tokens: []string{"m", "l", "S", "Do", "gs"}},
+		{name: "unrelated operators", tokens: []string{"10", "20", "m", "10", "20", "l", "S", "/X", "Do", "/GS", "gs"}},
 		{name: "graphics state underflow", tokens: []string{"Q"}, wantErr: true},
 		{name: "graphics state left open", tokens: []string{"q"}, wantErr: true},
 		{name: "graphics state nesting mismatch", tokens: []string{"q", "q", "Q"}, wantErr: true},
