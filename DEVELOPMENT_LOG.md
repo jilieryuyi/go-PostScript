@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5223: duplicate top-level PDF length-key validation
+
+- Added the negative counterpart to the repeated `/Length` decoy fixture: after confirming comment/string/nested/array/name-value/hex decoys do not shadow the real key, the test now inserts a second actual top-level `/Length` key and requires `ErrInvalidOptions`.
+- Updated downstream object offsets for the enlarged fixture. Kept the uniqueness guard intact because it protects stream, catalog, page, font, and image dictionary invariants.
+- Exact-revision gofmt, focused/full tests, vet, and benchmark remain pending; no Go commands were run.
+
 ## 2026-12-28 — Increment 5222: PDF dictionary-key decoy regression coverage
 
 - Extended `TestValidatePDFResourceObjectTypes` with repeated `/Length` decoys in a comment, nested literal string, nested dictionary, array, name-valued entry, and hex-string payload before the real stream `/Length` key.
