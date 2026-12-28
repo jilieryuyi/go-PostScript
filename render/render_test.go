@@ -7732,9 +7732,19 @@ func TestCompressedPDFStreamPropagatesStickyOutputLimitErrors(t *testing.T) {
 }
 
 func TestPDFOutputBufferGrowHonorsOutputLimit(t *testing.T) {
+	exactBudget := &pdfOutputBuffer{limit: 16}
+	exactBudget.WriteString("prefix")
+	exactBudget.Grow(10)
+	if err := exactBudget.Err(); err != nil {
+		t.Fatalf("Grow to exact remaining output budget: %v", err)
+	}
+	if exactBudget.Len() != len("prefix") {
+		t.Fatalf("Grow changed output length to %d", exactBudget.Len())
+	}
+
 	output := &pdfOutputBuffer{limit: 16}
 	output.WriteString("prefix")
-	output.Grow(10)
+	output.Grow(11)
 	if err := output.Err(); !errors.Is(err, ErrOutputTooLarge) {
 		t.Fatalf("Grow beyond remaining output budget error = %v, want ErrOutputTooLarge", err)
 	}
