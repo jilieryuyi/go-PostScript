@@ -1,3 +1,11 @@
+## Increment 5212 — reject unmatched PDF array and dictionary closers (2026-12-28)
+
+- Syntax-position scanning now stops on unmatched `]` and `>>` delimiters.
+- Added full-PDF regressions proving malformed array and dictionary closures are rejected before stream discovery.
+- Status: FIX AND REGRESSIONS ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/pdf.go; render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
+
 ## Increment 5211 — ignore stream tokens inside nested PDF dictionaries (2026-12-28)
 
 - The PDF syntax scanner now tracks nested `<< >>` dictionaries and rejects stream-token candidates inside nested dictionary values, alongside array values.

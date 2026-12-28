@@ -1,3 +1,9 @@
+## 2026-12-28 — Increment 5212: reject unmatched PDF closing delimiters
+
+- Rejected unmatched array and dictionary closers in PDF stream syntax-position scanning.
+- Added end-to-end malformed-object regressions for `]` and `>>` before a real stream.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
 ## 2026-12-28 — Increment 5211: ignore nested-dictionary stream decoys
 
 - Added dictionary-depth tracking to the PDF syntax-position scanner so nested dictionary values cannot masquerade as stream operators.

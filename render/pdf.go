@@ -2284,9 +2284,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				arrayDepth++
 				index++
 			case ']':
-				if arrayDepth > 0 {
-					arrayDepth--
+				if arrayDepth == 0 {
+					return false
 				}
+				arrayDepth--
 				index++
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
@@ -2327,9 +2328,10 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				}
 			case '>':
 				if index+1 < len(body) && body[index+1] == '>' {
-					if dictionaryDepth > 0 {
-						dictionaryDepth--
+					if dictionaryDepth == 0 {
+						return false
 					}
+					dictionaryDepth--
 					index += 2
 				} else {
 					index++

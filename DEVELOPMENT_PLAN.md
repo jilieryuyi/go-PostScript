@@ -5816,3 +5816,10 @@
 - Added an end-to-end PDF regression with a nested-dictionary decoy, corrected classic-xref offsets, and full resource validation.
 - Status: SCANNER FIX AND REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
+
+## Increment 5212 — reject unmatched PDF array and dictionary closers
+
+- The PDF syntax-position scanner now rejects an unmatched `]` or `>>` instead of continuing to search later bytes as if the object structure were valid.
+- Added end-to-end malformed-PDF regressions for both unmatched closing delimiters; each inserts the malformed token before the real content stream and expects resource validation to fail.
+- Status: SCANNER HARDENING AND REGRESSIONS ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
