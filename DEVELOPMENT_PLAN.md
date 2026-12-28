@@ -5568,3 +5568,11 @@
 - **Status: PRODUCTION OPTIMIZATION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** render/pdf.go, buildRasterPagesPDFContext.
 - **Expected effect:** avoid a second RGB unpremultiplication and Alpha extraction pass for every unique raster image resource; no claim of measured speedup until benchmarks are run.
+
+
+## Increment 5187 — stream-compare PDF raster validation
+
+- [x] Compare Flate-decoded image and soft-mask samples directly against canonical sample buffers in bounded chunks, without allocating a second full decoded image/alpha slice.
+- [x] Preserve exact decoded-length, zlib checksum, trailing-byte/concatenated-member rejection, first RGB mismatch diagnostics, and context cancellation.
+- [ ] Run gofmt, focused PDF image/soft-mask corruption and cancellation tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: MEMORY-ALLOCATION OPTIMIZATION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
