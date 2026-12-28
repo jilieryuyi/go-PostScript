@@ -38941,18 +38941,25 @@ func TestParsePDFColorSpaceResourceDefinitions(t *testing.T) {
 }
 
 func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
-	tests:=[]struct{name string;body string;wantErr bool}{
+	tests:=[]struct{name string;body string;components int;wantErr bool}{
 		{name:"sampled function",body:"<< /FunctionType 0 /Domain [0 1] /Range [0 1] >>"},
 		{name:"exponential function",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"},
+		{name:"exponential function with RGB output",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0 0 0] /C1 [1 1 1] /N 2 >>",components:3},
 		{name:"stitching function",body:"<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [0 1] >>"},
 		{name:"calculator function",body:"<< /FunctionType 4 >>"},
+		{name:"exponential function missing domain",body:"<< /FunctionType 2 /C0 [0] /C1 [1] /N 1 >>",wantErr:true},
+		{name:"exponential function invalid domain",body:"<< /FunctionType 2 /Domain [1 0] /C0 [0] /C1 [1] /N 1 >>",wantErr:true},
+		{name:"exponential function missing exponent",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] >>",wantErr:true},
+		{name:"exponential function nonpositive exponent",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 0 >>",wantErr:true},
+		{name:"exponential function output arity mismatch",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",components:3,wantErr:true},
+		{name:"exponential function nonnumeric output",body:"<< /FunctionType 2 /Domain [0 1] /C0 [0 /Bad] /C1 [1 1] /N 1 >>",components:2,wantErr:true},
 		{name:"unsupported function type",body:"<< /FunctionType 1 >>",wantErr:true},
 		{name:"missing function type",body:"<< /Domain [0 1] >>",wantErr:true},
 		{name:"duplicate function type",body:"<< /FunctionType 2 /FunctionType 3 >>",wantErr:true},
 		{name:"malformed function type",body:"<< /FunctionType 2.0 >>",wantErr:true},
 	}
 	for _,test:=range tests{t.Run(test.name,func(t *testing.T){
-		err:=validatePDFSeparationTintFunctionObjectContext([]byte(test.body))
+		err:=validatePDFSeparationTintFunctionObjectContext([]byte(test.body),test.components)
 		if (err!=nil)!=test.wantErr{t.Fatalf("validation error=%v wantErr=%t",err,test.wantErr)}
 	})}
 }
