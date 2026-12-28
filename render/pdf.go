@@ -2880,12 +2880,20 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	// Resource validation may revisit shared objects (for example, fonts
 	// reused by several pages). Cache their immutable body slices so repeated
 	// lookups do not redo header and terminator validation.
-	objectBodies := make(map[int][]byte)
+	// Object numbers are dense and already bounded by the validated xref
+	// table. A direct-indexed cache avoids per-entry map buckets and hashing
+	// when pages repeatedly reference the same font, CMap, or image object.
+	objectBodies := make([][]byte, len(objectExtentByNumber))
 	objectBody := func(number int) ([]byte, error) {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil {
+				return nil, err
+			}
+		}
 		if number <= 0 || number >= len(objectExtentByNumber) {
 			return nil, ErrInvalidOptions
 		}
-		if body, cached := objectBodies[number]; cached {
+		if body := objectBodies[number]; body != nil {
 			return body, nil
 		}
 		extent := objectExtentByNumber[number]
