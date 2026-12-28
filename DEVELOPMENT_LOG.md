@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5332: verify independent PDF resource sharing
+
+- Added a three-page vector-PDF regression test varying RGB and alpha independently.
+- Confirmed by assertions that RGB-distinct/alpha-identical images should share only the soft mask, while RGB-identical/alpha-distinct images must not share either full image resource or soft mask.
+- Added object-reference checks and exact Flate-decoded sample checks.
+- No production renderer changes. Runtime tests and vet remain pending because the available environment lacks the Go 1.26 toolchain and checked-out repository.
+
 - Follow-up: decode each page's embedded SVG PNG data URI, assert 2×2 dimensions, and compare RGBA samples so distinct per-page source colors are verified in SVG as well as PDF.
 
 ## 2026-12-28 — Increment 5331: multi-page RGB and soft-mask pairing
