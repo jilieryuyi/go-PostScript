@@ -17525,6 +17525,26 @@ func TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence(t *testing.T)
 }
 
 
+// TestPDFImageRenderingDigestSeparatesInterpolationSemantics verifies that
+// otherwise identical PDF image samples use distinct resource-index keys
+// when their interpolation behavior differs.
+func TestPDFImageRenderingDigestSeparatesInterpolationSemantics(t *testing.T) {
+	base := pdfImageResourceDigest(2, 1, []byte{1, 2, 3, 4, 5, 6}, []byte{128, 255})
+	nonInterpolated := pdfImageRenderingDigest(base, false)
+	interpolated := pdfImageRenderingDigest(base, true)
+
+	if nonInterpolated != base {
+		t.Fatal("non-interpolated image digest changed")
+	}
+	if interpolated == nonInterpolated {
+		t.Fatal("interpolation variants share a PDF image resource digest")
+	}
+	if got := pdfImageRenderingDigest(base, true); got != interpolated {
+		t.Fatal("identical interpolated image produced a non-deterministic digest")
+	}
+}
+
+
 func TestPDFImageResourceMatchesPixelsRequiresExactSemanticsAndSamples(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(2, 3, 4, 4))
 	pixels.SetRGBA(2, 3, color.RGBA{R: 10, G: 20, B: 30, A: 255})
