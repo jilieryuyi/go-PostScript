@@ -1,4 +1,5 @@
 ## Increment 5218 — incremental PDF stream syntax scanning (2026-12-28)
+- Payload-boundary tracking applies only to a top-level stream token; nested array/dictionary decoys do not block the real stream operator.
 
 - Stream-token candidate classification now uses a per-object forward-only lexical scanner with retained cursor and array/dictionary nesting state; it no longer reparses the object prefix for each candidate.
 - Comments, nested/escaped literal strings, CRLF line continuations, and hexadecimal strings are skipped as lexical units. Unmatched closing delimiters and unterminated strings/hex strings invalidate the scan.
