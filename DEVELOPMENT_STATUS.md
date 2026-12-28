@@ -1,3 +1,11 @@
+## Increment 5320 — multi-image EPS parity across PNG, SVG, and PDF (2026-12-28)
+
+- Expanded `TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks` beyond PDF. PNG output now checks the 4×2 composite canvas, exact opaque RGB histogram for both source images, and two transparent pixels from the incomplete first image.
+- SVG output is parsed as XML; both embedded PNG resources are decoded independently and their opaque RGB histograms are checked against their respective source images.
+- Retained the PDF checks that locate each distinct DeviceRGB image and follow its own `/SMask` indirect reference.
+- Status: PNG/SVG/PDF MULTI-IMAGE REGRESSIONS ADDED / LOCAL VALIDATION PENDING. The assumed SVG image order and renderer compositing behavior still need Go 1.26 execution.
+- Next: execute focused tests with Go 1.26, then add image-transform coverage without relying on assumed SVG resource order; consider matching embedded resources by pixel signatures.
+
 ## Increment 5319 — multi-image EPS/PDF mask integration (2026-12-28)
 
 - Added an EPS-level test that draws two procedure-backed 2×2 DeviceRGB images and converts the page to PDF. The first source supplies only its first scanline; the second supplies all four pixels.

@@ -1,3 +1,11 @@
+## Increment 5320 — multi-image EPS raster/vector backend parity
+
+- [x] Extend the two-image procedure-backed EPS fixture to PNG output and assert the combined 4×2 canvas has the expected RGB histogram and transparent-pixel count.
+- [x] Extend the fixture to SVG output, decode both embedded PNG image resources, and assert each resource retains its own expected pixel histogram.
+- [x] Keep the existing PDF object-to-SMask reference assertions for both images.
+- [ ] Validate actual image ordering, color samples, and dimensions with focused Go 1.26 tests; local execution remains pending.
+- **Status: PNG/SVG/PDF MULTI-IMAGE REGRESSIONS ADDED / LOCAL VALIDATION PENDING.**
+
 ## Increment 5319 — multi-image EPS-to-PDF soft-mask integration
 
 - [x] Add an EPS fixture with two procedure-backed 2×2 DeviceRGB ImageType 1 images and distinct source payload completeness.

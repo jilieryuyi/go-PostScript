@@ -40450,6 +40450,100 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 		"dup /ColorSpace /DeviceRGB put dup /DataSource { <0000ffff00000000ffff0000> () } put image " +
 		"grestore\n%%EOF\n")
 
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG(multiple procedure-backed EPS images): %v", err)
+	}
+	composite, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode multi-image PNG: %v", err)
+	}
+	if got := composite.Bounds().Size(); got != (image.Point{X: 4, Y: 2}) {
+		t.Fatalf("multi-image PNG bounds = %v; want 4x2", got)
+	}
+	wantComposite := map[color.NRGBA]int{
+		{R: 255, A: 255}: 2,
+		{G: 255, A: 255}: 1,
+		{B: 255, A: 255}: 1,
+		{G: 255, B: 255, A: 255}: 1,
+		{A: 255}: 1,
+	}
+	gotComposite := make(map[color.NRGBA]int)
+	transparentPixels := 0
+	for y := 0; y < composite.Bounds().Dy(); y++ {
+		for x := 0; x < composite.Bounds().Dx(); x++ {
+			pixel := color.NRGBAModel.Convert(composite.At(x, y)).(color.NRGBA)
+			if pixel.A == 0 {
+				transparentPixels++
+				continue
+			}
+			gotComposite[pixel]++
+		}
+	}
+	if !reflect.DeepEqual(gotComposite, wantComposite) || transparentPixels != 2 {
+		t.Fatalf("multi-image PNG opaque pixels = %#v, transparent=%d; want %#v and 2 transparent", gotComposite, transparentPixels, wantComposite)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG(multiple procedure-backed EPS images): %v", err)
+	}
+	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+	var embeddedImages []image.Image
+	for {
+		token, tokenErr := decoder.Token()
+		if tokenErr == io.EOF {
+			break
+		}
+		if tokenErr != nil {
+			t.Fatalf("decode multi-image SVG XML: %v", tokenErr)
+		}
+		element, ok := token.(xml.StartElement)
+		if !ok || element.Name.Local != "image" {
+			continue
+		}
+		for _, attribute := range element.Attr {
+			if attribute.Name.Local != "href" {
+				continue
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(attribute.Value, prefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG", attribute.Value)
+			}
+			data, decodeErr := base64.StdEncoding.DecodeString(strings.TrimPrefix(attribute.Value, prefix))
+			if decodeErr != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", decodeErr)
+			}
+			decoded, pngErr := png.Decode(bytes.NewReader(data))
+			if pngErr != nil {
+				t.Fatalf("decode SVG embedded image: %v", pngErr)
+			}
+			embeddedImages = append(embeddedImages, decoded)
+			break
+		}
+	}
+	if len(embeddedImages) != 2 {
+		t.Fatalf("SVG embedded image count = %d; want 2: %s", len(embeddedImages), svgOutput.String())
+	}
+	wantSVGImages := []map[color.NRGBA]int{
+		{{R: 255, A: 255}: 1, {G: 255, A: 255}: 1},
+		{{B: 255, A: 255}: 1, {R: 255, A: 255}: 1, {G: 255, B: 255, A: 255}: 1, {A: 255}: 1},
+	}
+	for imageIndex, embedded := range embeddedImages {
+		got := make(map[color.NRGBA]int)
+		for y := 0; y < embedded.Bounds().Dy(); y++ {
+			for x := 0; x < embedded.Bounds().Dx(); x++ {
+				pixel := color.NRGBAModel.Convert(embedded.At(x, y)).(color.NRGBA)
+				if pixel.A != 0 {
+					got[pixel]++
+				}
+			}
+		}
+		if !reflect.DeepEqual(got, wantSVGImages[imageIndex]) {
+			t.Fatalf("SVG embedded image %d opaque pixels = %#v; want %#v", imageIndex+1, got, wantSVGImages[imageIndex])
+		}
+	}
+
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
 		t.Fatalf("RenderPDF(multiple procedure-backed EPS images): %v", err)
