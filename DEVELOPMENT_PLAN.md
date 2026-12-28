@@ -1,3 +1,14 @@
+## Increment 5194 — verify Soft Mask sharing across RGB and Gray images
+
+- [x] Add a two-page PDF serialization regression with one DeviceRGB image and one DeviceGray image carrying identical alpha samples.
+- [x] Assert the color image objects remain distinct and retain their respective color spaces.
+- [x] Assert both image dictionaries reference the same DeviceGray soft-mask object.
+- [x] Decode image streams and verify the Gray color payload and shared alpha payload remain independently correct.
+- [ ] Run gofmt, the focused mixed-color-space soft-mask regression, existing soft-mask sharing/dimension tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: PDF SERIALIZATION REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages`.
+- **Validation boundary:** Go commands cannot be executed through the GitHub source connector. No local test or formatting pass is claimed; CI is not consulted.
+
 ## Increment 5193 — verify independent color and alpha plane sharing
 
 - [x] Add RGB and Gray regressions where two pages have byte-identical color samples but different alpha masks.
