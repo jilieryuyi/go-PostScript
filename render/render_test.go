@@ -4788,7 +4788,7 @@ func decodePDFImageAndSoftMaskSamples(t *testing.T, pdf []byte, wantRGB []byte) 
 		}
 		objectLineStart := bytes.LastIndexByte(pdf[:objectHeaderEnd], '\n') + 1
 		var imageObject int
-		if _, err := fmt.Sscanf(string(pdf[objectLineStart:objectHeaderEnd+4]), "%d 0 obj", &imageObject); err != nil || imageObject <= 0 {
+		if _, err := fmt.Sscanf(string(pdf[objectLineStart:objectHeaderEnd+5]), "%d 0 obj", &imageObject); err != nil || imageObject <= 0 {
 			t.Fatalf("parse DeviceRGB image object number: %d (%v)", imageObject, err)
 		}
 		streamMarker := []byte("stream\n")
