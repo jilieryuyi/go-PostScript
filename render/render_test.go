@@ -9910,8 +9910,14 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		t.Fatalf("PDF pages = %d; want 2", pdfInfo.Pages)
 	}
 	pdf := pdfOutput.String()
-	if got := strings.Count(pdf, "/Subtype /Image"); got != 2 {
-		t.Fatalf("PDF image XObject count = %d; want two page-local images", got)
+	if got := strings.Count(pdf, "/Subtype /Image"); got != 4 {
+		t.Fatalf("PDF image XObject count = %d; want two RGB images and two soft masks", got)
+	}
+	if got := strings.Count(pdf, "/ColorSpace /DeviceRGB"); got != 2 {
+		t.Fatalf("PDF DeviceRGB image count = %d; want one per page", got)
+	}
+	if got := strings.Count(pdf, "/ColorSpace /DeviceGray"); got != 2 {
+		t.Fatalf("PDF DeviceGray soft-mask count = %d; want one per page", got)
 	}
 	if got := strings.Count(pdf, "/Im1 Do"); got != 2 {
 		t.Fatalf("PDF page-local image paint count = %d; want 2", got)
