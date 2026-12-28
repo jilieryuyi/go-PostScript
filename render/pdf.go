@@ -1625,6 +1625,7 @@ type pdfColorSpaceDefinition struct {
 	alternate string
 	functionObject int
 	functionGeneration int
+	attributeFunctions []pdfColorSpaceDefinition
 }
 
 type pdfColorSpaceArrayValue struct {
@@ -1820,7 +1821,7 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 		if len(values)!=4||values[1].kind!="name"||values[2].kind!="name"||values[3].kind!="reference"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		components,ok:=deviceComponents(values[2].text)
 		if !ok || values[3].generation != 0{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
-		return pdfColorSpaceDefinition{kind:"/Separation",components:1,colorants:[]string{values[1].text},alternateComponents:components,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
+		return pdfColorSpaceDefinition{kind:"/Separation",components:1,colorants:[]string{values[1].text},alternateComponents:components,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation,attributeFunctions:attributeFunctions},end,nil
 	case "DeviceN":
 		if (len(values)!=4 && len(values)!=5) || values[1].kind!="names" || values[2].kind!="name" || values[3].kind!="reference" || values[3].generation!=0 {
 			return pdfColorSpaceDefinition{},end,ErrInvalidOptions
@@ -1831,7 +1832,7 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 		}
 		if len(values)==5 {
 			if values[4].kind!="dictionary" { return pdfColorSpaceDefinition{},end,ErrInvalidOptions }
-			if err:=validatePDFDeviceNAttributesDictionaryContext(ctx, []byte(values[4].text), values[1].names, resolveObject); err!=nil { return pdfColorSpaceDefinition{},end,err }
+			attributeFunctions, attrErr := validatePDFDeviceNAttributesDictionaryContext(ctx, []byte(values[4].text), values[1].names, resolveObject); if attrErr != nil { return pdfColorSpaceDefinition{},end,attrErr }
 		}
 		colorants:=append([]string(nil),values[1].names...)
 		return pdfColorSpaceDefinition{kind:"/DeviceN",components:len(colorants),colorants:colorants,alternateComponents:alternateComponents,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
@@ -1843,11 +1844,11 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 // validatePDFDeviceNAttributesDictionaryContext validates the supported
 // DeviceN attributes subset. Process and mixing-hint semantics remain
 // unsupported and are rejected rather than silently ignored.
-func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, colorants []string, resolveObject func(int, int) ([]byte, error)) error {
+func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, colorants []string, resolveObject func(int, int) ([]byte, error)) ([]pdfColorSpaceDefinition, error) {
 	if len(body) < 4 || len(body) > 1<<20 || !bytes.HasPrefix(body, []byte("<<")) {
-		return ErrInvalidOptions
+		return nil, ErrInvalidOptions
 	}
-	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
+	if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 	seen := make(map[string]bool, 2)
 	subtypeValid := false
 	colorantsPresent := false
@@ -1894,7 +1895,7 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 		if depth != 0 { return ErrInvalidOptions }
 	}
 	if !subtypeValid { return ErrInvalidOptions }
-	if !colorantsPresent { return nil }
+	if !colorantsPresent { return nil, nil }
 	colorantBody, err := extractPDFDictionary(body, "Colorants")
 	if err != nil { return ErrInvalidOptions }
 	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
@@ -1902,6 +1903,7 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 	if len(aliases) != len(definitions) { return ErrInvalidOptions }
 	allowed := make(map[string]struct{}, len(colorants))
 	for _, name := range colorants { allowed[name] = struct{}{} }
+	definitionsSlice := make([]pdfColorSpaceDefinition, 0, len(definitions))
 	for name, definition := range definitions {
 		if _, ok := allowed[name]; !ok || definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name {
 			return ErrInvalidOptions
@@ -1912,7 +1914,7 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 			return ErrInvalidOptions
 		}
 	}
-	return nil
+	return definitionsSlice, nil
 }
 
 // validatePDFSeparationTintFunctionObjectContext validates the referenced
@@ -4976,6 +4978,18 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				functionBody, functionErr := objectBody(definition.functionObject)
 				if functionErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, functionBody, definition.alternateComponents, func(number,generation int)([]byte,error){if generation!=0{return nil,ErrInvalidOptions};return objectBody(number)}, definition.components) != nil {
 					return fmt.Errorf("page %d color-space tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
+				}
+				for _, nested := range definition.attributeFunctions {
+					if err := claimObjectRole(nested.functionObject, "tint-function"); err != nil {
+						return fmt.Errorf("page %d Colorants tint function object %d conflicts with another object role: %w", page.pageObject, nested.functionObject, ErrInvalidOptions)
+					}
+					nestedBody, nestedErr := objectBody(nested.functionObject)
+					if nestedErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, nestedBody, nested.alternateComponents, func(number, generation int) ([]byte, error) {
+						if generation != 0 { return nil, ErrInvalidOptions }
+						return objectBody(number)
+					}, nested.components) != nil {
+						return fmt.Errorf("page %d Colorants tint function object %d is missing or malformed: %w", page.pageObject, nested.functionObject, ErrInvalidOptions)
+					}
 				}
 			}
 		}
