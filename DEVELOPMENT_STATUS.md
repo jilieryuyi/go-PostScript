@@ -1,3 +1,12 @@
+## Increment 5175 — shared and unique PDF image benchmark fixture assertions (2026-12-28)
+
+- Extended `BenchmarkBuildVectorPagesPDFImageResourceIndex` setup validation to cover both repeated and unique workloads.
+- The repeated-image scenarios now explicitly require exactly one distinct image digest; unique-image scenarios require one distinct digest per page. Previously, only the unique branch was guarded, so accidental fixture drift in the shared workload could silently change benchmark meaning.
+- Validation runs before `b.ResetTimer`; timed setup and serialization remain unchanged.
+- **Exact-revision validation:** gofmt, image-resource benchmark execution, focused/full tests, and vet remain pending. Prior owner-reported full tests and vet passed on the parent revision only.
+- **Status: IMPLEMENTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Commit:** `d6e2cb2`.
+
 ## Increment 5174 — PDF font and combined-resource benchmark fixture assertions (2026-12-28)
 
 - Added pre-timing ToUnicode SHA-256 cardinality checks to the font-resource benchmark. The repeated case must have exactly one distinct CMap, while the unique case must have one per page.
