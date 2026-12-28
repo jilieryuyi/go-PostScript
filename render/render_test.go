@@ -19681,10 +19681,6 @@ func BenchmarkBuildRasterPagesPDFResourceIndex(b *testing.B) {
 					})
 					surfaces[pageIndex] = surface
 				}
-				wantImages := 1
-				if uniqueImages {
-					wantImages = pageCount
-				}
 				b.ReportAllocs()
 				b.ResetTimer()
 				var outputBytes int
@@ -19696,7 +19692,6 @@ func BenchmarkBuildRasterPagesPDFResourceIndex(b *testing.B) {
 					outputBytes = len(pdf)
 				}
 				b.ReportMetric(float64(outputBytes), "pdf-bytes/op")
-				_ = wantImages // fixture cardinality is encoded by variant selection.
 			})
 		}
 	}
