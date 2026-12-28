@@ -14776,7 +14776,7 @@ func TestPDFPageImageSampleSetMemoizesSharedBackingPlaneDigests(t *testing.T) {
 	if err := set.sharePageContext(context.Background(), &first); err != nil {
 		t.Fatalf("share first page: %v", err)
 	}
-	key := &samples[0]
+	key := pdfImageSampleDigestCacheKey{first: &samples[0], length: len(samples)}
 	wantDigest := sha256.Sum256(samples)
 	if got, ok := set.sampleDigests[key]; !ok || got != wantDigest {
 		t.Fatal("first page did not retain the source plane digest")
@@ -14784,11 +14784,24 @@ func TestPDFPageImageSampleSetMemoizesSharedBackingPlaneDigests(t *testing.T) {
 	if err := set.sharePageContext(context.Background(), &second); err != nil {
 		t.Fatalf("share second page: %v", err)
 	}
-	if len(set.sampleDigests) != 1 {
-		t.Fatalf("sample digest cache entries = %d, want 1 for one backing buffer", len(set.sampleDigests))
-	}
 	if &first.images[0].RGB[0] != &second.images[0].RGB[0] {
 		t.Fatal("second page did not reuse the canonical sample plane")
+	}
+	// Two slices can start at the same address but expose different lengths.
+	// Length is therefore part of the digest-cache identity.
+	prefix := pdfVectorPage{images: []pdfImageResource{{
+		Name: "Prefix", Width: 1, Height: 1, RGB: samples[:3],
+		ColorSpace: graphics.ImageColorSpaceRGB,
+	}}}
+	if err := set.sharePageContext(context.Background(), &prefix); err != nil {
+		t.Fatalf("share prefix page: %v", err)
+	}
+	if len(set.sampleDigests) != 2 {
+		t.Fatalf("sample digest cache entries = %d, want 2 for two slice lengths", len(set.sampleDigests))
+	}
+	prefixKey := pdfImageSampleDigestCacheKey{first: &samples[0], length: 3}
+	if got, ok := set.sampleDigests[prefixKey]; !ok || got != sha256.Sum256(samples[:3]) {
+		t.Fatal("prefix slice did not receive its length-specific digest")
 	}
 	set.release()
 	if set.sampleDigests != nil {
