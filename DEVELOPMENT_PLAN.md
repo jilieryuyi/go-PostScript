@@ -1,3 +1,14 @@
+## Increment 5195 — harden PDF soft-mask object ownership invariants
+
+- [x] Extend allocation-validator cases to reject one shared soft-mask object reused with different image dimensions, even when alpha bytes match.
+- [x] Verify one soft-mask object may validly serve distinct DeviceRGB and DeviceGray image objects when dimensions and alpha samples match.
+- [x] Keep the regression at the object-ownership validation layer, independent of PDF writer allocation order.
+- [ ] Run gofmt, `go test ./render -run '^TestValidatePDFObjectAllocations$' -count=1`, focused PDF image/soft-mask serialization tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: OBJECT-ALLOCATION REGRESSION CASES ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestValidatePDFObjectAllocations`.
+- **Invariant:** A shared soft-mask object is keyed by its own dimensions and alpha samples, not the color image's color space or color payload.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test or formatting pass is claimed; CI is not consulted.
+
 ## Increment 5194 — verify Soft Mask sharing across RGB and Gray images
 
 - [x] Add a two-page PDF serialization regression with one DeviceRGB image and one DeviceGray image carrying identical alpha samples.
