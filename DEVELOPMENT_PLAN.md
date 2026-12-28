@@ -5877,6 +5877,7 @@
 - **Validation:** Go formatting, focused stream-token regressions, full tests, vet, and a local benchmark comparison remain pending; no hosted CI checks are used.
 
 ## Increment 5219 — require EOL before blocking later PDF stream candidates
+- Follow-up fixture review corrected the nested-dictionary test's xref offset adjustments for both inserted decoys and restored the independent literal-string stress test's single-insertion offset adjustment.
 
 - Corrected the incremental syntax scanner's payload-boundary guard: a top-level `stream` token blocks later candidates only when it is immediately followed by CR, LF, or CRLF. A standalone token followed by ordinary syntax is not a stream-data opener and must not hide the actual later operator.
 - Extended the nested-dictionary decoy regression with a top-level non-EOL `stream` token between the dictionary and the actual stream operator. The fixture also retains its nested-dictionary decoy and repairs xref offsets for both insertions.
