@@ -5706,33 +5706,29 @@ func pdfImageResourceDigestFromDigests(width, height int, colorSpace graphics.Im
 	if colorSpace == graphics.ImageColorSpaceRGB {
 		return base
 	}
-	hash := sha256.New()
-	_, _ = hash.Write([]byte{byte(colorSpace)})
-	_, _ = hash.Write(base[:])
-	var digest [32]byte
-	copy(digest[:], hash.Sum(nil))
-	return digest
+	var payload [33]byte
+	payload[0] = byte(colorSpace)
+	copy(payload[1:], base[:])
+	return sha256.Sum256(payload[:])
 }
 
 func pdfImageResourceDigestParts(width, height int, hasAlpha bool, rgbDigest, alphaDigest [32]byte) [32]byte {
 	// Hash the independently streamed sample digests behind a fixed-width
 	// header. This lets callers fingerprint pixels without materializing RGB
 	// and alpha byte slices for images that already have a cached resource.
-	var header [17]byte
-	binary.LittleEndian.PutUint64(header[0:8], uint64(width))
-	binary.LittleEndian.PutUint64(header[8:16], uint64(height))
+	var payload [81]byte
+	binary.LittleEndian.PutUint64(payload[0:8], uint64(width))
+	binary.LittleEndian.PutUint64(payload[8:16], uint64(height))
 	if hasAlpha {
-		header[16] = 1
+		payload[16] = 1
 	}
-	hash := sha256.New()
-	_, _ = hash.Write(header[:])
-	_, _ = hash.Write(rgbDigest[:])
+	copy(payload[17:49], rgbDigest[:])
+	payloadLength := 49
 	if hasAlpha {
-		_, _ = hash.Write(alphaDigest[:])
+		copy(payload[49:81], alphaDigest[:])
+		payloadLength = len(payload)
 	}
-	var digest [32]byte
-	copy(digest[:], hash.Sum(nil))
-	return digest
+	return sha256.Sum256(payload[:payloadLength])
 }
 
 func pdfImagePixelsAlphaDigest(pixels *image.RGBA) ([32]byte, bool) {
