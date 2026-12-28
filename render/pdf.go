@@ -2095,6 +2095,53 @@ func validatePDFResourceObjectTypes(output []byte, offsets []int, resources []pd
 	return validatePDFResourceObjectTypesContext(nil, output, offsets, resources, xrefOffset, imagePayloadMaps...)
 }
 
+type pdfObjectExtent struct {
+	number int
+	start  int
+	end    int
+}
+
+// sortPDFObjectExtentsContext sorts by physical file offset in place. The
+// in-place heapsort keeps memory usage bounded and checks cancellation during
+// both heap construction and extraction.
+func sortPDFObjectExtentsContext(ctx context.Context, extents []pdfObjectExtent) error {
+	operations := 0
+	checkContext := func() error {
+		operations++
+		if operations&255 != 0 || ctx == nil {
+			return nil
+		}
+		return ctx.Err()
+	}
+	siftDown := func(root, end int) error {
+		for {
+			child := root*2 + 1
+			if child >= end {
+				return nil
+			}
+			if err := checkContext(); err != nil { return err }
+			if child+1 < end && extents[child].start < extents[child+1].start {
+				child++
+			}
+			if extents[root].start >= extents[child].start {
+				return nil
+			}
+			extents[root], extents[child] = extents[child], extents[root]
+			root = child
+		}
+	}
+	for root := len(extents)/2 - 1; root >= 0; root-- {
+		if err := siftDown(root, len(extents)); err != nil { return err }
+	}
+	for end := len(extents)-1; end > 0; end-- {
+		if err := checkContext(); err != nil { return err }
+		extents[0], extents[end] = extents[end], extents[0]
+		if err := siftDown(0, end); err != nil { return err }
+	}
+	if ctx != nil { return ctx.Err() }
+	return nil
+}
+
 func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, offsets []int, resources []pdfVectorPageResources, xrefOffset int, imagePayloadMaps ...map[int]pdfImageResource) (validationErr error) {
 	if ctx != nil {
 		if err := ctx.Err(); err != nil {
@@ -2728,11 +2775,6 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		// to reject trailing garbage and concatenated zlib members.
 		return comparePDFFlateSamplesContext(ctx, body[start:end], expected)
 	}
-	type pdfObjectExtent struct {
-		number int
-		start  int
-		end    int
-	}
 	objectExtents := make([]pdfObjectExtent, 0, len(offsets)-1)
 	for number := 1; number < len(offsets); number++ {
 		if number&255 == 0 && ctx != nil {
@@ -2747,9 +2789,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	// Xref entries are indexed by object number, not physical file order.
 	// Derive object boundaries from sorted offsets so validation also works
 	// when a legal PDF serializes indirect objects out of numeric order.
-	sort.Slice(objectExtents, func(i, j int) bool {
-		return objectExtents[i].start < objectExtents[j].start
-	})
+	if err := sortPDFObjectExtentsContext(ctx, objectExtents); err != nil {
+		return err
+	}
 	// Object numbers are dense xref indexes (1..len(offsets)-1). Keep
 	// their extents in a direct-indexed slice instead of allocating a hash map
 	// for every PDF object during structural validation.
