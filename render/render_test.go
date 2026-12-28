@@ -8344,7 +8344,7 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 			for objectNumber := range mutatedOffsets {
 				if mutatedOffsets[objectNumber] >= insertAt {
 					mutatedOffsets[objectNumber] += shift
-					entryAt := xrefEntriesStart + shift + objectNumber*19
+					entryAt := xrefEntriesStart + shift + objectNumber*20
 					copy(mutated[entryAt:entryAt+10], fmt.Sprintf("%010d", mutatedOffsets[objectNumber]))
 				}
 			}
