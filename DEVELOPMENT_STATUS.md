@@ -1,3 +1,13 @@
+## Increment 5328 — partial clipping coverage (2026-12-28)
+
+- Corrected a weakness in TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends: its previous clip rectangle enclosed the complete transformed image, so a missing clip could escape detection.
+- The fixture now clips at x=1.5, intersecting the transformed image footprint.
+- PNG checks require visible image detail and reject visible pixels safely beyond the clip (x >= 2), avoiding reliance on antialiased boundary pixels.
+- SVG checks the complete transformed clip rectangle; PDF checks the exact source-space rectangle before the image paint operator.
+- Existing SVG embedded PNG and PDF DeviceRGB source-sample ordering checks remain.
+- Status: ASSERTIONS ADDED / LOCAL VALIDATION PENDING. Go 1.26 focused/full tests and vet remain outstanding.
+- Next: run the focused test and inspect backend clipping output if the new assertions expose a mismatch.
+
 ## Increment 5327 — exact clipped-image geometry (2026-12-28)
 
 - Strengthened the two-page offset-BoundingBox SVG and PDF clipping regressions.
