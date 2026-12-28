@@ -1,3 +1,12 @@
+## Increment 5322 — verify translated image transforms across SVG and PDF
+
+- [x] Capture each SVG image element's affine transform while decoding its embedded PNG resource.
+- [x] Assert the two EPS image transforms share the same linear components and differ by the fixture's two-unit X translation.
+- [x] Parse PDF content transformation matrices and assert the two image placement matrices preserve the same relative translation.
+- [x] Retain exact per-image RGB/alpha resource checks and order-independent SVG image signature matching.
+- [ ] Run focused EPS image tests and render package tests with Go 1.26; local execution remains pending.
+- **Status: RELATIVE IMAGE-PLACEMENT ASSERTIONS ADDED / LOCAL VALIDATION PENDING.**
+
 ## Increment 5321 — order-independent SVG image-resource assertions
 
 - [x] Replace SVG embedded-image positional assumptions with exact per-resource pixel-signature matching.

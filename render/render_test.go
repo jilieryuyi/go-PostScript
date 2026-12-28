@@ -40490,6 +40490,7 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 	}
 	decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
 	var embeddedImages []image.Image
+	var svgImageMatrices [][6]float64
 	for {
 		token, tokenErr := decoder.Token()
 		if tokenErr == io.EOF {
@@ -40518,6 +40519,13 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 			if pngErr != nil {
 				t.Fatalf("decode SVG embedded image: %v", pngErr)
 			}
+			var matrix [6]float64
+			if _, matrixErr := fmt.Sscanf(svgTestAttribute(element, "transform"),
+				"matrix(%f %f %f %f %f %f)",
+				&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); matrixErr != nil {
+				t.Fatalf("parse SVG image transform: %v", matrixErr)
+			}
+			svgImageMatrices = append(svgImageMatrices, matrix)
 			embeddedImages = append(embeddedImages, decoded)
 			break
 		}
@@ -40562,6 +40570,23 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 			t.Errorf("SVG did not contain expected source image signature %d: %#v", expectedIndex+1, wantSVGImages[expectedIndex])
 		}
 	}
+	if len(svgImageMatrices) != 2 {
+		t.Fatalf("SVG image transform count = %d; want 2", len(svgImageMatrices))
+	}
+	// The second source image is translated two user-space units to the right.
+	// Compare relative transforms so the assertion is independent of page-origin
+	// and Y-axis normalization conventions shared by both images.
+	for component := 0; component < 4; component++ {
+		if math.Abs(svgImageMatrices[0][component]-svgImageMatrices[1][component]) > 1e-9 {
+			t.Fatalf("SVG image linear transforms differ: first=%v second=%v", svgImageMatrices[0], svgImageMatrices[1])
+		}
+	}
+	if math.Abs((svgImageMatrices[1][4]-svgImageMatrices[0][4])-2) > 1e-9 ||
+		math.Abs(svgImageMatrices[1][5]-svgImageMatrices[0][5]) > 1e-9 {
+		t.Fatalf("SVG image translation delta = (%g,%g); want (2,0): first=%v second=%v",
+			svgImageMatrices[1][4]-svgImageMatrices[0][4],
+			svgImageMatrices[1][5]-svgImageMatrices[0][5], svgImageMatrices[0], svgImageMatrices[1])
+	}
 
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
@@ -40587,4 +40612,40 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 	if !bytes.Equal(secondAlpha, []byte{255, 255, 255, 255}) {
 		t.Fatalf("second PDF image soft mask = %v; want four opaque pixels", secondAlpha)
 	}
+	var pdfImageMatrices [][6]float64
+	for _, line := range strings.Split(string(pdf), "\n") {
+		if !strings.HasSuffix(line, " cm") {
+			continue
+		}
+		var matrix [6]float64
+		if _, matrixErr := fmt.Sscanf(line, "%f %f %f %f %f %f cm",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); matrixErr == nil {
+			pdfImageMatrices = append(pdfImageMatrices, matrix)
+		}
+	}
+	if len(pdfImageMatrices) < 3 {
+		t.Fatalf("PDF transformation matrix count = %d; want page matrix and two image matrices", len(pdfImageMatrices))
+	}
+	firstPDFImageMatrix := pdfImageMatrices[len(pdfImageMatrices)-2]
+	secondPDFImageMatrix := pdfImageMatrices[len(pdfImageMatrices)-1]
+	for component := 0; component < 4; component++ {
+		if math.Abs(firstPDFImageMatrix[component]-secondPDFImageMatrix[component]) > 1e-6 {
+			t.Fatalf("PDF image linear transforms differ: first=%v second=%v", firstPDFImageMatrix, secondPDFImageMatrix)
+		}
+	}
+	if math.Abs((secondPDFImageMatrix[4]-firstPDFImageMatrix[4])-2) > 1e-6 ||
+		math.Abs(secondPDFImageMatrix[5]-firstPDFImageMatrix[5]) > 1e-6 {
+		t.Fatalf("PDF image translation delta = (%g,%g); want (2,0): first=%v second=%v",
+			secondPDFImageMatrix[4]-firstPDFImageMatrix[4],
+			secondPDFImageMatrix[5]-firstPDFImageMatrix[5], firstPDFImageMatrix, secondPDFImageMatrix)
+	}
+}
+
+func svgTestAttribute(element xml.StartElement, name string) string {
+	for _, attribute := range element.Attr {
+		if attribute.Name.Local == name {
+			return attribute.Value
+		}
+	}
+	return ""
 }

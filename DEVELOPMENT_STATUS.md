@@ -1,3 +1,11 @@
+## Increment 5322 — verify translated multi-image placement in SVG and PDF (2026-12-28)
+
+- Extended the two-image EPS integration test to retain the SVG affine matrix for each embedded image. The test compares the linear matrix components and requires the second image's translation delta to be exactly +2 on X and 0 on Y, matching the EPS `gsave 2 0 translate` fixture.
+- Added PDF content-matrix parsing and equivalent relative-placement assertions for the two image XObjects, in addition to their distinct RGB payload and SMask checks.
+- The assertion compares relative transforms rather than hard-coding the page-origin/Y-axis normalization matrix. Existing asymmetric ImageMatrix coverage remains the rotation regression.
+- Status: RELATIVE IMAGE-PLACEMENT ASSERTIONS ADDED / LOCAL VALIDATION PENDING. Go 1.26 execution is required to confirm emitted matrix ordering and values.
+- Next: validate this focused test under Go 1.26; then add a controlled scale-plus-rotation fixture and compare affine matrix components across SVG and PDF.
+
 ## Increment 5321 — order-independent SVG multi-image resource verification (2026-12-28)
 
 - Changed the two-image SVG regression so it no longer assumes `<image>` resource order matches PostScript painting order. Each decoded embedded PNG is matched against the expected exact opaque-pixel histogram, and each expected source signature must appear exactly once.
