@@ -1726,7 +1726,7 @@ func isPDFContentOperatorToken(token string) bool {
 		"m", "l", "c", "v", "y", "h", "re",
 		"S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "W", "W*",
 		"BT", "ET", "Tc", "Tw", "Tz", "TL", "Tf", "Tr", "Ts", "Td", "TD", "Tm", "T*", "Tj", "TJ", "'", "\"",
-		" d0", " d1", "CS", "cs", "SC", "SCN", "sc", "scn", "G", "g", "RG", "rg", "K", "k",
+		"d0", "d1", "CS", "cs", "SC", "SCN", "sc", "scn", "G", "g", "RG", "rg", "K", "k",
 		"sh", "Do", "MP", "DP", "BMC", "BDC", "EMC", "BX", "EX":
 		return true
 	default:
