@@ -1,3 +1,11 @@
+## 2026-12-28 — Increment 5331: multi-page RGB and soft-mask pairing
+
+- Replaced grayscale page fixtures with distinct chunky RGB image samples.
+- Made the second page's clip region different in page-local coordinates to produce independently testable alpha coverage.
+- Added per-page resource traversal from page /Resources to /Im1 and then to the image's /SMask object.
+- Decoded the referenced RGB and soft-mask Flate streams and asserted object isolation, differing sample content, and expected dimensions.
+- Runtime tests and vet not run in the current environment; no pass is claimed.
+
 ## 2026-12-28 — Increment 5330: verify per-page affine image placement
 
 - Added exact six-component SVG image matrix assertions for each page in the multi-page sheared-image clipping fixture.
