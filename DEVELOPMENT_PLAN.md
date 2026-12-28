@@ -1,3 +1,15 @@
+## Increment 5344 — packed DeviceN truncation across public renderers
+
+- [x] Add procedure-backed DeviceN EPS fixtures at 1/2/4/8 bits per component with byte-padded packed rows.
+- [x] Exercise public PNG, JPEG, SVG, and PDF renderers for every fixture.
+- [x] Assert exact green DeviceN samples and transparent remainder in PNG and SVG embedded PNG.
+- [x] Assert JPEG preserves green image content while compositing the truncated transparent area onto a white background.
+- [x] Assert PDF DeviceRGB samples and DeviceGray soft-mask opaque/transparent counts.
+- [ ] Run gofmt, focused DeviceN tests, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: DEVICE-N CROSS-BACKEND REGRESSIONS ADDED / LOCAL VALIDATION PENDING.** The connected editing environment has no local Go 1.26 checkout; no formatting, test, or vet pass is claimed.
+- **Boundary:** Two-colorant DeviceN uses the existing bounded DeviceRGB TintTransform and default Decode. Widths exercise packed row padding at all four bit depths; the non-empty partial second row terminates the source, leaving the remaining image transparent. JPEG assertions allow lossy variation and check broad background/content regions, not pixel equality.
+- **Next:** Validate increments 5340–5344 with Go 1.26. Then add DeviceN non-default Decode and mixed /None-colorant truncation coverage, including PDF/SVG omission semantics where painting is suppressed.
+
 ## Increment 5343 — packed ImageType 1 truncation across public renderers
 
 - [x] Add a procedure-backed EPS fixture matrix for DeviceGray, DeviceRGB, and DeviceCMYK at 1/2/4/8 bits per component, with row widths that require byte padding.
