@@ -2506,11 +2506,43 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		valueStart := skipTrivia(body, nameEnd, len(body))
 		return valueStart, valueStart < len(body)
 	}
+	// findUniquePDFDictionaryValueStart locates a key's value and rejects
+	// duplicate top-level occurrences in one lexical pass. Stream validation
+	// previously found /Length and then rescanned the same object to count it.
+	findUniquePDFDictionaryValueStart := func(body []byte, key string) (int, bool) {
+		dictionaryKeyPosition := newPDFDictionaryKeyPositionScanner(body)
+		matches := 0
+		valueStart := 0
+		for candidate := 0; candidate < len(body); candidate++ {
+			if candidate&4095 == 0 && !checkScanContext() {
+				return 0, false
+			}
+			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
+				continue
+			}
+			nameEnd := candidate + 1
+			for nameEnd < len(body) && !isPDFDelimiter(body[nameEnd]) {
+				if nameEnd&4095 == 0 && !checkScanContext() {
+					return 0, false
+				}
+				nameEnd++
+			}
+			if !pdfNameEquals(body[candidate+1:nameEnd], key) || !dictionaryKeyPosition(candidate) {
+				continue
+			}
+			matches++
+			if matches > 1 {
+				return 0, false
+			}
+			valueStart = skipTrivia(body, nameEnd, len(body))
+		}
+		return valueStart, matches == 1 && valueStart < len(body)
+	}
 	// pdfDictionaryEntryMatches verifies a value against the unique top-level
 	// dictionary key. Token matches inside nested dictionaries, arrays, strings,
 	// and comments must never satisfy an object's structural validation.
 	pdfDictionaryEntryMatches := func(body []byte, key string, expected []string) bool {
-		position, found := findPDFDictionaryValueStart(body, key)
+		position, found := findUniquePDFDictionaryValueStart(body, key)
 		if !found {
 			return false
 		}
@@ -2594,38 +2626,6 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		_, validKey := decodePDFName(body[keyStart:keyEnd])
 		return validKey
-	}
-	// findUniquePDFDictionaryValueStart locates a key's value and rejects
-	// duplicate top-level occurrences in one lexical pass. Stream validation
-	// previously found /Length and then rescanned the same object to count it.
-	findUniquePDFDictionaryValueStart := func(body []byte, key string) (int, bool) {
-		dictionaryKeyPosition := newPDFDictionaryKeyPositionScanner(body)
-		matches := 0
-		valueStart := 0
-		for candidate := 0; candidate < len(body); candidate++ {
-			if candidate&4095 == 0 && !checkScanContext() {
-				return 0, false
-			}
-			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
-				continue
-			}
-			nameEnd := candidate + 1
-			for nameEnd < len(body) && !isPDFDelimiter(body[nameEnd]) {
-				if nameEnd&4095 == 0 && !checkScanContext() {
-					return 0, false
-				}
-				nameEnd++
-			}
-			if !pdfNameEquals(body[candidate+1:nameEnd], key) || !dictionaryKeyPosition(candidate) {
-				continue
-			}
-			matches++
-			if matches > 1 {
-				return 0, false
-			}
-			valueStart = skipTrivia(body, nameEnd, len(body))
-		}
-		return valueStart, matches == 1 && valueStart < len(body)
 	}
 	findPDFLengthIndex := func(body []byte) (int, bool) {
 		return findUniquePDFDictionaryValueStart(body, "Length")
@@ -3519,9 +3519,6 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			value := float64(alpha.value) / 255
 			expectedOpacity := fmt.Sprintf("%.6f", value)
 			if err != nil ||
-				countPDFDictionaryKeys(body, "Type") != 1 ||
-				countPDFDictionaryKeys(body, "ca") != 1 ||
-				countPDFDictionaryKeys(body, "CA") != 1 ||
 				!pdfDictionaryEntryMatches(body, "Type", []string{"/ExtGState"}) ||
 				!pdfDictionaryEntryMatches(body, "ca", []string{expectedOpacity}) ||
 				!pdfDictionaryEntryMatches(body, "CA", []string{expectedOpacity}) {
