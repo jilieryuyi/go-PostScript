@@ -1618,93 +1618,120 @@ func validatePDFImageReferenceTokenNamesContext(ctx context.Context, tokens []st
 func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string) error {
 	graphicsDepth := 0
 	inTextObject := false
+	operands := make([]string, 0, 6)
 	for index, token := range tokens {
 		if index&255 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
 		}
+		if !isPDFContentOperatorToken(token) {
+			operands = append(operands, token)
+			continue
+		}
+
+		// PDF content-stream operands belong only to the next operator. Never
+		// satisfy an operator's arity by reaching backward across an operator.
 		switch token {
 		case "Tc", "Tw", "Tz", "TL", "Ts":
-			if !inTextObject || index == 0 || !validPDFNumberToken(tokens[index-1]) {
+			if !inTextObject || len(operands) != 1 || !validPDFNumberToken(operands[0]) {
 				return ErrInvalidOptions
 			}
 		case "Tr":
-			if !inTextObject || index == 0 || !validPDFIntegerTokenInRange(tokens[index-1], 0, 7) {
+			if !inTextObject || len(operands) != 1 || !validPDFIntegerTokenInRange(operands[0], 0, 7) {
 				return ErrInvalidOptions
 			}
 		case "Td", "TD":
-			if !inTextObject || index < 2 || !validPDFNumberToken(tokens[index-2]) || !validPDFNumberToken(tokens[index-1]) {
+			if !inTextObject || len(operands) != 2 ||
+				!validPDFNumberToken(operands[0]) || !validPDFNumberToken(operands[1]) {
 				return ErrInvalidOptions
 			}
 		case "Tm":
-			if !inTextObject || index < 6 {
+			if !inTextObject || len(operands) != 6 {
 				return ErrInvalidOptions
 			}
-			for operand := index - 6; operand < index; operand++ {
-				if !validPDFNumberToken(tokens[operand]) {
+			for _, operand := range operands {
+				if !validPDFNumberToken(operand) {
 					return ErrInvalidOptions
 				}
 			}
 		case "Tf":
-			if !inTextObject || index < 2 ||
-				!strings.HasPrefix(tokens[index-2], "/") ||
-				!validPDFImageResourceName(strings.TrimPrefix(tokens[index-2], "/")) ||
-				!validPDFNumberToken(tokens[index-1]) {
+			if !inTextObject || len(operands) != 2 ||
+				!strings.HasPrefix(operands[0], "/") ||
+				!validPDFImageResourceName(strings.TrimPrefix(operands[0], "/")) ||
+				!validPDFNumberToken(operands[1]) {
 				return ErrInvalidOptions
 			}
-		case "Tj":
-			if !inTextObject || index == 0 || !isPDFStringOperandToken(tokens[index-1]) {
+		case "Tj", "'":
+			if !inTextObject || len(operands) != 1 || !isPDFStringOperandToken(operands[0]) {
 				return ErrInvalidOptions
 			}
 		case "TJ":
-			if !inTextObject || index == 0 {
+			if !inTextObject || len(operands) != 1 {
 				return ErrInvalidOptions
 			}
-			if err := validatePDFTJArrayOperandContext(ctx, tokens[index-1]); err != nil {
+			if err := validatePDFTJArrayOperandContext(ctx, operands[0]); err != nil {
 				return err
 			}
-		case "'":
-			if !inTextObject || index == 0 || !isPDFStringOperandToken(tokens[index-1]) {
-				return ErrInvalidOptions
-			}
 		case "\"":
-			if !inTextObject || index < 3 ||
-				!validPDFNumberToken(tokens[index-3]) ||
-				!validPDFNumberToken(tokens[index-2]) ||
-				!isPDFStringOperandToken(tokens[index-1]) {
+			if !inTextObject || len(operands) != 3 ||
+				!validPDFNumberToken(operands[0]) ||
+				!validPDFNumberToken(operands[1]) ||
+				!isPDFStringOperandToken(operands[2]) {
 				return ErrInvalidOptions
 			}
 		case "q":
+			if len(operands) != 0 {
+				return ErrInvalidOptions
+			}
 			graphicsDepth++
 		case "Q":
-			if graphicsDepth == 0 {
+			if len(operands) != 0 || graphicsDepth == 0 {
 				return ErrInvalidOptions
 			}
 			graphicsDepth--
 		case "BT":
-			if inTextObject {
+			if len(operands) != 0 || inTextObject {
 				return ErrInvalidOptions
 			}
 			inTextObject = true
 		case "ET":
-			if !inTextObject {
+			if len(operands) != 0 || !inTextObject {
 				return ErrInvalidOptions
 			}
 			inTextObject = false
 		case "T*":
-			if !inTextObject {
+			if len(operands) != 0 || !inTextObject {
 				return ErrInvalidOptions
 			}
 		}
+		operands = operands[:0]
 	}
-	if graphicsDepth != 0 || inTextObject {
+	if len(operands) != 0 || graphicsDepth != 0 || inTextObject {
 		return ErrInvalidOptions
 	}
 	if ctx != nil {
 		return ctx.Err()
 	}
 	return nil
+}
+
+// isPDFContentOperatorToken identifies standard PDF content-stream operators.
+// Recognizing the full operator vocabulary lets structural validation delimit
+// operand groups even when an operator is not otherwise semantically inspected.
+func isPDFContentOperatorToken(token string) bool {
+	switch token {
+	case "w", "J", "j", "M", "d", "ri", "i", "gs",
+		"q", "Q", "cm",
+		"m", "l", "c", "v", "y", "h", "re",
+		"S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "W", "W*",
+		"BT", "ET", "Tc", "Tw", "Tz", "TL", "Tf", "Tr", "Ts", "Td", "TD", "Tm", "T*", "Tj", "TJ", "'", "\"",
+		" d0", " d1", "CS", "cs", "SC", "SCN", "sc", "scn", "G", "g", "RG", "rg", "K", "k",
+		"sh", "Do", "MP", "DP", "BMC", "BDC", "EMC", "BX", "EX":
+		return true
+	default:
+		return false
+	}
 }
 
 // validatePDFTJArrayOperandContext accepts only strings and numeric kerning
