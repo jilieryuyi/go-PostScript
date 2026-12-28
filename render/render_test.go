@@ -38906,6 +38906,21 @@ func TestParsePDFColorSpaceResourceDefinitionsResolveIndexedLookupStreams(t *tes
 	})}
 }
 
+	canceled,cancel:=context.WithCancel(context.Background())
+	cancel()
+	if _,err:=decodePDFColorSpaceLookupStreamContext(canceled,objects[30]);!errors.Is(err,context.Canceled){
+		t.Fatalf("canceled lookup stream decode error=%v want context.Canceled",err)
+	}
+	large:=bytes.Repeat([]byte{0},(1<<20)+1)
+	var largeCompressed bytes.Buffer
+	largeWriter:=zlib.NewWriter(&largeCompressed)
+	if _,err:=largeWriter.Write(large);err!=nil{t.Fatal(err)}
+	if err:=largeWriter.Close();err!=nil{t.Fatal(err)}
+	largeStream:=stream(largeCompressed.Bytes(),"/Filter /FlateDecode",largeCompressed.Len())
+	if _,err:=decodePDFColorSpaceLookupStreamContext(nil,largeStream);!errors.Is(err,ErrInvalidOptions){
+		t.Fatalf("oversized decoded lookup error=%v want ErrInvalidOptions",err)
+	}
+
 func TestParsePDFColorSpaceResourceDefinitionsResolveIndirectArrays(t *testing.T) {
 	objects:=map[int][]byte{
 		12:[]byte("[/Indexed /DeviceGray 1 <00FF>]"),
