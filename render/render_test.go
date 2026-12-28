@@ -14552,6 +14552,14 @@ func TestValidatePDFObjectAllocations(t *testing.T) {
 			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
 			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{4, 5, 6}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 9, SoftMaskObjectNumber: 8}}},
 		}, count: 9},
+		{name: "shared soft mask rejects different dimensions", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 2, RGB: []byte{1, 2, 3, 4, 5, 6}, Alpha: []byte{128, 64}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 2, Height: 1, RGB: []byte{4, 5, 6, 1, 2, 3}, Alpha: []byte{128, 64}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 9, SoftMaskObjectNumber: 8}}},
+		}, count: 9, wantErr: true},
+		{name: "shared soft mask permits RGB and Gray images", resources: []pdfVectorPageResources{
+			{pageObject: 3, contentObject: 4, images: []pdfImageResource{{Width: 1, Height: 1, RGB: []byte{1, 2, 3}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 7, SoftMaskObjectNumber: 8}}},
+			{pageObject: 5, contentObject: 6, images: []pdfImageResource{{Width: 1, Height: 1, Gray: []byte{90}, Alpha: []byte{128}, ColorSpace: graphics.ImageColorSpaceGray, ObjectNumber: 9, SoftMaskObjectNumber: 8}}},
+		}, count: 9},
 		{name: "negative object count", count: -1, wantErr: true},
 		{name: "minimum object count", count: 1, wantErr: true},
 		{name: "maximum integer object count", count: int(^uint(0) >> 1), wantErr: true},
