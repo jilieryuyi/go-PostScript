@@ -1,3 +1,14 @@
+## Increment 5347 — DeviceN PDF image/soft-mask object graph
+
+- [x] Added a truncated mixed-`/None` DeviceN EPS fixture rendered through `RenderPDF`.
+- [x] Parsed the generated xref entries and counted actual Image XObjects.
+- [x] Asserted one DeviceRGB image and one DeviceGray mask, matching 16×16 dimensions, and a non-self `/SMask` reference that resolves to that exact mask object.
+- [x] Asserted the mask has no nested `/SMask` and its decoded alpha samples match the complete-row/truncated-row boundary.
+- [ ] Run gofmt, focused PDF object-graph and DeviceN tests, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: STRUCTURAL PDF REGRESSION ADDED / LOCAL VALIDATION PENDING.** This editing environment has no local Go 1.26 checkout; no gofmt, test, or vet pass is claimed.
+- **Boundary:** Test-only change. One mixed-/None truncated DeviceN image is covered; multi-image/page object isolation and all-/None PDF resource counts remain follow-up work.
+- **Next:** Validate increments 5345–5347, then test multiple DeviceN image resources across pages and their independent/shared soft-mask references.
+
 ## Increment 5346 — packed mixed-/None DeviceN Decode truncation at low bit depths
 
 - [x] Added procedure-backed `[/None /Blue]` DeviceN fixtures at 1-, 2-, and 4-bit component depths.
