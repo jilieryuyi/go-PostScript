@@ -6869,3 +6869,11 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - pdfCrossReferenceSize now rejects offsets beyond the ten-digit classic cross-reference entry limit, avoiding widened %010d fields and malformed xref tables for oversized outputs.
 - Added tests for the maximum representable offset, out-of-range and negative offsets, and object-count arithmetic overflow.
 - Exact-revision gofmt, focused tests, full tests, and vet have not been run through the GitHub editing environment; the owner's previously reported passing results apply to the parent revision, not this change.
+
+
+## 2026-12-28 — Centralized classic PDF xref offset validation
+
+- Added validPDFClassicXrefOffset as the single guard for the fixed ten-digit classic-xref byte offset.
+- Applied it to xref start validation, each object offset, and the xref suffix-size preflight, keeping serializer and validator limits consistent.
+- Added portable boundary coverage including maximum platform int and the exact ten-digit boundary when representable.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
