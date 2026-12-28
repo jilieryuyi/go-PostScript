@@ -7049,3 +7049,17 @@
 - **Code:** `render/pdf_fuzz_test.go`; targets `FuzzPDFColorSpaceArrayDefinition` and `FuzzPDFColorSpaceResourceDefinitions`.
 - **Boundary:** These targets exercise parser robustness; they do not add DeviceN support or change accepted PDF color-space semantics.
 - **Next:** Implement DeviceN colorant-array parsing and propagate its input arity into compatible sampled tint-function validation, with positive and malformed resource-graph regressions.
+
+
+## Increment 5285 — bounded PDF DeviceN resource definitions
+
+- [x] Parse DeviceN colorant-name arrays with a 1–16 colorant bound.
+- [x] Reject empty lists, duplicate colorant names, malformed names, and excessive colorant counts.
+- [x] Model DeviceN input arity separately from alternate-space output component count.
+- [x] Propagate DeviceN input arity into sampled FunctionType 0 validation and verify Domain/Size dimensions through the existing bounded validator.
+- [x] Reject DeviceN use of FunctionType 2/3/4 until their multi-input semantics are implemented and proven.
+- [x] Add direct parser, resource-resolution, tint-function arity, and malformed-input regressions; update fuzz seeds with a valid DeviceN definition.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: PARTIAL IMPLEMENTATION / LOCAL VALIDATION PENDING.** Four-element DeviceN arrays with a direct device alternate space and a generation-zero indirect tint-function reference are structurally supported. DeviceN's optional attributes dictionary (fifth array element), non-device alternate spaces, and multi-input FunctionType 2/3/4 remain explicitly unsupported.
+- **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`, `render/pdf_fuzz_test.go`.
+- **Next:** Integrate DeviceN fixtures into end-to-end PDF resource-object validation, then support and validate the attributes dictionary and common Separation/DeviceN alternate spaces without weakening strict reference or arity checks.
