@@ -1436,19 +1436,36 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /ImageMatrix") }
 	matrix, _, err := matrixFromArray(matrixObject)
 	if err != nil { return err }
-	colorSpaceObject, found, err := get("ColorSpace")
+	colorSpaceObject, hasColorSpace, err := get("ColorSpace")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
-	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /ColorSpace") }
-	if colorSpaceObject.Kind != psobject.NameKind && colorSpaceObject.Kind != psobject.LiteralNameKind {
-		return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace must be a name")
-	}
-	colorSpace, valid := colorSpaceObject.Value.(string)
-	if !valid { return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace is malformed") }
 	channels := 0
-	switch colorSpace {
-	case "DeviceGray": channels = 1
-	case "DeviceRGB": channels = 3
-	default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported image color space /%s", colorSpace))
+	var imageDeviceN *graphics.DeviceNColorSpace
+	if hasColorSpace {
+		if colorSpaceObject.Kind != psobject.NameKind && colorSpaceObject.Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace must be a name") }
+		colorSpace, valid := colorSpaceObject.Value.(string)
+		if !valid { return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace is malformed") }
+		switch colorSpace {
+		case "DeviceGray": channels = 1
+		case "DeviceRGB": channels = 3
+		case "DeviceN":
+			state, stateErr := graphicsState(context, "image"); if stateErr != nil { return stateErr }
+			descriptor, selected := state.CurrentDeviceNColorSpace()
+			if !selected { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN requires an active DeviceN color space") }
+			imageDeviceN = &descriptor; channels = len(descriptor.Colorants)
+		default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported image color space /%s", colorSpace))
+		}
+	} else {
+		state, stateErr := graphicsState(context, "image"); if stateErr != nil { return stateErr }
+		if descriptor, selected := state.CurrentDeviceNColorSpace(); selected {
+			imageDeviceN = &descriptor; channels = len(descriptor.Colorants)
+		} else {
+			switch state.CurrentDeviceColorSpace() {
+			case graphics.DeviceGrayColorSpace: channels = 1
+			case graphics.DeviceRGBColorSpace: channels = 3
+			case graphics.DeviceCMYKColorSpace: channels = 4
+			default: return postScriptLanguageError(ErrRangeCheck, "image requires a supported current color space")
+			}
+		}
 	}
 	sourceObject, found, err := get("DataSource")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
@@ -1512,7 +1529,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
 			imageBytes: int(required), imageData: make([]byte, 0, min(int(required), 64*1024)),
 			imageOperandDepth: context.OperandStack.Len() - 1,
-			imageDecode: append([]float64(nil), decode...), imageInterpolate: interpolate,
+			imageDecode: append([]float64(nil), decode...), imageInterpolate: interpolate, imageDeviceN: imageDeviceN,
 		}
 		if err := scheduleImageSource(context.ExecutionStack, marker); err != nil {
 			return err
@@ -1521,11 +1538,13 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 		return nil
 	}
 	var drawErr error
-	if channels == 1 {
+	if imageDeviceN != nil {
+		drawErr = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate, *imageDeviceN)
+	} else if channels == 1 {
 		drawErr = state.DrawImageWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate)
-	} else {
+	} else if channels == 3 {
 		drawErr = state.DrawColorImageBitsWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate)
-	}
+	} else { return postScriptLanguageError(ErrRangeCheck, "image supports only DeviceGray, DeviceRGB, or DeviceN samples") }
 	if drawErr != nil {
 		switch {
 		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits),
@@ -1625,6 +1644,8 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if marker.imageMask {
 		paint := color.RGBA{R: marker.imageMaskColor[0], G: marker.imageMaskColor[1], B: marker.imageMaskColor[2], A: marker.imageMaskColor[3]}
 		drawErr = state.DrawImageMaskWithColor(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
+	} else if marker.imageDeviceN != nil {
+		drawErr = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate, *marker.imageDeviceN)
 	} else if marker.imageChannels == 3 {
 		drawErr = state.DrawColorImageBitsWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate)
 	} else {
