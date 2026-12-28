@@ -348,3 +348,45 @@ func TestPDFDeviceNColorantsCompleteObjectGraph(t *testing.T) {
 		})
 	}
 }
+
+
+func TestPDFDeviceNColorantsRejectInvalidFunctionReferences(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		reference string
+	}{
+		{name: "missing function object", reference: "99 0 R"},
+		{name: "nonzero generation", reference: "6 1 R"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			input := []byte(fmt.Sprintf("[/DeviceN [/Cyan] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray %s] >> >>]", test.reference))
+			resolve := func(number, generation int) ([]byte, error) {
+				if number == 5 && generation == 0 {
+					return []byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"), nil
+				}
+				if number == 6 && generation == 0 {
+					return []byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"), nil
+				}
+				return nil, ErrInvalidOptions
+			}
+			if _, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), input, 0, resolve); err == nil {
+				t.Fatalf("invalid Colorants function reference %q was accepted", test.reference)
+			}
+		})
+	}
+}
+
+func TestPDFDeviceNColorantsRejectDuplicateNames(t *testing.T) {
+	input := []byte("[/DeviceN [/Cyan] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 6 0 R] /Cyan [/Separation /Cyan /DeviceGray 6 0 R] >> >>]")
+	resolve := func(number, generation int) ([]byte, error) {
+		if number == 5 || number == 6 {
+			if generation == 0 {
+				return []byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"), nil
+			}
+		}
+		return nil, ErrInvalidOptions
+	}
+	if _, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), input, 0, resolve); err == nil {
+		t.Fatal("duplicate Colorants names were accepted")
+	}
+}
