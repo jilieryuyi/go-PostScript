@@ -6398,10 +6398,10 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 	imageResources := make([]pdfImageResource, 0)
 	fontNames := make(map[string]string)
 	imageIndexesByDigest := make(map[[32]byte][]int)
-	// Source image buffers are immutable during this page conversion. Cache their
-	// fingerprints by pointer and color space so repeated paints of the same
-	// raster avoid rescanning every pixel before the resource deduplication check.
-	imageDigestCache := make(pdfImageDigestCache)
+	// Source image buffers are immutable during this page conversion. Remember
+	// the resource selected for each exact source pointer and rendering mode so
+	// repeated paints can bypass both fingerprinting and pixel equality scans.
+	imageSourceResources := make(pdfImageSourceResourceCache)
 	for _, event := range events {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil {
@@ -6426,28 +6426,35 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			if colorSpace != graphics.ImageColorSpaceGray {
 				colorSpace = graphics.ImageColorSpaceRGB
 			}
-			digest, hasTransparency, digestErr := imageDigestCache.digestContext(ctx, operation.Pixels, colorSpace)
-			if digestErr != nil {
-				return nil, nil, nil, digestErr
-			}
-			digest = pdfImageRenderingDigest(digest, operation.Interpolate)
 			name := ""
-			for _, candidateIndex := range imageIndexesByDigest[digest] {
-				if candidateIndex < 0 || candidateIndex >= len(imageResources) {
+			if cachedIndex, ok := imageSourceResources.resourceIndex(operation.Pixels, colorSpace, operation.Interpolate); ok {
+				if cachedIndex < 0 || cachedIndex >= len(imageResources) {
 					return nil, nil, nil, ErrInvalidOptions
 				}
-				equal, compareErr := pdfImageResourceMatchesPixelsContext(
-					ctx, imageResources[candidateIndex], operation.Pixels, colorSpace, operation.Interpolate,
-				)
-				if compareErr != nil {
-					return nil, nil, nil, compareErr
+				name = imageResources[cachedIndex].Name
+			} else {
+				digest, hasTransparency, digestErr := pdfImagePixelsDigestWithColorSpaceContext(ctx, operation.Pixels, colorSpace)
+				if digestErr != nil {
+					return nil, nil, nil, digestErr
 				}
-				if equal {
-					name = imageResources[candidateIndex].Name
-					break
+				digest = pdfImageRenderingDigest(digest, operation.Interpolate)
+				matchedIndex := -1
+				for _, candidateIndex := range imageIndexesByDigest[digest] {
+					if candidateIndex < 0 || candidateIndex >= len(imageResources) {
+						return nil, nil, nil, ErrInvalidOptions
+					}
+					equal, compareErr := pdfImageResourceMatchesPixelsContext(
+						ctx, imageResources[candidateIndex], operation.Pixels, colorSpace, operation.Interpolate,
+					)
+					if compareErr != nil {
+						return nil, nil, nil, compareErr
+					}
+					if equal {
+						matchedIndex = candidateIndex
+						name = imageResources[candidateIndex].Name
+						break
+					}
 				}
-			}
-			if name == "" {
 				var rgb, gray []byte
 				if colorSpace == graphics.ImageColorSpaceGray {
 					gray = make([]byte, int(width64*height64))
@@ -6491,9 +6498,12 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 						offset += 3
 					}
 				}
-				name = fmt.Sprintf("Im%d", len(imageResources)+1)
-				imageIndexesByDigest[digest] = append(imageIndexesByDigest[digest], len(imageResources))
-				imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Interpolate: operation.Interpolate, Alpha: alpha})
+					name = fmt.Sprintf("Im%d", len(imageResources)+1)
+					imageIndexesByDigest[digest] = append(imageIndexesByDigest[digest], len(imageResources))
+					imageResources = append(imageResources, pdfImageResource{Name: name, Width: bounds.Dx(), Height: bounds.Dy(), RGB: rgb, Gray: gray, ColorSpace: colorSpace, Interpolate: operation.Interpolate, Alpha: alpha})
+					matchedIndex = len(imageResources) - 1
+				}
+				imageSourceResources.remember(operation.Pixels, colorSpace, operation.Interpolate, matchedIndex)
 			}
 			content.WriteString("q\n")
 			fmt.Fprintf(&content, "%s 0 0 %s %s %s cm\n", pdfFormatMatrixNumber(scaleX), pdfFormatMatrixNumber(-scaleY), pdfFormatMatrixNumber(translateX), pdfFormatMatrixNumber(translateY))
@@ -6760,34 +6770,21 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 	return content.Bytes(), fontResources, imageResources, nil
 }
 
-type pdfImageDigestCacheKey struct {
-	pixels *image.RGBA
-	colorSpace graphics.ImageColorSpace
+type pdfImageSourceResourceKey struct {
+	pixels      *image.RGBA
+	colorSpace  graphics.ImageColorSpace
+	interpolate bool
 }
 
-type pdfImageDigestCacheValue struct {
-	digest          [32]byte
-	hasTransparency bool
+type pdfImageSourceResourceCache map[pdfImageSourceResourceKey]int
+
+func (cache pdfImageSourceResourceCache) resourceIndex(pixels *image.RGBA, colorSpace graphics.ImageColorSpace, interpolate bool) (int, bool) {
+	index, ok := cache[pdfImageSourceResourceKey{pixels: pixels, colorSpace: colorSpace, interpolate: interpolate}]
+	return index, ok
 }
 
-type pdfImageDigestCache map[pdfImageDigestCacheKey]pdfImageDigestCacheValue
-
-func (cache pdfImageDigestCache) digestContext(ctx context.Context, pixels *image.RGBA, colorSpace graphics.ImageColorSpace) ([32]byte, bool, error) {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return [32]byte{}, false, err
-		}
-	}
-	key := pdfImageDigestCacheKey{pixels: pixels, colorSpace: colorSpace}
-	if cached, ok := cache[key]; ok {
-		return cached.digest, cached.hasTransparency, nil
-	}
-	digest, hasTransparency, err := pdfImagePixelsDigestWithColorSpaceContext(ctx, pixels, colorSpace)
-	if err != nil {
-		return [32]byte{}, false, err
-	}
-	cache[key] = pdfImageDigestCacheValue{digest: digest, hasTransparency: hasTransparency}
-	return digest, hasTransparency, nil
+func (cache pdfImageSourceResourceCache) remember(pixels *image.RGBA, colorSpace graphics.ImageColorSpace, interpolate bool, index int) {
+	cache[pdfImageSourceResourceKey{pixels: pixels, colorSpace: colorSpace, interpolate: interpolate}] = index
 }
 
 // validatePDFFontUnicodeMappings ensures every extraction entry is derived
