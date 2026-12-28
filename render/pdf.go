@@ -1674,7 +1674,9 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			return name, true
 		}
 		if colorSpaceResources == nil { return name, true }
-		resolved, exists := colorSpaceResources[strings.TrimPrefix(name, "/")]
+		decoded, valid := decodePDFName([]byte(strings.TrimPrefix(name, "/")))
+		if !valid { return "", false }
+		resolved, exists := colorSpaceResources[string(decoded)]
 		return resolved, exists
 	}
 	graphicsDepth := 0
