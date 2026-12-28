@@ -38753,6 +38753,14 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "nested text object", tokens: []string{"BT", "BT", "ET"}, wantErr: true},
 		{name: "two sequential text objects", tokens: []string{"BT", "Tj", "ET", "BT", "Tj", "ET"}},
 		{name: "text and graphics state mismatch", tokens: []string{"q", "BT", "ET"}, wantErr: true},
+		{name: "text showing outside text object", tokens: []string{"(text)", "Tj"}, wantErr: true},
+		{name: "text array outside text object", tokens: []string{"[", "(text)", "]", "TJ"}, wantErr: true},
+		{name: "font selection outside text object", tokens: []string{"/F1", "12", "Tf"}, wantErr: true},
+		{name: "text positioning outside text object", tokens: []string{"10", "10", "Td"}, wantErr: true},
+		{name: "text spacing outside text object", tokens: []string{"1", "Tc"}, wantErr: true},
+		{name: "single quote text operator outside text object", tokens: []string{"(text)", "'"}, wantErr: true},
+		{name: "double quote text operator outside text object", tokens: []string{"1", "2", "0", "(text)", "\\""}, wantErr: true},
+		{name: "text state and showing operators inside text object", tokens: []string{"BT", "1", "Tc", "2", "Tw", "100", "Tz", "12", "TL", "/F1", "10", "Tf", "0", "Tr", "0", "Ts", "10", "10", "Td", "10", "10", "TD", "1", "0", "0", "1", "10", "10", "Tm", "T*", "(text)", "Tj", "[", "(text)", "]", "TJ", "(next)", "'", "1", "2", "0", "(last)", "\\"", "ET"}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
