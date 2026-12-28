@@ -1,3 +1,10 @@
+## Increment 5325 — rotated non-uniform image transform regression (2026-12-28)
+
+- Added a standalone EPS integration fixture with a quarter-turn and unequal axis scales, independent of the existing shear-only fixture.
+- The test checks explicit six-component SVG and PDF image matrices, PDF/SVG composed transform agreement, PNG/JPEG raster agreement, and preservation of embedded SVG/PDF grayscale samples.
+- Status: REGRESSION ADDED / LOCAL VALIDATION PENDING. Go 1.26 execution is required before claiming runtime correctness.
+- Next: execute the focused regression and render package tests, then address any renderer mismatch exposed by the explicit rotation expectations.
+
 ## Increment 5324 — strengthen source-identified SVG translation assertion (2026-12-28)
 
 - The multi-image EPS SVG test now verifies the second source image is translated by a signed +2 user-space units on X and 0 on Y. The previous absolute-delta assertion could incorrectly accept a -2 displacement.
