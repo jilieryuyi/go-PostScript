@@ -36176,3 +36176,79 @@ func TestZapfDingbatsUnicodeSurvivesEveryTextSpacingOperator(t *testing.T) {
 		})
 	}
 }
+
+// TestSymbolCompleteEncodingRoundTripsThroughVectorBackends verifies the
+// complete built-in Symbol encoding, including every glyph with a defined
+// single-scalar Unicode mapping, rather than only the representative Alpha.
+func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
+	font, err := graphics.NewFont("Symbol", graphics.Identity())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var sourceCodes strings.Builder
+	expectedGlyphs := make([]struct {
+		code byte
+		name string
+		text string
+	}, 0, 256)
+	for code := 0; code < 256; code++ {
+		name, ok := font.GlyphName(byte(code))
+		if !ok {
+			continue
+		}
+		fmt.Fprintf(&sourceCodes, "%02X", code)
+		sequence, mapped := graphics.GlyphNameUnicodeSequenceForFont("Symbol", name)
+		if !mapped || len(sequence) != 1 || sequence[0] > 0xFFFF {
+			continue
+		}
+		expectedGlyphs = append(expectedGlyphs, struct {
+			code byte
+			name string
+			text string
+		}{code: byte(code), name: name, text: string(sequence)})
+	}
+	if len(expectedGlyphs) < 100 {
+		t.Fatalf("built-in Symbol encoding has only %d mapped single-scalar glyphs; want broad AGL coverage", len(expectedGlyphs))
+	}
+
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 900 80\n" +
+		"/Symbol findfont 12 scalefont setfont " +
+		"5 35 moveto <" + sourceCodes.String() + "> show\n%%EOF\n")
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG complete Symbol encoding: %v", err)
+	}
+	for _, glyph := range expectedGlyphs {
+		var escaped bytes.Buffer
+		if err := xml.EscapeText(&escaped, []byte(glyph.text)); err != nil {
+			t.Fatalf("escape expected Symbol glyph %q: %v", glyph.name, err)
+		}
+		if !strings.Contains(svg.String(), escaped.String()) {
+			t.Errorf("SVG output is missing Symbol code 0x%02X glyph %q (Unicode %U)", glyph.code, glyph.name, []rune(glyph.text)[0])
+		}
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF complete Symbol encoding: %v", err)
+	}
+	pdfText := pdf.String()
+	if !strings.Contains(pdfText, "/BaseFont /Symbol") || !strings.Contains(pdfText, "/ToUnicode") {
+		t.Fatal("PDF did not retain the Symbol font resource and ToUnicode map")
+	}
+	for _, glyph := range expectedGlyphs {
+		expected := fmt.Sprintf("<%02X> <%04X>", glyph.code, []rune(glyph.text)[0])
+		if !strings.Contains(pdfText, expected) {
+			t.Errorf("PDF ToUnicode map is missing Symbol code 0x%02X glyph %q mapping %s", glyph.code, glyph.name, expected)
+		}
+		standardName, standardDefined := graphics.StandardEncodingGlyphName(glyph.code)
+		if !standardDefined || standardName != glyph.name {
+			if !strings.Contains(pdfText, "/"+glyph.name) {
+				t.Errorf("PDF font Differences is missing non-base Symbol glyph name %q for code 0x%02X (StandardEncoding=%q)", glyph.name, glyph.code, standardName)
+			}
+		}
+	}
+}
