@@ -5928,3 +5928,14 @@
 - **Status: DUPLICATE-KEY REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.**
 - **Code:** `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
 - **Validation boundary:** No Go commands were run in this editing session.
+
+
+## Increment 5224 — repeated PDF dictionary-key benchmark
+
+- [x] Add `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys` with 512 comment and nested-dictionary `/Length` decoys preceding the real stream key.
+- [x] Build the complete resource-object fixture and validate it once before starting the benchmark timer; report allocations and bytes processed.
+- [ ] Run gofmt, focused resource validation, and `go test ./render -run '^$' -bench '^BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys$' -benchmem`.
+- [ ] Run full `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision; record measured baseline before scanner changes.
+- **Status: REPEATED-DECOY BENCHMARK COMMITTED / EXACT-REVISION GO VALIDATION AND MEASUREMENTS PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys`.
+- **Validation boundary:** No Go commands or benchmark measurements were produced in this editing session.
