@@ -1,3 +1,13 @@
+## Increment 5335 — all-/None DeviceN image suppression across backends
+
+- [x] Add an EPS ImageType 1 fixture with repeated all-/None DeviceN colorants and a TintTransform that would produce visible red if evaluated.
+- [x] Verify PNG remains fully transparent and JPEG retains only its configured white page background.
+- [x] Verify SVG emits no image elements and PDF emits no image XObject.
+- [ ] Run gofmt and focused DeviceN render tests under Go 1.26, followed by go test ./render, go test ./..., and go vet ./....
+- **Status: CROSS-BACKEND SUPPRESSION REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** The regression is committed directly to main. The current environment has no repository checkout and Go 1.23.2; a prior GitHub DNS failure prevented cloning. No runtime test pass is claimed.
+- **Boundary:** The test asserts output-level suppression for one EPS ImageType 1 fixture; it does not replace interpreter-level checks for tint validation, path painting, or image-mask behavior.
+- **Next:** Validate increments 5334–5335 under Go 1.26 and expand DeviceN coverage to additional bit depths, Decode ranges, and real-world EPS samples.
+
 ## Increment 5334 — DeviceN /None image parity across output backends
 
 - [x] Add a real EPS ImageType 1 fixture with a mixed /None and ordinary DeviceN colorant list and explicit per-component Decode.
