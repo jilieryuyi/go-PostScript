@@ -14762,6 +14762,32 @@ func TestPDFPageImageSampleSetKeepsDifferentGeometrySeparate(t *testing.T) {
 	}
 }
 
+func TestPDFSamplePlaneDigestContextMatchesSHA256WithoutContext(t *testing.T) {
+	lengths := []int{
+		0,
+		1,
+		pdfSamplePlaneChunkSize - 1,
+		pdfSamplePlaneChunkSize,
+		pdfSamplePlaneChunkSize + 1,
+		2*pdfSamplePlaneChunkSize + 17,
+	}
+	for _, length := range lengths {
+		t.Run(fmt.Sprintf("bytes-%d", length), func(t *testing.T) {
+			samples := make([]byte, length)
+			for index := range samples {
+				samples[index] = byte(index*31 + 7)
+			}
+			got, err := pdfSamplePlaneDigestContext(nil, samples)
+			if err != nil {
+				t.Fatalf("digest without context: %v", err)
+			}
+			if want := sha256.Sum256(samples); got != want {
+				t.Fatalf("digest = %x; want SHA-256 %x", got, want)
+			}
+		})
+	}
+}
+
 func TestPDFPageImageSampleSetMemoizesSharedBackingPlaneDigests(t *testing.T) {
 	set := newPDFPageImageSampleSet()
 	samples := []byte{12, 34, 56, 78, 90, 123}
