@@ -183,3 +183,39 @@ func TestPDFDeviceNValidMultiInputTintFunctionObjectGraph(t *testing.T) {
 		t.Fatalf("valid two-input DeviceN PDF object graph rejected: %v", err)
 	}
 }
+
+
+func TestPDFDeviceNTintFunctionReferenceValidation(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		generation int
+		wantErr bool
+	}{
+		{name: "generation zero", generation: 0},
+		{name: "nonzero generation", generation: 1, wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			dictionary := []byte(fmt.Sprintf("/Spot [/DeviceN [/Cyan] /DeviceGray 5 %d R]", test.generation))
+			_, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(context.Background(), dictionary, nil)
+			if err != nil { t.Fatalf("parse DeviceN resource: %v", err) }
+			definition := definitions["Spot"]
+			if definition.functionObject != 5 || definition.functionGeneration != test.generation {
+				t.Fatalf("unexpected tint reference: %#v", definition)
+			}
+			if test.wantErr && definition.functionGeneration == 0 {
+				t.Fatal("nonzero generation was lost")
+			}
+		})
+	}
+}
+
+func TestPDFDeviceNTintFunctionRejectsCyclicFunctionGraph(t *testing.T) {
+	function := []byte("<< /FunctionType 3 /Domain [0 1] /Functions [5 0 R] /Bounds [] /Encode [0 1] /Range [0 1] >>")
+	resolve := func(number, generation int) ([]byte, error) {
+		if number != 5 || generation != 0 { return nil, ErrInvalidOptions }
+		return function, nil
+	}
+	if err := validatePDFTintFunctionObjectGraphContext(context.Background(), function, 1, resolve, 1); err == nil {
+		t.Fatal("cyclic DeviceN tint-function graph was accepted")
+	}
+}
