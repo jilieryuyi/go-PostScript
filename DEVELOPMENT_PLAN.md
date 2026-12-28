@@ -6451,7 +6451,7 @@
 ## Increment 5212 — repair PDF serializer and sample-sharing benchmark syntax (2026-12-28)
 
 - [x] Fix the premature close of the raster/vector page event loop in `pdfContentOrderedWithImagesForPageAtScaleContext`: keep `imageSourceResources.remember` inside the image cache-miss branch and preserve the enclosing image-event branch until image content serialization completes.
-- [x] Restore the missing close for the benchmark's per-iteration loop before releasing the sample-sharing index in `BenchmarkPDFPageImageSampleSetRepeatedPages`.
+- [x] Restore the missing close for the benchmark's per-iteration loop after `set.release()` in `BenchmarkPDFPageImageSampleSetRepeatedPages`, keeping each iteration's sample set in scope through release.
 - [x] Remove the duplicate `})` that incorrectly attempted to close the benchmark's nested scopes; retain exactly one close for `b.Run` and normal braces for the two sub-benchmark loops and function.
 - [x] Re-check both complete source files for balanced braces and confirm the affected source regions now retain their intended nesting.
 - [ ] Run `gofmt -w render/pdf.go render/render_test.go` and the user's focused PDF resource-sharing tests on this exact revision.
