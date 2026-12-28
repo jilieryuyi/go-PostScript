@@ -2711,6 +2711,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	}
 	objectExtents := make([]pdfObjectExtent, 0, len(offsets)-1)
 	for number := 1; number < len(offsets); number++ {
+		if number&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil { return err }
+		}
 		start := offsets[number]
 		if start < 0 || start >= xrefOffset {
 			return ErrInvalidOptions
@@ -2728,6 +2731,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	// for every PDF object during structural validation.
 	objectExtentByNumber := make([]pdfObjectExtent, len(offsets))
 	for index := range objectExtents {
+		if index&255 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil { return err }
+		}
 		extent := &objectExtents[index]
 		extent.end = xrefOffset
 		if index+1 < len(objectExtents) {
@@ -2809,6 +2815,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	}
 	seenPageObjects := make(map[int]struct{}, len(resources))
 	for index, page := range resources {
+		if index&63 == 0 && ctx != nil {
+			if err := ctx.Err(); err != nil { return err }
+		}
 		objectNumber := kidsObjects[index]
 		if objectNumber != page.pageObject {
 			return fmt.Errorf("page-tree /Kids entry %d does not match page object %d: %w", index, page.pageObject, ErrInvalidOptions)
@@ -2879,6 +2888,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		depth := 1
 		arrayDictionaryDepths := make([]int, 0, 4)
 		for index = start; index < len(parent); {
+			if index&4095 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil { return nil, err }
+			}
 			switch parent[index] {
 			case '%':
 				for index < len(parent) && parent[index] != '\n' && parent[index] != '\r' {
@@ -3024,6 +3036,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		start := index + 2
 		depth := 1
 		for index = start; index < len(pageBody); {
+			if index&4095 == 0 && ctx != nil {
+				if err := ctx.Err(); err != nil { return nil, err }
+			}
 			switch pageBody[index] {
 			case '%':
 				for index < len(pageBody) && pageBody[index] != '\n' && pageBody[index] != '\r' {
