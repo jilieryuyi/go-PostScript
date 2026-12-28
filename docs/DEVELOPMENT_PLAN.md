@@ -1,3 +1,14 @@
+## Increment 5258 — validate PDF content-object nesting
+
+- [x] Add context-aware validation for balanced graphics-state save/restore operators (q / Q).
+- [x] Add context-aware validation for balanced text-object delimiters (BT / ET), rejecting nested text objects and unmatched delimiters.
+- [x] Integrate structural checks into serialized page content validation after tokenization.
+- [x] Add table-driven unit tests, cancellation coverage, and PDF builder integration tests.
+- [ ] Run gofmt, focused tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- Status: IMPLEMENTED / LOCAL VALIDATION PENDING. No local formatting or test pass is claimed.
+- Code: render/pdf.go, validatePDFContentObjectNestingContext; render/render_test.go, TestValidatePDFContentObjectNesting and TestBuildVectorPagesPDFRejectsUnbalancedContentObjects.
+- Next: Verify page-local resource isolation and malformed resource operand boundaries.
+
 
 
 ### Increment 5257 — cover CRLF PDF stream terminators and xref integrity
