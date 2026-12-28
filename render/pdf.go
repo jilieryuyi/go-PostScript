@@ -2089,7 +2089,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 				left,e:=execute(chosen.procedure,base);if e!=nil{return 0,e}
 				right,e:=execute(otherwise.procedure,base);if e!=nil{return 0,e}
 				if left!=right{return 0,ErrInvalidOptions}
-				for len(stack)<left{stack=append(stack,node{token:"?"})}
+				if len(stack)>left { stack=stack[:left] } else { for len(stack)<left { stack=append(stack,node{token:"?"}) } }
 			case "abs","ceiling","cos","cvi","cvr","floor","ln","log","neg","round","sin","sqrt","truncate":
 				if e:=pop(1);e!=nil{return 0,e};stack=append(stack,node{token:"?"})
 			case "add","and","atan","bitshift","div","eq","exp","ge","gt","idiv","le","lt","mod","mul","ne","or","sub","xor":
