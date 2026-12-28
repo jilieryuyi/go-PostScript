@@ -3021,17 +3021,6 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		return nil, ErrInvalidOptions
 	}
 	parseResourceDictionary := func(pageBody []byte, category string) (map[string]int, error) {
-		resourceBody, scopeErr := extractPDFDictionary(pageBody, "Resources")
-		if scopeErr != nil {
-			return nil, fmt.Errorf("extract /Resources dictionary: %w", scopeErr)
-		}
-		// extractPDFDictionary returns the bytes inside the enclosing
-		// delimiters. Re-wrap the fragment before top-level key counting and
-		// entry parsing so the dictionary parser sees an ordinary PDF object.
-		pageBody = make([]byte, 0, len(resourceBody)+4)
-		pageBody = append(pageBody, '<', '<')
-		pageBody = append(pageBody, resourceBody...)
-		pageBody = append(pageBody, '>', '>')
 		keyCount := countPDFDictionaryKeys(pageBody, category)
 		if keyCount == 0 {
 			return map[string]int{}, nil
@@ -3283,8 +3272,20 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return fmt.Errorf("invalid page dictionary for page object %d (Type valid=%t, Parent valid=%t, Contents valid=%t): %w",
 				page.pageObject, pageTypeToken, pageParentToken, pageContentsToken, ErrInvalidOptions)
 		}
+		resourceBody, scopeErr := extractPDFDictionary(body, "Resources")
+		if scopeErr != nil {
+			return fmt.Errorf("page %d: extract /Resources dictionary: %w", page.pageObject, scopeErr)
+		}
+		// Parse all three resource categories from one extracted dictionary.
+		// extractPDFDictionary returns the bytes inside the delimiters, so
+		// restore them once and share the immutable byte slice.
+		resourceDictionary := make([]byte, 0, len(resourceBody)+4)
+		resourceDictionary = append(resourceDictionary, '<', '<')
+		resourceDictionary = append(resourceDictionary, resourceBody...)
+		resourceDictionary = append(resourceDictionary, '>', '>')
+
 		validationStage = fmt.Sprintf("page %d Font resource dictionary validation", page.pageObject)
-		fontEntries, err := parseResourceDictionary(body, "Font")
+		fontEntries, err := parseResourceDictionary(resourceDictionary, "Font")
 		if err != nil {
 			return fmt.Errorf("parse page %d /Font resources: %w", page.pageObject, err)
 		}
@@ -3303,7 +3304,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 		}
 		validationStage = fmt.Sprintf("page %d ExtGState resource dictionary validation", page.pageObject)
-		alphaEntries, err := parseResourceDictionary(body, "ExtGState")
+		alphaEntries, err := parseResourceDictionary(resourceDictionary, "ExtGState")
 		if err != nil {
 			return fmt.Errorf("parse page %d /ExtGState resources: %w", page.pageObject, err)
 		}
@@ -3323,7 +3324,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			}
 		}
 		validationStage = fmt.Sprintf("page %d XObject resource dictionary validation", page.pageObject)
-		imageEntries, err := parseResourceDictionary(body, "XObject")
+		imageEntries, err := parseResourceDictionary(resourceDictionary, "XObject")
 		if err != nil {
 			return fmt.Errorf("parse page %d /XObject resources: %w", page.pageObject, err)
 		}
