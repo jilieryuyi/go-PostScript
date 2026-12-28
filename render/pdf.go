@@ -4688,6 +4688,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			digest := pdfImageResourceDigestFromDigests(
 				image.Width, image.Height, image.ColorSpace, sampleDigest, alphaDigest, len(image.Alpha) > 0,
 			)
+			// Interpolation changes how a PDF viewer reconstructs pixels. Keep
+			// those variants in separate digest buckets rather than relying on
+			// collision-chain equality checks to distinguish their semantics.
+			digest = pdfImageRenderingDigest(digest, image.Interpolate)
 			var existingImage pdfImageResource
 			imageShared := false
 			if candidateObject, ok := sharedImages[digest]; ok {
