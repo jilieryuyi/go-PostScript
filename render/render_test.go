@@ -38964,6 +38964,12 @@ func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 	})}
 }
 
+	ctx,cancel:=context.WithCancel(context.Background())
+	cancel()
+	if err:=validatePDFSeparationTintFunctionObjectContext(ctx,[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"));!errors.Is(err,context.Canceled){
+		t.Fatalf("canceled tint function validation error=%v want context.Canceled",err)
+	}
+
 func TestValidatePDFColorSpaceResourcesArePageLocal(t *testing.T) {
 	pageOne:=map[string]string{"RGB":"/DeviceRGB"}
 	pageTwo:=map[string]string{"Gray":"/DeviceGray"}
