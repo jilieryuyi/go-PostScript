@@ -21300,6 +21300,22 @@ func TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics(t *testing.T) 
 		t.Fatalf("content selecting an undeclared ExtGState error = %v; want missing-resource diagnostic", err)
 	}
 
+	wrongContentFont := bytes.Replace(output.Bytes(), []byte("/F1 12 Tf"), []byte("/F9 12 Tf"), 1)
+	if err := validateFixture(wrongContentFont); !errors.Is(err, ErrInvalidOptions) ||
+		!strings.Contains(err.Error(), "content references an unavailable font resource") {
+		t.Fatalf("content selecting an undeclared font resource error = %v; want unavailable-font diagnostic", err)
+	}
+	wrongContentImage := bytes.Replace(output.Bytes(), []byte("/Im1 Do"), []byte("/Im9 Do"), 1)
+	if err := validateFixture(wrongContentImage); !errors.Is(err, ErrInvalidOptions) ||
+		!strings.Contains(err.Error(), "content references an unavailable XObject resource") {
+		t.Fatalf("content invoking an undeclared XObject error = %v; want unavailable-XObject diagnostic", err)
+	}
+	wrongContentAlpha := bytes.Replace(output.Bytes(), []byte("/GS128 gs"), []byte("/GS129 gs"), 1)
+	if err := validateFixture(wrongContentAlpha); !errors.Is(err, ErrInvalidOptions) ||
+		!strings.Contains(err.Error(), "content references missing ExtGState resource /GS129") {
+		t.Fatalf("content selecting an undeclared ExtGState error = %v; want missing-resource diagnostic", err)
+	}
+
 	wrongXObjectReference := bytes.Replace(output.Bytes(), []byte("/Im1 7 0 R"), []byte("/Im1 8 0 R"), 1)
 	if err := validateFixture(wrongXObjectReference); err == nil ||
 		!strings.Contains(err.Error(), "page 3 /XObject entry /Im1 resolves to object 8 (present=true), expected object 7") {
