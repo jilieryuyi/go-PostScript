@@ -157,7 +157,17 @@ func (set *pdfPageImageSampleSet) shareSamplePlaneContext(ctx context.Context, i
 		}
 		set.sampleDigests[key] = digest
 	}
-	return sharePDFImageSamplePlaneWithKnownDigestContext(ctx, index, width, height, samples, digest)
+	shared, sharedDigest, err := sharePDFImageSamplePlaneWithKnownDigestContext(ctx, index, width, height, samples, digest)
+	if err != nil {
+		return nil, [32]byte{}, err
+	}
+	// A distinct buffer that deduplicates to an existing canonical plane is
+	// no longer referenced by the page resource. Do not let the digest cache
+	// keep that discarded backing array alive until document collection ends.
+	if len(shared) > 0 && &shared[0] != key.first {
+		delete(set.sampleDigests, key)
+	}
+	return shared, sharedDigest, nil
 }
 
 // sharePDFImageSamplePlaneWithDigestContext returns the canonical sample slice
