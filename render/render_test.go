@@ -5522,6 +5522,137 @@ func TestBuildRasterPagesPDFSharesSoftMaskAcrossDifferentImages(t *testing.T) {
 // TestBuildRasterPagesPDFDoesNotShareImageOrMaskAcrossDifferentDimensions
 // ensures identical sample bytes are not treated as interchangeable resources
 // when their raster geometry differs.
+// TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences
+// exercises repeated image and alpha candidates after several distinct entries
+// have already populated the resource indexes.
+func TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences(t *testing.T) {
+	surfaces := make([]*raster.Surface, 6)
+	pixels := [][]byte{
+		{128, 0, 0, 64, 0, 128, 0, 128},
+		{0, 0, 128, 32, 128, 128, 0, 96},
+		{128, 0, 128, 32, 0, 128, 128, 96},
+		{0, 0, 128, 32, 128, 128, 0, 96},
+		{128, 0, 0, 64, 0, 128, 0, 128},
+		{128, 128, 0, 64, 0, 128, 128, 128},
+	}
+	for index := range surfaces {
+		surface, err := raster.NewSurface(2, 1)
+		if err != nil {
+			t.Fatalf("create raster page %d: %v", index+1, err)
+		}
+		copy(surface.RGBA().Pix, pixels[index])
+		surfaces[index] = surface
+	}
+
+	pdf, err := buildRasterPagesPDF(surfaces, 2, 1)
+	if err != nil {
+		t.Fatalf("build multi-page raster PDF: %v", err)
+	}
+	objectBody := func(number int) string {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj", number)
+		}
+		return string(pdf[start : start+end])
+	}
+	imageReference := func(pageIndex int) int {
+		t.Helper()
+		pageObject := 3 + pageIndex*2
+		body := objectBody(pageObject)
+		name := fmt.Sprintf("Im%d", pageIndex+1)
+		at := strings.Index(body, "/"+name+" ")
+		if at < 0 {
+			t.Fatalf("page %d has no local image resource /%s: %s", pageIndex+1, name, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at:], "/"+name+" %d 0 R", &object); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageIndex+1, err)
+		}
+		return object
+	}
+	images := make([]int, len(surfaces))
+	for index := range images {
+		images[index] = imageReference(index)
+	}
+	if images[0] != images[4] || images[1] != images[3] {
+		t.Fatalf("exact image repeats did not reuse canonical objects: %v", images)
+	}
+	if images[0] == images[1] || images[0] == images[2] || images[0] == images[5] ||
+		images[1] == images[2] || images[1] == images[5] || images[2] == images[5] {
+		t.Fatalf("distinct RGB images unexpectedly share objects: %v", images)
+	}
+	maskReference := func(imageObject int) int {
+		t.Helper()
+		body := objectBody(imageObject)
+		at := strings.Index(body, "/SMask ")
+		if at < 0 {
+			t.Fatalf("image object %d has no soft-mask reference: %s", imageObject, body)
+		}
+		var object int
+		if _, err := fmt.Sscanf(body[at:], "/SMask %d 0 R", &object); err != nil {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return object
+	}
+	masks := make([]int, len(images))
+	for index, object := range images {
+		masks[index] = maskReference(object)
+	}
+	if masks[0] != masks[4] || masks[0] != masks[5] ||
+		masks[1] != masks[2] || masks[1] != masks[3] || masks[0] == masks[1] {
+		t.Fatalf("shared alpha candidates resolved to unexpected soft-mask objects: %v", masks)
+	}
+	if got := strings.Count(string(pdf), "/Subtype /Image"); got != 6 {
+		t.Fatalf("serialized image and soft-mask objects = %d; want 4 color images and 2 masks", got)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	wantRGB := [][]byte{
+		{255, 0, 0, 0, 255, 0},
+		{0, 0, 255, 255, 255, 0},
+		{255, 0, 255, 0, 255, 255},
+		{255, 255, 0, 0, 255, 255},
+	}
+	if len(rgbStreams) != len(wantRGB) {
+		t.Fatalf("decoded RGB streams = %v; want %d canonical images", rgbStreams, len(wantRGB))
+	}
+	for _, want := range wantRGB {
+		found := false
+		for _, got := range rgbStreams {
+			if bytes.Equal(got, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("decoded RGB streams %v do not contain %v", rgbStreams, want)
+		}
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	wantAlpha := [][]byte{{64, 128}, {32, 96}}
+	if len(alphaStreams) != len(wantAlpha) {
+		t.Fatalf("decoded soft-mask streams = %v; want %d canonical masks", alphaStreams, len(wantAlpha))
+	}
+	for _, want := range wantAlpha {
+		found := false
+		for _, got := range alphaStreams {
+			if bytes.Equal(got, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Errorf("decoded soft-mask streams %v do not contain %v", alphaStreams, want)
+		}
+	}
+}
+
 func TestBuildRasterPagesPDFDoesNotShareImageOrMaskAcrossDifferentDimensions(t *testing.T) {
 	wide, err := raster.NewSurface(2, 1)
 	if err != nil {
