@@ -4185,6 +4185,47 @@ func TestCurrentColorSpaceOperatorFromSource(t *testing.T) {
 
 
 
+func TestSeparationNoneColorantSuppressesPaintingAndRestores(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(32, 16, 1000)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	source := "0 1 0 setrgbcolor gsave [/Separation /None /DeviceGray { 1 exch sub }] setcolorspace 0.25 setcolor 0 0 2 2 rectfill grestore 0 0 1 1 rectfill"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute None colorant program: %v", err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R: 0, G: 255, B: 0, A: 255}) {
+		t.Fatalf("pixel after grestore = %+v; want restored green paint", got)
+	}
+	if got := surface.RGBA().RGBAAt(1, 1); got != (color.RGBA{R: 0, G: 255, B: 0, A: 255}) {
+		t.Fatalf("pixel after None fill and restored fill = %+v; want green", got)
+	}
+	if len(state.PaintOperations()) != 1 { t.Fatalf("paint operation count = %d; want only post-grestore paint", len(state.PaintOperations())) }
+}
+
+func TestSeparationNoneColorantDoesNotInvokeTintTransform(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	called := false
+	if err := state.SetSeparationColorSpace("None", graphics.DeviceNAlternateGray, func(float64) ([]float64, error) {
+		called = true
+		return []float64{0}, nil
+	}); err != nil { t.Fatal(err) }
+	if err := state.SetColor([]float64{0.5}); err != nil { t.Fatal(err) }
+	if called { t.Fatal("None colorant invoked TintTransform") }
+	if err := state.RectFill(0, 0, 1, 1); err != nil { t.Fatal(err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) { t.Fatalf("None colorant pixel = %+v; want no output", got) }
+}
+
 func TestCurrentColorSpacePreservesSeparationDescriptorFromSource(t *testing.T) {
 	tests := []struct {
 		name string
