@@ -5454,3 +5454,15 @@
 - **Status: CMap DEDUPLICATION LOOKUP SIMPLIFIED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, `pdfToUnicodeReference` and multi-page ToUnicode digest-bucket comparison.
 - **Validation boundary:** GitHub file editing does not execute Go commands; no formatting, test, benchmark, or vet pass is claimed.
+
+
+## Increment 5177 — avoid object-table lookups in PDF image collision chains
+
+- [x] Keep primary image and soft-mask digest indexes compact as object-number maps for the common non-collision path.
+- [x] Retain canonical image resource slice headers directly in secondary image/soft-mask collision chains, avoiding a second `imageObjects` map lookup for each collision candidate.
+- [x] Preserve exact image/alpha byte comparisons, object-number assignment, canonical `imageObjects` ownership, and context-cancellation checks while scanning collision chains.
+- [x] Keep collision-only storage proportional to actual secondary candidates rather than enlarging every primary digest-map value.
+- [ ] Run `gofmt -w render/pdf.go`, PDF image/soft-mask resource-index tests, multi-page RGB/gray/alpha PDF tests, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: COLLISION-CHAIN LOOKUP SIMPLIFIED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, multi-page PDF image and soft-mask digest indexes.
+- **Validation boundary:** GitHub file editing does not execute Go commands; no formatting, test, benchmark, or vet pass is claimed.
