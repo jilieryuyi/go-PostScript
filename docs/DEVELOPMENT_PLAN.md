@@ -13798,3 +13798,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused PDF length and soft-mask tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
 - **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is unavailable in the current environment; no test pass is claimed.
 - **Next:** Add serialized soft-mask cases that mutate declared stream length beyond the actual payload and verify endstream anchoring rejects the object.
+
+
+### Increment 5255 — validate serialized soft-mask stream boundaries
+
+- [x] Build a real vector PDF fixture containing an alpha soft-mask image XObject.
+- [x] Mutate its direct /Length field in place without changing field width, xref offsets, or startxref.
+- [x] Verify both over-declared and under-declared payload lengths are rejected by full PDF resource-object validation.
+- [ ] Run gofmt, focused soft-mask stream tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is unavailable in the current environment; no test pass is claimed.
+- **Next:** Cover stream payloads containing the literal endstream bytes and all supported CR, LF, and CRLF terminators.
