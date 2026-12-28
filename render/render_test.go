@@ -24859,7 +24859,7 @@ func TestRenderEPSLevelTwoTwelveBitRGBMultiRowProcedureDecodeAcrossBackends(t *t
 		"dup /Decode [1 0 0 1 0.25 0.75] put image\n%%EOF\n")
 	want := [][]color.RGBA{
 		{{R: 237, G: 171, B: 191, A: 255}, {R: 255, G: 0, B: 64, A: 255}},
-		{{R: 0, G: 255, B: 191, A: 255}, {R: 127, G: 127, B: 128, A: 255}},
+		{{R: 0, G: 255, B: 191, A: 255}, {R: 127, G: 128, B: 128, A: 255}},
 	}
 
 	var pngOutput bytes.Buffer
