@@ -8314,10 +8314,27 @@ func TestValidatePDFResourceObjectTypesRejectsNestedSoftMask(t *testing.T) {
 		t.Fatal("soft-mask dictionary has no closing delimiter")
 	}
 	insertAt := maskStart + dictionaryEnd
-	mutated := make([]byte, 0, len(pdf)+len(" /SMask 5 0 R"))
-	mutated = append(mutated, pdf[:insertAt]...)
-	mutated = append(mutated, []byte(" /SMask 5 0 R")...)
-	mutated = append(mutated, pdf[insertAt:]...)
+	for _, injectedEntry := range []string{
+		"/SMask 5 0 R",
+		"/ImageMask true",
+		"/SMaskInData 1",
+		"/Alternates []",
+		"/Name /Unexpected",
+		"/OC 6 0 R",
+		"/Metadata 6 0 R",
+		"/OPI << >>",
+	} {
+		t.Run(injectedEntry, func(t *testing.T) {
+			mutated := make([]byte, 0, len(pdf)+len(injectedEntry)+1)
+			mutated = append(mutated, pdf[:insertAt]...)
+			mutated = append(mutated, ' ')
+			mutated = append(mutated, injectedEntry...)
+			mutated = append(mutated, pdf[insertAt:]...)
+			if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset+len(injectedEntry)+1, payloads); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("soft-mask dictionary with %s validation error = %v; want ErrInvalidOptions", injectedEntry, err)
+			}
+		})
+	}
 	resources := []pdfVectorPageResources{{
 		pageObject: 3, contentObject: 4,
 		imageReferences: []pdfImageReference{{Name: "Im1", ObjectNumber: 5}},
@@ -8325,9 +8342,6 @@ func TestValidatePDFResourceObjectTypesRejectsNestedSoftMask(t *testing.T) {
 	payloads := map[int]pdfImageResource{
 		5: {Width: 1, Height: 1, RGB: []byte{10, 20, 30}, Alpha: []byte{128},
 			ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5, SoftMaskObjectNumber: maskObject},
-	}
-	if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset+len(" /SMask 5 0 R"), payloads); !errors.Is(err, ErrInvalidOptions) {
-		t.Fatalf("nested soft-mask dictionary validation error = %v; want ErrInvalidOptions", err)
 	}
 }
 

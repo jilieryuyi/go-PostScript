@@ -3786,6 +3786,13 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				maskInterpolateKeys := countPDFDictionaryKeys(mask, "Interpolate")
 				maskIntentKeys := countPDFDictionaryKeys(mask, "Intent")
 				maskMatteKeys := countPDFDictionaryKeys(mask, "Matte")
+				maskImageMaskKeys := countPDFDictionaryKeys(mask, "ImageMask")
+				maskSMaskInDataKeys := countPDFDictionaryKeys(mask, "SMaskInData")
+				maskAlternatesKeys := countPDFDictionaryKeys(mask, "Alternates")
+				maskNameKeys := countPDFDictionaryKeys(mask, "Name")
+				maskOptionalContentKeys := countPDFDictionaryKeys(mask, "OC")
+				maskMetadataKeys := countPDFDictionaryKeys(mask, "Metadata")
+				maskOPIKeys := countPDFDictionaryKeys(mask, "OPI")
 				maskColorSpaceValid := pdfDictionaryEntryMatches(mask, "ColorSpace", []string{"/DeviceGray"})
 				maskBitsValid := pdfDictionaryEntryMatches(mask, "BitsPerComponent", []string{"8"})
 				maskFilterValid := pdfDictionaryEntryMatches(mask, "Filter", []string{"/FlateDecode"})
@@ -3795,6 +3802,8 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				if !maskTypeValid || !maskSubtypeValid ||
 					maskDecodeKeys != 0 || maskDecodeParmsKeys != 0 || maskExplicitMaskKeys != 0 ||
 					maskSoftMaskKeys != 0 || maskInterpolateKeys != 0 || maskIntentKeys != 0 || maskMatteKeys != 0 ||
+					maskImageMaskKeys != 0 || maskSMaskInDataKeys != 0 || maskAlternatesKeys != 0 ||
+					maskNameKeys != 0 || maskOptionalContentKeys != 0 || maskMetadataKeys != 0 || maskOPIKeys != 0 ||
 					!maskColorSpaceValid || !maskBitsValid || !maskFilterValid || !maskDimensionsValid || maskStreamErr != nil {
 					return fmt.Errorf("image object %d soft-mask object %d is invalid (Type valid=%t, Subtype valid=%t, DeviceGray=%t, 8-bit=%t, FlateDecode=%t, dimensions=%t, stream error=%v): %w",
 						image.ObjectNumber, image.SoftMaskObjectNumber, maskTypeValid,

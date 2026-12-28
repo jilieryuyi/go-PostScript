@@ -13758,3 +13758,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** This environment does not provide the project Go 1.26 toolchain; no test pass is claimed.
 - **Rationale:** A soft mask is itself a grayscale image XObject, not another transparency-grouped image requiring an additional soft mask. Rejecting nested /SMask prevents recursive mask chains and keeps the emitted resource graph acyclic at this edge.
 - **Next:** Audit other unsupported image-dictionary entries on canonical soft-mask objects and ensure malformed mask metadata cannot alter interpretation of alpha samples.
+
+
+### Increment 5251 — reject unsupported soft-mask dictionary metadata
+
+- [x] Reject `/ImageMask` and `/SMaskInData` on canonical soft-mask image objects.
+- [x] Reject alternate-image, external naming, optional-content, metadata, and OPI entries (`/Alternates`, `/Name`, `/OC`, `/Metadata`, `/OPI`) that are outside the emitted soft-mask dictionary contract.
+- [x] Extend serialized-object regression coverage to inject each unsupported key independently, alongside nested `/SMask`.
+- [ ] Run gofmt, focused soft-mask object-validation tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No local Go 1.26 toolchain is available; no test pass is claimed.
+- **Rationale:** These entries are not emitted by the canonical grayscale soft-mask writer and can introduce image-mask, embedded-alpha, alternate-image, optional-content, metadata, or OPI interpretation that is not represented by the canonical alpha payload.
+- **Next:** Verify that all required soft-mask dictionary keys occur exactly once and reject indirect or malformed `/Length` values before decoding the mask stream.
