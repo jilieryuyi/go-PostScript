@@ -1366,6 +1366,13 @@ func pdfContentTokens(content []byte) []string {
 }
 
 func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, error) {
+	return pdfContentTokensModeContext(ctx, content, false)
+}
+
+// pdfContentTokensModeContext optionally retains opaque text operands for
+// structural validation. Resource validators continue using the legacy token
+// view, where strings and composite operands are intentionally invisible.
+func pdfContentTokensModeContext(ctx context.Context, content []byte, preserveTextOperands bool) ([]string, error) {
 	isWhiteSpace := func(value byte) bool {
 		return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
 	}
@@ -1392,9 +1399,13 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			return nil, fmt.Errorf("unexpected procedure delimiter in PDF content stream: %w", ErrInvalidOptions)
 		}
 		if value == '[' {
+			start := index
 			var err error
 			index, err = skipPDFContentCompositeContext(ctx, content, index)
 			if err != nil { return nil, err }
+			if preserveTextOperands {
+				tokens = append(tokens, "\x00pdf-array:"+string(content[start:index]))
+			}
 			continue
 		}
 		if value == '%' {
@@ -1434,6 +1445,9 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			if depth != 0 {
 				return nil, fmt.Errorf("unterminated literal string: %w", ErrInvalidOptions)
 			}
+			if preserveTextOperands {
+				tokens = append(tokens, "\x00pdf-string:"+string(content[tokenStart:index]))
+			}
 			continue
 		}
 		if value == '<' {
@@ -1470,6 +1484,9 @@ func pdfContentTokensContext(ctx context.Context, content []byte) ([]string, err
 			}
 			if !closed {
 				return nil, fmt.Errorf("unterminated hexadecimal string: %w", ErrInvalidOptions)
+			}
+			if preserveTextOperands {
+				tokens = append(tokens, "\x00pdf-string:"+string(content[tokenStart:index]))
 			}
 			continue
 		}
@@ -1620,6 +1637,25 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 					return ErrInvalidOptions
 				}
 			}
+		case "Tj":
+			if !inTextObject || index == 0 || !isPDFStringOperandToken(tokens[index-1]) {
+				return ErrInvalidOptions
+			}
+		case "TJ":
+			if !inTextObject || index == 0 || !strings.HasPrefix(tokens[index-1], "\x00pdf-array:") {
+				return ErrInvalidOptions
+			}
+		case "'":
+			if !inTextObject || index == 0 || !isPDFStringOperandToken(tokens[index-1]) {
+				return ErrInvalidOptions
+			}
+		case "\"":
+			if !inTextObject || index < 3 ||
+				!validPDFNumberToken(tokens[index-3]) ||
+				!validPDFNumberToken(tokens[index-2]) ||
+				!isPDFStringOperandToken(tokens[index-1]) {
+				return ErrInvalidOptions
+			}
 		case "q":
 			graphicsDepth++
 		case "Q":
@@ -1655,6 +1691,11 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 // validatePDFFontReferences ensures every text font selected by Tf is present
 // in the page-local font resource dictionary. Shared indirect font objects do
 // not make resource names interchangeable between pages.
+// isPDFStringOperandToken identifies opaque literal and hexadecimal string operands.
+func isPDFStringOperandToken(token string) bool {
+	return strings.HasPrefix(token, "\x00pdf-string:")
+}
+
 func validPDFNumberToken(token string) bool {
 	if token == "" {
 		return false
@@ -3602,7 +3643,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if lengthErr != nil || contentPayloadEnd < contentStreamStart || contentPayloadEnd > len(content) {
 			return fmt.Errorf("page %d content stream has an invalid payload length: %w", page.pageObject, ErrInvalidOptions)
 		}
-		contentTokens, tokenErr := pdfContentTokensContext(ctx, content[contentStreamStart:contentPayloadEnd])
+		contentTokens, tokenErr := pdfContentTokensModeContext(ctx, content[contentStreamStart:contentPayloadEnd], true)
 		if tokenErr != nil {
 			return fmt.Errorf("tokenize page %d content stream: %w", page.pageObject, tokenErr)
 		}
