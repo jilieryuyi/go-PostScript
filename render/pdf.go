@@ -1662,11 +1662,19 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 		case "RG", "rg":
-			if len(operands) != 3 || !allPDFNumberOperands(operands) {
+			if len(operands) != 3 || !allPDFNumberOperandsInRange(operands, 0, 1) {
 				return ErrInvalidOptions
 			}
 		case "K", "k":
-			if len(operands) != 4 || !allPDFNumberOperands(operands) {
+			if len(operands) != 4 || !allPDFNumberOperandsInRange(operands, 0, 1) {
+				return ErrInvalidOptions
+			}
+		case "d0":
+			if len(operands) != 2 || !allPDFNumberOperands(operands) {
+				return ErrInvalidOptions
+			}
+		case "d1":
+			if len(operands) != 6 || !allPDFNumberOperands(operands) {
 				return ErrInvalidOptions
 			}
 		case "ri", "gs", "sh", "Do", "CS", "cs":
@@ -1674,8 +1682,11 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 		case "d":
-			if len(operands) != 2 || !strings.HasPrefix(operands[0], "\x00pdf-array:") || !validPDFNumberToken(operands[1]) {
+			if len(operands) != 2 || !validPDFNumberToken(operands[1]) {
 				return ErrInvalidOptions
+			}
+			if err := validatePDFDashArrayOperandContext(ctx, operands[0]); err != nil {
+				return err
 			}
 		case "BMC", "MP":
 			if len(operands) != 1 || !isPDFNameOperand(operands[0]) {
@@ -1779,6 +1790,44 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 	}
 	if ctx != nil {
 		return ctx.Err()
+	}
+	return nil
+}
+
+func allPDFNumberOperandsInRange(operands []string, minimum, maximum float64) bool {
+	for _, operand := range operands {
+		if !validPDFNumberToken(operand) {
+			return false
+		}
+		value, err := strconv.ParseFloat(operand, 64)
+		if err != nil || value < minimum || value > maximum {
+			return false
+		}
+	}
+	return true
+}
+
+func validatePDFDashArrayOperandContext(ctx context.Context, token string) error {
+	const prefix = "\x00pdf-array:"
+	if !strings.HasPrefix(token, prefix) {
+		return ErrInvalidOptions
+	}
+	raw := strings.TrimPrefix(token, prefix)
+	if len(raw) < 2 || raw[0] != '[' || raw[len(raw)-1] != ']' {
+		return ErrInvalidOptions
+	}
+	items, err := pdfContentTokensModeContext(ctx, []byte(raw[1:len(raw)-1]), true)
+	if err != nil {
+		return err
+	}
+	for _, item := range items {
+		if !validPDFNumberToken(item) {
+			return ErrInvalidOptions
+		}
+		value, parseErr := strconv.ParseFloat(item, 64)
+		if parseErr != nil || value < 0 {
+			return ErrInvalidOptions
+		}
 	}
 	return nil
 }
