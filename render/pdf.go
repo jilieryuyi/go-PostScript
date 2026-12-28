@@ -2320,7 +2320,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					}
 				default:
 					if index == target {
-						if isPDFStreamKeywordAt(body, index) {
+						if arrayDepth == 0 && dictionaryDepth == 0 && isPDFStreamKeywordAt(body, index) {
 							blockedUntil = index + len("stream")
 							if blockedUntil < len(body) && body[blockedUntil] == '\r' {
 								blockedUntil++
