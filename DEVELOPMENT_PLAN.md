@@ -1,3 +1,7 @@
+## Mandatory post-commit test handoff
+
+After every commit that adds or changes code, the developer must tell the user the exact Bash commands to run for the next validation stage. Commands must be copy-ready and tailored to the changed files, packages, and newly added tests; include gofmt, focused tests, full `go test ./...`, and `go vet ./...` as applicable. Check that `go version` reports Go 1.26 before running project validation; do not use an older toolchain as a substitute. Never claim tests passed without observed output. If validation is the prerequisite for the next implementation step, say so. This handoff is mandatory after each code commit, including when a development increment contains multiple commits.
+
 ## Increment 5339 — incomplete final DeviceN procedure row
 
 - [x] Add a 12-bit, two-component DeviceN ImageType 1 source that returns one complete row, a one-byte fragment of the next row, then an empty string.
