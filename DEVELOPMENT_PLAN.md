@@ -1,3 +1,14 @@
+## Increment 5345 — mixed /None DeviceN Decode with truncated packed rows
+
+- [x] Add a procedure-backed 8-bit DeviceN ImageType 1 fixture with a mixed `/None` and ordinary colorant list.
+- [x] Apply a non-default Decode interval to the ordinary colorant while preserving the `/None` tint slot.
+- [x] Return four complete scanlines, a one-byte fragment of the next scanline, then EOF.
+- [x] Exercise PNG, JPEG, SVG, and PDF public renderers; verify decoded green values, transparent remainder, JPEG white compositing, and PDF soft-mask samples.
+- [ ] Run gofmt, focused DeviceN render tests, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: MIXED-/NONE DECODE/TRUNCATION REGRESSION ADDED / LOCAL VALIDATION PENDING.** No local Go 1.26 checkout is available in this editing environment; no formatting, test, or vet pass is claimed.
+- **Boundary:** One 16×16, two-colorant, 8-bit DeviceN image; the first four rows are complete and the next row yields one byte before EOF. The tint transform maps the ordinary colorant to green; its Decode interval is [0, 0.5]. This does not claim all bit depths, arbitrary transforms, or every `/None` image layout.
+- **Next:** Run the focused test and accumulated DeviceN/packed-image tests with Go 1.26. Address any observed failures before extending `/None` truncation coverage to other packed depths.
+
 ## Increment 5344 — packed DeviceN truncation across public renderers
 
 - [x] Add procedure-backed DeviceN EPS fixtures at 1/2/4/8 bits per component with byte-padded packed rows.
