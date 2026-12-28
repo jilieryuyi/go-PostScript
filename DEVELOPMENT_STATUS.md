@@ -7270,3 +7270,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Retained nested Colorants Separation definitions in the DeviceN resource model and registered their Tint Function object numbers with the page-level role validator, preventing collisions with page/content/image/font roles.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Go 1.23.2 is installed while the project requires Go 1.26; no local checkout is available, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Add complete PDF object-table fixtures for valid Colorants mappings and nested Tint Function role collisions.
+
+
+## 2026-12-28 — Increment 5289: DeviceN Colorants PDF object-graph integration
+
+- Added a minimal complete PDF fixture with a classic xref table, page ColorSpace resource, primary DeviceN Tint Transform, and nested Colorants Separation Tint Transform. The positive case requires full page resource-object validation to succeed.
+- Added a negative full-object-graph case where the nested Colorants Tint Function resolves to the page object. The object is deliberately also a valid FunctionType 2 dictionary, so parsing succeeds and the page-level object-role registry is what rejects the alias.
+- Added parser regressions for missing nested function objects, nonzero generations, and duplicate Colorants names. Fixed an accidental Separation struct literal that referenced the DeviceN-only attributeFunctions field.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Source and test commits were read back from GitHub. The local environment still has Go 1.23.2 rather than the required Go 1.26 and no local checkout; gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
+- **Next:** Expand Colorants coverage for multiple colorants and shared/indirect definitions, then assess strict, bounded support for DeviceN Process and MixingHints.
