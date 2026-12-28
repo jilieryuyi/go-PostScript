@@ -36,10 +36,20 @@ type SeparationTintTransform func(tint float64) ([]float64, error)
 
 // SeparationColorSpace is an immutable-by-copy description of a selected
 // Separation color space. Its tint transform is invoked by SetColor.
+// SeparationTintInstruction is one validated instruction in the restricted,
+// serializable PostScript TintTransform subset. Exactly one of Operator or
+// IsNumber is used for each instruction.
+type SeparationTintInstruction struct {
+	Operator string
+	Number float64
+	IsNumber bool
+}
+
 type SeparationColorSpace struct {
 	Colorant string
 	Alternate DeviceNAlternateSpace
 	TintTransform SeparationTintTransform
+	TintProgram []SeparationTintInstruction
 }
 
 var ErrInvalidSeparationColorant = errors.New("graphics: invalid Separation colorant")
@@ -76,7 +86,21 @@ func (s *State) CurrentSeparationColorSpace() (SeparationColorSpace, bool) {
 	if s == nil || s.separationColorSpace == nil {
 		return SeparationColorSpace{}, false
 	}
-	return *s.separationColorSpace, true
+	descriptor := *s.separationColorSpace
+	descriptor.TintProgram = append([]SeparationTintInstruction(nil), s.separationColorSpace.TintProgram...)
+	return descriptor, true
+}
+
+// SetSeparationColorSpaceProgram selects a Separation descriptor and retains
+// the validated restricted TintTransform instructions for currentcolorspace.
+// The callback remains the execution implementation; the copied program is
+// used only to reconstruct the PostScript color-space array.
+func (s *State) SetSeparationColorSpaceProgram(colorant string, alternate DeviceNAlternateSpace, transform SeparationTintTransform, program []SeparationTintInstruction) error {
+	if err := s.SetSeparationColorSpace(colorant, alternate, transform); err != nil {
+		return err
+	}
+	s.separationColorSpace.TintProgram = append([]SeparationTintInstruction(nil), program...)
+	return nil
 }
 
 // SetSeparationColor evaluates a single-colorant Separation tint transform and
