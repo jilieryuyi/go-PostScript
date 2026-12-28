@@ -4233,7 +4233,7 @@ func TestDeviceNColorSpaceSetColorAndCurrentColorSpaceFromSource(t *testing.T) {
 		want color.RGBA
 		colorants []string
 	}{
-		{name:"two-channel RGB transform", source:"[/DeviceN [/Cyan /Magenta] /DeviceRGB { 3 1 roll 0 exch 0 }] setcolorspace currentcolorspace setcolorspace 0.25 0.75 setcolor 0 0 1 1 rectfill", want:color.RGBA{R:0,G:191,B:0,A:255}, colorants:[]string{"Cyan","Magenta"}},
+		{name:"two-channel RGB transform", source:"[/DeviceN [/Cyan /Magenta] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace currentcolorspace setcolorspace 0.25 0.75 setcolor 0 0 1 1 rectfill", want:color.RGBA{R:0,G:191,B:0,A:255}, colorants:[]string{"Cyan","Magenta"}},
 		{name:"four-channel CMYK transform", source:"[/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { 4 1 roll }] setcolorspace currentcolorspace setcolorspace 0.1 0.2 0.3 0.4 setcolor 0 0 1 1 rectfill", want:color.RGBA{R:138,G:122,B:107,A:255}, colorants:[]string{"Cyan","Magenta","Yellow","Black"}},
 	}
 	for _, tc := range tests {
