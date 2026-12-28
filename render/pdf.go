@@ -1669,7 +1669,7 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 			for index < len(data) {
 				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, index, err } }
 				if data[index] == '%' {
-					for index < len(data) && data[index] != '\\n' && data[index] != '\\r' { index++ }
+					for index < len(data) && data[index] != '\n' && data[index] != '\r' { index++ }
 					continue
 				}
 				if data[index] == '<' && index+1 < len(data) && data[index+1] == '<' {
