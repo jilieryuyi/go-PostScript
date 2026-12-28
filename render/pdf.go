@@ -3308,6 +3308,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			alphaNames[fmt.Sprintf("GS%03d", alpha.value)] = struct{}{}
 		}
 		for tokenIndex, token := range contentTokens {
+			if ctx != nil && tokenIndex&255 == 0 {
+				if err := ctx.Err(); err != nil {
+					return err
+				}
+			}
 			if token != "gs" {
 				continue
 			}
