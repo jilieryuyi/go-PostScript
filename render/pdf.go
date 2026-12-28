@@ -1821,7 +1821,7 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 		if len(values)!=4||values[1].kind!="name"||values[2].kind!="name"||values[3].kind!="reference"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		components,ok:=deviceComponents(values[2].text)
 		if !ok || values[3].generation != 0{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
-		return pdfColorSpaceDefinition{kind:"/Separation",components:1,colorants:[]string{values[1].text},alternateComponents:components,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation,attributeFunctions:attributeFunctions},end,nil
+		return pdfColorSpaceDefinition{kind:"/Separation",components:1,colorants:[]string{values[1].text},alternateComponents:components,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
 	case "DeviceN":
 		if (len(values)!=4 && len(values)!=5) || values[1].kind!="names" || values[2].kind!="name" || values[3].kind!="reference" || values[3].generation!=0 {
 			return pdfColorSpaceDefinition{},end,ErrInvalidOptions
