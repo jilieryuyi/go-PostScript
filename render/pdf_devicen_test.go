@@ -220,3 +220,24 @@ func TestPDFDeviceNTintFunctionRejectsCyclicFunctionGraph(t *testing.T) {
 		t.Fatal("cyclic DeviceN tint-function graph was accepted")
 	}
 }
+
+
+func TestPDFDeviceNTintFunctionRejectsInvalidChildReferences(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		reference string
+	}{
+		{name: "missing child object", reference: "99 0 R"},
+		{name: "nonzero child generation", reference: "99 1 R"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			function := []byte(fmt.Sprintf("<< /FunctionType 3 /Domain [0 1] /Functions [%s] /Bounds [] /Encode [0 1] /Range [0 1] >>", test.reference))
+			resolve := func(number, generation int) ([]byte, error) {
+				return nil, ErrInvalidOptions
+			}
+			if err := validatePDFTintFunctionObjectGraphContext(context.Background(), function, 1, resolve, 1); err == nil {
+				t.Fatalf("invalid child function reference %q was accepted", test.reference)
+			}
+		})
+	}
+}
