@@ -774,9 +774,9 @@ func comparePDFFlateSamplesContext(ctx context.Context, compressedData, expected
 		if err := ctx.Err(); err != nil { return -1, 0, err }
 	}
 	var extra [1]byte
-	n, readErr := reader.Read(extra[:])
+	n, readErr := pdfContextReader{ctx: ctx, reader: reader}.Read(extra[:])
 	if n != 0 { return -1, 0, ErrInvalidOptions }
-	if readErr != io.EOF { 
+	if readErr != io.EOF {
 		if readErr == nil { return -1, 0, io.ErrNoProgress }
 		return -1, 0, readErr
 	}
