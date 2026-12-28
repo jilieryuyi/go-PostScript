@@ -1,3 +1,12 @@
+## Increment 5330 — page-local affine image placement (2026-12-28)
+
+- Strengthened TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds.
+- SVG now compares all six image matrix components against the exact page-specific expected matrix, including the distinct second-page X translation.
+- PDF test now resolves each page object's Contents reference and inspects that page's own stream for its expected dimension-scaled image CTM: page 1 uses [4, 1, 2, 6, 0, 0], page 2 uses [4, 1, 2, 6, 1, 0].
+- This catches page transform/resource association errors that a non-singular-matrix check or global image count cannot detect.
+- No production renderer change. Local Go 1.26 validation remains pending.
+- Next: extend per-page assertions to embedded image samples and soft-mask/resource pairing for alpha-bearing images.
+
 ## Increment 5329 — affine image matrix and clip pairing (2026-12-28)
 
 - Extended the partial reflected/sheared RGB image test to verify the SVG image transform is exactly the expected six-component source-to-page matrix.
