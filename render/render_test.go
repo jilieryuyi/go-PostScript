@@ -8120,6 +8120,48 @@ func TestPDFOutputBufferBudgetIsExactAndSticky(t *testing.T) {
 	}
 }
 
+func TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages(t *testing.T) {
+	alpha := []byte{64, 128}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/RGBImage Do\n"),
+			images: []pdfImageResource{{
+				Name: "RGBImage", Width: 2, Height: 1,
+				RGB: []byte{255, 0, 0, 0, 255, 0}, Alpha: append([]byte(nil), alpha...),
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/GrayImage Do\n"),
+			images: []pdfImageResource{{
+				Name: "GrayImage", Width: 2, Height: 1,
+				Gray: []byte{32, 224}, Alpha: append([]byte(nil), alpha...),
+				ColorSpace: graphics.ImageColorSpaceGray,
+			}},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("build vector PDF with RGB and Gray images sharing a soft mask: %v", err)
+	}
+	output := string(pdf)
+	if got := strings.Count(output, "/SMask "); got != 2 {
+		t.Fatalf("soft-mask references = %d; want 2", got)
+	}
+	if got := strings.Count(output, "/ColorSpace /DeviceRGB"); got != 1 {
+		t.Fatalf("DeviceRGB image objects = %d; want 1", got)
+	}
+	// The Gray count includes the Gray source image and the single shared
+	// DeviceGray soft-mask stream.
+	if got := strings.Count(output, "/ColorSpace /DeviceGray"); got != 2 {
+		t.Fatalf("DeviceGray image and soft-mask objects = %d; want 2", got)
+	}
+	if got := strings.Count(output, "/Subtype /Image"); got != 3 {
+		t.Fatalf("image XObject definitions = %d; want 2 source images and one shared soft mask", got)
+	}
+}
+
 func TestBuildVectorPagesPDFSharesSoftMaskAcrossDistinctImages(t *testing.T) {
 	alpha := []byte{64, 128, 192, 255}
 	pages := []pdfVectorPage{
