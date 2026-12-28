@@ -7267,6 +7267,6 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Extended the color-space array parser to recognize bounded inline dictionaries and implemented a strict DeviceN attributes subset.
 - Required `/Subtype /DeviceN`; added optional `/Colorants` mappings to validated Separation definitions, with key/name consistency checks against the DeviceN colorant list.
 - Rejected duplicate and unknown attribute keys, malformed dictionaries, unsupported Process/MixingHints semantics, and invalid Colorants values. Added parser tests and fuzz seeds.
-- **Known follow-up:** nested Colorants Separation Tint Function objects are structurally validated but still need to be registered with the page-level object-role ownership checks.
+- Retained nested Colorants Separation definitions in the DeviceN resource model and registered their Tint Function object numbers with the page-level role validator, preventing collisions with page/content/image/font roles.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Go 1.23.2 is installed while the project requires Go 1.26; no local checkout is available, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
-- **Next:** Add nested Colorants Tint Function object-role validation and complete PDF object-table integration fixtures.
+- **Next:** Add complete PDF object-table fixtures for valid Colorants mappings and nested Tint Function role collisions.
