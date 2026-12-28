@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5258: PDF content-object nesting validation
+
+- Implemented validatePDFContentObjectNestingContext and wired it into serialized page content validation.
+- Rejects graphics-state underflow/unclosed q scopes and text-object underflow, nesting, or unclosed BT scopes.
+- Added unit tests for valid, invalid, sequential, and canceled-context cases, plus PDF builder integration tests.
+- Local Go 1.26 formatting, focused/full tests, and vet remain pending; no validation pass is claimed.
+
 ## 2026-12-28 — Increment 5257: CRLF PDF stream terminator regression
 
 - Extended TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength with a CRLF-terminated soft-mask stream.
