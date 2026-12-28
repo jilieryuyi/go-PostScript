@@ -1,3 +1,12 @@
+## Increment 5221 — incremental PDF dictionary-key scanning (2026-12-28)
+
+- `findPDFDictionaryKey` now creates one per-object incremental lexical/dictionary scanner and advances it only as matching key candidates are visited. This removes repeated prefix walks for both syntax-position and top-level key classification.
+- Scanner state tracks dictionary/array nesting and whether a top-level key or value is expected; comments, escaped/nested literal strings, hexadecimal strings, and nested dictionaries are skipped as complete lexical units.
+- Unmatched closing delimiters remain rejected. Context cancellation checkpoints remain in long-token and long-prefix paths, and the leading-trivia cursor is reused.
+- Status: INCREMENTAL SCANNER COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.
+- Code: `render/pdf.go`, `newPDFDictionaryKeyPositionScanner` and `findPDFDictionaryKey`.
+- No Go commands were run in this editing session.
+
 ## Increment 5220 — remove redundant PDF dictionary prefix recounts (2026-12-28)
 
 - `findPDFDictionaryKey` no longer performs two additional prefix scans through `countPDFDictionaryKeys` for each matching name candidate. The existing syntax-position and top-level dictionary-key checks remain authoritative.
