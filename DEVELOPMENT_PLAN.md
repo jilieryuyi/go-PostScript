@@ -1,3 +1,13 @@
+## Increment 5304 — parse Separation arrays with a restricted TintTransform evaluator
+
+- [x] Parse four-element `[/Separation /Colorant /DeviceGray|DeviceRGB|DeviceCMYK { ... }]` arrays in `setcolorspace`.
+- [x] Evaluate TintTransform procedures using a pure numeric subset (`dup`, `exch`, `pop`, arithmetic, `neg`, `abs`, `sqrt`) without dispatching through the general VM/operator registry.
+- [x] Bound procedure instruction count to 256 and evaluator operand depth to 32; reject unknown operators, nonnumeric objects, invalid arithmetic, and malformed descriptors.
+- [x] Add source-level end-to-end Separation selection, setcolor, tint arithmetic, and unsafe-operator rejection tests.
+- [ ] Implement descriptor-preserving `currentcolorspace` serialization and broader PostScript TintTransform language coverage.
+- [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
+- **Status: RESTRICTED POSTScript SEPARATION SUBSET IMPLEMENTED / LOCAL VALIDATION PENDING.** Arbitrary PostScript procedures are deliberately not executed; only the documented pure arithmetic subset is accepted.
+
 ## Increment 5303 — route VM setcolor through active Separation tint
 
 - [x] Make the VM `setcolor` operand arity follow the selected Separation descriptor (one tint component) instead of the fallback Device color-space enum.

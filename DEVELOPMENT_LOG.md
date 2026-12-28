@@ -19729,3 +19729,13 @@ The initial inventory note overstated the object package production-file count. 
 - Local Go 1.26 formatting, focused/full tests, and vet remain pending; no pass is claimed.
 - Separation array parsing and execution of PostScript TintTransform procedures are still not implemented.
 
+
+
+## 2026-12-28 — Increment 5304: Separation arrays and restricted TintTransform
+
+- Implemented four-element PostScript Separation color-space array parsing in setcolorspace for DeviceGray/RGB/CMYK alternates.
+- Added a pure, allowlisted TintTransform evaluator for stack shuffles and numeric arithmetic; no general operator dispatch, dictionary lookup, file access, or side effects.
+- Added hard bounds (256 procedure objects, 32 evaluator stack values), numeric/error validation, source-to-raster gray/RGB tests, and unsafe operator rejection.
+- Local Go 1.26 gofmt/tests/vet remain pending. No test pass is claimed.
+- Full currentcolorspace descriptor serialization and arbitrary procedure semantics remain follow-up work.
+

@@ -1977,30 +1977,154 @@ func operatorCurrentColorSpace(context *ExecutionContext) error {
 	return context.OperandStack.Push(psobject.Object{Kind: psobject.ArrayKind, Value: array})
 }
 
-func operatorSetColorSpace(context *ExecutionContext) error {
-	if context==nil || context.OperandStack==nil { return fmt.Errorf("vm: setcolorspace requires an operand stack") }
-	stack:=context.OperandStack
-	if stack.Len()<1 { return ErrStackUnderflow }
-	value,_:=stack.Peek(0)
-	if value.Kind!=psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck,"setcolorspace requires a color-space array") }
-	array,ok:=value.Value.(*psobject.Array)
-	if !ok || array==nil { return postScriptLanguageError(ErrTypeCheck,"malformed color-space array") }
-	if array.Len()!=1 { return postScriptLanguageError(ErrRangeCheck,"only one-element device color-space arrays are supported") }
-	entries,err:=array.Values()
-	if err!=nil { return postScriptLanguageError(ErrInvalidAccess,err.Error()) }
-	if len(entries)!=1 || (entries[0].Kind!=psobject.NameKind && entries[0].Kind!=psobject.LiteralNameKind) { return postScriptLanguageError(ErrTypeCheck,"device color-space array must contain one name") }
-	name,ok:=entries[0].Value.(string); if !ok { return postScriptLanguageError(ErrTypeCheck,"malformed device color-space name") }
-	var space graphics.DeviceColorSpace
-	switch name {
-	case "DeviceGray": space=graphics.DeviceGrayColorSpace
-	case "DeviceRGB": space=graphics.DeviceRGBColorSpace
-	case "DeviceCMYK": space=graphics.DeviceCMYKColorSpace
-	default: return postScriptLanguageError(ErrRangeCheck,fmt.Sprintf("unsupported color space /%s",name))
+const separationTintProcedureStepLimit = 256
+const separationTintProcedureStackLimit = 32
+
+// evaluateSeparationTintProcedure intentionally implements a small, pure
+// arithmetic subset. It never dispatches through systemdict or the host VM.
+func evaluateSeparationTintProcedure(procedure psobject.Object, tint float64) ([]float64, error) {
+	if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil {
+		return nil, postScriptLanguageError(ErrTypeCheck, "Separation TintTransform must be a readable procedure")
 	}
-	state,err:=graphicsState(context,"setcolorspace"); if err!=nil { return err }
-	if err:=state.SetDeviceColorSpace(space); err!=nil { return postScriptLanguageError(ErrRangeCheck,err.Error()) }
-	_,_=stack.Pop(); return nil
+	if len(procedure.Children) > separationTintProcedureStepLimit {
+		return nil, ErrExecutionLimit
+	}
+	stack := make([]float64, 0, separationTintProcedureStackLimit)
+	stack = append(stack, tint)
+	for _, instruction := range procedure.Children {
+		switch instruction.Kind {
+		case psobject.IntegerKind, psobject.RealKind:
+			value, ok := numeric(instruction)
+			if !ok || math.IsNaN(value) || math.IsInf(value, 0) {
+				return nil, postScriptLanguageError(ErrTypeCheck, "TintTransform contains an invalid number")
+			}
+			stack = append(stack, value)
+		case psobject.NameKind:
+			if !instruction.Executable {
+				return nil, postScriptLanguageError(ErrTypeCheck, "TintTransform contains a non-executable name")
+			}
+			name, ok := instruction.Value.(string)
+			if !ok {
+				return nil, postScriptLanguageError(ErrTypeCheck, "TintTransform contains a malformed operator name")
+			}
+			switch name {
+			case "dup":
+				if len(stack) < 1 { return nil, ErrStackUnderflow }
+				stack = append(stack, stack[len(stack)-1])
+			case "exch":
+				if len(stack) < 2 { return nil, ErrStackUnderflow }
+				stack[len(stack)-1], stack[len(stack)-2] = stack[len(stack)-2], stack[len(stack)-1]
+			case "pop":
+				if len(stack) < 1 { return nil, ErrStackUnderflow }
+				stack = stack[:len(stack)-1]
+			case "add", "sub", "mul", "div":
+				if len(stack) < 2 { return nil, ErrStackUnderflow }
+				right, left := stack[len(stack)-1], stack[len(stack)-2]
+				stack = stack[:len(stack)-2]
+				var result float64
+				switch name {
+				case "add": result = left + right
+				case "sub": result = left - right
+				case "mul": result = left * right
+				case "div":
+					if right == 0 { return nil, postScriptLanguageError(ErrUndefinedResult, "TintTransform division by zero") }
+					result = left / right
+				}
+				if math.IsNaN(result) || math.IsInf(result, 0) {
+					return nil, postScriptLanguageError(ErrUndefinedResult, "TintTransform produced a non-finite result")
+				}
+				stack = append(stack, result)
+			case "neg", "abs", "sqrt":
+				if len(stack) < 1 { return nil, ErrStackUnderflow }
+				value := stack[len(stack)-1]
+				switch name {
+				case "neg": value = -value
+				case "abs": value = math.Abs(value)
+				case "sqrt":
+					if value < 0 { return nil, postScriptLanguageError(ErrUndefinedResult, "TintTransform square root of a negative value") }
+					value = math.Sqrt(value)
+				}
+				stack[len(stack)-1] = value
+			default:
+				return nil, postScriptLanguageError(ErrUndefined, fmt.Sprintf("TintTransform operator %q is not permitted", name))
+			}
+		default:
+			return nil, postScriptLanguageError(ErrTypeCheck, "TintTransform contains an unsupported object")
+		}
+		if len(stack) > separationTintProcedureStackLimit { return nil, ErrStackOverflow }
+	}
+	if len(stack) == 0 { return nil, postScriptLanguageError(ErrRangeCheck, "TintTransform returned no components") }
+	return append([]float64(nil), stack...), nil
 }
+
+func operatorSetColorSpace(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: setcolorspace requires an operand stack") }
+	stack := context.OperandStack
+	if stack.Len() < 1 { return ErrStackUnderflow }
+	value, _ := stack.Peek(0)
+	if value.Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, "setcolorspace requires a color-space array") }
+	array, ok := value.Value.(*psobject.Array)
+	if !ok || array == nil { return postScriptLanguageError(ErrTypeCheck, "malformed color-space array") }
+	entries, err := array.Values()
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	if len(entries) == 1 {
+		if entries[0].Kind != psobject.NameKind && entries[0].Kind != psobject.LiteralNameKind {
+			return postScriptLanguageError(ErrTypeCheck, "device color-space array must contain one name")
+		}
+		name, ok := entries[0].Value.(string)
+		if !ok { return postScriptLanguageError(ErrTypeCheck, "malformed device color-space name") }
+		var space graphics.DeviceColorSpace
+		switch name {
+		case "DeviceGray": space = graphics.DeviceGrayColorSpace
+		case "DeviceRGB": space = graphics.DeviceRGBColorSpace
+		case "DeviceCMYK": space = graphics.DeviceCMYKColorSpace
+		default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported color space /%s", name))
+		}
+		state, err := graphicsState(context, "setcolorspace")
+		if err != nil { return err }
+		if err := state.SetDeviceColorSpace(space); err != nil { return postScriptLanguageError(ErrRangeCheck, err.Error()) }
+		_, _ = stack.Pop()
+		return nil
+	}
+	if len(entries) != 4 { return postScriptLanguageError(ErrRangeCheck, "Separation color-space array must contain four elements") }
+	if entries[0].Kind != psobject.NameKind && entries[0].Kind != psobject.LiteralNameKind {
+		return postScriptLanguageError(ErrTypeCheck, "Separation color-space tag must be a name")
+	}
+	tag, ok := entries[0].Value.(string)
+	if !ok { return postScriptLanguageError(ErrTypeCheck, "malformed color-space family name") }
+	if tag != "Separation" { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported color-space family /%s", tag)) }
+	if entries[1].Kind != psobject.NameKind && entries[1].Kind != psobject.LiteralNameKind {
+		return postScriptLanguageError(ErrTypeCheck, "Separation colorant must be a name")
+	}
+	colorant, ok := entries[1].Value.(string)
+	if !ok || colorant == "" { return postScriptLanguageError(ErrTypeCheck, "malformed Separation colorant") }
+	if entries[2].Kind != psobject.NameKind && entries[2].Kind != psobject.LiteralNameKind {
+		return postScriptLanguageError(ErrTypeCheck, "Separation alternate space must be a name")
+	}
+	alternateName, ok := entries[2].Value.(string)
+	if !ok { return postScriptLanguageError(ErrTypeCheck, "malformed Separation alternate space") }
+	var alternate graphics.DeviceNAlternateSpace
+	switch alternateName {
+	case "DeviceGray": alternate = graphics.DeviceNAlternateGray
+	case "DeviceRGB": alternate = graphics.DeviceNAlternateRGB
+	case "DeviceCMYK": alternate = graphics.DeviceNAlternateCMYK
+	default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported Separation alternate space /%s", alternateName))
+	}
+	procedure := entries[3]
+	if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil {
+		return postScriptLanguageError(ErrTypeCheck, "Separation TintTransform must be a procedure")
+	}
+	if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
+	state, err := graphicsState(context, "setcolorspace")
+	if err != nil { return err }
+	transform := func(tint float64) ([]float64, error) { return evaluateSeparationTintProcedure(procedure, tint) }
+	if err := state.SetSeparationColorSpace(colorant, alternate, transform); err != nil {
+		return postScriptLanguageError(ErrRangeCheck, err.Error())
+	}
+	_, _ = stack.Pop()
+	return nil
+}
+
 func operatorSetColor(context *ExecutionContext) error {
 	if context==nil || context.OperandStack==nil { return fmt.Errorf("vm: setcolor requires an operand stack") }
 	stack:=context.OperandStack

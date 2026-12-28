@@ -4258,3 +4258,54 @@ func TestSetColorSeparationTintValidationPreservesOperands(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSeparationColorSpaceArrayAndTintProcedureFromSource(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want color.RGBA
+	}{
+		{name: "gray complement", source: "[/Separation /SpotGray /DeviceGray { 1 exch sub }] setcolorspace 0.25 setcolor", want: color.RGBA{R:191,G:191,B:191,A:255}},
+		{name: "rgb arithmetic", source: "[/Separation /SpotRGB /DeviceRGB { dup 0.5 mul exch 0 exch }] setcolorspace 0.5 setcolor", want: color.RGBA{R:64,B:128,A:255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 16, 1000)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("execute: %v", err) }
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want { t.Fatalf("pixel = %+v; want %+v", got, test.want) }
+			if context.OperandStack.Len() != 0 { t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len()) }
+		})
+	}
+}
+
+func TestSeparationTintProcedureRejectsUnsafeOperator(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 100)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("[/Separation /Spot /DeviceGray { currentfile }] setcolorspace 0.5 setcolor"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); !errors.Is(err, ErrUndefined) {
+		t.Fatalf("unsafe TintTransform error = %v; want %v", err, ErrUndefined)
+	}
+}

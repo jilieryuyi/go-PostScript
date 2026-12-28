@@ -1,3 +1,11 @@
+## Increment 5304 — PostScript Separation arrays and restricted TintTransform (2026-12-28)
+
+- `setcolorspace` accepts four-element Separation arrays with DeviceGray/RGB/CMYK alternate spaces and readable procedure transforms.
+- Added a pure evaluator with a deliberately narrow arithmetic operator allowlist, 256-instruction and 32-stack-entry limits, and rejection of unsafe/unknown operators.
+- Added source-to-raster gray/RGB regressions and an unsafe-operator rejection test.
+- Status: RESTRICTED LANGUAGE SUBSET IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No pass is claimed.
+- Boundary: arbitrary PostScript procedure execution is not supported; full Separation `currentcolorspace` serialization remains pending.
+
 ## Increment 5303 — VM setcolor Separation arity (2026-12-28)
 
 - VM `setcolor` now consumes exactly one tint component when a Separation descriptor is selected, and delegates transform/application to graphics state.
