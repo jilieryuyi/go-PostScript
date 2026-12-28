@@ -6004,3 +6004,16 @@
 - **Status: RESOURCE-DICTIONARY KEY COUNT/LOOKUP MERGED INTO ONE SCAN / RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, `extractPDFDictionary`.
 - **Scope:** The page-level `/Resources` key no longer triggers a count scan followed by a second value-location scan. No runtime timing or allocation claim is made.
+
+
+## Increment 5230 — unique-key value matching for ExtGState validation (2026-12-28)
+
+- [x] Reorder the local PDF dictionary helpers so `pdfDictionaryEntryMatches` can use `findUniquePDFDictionaryValueStart`.
+- [x] Make value matching reject duplicate top-level keys itself while preserving the existing expected-token, name-decoding, delimiter, and following-key checks.
+- [x] Remove redundant `Type`/`ca`/`CA` count scans from ExtGState validation; required-key presence, uniqueness, and value correctness are now checked by the three value matches.
+- [x] Add a regression case rejecting duplicate top-level `/ca` keys in an ExtGState object.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go` and focused PDF resource validation tests.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` on the exact revision.
+- **Status: EXTGSTATE REQUIRED-KEY COUNT/VALUE SCANS CONSOLIDATED / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `pdfDictionaryEntryMatches` and ExtGState validation; `render/render_test.go`, `TestValidatePDFResourceObjectTypes`.
+- **Scope:** Value matching now verifies a unique top-level key in one scan. Optional-key count checks elsewhere remain intact until their absence/presence semantics can be safely consolidated.
