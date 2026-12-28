@@ -4703,14 +4703,13 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	if len(inputPages) == 0 || !finite(width, height) || width <= 0 || height <= 0 || maxOutputBytes < 0 {
 		return nil, ErrInvalidOptions
 	}
-	// Use private page records and private image-resource arrays. The serializer
-	// assigns object numbers to image records and clears consumed slice headers;
-	// neither operation may alter caller-owned page or image records.
+	// Copy page records so clearing consumed image slice headers cannot
+	// alter caller-owned pages. Image-resource arrays and their pixel payloads
+	// are read-only: discovery copies each resource record to a local value
+	// before assigning object numbers, so cloning every page's image array
+	// would add O(total image references) allocation without improving safety.
 	pages := make([]pdfVectorPage, len(inputPages))
 	copy(pages, inputPages)
-	for pageIndex := range pages {
-		pages[pageIndex].images = append([]pdfImageResource(nil), inputPages[pageIndex].images...)
-	}
 	imageResourceCount, fontReferenceCount := 0, 0
 	maxInt := int(^uint(0) >> 1)
 	for pageIndex := range pages {
