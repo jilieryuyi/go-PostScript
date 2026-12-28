@@ -6990,3 +6990,16 @@
 - **Status: CHILD DOMAIN AND OUTPUT CONTRACT VALIDATION IMPLEMENTED / LOCAL VALIDATION PENDING.** Changes are committed directly to main. No local Go command has been run.
 - **Boundary:** The validator checks structural Domain validity and shared output arity, but does not execute child functions, compute their output intervals, or prove semantic equivalence of adjacent stitching segments. Encode values are checked for numeric finiteness and arity, not range containment, in accordance with PDF function input clipping.
 - **Next:** Improve cross-function interval reasoning for FunctionType 3 output ranges where child Range declarations are available; then broaden resource-level coverage for DeviceN tint functions and multi-input function limitations.
+
+
+## Increment 5280 — PDF exponential-function output Range validation
+
+- [x] Validate optional FunctionType 2 /Range arrays against the expected output component count.
+- [x] Reject reversed output intervals while preserving valid optional Range omission.
+- [x] Reject duplicate Domain, C0, C1, Range, and N dictionary entries in the FunctionType 2 validator.
+- [x] Require a unique exponent entry and retain finite, positive exponent validation.
+- [x] Add grayscale/RGB valid Range cases, arity mismatch, reversed intervals, duplicate Range, duplicate C0, and duplicate exponent regression cases.
+- [ ] Run gofmt, focused PDF tint-function tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Changes are committed directly to main; no local Go commands have been run.
+- **Boundary:** FunctionType 2 Range is an output clipping declaration. This validation checks its structural arity and interval ordering; it does not attempt to prove the mathematical output envelope of the exponentiation for every possible input. FunctionType 3 graph validation continues to enforce consistent output arity across children and validates each child's own declared Range.
+- **Next:** Extend the same duplicate-key and optional output-Range consistency checks to remaining PDF function types where permitted by the PDF function dictionary contract; then add resource-level DeviceN/Separation coverage.
