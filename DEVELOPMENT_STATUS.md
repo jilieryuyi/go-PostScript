@@ -1,3 +1,11 @@
+## Increment 5258 — PDF content-object nesting validation (2026-12-28)
+
+- Added context-aware structural validation for q/Q graphics-state nesting and BT/ET text-object boundaries.
+- Integrated the check into serialized page content validation after lexical tokenization.
+- Added unit and PDF builder integration tests for balanced and malformed content streams, including cancellation.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No test pass is claimed.
+- Next: Verify page-local resource isolation and malformed resource operand boundaries.
+
 ## Increment 5257 — CRLF PDF stream terminator regression (2026-12-28)
 
 - Extended the existing soft-mask stream-boundary test with a full-PDF CRLF terminator case.
