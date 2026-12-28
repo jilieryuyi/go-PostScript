@@ -4,7 +4,8 @@
 - [x] Decode one packed sample component per DeviceN colorant and apply one Decode pair per channel.
 - [x] Run the bounded TintTransform per sample and convert alternate DeviceGray/RGB/CMYK output to raster RGB.
 - [x] Preserve the DeviceN descriptor across deferred procedure data-source execution.
-- [x] Add two-channel string-source and four-channel procedure-source pixel regressions.
+- [x] Add two-channel 8-bit and packed 4-bit string-source tests, plus four-channel CMYK-alternate procedure-source coverage that changes the active color space during source execution.
+- [x] Assert DeviceN image snapshots are labeled as converted RGB for downstream PNG/JPEG/SVG/PDF consumers.
 - [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
 - **Boundary:** ImageType 1 packed 1/2/4/8-bit interleaved samples only; 12-bit samples, MultipleDataSources, and non-DeviceN non-device color spaces remain unsupported.
