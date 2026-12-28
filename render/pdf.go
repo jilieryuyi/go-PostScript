@@ -2348,132 +2348,115 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			return false
 		}
 	}
-	isPDFTopLevelDictionaryKeyPosition := func(body []byte, target int) bool {
-		if target < 0 || target >= len(body) || body[target] != '/' {
-			return false
-		}
+	// newPDFDictionaryKeyPositionScanner walks each object dictionary once.
+	// findPDFDictionaryKey visits slash-name candidates in ascending order,
+	// so retaining lexical/container state avoids reparsing the same prefix
+	// for every repeated key decoy.
+	newPDFDictionaryKeyPositionScanner := func(body []byte) func(int) bool {
+		index := 0
 		depth, arrayDepth := 0, 0
 		expectingKey := true
+		invalid := false
 		first := 0
 		for first < len(body) {
-			if first&4095 == 0 && !checkScanContext() { return false }
+			if first&4095 == 0 && !checkScanContext() { invalid = true; break }
 			value := body[first]
-			if value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' ' {
-				first++
-				continue
-			}
+			if value == 0 || value == '\\t' || value == '\\n' || value == '\\f' || value == '\\r' || value == ' ' { first++; continue }
 			if value == '%' {
-				for first < len(body) && body[first] != '\n' && body[first] != '\r' {
-					if first&4095 == 0 && !checkScanContext() { return false }
+				for first < len(body) && body[first] != '\\n' && body[first] != '\\r' {
+					if first&4095 == 0 && !checkScanContext() { invalid = true; break }
 					first++
 				}
+				if invalid { break }
 				continue
 			}
 			break
 		}
-		if first+1 >= len(body) || body[first] != '<' || body[first+1] != '<' {
-			depth = 1
-		}
-		for index := 0; index < target; {
-			if index&4095 == 0 && !checkScanContext() { return false }
-			switch body[index] {
-			case 0, '\t', '\n', '\f', '\r', ' ':
-				index++
-			case '%':
-				for index < target && body[index] != '\n' && body[index] != '\r' {
-					if index&4095 == 0 && !checkScanContext() { return false }
+		if !invalid && (first+1 >= len(body) || body[first] != '<' || body[first+1] != '<') { depth = 1 }
+		return func(target int) bool {
+			if invalid || target < index || target < 0 || target >= len(body) || body[target] != '/' { return false }
+			for index <= target && index < len(body) {
+				if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
+				switch body[index] {
+				case 0, '\\t', '\\n', '\\f', '\\r', ' ':
 					index++
-				}
-			case '(':
-				nesting := 1
-				index++
-				for index < target && nesting > 0 {
-					if index&4095 == 0 && !checkScanContext() { return false }
-					switch body[index] {
-					case '\\':
+				case '%':
+					for index < len(body) && body[index] != '\\n' && body[index] != '\\r' {
+						if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
 						index++
-						if index < target && body[index] == '\r' && index+1 < target && body[index+1] == '\n' {
+					}
+				case '(':
+					nesting := 1
+					index++
+					for index < len(body) && nesting > 0 {
+						if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
+						switch body[index] {
+						case '\\\\':
+							index++
+							if index < len(body) && body[index] == '\\r' && index+1 < len(body) && body[index+1] == '\\n' { index++ }
+						case '(':
+							nesting++
+						case ')':
+							nesting--
+						}
+						index++
+					}
+					if nesting > 0 { invalid = true; return false }
+					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+				case '<':
+					if index+1 < len(body) && body[index+1] == '<' {
+						depth++
+						index += 2
+					} else {
+						index++
+						for index < len(body) && body[index] != '>' {
+							if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
 							index++
 						}
-					case '(':
-						nesting++
-					case ')':
-						nesting--
+						if index == len(body) { invalid = true; return false }
+						index++
+						if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
 					}
+				case '>':
+					if index+1 < len(body) && body[index+1] == '>' {
+						depth--
+						index += 2
+						if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+					} else { index++ }
+				case '[':
+					arrayDepth++
 					index++
-				}
-				if nesting > 0 {
-					return false
-				}
-				if depth == 1 && arrayDepth == 0 && !expectingKey {
-					expectingKey = true
-				}
-			case '<':
-				if index+1 < target && body[index+1] == '<' {
-					depth++
-					index += 2
-				} else {
+				case ']':
+					if arrayDepth > 0 { arrayDepth-- }
 					index++
-					for index < target && body[index] != '>' {
-						if index&4095 == 0 && !checkScanContext() { return false }
+					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+				case '/':
+					isTarget := index == target
+					isTopLevelKey := depth == 1 && arrayDepth == 0 && expectingKey
+					index++
+					for index < len(body) && !isPDFDelimiter(body[index]) {
+						if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
 						index++
 					}
-					if index >= target {
-						return false
+					if depth == 1 && arrayDepth == 0 {
+						if expectingKey { expectingKey = false } else { expectingKey = true }
 					}
-					index++
+					if isTarget { return isTopLevelKey }
+				default:
 					if depth == 1 && arrayDepth == 0 && !expectingKey {
+						for index < len(body) && !isPDFDelimiter(body[index]) {
+							if index&4095 == 0 && !checkScanContext() { invalid = true; return false }
+							index++
+						}
 						expectingKey = true
-					}
-				}
-			case '>':
-				if index+1 < target && body[index+1] == '>' {
-					depth--
-					index += 2
-					if depth == 1 && arrayDepth == 0 && !expectingKey {
-						expectingKey = true
-					}
-				} else {
-					index++
-				}
-			case '[':
-				arrayDepth++
-				index++
-			case ']':
-				if arrayDepth > 0 {
-					arrayDepth--
-				}
-				index++
-				if depth == 1 && arrayDepth == 0 && !expectingKey {
-					expectingKey = true
-				}
-			case '/':
-				index++
-				for index < target && !isPDFDelimiter(body[index]) {
-					if index&4095 == 0 && !checkScanContext() { return false }
-					index++
-				}
-				if depth == 1 && arrayDepth == 0 {
-					if expectingKey {
-						expectingKey = false
-					} else {
-						expectingKey = true
-					}
-				}
-			default:
-				if depth == 1 && arrayDepth == 0 && !expectingKey {
-					for index < target && !isPDFDelimiter(body[index]) {
-						index++
-					}
-					expectingKey = true
-				} else {
-					index++
+					} else { index++ }
 				}
 			}
+			return false
 		}
-		return depth == 1 && arrayDepth == 0 && expectingKey
 	}
 	findPDFDictionaryKey := func(body []byte, key string) int {
+		dictionaryKeyPosition := newPDFDictionaryKeyPositionScanner(body)
 		for candidate := 0; candidate < len(body); candidate++ {
 			if candidate&4095 == 0 && !checkScanContext() { return -1 }
 			if body[candidate] != '/' || candidate > 0 && !isPDFDelimiter(body[candidate-1]) {
@@ -2491,16 +2474,11 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			if !pdfNameEquals(body[candidate+1:end], key) {
 				continue
 			}
-			if !isPDFSyntaxPosition(body, candidate) {
+			if !dictionaryKeyPosition(candidate) {
 				continue
 			}
-			if !isPDFTopLevelDictionaryKeyPosition(body, candidate) {
-				continue
-			}
-			// The lexical-position and dictionary-state checks above already
-			// establish that this exact name is a top-level key. Recounting
-			// every matching prefix here duplicated two full body scans and
-			// made repeated key decoys quadratic.
+			// The incremental scanner has already established that this exact
+			// name is a lexical, top-level dictionary key.
 			return candidate
 		}
 		return -1
