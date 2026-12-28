@@ -24554,6 +24554,9 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 	if err != nil {
 		t.Fatalf("decode JPEG: %v", err)
 	}
+	if decodedJPEG.Bounds().Dx() != len(want[0]) || decodedJPEG.Bounds().Dy() != len(want) {
+		t.Fatalf("JPEG bounds = %v; want %dx%d", decodedJPEG.Bounds(), len(want[0]), len(want))
+	}
 	var jpegTotals [3]int
 	pixelCount := 0
 	for y, row := range want {
@@ -24618,6 +24621,9 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 	svgImage, err := png.Decode(bytes.NewReader(embeddedPNG))
 	if err != nil {
 		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	if svgImage.Bounds().Dx() != len(want[0]) || svgImage.Bounds().Dy() != len(want) {
+		t.Fatalf("SVG embedded PNG bounds = %v; want %dx%d", svgImage.Bounds(), len(want[0]), len(want))
 	}
 	for y, row := range want {
 		for x, expected := range row {
