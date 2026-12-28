@@ -2466,7 +2466,23 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		}
 		depth, arrayDepth := 0, 0
 		expectingKey := true
-		first := skipPDFTrivia(body, 0, len(body))
+		first := 0
+		for first < len(body) {
+			if first&4095 == 0 && !checkScanContext() { return false }
+			value := body[first]
+			if value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' ' {
+				first++
+				continue
+			}
+			if value == '%' {
+				for first < len(body) && body[first] != '\n' && body[first] != '\r' {
+					if first&4095 == 0 && !checkScanContext() { return false }
+					first++
+				}
+				continue
+			}
+			break
+		}
 		if first+1 >= len(body) || body[first] != '<' || body[first+1] != '<' {
 			depth = 1
 		}
