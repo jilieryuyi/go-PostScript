@@ -1,3 +1,11 @@
+## Increment 5223 — duplicate top-level PDF length-key validation (2026-12-28)
+
+- Added a negative regression case to `TestValidatePDFResourceObjectTypes`: a second actual top-level `/Length` key in the stream dictionary must be rejected with `ErrInvalidOptions`.
+- The preceding positive case continues to verify that matching names inside comments, strings, nested dictionaries, arrays, name values, and hex strings do not count as top-level keys.
+- Downstream xref offsets are adjusted for the modified fixture.
+- Status: DUPLICATE-KEY REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.
+- No Go commands were run in this editing session.
+
 ## Increment 5222 — PDF dictionary-key decoy regression coverage (2026-12-28)
 
 - Added a regression fixture to `TestValidatePDFResourceObjectTypes` with repeated `/Length` candidates embedded in comments, nested literal strings, nested dictionaries, arrays, name-valued entries, and hex-string payloads before the valid top-level stream dictionary key.
