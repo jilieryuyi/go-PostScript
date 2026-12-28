@@ -7295,3 +7295,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Added a second complete PDF object-table fixture where Colorants dictionary values are indirect references to Separation arrays, and each Separation array references its own Type 2 Tint Function object. The full page resource validator must accept this graph.
 - **Status: DIRECT AND INDIRECT MULTI-COLORANT OBJECT GRAPHS ADDED / LOCAL VALIDATION PENDING.** No local Go 1.26 checkout is available; no gofmt or local tests were run. No CI status was consulted.
 - **Next:** Verify shared Colorants Tint Function object references and cross-role collision behavior.
+
+
+## 2026-12-28 — Increment 5291: shared Colorants Tint Function object ownership
+
+- Extended the complete DeviceN object-graph fixture to allow both Cyan and Magenta Separation Colorants to reference the same Tint Function object, both for direct Separation arrays and indirect Separation-array objects.
+- Added full page-resource validation cases proving shared Tint Function references are accepted when they have the same `tint-function` role, while a shared reference to the page object remains rejected as a cross-role alias.
+- Added a parser regression asserting both Colorants definitions retain the identical function object number, plus a fuzz seed with two Colorants sharing one Tint Function reference.
+- **Status: SHARED FUNCTION REUSE AND PAGE-ROLE COLLISION COVERED / LOCAL VALIDATION PENDING.** The ownership registry deliberately permits repeated claims for one object when the role string is identical. The local environment still lacks Go 1.26 and a checkout, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
+- **Next:** Review DeviceN Process and MixingHints attribute semantics and determine a bounded, correct implementation subset before changing parser acceptance.
