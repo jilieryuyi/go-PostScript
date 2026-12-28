@@ -12637,7 +12637,7 @@ func TestPDFContentTokensRejectMalformedStringBoundaries(t *testing.T) {
 	}{
 		{
 			name:    "valid CRLF literal-string continuation",
-			content: "(continued \\" + "\r\n/Hidden Do) /Im1 Do",
+			content: "(continued \" + "\r\n/Hidden Do) /Im1 Do",
 			want:    []string{"/Im1", "Do"},
 		},
 		{
@@ -12645,7 +12645,7 @@ func TestPDFContentTokensRejectMalformedStringBoundaries(t *testing.T) {
 			content: "<ABC> /Im1 Do",
 			want:    []string{"/Im1", "Do"},
 		},
-		{name: "dangling literal escape", content: "(dangling \\", wantErr: true},
+		{name: "dangling literal escape", content: "(dangling \", wantErr: true},
 		{name: "unterminated literal string", content: "(unterminated /Im1 Do", wantErr: true},
 		{name: "unmatched literal closer", content: ") /Im1 Do", wantErr: true},
 		{name: "unmatched array closer", content: "] /Im1 Do", wantErr: true},
@@ -14330,7 +14330,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 
 	danglingResourceLiteralEscape, danglingResourceLiteralEscapeOffsets := mutatePageObject(
 		"/Font << /F1 5 0 R >>",
-		"/Font << /F1 5 0 R >> /Custom (dangling\\",
+		"/Font << /F1 5 0 R >> /Custom (dangling\",
 	)
 	if err := validatePDFResourceObjectTypes(danglingResourceLiteralEscape, danglingResourceLiteralEscapeOffsets, resources, len(danglingResourceLiteralEscape)); err == nil {
 		t.Fatal("page resource dictionary with a dangling literal-string escape was accepted")
@@ -14902,7 +14902,7 @@ func TestValidatePDFObjectReferences(t *testing.T) {
 	}
 	escapedCRLFContinuation := []byte("1 0 obj\n<< /Note (continued \\\r\n2 0 R) /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
 	escapedCRLFOffsets := []int{0, bytes.Index(escapedCRLFContinuation, []byte("1 0 obj")), bytes.Index(escapedCRLFContinuation, []byte("2 0 obj")), bytes.Index(escapedCRLFContinuation, []byte("3 0 obj"))}
-	danglingLiteralEscape := []byte("1 0 obj\n<< /Note (dangling \\") 
+	danglingLiteralEscape := []byte("1 0 obj\n<< /Note (dangling \") 
 	danglingLiteralEscape = append(danglingLiteralEscape, []byte("2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")...)
 	danglingLiteralOffsets := []int{0, bytes.Index(danglingLiteralEscape, []byte("1 0 obj")), bytes.Index(danglingLiteralEscape, []byte("2 0 obj")), bytes.Index(danglingLiteralEscape, []byte("3 0 obj"))}
 	escapedLiteralSeparator := []byte("1 0 obj\n<< /Noise 9 (escaped \\(nested\\) 0 R) 0 R /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Next 3 0 R >>\nendobj\n3 0 obj\n<<>>\nendobj\n")
@@ -38743,15 +38743,15 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "empty content"},
 		{name: "balanced graphics state", tokens: []string{"q", "q", "cm", "Q", "Q"}},
 		{name: "balanced text object", tokens: []string{"BT", "ET"}},
-		{name: "independent graphics and text objects", tokens: []string{"q", "BT", "\\x00pdf-string:(text)", "Tj", "ET", "Q"}},
+		{name: "independent graphics and text objects", tokens: []string{"q", "BT", "\x00pdf-string:(text)", "Tj", "ET", "Q"}},
 		{name: "unrelated operators", tokens: []string{"m", "l", "S", "Do", "gs"}},
 		{name: "graphics state underflow", tokens: []string{"Q"}, wantErr: true},
 		{name: "graphics state left open", tokens: []string{"q"}, wantErr: true},
 		{name: "graphics state nesting mismatch", tokens: []string{"q", "q", "Q"}, wantErr: true},
 		{name: "text object underflow", tokens: []string{"ET"}, wantErr: true},
-		{name: "text object left open", tokens: []string{"BT", "\\x00pdf-string:(text)", "Tj"}, wantErr: true},
+		{name: "text object left open", tokens: []string{"BT", "\x00pdf-string:(text)", "Tj"}, wantErr: true},
 		{name: "nested text object", tokens: []string{"BT", "BT", "ET"}, wantErr: true},
-		{name: "two sequential text objects", tokens: []string{"BT", "\\x00pdf-string:(first)", "Tj", "ET", "BT", "\\x00pdf-string:(second)", "Tj", "ET"}},
+		{name: "two sequential text objects", tokens: []string{"BT", "\x00pdf-string:(first)", "Tj", "ET", "BT", "\x00pdf-string:(second)", "Tj", "ET"}},
 		{name: "text and graphics state mismatch", tokens: []string{"q", "BT", "ET"}, wantErr: true},
 		{name: "text showing outside text object", tokens: []string{"(text)", "Tj"}, wantErr: true},
 		{name: "text array outside text object", tokens: []string{"[", "(text)", "]", "TJ"}, wantErr: true},
@@ -38763,10 +38763,10 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "font selection rejects missing size", tokens: []string{"BT", "/F1", "Tf", "ET"}, wantErr: true},
 		{name: "font selection rejects nonnumeric size", tokens: []string{"BT", "/F1", "/large", "Tf", "ET"}, wantErr: true},
 		{name: "font selection accepts name and numeric size", tokens: []string{"BT", "/F1", "12", "Tf", "ET"}},
-		{name: "text showing accepts typed literal string", tokens: []string{"BT", "\\x00pdf-string:(text)", "Tj", "ET"}},
-		{name: "text showing accepts typed hex string", tokens: []string{"BT", "\\x00pdf-string:<74657874>", "Tj", "ET"}},
-		{name: "TJ accepts typed array", tokens: []string{"BT", "\\x00pdf-array:[(text) -20 <41>]", "TJ", "ET"}},
-		{name: "double quote accepts operands in order", tokens: []string{"BT", "1", "2", "\\x00pdf-string:(text)", "\\\"", "ET"}},
+		{name: "text showing accepts typed literal string", tokens: []string{"BT", "\x00pdf-string:(text)", "Tj", "ET"}},
+		{name: "text showing accepts typed hex string", tokens: []string{"BT", "\x00pdf-string:<74657874>", "Tj", "ET"}},
+		{name: "TJ accepts typed array", tokens: []string{"BT", "\x00pdf-array:[(text) -20 <41>]", "TJ", "ET"}},
+		{name: "double quote accepts operands in order", tokens: []string{"BT", "1", "2", "\x00pdf-string:(text)", "\\"", "ET"}},
 		{name: "text spacing missing numeric operand", tokens: []string{"BT", "Tc", "ET"}, wantErr: true},
 		{name: "text spacing rejects name operand", tokens: []string{"BT", "/wide", "Tw", "ET"}, wantErr: true},
 		{name: "text positioning missing operand", tokens: []string{"BT", "10", "Td", "ET"}, wantErr: true},
