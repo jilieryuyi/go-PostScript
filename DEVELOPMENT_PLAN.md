@@ -6523,3 +6523,20 @@
 - **Status: VALIDATION INVOCATION DIAGNOSED / GO SOURCE VALIDATION STILL PENDING.**
 - **Required PowerShell preflight:** `Get-Location; go env GOMOD; go vet ./...`. The `go env GOMOD` output must identify this repository's `go.mod`; if it reports an empty value or another checkout, change to the directory containing this repository's `go.mod` before running validation.
 - **Validation boundary:** Remote repository metadata confirms the module declaration; this session did not execute local Go commands. No vet or test pass is claimed; CI is not consulted.
+
+
+## Increment 5237 — reconcile repeated local PDF compile errors with the repaired main source (2026-12-28)
+
+- [x] Reproduce the reported symbol locations against the current remote `main` source by inspecting the exact helper and validator regions.
+- [x] Confirm current `render/pdf.go` has exactly one package-level `pdfObjectExtent` declaration (line 2096), exactly one `sortPDFObjectExtentsContext` declaration (line 2115), and the `countPDFDictionaryKeys` closure in `validatePDFResourceObjectTypesContext` (line 2365).
+- [x] Confirm the current validator still calls the closure in the image-object validation path; the helper was not removed or renamed.
+- [x] Confirm the current source around reported old line 3686 is ordinary image-payload validation code, not a second `pdfObjectExtent` declaration. The supplied diagnostics therefore cannot have been produced from the current `main` version of `render/pdf.go`.
+- [x] Identify the remaining actionable cause as a local checkout/source mismatch (stale branch, unpulled main, alternate worktree, or local edits); do not add duplicate helpers or weaken validation to mask it.
+- [ ] On the machine that produced the error, capture `git status --short --branch`, `git rev-parse HEAD`, and `git rev-parse origin/main` before changing anything.
+- [ ] If the worktree is clean and the branch is intended to follow main, fast-forward with `git fetch origin` then `git merge --ff-only origin/main`; if dirty or divergent, preserve and reconcile local changes rather than resetting.
+- [ ] Verify the checked-out file contains the repaired helper before testing: `Select-String -Path .\\render\\pdf.go -Pattern 'countPDFDictionaryKeys :=|type pdfObjectExtent struct|func sortPDFObjectExtentsContext'`. Each declaration should appear exactly once.
+- [ ] Run the reported PDF page-image test only after confirming the source revision, then run `go test ./...` and `go vet ./...` from the module root.
+- **Status: CURRENT REMOTE SOURCE VERIFIED / REPEATED LOCAL COMPILE FAILURE IS NOT FROM THAT SOURCE REVISION.**
+- **Repair commit:** `0724e113ebe32b905ddb12997ea4056c0fd3da25`.
+- **Latest documentation commit before this entry:** `f74c1a828f0f03e9d1760296f70359ae7caf9ad4`.
+- **Validation boundary:** GitHub source inspection only. No local Go test, vet, or CI execution is claimed.
