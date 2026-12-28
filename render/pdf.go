@@ -342,10 +342,11 @@ func internPDFToUnicodePayloadContext(ctx context.Context, index map[int]*pdfToU
 }
 
 func pdfResourceDigestContext(ctx context.Context, payload []byte) ([32]byte, error) {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return [32]byte{}, err
-		}
+	if ctx == nil {
+		return sha256.Sum256(payload), nil
+	}
+	if err := ctx.Err(); err != nil {
+		return [32]byte{}, err
 	}
 	hasher := sha256.New()
 	for offset := 0; offset < len(payload); {
@@ -372,11 +373,12 @@ func pdfResourceBytesEqualContext(ctx context.Context, left, right []byte) (bool
 	if len(left) != len(right) {
 		return false, nil
 	}
+	if ctx == nil {
+		return bytes.Equal(left, right), nil
+	}
 	for offset := 0; offset < len(left); {
-		if ctx != nil {
-			if err := ctx.Err(); err != nil {
-				return false, err
-			}
+		if err := ctx.Err(); err != nil {
+			return false, err
 		}
 		end := pdfResourceCompareChunkEnd(offset, len(left))
 		if !bytes.Equal(left[offset:end], right[offset:end]) {
