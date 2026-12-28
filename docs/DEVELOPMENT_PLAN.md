@@ -1,3 +1,12 @@
+## Increment 5259 — enforce PDF text-operator scope
+
+- [x] Require PDF text-state, positioning, and showing operators to occur inside BT/ET.
+- [x] Cover the complete text-operator family, including quote operators.
+- [x] Add direct validator and PDF builder regression tests for accepted and rejected scopes.
+- [ ] Run gofmt, focused/full tests, and go vet with Go 1.26.
+- Status: IMPLEMENTED / LOCAL VALIDATION PENDING. No local pass is claimed.
+- Next: Validate text-operator operand types and arity using parsed operands rather than raw token adjacency.
+
 ## Increment 5258 — validate PDF content-object nesting
 
 - [x] Add context-aware validation for balanced graphics-state save/restore operators (q / Q).
