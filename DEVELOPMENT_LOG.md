@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5346: packed mixed-/None DeviceN Decode truncation at low bit depths
+
+- Added a 1/2/4-bit matrix for DeviceN colorants `[/None /Blue]`, using Decode `[0 1 0 0.5]` and a tint transform that maps the ordinary colorant into green. Packed source bytes preserve the `/None` tint slot and exercise row-byte padding.
+- Each procedure-backed source emits one complete 5-pixel row, one byte of the following row, then EOF. PNG and SVG embedded PNG validate exact green values and transparent remainder; JPEG checks dimensions and white compositing; PDF checks exact DeviceRGB sample multiplicities and soft-mask alpha counts.
+- Test-only increment; no production code changed. The existing 8-bit mixed-/None fixture remains the companion test.
+- **Status: TEST MATRIX ADDED / LOCAL VALIDATION PENDING.** No local Go 1.26 checkout is available; no gofmt, test, or vet pass is claimed.
+- **Next:** Run focused mixed-/None DeviceN tests and accumulated render/VM/full/vet checks with Go 1.26. Then inspect PDF image XObject and soft-mask resource linkage/counts for mixed-/None and all-/None cases.
+
 ## 2026-12-29 — Increment 5345: mixed /None DeviceN Decode with truncated packed rows
 
 - Added a procedure-backed 16×16 DeviceN image with colorants `[/None /Blue]` and non-default Decode `[0 1 0 0.5]`. The TintTransform uses the second tint for green output, making tint-slot misalignment observable.
