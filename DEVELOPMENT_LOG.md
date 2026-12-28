@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5338: partial DeviceN procedure-source termination
+
+- Added a two-row, 12-bit DeviceN ImageType 1 regression whose data-source procedure yields one complete row and then an empty string.
+- The expected image snapshot preserves the first half-green row and leaves the incomplete second row transparent, checking the VM's partial-image completion path rather than accepting a silently padded opaque row.
+- **Status: TERMINATION REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** The GitHub source update is committed to main; this runtime has no checkout and only Go 1.23.2. No gofmt, test, or vet pass is claimed.
+- **Next:** Validate increments 5334–5338 under Go 1.26 and expand partial-source cases across bit depths and color spaces.
+
 ## 2026-12-29 — Increment 5337: multi-row DeviceN 12-bit VM source coverage
 
 - Extended the VM ImageType 1 sample matrix with a two-row 12-bit DeviceN string source, verifying row-byte alignment and per-component Decode independently of the public renderers.
