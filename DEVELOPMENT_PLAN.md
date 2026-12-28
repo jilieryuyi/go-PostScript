@@ -6961,3 +6961,18 @@
 - **Code:** render/pdf.go, validatePDFCalculatorStackEffectContext; render/render_test.go, TestValidatePDFType4CalculatorTintFunction.
 - **Boundary:** Only statically known scalar values are folded. Unknown input-dependent values remain abstract; the validator does not execute calculator programs, prove all runtime numeric domains, clamp outputs to Range, or validate exact runtime results. Do not treat successful static analysis as a guarantee that every input in Domain is safe.
 - **Next:** Add output Range-aware constant checks using the already parsed FunctionType 4 Range array; then validate FunctionType 3 child-function Domain/Range arity and interval compatibility.
+
+
+## Increment 5278 — PDF tint-function output ranges and stitching arity
+
+- [x] Feed the parsed FunctionType 4 Range pairs into calculator abstract evaluation and reject statically known output constants outside their component interval.
+- [x] Preserve conservative handling for unknown runtime outputs; only constants are checked against Range.
+- [x] Validate optional FunctionType 3 Range arity against the expected alternate-space output component count and reject reversed intervals.
+- [x] Reject duplicate FunctionType 3 Domain, Functions, Bounds, Encode, and Range entries.
+- [x] Bound the FunctionType 3 child-function array and consistently derive the expected component count for tint-function validation.
+- [x] Tighten constant cvi upper-bound handling to avoid float64 representation of MaxInt64 crossing the signed integer boundary.
+- [x] Add regression cases for lower/upper Range boundaries, out-of-range constants, multiple output components, stitching Range arity/order, and duplicate stitching dictionary keys.
+- [ ] Run gofmt, focused tint-function tests, the complete Go test suite, and go vet locally with Go 1.26.
+- **Status: CONSTANT OUTPUT RANGE CHECKS AND STITCHING DICTIONARY VALIDATION IMPLEMENTED / LOCAL VALIDATION PENDING.** Source, tests, and this plan update are committed directly to main. No local Go command has been run.
+- **Boundary:** FunctionType 4 Range checks apply only to outputs proven constant by the bounded analyzer. Unknown input-dependent values are not range-proven. FunctionType 3 Range remains optional; when present, its arity and interval ordering are checked, while child functions are still validated through the existing bounded object-graph traversal. This does not execute PDF functions or establish full interval compatibility across every runtime input.
+- **Next:** Strengthen FunctionType 3 child-function compatibility by validating child input Domain against each Encode interval and reconciling child output arity/Range with the stitching function's output contract; add focused graph tests for mismatched children and boundary intervals.
