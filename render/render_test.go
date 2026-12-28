@@ -23317,6 +23317,15 @@ func TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds(t *testi
 				t.Errorf("SVG page %d is missing page-local image clip fragment %q: %s", index, fragment, output)
 			}
 		}
+		// Validate all clip vertices after the SVG image-clip Y flip. Merely
+		// checking the clipPath ID would miss stale or page-wide clip geometry.
+		wantClipPath := []string{
+			`d="M 6.000000000 32.000000000 L 18.000000000 32.000000000 L 18.000000000 21.000000000 L 6.000000000 21.000000000 Z"`,
+			`d="M -4.000000000 41.000000000 L 8.000000000 41.000000000 L 8.000000000 30.000000000 L -4.000000000 30.000000000 Z"`,
+		}[index]
+		if !strings.Contains(output, wantClipPath) {
+			t.Errorf("SVG page %d clip path geometry differs: missing %q in %s", index+1, wantClipPath, output)
+		}
 		start := strings.Index(output, prefix)
 		if start < 0 {
 			t.Fatalf("SVG page %d has no embedded image", index)
@@ -23430,6 +23439,22 @@ func TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds(t *testing.T
 		if clipAt < 0 || paintAt <= clipAt {
 			t.Errorf("page %d content does not apply its clipping path before painting: %s", index+1, content)
 		}
+		wantClipPath := []string{
+			fmt.Sprintf("%s %s m\\n%s %s l\\n%s %s l\\n%s %s l\\nh\\n",
+				pdfFormatPreciseNumber(6), pdfFormatPreciseNumber(8),
+				pdfFormatPreciseNumber(18), pdfFormatPreciseNumber(8),
+				pdfFormatPreciseNumber(18), pdfFormatPreciseNumber(19),
+				pdfFormatPreciseNumber(6), pdfFormatPreciseNumber(19)),
+			fmt.Sprintf("%s %s m\\n%s %s l\\n%s %s l\\n%s %s l\\nh\\n",
+				pdfFormatPreciseNumber(-4), pdfFormatPreciseNumber(-1),
+				pdfFormatPreciseNumber(8), pdfFormatPreciseNumber(-1),
+				pdfFormatPreciseNumber(8), pdfFormatPreciseNumber(10),
+				pdfFormatPreciseNumber(-4), pdfFormatPreciseNumber(10)),
+		}[index]
+		if clipAt >= 0 && !strings.Contains(content[:clipAt], wantClipPath) {
+			t.Errorf("PDF page %d clip path geometry differs: missing %q before W n in %s", index+1, wantClipPath, content[:clipAt])
+		}
+
 	}
 	if firstContent == secondContent {
 		t.Errorf("both page content streams are identical; want page-specific clipping and placement")
