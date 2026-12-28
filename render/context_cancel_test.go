@@ -5,10 +5,10 @@ import (
 	"context"
 	"errors"
 	"io"
+	"reflect"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/raster"
-	"reflect"
 )
 
 func TestRenderHonorsCanceledContextBeforeParsing(t *testing.T) {
@@ -431,5 +431,52 @@ func TestPDFObjectExtentSortOrdersByPhysicalOffset(t *testing.T) {
 	}
 	if got := []int{extents[0].number, extents[1].number, extents[2].number, extents[3].number}; !reflect.DeepEqual(got, []int{1, 2, 4, 3}) {
 		t.Fatalf("object number order = %v; want [1 2 4 3]", got)
+	}
+}
+
+
+func TestPDFObjectExtentSortCancelsAfterProgress(t *testing.T) {
+	extents := make([]pdfObjectExtent, 4096)
+	for index := range extents {
+		extents[index] = pdfObjectExtent{number: index + 1, start: (index * 405) % len(extents)}
+	}
+	ctx := &cancelAfterErrChecksContext{
+		Context:     context.Background(),
+		cancelAfter: 2,
+	}
+	err := sortPDFObjectExtentsContext(ctx, extents)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF object extent sort error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 2 {
+		t.Fatalf("context Err checks = %d; want cancellation after two periodic checks", ctx.checks)
+	}
+}
+
+func TestPDFObjectExtentSortPreservesAllObjects(t *testing.T) {
+	const objectCount = 1024
+	extents := make([]pdfObjectExtent, objectCount)
+	for index := range extents {
+		extents[index] = pdfObjectExtent{
+			number: index + 1,
+			start:  (index * 405) % objectCount,
+			end:    index + 17,
+		}
+	}
+	if err := sortPDFObjectExtentsContext(nil, extents); err != nil {
+		t.Fatalf("PDF object extent sort error = %v", err)
+	}
+	seen := make([]bool, objectCount+1)
+	for index, extent := range extents {
+		if index > 0 && extents[index-1].start > extent.start {
+			t.Fatalf("object extents are not ordered at index %d: %+v", index, extent)
+		}
+		if extent.number <= 0 || extent.number > objectCount || seen[extent.number] {
+			t.Fatalf("object number %d is missing, duplicated, or out of range", extent.number)
+		}
+		seen[extent.number] = true
+		if extent.end != extent.number+16 {
+			t.Fatalf("object %d end = %d; want %d", extent.number, extent.end, extent.number+16)
+		}
 	}
 }
