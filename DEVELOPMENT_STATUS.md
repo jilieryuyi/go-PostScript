@@ -6816,3 +6816,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected the misplaced documentation comment in render/render_test.go; the Symbol raster regression and vector round-trip regression now have distinct, correctly attached descriptions.
 - This is a test-maintenance-only change; no production feature status changes.
 - Exact-revision focused/full Go validation, gofmt, and vet remain pending.
+
+
+## 2026-12-28 — PDF raster resource comparison regression
+
+- Added padded-stride and negative-origin coverage for the PDF raster image/alpha comparison helpers, including independent RGB and alpha mismatch cases.
+- Production conversion status is unchanged. Exact-revision Go formatting and runtime validation remain pending.
