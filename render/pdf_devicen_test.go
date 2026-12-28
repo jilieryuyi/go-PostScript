@@ -281,7 +281,7 @@ func TestPDFDeviceNAttributesColorants(t *testing.T) {
 func TestPDFDeviceNAttributesOptionalSubtypeDefault(t *testing.T) {
 	for _, input := range []string{"<< >>", "<< /Colorants << >> >>"} {
 		t.Run(input, func(t *testing.T) {
-			definitions, _, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), []string{"Cyan"}, nil)
+			definitions, _, err := validatePDFDeviceNAttributesDictionaryContext(context.Background(), []byte(input), nil)
 			if err != nil { t.Fatalf("optional Subtype default rejected %q: %v", input, err) }
 			if len(definitions) != 0 { t.Fatalf("unexpected Colorants definitions: %#v", definitions) }
 		})
@@ -425,6 +425,39 @@ func buildDeviceNColorantsObjectGraphPDF(t *testing.T, nestedFunctionObject int,
 	}
 	fmt.Fprintf(&pdf, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(objects), xrefOffset)
 	return pdf.Bytes(), offsets, xrefOffset
+}
+
+func TestPDFDeviceNIndirectAttributesSharedObjectGraph(t *testing.T) {
+	var pdf bytes.Buffer
+	pdf.WriteString("%PDF-1.7\n")
+	objects := []string{
+		"",
+		"<< /Type /Catalog /Pages 2 0 R >>",
+		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+		"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << /ColorSpace << /SpotA [/DeviceN [/Cyan] /DeviceGray 5 0 R 8 0 R] /SpotB [/DeviceN [/Cyan] /DeviceGray 9 0 R 8 0 R] >> >> /Contents 4 0 R >>",
+		"<< /Length 0 >>\nstream\n\nendstream",
+		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+		"<< /Cyan [/Separation /Cyan /DeviceGray 6 0 R] >>",
+		"<< /Subtype /DeviceN /Colorants 7 0 R >>",
+		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+	}
+	offsets := make([]int, len(objects))
+	for number := 1; number < len(objects); number++ {
+		offsets[number] = pdf.Len()
+		fmt.Fprintf(&pdf, "%d 0 obj\n%s\nendobj\n", number, objects[number])
+	}
+	xrefOffset := pdf.Len()
+	fmt.Fprintf(&pdf, "xref\n0 %d\n", len(objects))
+	pdf.WriteString("0000000000 65535 f \n")
+	for number := 1; number < len(offsets); number++ {
+		fmt.Fprintf(&pdf, "%010d 00000 n \n", offsets[number])
+	}
+	fmt.Fprintf(&pdf, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(objects), xrefOffset)
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4}}
+	if err := validatePDFResourceObjectTypesContext(context.Background(), pdf.Bytes(), offsets, resources, xrefOffset); err != nil {
+		t.Fatalf("shared indirect DeviceN attributes/Colorants objects rejected: %v", err)
+	}
 }
 
 func TestPDFDeviceNColorantsCompleteObjectGraph(t *testing.T) {
