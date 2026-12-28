@@ -1633,6 +1633,56 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 		// PDF content-stream operands belong only to the next operator. Never
 		// satisfy an operator's arity by reaching backward across an operator.
 		switch token {
+		switch token {
+		case "cm", "c":
+			if len(operands) != 6 || !allPDFNumberOperands(operands) {
+				return ErrInvalidOptions
+			}
+		case "m", "l":
+			if len(operands) != 2 || !allPDFNumberOperands(operands) {
+				return ErrInvalidOptions
+			}
+		case "v", "y", "re":
+			if len(operands) != 4 || !allPDFNumberOperands(operands) {
+				return ErrInvalidOptions
+			}
+		case "w", "M", "i", "G", "g":
+			if len(operands) != 1 || !validPDFNumberToken(operands[0]) {
+				return ErrInvalidOptions
+			}
+		case "J", "j":
+			if len(operands) != 1 || !validPDFIntegerTokenInRange(operands[0], 0, 2) {
+				return ErrInvalidOptions
+			}
+		case "RG", "rg":
+			if len(operands) != 3 || !allPDFNumberOperands(operands) {
+				return ErrInvalidOptions
+			}
+		case "K", "k":
+			if len(operands) != 4 || !allPDFNumberOperands(operands) {
+				return ErrInvalidOptions
+			}
+		case "ri", "gs", "sh", "Do", "CS", "cs":
+			if len(operands) != 1 || !isPDFNameOperand(operands[0]) {
+				return ErrInvalidOptions
+			}
+		case "d":
+			if len(operands) != 2 || !strings.HasPrefix(operands[0], "\x00pdf-array:") || !validPDFNumberToken(operands[1]) {
+				return ErrInvalidOptions
+			}
+		case "BMC", "MP":
+			if len(operands) != 1 || !isPDFNameOperand(operands[0]) {
+				return ErrInvalidOptions
+			}
+		case "BDC", "DP":
+			if len(operands) != 2 || !isPDFNameOperand(operands[0]) ||
+				!(isPDFNameOperand(operands[1]) || strings.HasPrefix(operands[1], "\x00pdf-dict:")) {
+				return ErrInvalidOptions
+			}
+		case "S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "n", "W", "W*", "EMC", "BX", "EX":
+			if len(operands) != 0 {
+				return ErrInvalidOptions
+			}
 		case "Tc", "Tw", "Tz", "TL", "Ts":
 			if !inTextObject || len(operands) != 1 || !validPDFNumberToken(operands[0]) {
 				return ErrInvalidOptions
@@ -1714,6 +1764,20 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 		return ctx.Err()
 	}
 	return nil
+}
+
+func allPDFNumberOperands(operands []string) bool {
+	for _, operand := range operands {
+		if !validPDFNumberToken(operand) {
+			return false
+		}
+	}
+	return true
+}
+
+func isPDFNameOperand(token string) bool {
+	return strings.HasPrefix(token, "/") &&
+		validPDFImageResourceName(strings.TrimPrefix(token, "/"))
 }
 
 // isPDFContentOperatorToken identifies standard PDF content-stream operators.
