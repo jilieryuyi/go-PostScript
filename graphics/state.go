@@ -297,6 +297,7 @@ func cloneSeparationColorSpace(source *SeparationColorSpace) *SeparationColorSpa
 		return nil
 	}
 	clone := *source
+	clone.TintProgram = append([]SeparationTintInstruction(nil), source.TintProgram...)
 	return &clone
 }
 
