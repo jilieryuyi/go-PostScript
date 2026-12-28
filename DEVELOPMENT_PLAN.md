@@ -1,3 +1,14 @@
+## Increment 5259 — enforce PDF text-operator scope
+
+- [x] Extend content-object validation so text-state, text-positioning, and text-showing operators are accepted only between BT and ET.
+- [x] Cover Tc, Tw, Tz, TL, Tf, Tr, Ts, Td, TD, Tm, T*, Tj, TJ, single-quote, and double-quote operators.
+- [x] Add direct validator cases for text operators outside text objects and a positive case exercising the complete operator family inside a text object.
+- [x] Add PDF builder integration cases proving text showing and font selection outside BT/ET are rejected.
+- [ ] Run gofmt, focused tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- Status: IMPLEMENTED / LOCAL VALIDATION PENDING. No formatting or test pass is claimed.
+- Code: render/pdf.go, validatePDFContentObjectNestingContext; render/render_test.go, TestValidatePDFContentObjectNesting and TestBuildVectorPagesPDFRejectsUnbalancedContentObjects.
+- Next: Validate additional text-object operand contracts (numeric operands, text arrays, and quote-operator operand order) without confusing strings or nested arrays for operators.
+
 ## Increment 5258 — validate PDF content-object nesting
 
 - [x] Add context-aware validation for balanced graphics-state save/restore operators (q / Q).
