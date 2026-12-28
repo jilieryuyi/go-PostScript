@@ -1,3 +1,15 @@
+## Increment 5178 — preallocate multi-page PDF image indexes
+
+- [x] Count page-local image references once before resource discovery, with cancellation checks and integer-overflow protection.
+- [x] Pre-size the shared image digest index and canonical image-object table to the total image-reference upper bound, avoiding repeated map growth/rehashing in unique-image documents.
+- [x] Pre-size each page's image-reference slice to its known page image count, avoiding append growth during discovery.
+- [ ] Run gofmt, focused multi-page PDF image and digest-collision tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Re-run `BenchmarkBuildVectorPagesPDFImageResourceIndex` and `BenchmarkBuildVectorPagesPDFCombinedResources` with `-benchmem`; compare unique and repeated 4/64/256-page cases against the recorded baseline.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, image resource count and map/slice capacity hints in `buildVectorPagesPDFWithOutputLimitContext`.
+- **Baseline supplied by owner:** image index 256-page repeated 35.76 ms/op, 20.16 MB/op, 117,148 allocs/op; unique 107.40 ms/op, 229.14 MB/op, 124,674 allocs/op. Combined 256-page shared 35.63 ms/op, 26.74 MB/op, 199,390 allocs/op; unique 109.85 ms/op, 444.82 MB/op, 221,689 allocs/op.
+- **Validation boundary:** Owner reports full tests and module-root vet passed on the parent revision. No Go commands were run in the GitHub editing environment.
+
 ## Increment 5177 — fast-path PDF resource helpers without cancellation contexts
 
 - [x] Use `sha256.Sum256` directly when `pdfResourceDigestContext` receives a nil context, avoiding hasher construction and chunk-loop overhead while preserving the exact digest.
