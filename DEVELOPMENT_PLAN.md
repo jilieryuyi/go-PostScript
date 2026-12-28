@@ -5622,3 +5622,15 @@
 - **Status: IMPLEMENTED WITH REGRESSION COVERAGE / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** render/pdf.go, pdfCrossReferenceSize; render/render_test.go, PDF xref boundary tests.
 - **Compatibility:** prevents emitting malformed classic xref entries when an output exceeds the format's fixed-width offset range; such output now fails explicitly with ErrInvalidOptions.
+
+
+## Increment 5193 — centralize classic PDF xref offset validation
+
+- [x] Introduce one classic-xref offset predicate for the fixed ten-digit byte-offset limit.
+- [x] Apply the same predicate to the xref start offset and every live object offset in structural validation.
+- [x] Reuse the predicate in suffix-size calculation so serializer reservation and post-serialization validation enforce one format boundary.
+- [x] Add portable boundary tests for zero, positive, negative, maximum platform int, and the ten-digit limit where representable.
+- [ ] Run gofmt, focused PDF xref tests, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED WITH REGRESSION COVERAGE / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/pdf.go, validPDFClassicXrefOffset and PDF xref validators; render/render_test.go, TestPDFClassicXrefOffsetBounds.
+- **Compatibility:** prevents any classic-xref serializer path from accepting an xref section start that cannot be represented by the format's fixed-width offset field.
