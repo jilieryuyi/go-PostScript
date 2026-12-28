@@ -1626,6 +1626,8 @@ type pdfColorSpaceDefinition struct {
 	functionObject int
 	functionGeneration int
 	attributeFunctions []pdfColorSpaceDefinition
+	attributeObject int
+	colorantsObject int
 }
 
 type pdfColorSpaceArrayValue struct {
@@ -1831,14 +1833,27 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 			return pdfColorSpaceDefinition{},end,ErrInvalidOptions
 		}
 		var attributeFunctions []pdfColorSpaceDefinition
+		attributeObject, colorantsObject := 0, 0
 		if len(values)==5 {
-			if values[4].kind!="dictionary" { return pdfColorSpaceDefinition{},end,ErrInvalidOptions }
+			var attributesBody []byte
+			switch values[4].kind {
+			case "dictionary":
+				attributesBody = []byte(values[4].text)
+			case "reference":
+				if values[4].generation != 0 || resolveObject == nil { return pdfColorSpaceDefinition{},end,ErrInvalidOptions }
+				attributeObject = values[4].number
+				var resolveErr error
+				attributesBody, resolveErr = resolveObject(values[4].number, values[4].generation)
+				if resolveErr != nil { return pdfColorSpaceDefinition{},end,ErrInvalidOptions }
+			default:
+				return pdfColorSpaceDefinition{},end,ErrInvalidOptions
+			}
 			var attrErr error
-			attributeFunctions, attrErr = validatePDFDeviceNAttributesDictionaryContext(ctx, []byte(values[4].text), values[1].names, resolveObject)
+			attributeFunctions, colorantsObject, attrErr = validatePDFDeviceNAttributesDictionaryContext(ctx, attributesBody, values[1].names, resolveObject)
 			if attrErr != nil { return pdfColorSpaceDefinition{},end,attrErr }
 		}
 		colorants:=append([]string(nil),values[1].names...)
-		return pdfColorSpaceDefinition{kind:"/DeviceN",components:len(colorants),colorants:colorants,alternateComponents:alternateComponents,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation,attributeFunctions:attributeFunctions},end,nil
+		return pdfColorSpaceDefinition{kind:"/DeviceN",components:len(colorants),colorants:colorants,alternateComponents:alternateComponents,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation,attributeFunctions:attributeFunctions,attributeObject:attributeObject,colorantsObject:colorantsObject},end,nil
 	default:
 		return pdfColorSpaceDefinition{},end,ErrInvalidOptions
 	}
@@ -1847,89 +1862,106 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 // validatePDFDeviceNAttributesDictionaryContext validates the supported
 // DeviceN attributes subset. Process and mixing-hint semantics remain
 // unsupported and are rejected rather than silently ignored.
-func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, colorants []string, resolveObject func(int, int) ([]byte, error)) ([]pdfColorSpaceDefinition, error) {
+func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, colorants []string, resolveObject func(int, int) ([]byte, error)) ([]pdfColorSpaceDefinition, int, error) {
 	if len(body) < 4 || len(body) > 1<<20 || !bytes.HasPrefix(body, []byte("<<")) {
-		return nil, ErrInvalidOptions
+		return nil, 0, ErrInvalidOptions
 	}
 	if ctx != nil {
-		if err := ctx.Err(); err != nil { return nil, err }
+		if err := ctx.Err(); err != nil { return nil, 0, err }
 	}
 	seen := make(map[string]bool, 2)
-	// PDF Reference Table 4.21 defines Subtype as optional with DeviceN
-	// as its default. An explicit non-DeviceN subtype remains unsupported.
 	subtypeValid, colorantsPresent := true, false
 	var colorantBody []byte
+	colorantsObject := 0
 	for index := 2; ; {
 		var err error
 		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
-		if err != nil { return nil, err }
+		if err != nil { return nil, 0, err }
 		if index+1 < len(body) && body[index] == '>' && body[index+1] == '>' {
 			index += 2
 			index, err = skipPDFTriviaContext(ctx, body, index, len(body))
-			if err != nil || index != len(body) { return nil, ErrInvalidOptions }
+			if err != nil || index != len(body) { return nil, 0, ErrInvalidOptions }
 			break
 		}
-		if index >= len(body) || body[index] != '/' { return nil, ErrInvalidOptions }
+		if index >= len(body) || body[index] != '/' { return nil, 0, ErrInvalidOptions }
 		keyStart := index + 1
 		index = keyStart
 		for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
 		keyBytes, valid := decodePDFName(body[keyStart:index])
 		key := string(keyBytes)
-		if !valid || (key != "Subtype" && key != "Colorants") || seen[key] { return nil, ErrInvalidOptions }
+		if !valid || (key != "Subtype" && key != "Colorants") || seen[key] { return nil, 0, ErrInvalidOptions }
 		seen[key] = true
 		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
-		if err != nil { return nil, err }
+		if err != nil { return nil, 0, err }
 		if key == "Subtype" {
-			if index >= len(body) || body[index] != '/' { return nil, ErrInvalidOptions }
+			if index >= len(body) || body[index] != '/' { return nil, 0, ErrInvalidOptions }
 			valueStart := index + 1
 			index = valueStart
 			for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
 			value, ok := decodePDFName(body[valueStart:index])
-			if !ok || string(value) != "DeviceN" { return nil, ErrInvalidOptions }
-			subtypeValid = true
+			if !ok || string(value) != "DeviceN" { return nil, 0, ErrInvalidOptions }
 			continue
 		}
-		if index+1 >= len(body) || body[index] != '<' || body[index+1] != '<' { return nil, ErrInvalidOptions }
 		colorantsPresent = true
-		valueStart := index
-		depth := 0
-		for index < len(body) {
-			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
-			if body[index] == '%' {
-				for index < len(body) && body[index] != '\n' && body[index] != '\r' { index++ }
-				continue
+		if index+1 < len(body) && body[index] == '<' && body[index+1] == '<' {
+			valueStart := index
+			depth := 0
+			for index < len(body) {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, 0, err } }
+				if body[index] == '%' {
+					for index < len(body) && body[index] != '\n' && body[index] != '\r' { index++ }
+					continue
+				}
+				if body[index] == '<' && index+1 < len(body) && body[index+1] == '<' { depth++; index += 2; continue }
+				if body[index] == '>' && index+1 < len(body) && body[index+1] == '>' {
+					depth--; index += 2
+					if depth == 0 { break }
+					if depth < 0 { return nil, 0, ErrInvalidOptions }
+					continue
+				}
+				if body[index] == '(' || body[index] == '{' { return nil, 0, ErrInvalidOptions }
+				index++
 			}
-			if body[index] == '<' && index+1 < len(body) && body[index+1] == '<' { depth++; index += 2; continue }
-			if body[index] == '>' && index+1 < len(body) && body[index+1] == '>' {
-				depth--; index += 2
-				if depth == 0 { break }
-				if depth < 0 { return nil, ErrInvalidOptions }
-				continue
-			}
-			if body[index] == '(' || body[index] == '{' { return nil, ErrInvalidOptions }
-			index++
+			if depth != 0 { return nil, 0, ErrInvalidOptions }
+			colorantBody = body[valueStart+2:index-2]
+			continue
 		}
-		if depth != 0 { return nil, ErrInvalidOptions }
-		colorantBody = body[valueStart+2:index-2]
+		if resolveObject == nil || index >= len(body) || body[index] < '0' || body[index] > '9' { return nil, 0, ErrInvalidOptions }
+		numberStart := index
+		for index < len(body) && body[index] >= '0' && body[index] <= '9' { index++ }
+		objectNumber, numberErr := strconv.Atoi(string(body[numberStart:index]))
+		if numberErr != nil || objectNumber <= 0 { return nil, 0, ErrInvalidOptions }
+		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
+		if err != nil { return nil, 0, err }
+		generationStart := index
+		for index < len(body) && body[index] >= '0' && body[index] <= '9' { index++ }
+		if generationStart == index { return nil, 0, ErrInvalidOptions }
+		generation, generationErr := strconv.Atoi(string(body[generationStart:index]))
+		if generationErr != nil || generation != 0 { return nil, 0, ErrInvalidOptions }
+		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
+		if err != nil { return nil, 0, err }
+		if index >= len(body) || body[index] != 'R' || index+1 < len(body) && !isPDFTokenDelimiter(body[index+1]) { return nil, 0, ErrInvalidOptions }
+		index++
+		colorantsObject = objectNumber
+		colorantBody, err = resolveObject(objectNumber, generation)
+		if err != nil || len(colorantBody) > 1<<20 || !bytes.HasPrefix(colorantBody, []byte("<<")) { return nil, 0, ErrInvalidOptions }
 	}
-	if !subtypeValid { return nil, ErrInvalidOptions }
-	if !colorantsPresent { return nil, nil }
+	if !subtypeValid { return nil, 0, ErrInvalidOptions }
+	if !colorantsPresent { return nil, 0, nil }
 	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
-	if err != nil || len(aliases) != len(definitions) { return nil, ErrInvalidOptions }
+	if err != nil || len(aliases) != len(definitions) { return nil, 0, ErrInvalidOptions }
 	result := make([]pdfColorSpaceDefinition, 0, len(definitions))
 	for name, definition := range definitions {
-		// Colorants may describe additional inks not present in this DeviceN
-		// names array. Each entry must still define the same Separation name.
 		if definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name || definition.functionObject == 0 {
-			return nil, ErrInvalidOptions
+			return nil, 0, ErrInvalidOptions
 		}
 		functionBody, resolveErr := resolveObject(definition.functionObject, definition.functionGeneration)
 		if resolveErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, functionBody, definition.alternateComponents, resolveObject, definition.components) != nil {
-			return nil, ErrInvalidOptions
+			return nil, 0, ErrInvalidOptions
 		}
 		result = append(result, definition)
 	}
-	return result, nil
+	return result, colorantsObject, nil
 }
 
 // validatePDFSeparationTintFunctionObjectContext validates the referenced
