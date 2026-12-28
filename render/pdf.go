@@ -1844,31 +1844,57 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 // DeviceN attributes subset. Process and mixing-hint semantics remain
 // unsupported and are rejected rather than silently ignored.
 func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, colorants []string, resolveObject func(int, int) ([]byte, error)) error {
-	if len(body) < 4 || len(body) > 1<<20 || !bytes.HasPrefix(body, []byte("<<")) || !bytes.HasSuffix(bytes.TrimSpace(body), []byte(">>")) {
+	if len(body) < 4 || len(body) > 1<<20 || !bytes.HasPrefix(body, []byte("<<")) {
 		return ErrInvalidOptions
 	}
 	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
-	if countPDFDictionaryKeys(body, "Subtype") != 1 || countPDFDictionaryKeys(body, "Colorants") > 1 {
-		return ErrInvalidOptions
-	}
-	subtypeStart, found := findUniquePDFDictionaryValueStart(body, "Subtype")
-	if !found { return ErrInvalidOptions }
-	subtypeStart, err := skipPDFTriviaContext(ctx, body, subtypeStart, len(body))
-	if err != nil || subtypeStart >= len(body) || body[subtypeStart] != '/' { return ErrInvalidOptions }
-	subtypeEnd := subtypeStart + 1
-	for subtypeEnd < len(body) && !isPDFTokenDelimiter(body[subtypeEnd]) { subtypeEnd++ }
-	subtype, valid := decodePDFName(body[subtypeStart+1:subtypeEnd])
-	if !valid || string(subtype) != "DeviceN" { return ErrInvalidOptions }
-	subtypeEnd, err = skipPDFTriviaContext(ctx, body, subtypeEnd, len(body))
-	if err != nil || subtypeEnd >= len(body) || body[subtypeEnd] != '>' || subtypeEnd+1 >= len(body) || body[subtypeEnd+1] != '>' {
-		// Another supported key may follow; the outer dictionary parser below
-		// validates the Colorants entry and duplicate/unknown-key policy.
+	seen := make(map[string]bool, 2)
+	subtypeValid := false
+	colorantsPresent := false
+	for index := 2; ; {
+		var err error
+		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
 		if err != nil { return err }
+		if index+1 < len(body) && body[index] == '>' && body[index+1] == '>' {
+			index += 2
+			index, err = skipPDFTriviaContext(ctx, body, index, len(body))
+			if err != nil || index != len(body) { return ErrInvalidOptions }
+			break
+		}
+		if index >= len(body) || body[index] != '/' { return ErrInvalidOptions }
+		keyStart := index + 1
+		index = keyStart
+		for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
+		keyBytes, valid := decodePDFName(body[keyStart:index])
+		key := string(keyBytes)
+		if !valid || (key != "Subtype" && key != "Colorants") || seen[key] { return ErrInvalidOptions }
+		seen[key] = true
+		index, err = skipPDFTriviaContext(ctx, body, index, len(body))
+		if err != nil { return err }
+		if key == "Subtype" {
+			if index >= len(body) || body[index] != '/' { return ErrInvalidOptions }
+			valueStart := index + 1
+			index = valueStart
+			for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
+			value, ok := decodePDFName(body[valueStart:index])
+			if !ok || string(value) != "DeviceN" { return ErrInvalidOptions }
+			subtypeValid = true
+			continue
+		}
+		if index+1 >= len(body) || body[index] != '<' || body[index+1] != '<' { return ErrInvalidOptions }
+		colorantsPresent = true
+		depth := 0
+		for index < len(body) {
+			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return err } }
+			if body[index] == '<' && index+1 < len(body) && body[index+1] == '<' { depth++; index += 2; continue }
+			if body[index] == '>' && index+1 < len(body) && body[index+1] == '>' { depth--; index += 2; if depth == 0 { break }; if depth < 0 { return ErrInvalidOptions }; continue }
+			if body[index] == '(' || body[index] == '{' { return ErrInvalidOptions }
+			index++
+		}
+		if depth != 0 { return ErrInvalidOptions }
 	}
-	if countPDFDictionaryKeys(body, "Process") != 0 || countPDFDictionaryKeys(body, "MixingHints") != 0 {
-		return ErrInvalidOptions
-	}
-	if countPDFDictionaryKeys(body, "Colorants") == 0 { return nil }
+	if !subtypeValid { return ErrInvalidOptions }
+	if !colorantsPresent { return nil }
 	colorantBody, err := extractPDFDictionary(body, "Colorants")
 	if err != nil { return ErrInvalidOptions }
 	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
