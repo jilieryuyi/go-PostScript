@@ -5634,3 +5634,14 @@
 - **Status: IMPLEMENTED WITH REGRESSION COVERAGE / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** render/pdf.go, validPDFClassicXrefOffset and PDF xref validators; render/render_test.go, TestPDFClassicXrefOffsetBounds.
 - **Compatibility:** prevents any classic-xref serializer path from accepting an xref section start that cannot be represented by the format's fixed-width offset field.
+
+
+## Increment 5194 — apply classic xref bounds across PDF validators
+
+- [x] Apply the shared ten-digit classic-xref offset predicate to resource-object validation and indirect-reference validation, not only suffix sizing and xref-table validation.
+- [x] Reject zero and negative xref boundaries in reference validation before scanning object extents.
+- [x] Add regression coverage for invalid xref boundaries and disconnected cyclic object groups that are not reachable from the catalog root.
+- [ ] Run gofmt, focused PDF reference/resource tests, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED WITH REGRESSION COVERAGE / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/pdf.go, validatePDFResourceObjectTypesContext and validatePDFObjectReferencesWithExtentsContext; render/render_test.go, PDF reference reachability and xref-boundary tests.
+- **Compatibility:** all structural validation stages now share the same classic-xref address-space limit; orphaned cyclic object components remain invalid even when every internal reference resolves.
