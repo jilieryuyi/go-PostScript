@@ -675,6 +675,11 @@ func TestPDFStreamKeywordAcrossSearchChunkBoundary(t *testing.T) {
 	expanded = append(expanded, padding...)
 	expanded = append(expanded, pdf[streamAbsolute:]...)
 	newXrefOffset := oldXrefOffset + len(padding)
+	newStreamOffset := streamAbsolute + len(padding)
+	newBodyOffset := newStreamOffset - contentObject - len(contentHeader)
+	if newBodyOffset%chunkSize != boundaryOffset {
+		t.Fatalf("stream keyword body offset = %d (mod %d); want %d", newBodyOffset, chunkSize, boundaryOffset)
+	}
 
 	// Update every in-use xref entry because the inserted comment moves the
 	// content object and all following objects without changing stream length.
