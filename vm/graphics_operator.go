@@ -2216,9 +2216,11 @@ func operatorSetColorSpace(context *ExecutionContext) error {
 		for i, nameObject := range names {
 			if nameObject.Kind != psobject.NameKind && nameObject.Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "DeviceN colorant names must be names") }
 			name, ok := nameObject.Value.(string)
-			if !ok || name == "" || name == "All" || name == "None" { return postScriptLanguageError(ErrRangeCheck, "invalid DeviceN colorant name") }
-			if _, exists := seen[name]; exists { return postScriptLanguageError(ErrRangeCheck, "duplicate DeviceN colorant name") }
-			seen[name] = struct{}{}
+			if !ok || name == "" || name == "All" { return postScriptLanguageError(ErrRangeCheck, "invalid DeviceN colorant name") }
+			if name != "None" {
+				if _, exists := seen[name]; exists { return postScriptLanguageError(ErrRangeCheck, "duplicate DeviceN colorant name") }
+				seen[name] = struct{}{}
+			}
 			colorants[i] = name
 		}
 		if entries[2].Kind != psobject.NameKind && entries[2].Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "DeviceN alternate space must be a name") }
