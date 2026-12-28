@@ -7037,3 +7037,15 @@
 - [ ] Run gofmt, focused sampled tint-function tests, the complete Go test suite, and go vet locally with Go 1.26.
 - **Status: MULTIDIMENSIONAL FUNCTION VALIDATOR FOUNDATION ADDED / LOCAL VALIDATION PENDING.** Existing Separation validation retains its one-input default; DeviceN resource parsing and graph-level input-arity propagation remain future work.
 - **Next:** Add DeviceN color-space definition parsing, derive its colorant count, and pass that count into compatible multi-input sampled-function validation. Reject unsupported function types when their input arity cannot be established.
+
+
+## Increment 5284 — fuzz PDF color-space parsers
+
+- [x] Add bounded Go fuzz targets for direct PDF color-space array parsing and page resource color-space dictionary parsing.
+- [x] Seed valid Indexed and Separation definitions alongside malformed, duplicate-key, truncated, and currently unsupported DeviceN inputs.
+- [x] Keep both fuzz targets together in one render-package fuzz test file; inputs above the parser's one-megabyte limit are skipped.
+- [ ] Run gofmt, the two fuzz seed corpora as ordinary tests, and bounded fuzz sessions with Go 1.26.
+- **Status: FUZZ HARNESS IMPLEMENTED / LOCAL VALIDATION PENDING.** The GitHub source commit is present; this environment has Go 1.23.2 but no repository checkout, so Go 1.26 formatting or test execution is not claimed.
+- **Code:** `render/pdf_fuzz_test.go`; targets `FuzzPDFColorSpaceArrayDefinition` and `FuzzPDFColorSpaceResourceDefinitions`.
+- **Boundary:** These targets exercise parser robustness; they do not add DeviceN support or change accepted PDF color-space semantics.
+- **Next:** Implement DeviceN colorant-array parsing and propagate its input arity into compatible sampled tint-function validation, with positive and malformed resource-graph regressions.
