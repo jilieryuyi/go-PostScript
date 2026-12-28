@@ -246,7 +246,8 @@ func (s *State) SetDeviceNColorSpace(colorants []string, alternate DeviceNAltern
 // serializable restricted TintTransform instruction sequence.
 func (s *State) SetDeviceNColorSpaceProgram(colorants []string, alternate DeviceNAlternateSpace, transform DeviceNTintTransform, program []SeparationTintInstruction, programAvailable bool) error {
 	if s == nil { return ErrNilSurface }
-	if len(colorants) == 0 || len(colorants) > 16 || transform == nil { return ErrInvalidDeviceNColorants }
+	if len(colorants) == 0 || len(colorants) > 16 { return ErrInvalidDeviceNColorants }
+	if transform == nil { return ErrInvalidDeviceNTintTransform }
 	seen := make(map[string]struct{}, len(colorants))
 	for _, name := range colorants {
 		if name == "" || name == "All" || name == "None" { return ErrInvalidDeviceNColorants }
@@ -268,6 +269,9 @@ func (s *State) SetDeviceNColorSpaceProgram(colorants []string, alternate Device
 			}
 		}
 	}
+	initialTints := make([]float64, len(colorants))
+	for i := range initialTints { initialTints[i] = 1 }
+	if err := s.SetDeviceNColor(colorants, initialTints, alternate, transform); err != nil { return err }
 	s.deviceNColorSpace = &DeviceNColorSpace{
 		Colorants: append([]string(nil), colorants...),
 		Alternate: alternate,
