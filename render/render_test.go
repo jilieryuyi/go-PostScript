@@ -38817,9 +38817,9 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 		{name: "TJ rejects nested array element", content: "BT [(A) [1]] TJ ET", wantErr: true},
 		{name: "single quote requires string", content: "BT (next) ' ET"},
 		{name: "single quote rejects numeric operand", content: "BT 10 ' ET", wantErr: true},
-		{name: "double quote requires two numbers and string", content: "BT 1 2 (next) \\" ET"},
-		{name: "double quote rejects wrong operand order", content: "BT (next) 1 2 \\" ET", wantErr: true},
-		{name: "double quote rejects missing string", content: "BT 1 2 \\" ET", wantErr: true},
+		{name: "double quote requires two numbers and string", content: "BT 1 2 (next) \" ET"},
+		{name: "double quote rejects wrong operand order", content: "BT (next) 1 2 \" ET", wantErr: true},
+		{name: "double quote rejects missing string", content: "BT 1 2 \" ET", wantErr: true},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
