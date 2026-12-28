@@ -13851,4 +13851,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Verify a malformed `endstreamX` token is rejected by full resource-object validation.
 - [ ] Add explicit CRLF coverage and run gofmt, focused PDF tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
 - **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is unavailable in the current environment; no test pass is claimed.
-- **Next:** Add CRLF boundary coverage while preserving xref offsets, then investigate strict validation of content streams.
+- **Follow-up Increment 5310 — cover partial 12-bit multichannel image rows:** Added procedure-source EOF regressions for DeviceRGB, DeviceCMYK, and DeviceN. Each case supplies one complete byte-aligned row plus a fragment of the next row and verifies that only the complete row is painted; the incomplete row remains transparent.
+- **Status: TESTS COMMITTED / GO 1.26 VALIDATION PENDING.** The regression additions are committed on main. The GitHub editing environment has no checked-out Go 1.26 toolchain, so no local test, vet, or formatting pass is claimed.
+- **Next:** Extend partial-source row-alignment coverage to multi-pixel widths and Decode variants, then continue strict validation of PDF image resources and content streams.
