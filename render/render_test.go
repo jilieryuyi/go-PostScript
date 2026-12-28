@@ -39080,6 +39080,7 @@ func TestValidatePDFType4CalculatorTintFunction(t *testing.T) {
 		{name:"valid calculator program",body:plain},
 		{name:"valid arithmetic stack effect",body:makeStream([]byte("{ 2 mul }"),"")},
 		{name:"valid conditional with balanced stack",body:makeStream([]byte("{ true { pop 0.5 } if }"),"")},
+		{name:"comparison result controls conditional",body:makeStream([]byte("{ 2 1 gt { pop 0.5 } if }"),"")},
 		{name:"valid ifelse with matching branch depth",body:makeStream([]byte("{ true { pop 0.5 } { pop 0.25 } ifelse }"),"")},
 		{name:"stack underflow",body:makeStream([]byte("{ pop pop 0.5 }"),""),wantErr:true},
 		{name:"wrong calculator output count",body:makeStream([]byte("{ 0.5 }"),""),wantErr:true},
