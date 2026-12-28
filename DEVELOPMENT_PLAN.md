@@ -5830,3 +5830,10 @@
 - Added end-to-end malformed-PDF regressions for both delimiters, preserving the real stream and adjusting classic-xref offsets.
 - Status: SCANNER HARDENING AND REGRESSIONS ADDED / EXACT-REVISION GO VALIDATION PENDING.
 - Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.
+
+## Increment 5214 — cover unterminated PDF lexical containers
+
+- Added end-to-end malformed-PDF regressions for an unclosed array, nested dictionary, literal string, and hexadecimal string before the content stream keyword.
+- Each fixture retains the original stream bytes, repairs classic-xref offsets, and expects resource-object validation to reject the malformed object.
+- Status: REGRESSION COVERAGE ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Validation: gofmt, focused tests, full test suite, and vet were not run in this GitHub editing session.

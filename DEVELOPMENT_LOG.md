@@ -1,3 +1,8 @@
+## 2026-12-28 — Increment 5214: cover unterminated PDF lexical containers
+
+- Added malformed-PDF regressions for unclosed array, nested dictionary, literal string, and hex string tokens before a real stream.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
 ## 2026-12-28 — Increment 5213: reject unmatched PDF string delimiters
 
 - Reject unmatched `)` and single `>` delimiters in the PDF syntax-position scanner.

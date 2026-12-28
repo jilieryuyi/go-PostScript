@@ -1,3 +1,11 @@
+## Increment 5214 — cover unterminated PDF lexical containers (2026-12-28)
+
+- Added full-PDF rejection regressions for unterminated arrays, nested dictionaries, literal strings, and hexadecimal strings.
+- These cases verify that malformed lexical state cannot expose a later `stream` token as syntax.
+- Status: REGRESSIONS ADDED / EXACT-REVISION GO VALIDATION PENDING.
+- Code: render/context_cancel_test.go.
+- No Go commands or CI checks were run in this editing session.
+
 ## Increment 5213 — reject unmatched PDF string and hex-string closers (2026-12-28)
 
 - Rejects stray `)` and single `>` delimiters during PDF stream syntax scanning.
