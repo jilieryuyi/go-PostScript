@@ -1,3 +1,15 @@
+## Increment 5202 — keep soft-mask sharing independent of image interpolation
+
+- [x] Extend the distinct-RGB/shared-alpha multi-page regression so one image explicitly disables interpolation and the other enables it.
+- [x] Require the RGB image XObjects to remain distinct while both continue to reference the same shared soft-mask object.
+- [x] Assert that the non-interpolated image omits /Interpolate and the interpolated image preserves /Interpolate true.
+- [x] Retain exact decoded RGB and alpha payload checks, single-definition checks, mask geometry checks, and stream-length validation.
+- [ ] Run gofmt, focused cross-page PDF image/soft-mask and interpolation regressions, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: INTERPOLATION-INDEPENDENT SOFT-MASK REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages`.
+- **Invariant:** /Interpolate is part of the RGB image rendering identity but not the DeviceGray alpha-plane identity. Differing interpolation modes must not merge RGB image objects or prevent otherwise identical soft masks from being reused.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5201 — verify soft-mask sharing across distinct PDF images
 
 - [x] Add a multi-page PDF regression with distinct RGB payloads but identical dimensions and alpha samples.
