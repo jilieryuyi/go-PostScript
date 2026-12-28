@@ -38872,6 +38872,40 @@ func TestParsePDFColorSpaceDefinitionsHonorsBoundsAndCancellation(t *testing.T) 
 	}
 }
 
+func TestParsePDFColorSpaceResourceDefinitionsResolveIndexedLookupStreams(t *testing.T) {
+	lookup:=[]byte{0,255}
+	var compressed bytes.Buffer
+	writer:=zlib.NewWriter(&compressed)
+	if _,err:=writer.Write(lookup);err!=nil{t.Fatal(err)}
+	if err:=writer.Close();err!=nil{t.Fatal(err)}
+	stream:=func(payload []byte,filter string,length int)[]byte{
+		return []byte(fmt.Sprintf("<< /Length %d %s >>\\nstream\\n%s\\nendstream",length,filter,payload))
+	}
+	objects:=map[int][]byte{
+		30:stream(compressed.Bytes(),"/Filter /FlateDecode",compressed.Len()),
+		31:stream(lookup,"",len(lookup)),
+		32:stream(compressed.Bytes(),"/Filter /Unsupported",compressed.Len()),
+		33:stream(compressed.Bytes(),"/Filter /FlateDecode",compressed.Len()+1),
+	}
+	resolve:=func(number,generation int)([]byte,error){
+		if generation!=0{return nil,ErrInvalidOptions}
+		body,ok:=objects[number];if !ok{return nil,ErrInvalidOptions}
+		return body,nil
+	}
+	tests:=[]struct{name,dictionary string;wantErr bool}{
+		{name:"FlateDecode lookup stream",dictionary:"/Palette [/Indexed /DeviceGray 1 30 0 R]"},
+		{name:"unfiltered lookup stream",dictionary:"/Palette [/Indexed /DeviceGray 1 31 0 R]"},
+		{name:"unsupported lookup filter",dictionary:"/Palette [/Indexed /DeviceGray 1 32 0 R]",wantErr:true},
+		{name:"incorrect stream length",dictionary:"/Palette [/Indexed /DeviceGray 1 33 0 R]",wantErr:true},
+		{name:"nonzero lookup generation",dictionary:"/Palette [/Indexed /DeviceGray 1 30 1 R]",wantErr:true},
+	}
+	for _,test:=range tests{t.Run(test.name,func(t *testing.T){
+		_,definitions,err:=parsePDFColorSpaceResourceDefinitionsWithResolverContext(nil,[]byte(test.dictionary),resolve)
+		if (err!=nil)!=test.wantErr{t.Fatalf("parse error=%v wantErr=%t",err,test.wantErr)}
+		if !test.wantErr{if got:=definitions["Palette"].lookup;!bytes.Equal(got,lookup){t.Fatalf("lookup=%v want %v",got,lookup)}}
+	})}
+}
+
 func TestParsePDFColorSpaceResourceDefinitionsResolveIndirectArrays(t *testing.T) {
 	objects:=map[int][]byte{
 		12:[]byte("[/Indexed /DeviceGray 1 <00FF>]"),
