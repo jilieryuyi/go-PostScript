@@ -1637,6 +1637,7 @@ type pdfColorSpaceArrayValue struct {
 // definition array. Nested arrays/dictionaries and arbitrary objects are
 // rejected until their semantics are explicitly implemented.
 func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, start int) ([]pdfColorSpaceArrayValue, int, error) {
+	if ctx != nil { if err := ctx.Err(); err != nil { return nil, start, err } }
 	if len(data) > 1<<20 || start < 0 || start >= len(data) || data[start] != '[' {
 		return nil, start, ErrInvalidOptions
 	}
@@ -1652,7 +1653,7 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 		if data[index] == '/' {
 			begin := index + 1
 			index = begin
-			for index < len(data) && !isPDFTokenDelimiter(data[index]) { index++ }
+			for index < len(data) && !isPDFTokenDelimiter(data[index]) { if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return nil, index, err } }; index++ }
 			decoded, valid := decodePDFName(data[begin:index])
 			if !valid || len(decoded) == 0 { return nil, index, ErrInvalidOptions }
 			values = append(values, pdfColorSpaceArrayValue{kind:"name", text:string(decoded)})
@@ -1745,6 +1746,8 @@ func validatePDFSeparationTintFunctionObjectContext(body []byte) error {
 }
 
 func parsePDFColorSpaceResourceDefinitionsContext(ctx context.Context, dictionary []byte) (map[string]string,map[string]pdfColorSpaceDefinition,error) {
+	if len(dictionary) > 1<<20 { return nil, nil, ErrInvalidOptions }
+	if ctx != nil { if err := ctx.Err(); err != nil { return nil, nil, err } }
 	aliases:=make(map[string]string)
 	definitions:=make(map[string]pdfColorSpaceDefinition)
 	for index:=0;index<len(dictionary);{
@@ -1753,7 +1756,7 @@ func parsePDFColorSpaceResourceDefinitionsContext(ctx context.Context, dictionar
 		if index==len(dictionary){break}
 		if dictionary[index]!='/'{return nil,nil,ErrInvalidOptions}
 		nameStart:=index+1;index=nameStart
-		for index<len(dictionary)&&!isPDFTokenDelimiter(dictionary[index]){index++}
+		for index<len(dictionary)&&!isPDFTokenDelimiter(dictionary[index]){if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,nil,err}};index++}
 		decoded,valid:=decodePDFName(dictionary[nameStart:index]);name:=string(decoded)
 		if !valid||!validPDFImageResourceName(name){return nil,nil,ErrInvalidOptions}
 		if _,exists:=aliases[name];exists{return nil,nil,ErrInvalidOptions}
