@@ -1,3 +1,12 @@
+## Increment 5262 — PDF Tf font-selection validation (2026-12-28)
+
+- Enforced BT/ET scope and the /FontName numeric-size operand shape for Tf.
+- Retained the independent page-local font resource existence check.
+- Added structural and PDF builder regression cases for missing/wrong font name and size operands.
+- Preserved context cancellation errors when validating TJ arrays.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local pass is claimed.
+- Next: Audit remaining text operator arity and continue resource validation.
+
 ## Increment 5261 — PDF text-show operand validation (2026-12-28)
 
 - Preserved typed literal/hex strings, arrays, and dictionaries in an opt-in content-token mode.
