@@ -13808,3 +13808,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused soft-mask stream tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
 - **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is unavailable in the current environment; no test pass is claimed.
 - **Next:** Cover stream payloads containing the literal endstream bytes and all supported CR, LF, and CRLF terminators.
+
+
+### Increment 5256 — strengthen PDF stream terminator regressions
+
+- [x] Include the literal bytes `endstream` inside page-content string data and assert the complete generated PDF remains valid.
+- [x] Verify a soft-mask stream with a CR terminator remains accepted.
+- [x] Verify a malformed `endstreamX` token is rejected by full resource-object validation.
+- [ ] Add explicit CRLF coverage and run gofmt, focused PDF tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is unavailable in the current environment; no test pass is claimed.
+- **Next:** Add CRLF boundary coverage while preserving xref offsets, then investigate strict validation of content streams.

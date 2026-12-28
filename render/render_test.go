@@ -8399,7 +8399,7 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 
 func TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength(t *testing.T) {
 	pages := []pdfVectorPage{{
-		content: []byte("/Im1 Do\n"),
+		content: []byte("(endstream) Tj\n/Im1 Do\n"),
 		images: []pdfImageResource{{
 			Name: "Im1", Width: 1, Height: 1,
 			RGB: []byte{10, 20, 30}, Alpha: []byte{128},
@@ -8472,6 +8472,36 @@ func TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength(t *
 		5: {Width: 1, Height: 1, RGB: []byte{10, 20, 30}, Alpha: []byte{128},
 			ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5, SoftMaskObjectNumber: maskObject},
 	}
+	if err := validatePDFResourceObjectTypesContext(nil, pdf, offsets, resources, xrefOffset, payloads); err != nil {
+		t.Fatalf("valid soft-mask PDF with endstream bytes in page content rejected: %v", err)
+	}
+	streamStart := maskStart + streamAt + len("stream\n")
+	declaredLength, err := strconv.Atoi(string(pdf[lengthStart:lengthEnd]))
+	if err != nil {
+		t.Fatalf("parse soft-mask stream length: %v", err)
+	}
+	payloadEnd := streamStart + declaredLength
+	if payloadEnd >= len(pdf) || pdf[payloadEnd] != '\n' {
+		t.Fatal("soft-mask stream does not use the expected LF terminator")
+	}
+	t.Run("carriage_return_terminator", func(t *testing.T) {
+		mutated := append([]byte(nil), pdf...)
+		mutated[payloadEnd] = '\r'
+		if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset, payloads); err != nil {
+			t.Fatalf("valid CR-terminated soft-mask stream rejected: %v", err)
+		}
+	})
+	t.Run("malformed_endstream_token", func(t *testing.T) {
+		mutated := append([]byte(nil), pdf...)
+		keywordEnd := payloadEnd + 1 + len("endstream")
+		if keywordEnd >= len(mutated) || mutated[keywordEnd] != '\n' {
+			t.Fatal("soft-mask endstream token has no expected trailing delimiter")
+		}
+		mutated[keywordEnd] = 'X'
+		if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset, payloads); !errors.Is(err, ErrInvalidOptions) {
+			t.Fatalf("malformed endstream token validation error = %v; want ErrInvalidOptions", err)
+		}
+	})
 	for _, test := range []struct {
 		name string
 		value byte
