@@ -37143,3 +37143,53 @@ func TestPDFInitialResourceIndexCapacity(t *testing.T) {
 		})
 	}
 }
+
+
+func TestWriteCompressedPDFRasterStreamsUseBoundedRowBuffers(t *testing.T) {
+	const width, height = 12000, 2
+	pixels := image.NewRGBA(image.Rect(-3, 7, -3+width, 7+height))
+	for index := 0; index < len(pixels.Pix); index += 4 {
+		pixels.Pix[index] = byte(index * 3)
+		pixels.Pix[index+1] = byte(index * 5)
+		pixels.Pix[index+2] = byte(index * 7)
+		pixels.Pix[index+3] = byte(index * 11)
+	}
+	wantRGB, wantAlpha, err := pdfRasterPixelSamples(pixels)
+	if err != nil {
+		t.Fatalf("reference pixel samples: %v", err)
+	}
+	decode := func(t *testing.T, build func(*bytes.Buffer, []int) error) []byte {
+		t.Helper()
+		var output bytes.Buffer
+		if err := build(&output, make([]int, 2)); err != nil {
+			t.Fatalf("write compressed raster stream: %v", err)
+		}
+		marker := []byte("stream\\n")
+		start := bytes.Index(output.Bytes(), marker)
+		if start < 0 {
+			t.Fatal("compressed stream marker missing")
+		}
+		reader, err := zlib.NewReader(bytes.NewReader(output.Bytes()[start+len(marker):]))
+		if err != nil {
+			t.Fatalf("open compressed raster stream: %v", err)
+		}
+		defer reader.Close()
+		decoded, err := io.ReadAll(reader)
+		if err != nil {
+			t.Fatalf("decode compressed raster stream: %v", err)
+		}
+		return decoded
+	}
+	gotRGB := decode(t, func(output *bytes.Buffer, offsets []int) error {
+		return writeCompressedPDFRasterImageObject(output, offsets, 1, "<< ", " >>", pixels)
+	})
+	if !bytes.Equal(gotRGB, wantRGB) {
+		t.Fatal("chunked RGB stream differs from reference samples")
+	}
+	gotAlpha := decode(t, func(output *bytes.Buffer, offsets []int) error {
+		return writeCompressedPDFRasterAlphaObject(output, offsets, 1, "<< ", " >>", pixels)
+	})
+	if !bytes.Equal(gotAlpha, wantAlpha) {
+		t.Fatal("chunked alpha stream differs from reference samples")
+	}
+}
