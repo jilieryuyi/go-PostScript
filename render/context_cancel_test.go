@@ -868,7 +868,10 @@ func TestPDFStreamKeywordSearchSkipsLiteralStringDecoy(t *testing.T) {
 			t.Fatalf("PDF fixture has no object %d", number)
 		}
 		if offset >= insertAt {
-			offset += len(decoy)
+			offset += len(nestedDecoy)
+		}
+		if offset >= insertAt+2+len(nestedDecoy) {
+			offset += len(topLevelDecoy)
 		}
 		entryOffset := newXrefOffset + headerLength + (number-1)*20
 		entry := []byte(fmt.Sprintf("%010d 00000 n \n", offset))
@@ -1100,12 +1103,18 @@ func TestPDFStreamKeywordSearchSkipsNestedDictionaryDecoy(t *testing.T) {
 		t.Fatal("PDF content stream dictionary has no closing delimiter")
 	}
 	insertAt := contentObject + dictionaryEnd
-	decoy := []byte(" /Probe << /Value stream >> ")
-	expanded := make([]byte, 0, len(pdf)+len(decoy))
+	nestedDecoy := []byte(" /Probe << /Value stream >> ")
+	topLevelDecoy := []byte(" stream /Other null ")
+	expanded := make([]byte, 0, len(pdf)+len(nestedDecoy)+len(topLevelDecoy))
 	expanded = append(expanded, pdf[:insertAt]...)
-	expanded = append(expanded, decoy...)
+	expanded = append(expanded, nestedDecoy...)
 	expanded = append(expanded, pdf[insertAt:]...)
-	newXrefOffset := oldXrefOffset + len(decoy)
+	// Also place a top-level stream token that is not followed by an EOL.
+	// It must not prevent discovery of the actual EOL-terminated operator.
+	topLevelInsertAt := insertAt + len(nestedDecoy) + 2
+	expanded = append(expanded[:topLevelInsertAt],
+		append(topLevelDecoy, expanded[topLevelInsertAt:]...)...)
+	newXrefOffset := oldXrefOffset + len(nestedDecoy) + len(topLevelDecoy)
 
 	for number := 1; number < objectCount; number++ {
 		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
