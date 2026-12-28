@@ -8332,6 +8332,14 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 		"/OC 6 0 R",
 		"/Metadata 6 0 R",
 		"/OPI << >>",
+		"/Type /XObject",
+		"/Subtype /Image",
+		"/ColorSpace /DeviceGray",
+		"/BitsPerComponent 8",
+		"/Filter /FlateDecode",
+		"/Width 1",
+		"/Height 1",
+		"/Length 1",
 	} {
 		t.Run(injectedEntry, func(t *testing.T) {
 			mutated := make([]byte, 0, len(pdf)+len(injectedEntry)+1)

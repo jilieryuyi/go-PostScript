@@ -13769,3 +13769,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No local Go 1.26 toolchain is available; no test pass is claimed.
 - **Rationale:** These entries are not emitted by the canonical grayscale soft-mask writer and can introduce image-mask, embedded-alpha, alternate-image, optional-content, metadata, or OPI interpretation that is not represented by the canonical alpha payload.
 - **Next:** Verify that all required soft-mask dictionary keys occur exactly once and reject indirect or malformed `/Length` values before decoding the mask stream.
+
+
+### Increment 5252 — enforce unique canonical soft-mask keys and direct stream length
+
+- [x] Add serialized-PDF regressions for duplicate required soft-mask keys: /Type, /Subtype, /ColorSpace, /BitsPerComponent, /Filter, /Width, /Height.
+- [x] Add a duplicate /Length regression; the stream validator must reject ambiguous length declarations rather than selecting one.
+- [x] Reuse the existing top-level unique-key scanner and direct-integer /Length parser; no redundant parser implementation introduced.
+- [ ] Run gofmt, focused soft-mask object-validation tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is not available in the current execution environment; no test pass is claimed.
+- **Next:** Add explicit missing-key and malformed/indirect /Length cases, then audit stream delimiter handling for empty and binary payloads.
