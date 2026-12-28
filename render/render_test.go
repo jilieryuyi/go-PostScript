@@ -13295,6 +13295,14 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(badParent, badParentOffsets, resources, len(badParent)); err == nil {
 		t.Fatal("page with an incorrect /Parent reference was accepted")
 	}
+	duplicatePageParent, duplicatePageParentOffsets := mutatePageObject("/Parent 2 0 R", "/Parent 2 0 R /Parent 2 0 R")
+	if err := validatePDFResourceObjectTypes(duplicatePageParent, duplicatePageParentOffsets, resources, len(duplicatePageParent)); err == nil {
+		t.Fatal("page with duplicate top-level /Parent keys was accepted")
+	}
+	duplicatePageContents, duplicatePageContentsOffsets := mutatePageObject("/Contents 4 0 R", "/Contents 4 0 R /Contents 4 0 R")
+	if err := validatePDFResourceObjectTypes(duplicatePageContents, duplicatePageContentsOffsets, resources, len(duplicatePageContents)); err == nil {
+		t.Fatal("page with duplicate top-level /Contents keys was accepted")
+	}
 
 	// A valid two-page document must preserve the page-tree order and count.
 	multiPageOutput := bytes.NewBuffer(append([]byte(nil), output.Bytes()...))
