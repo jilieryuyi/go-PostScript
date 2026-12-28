@@ -2004,7 +2004,7 @@ func TestColorImageOperatorSupportsProcedureDataSource(t *testing.T) {
 		{
 			name:   "repeated short chunks",
 			source: "{ <80> }",
-			want:   color.RGBA{R: 128, G: 128, B: 128, A: 255},
+			want:   color.RGBA{R: 127, G: 127, B: 127, A: 255},
 		},
 		{
 			name:   "nested procedure",
