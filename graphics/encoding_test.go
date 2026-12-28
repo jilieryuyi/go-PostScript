@@ -454,3 +454,31 @@ func TestZapfDingbatsGlyphNamesDecodeToUnicode(t *testing.T) {
 	}
 
 }
+
+func TestCore14SymbolicEncodingsHaveAFMMetrics(t *testing.T) {
+	tests := []struct {
+		fontName string
+		encoding map[byte]string
+		widths   map[string]uint16
+	}{
+		{fontName: "Symbol", encoding: symbolEncodingGlyphNames, widths: symbolAFMWidths},
+		{fontName: "ZapfDingbats", encoding: zapfDingbatsEncodingGlyphNames, widths: zapfDingbatsAFMWidths},
+	}
+
+	for _, tt := range tests {
+		t.Run(tt.fontName, func(t *testing.T) {
+			if len(tt.encoding) == 0 {
+				t.Fatal("built-in encoding is empty")
+			}
+			for code, glyphName := range tt.encoding {
+				if glyphName == "" {
+					t.Errorf("encoding byte 0x%02X has an empty glyph name", code)
+					continue
+				}
+				if width := tt.widths[glyphName]; width == 0 {
+					t.Errorf("encoding byte 0x%02X glyph %q has no positive AFM advance", code, glyphName)
+				}
+			}
+		})
+	}
+}
