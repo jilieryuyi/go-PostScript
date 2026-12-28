@@ -37164,7 +37164,7 @@ func TestWriteCompressedPDFRasterStreamsUseBoundedRowBuffers(t *testing.T) {
 		if err := build(&output, make([]int, 2)); err != nil {
 			t.Fatalf("write compressed raster stream: %v", err)
 		}
-		marker := []byte("stream\\n")
+		marker := []byte("stream\n")
 		start := bytes.Index(output.Bytes(), marker)
 		if start < 0 {
 			t.Fatal("compressed stream marker missing")
