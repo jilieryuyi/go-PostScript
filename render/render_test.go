@@ -7731,6 +7731,52 @@ func TestCompressedPDFStreamPropagatesStickyOutputLimitErrors(t *testing.T) {
 	})
 }
 
+func TestPDFOutputBufferGrowHonorsOutputLimit(t *testing.T) {
+	output := &pdfOutputBuffer{limit: 16}
+	output.WriteString("prefix")
+	output.Grow(10)
+	if err := output.Err(); !errors.Is(err, ErrOutputTooLarge) {
+		t.Fatalf("Grow beyond remaining output budget error = %v, want ErrOutputTooLarge", err)
+	}
+	if output.Len() != len("prefix") {
+		t.Fatalf("Grow changed output length to %d", output.Len())
+	}
+
+	unlimited := &pdfOutputBuffer{}
+	unlimited.Grow(128)
+	if unlimited.Cap() < 128 {
+		t.Fatalf("buffer capacity = %d, want at least 128", unlimited.Cap())
+	}
+	if err := unlimited.Err(); err != nil {
+		t.Fatalf("Grow on unlimited output buffer: %v", err)
+	}
+}
+
+func TestPDFCrossReferenceSizeMatchesSerializedSuffix(t *testing.T) {
+	for _, testCase := range []struct {
+		objects int
+		offset  int
+	}{
+		{objects: 3, offset: 123},
+		{objects: 127, offset: 987654},
+		{objects: 12000, offset: 123456789},
+	} {
+		size, err := pdfCrossReferenceSize(testCase.objects, testCase.offset)
+		if err != nil {
+			t.Fatalf("pdfCrossReferenceSize(%d, %d): %v", testCase.objects, testCase.offset, err)
+		}
+		var suffix bytes.Buffer
+		fmt.Fprintf(&suffix, "xref\n0 %d\n0000000000 65535 f \n", testCase.objects+1)
+		for number := 1; number <= testCase.objects; number++ {
+			fmt.Fprintf(&suffix, "%010d 00000 n \n", number)
+		}
+		fmt.Fprintf(&suffix, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", testCase.objects+1, testCase.offset)
+		if size != suffix.Len() {
+			t.Fatalf("pdfCrossReferenceSize(%d, %d) = %d, serialized suffix length = %d",
+				testCase.objects, testCase.offset, size, suffix.Len())
+		}
+	}
+}
 func TestPDFOutputBufferBudgetIsExactAndSticky(t *testing.T) {
 	for _, method := range []string{"Write", "WriteString"} {
 		t.Run(method, func(t *testing.T) {
