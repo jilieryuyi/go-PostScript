@@ -5608,21 +5608,31 @@ func buildRasterPagesPDFContext(ctx context.Context, surfaces []*raster.Surface,
 		if !validPDFRGBAPixelBuffer(pixels) {
 			return nil, fmt.Errorf("render: encode PDF raster page %d: %w", index+1, ErrInvalidOptions)
 		}
+		// Resource validation already materialized the canonical samples. Reuse
+		// those exact bytes for compression instead of converting the source
+		// pixels a second time during serialization.
+		imagePayload, hasImagePayload := imagePayloads[page.imageObject]
+		if !hasImagePayload {
+			return nil, fmt.Errorf("render: missing PDF raster image payload for object %d: %w", page.imageObject, ErrInvalidOptions)
+		}
 		if _, alreadyWritten := writtenImageObjects[page.imageObject]; !alreadyWritten {
 			maskEntry := ""
 			if page.maskObject != 0 {
 				maskEntry = fmt.Sprintf(" /SMask %d 0 R", page.maskObject)
 			}
 			imageDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-			if err := writeCompressedPDFRasterImageObjectContext(ctx, &output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", pixels); err != nil {
+			if err := writeCompressedPDFStreamObjectContext(ctx, &output, offsets, page.imageObject, imageDictionaryPrefix, maskEntry+" >>", imagePayload.RGB); err != nil {
 				return nil, fmt.Errorf("render: compress PDF page image: %w", err)
 			}
 			writtenImageObjects[page.imageObject] = struct{}{}
 		}
 		if page.maskObject != 0 {
 			if _, alreadyWritten := writtenSoftMaskObjects[page.maskObject]; !alreadyWritten {
+				if len(imagePayload.Alpha) != page.width*page.height {
+					return nil, fmt.Errorf("render: invalid PDF raster alpha payload for object %d: %w", page.imageObject, ErrInvalidOptions)
+				}
 				maskDictionaryPrefix := fmt.Sprintf("<< /Type /XObject /Subtype /Image /Width %d /Height %d /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length ", page.width, page.height)
-				if err := writeCompressedPDFRasterAlphaObjectContext(ctx, &output, offsets, page.maskObject, maskDictionaryPrefix, " >>", pixels); err != nil {
+				if err := writeCompressedPDFStreamObjectContext(ctx, &output, offsets, page.maskObject, maskDictionaryPrefix, " >>", imagePayload.Alpha); err != nil {
 					return nil, fmt.Errorf("render: compress PDF page alpha: %w", err)
 				}
 				writtenSoftMaskObjects[page.maskObject] = struct{}{}
