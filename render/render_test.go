@@ -37145,6 +37145,40 @@ func TestPDFInitialResourceIndexCapacity(t *testing.T) {
 }
 
 
+func TestPDFImageDigestCacheReusesPointerAndColorSpaceEntries(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 3, 2))
+	for index := range pixels.Pix {
+		pixels.Pix[index] = byte(index * 13)
+	}
+	cache := make(pdfImageDigestCache)
+	rgbDigest, rgbAlpha, err := cache.digestContext(nil, pixels, graphics.ImageColorSpaceRGB)
+	if err != nil {
+		t.Fatalf("compute RGB digest: %v", err)
+	}
+	if len(cache) != 1 {
+		t.Fatalf("cache entries after first RGB digest = %d, want 1", len(cache))
+	}
+	repeatedDigest, repeatedAlpha, err := cache.digestContext(nil, pixels, graphics.ImageColorSpaceRGB)
+	if err != nil {
+		t.Fatalf("reuse RGB digest: %v", err)
+	}
+	if repeatedDigest != rgbDigest || repeatedAlpha != rgbAlpha || len(cache) != 1 {
+		t.Fatal("repeated pointer/color-space lookup did not reuse its cached digest")
+	}
+	grayDigest, _, err := cache.digestContext(nil, pixels, graphics.ImageColorSpaceGray)
+	if err != nil {
+		t.Fatalf("compute Gray digest: %v", err)
+	}
+	if grayDigest == rgbDigest || len(cache) != 2 {
+		t.Fatal("different color spaces must have independent digest cache entries")
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, _, err := cache.digestContext(ctx, pixels, graphics.ImageColorSpaceRGB); !errors.Is(err, context.Canceled) {
+		t.Fatalf("cached lookup with canceled context = %v, want context.Canceled", err)
+	}
+}
+
 func TestWriteCompressedPDFRasterStreamsUseBoundedRowBuffers(t *testing.T) {
 	const width, height = 40000, 2
 	pixels := image.NewRGBA(image.Rect(-3, 7, -3+width, 7+height))
