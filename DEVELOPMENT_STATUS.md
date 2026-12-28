@@ -7234,3 +7234,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Inputs above 1 MiB are skipped to match the parser's explicit input bound. No production behavior changed.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** Go 1.23.2 is available in this environment, while the project requires Go 1.26; no repository checkout is present, so gofmt and tests were not run.
 - **Next:** Implement DeviceN colorant-array parsing and multi-input tint-function arity propagation. No CI status was consulted.
+
+
+## 2026-12-28 — Increment 5285: PDF DeviceN color-space foundation
+
+- Added bounded parsing for DeviceN colorant name arrays (1–16 unique names), device alternate spaces, and generation-zero tint-function references.
+- Kept input colorant count distinct from alternate-space output component count. The PDF tint-function graph validator now passes the DeviceN input count to sampled FunctionType 0 validation, which checks matching multi-dimensional Domain and Size arrays.
+- FunctionType 2, 3, and 4 are rejected for multi-input DeviceN definitions until their input semantics can be validated; the optional attributes dictionary and non-device alternates are also explicitly unsupported.
+- Added positive and negative parser/resource/function-arity tests and a valid DeviceN fuzz seed.
+- **Status: PARTIAL IMPLEMENTATION / LOCAL VALIDATION PENDING.** GitHub commits are verified. Go 1.23.2 is installed here while the module requires Go 1.26; no local checkout is available, so gofmt, go test, and go vet were not run. No CI status was consulted.
+- **Next:** Add a complete PDF object-graph fixture proving DeviceN resource validation end-to-end, then expand supported attributes and alternate color spaces.
