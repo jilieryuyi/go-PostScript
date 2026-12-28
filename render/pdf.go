@@ -2230,8 +2230,13 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		index := 0
 		arrayDepth, dictionaryDepth := 0, 0
 		invalid := false
+		blockedUntil := -1
 		return func(target int) bool {
-			if invalid || target < index || target < 0 || target >= len(body) {
+			// Once a standalone stream token has appeared, later candidates
+			// belong to its payload or malformed trailing syntax, not to a
+			// second stream operator in the same object body.
+			if invalid || target < index || target < 0 || target >= len(body) ||
+				(blockedUntil >= 0 && target >= blockedUntil) {
 				return false
 			}
 			for index <= target && index < len(body) {
@@ -2315,6 +2320,17 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 					}
 				default:
 					if index == target {
+						if isPDFStreamKeywordAt(body, index) {
+							blockedUntil = index + len("stream")
+							if blockedUntil < len(body) && body[blockedUntil] == '\r' {
+								blockedUntil++
+								if blockedUntil < len(body) && body[blockedUntil] == '\n' {
+									blockedUntil++
+								}
+							} else if blockedUntil < len(body) && body[blockedUntil] == '\n' {
+								blockedUntil++
+							}
+						}
 						// A stream keyword inside an array or dictionary is
 						// a value, not the object's stream operator.
 						index++
