@@ -1756,6 +1756,48 @@ func parsePDFColorSpaceFunctionNumberArrayContext(ctx context.Context, body []by
 	}
 }
 
+func parsePDFColorSpaceFunctionReferenceArrayContext(ctx context.Context, body []byte, start int) ([]pdfColorSpaceArrayValue, int, error) {
+	if start<0||start>=len(body)||body[start]!='['||len(body)>1<<20{return nil,start,ErrInvalidOptions}
+	values:=make([]pdfColorSpaceArrayValue,0,2)
+	for index:=start+1;;{
+		var err error
+		index,err=skipPDFTriviaContext(ctx,body,index,len(body));if err!=nil{return nil,index,err}
+		if index>=len(body){return nil,index,ErrInvalidOptions}
+		if body[index]==']'{return values,index+1,nil}
+		if len(values)>=16{return nil,index,ErrInvalidOptions}
+		begin:=index
+		for index<len(body)&&body[index]>='0'&&body[index]<='9'{if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,index,err}};index++}
+		if begin==index{return nil,index,ErrInvalidOptions}
+		number,err:=strconv.Atoi(string(body[begin:index]));if err!=nil||number<=0{return nil,index,ErrInvalidOptions}
+		index,err=skipPDFTriviaContext(ctx,body,index,len(body));if err!=nil{return nil,index,err}
+		begin=index
+		for index<len(body)&&body[index]>='0'&&body[index]<='9'{if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,index,err}};index++}
+		if begin==index{return nil,index,ErrInvalidOptions}
+		generation,err:=strconv.Atoi(string(body[begin:index]));if err!=nil||generation!=0{return nil,index,ErrInvalidOptions}
+		index,err=skipPDFTriviaContext(ctx,body,index,len(body));if err!=nil{return nil,index,err}
+		if index>=len(body)||body[index]!='R'||index+1<len(body)&&!isPDFTokenDelimiter(body[index+1]){return nil,index,ErrInvalidOptions}
+		index++
+		values=append(values,pdfColorSpaceArrayValue{kind:"reference",number:number,generation:generation})
+	}
+}
+
+func validatePDFType3TintFunctionContext(ctx context.Context, body []byte) error {
+	readNumbers:=func(key string)([]float64,bool,error){
+		start,found:=findUniquePDFDictionaryValueStart(body,key);if !found{return nil,false,nil}
+		values,end,err:=parsePDFColorSpaceFunctionNumberArrayContext(ctx,body,start);if err!=nil{return nil,true,err}
+		end,err=skipPDFTriviaContext(ctx,body,end,len(body));if err!=nil||end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return nil,true,ErrInvalidOptions}
+		return values,true,nil
+	}
+	domain,found,err:=readNumbers("Domain");if err!=nil||!found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
+	functionsStart,found:=findUniquePDFDictionaryValueStart(body,"Functions");if !found{return ErrInvalidOptions}
+	functions,end,err:=parsePDFColorSpaceFunctionReferenceArrayContext(ctx,body,functionsStart);if err!=nil||len(functions)==0{return ErrInvalidOptions}
+	end,err=skipPDFTriviaContext(ctx,body,end,len(body));if err!=nil||end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return ErrInvalidOptions}
+	bounds,found,err:=readNumbers("Bounds");if err!=nil||!found||len(bounds)!=len(functions)-1{return ErrInvalidOptions}
+	for index,value:=range bounds{if value<=domain[0]||value>=domain[1]||index>0&&value<=bounds[index-1]{return ErrInvalidOptions}}
+	encode,found,err:=readNumbers("Encode");if err!=nil||!found||len(encode)!=len(functions)*2{return ErrInvalidOptions}
+	return nil
+}
+
 func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
 	if len(body)>1<<20{return ErrInvalidOptions}
 	if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
@@ -1793,7 +1835,8 @@ func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []
 	for end < len(body) && body[end] >= '0' && body[end] <= '9' { end++ }
 	if end == start || (end < len(body) && !isPDFTokenDelimiter(body[end])) { return ErrInvalidOptions }
 	switch string(body[start:end]) {
-	case "0", "3", "4": return nil
+	case "0", "4": return nil
+	case "3": return validatePDFType3TintFunctionContext(ctx,body)
 	case "2":
 		components:=1
 		if len(alternateComponents)>0&&alternateComponents[0]>0{components=alternateComponents[0]}
