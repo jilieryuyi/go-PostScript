@@ -1454,14 +1454,17 @@ func pdfContentTokensModeContext(ctx context.Context, content []byte, preserveTe
 		}
 		if value == '<' {
 			if index+1 < len(content) && content[index+1] == '<' {
-				// A content-stream dictionary is one operand, just like an
-				// array. Share the ordered composite scanner so malformed
-				// cross-nesting cannot expose values as executable operators.
+				start := index
+				// A content-stream dictionary is one opaque operand.
 				var err error
 				index, err = skipPDFContentCompositeContext(ctx, content, index)
 				if err != nil { return nil, err }
+				if preserveTextOperands {
+					tokens = append(tokens, "\x00pdf-dict:"+string(content[start:index]))
+				}
 				continue
 			}
+			hexStart := index
 			index++
 			closed := false
 			for index < len(content) {
