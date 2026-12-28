@@ -13,6 +13,12 @@ type readerError struct{}
 
 func (readerError) Read([]byte) (int, error) { return 0, errors.New("source failure") }
 
+type invalidCountReader int
+
+func (r invalidCountReader) Read(buffer []byte) (int, error) {
+	return int(r), nil
+}
+
 type emptyReader struct{}
 
 func (emptyReader) Read([]byte) (int, error) { return 0, nil }
@@ -50,6 +56,8 @@ func TestReadDocumentLimitsAndPropagatesInputErrors(t *testing.T) {
 		{name: "negative limit", reader: strings.NewReader(source), options: Options{MaxInputBytes: -1}, wantErr: ErrInvalidOptions},
 		{name: "reader failure", reader: readerError{}, wantErr: errors.New("source failure")},
 		{name: "reader makes no progress", reader: emptyReader{}, wantErr: io.ErrNoProgress},
+		{name: "negative reader count", reader: invalidCountReader(-1)},
+		{name: "oversized reader count", reader: invalidCountReader(32*1024 + 1)},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
