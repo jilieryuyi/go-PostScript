@@ -38872,6 +38872,36 @@ func TestParsePDFColorSpaceDefinitionsHonorsBoundsAndCancellation(t *testing.T) 
 	}
 }
 
+func TestParsePDFColorSpaceResourceDefinitionsResolveIndirectArrays(t *testing.T) {
+	objects:=map[int][]byte{
+		12:[]byte("[/Indexed /DeviceGray 1 <00FF>]"),
+		13:[]byte("[/Separation /Spot /DeviceRGB 20 0 R]"),
+	}
+	resolve:=func(number,generation int)([]byte,error){
+		if generation!=0{return nil,ErrInvalidOptions}
+		body,ok:=objects[number];if !ok{return nil,ErrInvalidOptions}
+		return body,nil
+	}
+	tests:=[]struct{name,dictionary string;wantKind string;wantObject int;wantErr bool}{
+		{name:"indexed indirect array",dictionary:"/Palette 12 0 R",wantKind:"/Indexed"},
+		{name:"separation indirect array",dictionary:"/Spot 13 0 R",wantKind:"/Separation",wantObject:20},
+		{name:"unresolved object",dictionary:"/Palette 99 0 R",wantErr:true},
+		{name:"nonzero generation",dictionary:"/Palette 12 1 R",wantErr:true},
+		{name:"missing resolver",dictionary:"/Palette 12 0 R",wantErr:true},
+		{name:"extra object data",dictionary:"/Palette 14 0 R",wantErr:true},
+	}
+	objects[14]=[]byte("[/Indexed /DeviceGray 0 <00>] trailing")
+	for _,test:=range tests{t.Run(test.name,func(t *testing.T){
+		resolver:=resolve;if test.name=="missing resolver"{resolver=nil}
+		_,definitions,err:=parsePDFColorSpaceResourceDefinitionsWithResolverContext(nil,[]byte(test.dictionary),resolver)
+		if (err!=nil)!=test.wantErr{t.Fatalf("parse error=%v wantErr=%t",err,test.wantErr)}
+		if test.wantErr{return}
+		var got pdfColorSpaceDefinition
+		for _,definition:=range definitions{got=definition}
+		if got.kind!=test.wantKind||got.functionObject!=test.wantObject{t.Fatalf("definition=%#v",got)}
+	})}
+}
+
 func TestParsePDFColorSpaceResourceDefinitions(t *testing.T) {
 	tests := []struct {
 		name string
