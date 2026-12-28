@@ -1,3 +1,12 @@
+## Increment 5172 — PDF image interpolation resource-index key (2026-12-28)
+
+- Updated the multi-page vector PDF image index to incorporate the `Interpolate` flag into its digest key. Previously, semantically different interpolation variants landed in the same digest bucket and relied on exact equality/collision-chain checks to avoid incorrect sharing; the output was correct but the index caused avoidable collisions.
+- Reused `pdfImageRenderingDigest`; soft-mask digesting remains independent, preserving alpha-mask reuse across interpolation variants.
+- Added `TestPDFImageRenderingDigestSeparatesInterpolationSemantics` for deterministic key behavior. The existing six-page integration regression continues to cover same-mode cross-page reuse, cross-mode separation, decoded sample preservation, and shared soft masks.
+- **Validation:** owner-reported focused Symbol/Zapf tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` passed on the parent revision. Exact-revision runtime validation for this increment remains pending; the reported truncated `gofmt` command path is not a formatting result.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commits:** implementation `8b2b75e`; regression `e549c78`.
+
 ## Increment 5138 — scaled and sheared makefont text parity (2026-12-28)
 
 - Added a composite affine regression using a non-uniform scale, shear, and translation CTM applied after a transformed Helvetica font.
