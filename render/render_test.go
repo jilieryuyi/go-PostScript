@@ -38992,10 +38992,11 @@ func TestParsePDFColorSpaceResourceDefinitions(t *testing.T) {
 func TestValidatePDFTintFunctionObjectGraph(t *testing.T) {
 	parent:=[]byte("<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [0 1] >>")
 	child:=[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")
-	tests:=[]struct{name string;objects map[int][]byte;wantErr bool}{
+	tests:=[]struct{name string;parent []byte;objects map[int][]byte;wantErr bool}{
 		{name:"valid child function",objects:map[int][]byte{20:child}},
 		{name:"child domain excludes encoded interval",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [2 3] /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
-		{name:"child domain contains reversed encode interval",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")}},
+		{name:"encode interval outside child domain",parent:[]byte("<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [0 2] >>"),objects:map[int][]byte{20:child},wantErr:true},
+		{name:"child domain contains reversed encode interval",parent:[]byte("<< /FunctionType 3 /Domain [0 1] /Functions [20 0 R] /Bounds [] /Encode [1 0] >>"),objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")}},
 		{name:"child domain missing",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
 		{name:"child domain duplicate",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
 		{name:"child output arity mismatch",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0 0] /C1 [1 1] /N 1 >>")},wantErr:true},
@@ -39004,7 +39005,7 @@ func TestValidatePDFTintFunctionObjectGraph(t *testing.T) {
 	}
 	for _,test:=range tests{t.Run(test.name,func(t *testing.T){
 		resolve:=func(number,generation int)([]byte,error){if generation!=0{return nil,ErrInvalidOptions};body,ok:=test.objects[number];if !ok{return nil,ErrInvalidOptions};return body,nil}
-		err:=validatePDFTintFunctionObjectGraphContext(nil,parent,1,resolve)
+		currentParent:=test.parent;if len(currentParent)==0{currentParent=parent};err:=validatePDFTintFunctionObjectGraphContext(nil,currentParent,1,resolve)
 		if (err!=nil)!=test.wantErr{t.Fatalf("graph validation error=%v wantErr=%t",err,test.wantErr)}
 	})}
 }
