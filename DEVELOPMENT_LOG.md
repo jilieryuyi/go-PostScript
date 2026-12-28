@@ -1,4 +1,5 @@
 ## 2026-12-28 — Increment 5218: incremental PDF stream syntax scanning
+- Kept the stream-payload boundary guard limited to top-level syntax tokens, so valid `stream` decoys inside arrays/dictionaries do not hide the actual stream operator.
 
 - Reworked stream-candidate syntax classification to maintain a per-object cursor and nesting state, eliminating repeated scans of earlier object bytes.
 - Preserved comment, nested/escaped literal-string, hexadecimal-string, array, and dictionary handling, including rejection of malformed delimiters and unterminated lexical containers.
