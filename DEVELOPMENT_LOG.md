@@ -19371,3 +19371,10 @@ The initial inventory note overstated the object package production-file count. 
 - Replaced full-buffer Flate decoding in PDF image and soft-mask resource validation with a bounded chunk comparison against canonical samples. Validation no longer allocates an additional decoded RGB/Gray or Alpha-sized buffer.
 - The streaming comparator still consumes the complete zlib member (therefore checking its checksum), rejects short/long decoded data and trailing/concatenated compressed payloads, records the first RGB mismatch, and observes cancellation through the context-aware reader.
 - No memory benchmark or Go test result is claimed; gofmt, focused regressions, full suite, and vet remain pending on this exact revision.
+
+
+## 2026-12-28 — Increment 5188: shorten raster PDF resource lifetimes
+
+- Released digest-to-page candidate maps after deduplication/structural validation, before RGB and Alpha sample allocation. The alpha lookup map is released after its slices are aliased by canonical image payloads.
+- After raster stream emission, source-surface/page and written-object bookkeeping references are cleared. After stream/resource validation, the canonical RGB/Alpha payload map and page-reference table are cleared before cross-reference serialization, reducing peak live memory during the PDF tail-validation phase.
+- Output semantics and resource sharing are unchanged. Exact-revision gofmt, focused tests, full suite, vet, and allocation benchmarks remain pending.
