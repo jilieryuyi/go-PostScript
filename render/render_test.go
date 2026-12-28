@@ -36215,17 +36215,17 @@ func TestSymbolCompleteEncodingRoundTripsThroughVectorBackends(t *testing.T) {
 	// Keep the newly completed semantic Symbol mappings in the vector
 	// round-trip contract, not merely in the graphics glyph-name table.
 	newSemanticMappings := map[string]rune{
-		"asteriskmath": '\\u2217', "minute": '\\u2032',
-		"club": '\\u2663', "diamond": '\\u2666',
-		"heart": '\\u2665', "spade": '\\u2660',
-		"second": '\\u2033', "carriagereturn": '\\u21b5',
-		"aleph": '\\u2135', "Ifraktur": '\\u2111',
-		"Rfraktur": '\\u211c', "weierstrass": '\\u2118',
-		"registerserif": '\\u00ae', "copyrightserif": '\\u00a9',
-		"trademarkserif": '\\u2122', "dotmath": '\\u22c5',
-		"angleleft": '\\u2329', "registersans": '\\u00ae',
-		"copyrightsans": '\\u00a9', "trademarksans": '\\u2122',
-		"angleright": '\\u232a',
+		"asteriskmath": '\u2217', "minute": '\u2032',
+		"club": '\u2663', "diamond": '\u2666',
+		"heart": '\u2665', "spade": '\u2660',
+		"second": '\u2033', "carriagereturn": '\u21b5',
+		"aleph": '\u2135', "Ifraktur": '\u2111',
+		"Rfraktur": '\u211c', "weierstrass": '\u2118',
+		"registerserif": '\u00ae', "copyrightserif": '\u00a9',
+		"trademarkserif": '\u2122', "dotmath": '\u22c5',
+		"angleleft": '\u2329', "registersans": '\u00ae',
+		"copyrightsans": '\u00a9', "trademarksans": '\u2122',
+		"angleright": '\u232a',
 	}
 	for name, want := range newSemanticMappings {
 		got, ok := graphics.GlyphNameUnicodeForFont("Symbol", name)
