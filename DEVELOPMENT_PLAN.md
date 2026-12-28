@@ -6555,3 +6555,17 @@
 - **Status: REPEATABLE LOCAL DIAGNOSTIC ADDED / USER CHECKOUT STILL NEEDS PREFLIGHT.**
 - **Diagnostic commit:** `924ae77a32d39c022e297b9b90d173033b29b901`.
 - **Validation boundary:** Script and plan were committed through GitHub source operations. The PowerShell script and Go tests were not executed in this session; CI is not consulted.
+
+
+## Increment 5239 — make the PDF preflight compare exact Git blob identity (2026-12-28)
+
+- [x] Strengthen `scripts/verify-pdf-source.ps1` beyond declaration counts: compute the actual local `render/pdf.go` blob with `git hash-object`.
+- [x] Compare the working file blob and `HEAD:render/pdf.go` blob against `origin/main:render/pdf.go`; stop before tests if either differs.
+- [x] Keep the preflight read-only: it does not fetch, checkout, reset, stash, or overwrite user changes.
+- [x] Recheck current remote `main` source: the dictionary-key counter closure is present in `validatePDFResourceObjectTypesContext`; the unified extent type and sorter are each declared once.
+- [x] Inspect current `render/render_test.go`: the supplied test regex's `TestBuildRasterPagesPDF` portion matches multiple current tests, while no exact `TestPDFImageResourcesEqual` function declaration is present in this file. The compile failure occurs before test-name selection, so it does not yet establish a test regression.
+- [ ] In the user's Windows checkout, run `git fetch origin` and `.scripts\verify-pdf-source.ps1`; share the complete output if it stops.
+- [ ] Only after the local, HEAD, and origin/main PDF blobs match, rerun the requested test command. If it still reports the old declarations, capture `go env GOMOD`, `git rev-parse --show-toplevel`, and the exact test command's working directory to identify a second checkout or wrapper.
+- **Status: EXACT SOURCE-IDENTITY DIAGNOSTIC COMMITTED / LOCAL PREFLIGHT AND TESTS PENDING.**
+- **Script commit:** `c9942d8d90d34b0b051809de533565932530270f`.
+- **Validation boundary:** GitHub source inspection and commit verification only. The PowerShell script and Go tests were not executed in this session; CI is not consulted.
