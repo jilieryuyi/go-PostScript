@@ -1,3 +1,12 @@
+## Increment 5339 — incomplete final DeviceN procedure row
+
+- [x] Add a 12-bit, two-component DeviceN ImageType 1 source that returns one complete row, a one-byte fragment of the next row, then an empty string.
+- [x] Assert the complete first row remains visible and the partial second row remains transparent; the final fragment must not be padded into a visible pixel.
+- [ ] Run gofmt, the focused VM test, render/VM packages, `go test ./...`, and `go vet ./...` with Go 1.26.
+- **Status: PARTIAL-ROW REGRESSION ADDED / LOCAL VALIDATION BLOCKED.** No Go 1.26 toolchain or repository checkout is available in this runtime; no test pass is claimed.
+- **Boundary:** One 12-bit, two-component, one-pixel-wide DeviceN image with a 3-byte row stride and a 1-byte final fragment. Other bit depths, widths, and color spaces remain unverified.
+- **Next:** Validate increments 5334–5339 under Go 1.26, then extend the short-source matrix to packed 1/2/4-bit and 8-bit rows.
+
 ## Increment 5338 — partial DeviceN procedure-source termination
 
 - [x] Add a two-row 12-bit DeviceN ImageType 1 procedure source that returns one complete packed row and then an empty string.
