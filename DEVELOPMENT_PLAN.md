@@ -1,6 +1,6 @@
 ## Increment 5310 — support DeviceCMYK ImageType 1 images
 
-- [x] Infer four image components from explicit `/ColorSpace /DeviceCMYK` and the active DeviceCMYK color space.
+- [x] Infer four image components from explicit `/ColorSpace /DeviceCMYK` and the active DeviceCMYK color space; ImageType 1 accepts DeviceGray, DeviceRGB, DeviceCMYK, and bounded DeviceN.
 - [x] Decode 1/2/4/8/12-bit interleaved CMYK samples through the shared packed-sample and per-component Decode path.
 - [x] Convert CMYK samples to RGB using the same subtractive conversion used by graphics-state DeviceCMYK colors.
 - [x] Store converted image snapshots as RGB so PNG/JPEG/SVG/PDF consumers receive consistent pixels.
