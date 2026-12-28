@@ -3041,9 +3041,14 @@ func TestImageDictionarySupportsTwelveBitSamples(t *testing.T) {
 			width: 1, height: 1, want: []color.RGBA{{R:18,G:171,B:255,A:255}},
 		},
 		{
-			name: "DeviceN two-channel TintTransform consumes 12-bit samples",
-			source: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource <800fff> put image",
-			width: 1, height: 1, want: []color.RGBA{{G:255,A:255}},
+			name: "DeviceGray Decode maps the full 12-bit range",
+			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource <fff0> put dup /Decode [0 0.5] put image",
+			width: 1, height: 1, want: []color.RGBA{{R:128,G:128,B:128,A:255}},
+		},
+		{
+			name: "DeviceN Decode is applied before 12-bit TintTransform",
+			source: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource <800fff> put dup /Decode [0 1 0 0.5] put image",
+			width: 1, height: 1, want: []color.RGBA{{G:128,A:255}},
 		},
 		{
 			name: "DeviceGray procedure source supplies 12-bit rows",
