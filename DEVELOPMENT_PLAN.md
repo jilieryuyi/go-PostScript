@@ -6510,3 +6510,16 @@
 - **Code:** `render/pdf.go`, `validatePDFResourceObjectTypesContext` dictionary scanner; shared `pdfObjectExtent` and `sortPDFObjectExtentsContext`.
 - **Root causes:** Incremental dictionary-scan optimization removed a still-used local key counter, leaving 23 call sites unresolved; separate object-span and reference-extent implementations introduced duplicate package-level type and sorter declarations. The unified extent record retains both data layouts and uses the populated offset for ordering.
 - **Validation boundary:** GitHub source inspection confirms the duplicate declarations are consolidated and all counter call sites have a declaration. This editing session cannot execute the repository's Go compiler or vet. No test, vet, or gofmt pass is claimed; CI is not consulted.
+
+
+## Increment 5236 — correct the local vet invocation and package working directory (2026-12-28)
+
+- [x] Classify the reported `go vet` result: `no Go files in D:\\go-PostScript` is a package-selection / working-directory invocation error, not a Go source diagnostic.
+- [x] Confirm the repository module root contains `go.mod` declaring `github.com/jilieryuyi/go-PostScript`.
+- [x] Record the repository-wide vet command as `go vet ./...`, executed from the directory containing that `go.mod`; bare `go vet` only targets the current directory and is not the repository-wide validation command.
+- [x] Keep the prior PDF validator source repair separate from this environment/invocation issue; no source change is justified by the reported output.
+- [ ] Re-run `go vet ./...` from the actual module root after confirming `go env GOMOD` resolves to this checkout's `go.mod`.
+- [ ] Re-run the targeted PDF resource tests and `go test ./... -json -timeout=300s` from the same module root.
+- **Status: VALIDATION INVOCATION DIAGNOSED / GO SOURCE VALIDATION STILL PENDING.**
+- **Required PowerShell preflight:** `Get-Location; go env GOMOD; go vet ./...`. The `go env GOMOD` output must identify this repository's `go.mod`; if it reports an empty value or another checkout, change to the directory containing this repository's `go.mod` before running validation.
+- **Validation boundary:** Remote repository metadata confirms the module declaration; this session did not execute local Go commands. No vet or test pass is claimed; CI is not consulted.
