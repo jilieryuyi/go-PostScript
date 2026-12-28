@@ -1,3 +1,15 @@
+## Increment 5184 — bound PDF raster compression scratch buffers
+
+- [x] Limit temporary RGB and alpha scanline conversion buffers to 32 KiB instead of allocating a full-width row for every image stream.
+- [x] Stream each scanline in horizontal chunks while preserving row order, pixel order, alpha extraction, and unpremultiplied RGB conversion.
+- [x] Retain periodic context-cancellation checks while traversing wide rows and between rows.
+- [x] Add a 12,000-pixel-wide RGB/alpha regression test that decompresses both streams and compares every sample with the reference conversion.
+- [ ] Run gofmt, focused raster stream tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark narrow and ultra-wide raster PDF output with `-benchmem`; verify peak scratch allocation is bounded and compression throughput remains acceptable.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, fixed-size chunked RGB/alpha scanline conversion; `render/render_test.go`, wide-raster stream equivalence.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5183 — avoid redundant per-page PDF image-resource copies
 
 - [x] Keep the private shallow copy of page records so clearing consumed image slice headers cannot mutate caller-owned page structs.
