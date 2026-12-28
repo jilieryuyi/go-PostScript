@@ -12908,6 +12908,41 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(dictionaryWithLengthDecoys, decoyOffsets, resources, len(dictionaryWithLengthDecoys)); err != nil {
 		t.Fatalf("stream dictionary with comment/string/nested/array /Length decoys was rejected: %v", err)
 	}
+	escapedLengthName := bytes.Replace(
+		dictionaryWithLengthDecoys,
+		[]byte("/Length 7 >>"),
+		[]byte("/L#65ngth 7 >>"),
+		1,
+	)
+	if bytes.Equal(escapedLengthName, dictionaryWithLengthDecoys) {
+		t.Fatal("escaped top-level /Length name fixture did not apply")
+	}
+	escapedLengthOffsets := append([]int(nil), decoyOffsets...)
+	escapedLengthDelta := len(escapedLengthName) - len(dictionaryWithLengthDecoys)
+	for number := 5; number < len(escapedLengthOffsets); number++ {
+		escapedLengthOffsets[number] += escapedLengthDelta
+	}
+	if err := validatePDFResourceObjectTypes(escapedLengthName, escapedLengthOffsets, resources, len(escapedLengthName)); err != nil {
+		t.Fatalf("stream dictionary with hexadecimal-escaped /Length key was rejected: %v", err)
+	}
+	escapedDuplicateLength := bytes.Replace(
+		escapedLengthName,
+		[]byte("/L#65ngth 7 >>"),
+		[]byte("/L#65ngth 7 /Length 8 >>"),
+		1,
+	)
+	if bytes.Equal(escapedDuplicateLength, escapedLengthName) {
+		t.Fatal("escaped duplicate top-level /Length fixture did not apply")
+	}
+	escapedDuplicateOffsets := append([]int(nil), escapedLengthOffsets...)
+	escapedDuplicateDelta := len(escapedDuplicateLength) - len(escapedLengthName)
+	for number := 5; number < len(escapedDuplicateOffsets); number++ {
+		escapedDuplicateOffsets[number] += escapedDuplicateDelta
+	}
+	if err := validatePDFResourceObjectTypes(escapedDuplicateLength, escapedDuplicateOffsets, resources, len(escapedDuplicateLength)); !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("stream dictionary with escaped duplicate top-level /Length key error = %v; want ErrInvalidOptions", err)
+	}
+
 	duplicateTopLevelLength := bytes.Replace(
 		dictionaryWithLengthDecoys,
 		[]byte("/Length 7 >>"),
