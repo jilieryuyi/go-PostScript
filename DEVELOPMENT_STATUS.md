@@ -1,3 +1,11 @@
+## Increment 5220 — remove redundant PDF dictionary prefix recounts (2026-12-28)
+
+- `findPDFDictionaryKey` no longer performs two additional prefix scans through `countPDFDictionaryKeys` for each matching name candidate. The existing syntax-position and top-level dictionary-key checks remain authoritative.
+- Unrelated PDF names are still rejected by the inexpensive name-token comparison before structural scanning.
+- Status: REDUNDANT SCANS REMOVED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.
+- Code: `render/pdf.go`, PDF resource-object validation's local `findPDFDictionaryKey` closure.
+- No Go commands were run in this editing session.
+
 ## Increment 5219 — require EOL before PDF payload boundary (2026-12-28)
 - Follow-up review repaired the nested-dictionary fixture's xref offset updates for both inserted decoys and preserved the separate literal-string stress fixture's own offset calculation.
 
