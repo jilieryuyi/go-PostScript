@@ -1,3 +1,14 @@
+## Increment 5346 — packed mixed-/None DeviceN Decode truncation at low bit depths
+
+- [x] Add mixed `[/None /Blue]` DeviceN procedure-source fixtures at 1-, 2-, and 4-bit component depths.
+- [x] Use a non-default Decode interval for the ordinary colorant and preserve the packed `/None` component slot.
+- [x] Exercise byte-padded scanlines and a non-empty incomplete next-row fragment followed by EOF.
+- [x] Check exact PNG and SVG embedded-PNG opaque tint values and transparent remainder; check JPEG white compositing; inspect PDF RGB samples and soft-mask counts.
+- [ ] Run gofmt, focused mixed-/None DeviceN tests, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: LOW-BIT-DEPTH REGRESSION MATRIX ADDED / LOCAL VALIDATION PENDING.** No local Go 1.26 checkout is available in this editing environment; no formatting, test, or vet pass is claimed.
+- **Boundary:** Three 5×16, two-colorant fixtures cover 1/2/4-bit packed rows and one incomplete second row. Expected tint values are checked exactly; JPEG is checked for successful encoding, dimensions, and a broad white-background region. This is test-only; production code is unchanged.
+- **Next:** Validate increments 5345–5346 with Go 1.26. Then inspect PDF image XObject and soft-mask resource linkage/counts for mixed `/None` and all-`/None` DeviceN cases.
+
 ## Increment 5345 — mixed /None DeviceN Decode with truncated packed rows
 
 - [x] Add a procedure-backed 8-bit DeviceN ImageType 1 fixture with a mixed `/None` and ordinary colorant list.
