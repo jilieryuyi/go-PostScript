@@ -4864,9 +4864,15 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			if colorSpaceErr != nil { return fmt.Errorf("page %d: parse /ColorSpace resources: %w", page.pageObject, ErrInvalidOptions) }
 			for _, definition := range colorSpaceDefinitions {
 				if definition.functionObject == 0 { continue }
+				// Tint transforms are PDF function objects with their own role.
+				// Prevent a color-space resource from aliasing a page, content,
+				// font, image, or other incompatible object-table entry.
+				if err := claimObjectRole(definition.functionObject, "tint-function"); err != nil {
+					return fmt.Errorf("page %d color-space tint function object %d conflicts with another object role: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
+				}
 				functionBody, functionErr := objectBody(definition.functionObject)
 				if functionErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, functionBody, definition.alternateComponents, func(number,generation int)([]byte,error){if generation!=0{return nil,ErrInvalidOptions};return objectBody(number)}, definition.components) != nil {
-					return fmt.Errorf("page %d Separation tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
+					return fmt.Errorf("page %d color-space tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
 				}
 			}
 		}
