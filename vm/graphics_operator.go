@@ -1651,7 +1651,7 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if marker.imageMask {
 		paint := color.RGBA{R: marker.imageMaskColor[0], G: marker.imageMaskColor[1], B: marker.imageMaskColor[2], A: marker.imageMaskColor[3]}
 		if prematureEnd {
-			drawErr = nil // An empty imagemask source paints no additional samples.
+			drawErr = state.DrawImageMaskWithColorPartial(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
 		} else {
 			drawErr = state.DrawImageMaskWithColor(marker.imageWidth, marker.imageHeight, marker.imageMaskPolarity, matrix, marker.imageData, paint)
 		}
