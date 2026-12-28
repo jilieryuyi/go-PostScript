@@ -1,3 +1,11 @@
+## Increment 5330 — exact per-page affine placement assertions
+
+- [x] Replace the multi-page sheared-image test's determinant-only SVG matrix check with six-component expected matrices for each page.
+- [x] Parse each PDF page's own content stream and assert its image CTM is paired with that page's distinct translation.
+- [x] Keep the two-page clip and image-resource count checks.
+- [ ] Run focused and full render tests, then `go vet ./...` with Go 1.26.
+- **Status: PAGE-LOCAL MATRIX ASSERTIONS ADDED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5329 — verify affine image placement remains paired with partial clipping
 
 - [x] Extend the partial reflected/sheared RGB clipping regression to assert the exact SVG image transform matrix.
