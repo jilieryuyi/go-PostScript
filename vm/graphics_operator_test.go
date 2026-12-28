@@ -4300,10 +4300,17 @@ func TestDeviceNColorSpaceGSaveGRestoreAndInvalidColorants(t *testing.T) {
 		"[/DeviceN [/Cyan /Cyan] /DeviceGray { 1 }] setcolorspace",
 		"[/DeviceN [] /DeviceGray { 1 }] setcolorspace",
 		"[/DeviceN [/Cyan] /DeviceGray { roll }] setcolorspace",
+		"[/DeviceN [/Cyan] /DeviceRGB { 0 }] setcolorspace",
 	} {
+		invalidSurface, err := raster.NewSurface(1,1); if err != nil { t.Fatal(err) }
+		invalidState, err := graphics.NewState(invalidSurface); if err != nil { t.Fatal(err) }
+		invalidContext, err := NewExecutionContext(32,16,1000); if err != nil { t.Fatal(err) }
+		if err := invalidContext.AttachGraphicsState(invalidState); err != nil { t.Fatal(err) }
+		invalidInterpreter, err := NewInterpreter(invalidContext,NewStandardOperatorRegistry(),128); if err != nil { t.Fatal(err) }
 		parsed, err := parser.ParseSource([]byte(source)); if err != nil { t.Fatal(err) }
 		program, err := object.Convert(parsed); if err != nil { t.Fatal(err) }
-		if err := interpreter.Execute(program); err == nil { t.Fatalf("expected invalid DeviceN colorants for %q",source) }
+		if err := invalidInterpreter.Execute(program); err == nil { t.Fatalf("expected invalid DeviceN color space for %q",source) }
+		if invalidContext.OperandStack.Len()!=1 { t.Fatalf("invalid setcolorspace consumed operand for %q",source) }
 	}
 }
 
