@@ -19385,3 +19385,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added overflow-safe exact sizing for the canonical xref/trailer suffix and reserve it once before serialization in both raster and vector PDF paths. This avoids repeated backing-buffer growth/copy operations during the large-object-table tail phase.
 - Extended the bounded PDF output buffer with budget-aware capacity reservation, so a reservation cannot bypass `MaxOutputBytes`; exact suffix sizing avoids rejecting output merely due to an oversized estimate.
 - Added regression tests for exact xref suffix sizing and bounded/unbounded output-buffer growth. User-reported full tests and vet passed on the prior HEAD; this new revision still requires gofmt and local Go validation. No measured allocation improvement is claimed without a benchmark.
+
+
+## 2026-12-28 — Increment 5190: reuse raster PDF validation extents
+
+- The vector PDF serializer already built one sorted `pdfObjectExtent` index and reused it for object-boundary and indirect-reference validation. The raster serializer previously rebuilt and sorted that same index independently in each validator.
+- Updated raster serialization to construct the extent index once and pass it to both existing validators, eliminating one full extent-slice allocation and sort per document while retaining the same checks, validation ordering, context handling, and error wrapping.
+- The user reported full `go test ./... -json -timeout=300s` and `go vet ./...` passing on the preceding HEAD. Exact-revision formatting and Go validation remain pending; no benchmark result is claimed.
