@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"reflect"
 	"testing"
@@ -478,5 +479,89 @@ func TestPDFObjectExtentSortPreservesAllObjects(t *testing.T) {
 		if extent.end != extent.number+16 {
 			t.Fatalf("object %d end = %d; want %d", extent.number, extent.end, extent.number+16)
 		}
+	}
+}
+
+
+func TestPDFDictionaryCommentScanHonorsCancellation(t *testing.T) {
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{content: []byte("q\\nQ\\n")}}, 10, 10)
+	if err != nil {
+		t.Fatalf("build PDF fixture: %v", err)
+	}
+	oldXrefOffset := bytes.LastIndex(pdf, []byte("xref\\n0 "))
+	if oldXrefOffset < 0 {
+		t.Fatal("PDF fixture has no classic xref table")
+	}
+	objectCountLineEnd := bytes.IndexByte(pdf[oldXrefOffset:], '\\n')
+	if objectCountLineEnd < 0 {
+		t.Fatal("PDF xref header has no first line ending")
+	}
+	secondLineEndRelative := bytes.IndexByte(pdf[oldXrefOffset+objectCountLineEnd+1:], '\\n')
+	if secondLineEndRelative < 0 {
+		t.Fatal("PDF xref header has no object-count line ending")
+	}
+	headerLength := objectCountLineEnd + 1 + secondLineEndRelative + 1
+	var objectCount int
+	if _, err := fmt.Sscanf(string(pdf[oldXrefOffset:oldXrefOffset+headerLength]), "xref\\n0 %d", &objectCount); err != nil {
+		t.Fatalf("parse PDF xref object count: %v", err)
+	}
+
+	const commentSize = 64 * 1024
+	comment := append([]byte("%"), bytes.Repeat([]byte("x"), commentSize)...)
+	comment = append(comment, '\\n')
+	objectOneHeader := []byte("1 0 obj\\n")
+	insertAt := bytes.Index(pdf[:oldXrefOffset], objectOneHeader)
+	if insertAt < 0 {
+		t.Fatal("PDF fixture has no catalog object")
+	}
+	insertAt += len(objectOneHeader)
+	expanded := make([]byte, 0, len(pdf)+len(comment))
+	expanded = append(expanded, pdf[:insertAt]...)
+	expanded = append(expanded, comment...)
+	expanded = append(expanded, pdf[insertAt:]...)
+	newXrefOffset := oldXrefOffset + len(comment)
+
+	// Keep the classic xref table consistent with the inserted catalog
+	// comment so validation reaches the dictionary scanner itself.
+	freeEntryOffset := newXrefOffset + headerLength
+	for number := 1; number < objectCount; number++ {
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		offset := bytes.Index(pdf[:oldXrefOffset], header)
+		if offset < 0 {
+			t.Fatalf("PDF fixture has no object %d", number)
+		}
+		if offset >= insertAt {
+			offset += len(comment)
+		}
+		entryOffset := freeEntryOffset + 20 + (number-1)*20
+		entry := []byte(fmt.Sprintf("%010d 00000 n \\n", offset))
+		if len(entry) != 20 || entryOffset+20 > len(expanded) {
+			t.Fatalf("invalid xref entry bounds for object %d", number)
+		}
+		copy(expanded[entryOffset:entryOffset+20], entry)
+	}
+
+	offsets := make([]int, objectCount)
+	for number := 1; number < objectCount; number++ {
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		offsets[number] = bytes.Index(expanded[:newXrefOffset], header)
+		if offsets[number] < 0 {
+			t.Fatalf("expanded PDF has no object %d", number)
+		}
+	}
+	ctx := &cancelAfterErrChecksContext{
+		Context:     context.Background(),
+		cancelAfter: 5,
+	}
+	err = validatePDFResourceObjectTypesContext(
+		ctx, expanded, offsets,
+		[]pdfVectorPageResources{{pageObject: 3, contentObject: 4}},
+		newXrefOffset,
+	)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("PDF resource validation error = %v; want context.Canceled", err)
+	}
+	if ctx.checks != 5 {
+		t.Fatalf("context Err checks = %d; want cancellation inside the large dictionary comment", ctx.checks)
 	}
 }
