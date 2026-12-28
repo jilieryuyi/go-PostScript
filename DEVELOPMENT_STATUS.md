@@ -1,3 +1,13 @@
+## Increment 5345 — mixed /None DeviceN Decode with truncated packed rows
+
+- [x] Added a procedure-backed DeviceN EPS image with colorants `[/None /Blue]`, RGB alternate space, and an explicit Decode interval `[0 1 0 0.5]`.
+- [x] The source returns four complete 16-pixel rows, one byte of the next row, then EOF; this checks that the `/None` tint slot remains aligned and the incomplete row is not painted.
+- [x] Added public-renderer assertions for PNG and SVG embedded-PNG exact green/transparent pixel counts, JPEG green content and white compositing, and PDF DeviceRGB sample values plus DeviceGray soft-mask counts.
+- [ ] Run gofmt, focused DeviceN render tests, render/VM packages, full tests, and vet with Go 1.26.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.** No local Go 1.26 checkout is available; no gofmt, test, or vet pass is claimed.
+- **Boundary:** This increment adds test coverage only; no production behavior was changed. It covers one 8-bit, two-component mixed-/None DeviceN image and one non-default Decode interval.
+- **Next:** Validate this test and increments 5340–5345 under Go 1.26. Fix any reported test failures before broadening the fixture matrix.
+
 ## Increment 5344 — packed DeviceN truncation across public renderers
 
 - [x] Add procedure-backed DeviceN EPS fixtures at 1/2/4/8 bits per component with byte-padded packed rows.
