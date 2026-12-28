@@ -8283,7 +8283,6 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 	xrefHeaderEnd := bytes.IndexByte(pdf[xrefOffset:], '\n') + xrefOffset + 1
 	subsectionEnd := bytes.IndexByte(pdf[xrefHeaderEnd:], '\n') + xrefHeaderEnd
 	entryStart := subsectionEnd + 1
-	xrefEntriesStart := entryStart
 	for objectNumber := range offsets {
 		lineEnd := bytes.IndexByte(pdf[entryStart:], '\n')
 		if lineEnd < 0 {
@@ -8344,19 +8343,8 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 			for objectNumber := range mutatedOffsets {
 				if mutatedOffsets[objectNumber] >= insertAt {
 					mutatedOffsets[objectNumber] += shift
-					entryAt := xrefEntriesStart + shift + objectNumber*20
-					copy(mutated[entryAt:entryAt+10], fmt.Sprintf("%010d", mutatedOffsets[objectNumber]))
 				}
 			}
-			startXRefMarker := []byte("startxref\n")
-			startXRefAt := bytes.Index(mutated, startXRefMarker)
-			if startXRefAt < 0 {
-				t.Fatal("mutated PDF has no startxref marker")
-			}
-			startXRefValueAt := startXRefAt + len(startXRefMarker)
-			startXRefEnd := bytes.IndexByte(mutated[startXRefValueAt:], '\n') + startXRefValueAt
-			oldStartXRef := string(mutated[startXRefValueAt:startXRefEnd])
-			copy(mutated[startXRefValueAt:startXRefEnd], fmt.Sprintf("%0*d", len(oldStartXRef), xrefOffset+shift))
 			if err := validatePDFResourceObjectTypesContext(nil, mutated, mutatedOffsets, resources, xrefOffset+shift, payloads); !errors.Is(err, ErrInvalidOptions) {
 				t.Fatalf("soft-mask dictionary with %s validation error = %v; want ErrInvalidOptions", injectedEntry, err)
 			}
