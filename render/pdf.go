@@ -1983,14 +1983,22 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 // PDF whitespace and comments are accepted between tokens; all other values
 // are rejected instead of being silently ignored by strings.Fields.
 func parsePDFPageKidsArray(body []byte, start int) ([]int, error) {
+	return parsePDFPageKidsArrayContext(nil, body, start)
+}
+
+func parsePDFPageKidsArrayContext(ctx context.Context, body []byte, start int) ([]int, error) {
 	isWhitespace := func(value byte) bool {
 		return value == 0 || value == 9 || value == 10 || value == 12 || value == 13 || value == 32
 	}
 	isDelimiter := func(value byte) bool {
 		return isWhitespace(value) || strings.ContainsRune("()<>[]{}/%", rune(value))
 	}
+	var contextErr error
 	skipSpaceAndComments := func(index int) int {
 		for index < len(body) {
+			if index&4095 == 0 && ctx != nil && contextErr == nil {
+				contextErr = ctx.Err()
+			}
 			if isWhitespace(body[index]) {
 				index++
 				continue
@@ -2007,15 +2015,22 @@ func parsePDFPageKidsArray(body []byte, start int) ([]int, error) {
 	}
 	readToken := func(index int) (string, int, bool) {
 		index = skipSpaceAndComments(index)
+		if contextErr != nil { return nil, contextErr }
+		if ctx != nil && index&255 == 0 {
+			if err := ctx.Err(); err != nil { return nil, err }
+		}
 		if index >= len(body) || isDelimiter(body[index]) {
 			return "", index, false
 		}
 		begin := index
 		for index < len(body) && !isDelimiter(body[index]) {
+			if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { contextErr = err; break } }
 			index++
 		}
+		if contextErr != nil { return "", index, false }
 		return string(body[begin:index]), index, true
 	}
+	if ctx != nil { if err := ctx.Err(); err != nil { return nil, err } }
 	if start < 0 || start >= len(body) || body[start] != '[' {
 		return nil, ErrInvalidOptions
 	}
@@ -2809,7 +2824,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	if kidsStart >= len(pageTree) || pageTree[kidsStart] != '[' {
 		return fmt.Errorf("page-tree /Kids is not an array: %w", ErrInvalidOptions)
 	}
-	kidsObjects, kidsErr := parsePDFPageKidsArray(pageTree, kidsStart)
+	kidsObjects, kidsErr := parsePDFPageKidsArrayContext(ctx, pageTree, kidsStart)
 	if kidsErr != nil || len(kidsObjects) != len(resources) {
 		return fmt.Errorf("invalid page-tree /Kids array for %d pages: %w", len(resources), ErrInvalidOptions)
 	}
