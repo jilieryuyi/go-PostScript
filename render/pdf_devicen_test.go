@@ -289,3 +289,62 @@ func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
 		})
 	}
 }
+
+
+func buildDeviceNColorantsObjectGraphPDF(t *testing.T, nestedFunctionObject int, addFunctionDictionaryToPage bool) ([]byte, []int, int) {
+	t.Helper()
+	var pdf bytes.Buffer
+	pdf.WriteString("%PDF-1.7\n")
+	pageFunctionEntries := ""
+	if addFunctionDictionaryToPage {
+		pageFunctionEntries = " /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1"
+	}
+	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << /ColorSpace << /Spot [/DeviceN [/Cyan] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray %d 0 R] >> >>] >> >> /Contents 4 0 R%s >>", nestedFunctionObject, pageFunctionEntries)
+	objects := []string{
+		"",
+		"<< /Type /Catalog /Pages 2 0 R >>",
+		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+		page,
+		"<< /Length 0 >>\nstream\n\nendstream",
+		"<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 8 /Range [0 1] /Length 2 >>\nstream\n\x00\xff\nendstream",
+		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+	}
+	offsets := make([]int, len(objects))
+	for number := 1; number < len(objects); number++ {
+		offsets[number] = pdf.Len()
+		fmt.Fprintf(&pdf, "%d 0 obj\n%s\nendobj\n", number, objects[number])
+	}
+	xrefOffset := pdf.Len()
+	fmt.Fprintf(&pdf, "xref\n0 %d\n", len(objects))
+	pdf.WriteString("0000000000 65535 f \n")
+	for number := 1; number < len(offsets); number++ {
+		fmt.Fprintf(&pdf, "%010d 00000 n \n", offsets[number])
+	}
+	fmt.Fprintf(&pdf, "trailer\n<< /Size %d /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", len(objects), xrefOffset)
+	return pdf.Bytes(), offsets, xrefOffset
+}
+
+func TestPDFDeviceNColorantsCompleteObjectGraph(t *testing.T) {
+	tests := []struct {
+		name string
+		nestedFunctionObject int
+		addFunctionDictionaryToPage bool
+		wantErr bool
+	}{
+		{name: "valid independent Colorants function", nestedFunctionObject: 6},
+		{name: "Colorants function aliases page object", nestedFunctionObject: 3, addFunctionDictionaryToPage: true, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pdf, offsets, xrefOffset := buildDeviceNColorantsObjectGraphPDF(t, test.nestedFunctionObject, test.addFunctionDictionaryToPage)
+			resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4}}
+			err := validatePDFResourceObjectTypesContext(context.Background(), pdf, offsets, resources, xrefOffset)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("PDF resource validation error=%v wantErr=%t", err, test.wantErr)
+			}
+			if test.wantErr && !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("object-role collision error=%v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
