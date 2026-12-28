@@ -888,6 +888,19 @@ func readPackedImageSample(data []byte, bitOffset int64, bitsPerComponent int) (
 }
 
 func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
+	return s.drawImageChannelsWithPartialData(width, height, bitsPerComponent, imageMatrix, data, channels, decode, interpolate, deviceN, false)
+}
+
+// DrawImageDataPartialWithDecodeAndInterpolation paints only complete rows
+// supplied before a procedure-backed image source reaches end-of-data.
+func (s *State) DrawImageDataPartialWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
+	if channels != 1 && channels != 3 && channels != 4 && (deviceN == nil || channels != len(deviceN.Colorants)) {
+		return ErrInvalidImageData
+	}
+	return s.drawImageChannelsWithPartialData(width, height, bitsPerComponent, imageMatrix, data, channels, decode, interpolate, deviceN, true)
+}
+
+func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace, allowPartial bool) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
@@ -915,8 +928,16 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	if int64(height) > int64(^uint64(0)>>1)/rowBytes {
 		return ErrInvalidImageDimensions
 	}
-	if rowBytes*int64(height) > int64(len(data)) {
+	requiredBytes := rowBytes * int64(height)
+	if (!allowPartial && requiredBytes > int64(len(data))) || int64(len(data)) > requiredBytes {
 		return ErrInvalidImageData
+	}
+	rowsToDecode := height
+	if allowPartial {
+		rowsToDecode = int(int64(len(data)) / rowBytes)
+		if rowsToDecode > height { rowsToDecode = height }
+		data = data[:int64(rowsToDecode)*rowBytes]
+		if rowsToDecode == 0 { return nil }
 	}
 	if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
 		return ErrInvalidImageMatrix
@@ -934,7 +955,7 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 
 	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
 	maxSample := (1 << uint(bitsPerComponent)) - 1
-	for y := 0; y < height; y++ {
+	for y := 0; y < rowsToDecode; y++ {
 		for x := 0; x < width; x++ {
 			bitOffset := int64(x) * int64(bitsPerComponent) * int64(channels)
 			rowBitOffset := int64(y) * rowBytes * 8
