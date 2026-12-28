@@ -13779,3 +13779,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run gofmt, focused soft-mask object-validation tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
 - **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** Go 1.26 is not available in the current execution environment; no test pass is claimed.
 - **Next:** Add explicit missing-key and malformed/indirect /Length cases, then audit stream delimiter handling for empty and binary payloads.
+
+
+### Increment 5253 — reject missing canonical soft-mask dictionary keys
+
+- [x] Add serialized-PDF regressions that remove each required soft-mask key by renaming it without changing object offsets: /Type, /Subtype, /ColorSpace, /BitsPerComponent, /Filter, /Width, /Height, and /Length.
+- [x] Verify each malformed object is rejected by the resource-object validator with ErrInvalidOptions.
+- [ ] Add isolated indirect and malformed /Length value cases, then run gofmt, focused soft-mask tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- **Status: REGRESSION COVERAGE COMMITTED / LOCAL VALIDATION PENDING.** The current environment lacks Go 1.26; no test pass is claimed.
+- **Next:** Exercise indirect, negative, overflowing, and out-of-bounds /Length values while preserving valid xref offsets.

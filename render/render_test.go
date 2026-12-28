@@ -8323,6 +8323,31 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 		5: {Width: 1, Height: 1, RGB: []byte{10, 20, 30}, Alpha: []byte{128},
 			ColorSpace: graphics.ImageColorSpaceRGB, ObjectNumber: 5, SoftMaskObjectNumber: maskObject},
 	}
+	for _, missingKey := range []struct{ key, replacement string }{
+		{"Type", "TypX"},
+		{"Subtype", "SubtypX"},
+		{"ColorSpace", "ColorSpacX"},
+		{"BitsPerComponent", "BitsPerComponenX"},
+		{"Filter", "FilteX"},
+		{"Width", "WidtX"},
+		{"Height", "HeighX"},
+		{"Length", "LengtX"},
+	} {
+		t.Run("missing_"+missingKey.key, func(t *testing.T) {
+			mutated := append([]byte(nil), pdf...)
+			key := []byte("/" + missingKey.key)
+			replacement := []byte("/" + missingKey.replacement)
+			dictionary := mutated[maskStart:insertAt]
+			if !bytes.Contains(dictionary, key) {
+				t.Fatalf("soft-mask dictionary is missing fixture key %s", key)
+			}
+			updated := bytes.Replace(dictionary, key, replacement, 1)
+			copy(mutated[maskStart:insertAt], updated)
+			if err := validatePDFResourceObjectTypesContext(nil, mutated, offsets, resources, xrefOffset, payloads); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("soft-mask dictionary missing /%s validation error = %v; want ErrInvalidOptions", missingKey.key, err)
+			}
+		})
+	}
 	for _, injectedEntry := range []string{
 		"/SMask 5 0 R",
 		"/ImageMask true",
