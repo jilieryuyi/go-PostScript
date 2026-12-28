@@ -1855,7 +1855,9 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 		if err := ctx.Err(); err != nil { return nil, err }
 	}
 	seen := make(map[string]bool, 2)
-	subtypeValid, colorantsPresent := false, false
+	// PDF Reference Table 4.21 defines Subtype as optional with DeviceN
+	// as its default. An explicit non-DeviceN subtype remains unsupported.
+	subtypeValid, colorantsPresent := true, false
 	var colorantBody []byte
 	for index := 2; ; {
 		var err error
@@ -1914,11 +1916,11 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 	if !colorantsPresent { return nil, nil }
 	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
 	if err != nil || len(aliases) != len(definitions) { return nil, ErrInvalidOptions }
-	allowed := make(map[string]struct{}, len(colorants))
-	for _, name := range colorants { allowed[name] = struct{}{} }
 	result := make([]pdfColorSpaceDefinition, 0, len(definitions))
 	for name, definition := range definitions {
-		if _, ok := allowed[name]; !ok || definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name || definition.functionObject == 0 {
+		// Colorants may describe additional inks not present in this DeviceN
+		// names array. Each entry must still define the same Separation name.
+		if definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name || definition.functionObject == 0 {
 			return nil, ErrInvalidOptions
 		}
 		functionBody, resolveErr := resolveObject(definition.functionObject, definition.functionGeneration)
