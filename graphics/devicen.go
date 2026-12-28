@@ -127,13 +127,17 @@ func (s *State) SetSeparationColor(colorant string, tint float64, alternate Devi
 	if transform == nil {
 		return ErrInvalidDeviceNTintTransform
 	}
-	s.separationNoOutput = false
-	return s.SetDeviceNColor([]string{colorant}, []float64{tint}, alternate, func(tints []float64) ([]float64, error) {
+	err := s.SetDeviceNColor([]string{colorant}, []float64{tint}, alternate, func(tints []float64) ([]float64, error) {
 		if len(tints) != 1 {
 			return nil, ErrInvalidDeviceNTintTransform
 		}
 		return transform(tints[0])
 	})
+	if err != nil {
+		return err
+	}
+	s.separationNoOutput = false
+	return nil
 }
 
 // SetDeviceNColor evaluates a DeviceN tint transform and applies its alternate
