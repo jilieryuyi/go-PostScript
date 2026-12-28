@@ -6,9 +6,9 @@ import (
 	"encoding/xml"
 	"image"
 	"image/color"
-	"reflect"
 	"image/jpeg"
 	"image/png"
+	"reflect"
 	"strings"
 	"testing"
 )
