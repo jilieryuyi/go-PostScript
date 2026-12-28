@@ -1322,7 +1322,7 @@ func operatorImage(context *ExecutionContext) error {
 	if !wok || !hok || !bok {
 		return postScriptLanguageError(ErrTypeCheck, "malformed image dimensions")
 	}
-	if w <= 0 || h <= 0 || w > int64(^uint(0)>>1) || h > int64(^uint(0)>>1) || (bits != 1 && bits != 2 && bits != 4 && bits != 8 && bits != 12) {
+	if w <= 0 || h <= 0 || w > int64(^uint(0)>>1) || h > int64(^uint(0)>>1) || (bits != 1 && bits != 2 && bits != 4 && bits != 8) {
 		return postScriptLanguageError(ErrRangeCheck, "image dimensions or bit depth out of range")
 	}
 	if w > raster.DefaultMaxPixels/h {
@@ -1425,7 +1425,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	bits, err := requiredInteger("BitsPerComponent")
 	if err != nil { return err }
 	if width <= 0 || height <= 0 || width > int64(^uint(0)>>1) || height > int64(^uint(0)>>1) ||
-		(bits != 1 && bits != 2 && bits != 4 && bits != 8) {
+		(bits != 1 && bits != 2 && bits != 4 && bits != 8 && bits != 12) {
 		return postScriptLanguageError(ErrRangeCheck, "image dictionary dimensions or bit depth out of range")
 	}
 	if width > raster.DefaultMaxPixels/height {
