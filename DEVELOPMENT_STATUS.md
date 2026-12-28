@@ -1,3 +1,10 @@
+## Increment 5222 — PDF dictionary-key decoy regression coverage (2026-12-28)
+
+- Added a regression fixture to `TestValidatePDFResourceObjectTypes` with repeated `/Length` candidates embedded in comments, nested literal strings, nested dictionaries, arrays, name-valued entries, and hex-string payloads before the valid top-level stream dictionary key.
+- The fixture updates downstream xref offsets and requires complete resource-object validation to accept the legitimate stream dictionary.
+- Status: REGRESSION FIXTURE COMMITTED / EXACT-REVISION GO VALIDATION AND BENCHMARKS PENDING.
+- No Go commands were run in this editing session.
+
 ## Increment 5221 — incremental PDF dictionary-key scanning (2026-12-28)
 
 - `findPDFDictionaryKey` now creates one per-object incremental lexical/dictionary scanner and advances it only as matching key candidates are visited. This removes repeated prefix walks for both syntax-position and top-level key classification.
