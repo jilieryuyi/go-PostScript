@@ -3465,6 +3465,67 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticompo
 	}
 }
 
+func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMultiPixelRowsWithDecode(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		width int
+		want []color.RGBA
+	}{
+		{
+			name: "RGB two-pixel row with reversed red Decode",
+			source: "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource { <000fff800fff0004001234> () } put dup /Decode [1 0 0 1 0 1] put image",
+			width: 2,
+			want: []color.RGBA{
+				{R: 255, G: 255, B: 128, A: 255},
+				{R: 0, G: 0, B: 64, A: 255},
+			},
+		},
+		{
+			name: "DeviceGray three-pixel row with inverted Decode",
+			source: "8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <000800fff01234> () } put dup /Decode [1 0] put image",
+			width: 3,
+			want: []color.RGBA{
+				{R: 255, G: 255, B: 255, A: 255},
+				{R: 128, G: 128, B: 128, A: 255},
+				{R: 0, G: 0, B: 0, A: 255},
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(test.width, 2)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+
+			operations := state.ImageOperations()
+			if len(operations) != 1 { t.Fatalf("image operations = %d; want 1", len(operations)) }
+			for x, want := range test.want {
+				if got := operations[0].Pixels.RGBAAt(x, 0); got != want {
+					t.Errorf("complete row pixel (%d,0) = %+v; want %+v", x, got, want)
+				}
+			}
+			for x := 0; x < test.width; x++ {
+				if got := operations[0].Pixels.RGBAAt(x, 1).A; got != 0 {
+					t.Errorf("incomplete row pixel (%d,1) alpha = %d; want transparent", x, got)
+				}
+			}
+		})
+	}
+}
+
 func TestImageDictionaryProcedureDataSourceRejectsNonStringChunks(t *testing.T) {
 	surface, err := raster.NewSurface(1, 1)
 	if err != nil {
