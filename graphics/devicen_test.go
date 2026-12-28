@@ -166,6 +166,9 @@ func TestSetSeparationColorNoneHasNoEffect(t *testing.T) {
 	}); err != nil { t.Fatalf("None colorant: %v", err) }
 	if called { t.Fatal("None colorant unexpectedly invoked its tint transform") }
 	if got := state.FillColor(); got != before { t.Fatalf("None colorant changed fill color to %+v; want %+v", got, before) }
+	if err := state.DrawImage(1, 1, 8, Identity(), []byte{0xff}); err != nil { t.Fatalf("suppressed image: %v", err) }
+	if err := state.DrawImageMask(1, 1, true, Identity(), []byte{0x80}); err != nil { t.Fatalf("suppressed image mask: %v", err) }
+	if len(state.ImageOperations()) != 0 { t.Fatalf("None colorant recorded %d image operations; want 0", len(state.ImageOperations())) }
 	if err := state.RectFill(0, 0, 2, 2); err != nil { t.Fatal(err) }
 	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) { t.Fatalf("None colorant painted pixel %+v; want transparent untouched pixel", got) }
 }
