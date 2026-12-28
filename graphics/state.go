@@ -739,7 +739,7 @@ func (s *State) ClosePath() error {
 // imageMatrix maps user-space coordinates to image sample space; samples are
 // packed MSB-first and each row is padded to a byte boundary.
 func (s *State) DrawImage(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, nil, false)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, nil, false, nil)
 }
 
 // DrawImageWithDecode paints a grayscale image after applying its PostScript
@@ -751,7 +751,7 @@ func (s *State) DrawImageWithDecode(width, height, bitsPerComponent int, imageMa
 // DrawImageWithDecodeAndInterpolation paints a grayscale image and preserves
 // the PostScript ImageType 1 Interpolate rendering hint in the paint snapshot.
 func (s *State) DrawImageWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, decode, interpolate)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 1, decode, interpolate, nil)
 }
 
 // DrawImageMask paints the current fill color through a one-bit image mask.
@@ -838,7 +838,7 @@ func (s *State) DrawColorImage(width, height int, imageMatrix Matrix, data []byt
 // DrawColorImageBits paints an interleaved RGB image using packed 1-, 2-, 4-,
 // or 8-bit samples. Each scanline is independently byte-aligned.
 func (s *State) DrawColorImageBits(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, nil, false)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, nil, false, nil)
 }
 
 // DrawColorImageBitsWithDecode paints interleaved RGB samples after applying
@@ -850,10 +850,16 @@ func (s *State) DrawColorImageBitsWithDecode(width, height, bitsPerComponent int
 // DrawColorImageBitsWithDecodeAndInterpolation paints interleaved RGB samples
 // and preserves the PostScript ImageType 1 Interpolate rendering hint.
 func (s *State) DrawColorImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool) error {
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, decode, interpolate)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, decode, interpolate, nil)
 }
 
-func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool) error {
+// DrawDeviceNImageBitsWithDecodeAndInterpolation paints packed samples using a DeviceN descriptor.
+func (s *State) DrawDeviceNImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool, descriptor DeviceNColorSpace) error {
+	if len(descriptor.Colorants) == 0 || len(descriptor.Colorants) > 16 || descriptor.TintTransform == nil { return ErrInvalidDeviceNColorants }
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, len(descriptor.Colorants), decode, interpolate, &descriptor)
+}
+
+func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil {
 		return ErrNilSurface
 	}
@@ -920,7 +926,21 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 				// so equivalent Decode mappings quantize consistently.
 				return uint8(math.Round(math.Nextafter(decoded*255, math.Inf(1))))
 			}
-			if channels == 1 {
+			if deviceN != nil {
+				tints := make([]float64, channels)
+				for channel := range tints {
+					offset := bitOffset + int64(channel*bitsPerComponent)
+					byteIndex := int64(y)*rowBytes + offset/8
+					shift := uint(8 - bitsPerComponent - int(offset%8))
+					sample := float64((data[byteIndex] >> shift) & byte(maxSample)) / float64(maxSample)
+					if decode != nil { sample = decode[channel*2] + sample*(decode[channel*2+1]-decode[channel*2]) }
+					if !finite(sample) || sample < 0 || sample > 1 { return ErrInvalidDeviceNTintValues }
+					tints[channel] = sample
+				}
+				converted := State{}
+				if err := converted.SetDeviceNColor(deviceN.Colorants, tints, deviceN.Alternate, deviceN.TintTransform); err != nil { return err }
+				pixels.SetRGBA(x, y, converted.FillColor())
+			} else if channels == 1 {
 				value := sampleAt(0)
 				pixels.SetRGBA(x, y, color.RGBA{R: value, G: value, B: value, A: 255})
 			} else {
