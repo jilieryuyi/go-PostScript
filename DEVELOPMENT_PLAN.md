@@ -6582,3 +6582,18 @@
 - **Status: ROOT PACKAGE-SELECTION ERROR DIAGNOSED / REPOSITORY-WIDE TEST RUNNER ADDED.**
 - **Runner commit:** `279fa0fe2f79992d25465ee12033ae1699574cc9`.
 - **Validation boundary:** Script source committed through GitHub. It was not executed in this session; no Go test or vet pass is claimed. CI is not consulted.
+
+
+## Increment 5241 — fix PDF image-reference validator slice-type mismatch (2026-12-28)
+
+- [x] Trace the reported vet/compiler error at the page-content validation call: `pdfPageImageReferences(page)` returns `[]pdfImageReference`, while the existing validator accepted `[]pdfImageResource`.
+- [x] Extract the token-validation core into `validatePDFImageReferenceTokenNamesContext`, which validates `Do` operands against a page-local set of available XObject names.
+- [x] Keep the existing `[]pdfImageResource` entry point compatible by building its name set and delegating to the shared core.
+- [x] Update page-object validation to reuse the `imageNames` set already built while checking each page's XObject references. This avoids an invalid slice conversion and avoids allocating/copying image payload resources solely to validate names.
+- [x] Add focused tests for known and unknown names, multiple references, missing operands, malformed names, no-op content, and canceled contexts.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, `go test ./render -run TestValidatePDFImageReferenceTokenNamesContext -count=1`, and `go vet ./...` locally from the module root.
+- [ ] Run the full `go test ./... -timeout=300s` after targeted validation passes.
+- **Status: TYPE MISMATCH FIX COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Implementation commit:** `29383ec75d3dc64031ae5694bbb288d4e7f242e4`.
+- **Regression-test commit:** `cd2d309465e35a585eea424a821af3b33eef3ede`.
+- **Validation boundary:** Remote source inspection only; no local Go compiler, test, gofmt, or vet command was executed. CI is not consulted.
