@@ -1,3 +1,14 @@
+## Increment 5176 — avoid hashing absent PDF image alpha planes
+
+- [x] Skip SHA-256 over empty alpha slices in `pdfImageResourceDigestWithColorSpace`; the digest format already excludes alpha bytes when alpha is absent.
+- [x] Apply the same optimization to the uncached image-resource digest fallback in multi-page PDF serialization.
+- [x] Add a regression assertion that opaque RGB image digests remain byte-for-byte compatible with the existing digest-parts contract when the absent alpha digest is zero.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go`, focused PDF image digest and multi-page image tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark opaque/repeated and unique image resource workloads with `-benchmem` to quantify any impact.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `pdfImageResourceDigestWithColorSpace` and uncached image digest fallback; `render/render_test.go`, `TestPDFImageResourceDigestSeparatesDimensionsAndAlphaPresence`.
+- **Validation boundary:** User-reported full tests, vet, and focused PDF image tests passed on the parent revision. No Go command was run in the GitHub editing environment.
+
 ## Increment 5175 — assert both shared and unique PDF image benchmark fixtures
 
 - [x] Make `BenchmarkBuildVectorPagesPDFImageResourceIndex` validate digest cardinality in both workload modes, not only the unique-image branch.
