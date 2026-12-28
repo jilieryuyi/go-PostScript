@@ -1,3 +1,14 @@
+## Increment 5309 — support 12-bit ImageType 1 samples
+
+- [x] Accept the PostScript ImageType 1 BitsPerComponent value 12 in dictionary image parsing and deferred-source continuation validation.
+- [x] Read high-bit-first packed samples across byte boundaries using a shared bit-stream reader.
+- [x] Preserve per-scanline byte alignment and ignore row padding bits for DeviceGray, DeviceRGB, and DeviceN.
+- [x] Normalize 12-bit values over the full 0..4095 sample range and apply per-component Decode before DeviceN TintTransform.
+- [x] Add VM pixel regressions for two-row padded DeviceGray, cross-byte DeviceRGB, two-channel DeviceN, and procedure-backed 12-bit data.
+- [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Boundary:** 12-bit support is for ImageType 1 dictionary images with a single interleaved source; legacy five-operand image and colorimage operators retain their existing bit-depth restrictions.
+
 ## Increment 5308 — render ImageType 1 samples through active DeviceN color spaces
 
 - [x] Infer the active DeviceN color space for ImageType 1 dictionaries when ColorSpace is omitted.
