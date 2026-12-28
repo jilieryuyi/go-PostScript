@@ -4223,6 +4223,31 @@ func TestCurrentColorSpacePreservesSeparationDescriptorFromSource(t *testing.T) 
 	}
 }
 
+func TestCurrentColorSpaceRejectsOpaqueProgrammaticSeparationTransform(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetSeparationColorSpace("OpaqueSpot", graphics.DeviceNAlternateGray, func(tint float64) ([]float64, error) {
+		return []float64{1 - tint}, nil
+	}); err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 128)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("currentcolorspace"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("currentcolorspace error = %v; want %v for an opaque callback", err, ErrRangeCheck)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d; want 0 after rejected query", context.OperandStack.Len())
+	}
+}
+
 func TestCurrentColorSpaceRestoresSeparationDescriptor(t *testing.T) {
 	surface, err := raster.NewSurface(1, 1)
 	if err != nil { t.Fatal(err) }
