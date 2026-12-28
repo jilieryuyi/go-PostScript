@@ -7118,3 +7118,15 @@
 - **Status: END-TO-END FIXTURES ADDED / LOCAL VALIDATION PENDING.** The positive fixture exercises the PDF xref/object table and page-level ColorSpace resource validator; the negative fixture uses a syntactically valid FunctionType 2 dictionary embedded on the page object to isolate the incompatible object-role collision.
 - **Code:** `render/pdf.go`, `render/pdf_devicen_test.go`.
 - **Next:** Expand Colorants dictionary coverage for multiple colorants and shared/indirect definitions, then evaluate safe support for DeviceN Process and MixingHints without silently accepting unimplemented semantics.
+
+
+## Increment 5290 — multi-colorant and indirect Colorants definitions
+
+- [x] Expand the complete PDF fixture to two DeviceN colorants with separate nested Separation Tint Function objects.
+- [x] Exercise two-dimensional primary DeviceN FunctionType 0 samples in the complete PDF object graph.
+- [x] Verify an object-role collision remains rejected when another Colorants entry is valid.
+- [x] Add indirect Colorants Separation-array references and verify both nested Tint Function object numbers are retained.
+- [ ] Add a complete PDF fixture with indirect Colorants Separation arrays and independently allocated Tint Functions.
+- [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
+- **Status: MULTI-COLORANT DIRECT AND INDIRECT PARSER COVERAGE ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** Add the indirect Colorants fixture to the complete PDF object graph and investigate shared Tint Function references across multiple Colorants entries.
