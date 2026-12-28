@@ -1,3 +1,14 @@
+## Increment 5183 — avoid redundant per-page PDF image-resource copies
+
+- [x] Keep the private shallow copy of page records so clearing consumed image slice headers cannot mutate caller-owned page structs.
+- [x] Remove the second full copy of every page's `[]pdfImageResource`: resource discovery only reads the source array and mutates a local struct value before assigning PDF object numbers.
+- [x] Preserve caller immutability and repeat-serialization coverage with `TestBuildVectorPagesPDFDoesNotMutateCallerImageResources`, including pixel bytes and slice-header checks.
+- [ ] Run gofmt, focused caller-immutability and multi-page image-resource tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Re-run `BenchmarkBuildVectorPagesPDFImageResourceIndex` and `BenchmarkBuildVectorPagesPDFCombinedResources` with `-benchmem`; compare 4/64/256-page shared and unique cases to quantify the removed per-reference struct-copy allocations.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, retain private page headers while sharing immutable image-resource arrays read-only.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5182 — bound speculative PDF resource-index allocation
 
 - [x] Cap initial capacity hints for PDF font, ToUnicode, image-object, and shared-resource maps at 1,024 references; maps continue growing normally when documents contain more distinct resources.
