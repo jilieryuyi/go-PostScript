@@ -38766,7 +38766,7 @@ func TestValidatePDFContentObjectNesting(t *testing.T) {
 		{name: "text showing accepts typed literal string", tokens: []string{"BT", "\x00pdf-string:(text)", "Tj", "ET"}},
 		{name: "text showing accepts typed hex string", tokens: []string{"BT", "\x00pdf-string:<74657874>", "Tj", "ET"}},
 		{name: "TJ accepts typed array", tokens: []string{"BT", "\x00pdf-array:[(text) -20 <41>]", "TJ", "ET"}},
-		{name: "double quote accepts operands in order", tokens: []string{"BT", "1", "2", "\x00pdf-string:(text)", "\\"", "ET"}},
+		{name: "double quote accepts operands in order", tokens: []string{"BT", "1", "2", "\x00pdf-string:(text)", "\"", "ET"}},
 		{name: "text spacing missing numeric operand", tokens: []string{"BT", "Tc", "ET"}, wantErr: true},
 		{name: "text spacing rejects name operand", tokens: []string{"BT", "/wide", "Tw", "ET"}, wantErr: true},
 		{name: "text positioning missing operand", tokens: []string{"BT", "10", "Td", "ET"}, wantErr: true},
