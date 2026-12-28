@@ -1730,7 +1730,12 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 				decoded, valid := decodePDFName(data[begin:index])
 				if !valid || len(decoded) == 0 { return nil, index, ErrInvalidOptions }
 				name := string(decoded)
-				for _, existing := range names { if existing == name { return nil, index, ErrInvalidOptions } }
+				if name == "All" { return nil, index, ErrInvalidOptions }
+				if name != "None" {
+					for _, existing := range names {
+						if existing == name { return nil, index, ErrInvalidOptions }
+					}
+				}
 				names = append(names, name)
 			}
 			if len(names) == 0 { return nil, index, ErrInvalidOptions }
