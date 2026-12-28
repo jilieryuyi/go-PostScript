@@ -18,16 +18,18 @@ type pdfImageSamplePlaneReference struct {
 }
 
 type pdfPageImageSampleSet struct {
-	rgbPlanes   map[[32]byte][]pdfImageSamplePlaneReference
-	grayPlanes  map[[32]byte][]pdfImageSamplePlaneReference
-	alphaPlanes map[[32]byte][]pdfImageSamplePlaneReference
+	rgbPlanes    map[[32]byte][]pdfImageSamplePlaneReference
+	grayPlanes   map[[32]byte][]pdfImageSamplePlaneReference
+	alphaPlanes  map[[32]byte][]pdfImageSamplePlaneReference
+	sampleDigests map[*byte][32]byte
 }
 
 func newPDFPageImageSampleSet() *pdfPageImageSampleSet {
 	return &pdfPageImageSampleSet{
 		rgbPlanes:   make(map[[32]byte][]pdfImageSamplePlaneReference),
 		grayPlanes:  make(map[[32]byte][]pdfImageSamplePlaneReference),
-		alphaPlanes: make(map[[32]byte][]pdfImageSamplePlaneReference),
+		alphaPlanes:  make(map[[32]byte][]pdfImageSamplePlaneReference),
+		sampleDigests: make(map[*byte][32]byte),
 	}
 }
 
@@ -63,16 +65,16 @@ func (set *pdfPageImageSampleSet) sharePageContext(ctx context.Context, page *pd
 		image := &page.images[imageIndex]
 		var err error
 		if image.ColorSpace == graphics.ImageColorSpaceGray {
-			image.Gray, image.sampleDigest, err = sharePDFImageSamplePlaneWithDigestContext(
+			image.Gray, image.sampleDigest, err = set.shareSamplePlaneContext(
 				ctx, set.grayPlanes, image.Width, image.Height, image.Gray,
 			)
 		} else {
-			image.RGB, image.sampleDigest, err = sharePDFImageSamplePlaneWithDigestContext(
+			image.RGB, image.sampleDigest, err = set.shareSamplePlaneContext(
 				ctx, set.rgbPlanes, image.Width, image.Height, image.RGB,
 			)
 		}
 		if err != nil { return err }
-		image.Alpha, image.alphaDigest, err = sharePDFImageSamplePlaneWithDigestContext(
+		image.Alpha, image.alphaDigest, err = set.shareSamplePlaneContext(
 			ctx, set.alphaPlanes, image.Width, image.Height, image.Alpha,
 		)
 		if err != nil { return err }
@@ -126,6 +128,33 @@ func pdfSamplePlanesEqualContext(ctx context.Context, left, right []byte) (bool,
 	return true, nil
 }
 
+// shareSamplePlaneContext memoizes the digest of each exact sample backing
+// buffer. Page resources can refer to the same immutable plane more than once;
+// hashing it once is sufficient even when the plane participates in separate
+// RGB, Gray, or alpha indexes.
+func (set *pdfPageImageSampleSet) shareSamplePlaneContext(ctx context.Context, index map[[32]byte][]pdfImageSamplePlaneReference, width, height int, samples []byte) ([]byte, [32]byte, error) {
+	if err := pdfSamplePlaneContextError(ctx); err != nil {
+		return nil, [32]byte{}, err
+	}
+	if len(samples) == 0 {
+		return sharePDFImageSamplePlaneWithDigestContext(ctx, index, width, height, samples)
+	}
+	if set.sampleDigests == nil {
+		set.sampleDigests = make(map[*byte][32]byte)
+	}
+	key := &samples[0]
+	digest, ok := set.sampleDigests[key]
+	if !ok {
+		var err error
+		digest, err = pdfSamplePlaneDigestContext(ctx, samples)
+		if err != nil {
+			return nil, [32]byte{}, err
+		}
+		set.sampleDigests[key] = digest
+	}
+	return sharePDFImageSamplePlaneWithKnownDigestContext(ctx, index, width, height, samples, digest)
+}
+
 // sharePDFImageSamplePlaneWithDigestContext returns the canonical sample slice
 // and digest, checking cancellation at bounded intervals during hashing and
 // collision verification.
@@ -133,6 +162,11 @@ func sharePDFImageSamplePlaneWithDigestContext(ctx context.Context, index map[[3
 	if err := pdfSamplePlaneContextError(ctx); err != nil { return nil, [32]byte{}, err }
 	sampleDigest, err := pdfSamplePlaneDigestContext(ctx, samples)
 	if err != nil { return nil, [32]byte{}, err }
+	return sharePDFImageSamplePlaneWithKnownDigestContext(ctx, index, width, height, samples, sampleDigest)
+}
+
+func sharePDFImageSamplePlaneWithKnownDigestContext(ctx context.Context, index map[[32]byte][]pdfImageSamplePlaneReference, width, height int, samples []byte, sampleDigest [32]byte) ([]byte, [32]byte, error) {
+	if err := pdfSamplePlaneContextError(ctx); err != nil { return nil, [32]byte{}, err }
 	if len(samples) == 0 { return samples, sampleDigest, nil }
 	digest := pdfImageResourceDigestParts(width, height, false, sampleDigest, [32]byte{})
 	for _, existing := range index[digest] {
@@ -157,6 +191,7 @@ func (set *pdfPageImageSampleSet) release() {
 	set.rgbPlanes = nil
 	set.grayPlanes = nil
 	set.alphaPlanes = nil
+	set.sampleDigests = nil
 }
 
 // sharePDFPageImageSamples retains the batch helper used by tests and callers
