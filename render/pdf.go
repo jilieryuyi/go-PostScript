@@ -4527,11 +4527,11 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	// The total number of page image references is a safe upper bound for
 	// distinct image objects. Pre-size the two hot indexes so unique-image
 	// documents do not repeatedly grow and rehash them during discovery.
-	sharedImages := make(map[[32]byte]int, imageResourceCount)
-	imageCollisions := make(map[[32]byte][]int)
+	sharedImages := make(map[[32]byte]pdfImageResource, imageResourceCount)
+	imageCollisions := make(map[[32]byte][]pdfImageResource)
 	imageObjects := make(map[int]pdfImageResource, imageResourceCount)
-	sharedSoftMasks := make(map[[32]byte]int)
-	softMaskCollisions := make(map[[32]byte][]int)
+	sharedSoftMasks := make(map[[32]byte]pdfImageResource)
+	softMaskCollisions := make(map[[32]byte][]pdfImageResource)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry, fontReferenceCount)
 	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, fontReferenceCount)
 	// ToUnicode CMaps are independent PDF stream objects. Deduplicate them
@@ -4719,19 +4719,20 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			digest = pdfImageRenderingDigest(digest, image.Interpolate)
 			var existingImage pdfImageResource
 			imageShared := false
-			if candidateObject, ok := sharedImages[digest]; ok {
-				candidate, exists := imageObjects[candidateObject]
-				if !exists {
-					return nil, fmt.Errorf("render: missing indexed PDF image object %d: %w", candidateObject, ErrInvalidOptions)
-				}
+			if candidate, ok := sharedImages[digest]; ok {
 				if equal, compareErr := pdfImageResourcesEqualContext(ctx, candidate, image); compareErr != nil {
 					return nil, fmt.Errorf("render: compare PDF image resources: %w", compareErr)
 				} else if equal {
 					existingImage, imageShared = candidate, true
-				} else if object, found, err := findPDFImageResourceObjectContext(ctx, imageCollisions[digest], imageObjects, image); err != nil {
-					return nil, fmt.Errorf("render: compare colliding PDF image resources: %w", err)
-				} else if found {
-					existingImage, imageShared = imageObjects[object], true
+				} else {
+					for candidateIndex, collision := range imageCollisions[digest] {
+						if candidateIndex > 0 && candidateIndex&63 == 0 && ctx != nil {
+							if err := ctx.Err(); err != nil { return nil, err }
+						}
+						equal, compareErr := pdfImageResourcesEqualContext(ctx, collision, image)
+						if compareErr != nil { return nil, fmt.Errorf("render: compare colliding PDF image resources: %w", compareErr) }
+						if equal { existingImage, imageShared = collision, true; break }
+					}
 				}
 			}
 			if imageShared {
@@ -4745,10 +4746,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 						image.Width, image.Height, true, sha256.Sum256(nil), alphaDigest,
 					)
 					maskShared := false
-					if candidateImageObject, ok := sharedSoftMasks[maskDigest]; ok {
-						candidate, exists := imageObjects[candidateImageObject]
-						if !exists || candidate.SoftMaskObjectNumber == 0 {
-							return nil, fmt.Errorf("render: missing indexed PDF soft-mask image object %d: %w", candidateImageObject, ErrInvalidOptions)
+					if candidate, ok := sharedSoftMasks[maskDigest]; ok {
+						if candidate.SoftMaskObjectNumber == 0 {
+							return nil, fmt.Errorf("render: missing indexed PDF soft-mask object: %w", ErrInvalidOptions)
 						}
 						if equal, compareErr := pdfSoftMaskResourcesEqualContext(ctx, pdfSoftMaskReference{
 							width: candidate.Width, height: candidate.Height, alpha: candidate.Alpha,
@@ -4757,29 +4757,34 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 						} else if equal {
 							image.SoftMaskObjectNumber = candidate.SoftMaskObjectNumber
 							maskShared = true
-						} else if object, found, err := findPDFSoftMaskResourceObjectContext(
-							ctx, softMaskCollisions[maskDigest], imageObjects, image.Width, image.Height, image.Alpha,
-						); err != nil {
-							return nil, fmt.Errorf("render: compare colliding PDF soft-mask resources: %w", err)
-						} else if found {
-							image.SoftMaskObjectNumber = object
-							maskShared = true
+						} else {
+							for candidateIndex, collision := range softMaskCollisions[maskDigest] {
+								if candidateIndex > 0 && candidateIndex&63 == 0 && ctx != nil {
+									if err := ctx.Err(); err != nil { return nil, err }
+								}
+								if collision.SoftMaskObjectNumber == 0 { return nil, ErrInvalidOptions }
+								equal, compareErr := pdfSoftMaskResourcesEqualContext(ctx, pdfSoftMaskReference{
+									width: collision.Width, height: collision.Height, alpha: collision.Alpha,
+								}, image.Width, image.Height, image.Alpha)
+								if compareErr != nil { return nil, fmt.Errorf("render: compare colliding PDF soft-mask resources: %w", compareErr) }
+								if equal { image.SoftMaskObjectNumber = collision.SoftMaskObjectNumber; maskShared = true; break }
+							}
 						}
 					}
 					if !maskShared {
 						image.SoftMaskObjectNumber = nextObject
 						nextObject++
 						if _, exists := sharedSoftMasks[maskDigest]; exists {
-							softMaskCollisions[maskDigest] = append(softMaskCollisions[maskDigest], image.ObjectNumber)
+							softMaskCollisions[maskDigest] = append(softMaskCollisions[maskDigest], image)
 						} else {
-							sharedSoftMasks[maskDigest] = image.ObjectNumber
+							sharedSoftMasks[maskDigest] = image
 						}
 					}
 				}
 				if _, exists := sharedImages[digest]; exists {
-					imageCollisions[digest] = append(imageCollisions[digest], image.ObjectNumber)
+					imageCollisions[digest] = append(imageCollisions[digest], image)
 				} else {
-					sharedImages[digest] = image.ObjectNumber
+					sharedImages[digest] = image
 				}
 				imageObjects[image.ObjectNumber] = image
 			}
