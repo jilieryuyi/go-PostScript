@@ -482,3 +482,55 @@ func TestCore14SymbolicEncodingsHaveAFMMetrics(t *testing.T) {
 		})
 	}
 }
+
+// TestSymbolEncodingGlyphNamesDecodeToUnicode verifies Unicode extraction for
+// every semantic glyph in the built-in Symbol encoding. Composite construction
+// pieces intentionally have no standalone Unicode character.
+func TestSymbolEncodingGlyphNamesDecodeToUnicode(t *testing.T) {
+	constructionGlyphs := map[string]bool{
+		"radicalex": true, "arrowvertex": true, "arrowhorizex": true,
+		"parenlefttp": true, "parenleftex": true, "parenleftbt": true,
+		"bracketlefttp": true, "bracketleftex": true, "bracketleftbt": true,
+		"bracelefttp": true, "braceleftmid": true, "braceleftbt": true, "braceex": true,
+		"integraltp": true, "integralex": true, "integralbt": true,
+		"parenrighttp": true, "parenrightex": true, "parenrightbt": true,
+		"bracketrighttp": true, "bracketrightex": true, "bracketrightbt": true,
+		"bracerighttp": true, "bracerightmid": true, "bracerightbt": true,
+	}
+	for code, name := range symbolEncodingGlyphNames {
+		if _, ok := GlyphNameUnicodeSequenceForFont("Symbol", name); ok {
+			continue
+		}
+		if !constructionGlyphs[name] {
+			t.Errorf("Symbol code 0x%02X glyph %q has no Unicode mapping and is not a construction component", code, name)
+		}
+	}
+	for name, want := range map[string]rune{
+		"asteriskmath": '\\u2217',
+		"minute": '\\u2032',
+		"club": '\\u2663',
+		"diamond": '\\u2666',
+		"heart": '\\u2665',
+		"spade": '\\u2660',
+		"second": '\\u2033',
+		"carriagereturn": '\\u21b5',
+		"aleph": '\\u2135',
+		"Ifraktur": '\\u2111',
+		"Rfraktur": '\\u211c',
+		"weierstrass": '\\u2118',
+		"registerserif": '\\u00ae',
+		"copyrightserif": '\\u00a9',
+		"trademarkserif": '\\u2122',
+		"dotmath": '\\u22c5',
+		"angleleft": '\\u2329',
+		"registersans": '\\u00ae',
+		"copyrightsans": '\\u00a9',
+		"trademarksans": '\\u2122',
+		"angleright": '\\u232a',
+	} {
+		got, ok := GlyphNameUnicodeForFont("Symbol", name)
+		if !ok || got != want {
+			t.Errorf("Symbol glyph %q = %U, %v; want %U", name, got, ok, want)
+		}
+	}
+}
