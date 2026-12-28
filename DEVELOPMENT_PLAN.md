@@ -8,6 +8,7 @@
 - [ ] Run gofmt, focused graphics/VM tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No test, vet, or formatting pass is claimed.
 - **Boundary:** only name-object colorants, the bounded arithmetic TintTransform subset, and DeviceGray/RGB/CMYK alternate spaces are supported; string colorant names, arbitrary PostScript procedures, CIE alternate spaces, and device-specific direct spot-color output remain unsupported.
+- **Reference:** Adobe PostScript Language Reference, third edition, section 4.8.4, DeviceN Color Spaces: four-element array syntax, ordered tint operands, n-to-m TintTransform contract, and prohibition of `/All` and `/None` colorant names.
 
 ## Increment 5306 — implement the special Separation /None no-output semantics
 
