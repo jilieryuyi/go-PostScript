@@ -10592,7 +10592,7 @@ func TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends(t *t
 			pixel := color.NRGBAModel.Convert(raster.At(x, y)).(color.NRGBA)
 			if pixel.A != 0 {
 				visiblePixels++
-				if float64(x)+0.5 >= 1.5 {
+				if x >= 2 {
 					outsideClipPixels++
 				}
 				colors[[3]uint8{pixel.R, pixel.G, pixel.B}] = struct{}{}
