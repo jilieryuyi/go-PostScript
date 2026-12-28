@@ -5875,3 +5875,11 @@
 - **Status: IMPLEMENTATION AND STRESS REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** `render/pdf.go`, `newPDFSyntaxPositionScanner` and `findPDFStreamStart`; `render/context_cancel_test.go`, `TestPDFStreamKeywordSearchSkipsLiteralStringDecoy`.
 - **Validation:** Go formatting, focused stream-token regressions, full tests, vet, and a local benchmark comparison remain pending; no hosted CI checks are used.
+
+## Increment 5219 — require EOL before blocking later PDF stream candidates
+
+- Corrected the incremental syntax scanner's payload-boundary guard: a top-level `stream` token blocks later candidates only when it is immediately followed by CR, LF, or CRLF. A standalone token followed by ordinary syntax is not a stream-data opener and must not hide the actual later operator.
+- Extended the nested-dictionary decoy regression with a top-level non-EOL `stream` token between the dictionary and the actual stream operator. The fixture also retains its nested-dictionary decoy and repairs xref offsets for both insertions.
+- **Status: BOUNDARY FIX AND REGRESSION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `newPDFSyntaxPositionScanner`; `render/context_cancel_test.go`, `TestPDFStreamKeywordSearchSkipsNestedDictionaryDecoy`.
+- **Validation:** Run gofmt, focused PDF stream-token tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` locally. No Go commands or hosted CI checks were run in this session.
