@@ -1664,6 +1664,22 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			if len(operands) != 3 || !allPDFNumberOperandsInRange(operands, 0, 1) {
 				return ErrInvalidOptions
 			}
+		case "SC", "sc":
+			if len(operands) == 0 || !allPDFNumberOperands(operands) {
+				return ErrInvalidOptions
+			}
+		case "SCN", "scn":
+			if len(operands) == 0 {
+				return ErrInvalidOptions
+			}
+			for index, operand := range operands {
+				if validPDFNumberToken(operand) {
+					continue
+				}
+				if index != len(operands)-1 || !isPDFNameOperand(operand) {
+					return ErrInvalidOptions
+				}
+			}
 		case "K", "k":
 			if len(operands) != 4 || !allPDFNumberOperandsInRange(operands, 0, 1) {
 				return ErrInvalidOptions
