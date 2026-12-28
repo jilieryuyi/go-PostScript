@@ -8348,13 +8348,13 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 					copy(mutated[entryAt:entryAt+10], fmt.Sprintf("%010d", mutatedOffsets[objectNumber]))
 				}
 			}
-			startXRefMarker := []byte("startxref\\n")
+			startXRefMarker := []byte("startxref\n")
 			startXRefAt := bytes.Index(mutated, startXRefMarker)
 			if startXRefAt < 0 {
 				t.Fatal("mutated PDF has no startxref marker")
 			}
 			startXRefValueAt := startXRefAt + len(startXRefMarker)
-			startXRefEnd := bytes.IndexByte(mutated[startXRefValueAt:], '\\n') + startXRefValueAt
+			startXRefEnd := bytes.IndexByte(mutated[startXRefValueAt:], '\n') + startXRefValueAt
 			oldStartXRef := string(mutated[startXRefValueAt:startXRefEnd])
 			copy(mutated[startXRefValueAt:startXRefEnd], fmt.Sprintf("%0*d", len(oldStartXRef), xrefOffset+shift))
 			if err := validatePDFResourceObjectTypesContext(nil, mutated, mutatedOffsets, resources, xrefOffset+shift, payloads); !errors.Is(err, ErrInvalidOptions) {
@@ -14135,7 +14135,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	}{
 		{name: "escaped parentheses", value: `/Custom (escaped \( and \) delimiters)`},
 		{name: "escaped backslash", value: `/Custom (escaped \\\\ backslash)`},
-		{name: "escaped LF continuation", value: "/Custom (line\\ncontinued)"},
+		{name: "escaped LF continuation", value: "/Custom (line\ncontinued)"},
 		{name: "escaped CR continuation", value: "/Custom (line\\rcontinued)"},
 		{name: "escaped CRLF continuation", value: "/Custom (line\\r\ncontinued)"},
 	}
@@ -14378,7 +14378,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeInHexString, fontTypeInHexStringOffsets, resources, len(fontTypeInHexString)); err == nil {
 		t.Fatal("font type bytes inside a hexadecimal string were accepted as a dictionary token")
 	}
-	fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (escaped \\\n /Type /Font) /Type /Pages /Subtype")
+	fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (escaped \\n /Type /Font) /Type /Pages /Subtype")
 	if err := validatePDFResourceObjectTypes(fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets, resources, len(fontTypeInEscapedLineContinuation)); err == nil {
 		t.Fatal("font type text after an escaped line continuation was accepted as a dictionary token")
 	}
