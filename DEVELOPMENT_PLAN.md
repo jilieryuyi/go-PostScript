@@ -6472,3 +6472,15 @@
 - **Status: CURRENT MAIN SOURCE RECONCILED WITH REPORTED PRE-FIX DIAGNOSTICS / USER LOCAL VALIDATION STILL REQUIRED.**
 - **Required local sync:** `git fetch origin && git pull --ff-only origin main`; then verify `git rev-parse HEAD` equals the current main SHA before rerunning `gofmt` and `go vet`. Do not reset or discard local modifications.
 - **Validation boundary:** This session inspected GitHub source and commit patches but did not execute the Go compiler or vet against the complete repository. No Go validation pass is claimed; CI is not consulted.
+
+## Increment 5214 — replace malformed repeated-page benchmark with balanced implementation (2026-12-28)
+
+- [x] Re-read the current `main` benchmark and confirmed the parser failure is inside `BenchmarkPDFPageImageSampleSetRepeatedPages`, immediately before the next test declaration.
+- [x] Replaced the entire benchmark function body (not just individual braces) with a clean, structurally balanced implementation retaining all four cases: RGB/Gray crossed with shared/distinct-equal backing buffers.
+- [x] Preserved 32 pages, 128×128 dimensions, deterministic sample initialization, allocation reporting, byte accounting, per-page image construction, `sharePageContext` calls, and per-iteration `set.release()`.
+- [x] Kept the benchmark's iteration scope open until after `set.release()`, then closed the `b.Run` callback and both outer sub-benchmark loops in their correct order.
+- [ ] Run `gofmt -w render/render_test.go` on this revision and rerun the reported package tests / vet.
+- **Status: BENCHMARK FUNCTION REWRITTEN AND COMMITTED / LOCAL GO PARSE AND FORMAT VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkPDFPageImageSampleSetRepeatedPages`.
+- **Commit:** `c60ad9cbc1c6f8d498e7234cc915ba471fc02cc9`.
+- **Validation boundary:** GitHub source retrieval confirms the rewritten function has the intended nesting, but this session cannot execute `gofmt`, `go test`, or `go vet`. Do not treat the previous brace-count check as a substitute for Go parsing. CI is not consulted.
