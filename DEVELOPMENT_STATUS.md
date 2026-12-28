@@ -1,3 +1,11 @@
+## Increment 5265 — PDF graphics/path/color/compatibility validation (2026-12-28)
+
+- Added exact operand checks for common graphics and path operators, RGB/CMYK component ranges, dash arrays, marked-content/resource names, and Type 3 d0/d1.
+- Added BX/EX compatibility nesting and handling for unknown extension operators inside compatibility sections.
+- Added structural and PDF-builder regression coverage for invalid arity, values, and compatibility delimiters.
+- Status: IMPLEMENTED / LOCAL GO 1.26 FORMATTING, TESTS, AND VET PENDING. No local pass is claimed.
+- Next: Audit variable-arity color operators and resource resolution in compatibility sections.
+
 ## Increment 5264 — PDF content-stream operand boundaries (2026-12-28)
 
 - Added operator-delimited operand collection to prevent text operators from borrowing values across prior operators.
