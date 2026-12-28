@@ -1962,6 +1962,39 @@ func operatorCurrentColorSpace(context *ExecutionContext) error {
 	if err != nil {
 		return err
 	}
+	if descriptor, ok := state.CurrentDeviceNColorSpace(); ok {
+		var alternate string
+		switch descriptor.Alternate {
+		case graphics.DeviceNAlternateGray: alternate = "DeviceGray"
+		case graphics.DeviceNAlternateRGB: alternate = "DeviceRGB"
+		case graphics.DeviceNAlternateCMYK: alternate = "DeviceCMYK"
+		default: return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered an unsupported DeviceN alternate space")
+		}
+		if !descriptor.TintProgramAvailable { return postScriptLanguageError(ErrRangeCheck, "currentcolorspace cannot serialize a programmatic DeviceN transform without a PostScript procedure") }
+		if len(descriptor.TintProgram) > separationTintProcedureStepLimit { return ErrExecutionLimit }
+		procedure := make([]psobject.Object, 0, len(descriptor.TintProgram))
+		for _, instruction := range descriptor.TintProgram {
+			if instruction.IsNumber {
+				if math.IsNaN(instruction.Number) || math.IsInf(instruction.Number, 0) { return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered a non-finite DeviceN TintTransform number") }
+				procedure = append(procedure, psobject.Object{Kind: psobject.RealKind, Value: instruction.Number})
+				continue
+			}
+			switch instruction.Operator {
+			case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt":
+				procedure = append(procedure, psobject.Object{Kind: psobject.NameKind, Value: instruction.Operator, Executable: true})
+			default: return postScriptLanguageError(ErrRangeCheck, "currentcolorspace encountered an invalid DeviceN TintTransform instruction")
+			}
+		}
+		names := make([]psobject.Object, len(descriptor.Colorants))
+		for i, colorant := range descriptor.Colorants { names[i] = psobject.Object{Kind: psobject.LiteralNameKind, Value: colorant} }
+		array := psobject.ArrayFrom([]psobject.Object{
+			{Kind: psobject.LiteralNameKind, Value: "DeviceN"},
+			{Kind: psobject.ArrayKind, Value: psobject.ArrayFrom(names)},
+			{Kind: psobject.LiteralNameKind, Value: alternate},
+			{Kind: psobject.ProcedureKind, Children: procedure},
+		})
+		return context.OperandStack.Push(psobject.Object{Kind: psobject.ArrayKind, Value: array})
+	}
 	if descriptor, ok := state.CurrentSeparationColorSpace(); ok {
 		var alternate string
 		switch descriptor.Alternate {
@@ -2025,14 +2058,21 @@ const separationTintProcedureStackLimit = 32
 // evaluateSeparationTintProcedure intentionally implements a small, pure
 // arithmetic subset. It never dispatches through systemdict or the host VM.
 func evaluateSeparationTintProcedure(procedure psobject.Object, tint float64) ([]float64, error) {
+	return evaluateDeviceNTintProcedure(procedure, []float64{tint})
+}
+
+// evaluateDeviceNTintProcedure executes the bounded pure arithmetic subset
+// with one initial operand for each declared DeviceN colorant.
+func evaluateDeviceNTintProcedure(procedure psobject.Object, tints []float64) ([]float64, error) {
 	if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil {
-		return nil, postScriptLanguageError(ErrTypeCheck, "Separation TintTransform must be a readable procedure")
+		return nil, postScriptLanguageError(ErrTypeCheck, "DeviceN TintTransform must be a readable procedure")
 	}
 	if len(procedure.Children) > separationTintProcedureStepLimit {
 		return nil, ErrExecutionLimit
 	}
+	if len(tints) == 0 || len(tints) > 16 { return nil, postScriptLanguageError(ErrRangeCheck, "DeviceN TintTransform input arity is invalid") }
 	stack := make([]float64, 0, separationTintProcedureStackLimit)
-	stack = append(stack, tint)
+	stack = append(stack, tints...)
 	for _, instruction := range procedure.Children {
 		switch instruction.Kind {
 		case psobject.IntegerKind, psobject.RealKind:
@@ -2128,6 +2168,56 @@ func operatorSetColorSpace(context *ExecutionContext) error {
 		_, _ = stack.Pop()
 		return nil
 	}
+	if len(entries) == 4 && (entries[0].Kind == psobject.NameKind || entries[0].Kind == psobject.LiteralNameKind) && entries[0].Value == "DeviceN" {
+		if entries[1].Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, "DeviceN colorants must be an array of names") }
+		namesArray, ok := entries[1].Value.(*psobject.Array)
+		if !ok || namesArray == nil { return postScriptLanguageError(ErrTypeCheck, "malformed DeviceN colorant array") }
+		names, err := namesArray.Values()
+		if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+		if len(names) == 0 || len(names) > 16 { return postScriptLanguageError(ErrRangeCheck, "DeviceN requires between 1 and 16 colorants") }
+		colorants := make([]string, len(names))
+		seen := make(map[string]struct{}, len(names))
+		for i, nameObject := range names {
+			if nameObject.Kind != psobject.NameKind && nameObject.Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "DeviceN colorant names must be names") }
+			name, ok := nameObject.Value.(string)
+			if !ok || name == "" || name == "All" || name == "None" { return postScriptLanguageError(ErrRangeCheck, "invalid DeviceN colorant name") }
+			if _, exists := seen[name]; exists { return postScriptLanguageError(ErrRangeCheck, "duplicate DeviceN colorant name") }
+			seen[name] = struct{}{}
+			colorants[i] = name
+		}
+		if entries[2].Kind != psobject.NameKind && entries[2].Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "DeviceN alternate space must be a name") }
+		alternateName, ok := entries[2].Value.(string)
+		if !ok { return postScriptLanguageError(ErrTypeCheck, "malformed DeviceN alternate space") }
+		var alternate graphics.DeviceNAlternateSpace
+		switch alternateName {
+		case "DeviceGray": alternate = graphics.DeviceNAlternateGray
+		case "DeviceRGB": alternate = graphics.DeviceNAlternateRGB
+		case "DeviceCMYK": alternate = graphics.DeviceNAlternateCMYK
+		default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported DeviceN alternate space /%s", alternateName))
+		}
+		procedure := entries[3]
+		if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "DeviceN TintTransform must be a procedure") }
+		if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
+		program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
+		for _, instruction := range procedure.Children {
+			if instruction.Kind == psobject.IntegerKind || instruction.Kind == psobject.RealKind {
+				number, ok := numeric(instruction)
+				if !ok || math.IsNaN(number) || math.IsInf(number, 0) { return postScriptLanguageError(ErrTypeCheck, "TintTransform contains an invalid number") }
+				program = append(program, graphics.SeparationTintInstruction{Number: number, IsNumber: true})
+				continue
+			}
+			name, ok := instruction.Value.(string)
+			if instruction.Kind != psobject.NameKind || !instruction.Executable || !ok { return postScriptLanguageError(ErrTypeCheck, "TintTransform contains an unsupported object") }
+			switch name { case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt": default: return postScriptLanguageError(ErrUndefined, fmt.Sprintf("TintTransform operator %q is not permitted", name)) }
+			program = append(program, graphics.SeparationTintInstruction{Operator: name})
+		}
+		state, err := graphicsState(context, "setcolorspace")
+		if err != nil { return err }
+		transform := func(tints []float64) ([]float64, error) { return evaluateDeviceNTintProcedure(procedure, tints) }
+		if err := state.SetDeviceNColorSpaceProgram(colorants, alternate, transform, program, true); err != nil { return postScriptLanguageError(ErrRangeCheck, err.Error()) }
+		_, _ = stack.Pop()
+		return nil
+	}
 	if len(entries) != 4 { return postScriptLanguageError(ErrRangeCheck, "Separation color-space array must contain four elements") }
 	if entries[0].Kind != psobject.NameKind && entries[0].Kind != psobject.LiteralNameKind {
 		return postScriptLanguageError(ErrTypeCheck, "Separation color-space tag must be a name")
@@ -2188,7 +2278,9 @@ func operatorSetColor(context *ExecutionContext) error {
 	stack:=context.OperandStack
 	state,err:=graphicsState(context,"setcolor"); if err!=nil { return err }
 	count := 0
-	if _, isSeparation := state.CurrentSeparationColorSpace(); isSeparation {
+	if descriptor, isDeviceN := state.CurrentDeviceNColorSpace(); isDeviceN {
+		count = len(descriptor.Colorants)
+	} else if _, isSeparation := state.CurrentSeparationColorSpace(); isSeparation {
 		count = 1
 	} else {
 		switch state.CurrentDeviceColorSpace() {
