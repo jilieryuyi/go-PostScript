@@ -3,11 +3,11 @@
 - [x] Treat an empty string returned by a procedure-backed ImageType 1 data source as end-of-data instead of scheduling the procedure again.
 - [x] Decode only complete scanlines; discard an incomplete final scanline and leave all unavailable rows transparent.
 - [x] Preserve the declared image dimensions and placement for partial image snapshots.
-- [x] Add VM tests for immediate EOF, complete-row EOF, and EOF in the middle of a row.
+- [x] Add VM tests for immediate EOF, complete-row EOF, EOF in the middle of a row, and 12-bit scanline alignment.
+- [x] Apply the same complete-row EOF behavior to procedure-backed one-bit imagemask sources.
 - [x] Preserve normal exact-byte-count behavior when the procedure supplies all required bytes.
 - [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- [x] Apply the same complete-row EOF behavior to procedure-backed one-bit imagemask sources.
 - **Boundary:** Premature EOF in MultipleDataSources remains unsupported.
 
 ## Increment 5311 — repair deferred DeviceCMYK image continuation
