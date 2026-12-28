@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5216: exercise nested and continued PDF literal-string decoys
+
+- Corrected the PDF stream-token decoy fixture to include actual nested parentheses, escaped parentheses, and a backslash-CRLF line continuation.
+- The previous fixture escaped both parentheses and did not truly test nested depth; the revised case verifies all three lexical forms through complete resource validation.
+- Test-only change; no production conversion behavior changed.
+- Exact-revision gofmt, focused tests, full tests, and vet remain pending.
+
 ## 2026-12-28 — Increment 5215: remove redundant PDF literal-string pre-scan
 
 - Eliminated a repeated prefix scan for each stream candidate by relying on the existing syntax scanner's literal-string state handling.
