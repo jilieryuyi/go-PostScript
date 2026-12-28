@@ -968,7 +968,9 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 	top, bottom := math.Max(float64(bounds.Min.Y), math.Floor(minY)), math.Min(float64(bounds.Max.Y-1), math.Ceil(maxY)-1)
 
 	colorSpace := ImageColorSpaceGray
-	if channels == 3 {
+	if channels == 3 || deviceN != nil {
+		// DeviceN samples have already passed through their alternate space
+		// and are stored as converted RGB pixels in the image snapshot.
 		colorSpace = ImageColorSpaceRGB
 	}
 	operation := ImageOperation{
