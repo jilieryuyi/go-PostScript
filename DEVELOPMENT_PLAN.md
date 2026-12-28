@@ -1,3 +1,12 @@
+## Increment 5325 — verify rotated non-uniform image transforms across backends
+
+- [x] Add an independent EPS fixture combining a quarter-turn with unequal axis scales.
+- [x] Assert the SVG affine matrix against the inverse image matrix plus SVG Y-axis normalization.
+- [x] Assert the PDF image matrix, including source-sample scaling, against explicit expected components and the SVG-derived matrix.
+- [x] Verify PNG/JPEG decode and raster agreement, SVG embedded grayscale samples, and PDF grayscale image samples.
+- [ ] Run the focused test and render package/full Go 1.26 validation.
+- **Status: CROSS-BACKEND ROTATION/SCALE REGRESSION ADDED / LOCAL VALIDATION PENDING.** No runtime pass is claimed.
+
 ## Increment 5324 — enforce source-identified SVG translation direction
 
 - [x] Tighten the two-image EPS SVG regression to require the second source image's signed X-translation delta to be +2, not merely an absolute displacement of two units.
