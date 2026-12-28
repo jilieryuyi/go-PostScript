@@ -1822,8 +1822,11 @@ func parsePDFColorSpaceFunctionReferenceArrayContext(ctx context.Context, body [
 	}
 }
 
-func validatePDFType3TintFunctionContext(ctx context.Context, body []byte) error {
+func validatePDFType3TintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
+	if len(body) > 1<<20 || outputComponents < 1 || outputComponents > 16 { return ErrInvalidOptions }
+	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
 	readNumbers:=func(key string)([]float64,bool,error){
+		if countPDFDictionaryKeys(body,key)>1{return nil,false,ErrInvalidOptions}
 		start,found:=findUniquePDFDictionaryValueStart(body,key);if !found{return nil,false,nil}
 		values,end,err:=parsePDFColorSpaceFunctionNumberArrayContext(ctx,body,start);if err!=nil{return nil,true,err}
 		end,err=skipPDFTriviaContext(ctx,body,end,len(body));if err!=nil||end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return nil,true,ErrInvalidOptions}
@@ -1836,6 +1839,13 @@ func validatePDFType3TintFunctionContext(ctx context.Context, body []byte) error
 	bounds,found,err:=readNumbers("Bounds");if err!=nil||!found||len(bounds)!=len(functions)-1{return ErrInvalidOptions}
 	for index,value:=range bounds{if value<=domain[0]||value>=domain[1]||index>0&&value<=bounds[index-1]{return ErrInvalidOptions}}
 	encode,found,err:=readNumbers("Encode");if err!=nil||!found||len(encode)!=len(functions)*2{return ErrInvalidOptions}
+	rangeValues,rangeFound,err:=readNumbers("Range")
+	if err!=nil{return err}
+	if rangeFound {
+		if len(rangeValues)!=outputComponents*2{return ErrInvalidOptions}
+		for index:=0;index<len(rangeValues);index+=2{if rangeValues[index]>rangeValues[index+1]{return ErrInvalidOptions}}
+	}
+	if countPDFDictionaryKeys(body,"Functions")!=1{return ErrInvalidOptions}
 	return nil
 }
 
@@ -2319,6 +2329,10 @@ func validatePDFType4CalculatorTintFunctionContext(ctx context.Context, body []b
 }
 
 func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []byte, alternateComponents ...int) error {
+	components := 1
+	if len(alternateComponents) > 0 && alternateComponents[0] > 0 {
+		components = alternateComponents[0]
+	}
 	start, found := findUniquePDFDictionaryValueStart(body, "FunctionType")
 	if !found || start >= len(body) { return ErrInvalidOptions }
 	end := start
@@ -2327,10 +2341,8 @@ func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []
 	switch string(body[start:end]) {
 	case "0": return validatePDFType0SampledTintFunctionContext(ctx,body,components)
 	case "4": return validatePDFType4CalculatorTintFunctionContext(ctx,body,components)
-	case "3": return validatePDFType3TintFunctionContext(ctx,body)
+	case "3": return validatePDFType3TintFunctionContext(ctx,body,components)
 	case "2":
-		components:=1
-		if len(alternateComponents)>0&&alternateComponents[0]>0{components=alternateComponents[0]}
 		return validatePDFType2TintFunctionContext(ctx,body,components)
 	default: return ErrInvalidOptions
 	}
