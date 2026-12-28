@@ -1,3 +1,17 @@
+## Increment 5206 — raster PDF canonical resource reuse across page sequences
+
+- [x] Add a six-page raster PDF regression with four distinct normalized RGB payloads and two distinct alpha planes.
+- [x] Exercise exact image repeats after intervening distinct resources, proving the digest index finds the correct canonical image.
+- [x] Exercise shared-alpha candidates across distinct RGB images and later pages, proving soft-mask indexes reuse the right canonical object.
+- [x] Resolve every page-local image reference and each image's indirect soft-mask reference; assert the complete image/mask object graph.
+- [x] Decode all DeviceRGB and DeviceGray streams and verify every canonical sample payload.
+- [x] Use valid premultiplied RGBA fixtures so expected PDF samples are deterministic and representable by image.RGBA.
+- [ ] Run gofmt, focused raster resource-sharing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: MULTI-PAGE RASTER RESOURCE INDEX REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences`.
+- **Invariant:** Repeated pages reuse the correct canonical RGB XObject; distinct RGB images may share only the matching dimension-compatible alpha mask; emitted streams retain exact normalized sample bytes.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5205 — assert exact payloads and serialization under forced PDF digest collisions
 
 - [x] Strengthen the existing forced image/soft-mask digest-collision regression without creating another test file.
