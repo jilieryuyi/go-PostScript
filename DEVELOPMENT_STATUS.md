@@ -6840,3 +6840,9 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 
 - PDF image and soft-mask Flate streams are now compared to canonical samples incrementally, removing the extra full-size decoded sample allocation during validation. Compression integrity, sample length, trailing-data rejection, and cancellation checks are preserved by the streaming path.
 - Exact-revision formatting, tests, vet, and allocation benchmarks remain pending.
+
+
+## 2026-12-28 — Raster PDF resource lifetime optimization
+
+- Temporary digest indexes are released before sample materialization; canonical image payloads are released immediately after stream validation and before xref construction. Source/page bookkeeping is also shortened after stream emission. No measured memory reduction is claimed until allocation benchmarks are run.
+- Exact-revision formatting, tests, vet, and benchmarks remain pending.
