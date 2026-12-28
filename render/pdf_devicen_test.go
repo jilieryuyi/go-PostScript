@@ -292,25 +292,40 @@ func TestPDFDeviceNAttributesRejectMalformedDictionary(t *testing.T) {
 }
 
 
-func buildDeviceNColorantsObjectGraphPDF(t *testing.T, nestedFunctionObject int, addFunctionDictionaryToPage bool) ([]byte, []int, int) {
+func buildDeviceNColorantsObjectGraphPDF(t *testing.T, nestedFunctionObject int, addFunctionDictionaryToPage bool, indirectColorants ...bool) ([]byte, []int, int) {
 	t.Helper()
+	indirect := len(indirectColorants) > 0 && indirectColorants[0]
 	var pdf bytes.Buffer
 	pdf.WriteString("%PDF-1.7\n")
 	pageFunctionEntries := ""
 	if addFunctionDictionaryToPage {
 		pageFunctionEntries = " /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1"
 	}
-	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << /ColorSpace << /Spot [/DeviceN [/Cyan /Magenta] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray %d 0 R] /Magenta [/Separation /Magenta /DeviceGray 7 0 R] >> >>] >> >> /Contents 4 0 R%s >>", nestedFunctionObject, pageFunctionEntries)
+	colorantEntries := fmt.Sprintf("/Cyan [/Separation /Cyan /DeviceGray %d 0 R] /Magenta [/Separation /Magenta /DeviceGray 7 0 R]", nestedFunctionObject)
 	objects := []string{
 		"",
 		"<< /Type /Catalog /Pages 2 0 R >>",
 		"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
-		page,
+		"",
 		"<< /Length 0 >>\nstream\n\nendstream",
 		"<< /FunctionType 0 /Domain [0 1 0 1] /Size [2 2] /BitsPerSample 8 /Range [0 1] /Length 4 >>\nstream\n\x00\x40\x80\xff\nendstream",
-		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
-		"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
 	}
+	if indirect {
+		colorantEntries = "/Cyan 6 0 R /Magenta 7 0 R"
+		objects = append(objects,
+			"[/Separation /Cyan /DeviceGray 8 0 R]",
+			"[/Separation /Magenta /DeviceGray 9 0 R]",
+			"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+			"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+		)
+	} else {
+		objects = append(objects,
+			"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+			"<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>",
+		)
+	}
+	page := fmt.Sprintf("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << /ColorSpace << /Spot [/DeviceN [/Cyan /Magenta] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << %s >> >>] >> >> /Contents 4 0 R%s >>", colorantEntries, pageFunctionEntries)
+	objects[3] = page
 	offsets := make([]int, len(objects))
 	for number := 1; number < len(objects); number++ {
 		offsets[number] = pdf.Len()
@@ -351,6 +366,14 @@ func TestPDFDeviceNColorantsCompleteObjectGraph(t *testing.T) {
 	}
 }
 
+
+func TestPDFDeviceNColorantsIndirectCompleteObjectGraph(t *testing.T) {
+	pdf, offsets, xrefOffset := buildDeviceNColorantsObjectGraphPDF(t, 0, false, true)
+	resources := []pdfVectorPageResources{{pageObject: 3, contentObject: 4}}
+	if err := validatePDFResourceObjectTypesContext(context.Background(), pdf, offsets, resources, xrefOffset); err != nil {
+		t.Fatalf("valid indirect Colorants object graph rejected: %v", err)
+	}
+}
 
 func TestPDFDeviceNColorantsRejectInvalidFunctionReferences(t *testing.T) {
 	for _, test := range []struct {
