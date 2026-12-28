@@ -12894,7 +12894,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	dictionaryWithLengthDecoys := bytes.Replace(
 		output.Bytes(),
 		[]byte("<< /Length 7 >>\nstream"),
-		[]byte("<< % /Length 900\n /Literal (/Length 901 (nested)) /Nested << /Length 902 >> /Array [/Length 903] /NameValue /Length /Hex <2f4c656e677468> /Length 7 >>\nstream"),
+		[]byte("<< % /Length 900\n /Literal (/Length 901 \\(nested\\) \\\r\n /Length 904) /Nested << /Length 902 >> /Array [/Length 903] /NameValue /Length /Hex <2f4c656e677468> /Length 7 >>\nstream"),
 		1,
 	)
 	if bytes.Equal(dictionaryWithLengthDecoys, output.Bytes()) {
