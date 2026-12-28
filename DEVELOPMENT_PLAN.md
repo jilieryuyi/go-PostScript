@@ -1,3 +1,15 @@
+## Increment 5203 — prevent soft-mask reuse across different image dimensions
+
+- [x] Extend the shared-alpha regression with a third RGB image whose alpha bytes match but whose geometry is 1×2 instead of 2×1.
+- [x] Require the two 2×1 images to share one soft-mask object while the 1×2 image receives a distinct object.
+- [x] Verify all three RGB payloads remain present and the two serialized DeviceGray masks retain their own dimensions.
+- [x] Validate each distinct soft-mask object's single definition and stream length.
+- [ ] Run gofmt, focused PDF image/soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: DIMENSION-SENSITIVE SOFT-MASK REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages`.
+- **Invariant:** Alpha bytes alone do not identify a reusable PDF soft mask. Width and height are part of the mask identity; equal sample bytes arranged in different geometries must remain distinct resources.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5202 — keep soft-mask sharing independent of image interpolation
 
 - [x] Extend the distinct-RGB/shared-alpha multi-page regression so one image explicitly disables interpolation and the other enables it.
