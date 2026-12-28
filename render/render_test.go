@@ -38927,6 +38927,18 @@ func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 	})}
 }
 
+func TestValidatePDFColorSpaceResourcesArePageLocal(t *testing.T) {
+	pageOne:=map[string]string{"RGB":"/DeviceRGB"}
+	pageTwo:=map[string]string{"Gray":"/DeviceGray"}
+	content:=[]string{"/RGB","CS","0.1","0.2","0.3","SC"}
+	if err:=validatePDFContentObjectNestingContext(nil,content,pageOne);err!=nil{
+		t.Fatalf("page one valid color-space alias error=%v",err)
+	}
+	if err:=validatePDFContentObjectNestingContext(nil,content,pageTwo);!errors.Is(err,ErrInvalidOptions){
+		t.Fatalf("page two inherited page one color-space alias: error=%v",err)
+	}
+}
+
 func TestValidatePDFContentIndexedAndSeparationColorSpaces(t *testing.T) {
 	aliases:=map[string]string{"Palette":"/Indexed","Spot":"/Separation"}
 	definitions:=map[string]pdfColorSpaceDefinition{
