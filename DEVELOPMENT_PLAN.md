@@ -1,3 +1,14 @@
+## Increment 5196 — reject incompatible shared image-object metadata
+
+- [x] Add an allocation-validator regression rejecting one image object reused with identical sample bytes but different dimensions.
+- [x] Add a regression rejecting one image object reused across DeviceRGB and DeviceGray color spaces.
+- [x] Preserve the valid cross-color-space sharing boundary for soft masks: distinct image objects may still share a mask when its dimensions and alpha plane match.
+- [ ] Run gofmt, `go test ./render -run '^TestValidatePDFObjectAllocations$' -count=1`, focused PDF image/soft-mask serialization tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMAGE OBJECT METADATA REGRESSION CASES ADDED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestValidatePDFObjectAllocations`.
+- **Invariant:** An image XObject's object number identifies its dimensions, color space, interpolation mode, color samples, alpha samples, and associated soft-mask reference.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test or formatting pass is claimed; CI is not consulted.
+
 ## Increment 5195 — harden PDF soft-mask object ownership invariants
 
 - [x] Extend allocation-validator cases to reject one shared soft-mask object reused with different image dimensions, even when alpha bytes match.
