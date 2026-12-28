@@ -8348,13 +8348,13 @@ func TestValidatePDFResourceObjectTypesRejectsUnsupportedSoftMaskDictionaryEntri
 					copy(mutated[entryAt:entryAt+10], fmt.Sprintf("%010d", mutatedOffsets[objectNumber]))
 				}
 			}
-			startXRefMarker := []byte("startxref\\n")
+			startXRefMarker := []byte("startxref\n")
 			startXRefAt := bytes.Index(mutated, startXRefMarker)
 			if startXRefAt < 0 {
 				t.Fatal("mutated PDF has no startxref marker")
 			}
 			startXRefValueAt := startXRefAt + len(startXRefMarker)
-			startXRefEnd := bytes.IndexByte(mutated[startXRefValueAt:], '\\n') + startXRefValueAt
+			startXRefEnd := bytes.IndexByte(mutated[startXRefValueAt:], '\n') + startXRefValueAt
 			oldStartXRef := string(mutated[startXRefValueAt:startXRefEnd])
 			copy(mutated[startXRefValueAt:startXRefEnd], fmt.Sprintf("%0*d", len(oldStartXRef), xrefOffset+shift))
 			if err := validatePDFResourceObjectTypesContext(nil, mutated, mutatedOffsets, resources, xrefOffset+shift, payloads); !errors.Is(err, ErrInvalidOptions) {
