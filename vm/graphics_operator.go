@@ -1447,6 +1447,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 		switch colorSpace {
 		case "DeviceGray": channels = 1
 		case "DeviceRGB": channels = 3
+		case "DeviceCMYK": channels = 4
 		case "DeviceN":
 			state, stateErr := graphicsState(context, "image"); if stateErr != nil { return stateErr }
 			descriptor, selected := state.CurrentDeviceNColorSpace()
@@ -1462,7 +1463,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			switch state.CurrentDeviceColorSpace() {
 			case graphics.DeviceGrayColorSpace: channels = 1
 			case graphics.DeviceRGBColorSpace: channels = 3
-			case graphics.DeviceCMYKColorSpace: return postScriptLanguageError(ErrRangeCheck, "ImageType 1 DeviceCMYK samples are not yet supported")
+			case graphics.DeviceCMYKColorSpace: channels = 4
 			default: return postScriptLanguageError(ErrRangeCheck, "image requires a supported current color space")
 			}
 		}
@@ -1544,7 +1545,9 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 		drawErr = state.DrawImageWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate)
 	} else if channels == 3 {
 		drawErr = state.DrawColorImageBitsWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate)
-	} else { return postScriptLanguageError(ErrRangeCheck, "image supports only DeviceGray, DeviceRGB, or DeviceN samples") }
+	} else if channels == 4 {
+		drawErr = state.DrawCMYKImageBitsWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, data, decode, interpolate)
+	} else { return postScriptLanguageError(ErrRangeCheck, "image supports only DeviceGray, DeviceRGB, DeviceCMYK, or DeviceN samples") }
 	if drawErr != nil {
 		switch {
 		case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits),
@@ -1648,6 +1651,8 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 		drawErr = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate, *marker.imageDeviceN)
 	} else if marker.imageChannels == 3 {
 		drawErr = state.DrawColorImageBitsWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate)
+	} else if marker.imageChannels == 4 {
+		drawErr = state.DrawCMYKImageBitsWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate)
 	} else {
 		drawErr = state.DrawImageWithDecodeAndInterpolation(marker.imageWidth, marker.imageHeight, marker.imageBits, matrix, marker.imageData, marker.imageDecode, marker.imageInterpolate)
 	}
