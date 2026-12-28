@@ -15175,6 +15175,7 @@ func BenchmarkPDFPageImageSampleSetRepeatedPages(b *testing.B) {
 						b.Fatal(err)
 					}
 				}
+				}
 				set.release()
 				})
 		}
