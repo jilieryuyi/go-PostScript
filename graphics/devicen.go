@@ -106,12 +106,12 @@ func (s *State) SetSeparationColorSpaceProgram(colorant string, alternate Device
 	return nil
 }
 
-// SetSeparationColor evaluates a single-colorant Separation tint transform and
-// applies its alternate device color to subsequent stroke and fill operations.
-// The tint is validated by the same bounded DeviceN path, and the callback is
-// invoked only after colorant, tint, alternate-space, and callback validation.
-// /None remains a single declared tint input; /All is rejected consistently
-// with the DeviceN colorant validation policy.
+// SetSeparationColor evaluates a single-colorant Separation tint transform
+// and applies its alternate device color to subsequent stroke and fill
+// operations. The tint is validated by the same bounded DeviceN path, and the
+// callback is invoked only after colorant, tint, alternate-space, and callback
+// validation. The special /None colorant suppresses subsequent painting and
+// never invokes the callback; /All is currently unsupported.
 func (s *State) SetSeparationColor(colorant string, tint float64, alternate DeviceNAlternateSpace, transform SeparationTintTransform) error {
 	if s == nil {
 		return ErrNilSurface
