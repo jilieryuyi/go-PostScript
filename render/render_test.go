@@ -38994,6 +38994,11 @@ func TestValidatePDFTintFunctionObjectGraph(t *testing.T) {
 	child:=[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")
 	tests:=[]struct{name string;objects map[int][]byte;wantErr bool}{
 		{name:"valid child function",objects:map[int][]byte{20:child}},
+		{name:"child domain excludes encoded interval",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [2 3] /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
+		{name:"child domain contains reversed encode interval",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")}},
+		{name:"child domain missing",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
+		{name:"child domain duplicate",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>")},wantErr:true},
+		{name:"child output arity mismatch",objects:map[int][]byte{20:[]byte("<< /FunctionType 2 /Domain [0 1] /C0 [0 0] /C1 [1 1] /N 1 >>")},wantErr:true},
 		{name:"missing child function",objects:map[int][]byte{},wantErr:true},
 		{name:"cyclic stitching function",objects:map[int][]byte{20:parent},wantErr:true},
 	}
