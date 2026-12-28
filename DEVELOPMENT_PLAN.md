@@ -6636,3 +6636,15 @@
 - **Test commit:** `52040bb7984b2e0a78f265b70907644b9d3b5c49`.
 - **Rationale:** The previous increment covered page-local aliases across two pages. This adds the complementary case where one page exposes the same canonical image object through multiple names, protecting both the accepted sharing path and conflicting-payload rejection.
 - **Validation boundary:** GitHub source editing only. No local formatting, Go tests, or vet command was executed; CI is not consulted.
+
+## Increment 5245 — cross-colorspace PDF soft-mask serialization
+
+- [x] Add an integration regression using a DeviceRGB image and a DeviceGray image on separate pages with identical alpha samples and dimensions.
+- [x] Verify both source images retain their own color-space dictionaries while sharing one serialized DeviceGray soft-mask object.
+- [x] Assert both `/SMask` references are present and exactly three image XObjects are emitted (two source images plus one shared mask).
+- [x] Keep the test in the existing render integration test file; no production change was needed because the serializer already deduplicates masks by dimensions and alpha samples independently of source color space.
+- [ ] Run `gofmt -w render/render_test.go`, `go test ./render -run '^TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages$' -count=1`, `go test ./... -json -timeout=300s`, and `go vet ./...` locally.
+- **Status: CROSS-COLORSPACE SOFT-MASK INTEGRATION TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Test commit:** `faa05e20728468d264f5e57751921c5eea14ce23`.
+- **Rationale:** Existing object-allocation tests already permitted RGB and Gray images to share a compatible soft mask, while existing end-to-end serialization coverage exercised RGB-only sharing. This closes that integration-level coverage gap.
+- **Validation boundary:** GitHub source editing only. No local formatting, Go tests, or vet command was executed; CI is not consulted.
