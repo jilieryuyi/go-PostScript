@@ -445,6 +445,20 @@ func TestPDFDeviceNColorantsRejectDuplicateNames(t *testing.T) {
 }
 
 
+func TestPDFDeviceNColorantsSharedTintFunctionReferenceRetained(t *testing.T) {
+	input := []byte("[/DeviceN [/Cyan /Magenta] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 8 0 R] /Magenta [/Separation /Magenta /DeviceGray 8 0 R] >> >>]")
+	resolve := func(number, generation int) ([]byte, error) {
+		if generation == 0 && (number == 5 || number == 8) { return []byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"), nil }
+		return nil, ErrInvalidOptions
+	}
+	definition, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), input, 0, resolve)
+	if err != nil { t.Fatalf("parse shared Colorants Tint Function reference: %v", err) }
+	if len(definition.attributeFunctions) != 2 { t.Fatalf("retained %d nested functions; want 2", len(definition.attributeFunctions)) }
+	if definition.attributeFunctions[0].functionObject != 8 || definition.attributeFunctions[1].functionObject != 8 {
+		t.Fatalf("shared Colorants function objects = %d, %d; want 8, 8", definition.attributeFunctions[0].functionObject, definition.attributeFunctions[1].functionObject)
+	}
+}
+
 func TestPDFDeviceNColorantsIndirectSeparationDefinitions(t *testing.T) {
 	input := []byte("[/DeviceN [/Cyan /Magenta] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan 6 0 R /Magenta 7 0 R >> >>]")
 	resolve := func(number, generation int) ([]byte, error) {
