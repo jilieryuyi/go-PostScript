@@ -1840,6 +1840,55 @@ func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, d
 	}
 }
 
+// validatePDFDeviceNAttributesDictionaryContext validates the supported
+// DeviceN attributes subset. Process and mixing-hint semantics remain
+// unsupported and are rejected rather than silently ignored.
+func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []byte, colorants []string, resolveObject func(int, int) ([]byte, error)) error {
+	if len(body) < 4 || len(body) > 1<<20 || !bytes.HasPrefix(body, []byte("<<")) || !bytes.HasSuffix(bytes.TrimSpace(body), []byte(">>")) {
+		return ErrInvalidOptions
+	}
+	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
+	if countPDFDictionaryKeys(body, "Subtype") != 1 || countPDFDictionaryKeys(body, "Colorants") > 1 {
+		return ErrInvalidOptions
+	}
+	subtypeStart, found := findUniquePDFDictionaryValueStart(body, "Subtype")
+	if !found { return ErrInvalidOptions }
+	subtypeStart, err := skipPDFTriviaContext(ctx, body, subtypeStart, len(body))
+	if err != nil || subtypeStart >= len(body) || body[subtypeStart] != '/' { return ErrInvalidOptions }
+	subtypeEnd := subtypeStart + 1
+	for subtypeEnd < len(body) && !isPDFTokenDelimiter(body[subtypeEnd]) { subtypeEnd++ }
+	subtype, valid := decodePDFName(body[subtypeStart+1:subtypeEnd])
+	if !valid || string(subtype) != "DeviceN" { return ErrInvalidOptions }
+	subtypeEnd, err = skipPDFTriviaContext(ctx, body, subtypeEnd, len(body))
+	if err != nil || subtypeEnd >= len(body) || body[subtypeEnd] != '>' || subtypeEnd+1 >= len(body) || body[subtypeEnd+1] != '>' {
+		// Another supported key may follow; the outer dictionary parser below
+		// validates the Colorants entry and duplicate/unknown-key policy.
+		if err != nil { return err }
+	}
+	if countPDFDictionaryKeys(body, "Process") != 0 || countPDFDictionaryKeys(body, "MixingHints") != 0 {
+		return ErrInvalidOptions
+	}
+	if countPDFDictionaryKeys(body, "Colorants") == 0 { return nil }
+	colorantBody, err := extractPDFDictionary(body, "Colorants")
+	if err != nil { return ErrInvalidOptions }
+	aliases, definitions, err := parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx, colorantBody, resolveObject)
+	if err != nil { return ErrInvalidOptions }
+	if len(aliases) != len(definitions) { return ErrInvalidOptions }
+	allowed := make(map[string]struct{}, len(colorants))
+	for _, name := range colorants { allowed[name] = struct{}{} }
+	for name, definition := range definitions {
+		if _, ok := allowed[name]; !ok || definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name {
+			return ErrInvalidOptions
+		}
+		if definition.functionObject == 0 { return ErrInvalidOptions }
+		functionBody, resolveErr := resolveObject(definition.functionObject, definition.functionGeneration)
+		if resolveErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, functionBody, definition.alternateComponents, resolveObject, definition.components) != nil {
+			return ErrInvalidOptions
+		}
+	}
+	return nil
+}
+
 // validatePDFSeparationTintFunctionObjectContext validates the referenced
 // function dictionary's unique FunctionType entry. Function execution is
 // outside this structural resource validator.
