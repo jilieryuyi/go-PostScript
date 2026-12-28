@@ -2163,9 +2163,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		return image, true
 	}
 	var scanContextErr error
-	scanOperations := 0
 	checkScanContext := func() bool {
-		scanOperations++
 		if ctx == nil || scanContextErr != nil {
 			return scanContextErr == nil
 		}
