@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5329: verify affine image matrix and clipping association
+
+- Added exact SVG image-matrix verification to the partial reflected/sheared RGB clipping regression.
+- Added exact PDF dimension-scaled image CTM verification immediately before its image paint operator.
+- Preserved PNG outside-clip transparency and SVG/PDF source sample-order assertions.
+- Tests were not executed locally; Go 1.26 validation remains pending.
+
 ## 2026-12-28 — Increment 5328: make sheared RGB clipping test exercise a partial intersection
 
 - Changed the sheared RGB image regression so its clip rectangle intersects only part of the transformed image rather than enclosing the entire image.
