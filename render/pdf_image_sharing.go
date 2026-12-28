@@ -145,7 +145,7 @@ func (set *pdfPageImageSampleSet) shareSamplePlaneContext(ctx context.Context, i
 		return sharePDFImageSamplePlaneWithDigestContext(ctx, index, width, height, samples)
 	}
 	if set.sampleDigests == nil {
-		set.sampleDigests = make(map[*byte][32]byte)
+		set.sampleDigests = make(map[pdfImageSampleDigestCacheKey][32]byte)
 	}
 	key := pdfImageSampleDigestCacheKey{first: &samples[0], length: len(samples)}
 	digest, ok := set.sampleDigests[key]
