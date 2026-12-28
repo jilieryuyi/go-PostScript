@@ -867,11 +867,8 @@ func TestPDFStreamKeywordSearchSkipsLiteralStringDecoy(t *testing.T) {
 		if offset < 0 {
 			t.Fatalf("PDF fixture has no object %d", number)
 		}
-		if offset >= insertAt+2 {
-			offset += len(topLevelDecoy)
-		}
 		if offset >= insertAt {
-			offset += len(nestedDecoy)
+			offset += len(decoy)
 		}
 		entryOffset := newXrefOffset + headerLength + (number-1)*20
 		entry := []byte(fmt.Sprintf("%010d 00000 n \n", offset))
