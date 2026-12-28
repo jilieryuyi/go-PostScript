@@ -5284,3 +5284,14 @@
 - **Status: SINGLE-PAGE IMAGE DICTIONARY PREFIX FIX AND MULTI-PAGE STREAM EXPECTATION CORRECTION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/pdf.go`; `render/render_test.go`, `TestBuildVectorPagesPDFPreservesMultiPageRGBGrayAndAlphaImages`.
 - **Validation boundary:** The latest owner-reported failure still prints the pre-correction diagnostic `want opaque and alpha-bearing samples`, while the committed test now expects three RGB streams and prints `want opaque plus both interpolation-specific alpha-bearing image samples`. This indicates the reported test output came from a revision before commit `29fd6fbf`; it does not validate the corrected assertion on current `main`. No tests have been run for the corrective commits.
+
+
+## Increment 4985 — correct Symbol fixture operand-stack cleanup
+
+- [x] Trace the PostScript stack for `/Symbol findfont dup /Encoding get` and the repeated `dup code /glyph put` sequence.
+- [x] Remove the redundant `exch pop` after the Encoding array is discarded; the fixture must leave exactly the font dictionary for `scalefont`.
+- [x] Keep the explicit per-glyph Encoding assignments so the VM's runtime font encoding is deterministic and independent of any assumed default encoding identity.
+- [ ] Run the focused Symbol/Zapf vector round-trip tests and the full Go suite on this exact revision.
+- **Status: FIXTURE STACK-UNDERFLOW ROOT CAUSE CORRECTED / EXACT-REVISION VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `TestSymbolCompleteEncodingRoundTripsThroughVectorBackends`.
+- **Validation boundary:** This GitHub editing environment cannot execute Go tests or gofmt; no local pass is claimed.
