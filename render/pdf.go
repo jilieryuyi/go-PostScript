@@ -2097,6 +2097,16 @@ type pdfObjectExtent struct {
 	number int
 	start  int
 	end    int
+	offset int
+}
+
+// sortOffset returns the populated ordering coordinate for either a full
+// object span (start/end) or a reference-only extent (offset).
+func (extent pdfObjectExtent) sortOffset() int {
+	if extent.offset != 0 {
+		return extent.offset
+	}
+	return extent.start
 }
 
 // sortPDFObjectExtentsContext sorts by physical file offset in place. The
@@ -2118,10 +2128,10 @@ func sortPDFObjectExtentsContext(ctx context.Context, extents []pdfObjectExtent)
 				return nil
 			}
 			if err := checkContext(); err != nil { return err }
-			if child+1 < end && extents[child].start < extents[child+1].start {
+			if child+1 < end && extents[child].sortOffset() < extents[child+1].sortOffset() {
 				child++
 			}
-			if extents[root].start >= extents[child].start {
+			if extents[root].sortOffset() >= extents[child].sortOffset() {
 				return nil
 			}
 			extents[root], extents[child] = extents[child], extents[root]
@@ -2352,6 +2362,139 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	// findPDFDictionaryKey visits slash-name candidates in ascending order,
 	// so retaining lexical/container state avoids reparsing the same prefix
 	// for every repeated key decoy.
+	countPDFDictionaryKeys := func(body []byte, key string) int {
+		count := 0
+		depth, arrayDepth := 0, 0
+		// extractPDFDictionary returns the contents between the enclosing
+		// delimiters. Treat such a fragment as the dictionary's top level,
+		// while ordinary indirect-object bodies begin with an explicit <<.
+		first := 0
+		for first < len(body) {
+			if first&4095 == 0 && !checkScanContext() { return count }
+			if body[first] == 0 || body[first] == '\t' || body[first] == '\n' ||
+				body[first] == '\f' || body[first] == '\r' || body[first] == ' ' {
+				first++
+				continue
+			}
+			if body[first] == '%' {
+				for first < len(body) && body[first] != '\n' && body[first] != '\r' {
+					if first&4095 == 0 && !checkScanContext() { return count }
+					first++
+				}
+				continue
+			}
+			break
+		}
+		if first+1 >= len(body) || body[first] != '<' || body[first+1] != '<' {
+			depth = 1
+		}
+		expectingKey := true
+		for index := 0; index < len(body); {
+			if index&4095 == 0 && !checkScanContext() { return count }
+			switch body[index] {
+			case 0, '\t', '\n', '\f', '\r', ' ':
+				// PDF whitespace separates a dictionary key from its value.
+				// Preserve expectingKey across trivia instead of treating the
+				// delimiter as an empty token.
+				index++
+			case '%':
+				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+					if index&4095 == 0 && !checkScanContext() { return count }
+					index++
+				}
+			case '(':
+				nesting := 1
+				index++
+				for index < len(body) && nesting > 0 {
+					if index&4095 == 0 && !checkScanContext() { return count }
+					switch body[index] {
+					case '\\':
+						index++
+						if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' {
+							index++
+						}
+					case '(':
+						nesting++
+					case ')':
+						nesting--
+					}
+					index++
+				}
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					expectingKey = true
+				}
+			case '<':
+				if index+1 < len(body) && body[index+1] == '<' {
+					depth++
+					index += 2
+				} else {
+					index++
+					for index < len(body) && body[index] != '>' {
+					if index&4095 == 0 && !checkScanContext() { return count }
+						index++
+					}
+					if index < len(body) {
+						index++
+					}
+					if depth == 1 && arrayDepth == 0 && !expectingKey {
+						expectingKey = true
+					}
+				}
+			case '>':
+				if index+1 < len(body) && body[index+1] == '>' {
+					depth--
+					index += 2
+					if depth <= 0 {
+						return count
+					}
+					if depth == 1 && arrayDepth == 0 && !expectingKey {
+						expectingKey = true
+					}
+				} else {
+					index++
+				}
+			case '[':
+				arrayDepth++
+				index++
+			case ']':
+				if arrayDepth > 0 {
+					arrayDepth--
+				}
+				index++
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					expectingKey = true
+				}
+			case '/':
+				start := index + 1
+				index++
+				for index < len(body) && !isPDFDelimiter(body[index]) {
+					index++
+				}
+				if depth == 1 && arrayDepth == 0 {
+					if expectingKey {
+						if decoded, valid := decodePDFName(body[start:index]); valid && string(decoded) == key {
+							count++
+						}
+						expectingKey = false
+					} else {
+						// A name object is the complete value for the
+						// preceding key; it is not another dictionary key.
+						expectingKey = true
+					}
+				}
+			default:
+				if depth == 1 && arrayDepth == 0 && !expectingKey {
+					for index < len(body) && !isPDFDelimiter(body[index]) {
+						index++
+					}
+					expectingKey = true
+				} else {
+					index++
+				}
+			}
+		}
+		return count
+	}
 	newPDFDictionaryKeyPositionScanner := func(body []byte) func(int) bool {
 		index := 0
 		depth, arrayDepth := 0, 0
@@ -3683,11 +3826,6 @@ func parsePDFReferenceIntegerToken(token []byte) (int, bool) {
 	return int(value), true
 }
 
-type pdfObjectExtent struct {
-	number int
-	offset int
-}
-
 // pdfObjectExtents sorts the offset table once so object-boundary and
 // reference validators can share the same physical-order index.
 func pdfObjectExtents(offsets []int, limit int) ([]pdfObjectExtent, error) {
@@ -3707,77 +3845,6 @@ func pdfObjectReferenceExtents(offsets []int, limit int) ([]pdfObjectExtent, err
 
 func pdfObjectReferenceExtentsContext(ctx context.Context, offsets []int, limit int) ([]pdfObjectExtent, error) {
 	return pdfObjectExtentsWithZeroStartContext(ctx, offsets, limit, true)
-}
-
-// sortPDFObjectExtentsContext sorts extents in place using an in-place heap sort.
-// Unlike sort.Slice, this implementation can stop promptly when the caller cancels.
-func sortPDFObjectExtentsContext(ctx context.Context, objects []pdfObjectExtent) error {
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-	}
-
-	comparisons := 0
-	less := func(left, right int) (bool, error) {
-		comparisons++
-		if comparisons&255 == 0 && ctx != nil {
-			if err := ctx.Err(); err != nil {
-				return false, err
-			}
-		}
-		return objects[left].offset < objects[right].offset, nil
-	}
-	siftDown := func(root, end int) error {
-		for {
-			left := root*2 + 1
-			if left >= end {
-				return nil
-			}
-			largest := root
-			isLess, err := less(largest, left)
-			if err != nil {
-				return err
-			}
-			if isLess {
-				largest = left
-			}
-			right := left + 1
-			if right < end {
-				isLess, err = less(largest, right)
-				if err != nil {
-					return err
-				}
-				if isLess {
-					largest = right
-				}
-			}
-			if largest == root {
-				return nil
-			}
-			objects[root], objects[largest] = objects[largest], objects[root]
-			root = largest
-		}
-	}
-
-	for start := len(objects) / 2; start > 0; {
-		start--
-		if err := siftDown(start, len(objects)); err != nil {
-			return err
-		}
-	}
-	for end := len(objects) - 1; end > 0; end-- {
-		objects[0], objects[end] = objects[end], objects[0]
-		if err := siftDown(0, end); err != nil {
-			return err
-		}
-	}
-	if ctx != nil {
-		if err := ctx.Err(); err != nil {
-			return err
-		}
-	}
-	return nil
 }
 
 func pdfObjectExtentsWithZeroStart(offsets []int, limit int, allowZeroStart bool) ([]pdfObjectExtent, error) {
