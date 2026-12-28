@@ -1,3 +1,10 @@
+## Increment 5224 — repeated PDF dictionary-key benchmark (2026-12-28)
+
+- Added a dedicated benchmark for `validatePDFResourceObjectTypes` using 512 repeated `/Length` decoys distributed across comments and nested dictionaries in the stream object's dictionary.
+- Fixture construction and a validation preflight occur before timing; the benchmark reports allocations and processed bytes.
+- Status: REPEATED-DECOY BENCHMARK COMMITTED / EXACT-REVISION GO VALIDATION AND MEASUREMENTS PENDING.
+- No Go commands or benchmark measurements were produced in this editing session.
+
 ## Increment 5223 — duplicate top-level PDF length-key validation (2026-12-28)
 
 - Added a negative regression case to `TestValidatePDFResourceObjectTypes`: a second actual top-level `/Length` key in the stream dictionary must be rejected with `ErrInvalidOptions`.
