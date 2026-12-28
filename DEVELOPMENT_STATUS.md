@@ -1,3 +1,8 @@
+### Increment 5331 follow-up
+
+- SVG coverage now base64-decodes each page's embedded PNG, decodes the image, checks its 2×2 dimensions, and compares RGBA samples across pages.
+- This complements the PDF page-resource-to-soft-mask traversal and decoded stream comparisons.
+
 ## Increment 5331 — per-page RGB and soft-mask association (2026-12-28)
 
 - Strengthened TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds to use two different 2x2 chunky RGB color images.
