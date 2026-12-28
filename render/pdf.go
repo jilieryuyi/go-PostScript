@@ -1769,7 +1769,7 @@ func validatePDFObjectAllocationsContext(ctx context.Context, resources []pdfVec
 	fontToUnicode := make(map[int]int)
 	fontSerializationKeys := make(map[int]string)
 	toUnicodeDigests := make(map[int][32]byte)
-	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, fontReferenceCount)
+	toUnicodePayloads := make(map[int]*pdfToUnicodePayload)
 	alphaValues := make(map[int]uint8)
 	sharedImageResources := make(map[int]pdfImageResource)
 	sharedSoftMasks := make(map[int]pdfImageResource)
@@ -4533,7 +4533,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	sharedSoftMasks := make(map[[32]byte]int)
 	softMaskCollisions := make(map[[32]byte][]int)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry, fontReferenceCount)
-	toUnicodePayloads := make(map[int]*pdfToUnicodePayload)
+	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, fontReferenceCount)
 	// ToUnicode CMaps are independent PDF stream objects. Deduplicate them
 	// across otherwise distinct font dictionaries when their exact payloads
 	// match; the digest is only a bucket key, never an equality proof.
