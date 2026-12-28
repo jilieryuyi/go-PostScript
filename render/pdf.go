@@ -1828,7 +1828,7 @@ func parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx context.Contex
 		if index>=len(dictionary){return nil,nil,ErrInvalidOptions}
 		if dictionary[index]=='/'{
 			valueStart:=index+1;index=valueStart
-			for index<len(dictionary)&&!isPDFTokenDelimiter(dictionary[index]){index++}
+			for index<len(dictionary)&&!isPDFTokenDelimiter(dictionary[index]){if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,nil,err}};index++}
 			value,ok:=decodePDFName(dictionary[valueStart:index]);canonical:="/"+string(value)
 			if !ok||(canonical!="/DeviceGray"&&canonical!="/DeviceRGB"&&canonical!="/DeviceCMYK"){return nil,nil,ErrInvalidOptions}
 			aliases[name]=canonical
@@ -1844,7 +1844,7 @@ func parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx context.Contex
 		}
 		if dictionary[index]<'0'||dictionary[index]>'9'||resolveObject==nil{return nil,nil,ErrInvalidOptions}
 		objectStart:=index
-		for index<len(dictionary)&&dictionary[index]>='0'&&dictionary[index]<='9'{index++}
+		for index<len(dictionary)&&dictionary[index]>='0'&&dictionary[index]<='9'{if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,nil,err}};index++}
 		objectNumber,numberErr:=strconv.Atoi(string(dictionary[objectStart:index]))
 		if numberErr!=nil||objectNumber<=0{return nil,nil,ErrInvalidOptions}
 		index,err=skipPDFTriviaContext(ctx,dictionary,index,len(dictionary));if err!=nil{return nil,nil,err}
