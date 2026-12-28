@@ -2435,7 +2435,6 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				case ')':
 					invalid = true
 					return false
-					if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
 				case '/':
 					isTarget := index == target
 					isTopLevelKey := depth == 1 && arrayDepth == 0 && expectingKey
@@ -2469,9 +2468,8 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				continue
 			}
 			// Most PDF names are unrelated to the key being searched for.
-			// Decode and compare the cheap name token before running the
-			// syntax-position and top-level dictionary scans, both of which
-			// used to walk the body prefix and were comparatively expensive.
+			// Decode and compare the cheap name token before advancing the
+			// structural scanner; unrelated names do not need dictionary work.
 			end := candidate + 1
 			for end < len(body) && !isPDFDelimiter(body[end]) {
 				if end&4095 == 0 && !checkScanContext() { return -1 }
