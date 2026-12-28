@@ -1867,6 +1867,40 @@ func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outpu
 	return nil
 }
 
+func validatePDFTintFunctionObjectGraphContext(ctx context.Context, body []byte, components int, resolveObject func(int,int)([]byte,error)) error {
+	active:=make(map[int]bool)
+	validated:=make(map[int]bool)
+	var visit func([]byte,int,int)error
+	visit=func(current []byte, objectNumber, depth int)error{
+		if ctx!=nil{if err:=ctx.Err();err!=nil{return err}}
+		if depth>8{return ErrInvalidOptions}
+		if objectNumber>0{
+			if active[objectNumber]{return ErrInvalidOptions}
+			if validated[objectNumber]{return nil}
+			active[objectNumber]=true
+			defer delete(active,objectNumber)
+		}
+		if err:=validatePDFSeparationTintFunctionObjectContext(ctx,current,components);err!=nil{return err}
+		functionTypeStart,found:=findUniquePDFDictionaryValueStart(current,"FunctionType");if !found{return ErrInvalidOptions}
+		functionTypeEnd:=functionTypeStart
+		for functionTypeEnd<len(current)&&current[functionTypeEnd]>='0'&&current[functionTypeEnd]<='9'{functionTypeEnd++}
+		if string(current[functionTypeStart:functionTypeEnd])=="3"{
+			if resolveObject==nil{return ErrInvalidOptions}
+			functionsStart,found:=findUniquePDFDictionaryValueStart(current,"Functions");if !found{return ErrInvalidOptions}
+			refs,_,err:=parsePDFColorSpaceFunctionReferenceArrayContext(ctx,current,functionsStart);if err!=nil{return err}
+			if len(refs)>16{return ErrInvalidOptions}
+			for _,ref:=range refs{
+				if ref.generation!=0{return ErrInvalidOptions}
+				child,err:=resolveObject(ref.number,ref.generation);if err!=nil{return ErrInvalidOptions}
+				if err=visit(child,ref.number,depth+1);err!=nil{return err}
+			}
+		}
+		if objectNumber>0{validated[objectNumber]=true}
+		return nil
+	}
+	return visit(body,0,0)
+}
+
 func validatePDFSeparationTintFunctionObjectContext(ctx context.Context, body []byte, alternateComponents ...int) error {
 	start, found := findUniquePDFDictionaryValueStart(body, "FunctionType")
 	if !found || start >= len(body) { return ErrInvalidOptions }
@@ -4326,7 +4360,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			for _, definition := range colorSpaceDefinitions {
 				if definition.functionObject == 0 { continue }
 				functionBody, functionErr := objectBody(definition.functionObject)
-				if functionErr != nil || validatePDFSeparationTintFunctionObjectContext(ctx, functionBody, definition.alternateComponents) != nil {
+				if functionErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, functionBody, definition.alternateComponents, func(number,generation int)([]byte,error){if generation!=0{return nil,ErrInvalidOptions};return objectBody(number)}) != nil {
 					return fmt.Errorf("page %d Separation tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
 				}
 			}
