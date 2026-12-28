@@ -1618,6 +1618,7 @@ func validatePDFImageReferenceTokenNamesContext(ctx context.Context, tokens []st
 type pdfColorSpaceDefinition struct {
 	kind string
 	components int
+	alternateComponents int
 	hival int
 	lookup []byte
 	alternate string
@@ -1724,7 +1725,7 @@ func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, 
 		if len(values)!=4||values[1].kind!="name"||values[2].kind!="name"||values[3].kind!="reference"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		components,ok:=deviceComponents(values[2].text)
 		if !ok || values[3].generation != 0{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
-		return pdfColorSpaceDefinition{kind:"/Separation",components:1,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
+		return pdfColorSpaceDefinition{kind:"/Separation",components:1,alternateComponents:components,alternate:"/"+values[2].text,functionObject:values[3].number,functionGeneration:values[3].generation},end,nil
 	default:
 		return pdfColorSpaceDefinition{},end,ErrInvalidOptions
 	}
@@ -1733,14 +1734,68 @@ func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, 
 // validatePDFSeparationTintFunctionObjectContext validates the referenced
 // function dictionary's unique FunctionType entry. Function execution is
 // outside this structural resource validator.
-func validatePDFSeparationTintFunctionObjectContext(body []byte) error {
+func parsePDFColorSpaceFunctionNumberArrayContext(ctx context.Context, body []byte, start int) ([]float64, int, error) {
+	if start < 0 || start >= len(body) || body[start] != '[' || len(body) > 1<<20 { return nil,start,ErrInvalidOptions }
+	values:=make([]float64,0,4)
+	for index:=start+1;;{
+		var err error
+		index,err=skipPDFTriviaContext(ctx,body,index,len(body));if err!=nil{return nil,index,err}
+		if index>=len(body){return nil,index,ErrInvalidOptions}
+		if body[index]==']'{return values,index+1,nil}
+		if len(values)>=16{return nil,index,ErrInvalidOptions}
+		begin:=index
+		for index<len(body)&&!isPDFTokenDelimiter(body[index]){
+			if index&4095==0&&ctx!=nil{if err:=ctx.Err();err!=nil{return nil,index,err}}
+			index++
+		}
+		token:=string(body[begin:index])
+		if !validPDFNumberToken(token){return nil,index,ErrInvalidOptions}
+		value,parseErr:=strconv.ParseFloat(token,64)
+		if parseErr!=nil||math.IsNaN(value)||math.IsInf(value,0){return nil,index,ErrInvalidOptions}
+		values=append(values,value)
+	}
+}
+
+func validatePDFType2TintFunctionContext(ctx context.Context, body []byte, outputComponents int) error {
+	readArray:=func(key string)([]float64,bool,error){
+		start,found:=findUniquePDFDictionaryValueStart(body,key)
+		if !found{return nil,false,nil}
+		values,end,err:=parsePDFColorSpaceFunctionNumberArrayContext(ctx,body,start)
+		if err!=nil{return nil,true,err}
+		end,err=skipPDFTriviaContext(ctx,body,end,len(body))
+		if err!=nil||end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return nil,true,ErrInvalidOptions}
+		return values,true,nil
+	}
+	domain,found,err:=readArray("Domain")
+	if err!=nil||!found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
+	c0,c0Found,err:=readArray("C0");if err!=nil{return err}
+	c1,c1Found,err:=readArray("C1");if err!=nil{return err}
+	if !c0Found { if outputComponents!=1{return ErrInvalidOptions};c0=[]float64{0} }
+	if !c1Found { if outputComponents!=1{return ErrInvalidOptions};c1=[]float64{1} }
+	if len(c0)!=outputComponents||len(c1)!=outputComponents{return ErrInvalidOptions}
+	start,found:=findUniquePDFDictionaryValueStart(body,"N")
+	if !found||start>=len(body){return ErrInvalidOptions}
+	end:=start
+	for end<len(body)&&!isPDFTokenDelimiter(body[end]){end++}
+	token:=string(body[start:end])
+	if !validPDFNumberToken(token){return ErrInvalidOptions}
+	exponent,err:=strconv.ParseFloat(token,64)
+	if err!=nil||math.IsNaN(exponent)||math.IsInf(exponent,0)||exponent<=0{return ErrInvalidOptions}
+	return nil
+}
+
+func validatePDFSeparationTintFunctionObjectContext(body []byte, alternateComponents ...int) error {
 	start, found := findUniquePDFDictionaryValueStart(body, "FunctionType")
 	if !found || start >= len(body) { return ErrInvalidOptions }
 	end := start
 	for end < len(body) && body[end] >= '0' && body[end] <= '9' { end++ }
 	if end == start || (end < len(body) && !isPDFTokenDelimiter(body[end])) { return ErrInvalidOptions }
 	switch string(body[start:end]) {
-	case "0", "2", "3", "4": return nil
+	case "0", "3", "4": return nil
+	case "2":
+		components:=1
+		if len(alternateComponents)>0&&alternateComponents[0]>0{components=alternateComponents[0]}
+		return validatePDFType2TintFunctionContext(nil,body,components)
 	default: return ErrInvalidOptions
 	}
 }
@@ -4187,7 +4242,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			for _, definition := range colorSpaceDefinitions {
 				if definition.functionObject == 0 { continue }
 				functionBody, functionErr := objectBody(definition.functionObject)
-				if functionErr != nil || validatePDFSeparationTintFunctionObjectContext(functionBody) != nil {
+				if functionErr != nil || validatePDFSeparationTintFunctionObjectContext(functionBody, definition.alternateComponents) != nil {
 					return fmt.Errorf("page %d Separation tint function object %d is missing or malformed: %w", page.pageObject, definition.functionObject, ErrInvalidOptions)
 				}
 			}
