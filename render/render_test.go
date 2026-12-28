@@ -14788,36 +14788,61 @@ func TestPDFSamplePlaneDigestContextMatchesSHA256WithoutContext(t *testing.T) {
 	}
 }
 
-// BenchmarkPDFPageImageSampleSetRepeatedPages compares the common case where
-// pages reuse one immutable source plane with the case where each page owns an
-// equal-but-distinct plane. Page construction is included to account for the
-// memory cost of the distinct-buffer workload.
+// BenchmarkPDFPageImageSampleSetRepeatedPages compares cross-page sample
+// sharing for RGB+alpha and Gray+alpha images, with either shared immutable
+// backing buffers or equal-but-distinct per-page buffers. Page construction is
+// included to account for the allocation cost of distinct source planes.
 func BenchmarkPDFPageImageSampleSetRepeatedPages(b *testing.B) {
 	const pageCount, width, height = 32, 128, 128
-	base := make([]byte, width*height*3)
-	for index := range base {
-		base[index] = byte(index*31 + 7)
+	pixelCount := width * height
+	rgbBase := make([]byte, pixelCount*3)
+	grayBase := make([]byte, pixelCount)
+	alphaBase := make([]byte, pixelCount)
+	for index := range rgbBase {
+		rgbBase[index] = byte(index*31 + 7)
 	}
-	for _, sharedBacking := range []bool{true, false} {
-		name := "distinct-equal-buffers"
-		if sharedBacking {
-			name = "shared-backing-buffer"
+	for index := range grayBase {
+		grayBase[index] = byte(index*17 + 3)
+		alphaBase[index] = byte(index*13 + 91)
+	}
+	for _, colorSpace := range []graphics.ImageColorSpace{
+		graphics.ImageColorSpaceRGB, graphics.ImageColorSpaceGray,
+	} {
+		colorName := "rgb"
+		if colorSpace == graphics.ImageColorSpaceGray {
+			colorName = "gray"
 		}
-		b.Run(name, func(b *testing.B) {
-			b.ReportAllocs()
-			b.SetBytes(int64(pageCount * len(base)))
-			for iteration := 0; iteration < b.N; iteration++ {
-				pages := make([]pdfVectorPage, pageCount)
-				for pageIndex := range pages {
-					samples := base
-					if !sharedBacking {
-						samples = append([]byte(nil), base...)
+		for _, sharedBacking := range []bool{true, false} {
+			backingName := "distinct-equal-buffers"
+			if sharedBacking {
+				backingName = "shared-backing-buffer"
+			}
+			b.Run(colorName+"/"+backingName, func(b *testing.B) {
+				b.ReportAllocs()
+				colorBase := rgbBase
+				if colorSpace == graphics.ImageColorSpaceGray {
+					colorBase = grayBase
+				}
+				b.SetBytes(int64(pageCount * (len(colorBase) + len(alphaBase))))
+				for iteration := 0; iteration < b.N; iteration++ {
+					pages := make([]pdfVectorPage, pageCount)
+					for pageIndex := range pages {
+						colorSamples, alphaSamples := colorBase, alphaBase
+						if !sharedBacking {
+							colorSamples = append([]byte(nil), colorBase...)
+							alphaSamples = append([]byte(nil), alphaBase...)
+						}
+						resource := pdfImageResource{
+							Name: fmt.Sprintf("Im%d", pageIndex+1),
+							Width: width, Height: height, Alpha: alphaSamples,
+							ColorSpace: colorSpace,
 					}
-					pages[pageIndex].images = []pdfImageResource{{
-						Name: fmt.Sprintf("Im%d", pageIndex+1),
-						Width: width, Height: height, RGB: samples,
-						ColorSpace: graphics.ImageColorSpaceRGB,
-					}}
+					if colorSpace == graphics.ImageColorSpaceGray {
+						resource.Gray = colorSamples
+					} else {
+						resource.RGB = colorSamples
+					}
+					pages[pageIndex].images = []pdfImageResource{resource}
 				}
 				set := newPDFPageImageSampleSet()
 				for pageIndex := range pages {
@@ -14826,8 +14851,9 @@ func BenchmarkPDFPageImageSampleSetRepeatedPages(b *testing.B) {
 					}
 				}
 				set.release()
-			}
-		})
+				})
+			})
+		}
 	}
 }
 
