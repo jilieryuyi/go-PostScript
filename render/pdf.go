@@ -1733,6 +1733,7 @@ func decodePDFColorSpaceLookupStreamContext(ctx context.Context, body []byte) ([
 	reader,err:=zlib.NewReader(compressed);if err!=nil{return nil,ErrInvalidOptions}
 	decoded,readErr:=io.ReadAll(io.LimitReader(pdfContextReader{ctx:ctx,reader:reader},(1<<20)+1))
 	closeErr:=reader.Close()
+	if ctx!=nil{if contextErr:=ctx.Err();contextErr!=nil{return nil,contextErr}}
 	if readErr!=nil||closeErr!=nil||len(decoded)>1<<20||compressed.Len()!=0{return nil,ErrInvalidOptions}
 	if ctx!=nil{if err:=ctx.Err();err!=nil{return nil,err}}
 	return decoded,nil
@@ -1862,21 +1863,21 @@ func validatePDFType0SampledTintFunctionContext(ctx context.Context, body []byte
 		end,err=skipPDFTriviaContext(ctx,body,end,len(body));if err!=nil||end<len(body)&&body[end]!='/'&&!(body[end]=='>'&&end+1<len(body)&&body[end+1]=='>'){return nil,true,ErrInvalidOptions}
 		return values,true,nil
 	}
-	domain,found,err:=readArray("Domain");if err!=nil||!found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
+	domain,found,err:=readArray("Domain");if err!=nil{return err};if !found||len(domain)!=2||domain[0]>=domain[1]{return ErrInvalidOptions}
 	sizeStart,sizeFound:=findUniquePDFDictionaryValueStart(body,"Size");if !sizeFound{return ErrInvalidOptions}
-	sizeValues,sizeEnd,sizeErr:=parsePDFColorSpaceFunctionIntegerArrayContext(ctx,body,sizeStart);if sizeErr!=nil||len(sizeValues)!=1||sizeValues[0]<1||sizeValues[0]>65536||countPDFDictionaryKeys(body,"Size")!=1{return ErrInvalidOptions}
-	sizeEnd,sizeErr=skipPDFTriviaContext(ctx,body,sizeEnd,len(body));if sizeErr!=nil||sizeEnd<len(body)&&body[sizeEnd]!='/'&&!(body[sizeEnd]=='>'&&sizeEnd+1<len(body)&&body[sizeEnd+1]=='>'){return ErrInvalidOptions}
-	rangeValues,found,err:=readArray("Range");if err!=nil||!found||len(rangeValues)!=outputComponents*2{return ErrInvalidOptions}
+	sizeValues,sizeEnd,sizeErr:=parsePDFColorSpaceFunctionIntegerArrayContext(ctx,body,sizeStart);if sizeErr!=nil{return sizeErr};if len(sizeValues)!=1||sizeValues[0]<1||sizeValues[0]>65536||countPDFDictionaryKeys(body,"Size")!=1{return ErrInvalidOptions}
+	sizeEnd,sizeErr=skipPDFTriviaContext(ctx,body,sizeEnd,len(body));if sizeErr!=nil{return sizeErr};if sizeEnd<len(body)&&body[sizeEnd]!='/'&&!(body[sizeEnd]=='>'&&sizeEnd+1<len(body)&&body[sizeEnd+1]=='>'){return ErrInvalidOptions}
+	rangeValues,found,err:=readArray("Range");if err!=nil{return err};if !found||len(rangeValues)!=outputComponents*2{return ErrInvalidOptions}
 	for i:=0;i<len(rangeValues);i+=2{if rangeValues[i]>rangeValues[i+1]{return ErrInvalidOptions}}
 	encode,encodeFound,err:=readArray("Encode");if err!=nil{return err};if encodeFound&&len(encode)!=2{return ErrInvalidOptions}
 	decode,decodeFound,err:=readArray("Decode");if err!=nil{return err};if decodeFound&&len(decode)!=outputComponents*2{return ErrInvalidOptions}
 	bitsStart,found:=findUniquePDFDictionaryValueStart(body,"BitsPerSample");if !found||bitsStart>=len(body)||countPDFDictionaryKeys(body,"BitsPerSample")!=1{return ErrInvalidOptions}
-	bitsEnd:=bitsStart;for bitsEnd<len(body)&&body[bitsEnd]>='0'&&body[bitsEnd]<='9'{bitsEnd++}
+	bitsEnd:=bitsStart;for bitsEnd<len(body)&&body[bitsEnd]>='0'&&body[bitsEnd]<='9'{if bitsEnd&4095==0&&ctx!=nil{if contextErr:=ctx.Err();contextErr!=nil{return contextErr}};bitsEnd++}
 	if bitsEnd==bitsStart||bitsEnd<len(body)&&!isPDFTokenDelimiter(body[bitsEnd]){return ErrInvalidOptions}
 	bits,err:=strconv.Atoi(string(body[bitsStart:bitsEnd]));if err!=nil{return ErrInvalidOptions}
 	switch bits{case 1,2,4,8,12,16,24,32:default:return ErrInvalidOptions}
 	if countPDFDictionaryKeys(body,"Order")>1{return ErrInvalidOptions}
-	if orderStart,ok:=findUniquePDFDictionaryValueStart(body,"Order");ok{end:=orderStart;for end<len(body)&&body[end]>='0'&&body[end]<='9'{end++};if end==orderStart||end<len(body)&&!isPDFTokenDelimiter(body[end]){return ErrInvalidOptions};order,parseErr:=strconv.Atoi(string(body[orderStart:end]));if parseErr!=nil||(order!=1&&order!=3){return ErrInvalidOptions}}
+	if orderStart,ok:=findUniquePDFDictionaryValueStart(body,"Order");ok{end:=orderStart;for end<len(body)&&body[end]>='0'&&body[end]<='9'{if end&4095==0&&ctx!=nil{if contextErr:=ctx.Err();contextErr!=nil{return contextErr}};end++};if end==orderStart||end<len(body)&&!isPDFTokenDelimiter(body[end]){return ErrInvalidOptions};order,parseErr:=strconv.Atoi(string(body[orderStart:end]));if parseErr!=nil||(order!=1&&order!=3){return ErrInvalidOptions}}
 	if countPDFDictionaryKeys(body,"Length")!=1{return ErrInvalidOptions}
 	decoded,err:=decodePDFColorSpaceLookupStreamContext(ctx,body);if err!=nil{return err}
 	samples:=sizeValues[0]*int64(outputComponents)
