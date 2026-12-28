@@ -1,3 +1,10 @@
+## 2026-12-28 — Increment 5257: CRLF PDF stream terminator regression
+
+- Extended TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength with a CRLF-terminated soft-mask stream.
+- Inserted the CR byte while preserving the declared payload length and binary stream bytes; recalculated downstream object offsets, fixed-width classic xref entries, and startxref.
+- The regression validates the complete serialized PDF resource-object graph.
+- Local Go 1.26 formatting, focused/full tests, and vet remain pending because this GitHub editing environment cannot execute Go commands. No test pass is claimed.
+
 ## 2026-12-28 — Increment 5224: repeated PDF dictionary-key benchmark
 
 - Added `BenchmarkValidatePDFResourceObjectTypesRepeatedDictionaryKeyDecoys`, constructing a valid nine-object PDF resource fixture with 512 `/Length` decoys in comments and nested dictionaries before the authoritative top-level stream key.
