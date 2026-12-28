@@ -1,3 +1,12 @@
+## Increment 5180 — preallocate multi-page PDF font and CMap indexes (2026-12-28)
+
+- Counted all page-local font references in the initial resource-count pass, sharing its periodic Context cancellation checks and guarding integer overflow.
+- Pre-sized `fontObjects`, `sharedFonts`, `toUnicodePayloads`, and `sharedToUnicode` to the total font-reference upper bound; each map's actual distinct entry count cannot exceed that bound.
+- Left digest collision resolution and exact ToUnicode byte comparisons unchanged.
+- **Exact-revision validation:** gofmt, focused/full tests, vet, and before/after benchmark measurements remain pending. No Go commands were executed in the GitHub editing environment.
+- **Status: IMPLEMENTED / EXACT-REVISION VALIDATION PENDING.**
+- **Commit:** `fe86bb3`.
+
 ## Increment 5179 — allocation-free fixed-size PDF image digest composition (2026-12-28)
 
 - Replaced the short fixed-width composite SHA-256 streams with stack-backed byte arrays and `sha256.Sum256`, avoiding hasher construction and `Sum(nil)` result allocation for each composed digest.
