@@ -2907,11 +2907,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		return err
 	}
 	extractPDFDictionary := func(parent []byte, key string) ([]byte, error) {
-		keyCount := countPDFDictionaryKeys(parent, key)
-		if keyCount != 1 {
-			return nil, ErrInvalidOptions
-		}
-		index, valueFound := findPDFDictionaryValueStart(parent, key)
+		// Resolve the unique top-level entry in one lexical pass. Counting
+		// the key and then locating it separately rescanned this page object.
+		index, valueFound := findUniquePDFDictionaryValueStart(parent, key)
 		if !valueFound {
 			return nil, ErrInvalidOptions
 		}
