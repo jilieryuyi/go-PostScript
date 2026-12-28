@@ -8410,20 +8410,20 @@ func TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength(t *
 	if err != nil {
 		t.Fatalf("build PDF fixture: %v", err)
 	}
-	xrefOffset := bytes.Index(pdf, []byte("\\nxref\\n")) + 1
+	xrefOffset := bytes.Index(pdf, []byte("\nxref\n")) + 1
 	if xrefOffset <= 0 {
 		t.Fatal("PDF fixture has no classic xref table")
 	}
 	var objectCount int
-	if _, err := fmt.Sscanf(string(pdf[xrefOffset:]), "xref\\n0 %d", &objectCount); err != nil {
+	if _, err := fmt.Sscanf(string(pdf[xrefOffset:]), "xref\n0 %d", &objectCount); err != nil {
 		t.Fatalf("parse xref object count: %v", err)
 	}
 	offsets := make([]int, objectCount)
-	xrefHeaderEnd := bytes.IndexByte(pdf[xrefOffset:], '\\n') + xrefOffset + 1
-	subsectionEnd := bytes.IndexByte(pdf[xrefHeaderEnd:], '\\n') + xrefHeaderEnd
+	xrefHeaderEnd := bytes.IndexByte(pdf[xrefOffset:], '\n') + xrefOffset + 1
+	subsectionEnd := bytes.IndexByte(pdf[xrefHeaderEnd:], '\n') + xrefHeaderEnd
 	entryStart := subsectionEnd + 1
 	for objectNumber := range offsets {
-		lineEnd := bytes.IndexByte(pdf[entryStart:], '\\n')
+		lineEnd := bytes.IndexByte(pdf[entryStart:], '\n')
 		if lineEnd < 0 {
 			t.Fatalf("xref entry %d is truncated", objectNumber)
 		}
@@ -8443,12 +8443,12 @@ func TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength(t *
 	if _, err := fmt.Sscanf(string(pdf[maskReferenceAt:]), "/SMask %d 0 R", &maskObject); err != nil {
 		t.Fatalf("parse soft-mask reference: %v", err)
 	}
-	maskMarker := []byte(fmt.Sprintf("%d 0 obj\\n", maskObject))
+	maskMarker := []byte(fmt.Sprintf("%d 0 obj\n", maskObject))
 	maskStart := bytes.Index(pdf, maskMarker)
 	if maskStart < 0 {
 		t.Fatalf("soft-mask object %d is missing", maskObject)
 	}
-	streamAt := bytes.Index(pdf[maskStart:], []byte("stream\\n"))
+	streamAt := bytes.Index(pdf[maskStart:], []byte("stream\n"))
 	if streamAt < 0 {
 		t.Fatal("soft-mask stream is missing")
 	}
