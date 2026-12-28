@@ -4142,7 +4142,7 @@ func validatePDFCrossReference(output []byte, offsets []int, xrefOffset int) err
 
 func validatePDFCrossReferenceContext(ctx context.Context, output []byte, offsets []int, xrefOffset int) error {
 	if ctx != nil { if err := ctx.Err(); err != nil { return err } }
-	if len(offsets) < 4 || xrefOffset < 0 || xrefOffset >= len(output) {
+	if len(offsets) < 4 || !validPDFClassicXrefOffset(xrefOffset) || xrefOffset >= len(output) {
 		return ErrInvalidOptions
 	}
 
@@ -4258,6 +4258,12 @@ type pdfOutputGrower interface {
 	Grow(int)
 }
 
+// validPDFClassicXrefOffset reports whether an offset fits the fixed-width
+// ten-digit entries used by the classic PDF cross-reference table.
+func validPDFClassicXrefOffset(offset int) bool {
+	return offset >= 0 && int64(offset) <= 9_999_999_999
+}
+
 // pdfCrossReferenceSize returns the exact number of bytes in the canonical
 // xref/trailer suffix. Reserving it once avoids repeated whole-buffer growth
 // while serializing large multi-page documents.
@@ -4268,7 +4274,7 @@ func pdfCrossReferenceSize(objectCount, xrefOffset int) (int, error) {
 	// documents whose cross-reference section starts beyond this limit.
 	// Every object begins before xrefOffset, so checking the latter also
 	// bounds every serialized object offset.
-	if objectCount < 1 || objectCount == maxInt || xrefOffset < 0 || int64(xrefOffset) > 9_999_999_999 {
+	if objectCount < 1 || objectCount == maxInt || !validPDFClassicXrefOffset(xrefOffset) {
 		return 0, ErrInvalidOptions
 	}
 	decimalDigits := func(value int) int {
