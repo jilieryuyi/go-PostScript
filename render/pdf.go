@@ -1625,8 +1625,12 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 			}
 		}
 		switch token {
-		case "Tc", "Tw", "Tz", "TL", "Tr", "Ts":
+		case "Tc", "Tw", "Tz", "TL", "Ts":
 			if !inTextObject || index == 0 || !validPDFNumberToken(tokens[index-1]) {
+				return ErrInvalidOptions
+			}
+		case "Tr":
+			if !inTextObject || index == 0 || !validPDFIntegerTokenInRange(tokens[index-1], 0, 7) {
 				return ErrInvalidOptions
 			}
 		case "Td", "TD":
@@ -1729,6 +1733,13 @@ func validatePDFTJArrayOperandContext(ctx context.Context, token string) error {
 // isPDFStringOperandToken identifies opaque literal and hexadecimal string operands.
 func isPDFStringOperandToken(token string) bool {
 	return strings.HasPrefix(token, "\x00pdf-string:")
+}
+
+// validPDFIntegerTokenInRange validates integer-valued PDF operands with
+// an inclusive range. Text rendering mode (Tr) is restricted to 0 through 7.
+func validPDFIntegerTokenInRange(token string, minimum, maximum int64) bool {
+	value, err := strconv.ParseInt(token, 10, 64)
+	return err == nil && value >= minimum && value <= maximum
 }
 
 func validPDFNumberToken(token string) bool {
