@@ -1,3 +1,14 @@
+## Increment 5173 — correct unique-image PDF benchmark fixtures
+
+- [x] Fix the 256-page unique-image benchmark's byte mutation so the final page does not wrap its XOR delta to zero and silently duplicate the baseline image.
+- [x] Add a benchmark-setup digest uniqueness assertion for every generated unique-image fixture, so future fixture regressions fail before timing results are reported.
+- [x] Keep the repeated-image benchmark path unchanged.
+- [ ] Run `go test ./render -run '^$' -bench '^BenchmarkBuildVectorPagesPDFImageResourceIndex$' -benchmem` and confirm the 256-page unique case reaches the intended 256 distinct resources.
+- [ ] Run `gofmt -w render/render_test.go`, focused PDF resource tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: BENCHMARK FIX AND FIXTURE GUARD COMMITTED / RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkBuildVectorPagesPDFImageResourceIndex`.
+- **Validation boundary:** The user's preceding full suite and vet success predate this benchmark-only change. No Go command was run in the GitHub editing environment.
+
 ## Increment 5172 — include PDF interpolation semantics in image resource indexing
 
 - [x] Include `pdfImageResource.Interpolate` in the multi-page vector PDF image digest key using the existing `pdfImageRenderingDigest` helper.
