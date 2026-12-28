@@ -1,3 +1,12 @@
+## Increment 5348 — DeviceN PDF image and soft-mask sharing across pages
+
+- [x] Add a multi-page EPS fixture containing multiple mixed-`/None` DeviceN images with different RGB sample planes.
+- [x] Assert equal alpha planes share a DeviceGray soft-mask object and a different alpha plane uses a distinct mask.
+- [x] Inspect indirect image objects and per-page XObject references through the generated PDF xref table.
+- [ ] Run gofmt and the focused test, then render/VM, full-suite, and vet checks with Go 1.26.
+- **Status: MULTI-IMAGE/PAGE PDF RESOURCE REGRESSION ADDED / LOCAL VALIDATION PENDING.** The test is committed, but has not been executed in this editing environment; no pass is claimed.
+- **Next:** Run the focused test and review any fixture or PDF-object assertion failures before expanding all-`/None` image resource suppression checks.
+
 ## Increment 5347 — DeviceN PDF image/soft-mask object graph
 
 - [x] Add a truncated mixed-`/None` DeviceN EPS fixture and render it through the public PDF entry point.
