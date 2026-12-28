@@ -5479,3 +5479,14 @@
 - **Status: IMAGE AND SOFT-MASK COLLISION-CHAIN REGRESSION REFINED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, multi-page PDF image and soft-mask resource sharing.
 - **Validation boundary:** GitHub file editing does not execute Go commands; no formatting or test pass is claimed.
+
+
+## Increment 5179 — cover Symbol Unicode across every text-spacing operator
+
+- [x] Add end-to-end EPS coverage for the built-in Symbol alpha glyph through `show`, `ashow`, `widthshow`, `xshow`, `yshow`, and `xyshow`.
+- [x] Assert SVG retains the Symbol font identity and emits the Greek alpha character rather than the source byte.
+- [x] Assert PDF retains the Symbol BaseFont and ToUnicode mapping from source code `0x61` to U+03B1 for every spacing operator.
+- [ ] Run the focused Symbol spacing regression, the complete Symbol encoding round-trip test, related glyph-spacing tests, `gofmt -w render/render_test.go`, and `go test ./... -json -timeout=300s` on this exact revision.
+- **Status: CROSS-BACKEND SYMBOL REGRESSION ADDED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, Symbol text extraction and glyph positioning integration coverage.
+- **Validation boundary:** No Go commands were executed in the GitHub editing environment; formatting and runtime results remain pending.
