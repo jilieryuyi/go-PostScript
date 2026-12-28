@@ -38130,3 +38130,36 @@ func TestWriteCompressedPDFRasterStreamsUseBoundedRowBuffers(t *testing.T) {
 		t.Fatal("chunked alpha stream differs from reference samples")
 	}
 }
+
+// TestPDFImageResourcesEqualIncludesInterpolationAndPayloadMetadata ensures
+// PDF image deduplication never merges resources whose rendering semantics or
+// decoded samples differ, even when their dimensions are otherwise identical.
+func TestPDFImageResourcesEqualIncludesInterpolationAndPayloadMetadata(t *testing.T) {
+	base := pdfImageResource{
+		Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{255, 0, 0, 0, 255, 0}, Alpha: []byte{255, 128},
+		Interpolate: false,
+	}
+	tests := []struct {
+		name string
+		other pdfImageResource
+		want bool
+	}{
+		{name: "identical resource", other: base, want: true},
+		{name: "interpolation differs", other: func() pdfImageResource { v := base; v.Interpolate = true; return v }()},
+		{name: "width differs", other: func() pdfImageResource { v := base; v.Width = 1; return v }()},
+		{name: "height differs", other: func() pdfImageResource { v := base; v.Height = 2; return v }()},
+		{name: "color space differs", other: func() pdfImageResource { v := base; v.ColorSpace = graphics.ImageColorSpaceGray; return v }()},
+		{name: "RGB samples differ", other: func() pdfImageResource { v := base; v.RGB = []byte{0, 0, 255, 0, 255, 0}; return v }()},
+		{name: "gray samples differ", other: func() pdfImageResource { v := base; v.ColorSpace = graphics.ImageColorSpaceGray; v.RGB = nil; v.Gray = []byte{10, 20}; return v }()},
+		{name: "alpha differs", other: func() pdfImageResource { v := base; v.Alpha = []byte{255, 127}; return v }()},
+		{name: "opaque and masked differ", other: func() pdfImageResource { v := base; v.Alpha = nil; return v }()},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := pdfImageResourcesEqual(base, test.other); got != test.want {
+				t.Fatalf("pdfImageResourcesEqual() = %t; want %t", got, test.want)
+			}
+		})
+	}
+}
