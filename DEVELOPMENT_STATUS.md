@@ -6717,3 +6717,10 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Corrected the PostScript fixture's operand-stack cleanup after explicitly populating the Symbol Encoding array. `/Symbol findfont dup /Encoding get` leaves the font dictionary and Encoding array; after the `put` loop, one `pop` removes the array and leaves the font for `scalefont`.
 - Removed the invalid extra `exch pop`, which would attempt `exch` with only one operand remaining.
 - The focused vector regression and full-suite validation remain pending on the exact updated revision.
+
+
+## 2026-12-28 — Symbol fixture validation and PDF image reuse coverage
+
+- The project owner reports the focused Symbol vector round-trip test, `go test ./... -json -timeout=300s`, and `go vet ./...` all pass after Increment 4985. The truncated `gofmt` paths and bare `go vet` invocation were command-line errors; they are not code failures.
+- Increment 4986 extends the multi-page PDF image resource regression to verify repeated pages reuse the canonical image object within each interpolation variant, while differing interpolation variants remain separate and share the alpha soft mask.
+- Increment 4986 exact-revision validation is pending; the parent full-suite result does not cover the new assertions.
