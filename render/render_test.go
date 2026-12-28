@@ -39052,6 +39052,7 @@ func TestValidatePDFType0SampledTintFunction(t *testing.T) {
 		{name:"unsupported sample bit depth",body:[]byte("<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 7 /Range [0 1] /Length 2 >>\nstream\n\x00\xff\nendstream"),wantErr:true},
 		{name:"missing range",body:[]byte("<< /FunctionType 0 /Domain [0 1] /Size [2] /BitsPerSample 8 /Length 2 >>\nstream\n\x00\xff\nendstream"),wantErr:true},
 		{name:"invalid size",body:[]byte("<< /FunctionType 0 /Domain [0 1] /Size [0] /BitsPerSample 8 /Range [0 1] /Length 2 >>\nstream\n\x00\xff\nendstream"),wantErr:true},
+		{name:"noninteger size",body:[]byte("<< /FunctionType 0 /Domain [0 1] /Size [2.0] /BitsPerSample 8 /Range [0 1] /Length 2 >>\nstream\n\x00\xff\nendstream"),wantErr:true},
 		{name:"RGB range arity mismatch",body:plain,components:3,wantErr:true},
 	}
 	for _,test:=range tests{t.Run(test.name,func(t *testing.T){err:=validatePDFSeparationTintFunctionObjectContext(nil,test.body,test.components);if (err!=nil)!=test.wantErr{t.Fatalf("validation error=%v wantErr=%t",err,test.wantErr)}})}
