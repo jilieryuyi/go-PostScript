@@ -1,3 +1,15 @@
+## Increment 5207 — avoid page-count-sized raster PDF digest indexes
+
+- [x] Inspect raster PDF resource-index lifetime and allocation behavior in `buildRasterPagesPDFContext`.
+- [x] Remove eager capacity hints based on total page count from both image-digest and soft-mask-digest maps.
+- [x] Allow the two indexes to grow only as unique digest buckets are observed, reducing avoidable upfront allocation for documents dominated by repeated pages.
+- [x] Preserve exact pixel/alpha equality checks, collision buckets, canonical object assignment, and the existing release of digest indexes before sample materialization.
+- [ ] Run gofmt, focused raster PDF reuse/collision tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: ON-DEMAND RESOURCE INDEX ALLOCATION IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `buildRasterPagesPDFContext`.
+- **Rationale:** Reserving both digest maps for every page makes duplicate-heavy PDFs pay memory proportional to page count even when they contain very few unique image and mask resources. Removing the hints makes initial map allocation independent of page count; maps still grow with actual digest buckets.
+- **Validation boundary:** GitHub source editing cannot execute Go commands. No local test, formatting, benchmark, or vet pass is claimed; CI is not consulted.
+
 ## Increment 5206 — raster PDF canonical resource reuse across page sequences
 
 - [x] Add a six-page raster PDF regression with four distinct normalized RGB payloads and two distinct alpha planes.
