@@ -1,3 +1,16 @@
+## Increment 5258 — validate PDF content-object nesting
+
+- [x] Add context-aware validation for balanced graphics-state save/restore operators (q / Q).
+- [x] Add context-aware validation for balanced text-object delimiters (BT / ET), rejecting nested text objects and unmatched delimiters.
+- [x] Integrate structural checks into serialized page content validation after tokenization, so strings, comments, composite operands, and inline-image payloads remain excluded by the existing tokenizer.
+- [x] Add table-driven unit tests for valid nesting, underflow, unclosed objects, nested text objects, sequential text objects, and context cancellation.
+- [x] Add PDF builder integration tests proving malformed content objects are rejected while balanced graphics/text content is accepted.
+- [ ] Run gofmt, focused content-object tests, go test ./... -json -timeout=300s, and go vet ./... with Go 1.26.
+- Status: IMPLEMENTED / LOCAL VALIDATION PENDING. GitHub source editing cannot execute Go commands; no test or formatting pass is claimed.
+- Code: render/pdf.go, validatePDFContentObjectNestingContext and validatePDFResourceObjectTypesContext; render/render_test.go, TestValidatePDFContentObjectNesting and TestBuildVectorPagesPDFRejectsUnbalancedContentObjects.
+- Invariant: A page content stream cannot underflow or leave the graphics-state stack open, and text objects must be properly paired and non-nested. Validation uses parsed executable tokens rather than scanning raw bytes.
+- Next: Extend page-local resource validation to cover cross-page isolation and verify malformed resource operands cannot be hidden by token boundary edge cases.
+
 ## Increment 5257 — cover CRLF PDF stream terminators and xref integrity
 
 - [x] Extend the existing soft-mask stream-boundary regression with a valid CRLF terminator case.
