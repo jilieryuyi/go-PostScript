@@ -1,3 +1,12 @@
+## Increment 4978 — complete standard text Core 14 PDF encoding matrix (2026-12-28)
+
+- [x] Expand the end-to-end custom-Encoding regression to all 12 standard text faces: four Courier variants, four Helvetica variants, and four Times variants.
+- [x] For every face, assert the custom unknown glyph name survives PDF font serialization and StandardEncoding's byte 0x20 `/space` is not redundantly emitted.
+- [x] Preserve the existing separate regression that requires explicit `/space` for ZapfDingbats; Symbol and ZapfDingbats remain distinct encoding families rather than being folded into the 12 standard text faces.
+- [ ] Run gofmt, the focused font matrix and unknown-glyph/.notdef spacing tests, full `go test ./... -json -timeout=300s`, and `go vet ./...`.
+- **Status: TEST MATRIX EXPANDED / VALIDATION PENDING.** Go tooling is unavailable in this GitHub editing session; no test result is inferred.
+- **Next:** Validate the matrix locally. If a specific face fails, compare its effective Encoding vector and font-resource canonicalization against Helvetica before changing shared serialization behavior.
+
 ## Increment 4977 — verify StandardEncoding space omission across Core 14 fonts (2026-12-28)
 
 - [x] Extend PDF integration coverage across all 12 standard text Core 14 faces: regular, bold, oblique/italic, and bold-oblique/bold-italic variants of Courier, Helvetica, and Times.
