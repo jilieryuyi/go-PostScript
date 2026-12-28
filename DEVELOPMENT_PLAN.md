@@ -5557,3 +5557,14 @@
 - **Status: REGRESSION ADDED / EXACT-REVISION GO VALIDATION PENDING.**
 - **Code:** render/render_test.go, cancellation behavior of PDF raster image and soft-mask comparisons.
 - **Validation boundary:** GitHub source editing does not execute Go commands; no formatting or runtime pass is claimed.
+
+
+## Increment 5186 — reuse canonical raster samples during PDF serialization
+
+- [x] Reuse the RGB and Alpha sample slices already produced for canonical image-resource validation when writing compressed PDF image and soft-mask streams.
+- [x] Remove the second per-pixel conversion pass previously performed by the raster-specific stream writers during serialization.
+- [x] Preserve chunked context-aware compression, canonical resource sharing, stream dictionaries, and validation against the same sample bytes.
+- [ ] Run gofmt -w render/pdf.go, focused raster PDF stream/soft-mask/resource validation tests, go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: PRODUCTION OPTIMIZATION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
+- **Code:** render/pdf.go, buildRasterPagesPDFContext.
+- **Expected effect:** avoid a second RGB unpremultiplication and Alpha extraction pass for every unique raster image resource; no claim of measured speedup until benchmarks are run.
