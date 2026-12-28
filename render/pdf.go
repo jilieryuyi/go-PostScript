@@ -2161,6 +2161,18 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		return image, true
 	}
 	var scanContextErr error
+	skipTrivia := func(data []byte, index, limit int) int {
+		next, err := skipPDFTriviaContext(ctx, data, index, limit)
+		if err != nil { scanContextErr = err }
+		return next
+	}
+	parseDirectLength := func(data []byte, index, limit int) (int, int, error) {
+		value, next, err := parsePDFDirectLengthContext(ctx, data, index, limit)
+		if err != nil && ctx != nil {
+			if contextErr := ctx.Err(); contextErr != nil { scanContextErr = contextErr; return 0, next, contextErr }
+		}
+		return value, next, err
+	}
 	checkScanContext := func() bool {
 		if ctx == nil || scanContextErr != nil {
 			return scanContextErr == nil
@@ -2628,7 +2640,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if _, valid := decodePDFName(body[keyIndex+1 : nameEnd]); !valid {
 			return 0, false
 		}
-		valueStart := skipPDFTrivia(body, nameEnd, len(body))
+		valueStart := skipTrivia(body, nameEnd, len(body))
 		return valueStart, valueStart < len(body)
 	}
 	// pdfDictionaryEntryMatches verifies a value against the unique top-level
@@ -2665,13 +2677,13 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				return false
 			}
 			lastValueEnd = position
-			position = skipPDFTrivia(body, position, len(body))
+			position = skipTrivia(body, position, len(body))
 		}
 		// Preserve the delimiter immediately adjacent to the final value.
 		// In particular, braces are recognized by this parser as token
 		// delimiters and must not be lost while skipping intervening trivia.
 		if lastValueEnd < len(body) && (body[lastValueEnd] == '{' || body[lastValueEnd] == '}') {
-			afterBrace := skipPDFTrivia(body, lastValueEnd+1, len(body))
+			afterBrace := skipTrivia(body, lastValueEnd+1, len(body))
 			if afterBrace == len(body) ||
 				(afterBrace+1 < len(body) && body[afterBrace] == '>' && body[afterBrace+1] == '>') {
 				return true
@@ -2694,14 +2706,14 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		// dictionary key or the dictionary close. Merely seeing whitespace
 		// or another delimiter is insufficient: otherwise "/Type /Font true"
 		// is accepted as a valid /Type entry with an ignored extra operand.
-		next := skipPDFTrivia(body, lastValueEnd, len(body))
+		next := skipTrivia(body, lastValueEnd, len(body))
 		if next >= len(body) || next+1 < len(body) && body[next] == '>' && body[next+1] == '>' {
 			return true
 		}
 		// Keep compatibility with the writer's historical brace delimiters,
 		// but still require a real following key or dictionary close.
 		if body[next] == '{' || body[next] == '}' {
-			next = skipPDFTrivia(body, next+1, len(body))
+			next = skipTrivia(body, next+1, len(body))
 			if next >= len(body) || next+1 < len(body) && body[next] == '>' && body[next+1] == '>' {
 				return true
 			}
@@ -2767,9 +2779,9 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if lengthIndex > streamStart || !streamFound {
 			return ErrInvalidOptions
 		}
-		declared, valueEnd, lengthErr := parsePDFDirectLength(body, lengthIndex, streamStart)
+		declared, valueEnd, lengthErr := parseDirectLength(body, lengthIndex, streamStart)
 		if lengthErr != nil { return ErrInvalidOptions }
-		nextToken := skipPDFTrivia(body, valueEnd, streamStart)
+		nextToken := skipTrivia(body, valueEnd, streamStart)
 		if nextToken < streamStart && body[nextToken] != '/' &&
 			!(nextToken+1 < streamStart && body[nextToken] == '>' && body[nextToken+1] == '>') { return ErrInvalidOptions }
 
@@ -2816,7 +2828,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if !lengthFound || !streamFound || lengthIndex > streamStart {
 			return -1, 0, ErrInvalidOptions
 		}
-		declared, _, lengthErr := parsePDFDirectLength(body, lengthIndex, streamStart)
+		declared, _, lengthErr := parseDirectLength(body, lengthIndex, streamStart)
 		if lengthErr != nil { return -1, 0, ErrInvalidOptions }
 		start := streamStart
 		end := start + declared
@@ -2961,7 +2973,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 	// empty values, and adjacent name/keyword characters such as "1junk".
 	countTokenValid := countEnd > countStart &&
 		(countEnd == len(pageTree) || isPDFTokenDelimiter(pageTree[countEnd]))
-	countTail := skipPDFTrivia(pageTree, countEnd, len(pageTree))
+	countTail := skipTrivia(pageTree, countEnd, len(pageTree))
 	countValueTerminated := countTail < len(pageTree) &&
 		(pageTree[countTail] == '/' || (countTail+1 < len(pageTree) &&
 			pageTree[countTail] == '>' && pageTree[countTail+1] == '>'))
@@ -3439,7 +3451,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 		if !lengthFound || !streamFound || contentLengthIndex > contentStreamStart {
 			return fmt.Errorf("page %d content stream has no direct payload boundary: %w", page.pageObject, ErrInvalidOptions)
 		}
-		contentLength, _, lengthErr := parsePDFDirectLength(content, contentLengthIndex, contentStreamStart)
+		contentLength, _, lengthErr := parseDirectLength(content, contentLengthIndex, contentStreamStart)
 		contentPayloadEnd := contentStreamStart + contentLength
 		if lengthErr != nil || contentPayloadEnd < contentStreamStart || contentPayloadEnd > len(content) {
 			return fmt.Errorf("page %d content stream has an invalid payload length: %w", page.pageObject, ErrInvalidOptions)
@@ -3575,7 +3587,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				if !lengthFound {
 					return fmt.Errorf("font object %d ToUnicode object %d has no direct /Length: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
 				}
-				declared, _, lengthErr := parsePDFDirectLength(cmap, lengthIndex, streamStart)
+				declared, _, lengthErr := parseDirectLength(cmap, lengthIndex, streamStart)
 				payloadEnd := streamStart + declared
 				if lengthErr != nil || payloadEnd < streamStart || payloadEnd > len(cmap) {
 					return fmt.Errorf("font object %d ToUnicode object %d payload does not match its allocated CMap: %w", font.object, font.toUnicodeObject, ErrInvalidOptions)
