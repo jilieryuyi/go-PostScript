@@ -1,3 +1,14 @@
+## Increment 5312 — handle premature ImageType 1 data-source termination
+
+- [x] Treat an empty string returned by a procedure-backed ImageType 1 data source as end-of-data instead of scheduling the procedure again.
+- [x] Decode only complete scanlines; discard an incomplete final scanline and leave all unavailable rows transparent.
+- [x] Preserve the declared image dimensions and placement for partial image snapshots.
+- [x] Add VM tests for immediate EOF, complete-row EOF, and EOF in the middle of a row.
+- [x] Preserve normal exact-byte-count behavior when the procedure supplies all required bytes.
+- [ ] Run gofmt, focused graphics/VM tests, full go test ./... -json -timeout=300s, and go vet ./... locally with Go 1.26.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Boundary:** Premature EOF in MultipleDataSources remains unsupported. Empty procedure-backed imagemask sources paint no additional samples; partial imagemask rows remain a separate follow-up.
+
 ## Increment 5311 — repair deferred DeviceCMYK image continuation
 
 - [x] Allow four-channel DeviceCMYK image descriptors through execution-marker validation.
