@@ -6447,3 +6447,16 @@
 - **Code:** render/context_cancel_test.go, TestPDFDictionaryCommentScanHonorsCancellation.
 - **Cause:** Go source contained `'\\n'` as a rune literal (two backslashes), which is invalid because a rune literal must represent one rune. Related strings also encoded literal backslash-n sequences instead of actual newline characters, making the generated PDF fixture inconsistent.
 - **Validation boundary:** The GitHub editing session cannot run local Go commands. The supplied test failure is addressed at source level, but no test, formatting, or vet pass is claimed. CI is not consulted.
+
+## Increment 5212 — repair PDF serializer and sample-sharing benchmark syntax (2026-12-28)
+
+- [x] Fix the premature close of the raster/vector page event loop in `pdfContentOrderedWithImagesForPageAtScaleContext`: keep `imageSourceResources.remember` inside the image cache-miss branch and preserve the enclosing image-event branch until image content serialization completes.
+- [x] Restore the missing close for the benchmark's per-iteration loop before releasing the sample-sharing index in `BenchmarkPDFPageImageSampleSetRepeatedPages`.
+- [x] Remove the duplicate `})` that incorrectly attempted to close the benchmark's nested scopes; retain exactly one close for `b.Run` and normal braces for the two sub-benchmark loops and function.
+- [x] Re-check both complete source files for balanced braces and confirm the affected source regions now retain their intended nesting.
+- [ ] Run `gofmt -w render/pdf.go render/render_test.go` and the user's focused PDF resource-sharing tests on this exact revision.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` after focused validation.
+- **Status: TWO INDEPENDENT SYNTAX/NESTING DEFECTS CORRECTED / LOCAL GO VALIDATION PENDING.**
+- **Code:** `render/pdf.go`, `pdfContentOrderedWithImagesForPageAtScaleContext`; `render/render_test.go`, `BenchmarkPDFPageImageSampleSetRepeatedPages`.
+- **Root causes:** an extra `}` prematurely ended the image-event loop, moving the remaining text/paint event handling outside that loop and making the following `for` appear at declaration scope; the benchmark lacked the close for its per-iteration loop and contained an extra function-call close, cascading parser errors into subsequent test declarations.
+- **Validation boundary:** Structural brace checks pass in the retrieved source, but this session cannot execute `gofmt`, `go test`, or `go vet`. No Go validation pass is claimed; CI is not consulted.
