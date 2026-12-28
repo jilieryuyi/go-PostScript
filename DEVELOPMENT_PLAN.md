@@ -1,3 +1,13 @@
+## Increment 5175 — assert both shared and unique PDF image benchmark fixtures
+
+- [x] Make `BenchmarkBuildVectorPagesPDFImageResourceIndex` validate digest cardinality in both workload modes, not only the unique-image branch.
+- [x] Require repeated-image fixtures to contain exactly one distinct image digest and unique-image fixtures to contain exactly one per page.
+- [x] Keep fixture validation before `b.ResetTimer` and leave the benchmark payload construction and timed serialization unchanged.
+- [ ] Run `gofmt -w render/render_test.go`, the focused image-resource benchmark with `-benchmem`, focused PDF resource tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: FIXTURE ASSERTION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkBuildVectorPagesPDFImageResourceIndex`.
+- **Validation boundary:** User-reported tests on the prior revision passed; no Go command was run in the GitHub editing environment.
+
 ## Increment 5174 — validate PDF font and combined-resource benchmark fixtures
 
 - [x] Add setup-time ToUnicode digest cardinality checks to `BenchmarkBuildVectorPagesPDFFontResources`: repeated fixtures must contain one distinct CMap; unique fixtures must contain one per page.
