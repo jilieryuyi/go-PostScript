@@ -1,3 +1,11 @@
+## Increment 5319 — multi-image EPS/PDF mask integration (2026-12-28)
+
+- Added an EPS-level test that draws two procedure-backed 2×2 DeviceRGB images and converts the page to PDF. The first source supplies only its first scanline; the second supplies all four pixels.
+- The test locates each PDF image by a distinct RGB prefix, follows that image's own `/SMask` indirect reference, and asserts the expected alpha sequences (`[255,255,0,0]` and `[255,255,255,255]`) plus RGB payloads.
+- The existing cross-backend opaque-pixel counter was inspected and already increments correctly; no counter change was needed.
+- Status: MULTI-IMAGE EPS/PDF REGRESSION ADDED / LOCAL VALIDATION PENDING. No test result is claimed.
+- Next: validate EPS execution and PDF object association with Go 1.26; if supported, add SVG/PNG multi-image checks and exercise nontrivial image transforms.
+
 ## Increment 5318 — regression-test image-specific mask selection with two PDF images (2026-12-28)
 
 - Added a synthetic two-image PDF stream fixture. Each DeviceRGB image references its own DeviceGray SMask, and the two masks intentionally have different alpha patterns.

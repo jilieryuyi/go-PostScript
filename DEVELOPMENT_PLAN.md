@@ -1,3 +1,11 @@
+## Increment 5319 — multi-image EPS-to-PDF soft-mask integration
+
+- [x] Add an EPS fixture with two procedure-backed 2×2 DeviceRGB ImageType 1 images and distinct source payload completeness.
+- [x] Render the fixture to PDF and independently resolve each image by its RGB samples and its own `/SMask` reference.
+- [x] Assert the first image has a partial-row mask and the second image has a fully opaque mask, with distinct RGB payloads.
+- [ ] Run focused tests and the render package with Go 1.26; local validation remains pending.
+- **Status: MULTI-IMAGE EPS/PDF REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+
 ## Increment 5318 — unit-test image-specific PDF soft-mask resolution
 
 - [x] Build a compact two-image PDF stream fixture with distinct RGB payloads and different soft-mask patterns.

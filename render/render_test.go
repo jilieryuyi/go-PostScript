@@ -40436,3 +40436,42 @@ func TestDecodePDFImageAndSoftMaskSamplesResolvesReferencedMask(t *testing.T) {
 		t.Fatalf("selected soft-mask samples = %v; want mask %v referenced by image object 7", gotAlpha, secondAlpha)
 	}
 }
+
+
+func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
+		"%%BoundingBox: 0 0 4 2\n" +
+		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceRGB put dup /DataSource { <ff000000ff00> () } put image\n" +
+		"gsave 2 0 translate " +
+		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceRGB put dup /DataSource { <0000ffff00000000ffff0000> () } put image " +
+		"grestore\n%%EOF\n")
+
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPDF(multiple procedure-backed EPS images): %v", err)
+	}
+	pdf := output.Bytes()
+	if !bytes.HasPrefix(pdf, []byte("%PDF-")) {
+		t.Fatalf("PDF has invalid header: %q", pdf[:min(8, len(pdf))])
+	}
+
+	firstRGB, firstAlpha := decodePDFImageAndSoftMaskSamples(t, pdf, []byte{255, 0, 0})
+	if !bytes.Equal(firstRGB[:6], []byte{255, 0, 0, 0, 255, 0}) {
+		t.Fatalf("first PDF image first scanline = %v; want red and green pixels", firstRGB[:6])
+	}
+	if !bytes.Equal(firstAlpha, []byte{255, 255, 0, 0}) {
+		t.Fatalf("first PDF image soft mask = %v; want [255 255 0 0]", firstAlpha)
+	}
+
+	secondRGB, secondAlpha := decodePDFImageAndSoftMaskSamples(t, pdf, []byte{0, 0, 255})
+	if !bytes.Equal(secondRGB, []byte{0, 0, 255, 255, 0, 0, 0, 255, 255, 0, 0, 0}) {
+		t.Fatalf("second PDF image RGB samples = %v; want the complete second image payload", secondRGB)
+	}
+	if !bytes.Equal(secondAlpha, []byte{255, 255, 255, 255}) {
+		t.Fatalf("second PDF image soft mask = %v; want four opaque pixels", secondAlpha)
+	}
+}
