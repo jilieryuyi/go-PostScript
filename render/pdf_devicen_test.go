@@ -392,3 +392,35 @@ func TestPDFDeviceNColorantsRejectDuplicateNames(t *testing.T) {
 		t.Fatal("duplicate Colorants names were accepted")
 	}
 }
+
+
+func TestPDFDeviceNColorantsIndirectSeparationDefinitions(t *testing.T) {
+	input := []byte("[/DeviceN [/Cyan /Magenta] /DeviceGray 5 0 R << /Subtype /DeviceN /Colorants << /Cyan 6 0 R /Magenta 7 0 R >> >>]")
+	resolve := func(number, generation int) ([]byte, error) {
+		if generation != 0 { return nil, ErrInvalidOptions }
+		switch number {
+		case 6:
+			return []byte("[/Separation /Cyan /DeviceGray 8 0 R]"), nil
+		case 7:
+			return []byte("[/Separation /Magenta /DeviceGray 9 0 R]"), nil
+		case 8, 9:
+			return []byte("<< /FunctionType 2 /Domain [0 1] /C0 [0] /C1 [1] /N 1 >>"), nil
+		default:
+			return nil, ErrInvalidOptions
+		}
+	}
+	definition, _, err := parsePDFColorSpaceArrayDefinitionWithResolverContext(context.Background(), input, 0, resolve)
+	if err != nil {
+		t.Fatalf("parse DeviceN with indirect Colorants definitions: %v", err)
+	}
+	if len(definition.attributeFunctions) != 2 {
+		t.Fatalf("retained %d nested functions; want 2", len(definition.attributeFunctions))
+	}
+	objects := map[int]bool{
+		definition.attributeFunctions[0].functionObject: true,
+		definition.attributeFunctions[1].functionObject: true,
+	}
+	if !objects[8] || !objects[9] {
+		t.Fatalf("indirect Colorants Tint Function objects = %v; want 8 and 9", objects)
+	}
+}
