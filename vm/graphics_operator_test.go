@@ -4195,7 +4195,7 @@ func TestSeparationNoneColorantSuppressesPaintingAndRestores(t *testing.T) {
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
 	if err != nil { t.Fatal(err) }
-	source := "0 1 0 setrgbcolor gsave [/Separation /None /DeviceGray { 1 exch sub }] setcolorspace currentcolorspace setcolorspace 0.25 setcolor 0 0 2 2 rectfill grestore 0 0 1 1 rectfill"
+	source := "0 1 0 setrgbcolor gsave [/Separation /None /DeviceGray { 1 exch sub }] setcolorspace currentcolorspace setcolorspace 0.25 setcolor 0 0 2 2 rectfill grestore 0 0 2 2 rectfill"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
