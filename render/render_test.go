@@ -31000,6 +31000,21 @@ func TestPDFResourceDigestContextObservesCancellation(t *testing.T) {
 }
 
 func TestPDFResourceDigestContextHandlesEmptyPayloadAndNilContext(t *testing.T) {
+	payload := bytes.Repeat([]byte{0x3c}, pdfResourceCompareChunkSize+17)
+	wantPayload := sha256.Sum256(payload)
+	gotPayload, err := pdfResourceDigestContext(nil, payload)
+	if err != nil || gotPayload != wantPayload {
+		t.Fatalf("nil-context resource digest = (%x, %v), want (%x, nil)", gotPayload, err, wantPayload)
+	}
+	if equal, err := pdfResourceBytesEqualContext(nil, payload, append([]byte(nil), payload...)); err != nil || !equal {
+		t.Fatalf("nil-context equal payload comparison = (%t, %v), want (true, nil)", equal, err)
+	}
+	mismatch := append([]byte(nil), payload...)
+	mismatch[len(mismatch)-1] ^= 0xff
+	if equal, err := pdfResourceBytesEqualContext(nil, payload, mismatch); err != nil || equal {
+		t.Fatalf("nil-context unequal payload comparison = (%t, %v), want (false, nil)", equal, err)
+	}
+
 	want := sha256.Sum256(nil)
 	for _, tt := range []struct {
 		name string
