@@ -2191,7 +2191,7 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 					case "ceiling": result.number = math.Ceil(v)
 					case "floor": result.number = math.Floor(v)
 					case "neg": result.number = -v
-					case "round": result.number = math.Floor(v+0.5)
+					case "round": result.number = math.Round(v)
 					case "truncate": result.number = math.Trunc(v)
 					case "sqrt": if v < 0 { return nil, ErrInvalidOptions }; result.number = math.Sqrt(v)
 					case "ln": if v <= 0 { return nil, ErrInvalidOptions }; result.number = math.Log(v)
@@ -2206,11 +2206,17 @@ func validatePDFCalculatorStackEffectContext(ctx context.Context, program []byte
 			case "cvi":
 				values, popErr := pop(1)
 				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
-				push("integer")
+				result:=node{token:"#integer"}
+				if values[0].hasNumber {
+					if values[0].number > math.MaxInt64 || values[0].number < math.MinInt64 { return nil, ErrInvalidOptions }
+					result.number=float64(int64(values[0].number));result.hasNumber=true
+				}
+				stack=append(stack,result)
 			case "cvr":
 				values, popErr := pop(1)
 				if popErr != nil || kindOf(values[0]) != "number" && kindOf(values[0]) != "integer" { return nil, ErrInvalidOptions }
-				push("number")
+				result:=node{token:"#number",number:values[0].number,hasNumber:values[0].hasNumber}
+				stack=append(stack,result)
 			case "add", "atan", "div", "exp", "ge", "gt", "le", "lt", "mul", "sub":
 				values, popErr := pop(2)
 				if popErr != nil || !require(values, "number", "number") && !require(values, "integer", "integer") && !(kindOf(values[0]) == "number" && kindOf(values[1]) == "integer") && !(kindOf(values[0]) == "integer" && kindOf(values[1]) == "number") { return nil, ErrInvalidOptions }
