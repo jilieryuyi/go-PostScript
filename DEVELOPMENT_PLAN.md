@@ -1,3 +1,16 @@
+## Increment 5189 — release deduplicated source sample buffers promptly
+
+- [x] Remove a source-buffer digest-cache key immediately when its sample plane resolves to a different canonical backing buffer.
+- [x] Retain digest entries for canonical buffers and for unique source buffers that remain owned by page resources, preserving repeated-pointer hash avoidance.
+- [x] Keep digest-cache identity keyed by both first-byte pointer and visible slice length.
+- [x] Add regression coverage proving equal-but-distinct buffers share canonical storage while the discarded source pointer is removed from the digest cache.
+- [ ] Run gofmt, focused sample-sharing tests, PDF image deduplication tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/pdf_image_sharing.go`, evict digest keys for buffers no longer referenced by page resources; `render/render_test.go`, canonical-buffer retention regression test.
+- **Memory rationale:** the digest cache stores pointer keys; retaining a discarded source pointer can keep its entire backing array reachable. Evicting that key allows the duplicate array to become collectible while the canonical plane remains cached.
+- **Safety:** only evict after successful exact-content deduplication to a different non-empty backing buffer; cancellation and non-matching samples retain existing behavior.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5188 — memoize repeated PDF sample-plane fingerprints
 
 - [x] Extend the page image sample-sharing set with a temporary digest cache keyed by the first-byte pointer and visible length of each non-empty immutable sample slice.
