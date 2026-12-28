@@ -1,3 +1,14 @@
+## Increment 5174 — validate PDF font and combined-resource benchmark fixtures
+
+- [x] Add setup-time ToUnicode digest cardinality checks to `BenchmarkBuildVectorPagesPDFFontResources`: repeated fixtures must contain one distinct CMap; unique fixtures must contain one per page.
+- [x] Add setup-time CMap, image-resource, and alpha-state cardinality checks to `BenchmarkBuildVectorPagesPDFCombinedResources`, covering both shared and unique workloads.
+- [x] Keep all assertions outside the timed benchmark region so they do not distort allocation or throughput measurements.
+- [x] Record owner-reported parent-revision validation: focused multi-page RGB/gray/alpha PDF test, full `go test ./... -json -timeout=300s`, and `go vet ./...` passed. The reported `gofmt -w render/render_` and bare `go vet` failures are malformed command/path invocations, not Go source failures; the correct formatting target is `render/render_test.go`, and vet should be run from the module root as `go vet ./...`.
+- [ ] Run `gofmt -w render/render_test.go`, focused PDF resource tests, full `go test ./... -json -timeout=300s`, `go vet ./...`, and the font/combined-resource benchmarks with `-benchmem` on this exact revision.
+- **Status: BENCHMARK FIXTURE ASSERTIONS COMMITTED / EXACT-REVISION RUNTIME VALIDATION PENDING.**
+- **Code:** `render/render_test.go`, `BenchmarkBuildVectorPagesPDFFontResources`, `BenchmarkBuildVectorPagesPDFCombinedResources`.
+- **Validation boundary:** The user's reported passing tests apply to the parent revision and are recorded as such. No Go command was run in the GitHub editing environment.
+
 ## Increment 5173 — correct unique-image PDF benchmark fixtures
 
 - [x] Fix the 256-page unique-image benchmark's byte mutation so the final page does not wrap its XOR delta to zero and silently duplicate the baseline image.
