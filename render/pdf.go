@@ -2205,16 +2205,21 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 			value == '/' || value == '%'
 	}
 	// isPDFStreamKeywordAt keeps stream-token boundary rules identical for
-	// syntax-position checks and stream-data location. A slash starts a PDF
-	// name, so /stream must never be interpreted as the stream keyword.
+	// syntax-position checks and stream-data location. Compare the six bytes
+	// directly: this helper runs for every lexical candidate during scanning,
+	// so avoid constructing a temporary []byte token on that hot path. A slash
+	// starts a PDF name, so /stream must never be interpreted as the keyword.
 	isPDFStreamKeywordAt := func(body []byte, index int) bool {
-		streamToken := []byte("stream")
-		if index < 0 || index+len(streamToken) > len(body) {
+		const tokenLength = len("stream")
+		if index < 0 || index > len(body)-tokenLength {
 			return false
 		}
-		end := index + len(streamToken)
-		return bytes.Equal(body[index:end], streamToken) &&
-			(index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
+		if body[index] != 's' || body[index+1] != 't' || body[index+2] != 'r' ||
+			body[index+3] != 'e' || body[index+4] != 'a' || body[index+5] != 'm' {
+			return false
+		}
+		end := index + tokenLength
+		return (index == 0 || (isPDFDelimiter(body[index-1]) && body[index-1] != '/')) &&
 			(end == len(body) || isPDFDelimiter(body[end]))
 	}
 	// The syntax-position scan itself skips complete literal strings,
