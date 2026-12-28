@@ -1775,10 +1775,16 @@ func parsePDFColorSpaceResourceDictionaryContext(ctx context.Context, dictionary
 // operators that delimit graphics-state saves and text objects. These
 // boundaries are independent of resource lookup: an otherwise valid Do/Tf/gs
 // reference must not make a malformed page content stream acceptable.
-func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string, colorSpaceResourceMaps ...map[string]string) error {
+func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string, colorSpaceResourceMaps ...any) error {
 	var colorSpaceResources map[string]string
-	if len(colorSpaceResourceMaps) > 0 {
-		colorSpaceResources = colorSpaceResourceMaps[0]
+	var colorSpaceDefinitions map[string]pdfColorSpaceDefinition
+	for _, resourceMap := range colorSpaceResourceMaps {
+		switch values := resourceMap.(type) {
+		case map[string]string:
+			colorSpaceResources = values
+		case map[string]pdfColorSpaceDefinition:
+			colorSpaceDefinitions = values
+		}
 	}
 	resolveColorSpace := func(name string) (string, bool) {
 		switch name {
@@ -1788,7 +1794,11 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 		if colorSpaceResources == nil { return name, true }
 		decoded, valid := decodePDFName([]byte(strings.TrimPrefix(name, "/")))
 		if !valid { return "", false }
-		resolved, exists := colorSpaceResources[string(decoded)]
+		alias := string(decoded)
+		if definition, exists := colorSpaceDefinitions[alias]; exists {
+			return "/" + alias, definition.components > 0
+		}
+		resolved, exists := colorSpaceResources[alias]
 		return resolved, exists
 	}
 	graphicsDepth := 0
@@ -1858,15 +1868,13 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				return ErrInvalidOptions
 			}
 			components, known := pdfBuiltinColorSpaceComponentCount(colorSpace)
-			if len(colorSpaceResourceMaps) > 1 {
-				if definition, exists := colorSpaceResourceMaps[1][strings.TrimPrefix(colorSpace, "/")]; exists {
+			if definition, exists := colorSpaceDefinitions[strings.TrimPrefix(colorSpace, "/")]; exists {
 					components, known = definition.components, true
 					if definition.kind == "/Indexed" {
 						if !validPDFIntegerTokenInRange(operands[0], 0, int64(definition.hival)) { return ErrInvalidOptions }
 					} else if definition.kind == "/Separation" && !allPDFNumberOperandsInRange(operands, 0, 1) {
 						return ErrInvalidOptions
 					}
-				}
 			}
 			if known && len(operands) != components { return ErrInvalidOptions }
 			if colorSpace == "/Pattern" {
@@ -1891,15 +1899,13 @@ func validatePDFContentObjectNestingContext(ctx context.Context, tokens []string
 				patternName = true
 			}
 			components, known := pdfBuiltinColorSpaceComponentCount(colorSpace)
-			if len(colorSpaceResourceMaps) > 1 {
-				if definition, exists := colorSpaceResourceMaps[1][strings.TrimPrefix(colorSpace, "/")]; exists {
+			if definition, exists := colorSpaceDefinitions[strings.TrimPrefix(colorSpace, "/")]; exists {
 					components, known = definition.components, true
 					if definition.kind == "/Indexed" {
 						if !validPDFIntegerTokenInRange(operands[0], 0, int64(definition.hival)) { return ErrInvalidOptions }
 					} else if definition.kind == "/Separation" && !allPDFNumberOperandsInRange(operands, 0, 1) {
 						return ErrInvalidOptions
 					}
-				}
 			}
 			if known && (len(operands) != components || patternName) { return ErrInvalidOptions }
 			if colorSpace == "/Pattern" && !patternName {
