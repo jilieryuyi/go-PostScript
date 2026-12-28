@@ -2362,6 +2362,7 @@ func validatePDFResourceObjectTypesContext(ctx context.Context, output []byte, o
 				index++
 			case '%':
 				for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+					if index&4095 == 0 && !checkScanContext() { return count }
 					index++
 				}
 			case '(':
