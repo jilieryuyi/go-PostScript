@@ -1,3 +1,14 @@
+## Increment 5182 — bound speculative PDF resource-index allocation
+
+- [x] Cap initial capacity hints for PDF font, ToUnicode, image-object, and shared-resource maps at 1,024 references; maps continue growing normally when documents contain more distinct resources.
+- [x] Avoid allocating map buckets proportional to every page-local reference when a large multi-page document reuses a small set of fonts or images.
+- [x] Add boundary regression coverage for negative, zero, below-limit, at-limit, above-limit, and maximum-int reference counts.
+- [ ] Run gofmt, focused PDF resource serialization tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark repeated and unique 4/64/256-page font, image, and combined-resource cases with `-benchmem`; verify repeated-resource allocation improves without unacceptable unique-resource regressions.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, bounded initial resource-index capacity; `render/render_test.go`, capacity boundary tests.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5181 — reject invalid io.Reader byte counts safely
 
 - [x] Validate every PS/EPS reader return count before slicing or appending the shared read buffer; reject negative counts and counts larger than the supplied buffer with a diagnostic error instead of risking a slice-bounds panic.
