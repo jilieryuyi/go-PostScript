@@ -1,3 +1,17 @@
+## Increment 5186 — memoize repeated PDF image fingerprints per page
+
+- [x] Cache source-raster SHA-256 fingerprints within a single page conversion by immutable image pointer and effective PDF color space.
+- [x] Reuse cached digest and transparency metadata for repeated paints of the exact same RGBA buffer, avoiding repeated full-pixel scans before the existing content-equality/deduplication checks.
+- [x] Keep RGB and Gray cache entries independent because color-space conversion changes the serialized resource identity.
+- [x] Check context cancellation before cache lookup so memoization does not weaken cancellation behavior.
+- [x] Add unit coverage for pointer reuse, color-space separation, and canceled-context cache hits.
+- [ ] Run gofmt, focused digest-cache and PDF image-resource tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
+- [ ] Benchmark repeated paints of the same image pointer versus distinct-but-equal buffers with `-benchmem`; confirm reduced hashing time without increasing retained pixel payloads.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION RUNTIME VALIDATION AND BENCHMARK COMPARISON PENDING.**
+- **Code:** `render/pdf.go`, page-local pointer/color-space digest memoization; `render/render_test.go`, cache behavior and cancellation regression coverage.
+- **Safety:** cache lifetime is limited to one page conversion; caller pixel data must remain immutable during conversion, consistent with existing resource hashing and serialization assumptions.
+- **Validation boundary:** GitHub editing API does not execute Go commands; no CI status is consulted.
+
 ## Increment 5185 — exercise multi-chunk PDF alpha raster compression
 
 - [x] Re-examine PDF zlib writer lifecycle before introducing renderer-level reuse; retain the current per-stream writer lifecycle rather than adding cross-object mutable compressor state, since Go's flate implementation already pools compressor internals and the current close/reset boundary protects independent PDF streams.
