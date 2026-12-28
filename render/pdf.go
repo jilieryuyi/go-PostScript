@@ -1709,18 +1709,28 @@ func parsePDFColorSpaceArrayValuesContext(ctx context.Context, data []byte, star
 }
 
 func parsePDFColorSpaceArrayDefinitionContext(ctx context.Context, data []byte, start int) (pdfColorSpaceDefinition, int, error) {
+	return parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx,data,start,nil)
+}
+
+func parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx context.Context, data []byte, start int, resolveObject func(int,int)([]byte,error)) (pdfColorSpaceDefinition,int,error) {
 	values,end,err:=parsePDFColorSpaceArrayValuesContext(ctx,data,start)
 	if err!=nil{return pdfColorSpaceDefinition{},end,err}
 	if len(values)==0||values[0].kind!="name"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 	deviceComponents:=func(name string)(int,bool){switch name{case "DeviceGray":return 1,true;case "DeviceRGB":return 3,true;case "DeviceCMYK":return 4,true};return 0,false}
 	switch values[0].text {
 	case "Indexed":
-		if len(values)!=4||values[1].kind!="name"||values[2].kind!="number"||values[3].kind!="hex"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		if len(values)!=4||values[1].kind!="name"||values[2].kind!="number"||(values[3].kind!="hex"&&values[3].kind!="reference"){return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		components,ok:=deviceComponents(values[1].text)
 		if !ok||values[2].number<0||values[2].number>255{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		expected:=(values[2].number+1)*components
-		if len(values[3].bytes)!=expected{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
-		return pdfColorSpaceDefinition{kind:"/Indexed",components:1,hival:values[2].number,lookup:values[3].bytes,alternate:"/"+values[1].text},end,nil
+		lookup:=values[3].bytes
+		if values[3].kind=="reference"{
+			if resolveObject==nil||values[3].generation!=0{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+			streamBody,resolveErr:=resolveObject(values[3].number,values[3].generation);if resolveErr!=nil{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+			lookup,resolveErr=decodePDFColorSpaceLookupStreamContext(ctx,streamBody);if resolveErr!=nil{return pdfColorSpaceDefinition{},end,resolveErr}
+		}
+		if len(lookup)!=expected{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
+		return pdfColorSpaceDefinition{kind:"/Indexed",components:1,hival:values[2].number,lookup:lookup,alternate:"/"+values[1].text},end,nil
 	case "Separation":
 		if len(values)!=4||values[1].kind!="name"||values[2].kind!="name"||values[3].kind!="reference"{return pdfColorSpaceDefinition{},end,ErrInvalidOptions}
 		components,ok:=deviceComponents(values[2].text)
@@ -1878,7 +1888,7 @@ func parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx context.Contex
 			continue
 		}
 		if dictionary[index]=='[' {
-			definition,next,parseErr:=parsePDFColorSpaceArrayDefinitionContext(ctx,dictionary,index)
+			definition,next,parseErr:=parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx,dictionary,index,resolveObject)
 			if parseErr!=nil{return nil,nil,parseErr}
 			aliases[name]=definition.kind
 			definitions[name]=definition
@@ -1901,7 +1911,7 @@ func parsePDFColorSpaceResourceDefinitionsWithResolverContext(ctx context.Contex
 		index++
 		objectBody,resolveErr:=resolveObject(objectNumber,generation)
 		if resolveErr!=nil||len(objectBody)>1<<20{return nil,nil,ErrInvalidOptions}
-		definition,arrayEnd,parseErr:=parsePDFColorSpaceArrayDefinitionContext(ctx,objectBody,0)
+		definition,arrayEnd,parseErr:=parsePDFColorSpaceArrayDefinitionWithResolverContext(ctx,objectBody,0,resolveObject)
 		if parseErr!=nil{return nil,nil,parseErr}
 		arrayEnd,parseErr=skipPDFTriviaContext(ctx,objectBody,arrayEnd,len(objectBody))
 		if parseErr!=nil||arrayEnd!=len(objectBody){return nil,nil,ErrInvalidOptions}
