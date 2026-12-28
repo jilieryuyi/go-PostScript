@@ -6435,3 +6435,15 @@
 - **Code:** render/render_test.go, `TestPDFImageResourcesEqualIncludesInterpolationAndPayloadMetadata`.
 - **Rationale:** PDF image deduplication is valid only when both sample payloads and rendering metadata agree. In particular, `/Interpolate` changes sampling behavior even when the decoded pixels are identical; dimensions, color space, and alpha/soft-mask state also define resource identity.
 - **Validation boundary:** This GitHub editing session has no local Go checkout/runtime. The test has been committed but has not been executed or formatted locally; no test or vet pass is claimed. CI is not consulted.
+
+## Increment 5211 — repair PDF cancellation-test fixture newline escapes (2026-12-28)
+
+- [x] Reproduce the reported package setup failure at render/context_cancel_test.go:496:61 from the supplied compiler diagnostic.
+- [x] Correct all 11 double-escaped newline sequences inside TestPDFDictionaryCommentScanHonorsCancellation, including the invalid rune literal, PDF content stream, xref markers, object headers, and xref parsing format.
+- [x] Preserve the test's intended 64 KiB catalog-comment fixture and xref offset adjustments; limit the edit to the affected test function.
+- [ ] Run gofmt and the reported focused raster PDF resource-sharing tests on the corrected revision.
+- [ ] Run `go test ./... -json -timeout=300s` and `go vet ./...` after focused validation.
+- **Status: COMPILER-LEVEL FIX COMMITTED / LOCAL VALIDATION PENDING.**
+- **Code:** render/context_cancel_test.go, TestPDFDictionaryCommentScanHonorsCancellation.
+- **Cause:** Go source contained `'\\n'` as a rune literal (two backslashes), which is invalid because a rune literal must represent one rune. Related strings also encoded literal backslash-n sequences instead of actual newline characters, making the generated PDF fixture inconsistent.
+- **Validation boundary:** The GitHub editing session cannot run local Go commands. The supplied test failure is addressed at source level, but no test, formatting, or vet pass is claimed. CI is not consulted.
