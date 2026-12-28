@@ -4,6 +4,7 @@
 - [x] Require the two 2×1 images to share one soft-mask object while the 1×2 image receives a distinct object.
 - [x] Verify all three RGB payloads remain present and the two serialized DeviceGray masks retain their own dimensions.
 - [x] Validate each distinct soft-mask object's single definition and stream length.
+- [x] Require each of the three distinct RGB image objects to be serialized exactly once.
 - [ ] Run gofmt, focused PDF image/soft-mask tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: DIMENSION-SENSITIVE SOFT-MASK REGRESSION ADDED / LOCAL VALIDATION PENDING.**
 - **Code:** `render/render_test.go`, `TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages`.
