@@ -5585,3 +5585,13 @@
 - [x] Release source-surface/page and written-object bookkeeping references after stream serialization; release RGB/Alpha payload and page-reference tables immediately after resource stream validation and before xref construction.
 - [ ] Run gofmt, focused multi-page image/soft-mask sharing and output-validation tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
 - **Status: RESOURCE LIFETIME OPTIMIZATION COMMITTED / EXACT-REVISION GO VALIDATION PENDING.**
+
+
+## Increment 5189 — reserve PDF cross-reference capacity
+
+- [x] Calculate the exact xref/trailer suffix length with overflow-safe arithmetic.
+- [x] Reserve the complete suffix capacity once for both raster and vector PDF serializers, avoiding repeated output-buffer growth while appending large object tables.
+- [x] Apply output-budget enforcement to capacity reservation in the bounded vector PDF output buffer.
+- [x] Add tests for exact suffix sizing and bounded/unbounded buffer growth.
+- [ ] Run gofmt, focused xref/output-budget tests, full go test ./... -json -timeout=300s, and go vet ./... on this exact revision.
+- **Status: IMPLEMENTED / EXACT-REVISION GO VALIDATION PENDING.**
