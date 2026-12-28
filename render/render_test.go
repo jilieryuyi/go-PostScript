@@ -22686,12 +22686,12 @@ func TestRenderMultiPageVectorImagesOutsideDocumentBounds(t *testing.T) {
 		}
 
 		output := string(page)
-		groupStart := strings.Index(output, "<g transform=\\\"")
+		groupStart := strings.Index(output, `<g transform="`)
 		if groupStart < 0 {
 			t.Fatalf("SVG page %d is missing its page-local transform group: %s", pageIndex+1, output)
 		}
-		valueStart := groupStart + len("<g transform=\\\"")
-		valueEnd := strings.Index(output[valueStart:], "\\\"")
+		valueStart := groupStart + len(`<g transform="`)
+		valueEnd := strings.Index(output[valueStart:], `"`)
 		if valueEnd < 0 {
 			t.Fatalf("SVG page %d page-local transform is unterminated: %s", pageIndex+1, output)
 		}
