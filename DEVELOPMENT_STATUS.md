@@ -7844,3 +7844,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Test commit: 6b0334535aef934c8c9c625f9b1eeb53dc947871.
 - **Status: COMMITTED / LOCAL VALIDATION PENDING.** The fixes have not been locally tested; no pass is claimed.
 - **Next:** Run focused image-source partial-row and EOF cleanup tests, then follow any new failures.
+
+
+## Increment 5397 — remaining 12-bit procedure-source fixture semantics
+
+- The latest root `debug.log` reported a 12-bit DeviceN premature-end failure: the first complete row remained transparent.
+- Inspection found five remaining 12-bit fixtures that pushed both a data chunk and EOF from one procedure call. This violated the data-source contract of one returned string per invocation and caused the continuation to consume EOF before the intended chunk.
+- Updated the affected DeviceN, RGB, gray, and CMYK premature-end/Decode fixtures to return their data on the first call and an empty string on the next.
+- Test commit: `8d0801dc6d32cf87cedc042b9e00f941bf6729a3`.
+- **Status: TEST FIXTURES CORRECTED / LOCAL GO 1.26 VALIDATION PENDING.** No renderer change or passing test result is claimed.
+- **Next:** Run the focused 12-bit multicomponent premature-end and Decode regressions; then continue planar colorimage success-path coverage.
