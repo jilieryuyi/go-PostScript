@@ -1,3 +1,14 @@
+## 2026-12-30 — CMYK alternate test still not exercised
+
+- [x] Read the current root `debug.log`; the test checkout pulls documentation updates from `2c096f8` through `2c62090`.
+- [x] Confirm the log reran `TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends` (0.140s, exit 0).
+- [x] Confirm the log reran `TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends` (0.141s, exit 0).
+- [x] Confirm neither command runs `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends`; no CMYK-alternate result is available.
+- [x] Recheck the new fixture's packed 12-bit samples: (0,0), (4095,4095), (1024,2048), (3072,1024); the expected tint sequence reads the second colorant and applies its [0, 0.5] Decode interval.
+- [ ] Run the dedicated CMYK-alternate test on the current main checkout.
+- **Status: RGB AND DEVICEN RGB-ALTERNATE REGRESSIONS RECONFIRMED; DEVICEN CMYK-ALTERNATE REGRESSION STILL UNVALIDATED.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — CMYK alternate regression log audit
 
 - [x] Read the latest root `debug.log`; the log checkout advances from `cd4ae5b` to `3e0f339`.
