@@ -12018,3 +12018,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The fixture checks exact decoded pixels in both the painted surface and immutable image-operation snapshot, and verifies operand-stack cleanup.
 - Focused local validation is pending.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+
+
+## Increment 5362 — split 12-bit planar procedure chunks
+
+- Added a VM regression for three independent DeviceRGB procedure sources returning a 12-bit packed plane in uneven one-byte and two-byte chunks.
+- The test checks exact decoded RGB pixels in the rendered surface and detached image-operation snapshot, and verifies operand-stack cleanup.
+- Local focused validation is pending.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
