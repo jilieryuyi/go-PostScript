@@ -302,3 +302,38 @@ func TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform(t *testing.T
 	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) { t.Fatalf("all-None DeviceN painted pixel %+v", got) }
 	if got := len(state.ImageOperations()); got != 0 { t.Fatalf("all-None DeviceN recorded %d image operations; want 0", got) }
 }
+
+
+func TestDrawPartialDeviceNImageUsesCapturedColorSpace(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	// The data-source procedure may alter the live graphics-state color
+	// space after image has captured its own DeviceN descriptor.
+	if err := state.SetDeviceNColorSpace([]string{"None"}, DeviceNAlternateRGB, func([]float64) ([]float64, error) {
+		return []float64{1, 0, 0}, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	captured := DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			if len(tints) != 2 { t.Fatalf("captured DeviceN tints = %v; want two components", tints) }
+			return []float64{0, tints[0], 0}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Identity(), []byte{0xff, 0x00}, 2, nil, false, &captured,
+	); err != nil {
+		t.Fatalf("draw partial image with captured DeviceN color space: %v", err)
+	}
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{G: 255, A: 255}); got != want {
+		t.Fatalf("partial DeviceN pixel = %+v; want %+v", got, want)
+	}
+	if got := len(state.ImageOperations()); got != 1 {
+		t.Fatalf("partial DeviceN image operations = %d; want 1", got)
+	}
+}
