@@ -1,3 +1,10 @@
+## Current continuation — Increment 5436
+
+- Latest root `debug.log` verifies Increment 5435's chunky 12-bit one-byte procedure regression (render, 0.255s) and Increment 5432's unequal-chunk planar 12-bit regression (render, 0.298s).
+- Added `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends`: all three planar RGB procedures return one byte per invocation, covering packed-sample continuation and per-plane scanline alignment. It checks exact PNG/SVG pixels, PDF DeviceRGB bytes, and JPEG dimensions.
+- Test commit: `e61f1fb8897b3cf1d0451fd49262458befde431d`.
+- Focused local validation is pending.
+
 ## Current continuation — Increment 5435\n\n- Root `debug.log` confirms Increment 5434's inline-data chunky 12-bit cross-backend test passed (render, 0.346s).\n- Added `TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends`. Its procedure returns one byte per call, forcing source continuation across packed 12-bit samples and row boundaries; it checks PNG/SVG pixels, PDF DeviceRGB bytes, and JPEG dimensions.\n- Test commit: `fe0c5ce96e309b7b98212ab36392c4b07b1f845e`.\n- Focused local validation is pending.\n\n- Root `debug.log` confirms Increment 5433's focused VM test passed (2.753s) and the cross-backend planar 12-bit render test passed (0.210s).\n- Added `TestRenderEPSChunkyColorImage12BitAcrossBackends`, covering a 3×2 chunky RGB EPS image with packed 12-bit samples and per-row padding. It checks exact PNG/SVG pixels, PDF RGB samples, and JPEG dimensions. Test commit: `904b3bf837c4834c26f3265dff2270b67d316261`.\n- The new chunky cross-backend regression awaits local validation.\n\n## Completed continuation — Increment 5433
 
 - Latest root `debug.log` shows the VM test passed (0.726s), while the render test still failed with the prior truncation-based expected values. Inspection of the fetched test source confirmed the previous correction had not actually landed in the function.
