@@ -1,3 +1,14 @@
+## Increment 5362 — preserve partial alpha and scope soft masks by dimensions
+
+- [x] Add a PDF serializer fixture with non-binary 8-bit alpha samples (64 and 128).
+- [x] Reuse the same alpha byte sequence in two images with different dimensions (2×1 and 1×2).
+- [x] Assert the image XObjects and their `/SMask` objects remain distinct when dimensions differ.
+- [x] Decode both DeviceGray soft-mask streams and verify the exact partial-alpha bytes survive serialization.
+- [ ] Run gofmt, the focused PDF transparency regressions, render tests, the full suite, and vet with Go 1.26.
+- **Status: SERIALIZER REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The tester batch again failed before returning test output because the submitted path was missing or not a directory. Its result is unknown. A root-level `debug*.log` search returned no matches. This environment has no mounted checkout or Go module for local execution; no formatting or test pass is claimed.
+- **Coverage boundary:** This is a serializer-level fixture. The current PostScript interpreter coverage still exercises binary `imagemask` alpha; partial-alpha samples are injected at the PDF page-resource boundary. The fixture confirms that equal alpha bytes are not shared across different dimensions.
+- **Next:** Add a same-dimension/different-RGB case with identical partial alpha to prove soft-mask-only sharing, then test the same relationship across selected pages and ensure image references remain page-local.
+
 ## Increment 5361 — verify cross-page sharing of identical transparent PDF images
 
 - [x] Add a public `RenderPDFPageSelection` fixture with identical `imagemask` image content on two selected PostScript pages.
