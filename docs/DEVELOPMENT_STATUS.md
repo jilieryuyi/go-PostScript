@@ -12052,3 +12052,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Two test-only expectation corrections were driven by local failures: PNG/JPEG raster row orientation differs from SVG's embedded PNG row storage; SVG's outer transform handles display orientation.
 - The focused cross-backend test passed locally (`render 2.642s`, exit 0), confirmed by root `debug.log` in commit `531d3a3b4ba082860054c05b4aee5c2f0b1aa9ca`.
 - **Status: VERIFIED BY LOCAL TESTS.**
+
+
+## Increment 5366 — chunked Level 1 12-bit image procedure samples
+
+- Added a Level 1 operand-form `image` test where the procedure returns the four bytes of two 12-bit grayscale samples as separate one-byte chunks.
+- The assertion checks both decoded pixels exactly, exercising accumulation across arbitrary procedure chunk boundaries.
+- Local focused VM validation is pending.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
