@@ -6,16 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   64fc0b034..02aaa1878  main       -> origin/main
-Updating 64fc0b034..02aaa1878
+   c09e15dbe..613001e23  main       -> origin/main
+Updating c09e15dbe..613001e23
 Fast-forward
- DEVELOPMENT_PLAN.md          | 9 +++++++++
- vm/graphics_operator_test.go | 3 +++
- 2 files changed, 12 insertions(+)
+ DEVELOPMENT_PLAN.md          | 10 +++++++
+ vm/graphics_operator_test.go | 62 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 72 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryDeviceCMYKProcedureSourceAccumulatesRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.399s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageDictionaryDeviceCMYKProcedureSourceAppliesDecodeAcrossRows|TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRows|TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows|TestColorImageOperatorPlanarProcedureSourcesPreservePackedRowAlignment|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
+--- FAIL: TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows (0.00s)
+    graphics_operator_test.go:2191: image operations = 0; want 1
+--- FAIL: TestColorImageOperatorPlanarProcedureSourcesPreservePackedRowAlignment (0.00s)
+    graphics_operator_test.go:2248: image operations = 0; want 1
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	2.883s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
