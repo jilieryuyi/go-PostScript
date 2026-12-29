@@ -15700,3 +15700,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the six focused image-source regressions (Decode, interpolation, chunked planar continuation, packed-row alignment, premature end, and procedure failure cleanup).
 - **Status: PROCEDURE RESULT AND MID-PROCEDURE ERROR CLEANUP REGRESSIONS COMMITTED / LOCAL VALIDATION PENDING.** The implementation already has caller-boundary cleanup; this increment adds direct regression coverage for non-string results and failures after temporary operand pushes.
 - **Next:** Validate all six focused regressions; then exercise the same cleanup guarantees for procedure-backed `imagemask` and DeviceN image sources.
+
+## Increment 5383 — correct planar colorimage operation assertions
+
+- [x] Read the root `debug.log`: the six-test batch executed. Decode, interpolation, premature-end rejection, and procedure-failure cleanup passed; the two planar chunk/alignment tests failed only at their final operation-count assertions.
+- [x] Inspect the graphics state API: `State.Operations()` reports ordinary paint operations, while image draws are recorded separately by `State.ImageOperations()`.
+- [x] Confirm the two planar tests' pixel assertions and operand-stack assertions completed before the incorrect operation-count assertion.
+- [x] Correct both tests to inspect `ImageOperations()`, matching the actual graphics-state recording API.
+- [ ] Rerun the six focused image-source regressions to validate the corrected assertions and preserve the four previously passing cases.
+- **Status: TEST ASSERTION API MISMATCH CORRECTED / LOCAL VALIDATION PENDING.** No renderer behavior change was needed; the failures came from checking the paint-operation collection instead of the image-operation collection.
+- **Next:** Run the focused batch; after it passes, extend procedure-source cleanup coverage to `imagemask` and DeviceN image sources.
