@@ -5803,6 +5803,68 @@ func TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRow
 	}
 }
 
+func TestColorImageOperatorPlanarProcedureFailuresRestoreStacks(t *testing.T) {
+	cases := []struct {
+		name string
+		source string
+		want error
+	}{
+		{name: "red plane returns non-string", source: "1 1 8 [1 0 0 1 0 0] { 99 } <00> <00> true 3 colorimage", want: ErrTypeCheck},
+		{name: "green plane returns non-string", source: "1 1 8 [1 0 0 1 0 0] <ff> { 99 } <00> true 3 colorimage", want: ErrTypeCheck},
+		{name: "blue plane returns non-string", source: "1 1 8 [1 0 0 1 0 0] <ff> <00> { 99 } true 3 colorimage", want: ErrTypeCheck},
+		{name: "red plane execution error", source: "1 1 8 [1 0 0 1 0 0] { 99 missingImageSourceName } <00> <00> true 3 colorimage", want: ErrUndefinedName},
+		{name: "green plane execution error", source: "1 1 8 [1 0 0 1 0 0] <ff> { 99 missingImageSourceName } <00> true 3 colorimage", want: ErrUndefinedName},
+		{name: "blue plane execution error", source: "1 1 8 [1 0 0 1 0 0] <ff> <00> { 99 missingImageSourceName } true 3 colorimage", want: ErrUndefinedName},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(32, 16, 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); !errors.Is(err, tc.want) {
+				t.Fatalf("execute failed planar colorimage source = %v; want %v", err, tc.want)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack after failed planar source = %d; want 0", got)
+			}
+			if context.ExecutionStack != nil {
+				t.Fatalf("execution stack after failed planar source = %p; want restored nil entry stack", context.ExecutionStack)
+			}
+			if operations := state.ImageOperations(); len(operations) != 0 {
+				t.Fatalf("image operations after failed planar source = %d; want 0", len(operations))
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+				t.Fatalf("pixel after failed planar source = %+v; want unchanged transparent pixel", got)
+			}
+		})
+	}
+}
+
 func TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd(t *testing.T) {
 	// A planar source that returns an empty chunk before its complete plane
 	// is available must fail without recording or drawing a partial RGB image.

@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5401: planar colorimage malformed-source cleanup
+
+- Read the updated root `debug.log`. The command pulls through `9d1b98ef` and the focused VM batch passes in 3.129s, including the new mixed string/procedure plane regression and the existing planar continuation, row-alignment, premature-end, partial-plane, and 12-bit Decode cases.
+- Extended the planar colorimage failure matrix across procedure-backed red, green, and blue planes. Each position now has a non-string return case and an execution-error case that first pushes a temporary operand.
+- The assertions require the original PostScript error to propagate, both operand and execution stacks to return to their caller boundaries, no image operation to be recorded, and the raster to remain unchanged.
+- **Status: FAILURE-PATH REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** This new test is not included in the supplied passing log.
+- **Next:** Run the focused failure-path test with the adjacent planar continuation and cleanup regressions; then inspect cancellation/limit failure resource release.
+
 ## 2026-12-29 — Increment 5400: mixed planar colorimage string/procedure sources
 
 - Read the root debug.log and reconciled its DeviceGray 127-versus-128 failure with current main: the log was generated from commit 217f7a72, while commit a4ea2c1846dc08871f58faa7a940bf77a45ab5a4 already corrected the expected value to 127. The current test source confirms that correction; the stale log does not validate the current revision.

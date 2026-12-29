@@ -1,3 +1,11 @@
+## Increment 5401 — planar colorimage malformed-source cleanup
+
+- The latest root `debug.log` confirms Increment 5400's mixed procedure/string plane test and adjacent planar continuation, row-alignment, premature-end, partial-plane, and 12-bit Decode tests pass (`ok github.com/jilieryuyi/go-PostScript/vm 3.129s`).
+- Added six failure cases for non-string returns and procedure execution errors after temporary operand pushes, covering red, green, and blue procedure-source positions.
+- Each case asserts the original PostScript error, restored operand and execution stacks, no recorded image operation, and unchanged raster pixels.
+- **Status: COMMITTED / NEW REGRESSION VALIDATION PENDING.** The new failure-path test has not been executed.
+- **Next:** Run the focused malformed-source cleanup test and adjacent planar continuation/error regressions.
+
 ## Increment 5400 — mixed planar colorimage source coverage
 
 - Added a table-driven VM regression for all three procedure-source positions (red, green, blue), with the other two planes supplied as strings.

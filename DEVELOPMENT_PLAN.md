@@ -1,3 +1,12 @@
+## Increment 5401 — planar colorimage malformed-source cleanup
+
+- [x] Read the latest root `debug.log`: the mixed string/procedure planar-source regression and its existing continuation, row-alignment, premature-end, partial-plane, and 12-bit Decode companions pass (`vm`, 3.129s).
+- [x] Confirm the log was produced after pulling commit `9d1b98ef`; it validates Increment 5400's new regression, unlike the older DeviceGray 127/128 failure recorded earlier in repository history.
+- [x] Extend failure-path coverage to non-string procedure results and execution errors after temporary operand pushes in each red/green/blue source position.
+- [ ] Run the new malformed-source cleanup regression with the existing planar continuation and failure regressions.
+- **Status: FAILURE-PATH REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** The new test has not been run; no pass is claimed.
+- **Next:** Validate this test, then inspect cancellation/limit failures and resource release for image-source continuations.
+
 ## Increment 5400 — mixed planar colorimage string/procedure sources
 
 - [x] Reconcile the latest root debug.log with current main: the logged DeviceGray 127-versus-128 expectation mismatch came from commit 217f7a72; the expected pixel was corrected to 127 in commit a4ea2c1846dc08871f58faa7a940bf77a45ab5a4. The debug log predates that correction and is not evidence about the current test source.
