@@ -1,3 +1,10 @@
+## Increment 5402 — planar colorimage execution-stack admission
+
+- Reviewed `scheduleImageSource` and `pushExecutionObjects`: the marker plus procedure body is capacity-checked before mutation; source operands are consumed only after successful scheduling.
+- Added a regression for a ten-object top-level program and a ten-object procedure body under an execution-stack limit of ten. The expected result is an atomic `ErrExecStackOverflow`, unchanged nine-operand operator input, no image operation or pixel mutation, and restored context execution-stack state.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.** The new bounded-stack test has not been run.
+- **Next:** Run the focused admission test with planar source failure and mixed-source coverage; then test interruption after continuation scheduling.
+
 ## Increment 5401 — planar colorimage malformed-source cleanup
 
 - The latest root `debug.log` confirms Increment 5400's mixed procedure/string plane test and adjacent planar continuation, row-alignment, premature-end, partial-plane, and 12-bit Decode tests pass (`ok github.com/jilieryuyi/go-PostScript/vm 3.129s`).

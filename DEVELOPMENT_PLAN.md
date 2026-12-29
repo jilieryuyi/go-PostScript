@@ -1,3 +1,12 @@
+## Increment 5402 — planar colorimage execution-stack admission
+
+- [x] Read the latest root `debug.log`: the six malformed-result and execution-error cases from Increment 5401 pass with the mixed-source, premature-end, and partial-plane regressions (`vm`, 3.451s).
+- [x] Inspect execution scheduling: procedure bodies are batch-pushed atomically, while image-source admission reserves one marker slot plus the full procedure body before the operator consumes its operands.
+- [x] Add a bounded-execution-stack regression where the top-level program exactly fills the stack and the planar source body cannot fit with its continuation marker. Assert `ErrExecStackOverflow`, preservation of all nine operator operands, no rendered image, and restoration of the context execution-stack entry state.
+- [ ] Run the new execution-stack admission regression with the planar malformed-source and mixed-source regressions.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** The new test has not been executed.
+- **Next:** Validate the admission test; then add interruption/budget-exhaustion coverage for a continuation already scheduled and executing.
+
 ## Increment 5401 — planar colorimage malformed-source cleanup
 
 - [x] Read the latest root `debug.log`: the mixed string/procedure planar-source regression and its existing continuation, row-alignment, premature-end, partial-plane, and 12-bit Decode companions pass (`vm`, 3.129s).

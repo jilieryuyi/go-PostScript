@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5402: planar colorimage execution-stack admission
+
+- The latest root `debug.log` confirms Increment 5401's six malformed-result and execution-error cases pass, together with mixed-source, premature-end, and partial-plane tests (`ok github.com/jilieryuyi/go-PostScript/vm 3.451s`).
+- Inspected the image-source scheduling path. `scheduleImageSource` checks capacity for the continuation marker and complete procedure body before scheduling; procedure expansion is itself batch-atomic. The operator removes its input operands only after scheduling succeeds.
+- Added a bounded-stack regression: the initial ten-object program exactly fits a ten-slot execution stack, but the ten-child procedure plus continuation marker does not. The test expects the overflow error, preservation of all nine original colorimage operands, no image output, and restoration of the context's execution-stack entry state.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** No pass is claimed for the new test.
+- **Next:** Run the admission regression and adjacent planar source tests; then test interruption/budget exhaustion after a continuation has been scheduled.
+
 ## 2026-12-29 — Increment 5401: planar colorimage malformed-source cleanup
 
 - Read the updated root `debug.log`. The command pulls through `9d1b98ef` and the focused VM batch passes in 3.129s, including the new mixed string/procedure plane regression and the existing planar continuation, row-alignment, premature-end, partial-plane, and 12-bit Decode cases.

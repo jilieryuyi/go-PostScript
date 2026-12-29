@@ -5803,6 +5803,59 @@ func TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRow
 	}
 }
 
+func TestColorImageOperatorPlanarProcedureExecStackOverflowIsAtomic(t *testing.T) {
+	// The program has ten top-level objects, exactly filling the execution
+	// stack. The source procedure has ten children, so scheduling its marker
+	// and body must fail as one atomic operation without consuming operands.
+	source := "1 1 8 [1 0 0 1 0 0] { 0 0 0 0 0 0 0 0 0 } <00> <00> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 10 {
+		t.Fatalf("top-level program object count = %d; want 10", got)
+	}
+
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 10)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecStackOverflow) {
+		t.Fatalf("execute oversized planar source procedure = %v; want ErrExecStackOverflow", err)
+	}
+	if got := context.OperandStack.Len(); got != 9 {
+		t.Fatalf("operand stack after rejected scheduling = %d; want original 9 operands preserved", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("execution stack after rejected scheduling = %p; want restored nil entry stack", context.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after rejected scheduling = %d; want 0", len(operations))
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel after rejected scheduling = %+v; want unchanged transparent pixel", got)
+	}
+}
+
 func TestColorImageOperatorPlanarProcedureFailuresRestoreStacks(t *testing.T) {
 	cases := []struct {
 		name string
