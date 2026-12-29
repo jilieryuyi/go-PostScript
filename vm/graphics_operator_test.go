@@ -5525,3 +5525,60 @@ func TestImageDictionaryDeviceCMYKProcedureSourceAppliesDecodeAcrossRows(t *test
 		}
 	}
 }
+
+
+// TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRows
+// verifies that a chunked multi-row CMYK image retains its interpolation hint
+// while applying component Decode values to every row.
+func TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRows(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(32, 8, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	source := "9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 2 0 0] put " +
+		"dup /ColorSpace /DeviceCMYK put dup /DataSource { <000fff800000> } put " +
+		"dup /Decode [1 0 0 1 0 1 0 1] put dup /Interpolate true put image"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatal(err)
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operation count = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("image operation lost /Interpolate true")
+	}
+	want := color.RGBA{B: 127, A: 255}
+	for y := 0; y < 2; y++ {
+		if got := operations[0].Pixels.RGBAAt(0, y); got != want {
+			t.Errorf("interpolated CMYK row %d pixel = %+v; want %+v", y, got, want)
+		}
+	}
+}
