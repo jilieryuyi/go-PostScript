@@ -6,28 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b6453b914..c0d915a87  main       -> origin/main
-Updating b6453b914..c0d915a87
+   86dbd1eda..317487504  main       -> origin/main
+Updating 86dbd1eda..317487504
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5356.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5357.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5358.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5359.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5360.md |  7 +++++
- docs/DEVELOPMENT_PLAN.md           | 27 ++++++++++++------
- docs/DEVELOPMENT_STATUS.md         | 19 +++++++++++--
- vm/graphics_operator_test.go       | 57 ++++++++++++++++++++++++++++++++++++++
- 8 files changed, 107 insertions(+), 19 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5360.md
+ docs/DEVELOPMENT_INCREMENT_5361.md |  7 ++++
+ docs/DEVELOPMENT_PLAN.md           |  9 +++++
+ docs/DEVELOPMENT_STATUS.md         |  8 +++++
+ vm/graphics_operator_test.go       | 67 ++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 91 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5361.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.627s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSources(PreservesDecodeAndInterpolate|RunsAllProcedurePlanesIndependently)$' -count=1 -timeout=60s =====
+--- FAIL: TestImageDictionaryMultipleDataSourcesPreservesDecodeAndInterpolate (0.00s)
+    graphics_operator_test.go:8833: Execute: vm: runtime error at 4:53 (bytes 243:246): vm: operator put: object: dictionary capacity 8 exceeded
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	2.874s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesRejectsMalformedSources$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.077s
-
-===== exit 0 =====
+===== exit 1 =====
