@@ -1300,3 +1300,14 @@
 - [ ] Run the updated planar parent test to validate the exact-scanline-boundary subtest.
 - **Status: NO-COMMON-ROW SUBTEST VERIFIED VIA PARENT; EXACT-ROW EOF SUBTEST PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — exact scanline EOF verified; empty-component case added
+
+- [x] Latest root `debug.log` confirms the focused planar parent test passed (`render 2.824s`, exit 0).
+- [x] The parent test now includes the exact-scanline-boundary case as well as the no-common-complete-row case; both are covered by this successful run.
+- [x] Add a complementary case where the green procedure returns an empty string immediately, while red and blue each provide a complete 12-bit scanline.
+- [x] Assert that no partially assembled RGB pixel becomes visible across PNG/JPEG/SVG/PDF.
+- [ ] Run the focused planar parent test to validate the immediate-empty-component case.
+- **Status: PRIOR PLANAR EOF CASES VERIFIED / IMMEDIATE EMPTY-COMPONENT CASE PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
