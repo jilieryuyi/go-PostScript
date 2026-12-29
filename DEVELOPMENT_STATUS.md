@@ -1,3 +1,13 @@
+## 2026-12-30 — enable 12-bit samples in the Level 1 image operand form
+
+- [x] Read the only root `debug.log`: `git pull` advanced the checkout to `7abb504`; the exact `12Bit|TwelveBit` test selection passed in graphics (3.075s) and vm (1.370s), exit code 0.
+- [x] Confirm the shared graphics image decoder already supports 12-bit samples and Level 2 ImageType 1 dictionaries exercise them.
+- [x] Remove the inconsistent Level 1 `image` operator bit-depth rejection for 12-bit grayscale data.
+- [x] Add VM-level coverage for Level 1 12-bit string rows, procedure rows, and EOF truncation of a partial trailing row.
+- [x] Update the operator support matrix to reflect the newly enabled Level 1 12-bit grayscale path.
+- [ ] Run the focused Level 1 image regression on the local Go 1.26 checkout.
+- **Next:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN partial-row EOF cross-layer verification and image bit-depth documentation correction
 
 - [x] Read every root `debug*.log`; the only matching file is `debug.log`.
