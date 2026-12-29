@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5400: mixed planar colorimage string/procedure sources
+
+- Read the root debug.log and reconciled its DeviceGray 127-versus-128 failure with current main: the log was generated from commit 217f7a72, while commit a4ea2c1846dc08871f58faa7a940bf77a45ab5a4 already corrected the expected value to 127. The current test source confirms that correction; the stale log does not validate the current revision.
+- Reviewed operatorColorImageMulti and resumeImageSource: the implementation supports mixed string/procedure planes, but the existing focused VM tests covered all-procedure plane sets and did not exercise a procedure independently in each component position with the other planes supplied as strings.
+- Added a table-driven integration regression for procedure-backed red, green, and blue planes. Each procedure emits multiple chunks; assertions verify raster pixels, captured image-operation pixels, and operand-stack cleanup.
+- **Status: TEST COMMITTED / LOCAL GO VALIDATION PENDING.** No pass is claimed.
+- **Next:** Run the focused mixed-source regression and existing planar continuation, row-alignment, and premature-end tests; then inspect malformed procedure-result cleanup and execution-stack restoration.
+
 ## 2026-12-29 — Increment 5386: empty-first-chunk 12-bit DeviceCMYK source
 
 - Read the newest root `debug.log`: the repaired truncated-row regression from Increment 5384 passes in the local Go run (`ok github.com/jilieryuyi/go-PostScript/vm 2.994s`).
