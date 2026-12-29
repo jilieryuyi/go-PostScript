@@ -1,3 +1,12 @@
+## Increment 5464 — cross-backend uneven DeviceN procedure chunks
+
+- [x] Verify Increment 5463 from root `debug.log`: the focused VM test passed (1.494s, exit code 0).
+- [x] Extend the same four uneven 12-bit DeviceN procedure chunk partitions into EPS conversion coverage.
+- [x] Assert PNG pixels, JPEG dimensions, embedded SVG PNG pixels, and PDF DeviceRGB image rows for every partition.
+- [ ] Run the focused render regression on the committed revision and inspect root `debug*.log`.
+- **Status: VM CHUNK-PARTITION REGRESSION VERIFIED; CROSS-BACKEND REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5463 — DeviceN 12-bit procedure chunk partition coverage
 
 - [x] Verify the latest root `debug.log`: graphics, VM, and EPS render regressions all pass together on the pulled `main` checkout.
