@@ -20619,3 +20619,11 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: `3abe736dd428a88379a9e6a9701d840c9862209c`.
 - **Status: COMMITTED / LOCAL VALIDATION PENDING.** No local Go test was run in this environment.
 - **Next:** run the focused Increment 5445 VM test; separately rerun Increment 5444 because the supplied log did not execute it.
+
+## 2026-12-30 — Increment 5443 exact test result
+
+- Reviewed the root `debug.log` present on current `main`. It records a pull from `2150ad194` to `adcff6cdc` followed by the exact combined Increment 5443 test command.
+- `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` passed (`render 0.475s`).
+- `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` passed (`vm 0.344s`).
+- Command exit code: 0. **Increment 5443 is verified.**
+- The log predates the Increment 5444/5445 test commits and contains neither test; both remain unvalidated.
