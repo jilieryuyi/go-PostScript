@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5410: cancellation during a sub-byte planar component plane
+
+- Added a 2-bit, 5×2 planar RGB procedure-source cancellation regression. Each red-plane row requires two bytes, while the source procedure yields one byte per invocation.
+- Cancel after the first yielded byte has been consumed, while the red component plane still contains an incomplete row; verify cancellation propagates and no partial image is painted.
+- Assert operand/execution stack cleanup and restoration of the context execution-stack pointer.
+- Read root debug.log: it pulls 788f0c139 and its focused test passes only the explicitly listed 5403–5405 cases. Increment 5406–5409 are not established as passing by that log.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+
 ## 2026-12-29 — Increment 5409: 2-bit and 4-bit planar procedure streams
 
 - Read root debug.log. It pulls 788f0c139 and reports a passing focused VM test, but its test regex includes only Increment 5403–5405. The omitted 5406–5408 regressions are not counted as passed.
