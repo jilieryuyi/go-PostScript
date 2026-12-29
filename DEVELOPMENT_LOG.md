@@ -20843,3 +20843,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added a graphics-level regression using the same nine packed bytes, two DeviceN components, 12-bit samples, and Decode pairs as the render fixture. It asserts the decoded surface and retained image-operation snapshot, isolating graphics decoding from VM data-source continuation.
 - Test commit: `9bd33d5039069033dfafac9aaed4bbf52b21db0a`.
 - **Validation pending:** run `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`. The original render regression remains failing/unresolved.
+
+
+## 2026-12-30 — Increment 5458 continuation and validation boundary
+
+- Confirmed current `main` HEAD is `e31e2b6ab1150aa449a587598c741c9cc9718c06`.
+- The repository-root `debug.log` records a DeviceN render failure on checkout `9c319b945), before the latest Increment 5457/5458 changes. It is stale and does not validate the current implementation.
+- Reviewed the newly added graphics-level isolation regression `TestDrawPartialDeviceNImageDecodes12BitCompleteRows`. This is the next required diagnostic because it bypasses VM procedure execution and directly exercises packed 12-bit DeviceN decoding and raster painting.
+- No source-code change or test pass is claimed in this continuation. Current validation remains pending.
+- **Next:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`; inspect the newly generated root `debug*.log` before deciding whether to modify graphics decoding or the VM continuation.
