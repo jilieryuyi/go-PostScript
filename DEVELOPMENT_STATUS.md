@@ -239,3 +239,15 @@
   ```bash
   go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
   ```
+
+
+## Increment 5442 — latest test result
+
+- Latest root `debug.log` was pulled from the checkout containing the new VM regression and reports:
+  `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`
+  passed (`render 0.146s`).
+- This is a render-only run. It does not execute `TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks`; VM validation remains pending.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
