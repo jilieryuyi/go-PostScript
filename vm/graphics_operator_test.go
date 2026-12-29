@@ -3355,6 +3355,11 @@ func TestImageOperatorSupportsTwelveBitSamples(t *testing.T) {
 			want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
 		},
 		{
+			name: "procedure source assembles 12-bit samples across single-byte chunks",
+			source: "/n 0 def 1 2 12 [1 0 0 1 0 0] { n 0 eq { /n 1 def <ab> } { n 1 eq { /n 2 def <c0> } { n 2 eq { /n 3 def <12> } { n 3 eq { /n 4 def <30> } { <> } ifelse } ifelse } ifelse } ifelse } image",
+			want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
+		},
+		{
 			name: "procedure source drops an incomplete trailing 12-bit row",
 			source: "/n 0 def 1 2 12 [1 0 0 1 0 0] { n 0 eq { /n 1 def <abc0> } { n 1 eq { /n 2 def <12> } { <> } ifelse } ifelse } image",
 			want: []color.RGBA{{R:171,G:171,B:171,A:255},{A:0}},
