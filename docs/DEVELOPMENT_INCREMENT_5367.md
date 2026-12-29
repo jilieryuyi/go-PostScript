@@ -13,7 +13,7 @@ Verify that Level 1 operand-form 12-bit grayscale image samples are byte-aligned
 
 ## Validation
 
-- [ ] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s` locally.
-- Do not mark this increment verified until the local result is recorded.
+- [x] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+ -count=1 -timeout=60s` successfully (`vm` 2.902s, exit 0; root `debug.log` in commit `210b87c65d1e4977efd39a0ffe5358c3320ef42b`).
 
-**Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED BY LOCAL TESTS.**
