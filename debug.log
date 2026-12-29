@@ -6,16 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   3e471f36b..a091fd703  main       -> origin/main
-Updating 3e471f36b..a091fd703
+   34417f647..ef7a86c1a  main       -> origin/main
+Updating 34417f647..ef7a86c1a
 Fast-forward
- ...olorimage_planar_12bit_unequal_eof_rows_test.go | 112 +++++++++++++++++++++
- 1 file changed, 112 insertions(+)
- create mode 100644 render/colorimage_planar_12bit_unequal_eof_rows_test.go
+ DEVELOPMENT_LOG.md    | 8 ++++++++
+ DEVELOPMENT_STATUS.md | 8 ++++++++
+ 2 files changed, 16 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	30.360s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.798s
 
 ===== exit 0 =====
