@@ -1,3 +1,11 @@
+## 2026-12-30 — audit: render regressions pass; VM regression not selected
+
+- [x] Read the only root `debug*.log` (`debug.log`); local checkout successfully fast-forwarded from `839dbcf7a` to `73cc2cc06`.
+- [x] Confirm `TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends` passed (`render 0.507s`, exit 0).
+- [x] Confirm both `TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends` and `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed together (`render 0.590s`, exit 0).
+- [ ] The log does not run the focused VM regression. Its result remains unverified; render passes do not establish VM stack/snapshot behavior.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — mixed planar 12-bit EOF validation audit
 
 - [x] Read the only root `debug.log`: checkout reset succeeded and `git pull` fast-forwarded from `2f05bc3ed` to `028bdb0c4`.

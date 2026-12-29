@@ -1,3 +1,11 @@
+## Increment — audit mixed planar EOF validation command selection
+
+- [x] Inspect root `debug.log`: pull reaches `73cc2cc06`; the ImageType 1 procedure-plane render regression passes (0.507s).
+- [x] Verify both planar 12-bit mixed-source render regressions pass (0.590s, exit 0).
+- [ ] The requested six-mask VM partial-row EOF test is not in the log; keep VM validation pending and do not substitute render-layer passes.
+- **Next:** run only the focused VM test and inspect its complete output:
+  `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## Increment — audit and clarify mixed planar 12-bit EOF validation
 
 - [x] Inspect the only root `debug.log`; it contains a successful fast-forward pull but no Go test execution or output, and ends with an unexplained exit code 1.
