@@ -494,3 +494,117 @@ func TestPDFPageImageSampleSetSharesRGBIndependentlyFromAlpha(t *testing.T) {
 		t.Fatal("shared page images did not retain valid sample digests")
 	}
 }
+
+
+// TestPDFSerializerKeepsEqualRGBWithDifferentAlphaAsDistinctImages verifies
+// that two pages with identical RGB samples but different alpha planes receive
+// separate image XObjects and distinct soft masks. The decoded color payloads
+// must remain byte-identical while each page keeps its own transparency.
+func TestPDFSerializerKeepsEqualRGBWithDifferentAlphaAsDistinctImages(t *testing.T) {
+	rgb := []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/Im1 Do"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 2, Height: 1,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: append([]byte(nil), rgb...),
+				Alpha: []byte{0xFF, 0x00},
+			}},
+			width: 2, height: 1,
+		},
+		{
+			content: []byte("/Im1 Do"),
+			images: []pdfImageResource{{
+				Name: "Im1", Width: 2, Height: 1,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: append([]byte(nil), rgb...),
+				Alpha: []byte{0x00, 0xFF},
+			}},
+			width: 2, height: 1,
+		},
+	}
+
+	pdf, err := buildVectorPagesPDFWithOutputLimitContext(nil, pages, 2, 1, 0)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDFWithOutputLimitContext: %v", err)
+	}
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return pdf[start : start+end]
+	}
+	imageAndMask := func(pageObject int) (int, int) {
+		t.Helper()
+		page := string(objectBody(pageObject))
+		const marker = "/XObject << /Im1 "
+		at := strings.Index(page, marker)
+		if at < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[at:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		image := string(objectBody(imageObject))
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return imageObject, maskObject
+	}
+
+	firstImage, firstMask := imageAndMask(3)
+	secondImage, secondMask := imageAndMask(5)
+	if firstImage == secondImage {
+		t.Fatalf("images with different alpha planes unexpectedly share XObject %d", firstImage)
+	}
+	if firstMask == secondMask {
+		t.Fatalf("different alpha planes unexpectedly share soft-mask object %d", firstMask)
+	}
+	for pageObject, contentObject := range map[int]int{3: 4, 5: 6} {
+		content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+		if !bytes.Contains(content, []byte("/Im1 Do")) {
+			t.Fatalf("page object %d content does not invoke Im1: %s", pageObject, content)
+		}
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("PDF RGB image streams = %d; want two distinct image XObjects", len(rgbStreams))
+	}
+	for index, samples := range rgbStreams {
+		if !bytes.Equal(samples, rgb) {
+			t.Fatalf("PDF RGB stream %d = %v; want %v", index, samples, rgb)
+		}
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 2 {
+		t.Fatalf("PDF soft-mask streams = %d; want two distinct masks", len(maskStreams))
+	}
+	wantMasks := [][]byte{{0xFF, 0x00}, {0x00, 0xFF}}
+	for _, want := range wantMasks {
+		found := false
+		for _, samples := range maskStreams {
+			if bytes.Equal(samples, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("PDF soft-mask streams %v do not contain expected samples %v", maskStreams, want)
+		}
+	}
+}
