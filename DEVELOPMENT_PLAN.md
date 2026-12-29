@@ -1,3 +1,12 @@
+## Increment 5471 — distinct-sample 12-bit DeviceN multi-pixel regression
+
+- [x] Verify Increment 5470 from root `debug.log`: the RGB distinct-sample 2×2 cross-backend test passed (2.403s, exit 0).
+- [x] Add four distinct two-component 12-bit tint tuples in a 2×2 procedure-backed DeviceN image.
+- [x] Exercise a two-input/three-output RGB tint transform and assert exact PNG/SVG pixels and PDF sample order; JPEG checks dimensions and expected channel averages with lossy tolerance.
+- [ ] Run the focused DeviceN regression and inspect root `debug*.log`.
+- **Status: CMYK/RGB DISTINCT-SAMPLE COVERAGE VERIFIED; DEVICEN DISTINCT-SAMPLE REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5470 — distinct-sample 12-bit RGB multi-pixel regression
 
 - [x] Verify Increment 5469 from root `debug.log`: the CMYK distinct-sample 2×2 cross-backend test passed (2.289s, exit 0).
