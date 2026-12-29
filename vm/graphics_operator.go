@@ -1621,10 +1621,10 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if len(marker.imageData) < marker.imageBytes && !prematureEnd {
 		return scheduleImageSource(stack, marker)
 	}
-	if prematureEnd && marker.imageMulti {
-		return postScriptLanguageError(ErrRangeCheck, "premature end of multiple image data sources is not supported")
-	}
 	if marker.imageMulti {
+		if prematureEnd {
+			marker.imagePrematureEnd = true
+		}
 		marker.imagePlanes[marker.imageSourceIndex] = append([]byte(nil), marker.imageData...)
 		for channel := marker.imageSourceIndex + 1; channel < 3; channel++ {
 			source := marker.imageSources[channel]
@@ -1636,11 +1636,34 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 			marker.imageData = marker.imageData[:0]
 			return scheduleImageSource(stack, marker)
 		}
-		interleaved, err := interleaveColorImagePlanes(marker.imageWidth, marker.imageHeight, marker.imageBits, marker.imagePlanes)
-		if err != nil {
-			return err
+
+		interleaveHeight := marker.imageHeight
+		if marker.imagePrematureEnd {
+			// Planar components have independent byte-aligned rows. Once any
+			// procedure reaches EOF, only rows complete in every plane may be
+			// interleaved; partial bytes from a later row must not be mistaken
+			// for a complete chunky RGB scanline.
+			planeRowBytes := (marker.imageWidth*marker.imageBits + 7) / 8
+			for _, plane := range marker.imagePlanes {
+				rows := len(plane) / planeRowBytes
+				if rows < interleaveHeight {
+					interleaveHeight = rows
+				}
+			}
+			for channel := range marker.imagePlanes {
+				marker.imagePlanes[channel] = marker.imagePlanes[channel][:interleaveHeight*planeRowBytes]
+			}
+		}
+		var interleaved []byte
+		if interleaveHeight > 0 {
+			var err error
+			interleaved, err = interleaveColorImagePlanes(marker.imageWidth, interleaveHeight, marker.imageBits, marker.imagePlanes)
+			if err != nil {
+				return err
+			}
 		}
 		marker.imageData = interleaved
+		prematureEnd = marker.imagePrematureEnd
 		marker.imageMulti = false
 	}
 	matrix := graphics.Matrix{A: marker.imageMatrix[0], B: marker.imageMatrix[1], C: marker.imageMatrix[2], D: marker.imageMatrix[3], TX: marker.imageMatrix[4], TY: marker.imageMatrix[5]}
