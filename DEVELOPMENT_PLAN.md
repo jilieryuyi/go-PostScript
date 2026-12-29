@@ -32361,3 +32361,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused regression against current main.
 - **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** run the single focused render test and inspect root `debug*.log`.
+
+
+## Increment 5442 — verified and VM coverage extended
+
+- [x] Read root `debug.log`: `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (render, 2.734s).
+- [x] Add the matching VM regression `TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks`: the source returns the complete first 14-byte row plus five bytes of the second row, then EOF.
+- [x] Retain surface pixels, image-operation snapshot, operand stack, interpreter execution stack, and context execution-stack restoration assertions.
+- [ ] Run the render and VM partial-final-row tests together against current main.
+- **Status: RENDER REGRESSION VERIFIED; VM REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next test:** `go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s`.
