@@ -1,3 +1,12 @@
+## Increment 5439 — uneven chunky 12-bit procedure chunks
+
+- [x] Verify Increment 5438 from root `debug.log` (render, 0.237s): six mixed planar source combinations passed PNG, JPEG, SVG, and PDF assertions.
+- [x] Add a chunky 12-bit RGB EPS regression whose procedure returns uneven byte chunks, including boundaries inside packed samples and around the byte-aligned scanline boundary.
+- [x] Assert exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decode/dimensions.
+- [ ] Run the focused uneven-chunk regression and inspect root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** verify chunky procedure source cursor continuity across packed samples and scanlines.
+
 ## Increment 5438 — mixed 12-bit planar sources across four backends
 
 - [x] Verify Increment 5437's six mixed-source combinations from root `debug.log` (PNG and PDF, render 0.231s).
