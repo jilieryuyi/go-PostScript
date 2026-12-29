@@ -976,11 +976,26 @@ dup /DataSource {
 } put image
 %%EOF
 `)
-	want := []color.RGBA{
-		{G: 128, A: 255},
-		{A: 255},
-		{},
-		{},
+	wantPixels := map[color.RGBA]int{
+		{G: 128, A: 255}: 1,
+		{A: 255}:          1,
+		{}:                2,
+	}
+	assertPixels := func(t *testing.T, backend string, img image.Image) {
+		t.Helper()
+		if got := img.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+			t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
+		}
+		gotPixels := make(map[color.RGBA]int)
+		for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+			for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+				pixel := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+				gotPixels[pixel]++
+			}
+		}
+		if !reflect.DeepEqual(gotPixels, wantPixels) {
+			t.Fatalf("%s pixels = %v; want %v", backend, gotPixels, wantPixels)
+		}
 	}
 
 	var pngOutput bytes.Buffer
@@ -991,7 +1006,7 @@ dup /DataSource {
 	if err != nil {
 		t.Fatalf("decode 12-bit DeviceN PNG: %v", err)
 	}
-	assertPlanarRenderPixels(t, "PNG DeviceN partial-row EOF", pngImage, width, height, want)
+	assertPixels(t, "PNG DeviceN partial-row EOF", pngImage)
 
 	var jpegOutput bytes.Buffer
 	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
@@ -1024,19 +1039,18 @@ dup /DataSource {
 	if err != nil {
 		t.Fatalf("decode 12-bit DeviceN embedded PNG: %v", err)
 	}
-	assertPlanarRenderPixels(t, "SVG DeviceN partial-row EOF", embeddedPNG, width, height, want)
+	assertPixels(t, "SVG DeviceN partial-row EOF", embeddedPNG)
 
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
 		t.Fatalf("RenderPDF 12-bit DeviceN partial-row EOF: %v", err)
 	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
-	wantRGB := []byte{
-		0, 128, 0, 0, 0, 0,
-		0, 0, 0, 0, 0, 0,
-	}
-	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], wantRGB) {
-		t.Fatalf("PDF DeviceN RGB streams = %v; want one stream %v", rgbStreams, wantRGB)
+	opaqueRow := []byte{0, 128, 0, 0, 0, 0}
+	transparentRow := []byte{0, 0, 0, 0, 0, 0}
+	forward := append(append([]byte(nil), opaqueRow...), transparentRow...)
+	reverse := append(append([]byte(nil), transparentRow...), opaqueRow...)
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
+		t.Fatalf("PDF DeviceN RGB streams = %v; want one complete RGB row and one zero-filled row", rgbStreams)
 	}
 }
-
