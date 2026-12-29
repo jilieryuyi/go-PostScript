@@ -3,7 +3,7 @@
 - Root `debug.log` confirms Increment 5429's `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` passes (render, 3.287s).
 - Added `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends` with different red/green/blue procedure chunk sequences (1+4+1, 2+3+1, and 4+1+1 bytes).
 - Chunk boundaries split RGB pixel triplets, with selected chunks crossing the scanline boundary; all four backends are checked using exact PNG/SVG/PDF pixel data and JPEG decoding/dimensions.
-- Test commit: `dfd499905450a901175583882d7c776de8406c32`.
+- Test commit: `baa5b186d16e8095dd21008d951ab63cde7de8e1`.
 - **Status: UNEQUAL-CHUNK REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** run the focused unequal-chunk regression and inspect the next root `debug*.log` before expanding to packed sub-byte variable-length chunks.
 
