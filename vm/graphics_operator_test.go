@@ -8994,6 +8994,69 @@ dup /DataSource [
 	}
 }
 
+func TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [<000555aaafff> { <> } <fff000123456>] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute planar EOF before first complete row: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("surface pixel (%d,%d) = %+v; want transparent", x, y, got)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one transparent snapshot", operations)
+	}
+	if got := operations[0].Pixels.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+		t.Fatalf("snapshot size = %v; want 2x2", got)
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			if got := operations[0].Pixels.RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("snapshot pixel (%d,%d) = %+v; want transparent", x, y, got)
+			}
+		}
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesRunsAllProcedurePlanesIndependently(t *testing.T) {
 	surface, err := raster.NewSurface(1, 2)
 	if err != nil {
