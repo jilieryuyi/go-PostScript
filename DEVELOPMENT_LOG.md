@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5441 regression added
+
+- Read root `debug.log`: Increment 5440's partition-matrix test passed on the pulled checkout (`ok github.com/jilieryuyi/go-PostScript/render 0.350s`).
+- Added a 3×2 chunky 12-bit RGB procedure-source premature-end regression. The source returns a complete first scanline and then an empty string; the test checks retained first-row pixels, transparent incomplete-row pixels, PDF DeviceRGB samples, and JPEG dimensions across PNG/JPEG/SVG/PDF paths.
+- Test commit: `42d3fb2c16c348fd7db8d4b546f48f75df8b91a5`.
+- The new test has not yet been run locally. No renderer implementation change or pass is claimed.
+
 ## 2026-12-30 — Increment 5440 verification
 
 - Read the latest root `debug.log`: `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (`ok github.com/jilieryuyi/go-PostScript/render 2.840s`).
