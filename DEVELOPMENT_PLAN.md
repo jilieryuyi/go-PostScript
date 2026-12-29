@@ -1,3 +1,13 @@
+## Increment 5429 — all three planar sub-byte sources delivered in chunks
+
+- [x] Read the latest root `debug.log` and verify Increment 5428's all-three-procedure-source regression passes (0.891s).
+- [x] Add 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB render regressions with all three component sources implemented as procedures.
+- [x] Make each procedure return one packed byte per invocation; use distinct component bytes and widths with nonzero row padding to exercise independent continuation and scanline alignment.
+- [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB stream bytes, and JPEG decoding/dimensions.
+- [ ] Run the focused all-three-chunked sub-byte regression and inspect the root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No production code was changed.
+- **Next:** validate this test; then investigate mixed per-component chunk sizes and final-chunk boundaries without weakening the byte-exact cross-backend assertions.
+
 ## Increment 5423 — render-level sub-byte planar colorimage rows across backends
 
 - [x] Read the latest root debug.log and verify Increment 5422's adjusted four-backend EPS regression passes: `go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends
