@@ -241,13 +241,17 @@ func TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends(t *testing.T) {
 func packPlanarColorImageSamples(samples []int, width, height, bits int) []byte {
 	rowBytes := (width*bits + 7) / 8
 	packed := make([]byte, rowBytes*height)
-	mask := byte((1 << bits) - 1)
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
-			bitOffset := x * bits
-			byteOffset := y*rowBytes + bitOffset/8
-			shift := 8 - bits - bitOffset%8
-			packed[byteOffset] |= (byte(samples[y*width+x]) & mask) << shift
+			sample := samples[y*width+x]
+			for bit := 0; bit < bits; bit++ {
+				if sample&(1<<(bits-1-bit)) == 0 {
+					continue
+				}
+				bitOffset := x*bits + bit
+				byteOffset := y*rowBytes + bitOffset/8
+				packed[byteOffset] |= 1 << uint(7-bitOffset%8)
+			}
 		}
 	}
 	return packed
