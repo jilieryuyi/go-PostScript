@@ -6,26 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   71f8c3f17..8649c3bb0  main       -> origin/main
-Updating 71f8c3f17..8649c3bb0
+   b4cfba29b..7a99b2fc0  main       -> origin/main
+Updating b4cfba29b..7a99b2fc0
 Fast-forward
- DEVELOPMENT_STATUS.md            |  11 ++++
- docs/DEVELOPMENT_PLAN.md         |  10 ++++
- render/colorimage_render_test.go | 112 +++++++++++++++++++++++++++++++++++++++
- 3 files changed, 133 insertions(+)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.298s
+ DEVELOPMENT_STATUS.md            | 11 +++++++++++
+ docs/DEVELOPMENT_PLAN.md         | 10 ++++++++++
+ render/colorimage_render_test.go |  2 +-
+ 3 files changed, 22 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends (0.01s)
-    colorimage_render_test.go:1797: JPEG channel averages = 138,204,225; want approximately 137,213,255
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.158s
+# github.com/jilieryuyi/go-PostScript/render
+render\colorimage_render_test.go:1801:2: expected declaration, found 'if'
+FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
 FAIL
 
 ===== exit 1 =====
