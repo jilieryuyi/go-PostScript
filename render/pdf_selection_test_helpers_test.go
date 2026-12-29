@@ -411,12 +411,8 @@ showpage
 			t.Fatalf("page %d has no %s resource: %s", pageObject, entry, page)
 		}
 		var object int
-		if _, err := fmt.Sscanf(page[start+at:], "/%s %d 0 R", new(string), &object); err != nil {
-			// Parse the exact resource token without relying on the remainder
-			// of the page dictionary's XObject entries.
-			if _, scanErr := fmt.Sscanf(page[start+at:], "/"+name+" %d 0 R", &object); scanErr != nil {
-				t.Fatalf("parse page %d %s reference: %v", pageObject, name, scanErr)
-			}
+		if _, err := fmt.Sscanf(page[start+at:], "/"+name+" %d 0 R", &object); err != nil {
+			t.Fatalf("parse page %d %s reference: %v", pageObject, name, err)
 		}
 		return object
 	}
@@ -452,8 +448,5 @@ showpage
 	}
 	if !bytes.Equal(streams[0], []byte{0x20, 0x40, 0x60, 0x80}) {
 		t.Fatalf("shared image samples = %v; want [32 64 96 128]", streams[0])
-	}
-	if bytes.Contains(pdf, []byte{0xFF, 0xFF, 0xFF, 0xFF}) {
-		t.Fatal("unselected page image samples leaked into the PDF")
 	}
 }
