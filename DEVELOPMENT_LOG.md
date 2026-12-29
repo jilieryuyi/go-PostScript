@@ -20097,3 +20097,13 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: `8845c0b4ec30212c15414dcd7fdae05aad39a1cf`.
 - Local Go validation remains pending; the debug log predates this expectation correction.
 - **Next:** Run focused 12-bit multicomponent premature-end and Decode tests; then continue planar colorimage procedure-source success-path coverage.
+
+
+## 2026-12-29 — Increment 5399: inverted 12-bit DeviceGray quantization expectation
+
+- Read the newest root `debug.log` (generated from commit `217f7a72`): the focused 12-bit tests no longer reported the previous DeviceN mismatch; the remaining failure was a DeviceGray inverted-Decode sample, actual gray 127 versus expected 128.
+- The sample `0x800` normalizes to 2048/4095. Applying inverted Decode gives 1 - 2048/4095; normalized channel conversion truncates to 127. The test expectation incorrectly assumed rounding.
+- Corrected the expected pixel to opaque gray 127. No production code changed.
+- Test commit: `a4ea2c1846dc08871f58faa7a940bf77a45ab5a4`.
+- Local Go validation remains pending; the log predates this correction.
+- **Next:** Re-run focused 12-bit multicomponent premature-end and Decode regressions; then continue planar colorimage procedure-source success-path coverage.
