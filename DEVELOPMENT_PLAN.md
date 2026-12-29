@@ -1,12 +1,22 @@
+## Increment 5432 — unequal 12-bit planar component chunks
+
+- [x] Verify Increment 5431 from root `debug.log`: the focused 1/2/4-bit unequal sub-byte chunk regression passes (render, 1.105s).
+- [x] Add a 3×2 12-bit planar RGB EPS regression with distinct component samples and independently byte-aligned scanlines.
+- [x] Split each 10-byte component plane at different byte offsets (red 1+4+5, green 3+4+3, blue 4+2+4), including boundaries inside 12-bit samples.
+- [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [ ] Run the focused 12-bit unequal-chunk regression and inspect the root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
+- **Next:** validate the 12-bit chunk-boundary case and diagnose any sample alignment or backend discrepancy.
+
 ## Increment 5431 — unequal packed sub-byte planar component chunks
 
 - [x] Verify Increment 5430's unequal 8-bit planar chunk regression from root `debug.log` (render, 0.401s).
 - [x] Add 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB cases with distinct channel samples and independently byte-aligned rows.
 - [x] Give red, green, and blue procedures different chunk partitions (1+2+1, 2+1+1, and 3+1 bytes) while preserving exact component-plane boundaries.
 - [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
-- [ ] Run the focused unequal sub-byte chunk regression and inspect the root `debug*.log`.
-- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
-- **Next:** validate the mixed-length packed sub-byte case; investigate any mismatch before adding further continuation-boundary coverage.
+- [x] Run the focused unequal sub-byte chunk regression; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/render 1.105s`.
+- **Status: UNEQUAL SUB-BYTE CHUNK REGRESSION LOCALLY VERIFIED.** Renderer implementation is unchanged.
+- **Next:** cover unequal per-component chunk boundaries that split packed 12-bit samples.
 
 ## Increment 5430 — unequal planar component chunk sizes
 
