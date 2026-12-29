@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5440 verification
+
+- Read the latest root `debug.log`: `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (`ok github.com/jilieryuyi/go-PostScript/render 2.840s`).
+- The table-driven regression compares a direct-string 12-bit chunky RGB EPS baseline with one-byte, mixed-size, row-boundary-crossing, and uneven procedure-return partitions.
+- All cases passed PNG/SVG exact-pixel checks, PDF DeviceRGB sample checks, and JPEG decode/dimension checks.
+- Test commit: `a35958c0ffd42b3758088f066a996c5db4405e51`; partition-fixture correction: `6fb57141a07f2dca5e6e7d8b7e990fbbdf472e84`.
+- No production renderer change was made in this increment. Next: test partial chunky 12-bit procedure-source termination and cleanup.
+
 ## 2026-12-30 — Increment 5439 validation
 
 - Read the latest root `debug.log`: the focused command `go test ./render -run '^TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends$' -count=1 -timeout=60s` passed (`ok github.com/jilieryuyi/go-PostScript/render 0.197s`).
