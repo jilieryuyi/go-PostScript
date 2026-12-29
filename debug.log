@@ -6,20 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   25af958de..2a5c80033  main       -> origin/main
-Updating 25af958de..2a5c80033
+   210b87c65..b09f45adb  main       -> origin/main
+Updating 210b87c65..b09f45adb
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5366.md |  6 +++---
- docs/DEVELOPMENT_INCREMENT_5367.md | 19 +++++++++++++++++++
- docs/DEVELOPMENT_PLAN.md           | 18 ++++++++++++++----
- docs/DEVELOPMENT_STATUS.md         | 10 +++++++++-
- vm/graphics_operator_test.go       | 23 +++++++++++++++++++----
- 5 files changed, 64 insertions(+), 12 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5367.md
+ docs/DEVELOPMENT_INCREMENT_5367.md |  6 +++---
+ docs/DEVELOPMENT_INCREMENT_5368.md | 20 ++++++++++++++++++++
+ docs/DEVELOPMENT_PLAN.md           | 14 ++++++++++++--
+ docs/DEVELOPMENT_STATUS.md         |  7 +++++++
+ vm/graphics_operator_test.go       |  9 +++++++++
+ 5 files changed, 51 insertions(+), 5 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5368.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.902s
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.845s
 
 ===== exit 0 =====
