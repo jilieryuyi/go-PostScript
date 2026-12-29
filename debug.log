@@ -5,22 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   77593acaf..de3c4ebfd  main       -> origin/main
-Updating 77593acaf..de3c4ebfd
-Fast-forward
- docs/DEVELOPMENT_INCREMENT_5362.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5363.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5364.md |  6 ++++
- docs/DEVELOPMENT_PLAN.md           | 16 +++++++---
- docs/DEVELOPMENT_STATUS.md         | 19 ++++++++++--
- vm/graphics_operator_test.go       | 63 ++++++++++++++++++++++++++++++++++++++
- 6 files changed, 102 insertions(+), 10 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5364.md
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.228s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.841s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.266s
 
 ===== exit 0 =====
