@@ -6,16 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d74973e08..08d6f9b11  main       -> origin/main
-Updating d74973e08..08d6f9b11
+   2f9748d29..12032a442  main       -> origin/main
+Updating 2f9748d29..12032a442
 Fast-forward
- DEVELOPMENT_PLAN.md          | 12 ++++++++
- vm/graphics_operator_test.go | 71 ++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 83 insertions(+)
+ DEVELOPMENT_PLAN.md          |  9 +++++++
+ vm/graphics_operator_test.go | 59 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 68 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.894s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
+--- FAIL: TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows (0.00s)
+    graphics_operator_test.go:5952: DeviceN image pixel (0,0) = {R:0 G:192 B:0 A:255}; want {R:0 G:191 B:0 A:255}
+    graphics_operator_test.go:5952: DeviceN image pixel (0,1) = {R:0 G:192 B:0 A:255}; want {R:0 G:191 B:0 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	3.031s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
