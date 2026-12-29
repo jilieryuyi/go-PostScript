@@ -716,3 +716,91 @@ showpage
 		}
 	}
 }
+
+// TestRenderPDFPageSelectionSharesRepeatedTransparentImageXObjectsAcrossPages
+// verifies that repeated equal RGB and alpha planes are canonicalized together
+// through the public interpreter-to-PDF path, with the shared soft mask kept
+// reachable from both selected page resources.
+func TestRenderPDFPageSelectionSharesRepeatedTransparentImageXObjectsAcrossPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%Page: first 1
+0 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: second 2
+0 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "1,2")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(1,2): %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("selected PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return pdf[start : start+end]
+	}
+	pageImageAndMask := func(pageObject, contentObject int) (int, int) {
+		t.Helper()
+		page := string(objectBody(pageObject))
+		const marker = "/XObject << /Im1 "
+		at := strings.Index(page, marker)
+		if at < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[at:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+		if !bytes.Contains(content, []byte("/Im1 Do")) {
+			t.Fatalf("page object %d content does not invoke Im1: %s", pageObject, content)
+		}
+		image := string(objectBody(imageObject))
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		return imageObject, maskObject
+	}
+
+	firstImage, firstMask := pageImageAndMask(3, 4)
+	secondImage, secondMask := pageImageAndMask(5, 6)
+	if firstImage != secondImage {
+		t.Fatalf("equal transparent images were not shared: page1=%d page2=%d", firstImage, secondImage)
+	}
+	if firstMask != secondMask {
+		t.Fatalf("equal transparent images did not retain a shared soft mask: page1=%d page2=%d", firstMask, secondMask)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], make([]byte, 12)) {
+		t.Fatalf("shared PDF RGB streams = %v; want one twelve-byte zero plane", rgbStreams)
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 || !bytes.Equal(maskStreams[0], []byte{0xFF, 0x00, 0x00, 0xFF}) {
+		t.Fatalf("shared PDF soft-mask streams = %v; want one [255 0 0 255] plane", maskStreams)
+	}
+}
