@@ -1,3 +1,10 @@
+## Current continuation — Increment 5438
+
+- Increment 5437 passed according to root `debug.log`: six nontrivial 12-bit planar direct-string/procedure combinations passed exact PNG pixels and PDF DeviceRGB sample checks (render, 0.231s).
+- Extended the same six cases to check JPEG decoding and dimensions plus exact SVG embedded-PNG pixels.
+- Test commit: `25d08657d7e65ec691bcf2660fa624a0fb678d7c`.
+- Focused validation is pending; the broader four-backend result is not yet known.
+
 ## Current continuation — Increment 5437 validation
 
 - Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed (render, 0.231s).
