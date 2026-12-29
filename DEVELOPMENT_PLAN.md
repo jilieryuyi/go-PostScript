@@ -32524,3 +32524,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Execute the two focused VM regressions and verify image snapshots, raster pixels, and all execution-stack cleanup assertions.
 - **Status: RENDER VERIFIED / VM VALIDATION PENDING.**
 - **Next:** run the focused VM command in `DEVELOPMENT_STATUS.md` and inspect root `debug*.log`.
+
+
+## Planar 12-bit EOF regression correction
+
+- [x] Inspect the latest root `debug.log`: the zero-complete-row EOF and stack-restoration test passed.
+- [x] Identify the multi-chunk test failure as an incorrect fixture expectation: each subtest supplies full-scale samples to only one component plane, so its retained row must be red, green, or blue, not white.
+- [x] Correct component-specific expected colors in the VM regression; no production implementation change was warranted.
+- [ ] Re-run the two focused VM EOF tests and inspect the next root `debug*.log`.
+- **Status: VM RETEST PENDING.**
