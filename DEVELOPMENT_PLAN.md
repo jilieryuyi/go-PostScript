@@ -1,3 +1,13 @@
+## Increment 5468 — verify 12-bit CMYK multi-pixel sample ordering
+
+- [x] Read the latest root `debug.log` and verify the DeviceN multi-pixel test passed (6.948s, exit 0).
+- [x] Verify the previously pending DeviceN single-pixel, CMYK multi-row, and RGB multi-row tests all pass together (0.195s, exit 0).
+- [x] Confirm the tested source tree is unchanged at current `main`; the later commit only updates `debug.log`.
+- [ ] Add a distinct-sample 2×2 12-bit CMYK procedure-backed EPS fixture. Assert each pixel independently so channel unpacking, row order, and pixel order are observable rather than hidden by identical repeated samples.
+- [ ] Verify PNG and SVG embedded pixels plus PDF DeviceRGB samples exactly; validate JPEG dimensions and use bounded lossy-channel tolerances.
+- **Status: EXISTING 12-BIT DEVICE N/CMYK/RGB BASELINE VERIFIED; DISTINCT-SAMPLE CMYK MULTI-PIXEL COVERAGE PLANNED.**
+- **Next focused command after adding the fixture:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitCMYKMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5467 — correct 12-bit DeviceN expected quantization
 
 - [x] Confirm the only remaining failure among the three 2×2 12-bit backend fixtures is DeviceN; CMYK and RGB no longer fail.
