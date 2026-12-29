@@ -6,23 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9bd94f1e4..0f3b12dcf  main       -> origin/main
-Writing out commit graph in 5 passes:  50% (2341/4595)Writing out commit graph in 5 passes:  51% (2344/4595)Writing out commit graph in 5 passes:  52% (2390/4595)Writing out commit graph in 5 passes:  53% (2436/4595)Writing out commit graph in 5 passes:  54% (2482/4595)Writing out commit graph in 5 passes:  55% (2528/4595)Writing out commit graph in 5 passes:  56% (2574/4595)Writing out commit graph in 5 passes:  57% (2620/4595)Writing out commit graph in 5 passes:  58% (2666/4595)Writing out commit graph in 5 passes:  59% (2712/4595)Writing out commit graph in 5 passes:  60% (2757/4595)Writing out commit graph in 5 passes:  61% (2803/4595)Writing out commit graph in 5 passes:  62% (2849/4595)Writing out commit graph in 5 passes:  63% (2895/4595)Writing out commit graph in 5 passes:  64% (2941/4595)Writing out commit graph in 5 passes:  65% (2987/4595)Writing out commit graph in 5 passes:  66% (3033/4595)Writing out commit graph in 5 passes:  67% (3079/4595)Writing out commit graph in 5 passes:  68% (3125/4595)Writing out commit graph in 5 passes:  69% (3171/4595)Writing out commit graph in 5 passes:  70% (3217/4595)Writing out commit graph in 5 passes:  71% (3263/4595)Writing out commit graph in 5 passes:  72% (3309/4595)Writing out commit graph in 5 passes:  73% (3355/4595)Writing out commit graph in 5 passes:  74% (3401/4595)Writing out commit graph in 5 passes:  75% (3447/4595)Writing out commit graph in 5 passes:  76% (3493/4595)Writing out commit graph in 5 passes:  77% (3539/4595)Writing out commit graph in 5 passes:  78% (3585/4595)Writing out commit graph in 5 passes:  79% (3631/4595)Writing out commit graph in 5 passes:  80% (3676/4595)Writing out commit graph in 5 passes:  80% (3676/4595), done.
-Updating 9bd94f1e4..0f3b12dcf
+   aef691941..e2aa6b291  main       -> origin/main
+Updating aef691941..e2aa6b291
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5365.md     |  11 ++
- render/packed_image_truncation_test.go | 202 +++++++++++++++++++++++++++++++++
- 2 files changed, 213 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5365.md
+ docs/DEVELOPMENT_INCREMENT_5365.md | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.545s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.436s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.656s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.324s
 
 ===== exit 0 =====
