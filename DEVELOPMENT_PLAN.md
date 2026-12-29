@@ -15817,3 +15817,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the empty-first-chunk DeviceRGB regression.
 - **Status: EMPTY-FIRST-CHUNK DEVICERGB REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
 - **Next:** Validate this regression; then add equivalent empty-first-chunk coverage for procedure-backed `imagemask`.
+ 
+## Increment 5384 — truncated 12-bit DeviceCMYK procedure-source rows
+
+- [x] Re-read the latest root `debug.log`: it contains only a passing DeviceN packed-chunk test against an older pulled revision; it does not validate the newer colorimage/DeviceCMYK increments.
+- [x] Extend the ImageType 1 procedure-source matrix with a two-row, one-pixel-wide, 12-bit DeviceCMYK case. The procedure supplies one complete byte-aligned row and then an empty chunk.
+- [x] Assert the complete CMYK row is rendered with the expected decoded color, the missing row remains transparent, `/Interpolate true` survives, one image operation is recorded, and the operand stack is empty.
+- [ ] Run the focused regression with Go 1.26; the connected GitHub editing interface cannot execute Go commands.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No passing result is claimed.
+- **Next:** Run this focused test together with the recent DeviceRGB/DeviceN empty-first-chunk and 12-bit CMYK Decode/interpolation regressions; then address any observed renderer defect before expanding the image-source matrix.
