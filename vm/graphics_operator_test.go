@@ -8762,6 +8762,8 @@ func TestImageDictionaryMultipleDataSourcesRejectsMalformedSources(t *testing.T)
 		{name: "non-string non-procedure component", colorSpace: "/DeviceRGB", fields: "dup /DataSource [<00> 1 <00>] put", wantErr: ErrTypeCheck},
 		{name: "unsupported grayscale color space", colorSpace: "/DeviceGray", fields: "dup /DataSource [<00> <00> <00>] put", wantErr: ErrRangeCheck},
 		{name: "multiple data sources is not boolean", colorSpace: "/DeviceRGB", fields: "dup /MultipleDataSources 1 put dup /DataSource [<00> <00> <00>] put", wantErr: ErrTypeCheck},
+		{name: "short component string", colorSpace: "/DeviceRGB", fields: "dup /DataSource [<> <00> <00>] put", wantErr: ErrRangeCheck},
+		{name: "non-executable component procedure", colorSpace: "/DeviceRGB", fields: "dup /DataSource [<00> { <00> } noaccess <00>] put", wantErr: ErrInvalidAccess},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
