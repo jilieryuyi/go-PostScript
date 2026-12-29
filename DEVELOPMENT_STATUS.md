@@ -1,3 +1,12 @@
+## 2026-12-30 — VM parity for mixed planar 12-bit partial-row EOF
+
+- [x] Read the only root `debug.log`; the ImageType 1 procedure-plane EOF test passed (render 2.993s), and both mixed-source planar render tests passed together (render 0.468s), all exit code 0.
+- [x] Confirm the render-level six-mask mixed-source EOF matrix is now locally verified.
+- [x] Add VM coverage for the same six non-empty procedure-source masks, with complete first rows, partial second rows, and explicit EOF.
+- [x] Assert surface and image-snapshot pixels plus operand, interpreter execution, and context execution-stack restoration.
+- [ ] Run the focused VM regression on the local Go 1.26 checkout.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — enable 12-bit samples in the Level 1 image operand form
 
 - [x] Read the only root `debug.log`: `git pull` advanced the checkout to `7abb504`; the exact `12Bit|TwelveBit` test selection passed in graphics (3.075s) and vm (1.370s), exit code 0.

@@ -1,3 +1,11 @@
+## Increment — VM parity for mixed planar 12-bit partial-row EOF
+
+- [x] Verify the six-mask mixed-source planar 12-bit EOF render matrix and ImageType 1 procedure-plane EOF test from root `debug.log`.
+- [x] Add the matching VM-level six-mask source matrix, retaining only the common complete row when any procedure-backed plane reaches EOF mid-row.
+- [x] Check raster surface pixels, image-operation snapshot pixels, and execution-stack cleanup.
+- [ ] Run the focused VM regression and inspect the next root `debug*.log`.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## Increment — close the Level 1 image 12-bit bit-depth gap
 
 - [x] Verify the latest 12-bit graphics and VM test batch passed (graphics 3.075s, vm 1.370s; exit code 0).
