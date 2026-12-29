@@ -20077,3 +20077,13 @@ The initial inventory note overstated the object package production-file count. 
 - Production commit: dafa4fc8432c7d6d1b3057d07730f45e7086db39.
 - Test commit: 6b0334535aef934c8c9c625f9b1eeb53dc947871.
 - Local Go validation remains pending; the new fix has not been re-run and no passing result is claimed.
+
+
+## 2026-12-29 — Increment 5397: remaining 12-bit procedure-source fixture semantics
+
+- Read the latest root `debug.log`: the focused VM batch failed in the 12-bit DeviceN single-pixel premature-end case because the first complete row was transparent.
+- Inspected the ImageType 1 test matrix and found five remaining 12-bit procedure fixtures using `{ <chunk> () }`. A data-source procedure returns one string per invocation; the continuation consumed the empty string from the same invocation rather than the preceding chunk.
+- Reworked the DeviceN single-pixel case and the RGB, gray, CMYK, and DeviceN Decode cases to use stateful procedures: first call returns the chunk, second call returns EOF.
+- Test commit: `8d0801dc6d32cf87cedc042b9e00f941bf6729a3`.
+- No production code changed. Local Go 1.26 validation remains pending; the pre-fix failure is not evidence of a post-fix pass.
+- **Next:** Run the focused 12-bit multicomponent premature-end and Decode regressions, including stack cleanup; then continue planar colorimage success-path coverage.
