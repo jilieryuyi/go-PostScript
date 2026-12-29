@@ -1997,7 +1997,7 @@ func TestImageMaskProcedureDataSourceEmptyFirstChunkRecordsTransparentOperation(
 }
 
 func TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows(t *testing.T) {
-	surface, err := raster.NewSurface(1, 2)
+	surface, err := raster.NewSurface(test.width, test.height)
 	if err != nil { t.Fatal(err) }
 	state, err := graphics.NewState(surface)
 	if err != nil { t.Fatal(err) }
@@ -3342,26 +3342,40 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 func TestImageOperatorSupportsTwelveBitSamples(t *testing.T) {
 	tests := []struct {
 		name, source string
+		width, height int
 		want []color.RGBA
 	}{
 		{
 			name: "string source decodes byte-aligned grayscale rows",
 			source: "1 2 12 [1 0 0 1 0 0] <abc01230> image",
+			width: 1, height: 2,
 			want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
 		},
 		{
 			name: "procedure source decodes byte-aligned grayscale rows",
 			source: "1 2 12 [1 0 0 1 0 0] { <abc01230> } image",
+			width: 1, height: 2,
 			want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
 		},
 		{
 			name: "procedure source assembles 12-bit samples across single-byte chunks",
 			source: "/n 0 def 1 2 12 [1 0 0 1 0 0] { n 0 eq { /n 1 def <ab> } { n 1 eq { /n 2 def <c0> } { n 2 eq { /n 3 def <12> } { n 3 eq { /n 4 def <30> } { <> } ifelse } ifelse } ifelse } ifelse } image",
+			width: 1, height: 2,
 			want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
+		},
+		{
+			name: "string source resets 12-bit sample packing at each byte-aligned row",
+			source: "3 2 12 [3 0 0 2 0 0] <123abcdef00804567890> image",
+			width: 3, height: 2,
+			want: []color.RGBA{
+				{R:18,G:18,B:18,A:255}, {R:171,G:171,B:171,A:255}, {R:222,G:222,B:222,A:255},
+				{R:8,G:8,B:8,A:255}, {R:69,G:69,B:69,A:255}, {R:120,G:120,B:120,A:255},
+			},
 		},
 		{
 			name: "procedure source drops an incomplete trailing 12-bit row",
 			source: "/n 0 def 1 2 12 [1 0 0 1 0 0] { n 0 eq { /n 1 def <abc0> } { n 1 eq { /n 2 def <12> } { <> } ifelse } ifelse } image",
+			width: 1, height: 2,
 			want: []color.RGBA{{R:171,G:171,B:171,A:255},{A:0}},
 		},
 	}
@@ -3384,9 +3398,10 @@ func TestImageOperatorSupportsTwelveBitSamples(t *testing.T) {
 			if got := ctx.OperandStack.Len(); got != 0 { t.Fatalf("operand stack depth = %d; want 0", got) }
 			operations := state.ImageOperations()
 			if len(operations) != 1 { t.Fatalf("image operation count = %d; want 1", len(operations)) }
-			for y, want := range test.want {
-				if got := operations[0].Pixels.RGBAAt(0,y); got != want {
-					t.Errorf("pixel (0,%d) = %+v; want %+v", y, got, want)
+			for i, want := range test.want {
+				x, y := i%test.width, i/test.width
+				if got := operations[0].Pixels.RGBAAt(x,y); got != want {
+					t.Errorf("pixel (%d,%d) = %+v; want %+v", x, y, got, want)
 				}
 			}
 		})
