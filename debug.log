@@ -6,23 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   80105112a..dc4561ba3  main       -> origin/main
-Updating 80105112a..dc4561ba3
+   d50d9b334..ad6d04ef1  main       -> origin/main
+Updating d50d9b334..ad6d04ef1
 Fast-forward
- DEVELOPMENT_LOG.md               | 8 ++++++++
- DEVELOPMENT_PLAN.md              | 8 +++++---
- DEVELOPMENT_STATUS.md            | 9 +++++----
- render/colorimage_render_test.go | 2 +-
- 4 files changed, 19 insertions(+), 8 deletions(-)
+ DEVELOPMENT_LOG.md               |  8 ++++++++
+ DEVELOPMENT_STATUS.md            | 11 ++++++-----
+ render/colorimage_render_test.go | 20 ++++++++++++--------
+ 3 files changed, 26 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSPlanarColorImageProcedureAcrossBackends (0.01s)
-    colorimage_render_test.go:59: JPEG red pixel = {R:90 G:90 B:0 A:255}; want red-dominant lossy sample
-    colorimage_render_test.go:62: JPEG green pixel = {R:164 G:165 B:38 A:255}; want green-dominant lossy sample
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	1.107s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.500s
 
-===== exit 1 =====
+===== exit 0 =====
