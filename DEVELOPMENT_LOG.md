@@ -20066,3 +20066,14 @@ The initial inventory note overstated the object package production-file count. 
 - The root debug.log available for this increment contains only the two previous DeviceCMYK results; it does not validate Increment 5394/5395.
 - Test commit: 658bdbff11db9a9dd74daba1dd44aaaf17d93ee5.
 - Local Go validation remains pending; no test pass is claimed.
+
+
+## 2026-12-29 — Increment 5396: image-source chunk boundary cleanup
+
+- Read the root debug.log. The focused batch failed in TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows (complete row alpha was zero) and in the ImageType 1 DeviceGray premature-end test (one operand remained on the stack in both non-empty cases).
+- Traced the apparent missing-row behavior to malformed test procedure semantics: `{ <chunk> () }` pushes two strings in a single invocation, but the continuation consumes exactly one returned string per invocation. The empty string was consumed first, so the earlier chunk was not treated as a previous call's result.
+- Reworked partial-source fixtures to use stateful procedures that return a chunk first and EOF on the next invocation. Updated imagemask, DeviceGray, 12-bit DeviceGray/RGB/CMYK, and planar RGB component tests.
+- Fixed resumeImageSource to clear temporary operands above the continuation's saved caller boundary after each returned chunk is popped. This prevents procedure temporaries from leaking across successful continuation iterations.
+- Production commit: dafa4fc8432c7d6d1b3057d07730f45e7086db39.
+- Test commit: 6b0334535aef934c8c9c625f9b1eeb53dc947871.
+- Local Go validation remains pending; the new fix has not been re-run and no passing result is claimed.
