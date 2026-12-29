@@ -16,7 +16,7 @@ import (
 func TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows(t *testing.T) {
 	names := [3]string{"red", "green", "blue"}
 	for mask := 1; mask < 7; mask++ {
-		t.Run(names[0]+"-mask-"+string(rune('0'+mask)), func(t *testing.T) {
+		t.Run("procedure-mask-"+string(rune('0'+mask)), func(t *testing.T) {
 			planes := make([]string, 3)
 			for channel, name := range names {
 				if mask&(1<<channel) == 0 {

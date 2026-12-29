@@ -1,3 +1,11 @@
+## Increment — audit and clarify mixed planar 12-bit EOF validation
+
+- [x] Inspect the only root `debug.log`; it contains a successful fast-forward pull but no Go test execution or output, and ends with an unexplained exit code 1.
+- [x] Avoid treating the missing test output as either a pass or a Go regression failure.
+- [x] Clarify subtest names for the six procedure-source masks.
+- [ ] Run the focused VM test on the pulled main checkout and inspect the next root `debug*.log`.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## Increment — VM parity for mixed planar 12-bit partial-row EOF
 
 - [x] Verify the six-mask mixed-source planar 12-bit EOF render matrix and ImageType 1 procedure-plane EOF test from root `debug.log`.

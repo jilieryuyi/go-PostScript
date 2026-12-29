@@ -1,3 +1,11 @@
+## 2026-12-30 — mixed planar 12-bit EOF validation audit
+
+- [x] Read the only root `debug.log`: checkout reset succeeded and `git pull` fast-forwarded from `2f05bc3ed` to `028bdb0c4`.
+- [x] Confirm the log contains no Go test command or test output; its trailing exit code is 1 with no diagnostic. The VM regression is therefore unvalidated, not a demonstrated Go test failure.
+- [x] Clarify the six VM subtest labels as `procedure-mask-N`; no behavior or production code changed.
+- [ ] Run the focused VM regression and inspect the next root `debug*.log`.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — VM parity for mixed planar 12-bit partial-row EOF
 
 - [x] Read the only root `debug.log`; the ImageType 1 procedure-plane EOF test passed (render 2.993s), and both mixed-source planar render tests passed together (render 0.468s), all exit code 0.
