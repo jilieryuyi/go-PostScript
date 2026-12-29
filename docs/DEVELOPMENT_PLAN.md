@@ -14063,3 +14063,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run the focused planar parent regression to verify all nested cases.
 - **Status: ASSERTION CORRECTED / VALIDATION PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5335 — cover string-backed final planar component
+
+- [x] Latest root `debug.log` confirms the focused planar parent regression passed (`render 2.875s`, exit 0), including all prior EOF and mixed-source cases.
+- [x] Add the remaining mixed-source position permutation: red and green use chunked procedures; blue uses a complete string.
+- [x] Assert all four distinct 12-bit RGB pixels across PNG/SVG, JPEG white-background output, and exact PDF DeviceRGB samples; require no soft mask for the fully opaque fixture.
+- [x] Wire the case into the existing planar parent test and verify the helper has one declaration.
+- [ ] Run the focused planar parent regression.
+- **Status: NEW PERMUTATION ADDED / VALIDATION PENDING.**
+- **Next:** execute the focused planar render regression.
