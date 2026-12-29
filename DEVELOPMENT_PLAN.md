@@ -32413,3 +32413,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Execute both 12-bit planar procedure-source regressions; the latest log does not show either test name.
 - **Status: PLANAR SUCCESS-PATH VALIDATION STILL PENDING.** Do not mark this increment verified based on unrelated chunky tests.
 - **Next:** run the focused command in `DEVELOPMENT_STATUS.md` and inspect the new root `debug*.log`.
+
+
+## Increment 5444 — validation retry (log review)
+
+- [x] Re-read the latest root `debug.log` from the pulled main revision.
+- [x] Confirm that the log reran Increment 5443's render and VM success-path tests (both passed).
+- [x] Confirm that the log does not contain the Increment 5444 12-bit planar premature-EOF regression.
+- [ ] Run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks$' -count=1 -timeout=60s` on the current main checkout.
+- **Status: Increment 5444 remains unvalidated; no pass is inferred from Increment 5443.**
