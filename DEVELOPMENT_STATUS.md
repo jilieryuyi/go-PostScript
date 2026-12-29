@@ -622,3 +622,12 @@
 - Both packages passed: render `0.475s`, vm `0.344s`; command exit code is 0.
 - **Status: INCREMENT 5443 VERIFIED by the supplied log.** The log does not include Increment 5444 or 5445, and its checkout predates the current `main` HEAD; those tests remain pending.
 - **Next focused test:** `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s`
+
+## Current continuation — Increment 5449
+
+- [x] Read root `debug.log` after the checkout pulled `main` from `25f91d059` to `5a40c9311`.
+- [x] Confirm the focused VM command ran Increment 5446, 5447, and 5448 together; all three tests passed (`ok github.com/jilieryuyi/go-PostScript/vm 4.376s`, exit code 0).
+- [x] Add `TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends`: all three planar 12-bit procedure sources provide one complete row plus a partial second row, then EOF. The test checks retained PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [ ] Run the new render regression against the latest `main`; inspect root `debug*.log` before treating the test as verified.
+- **Status: INCREMENTS 5446/5447/5448 VERIFIED; INCREMENT 5449 TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`.
