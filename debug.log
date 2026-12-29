@@ -5,11 +5,17 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   918f27bc2..ed76deb04  main       -> origin/main
+Updating 918f27bc2..ed76deb04
+Fast-forward
+ DEVELOPMENT_PLAN.md          | 11 ++++++
+ vm/graphics_operator_test.go | 94 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 105 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks|TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.889s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourcePreservesPackedRowsAcrossChunks|TestDeviceNImageProcedureSourceAppliesPackedDecodeAcrossChunks|TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks|TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	7.213s
 
 ===== exit 0 =====
