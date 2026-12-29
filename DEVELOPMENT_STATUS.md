@@ -1,3 +1,12 @@
+## 2026-12-30 — DeviceN 12-bit uneven procedure chunks added
+
+- [x] Read the latest root `debug.log`; the focused graphics test and the combined graphics/VM/EPS DeviceN partial-row regression all pass (all commands exit 0).
+- [x] Add four VM procedure-source chunk partitions for the same nine-byte 12-bit DeviceN stream, exercising byte-at-a-time boundaries, packed-sample splits, and a split at the complete-row boundary.
+- [x] Assert surface pixels, image-operation snapshot pixels, and execution-stack cleanup for every partition.
+- [ ] Validate the new focused VM regression on the current checkout.
+- **Status: DEVICE N GRAPHICS/VM/EPS BASELINE VERIFIED; UNEVEN-CHUNK VM REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5462
 
 - Re-read the only root `debug*.log`, `debug.log`. The checkout fast-forwarded from `544a90e44` to `9c319b945`, then reran the cross-backend render test instead of the requested VM isolation test.
