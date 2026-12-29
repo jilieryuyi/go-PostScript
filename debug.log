@@ -6,19 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   464ea3cbf..a532e74c6  main       -> origin/main
-Updating 464ea3cbf..a532e74c6
+   ee1fe4408..dccf70439  main       -> origin/main
+Updating ee1fe4408..dccf70439
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5355.md |  7 +++++++
- docs/DEVELOPMENT_PLAN.md           | 10 ++++++++++
- docs/DEVELOPMENT_STATUS.md         |  7 +++++++
- render/colorimage_render_test.go   |  9 ++++-----
- 4 files changed, 28 insertions(+), 5 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5355.md
+ docs/DEVELOPMENT_INCREMENT_5356.md |   7 +++
+ docs/DEVELOPMENT_PLAN.md           |  15 ++++--
+ docs/DEVELOPMENT_STATUS.md         |  11 +++-
+ render/colorimage_render_test.go   | 102 +++++++++++++++++++++++++++++++++++++
+ 4 files changed, 131 insertions(+), 4 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5356.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.598s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.015s
 
 ===== exit 0 =====
