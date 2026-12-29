@@ -15733,3 +15733,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.** The observed pixels on both rows were identical; the mismatch was the expected 8-bit quantization value, not lost or reordered source bytes.
 - **Next:** Validate the focused test; then add DeviceN Decode coverage across chunk boundaries and inspect packed (1/2/4-bit) DeviceN row alignment.
 
+
+## Increment 5386 — DeviceN Decode across procedure chunks
+
+- [x] Read the root `debug.log`: the Increment 5385 DeviceN chunk-continuation regression and both procedure-source failure-cleanup regressions passed (`go test ./vm -run '^(TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1`; package passed in 0.374s).
+- [x] Trace ImageType 1 DeviceN Decode handling through the shared image decoder: Decode pairs are applied independently to each packed colorant sample before the DeviceN tint transform.
+- [x] Add a two-row procedure-backed DeviceN regression whose component pairs are split across three returned chunks, with the middle chunk crossing the scanline boundary.
+- [x] Verify the second colorant's reversed Decode pair changes both output rows, while interpolation metadata, image-operation count, and operand-stack cleanup remain correct.
+- [ ] Run the new Decode regression together with the successful chunk-continuation and source-failure cleanup tests.
+- **Status: DEVICEN DECODE-ACROSS-CHUNKS REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No renderer behavior was changed.
+- **Next:** Validate the focused batch; then add successful packed DeviceN procedure-source coverage where byte chunks cross 1/2/4-bit scanline boundaries.
+
