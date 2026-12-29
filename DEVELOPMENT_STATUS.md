@@ -946,7 +946,7 @@
 - [x] The graphics-layer partial decoder regression now has a direct passing result, complementing the previously verified VM and EPS cross-backend cases.
 - **Status: DEVICE N 12-BIT PARTIAL-ROW EOF VERIFIED AT GRAPHICS, VM, AND EPS RENDER LAYERS.**
 - **Next focused integration check:** `go test ./graphics ./vm ./render -run '^(TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
- -count=1 -timeout=60s`. This complements the verified DeviceN 2×2 multi-pixel case with the existing DeviceN single-pixel and CMYK/RGB multi-row cases; inspect per-backend pixels and PDF samples before expanding fixtures.
+ -count=1 -timeout=60s`. This complements the verified DeviceN 2×2 multi-pixel case with the existing DeviceN single-pixel and CMYK/RGB multi-row cases.
 
 
 ## 2026-12-30 — DeviceN 12-bit expected quantization corrected
