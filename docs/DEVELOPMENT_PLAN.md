@@ -14248,5 +14248,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Extend the Level 1 operand-form image VM test matrix to a 3×2 grayscale image.
 - [x] Use three 12-bit samples per row (36 bits) so each row ends with a four-bit byte-alignment pad; verify the next row starts at the next byte rather than continuing the previous row's nibble stream.
 - [x] Assert all six decoded grayscale pixels exactly.
-- [ ] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s` on the local Go 1.26 checkout.
-- **Status: ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- [x] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+ -count=1 -timeout=60s` successfully (`vm` 2.902s, exit 0; root `debug.log` in commit `210b87c65d1e4977efd39a0ffe5358c3320ef42b`).
+- **Status: VERIFIED BY LOCAL TESTS.**
+
+## Increment 5368 — chunked procedure source row alignment for 12-bit images
+
+- [x] Extend the same Level 1 12-bit grayscale regression with a procedure-backed 3×2 image.
+- [x] Return each of the ten source bytes as an independent one-byte string, including the four row-padding bits after each row's 36 sample bits.
+- [x] Assert all six decoded pixels to cover row alignment and sample assembly across procedure chunk boundaries.
+- [ ] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+ -count=1 -timeout=60s` on the local Go 1.26 checkout.
+- **Status: CHUNKED ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
