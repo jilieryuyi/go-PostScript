@@ -843,3 +843,13 @@
   go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s
   go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s
   ```
+
+
+## 2026-12-30 — DeviceN 12-bit partial-row VM/EPS regressions verified
+
+- [x] Read the latest root `debug.log`; it checks out the fixture-geometry correction at `5c34ce39`.
+- [x] Confirm `TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow` passes (`vm 6.003s`, exit code 0).
+- [x] Confirm `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` passes (`render 0.154s`, exit code 0), so the test proceeds through PNG, JPEG, SVG, and PDF assertions.
+- [x] The earlier all-transparent failures are resolved by correcting the test image matrices; this validation does not establish a production-code defect or require a runtime change.
+- **Status: DEVICE N 12-BIT PARTIAL-ROW EOF VERIFIED IN VM AND ALL RENDER BACKENDS.**
+- **Next focused regression:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s` (the planar unequal-plane EOF case remains marked pending in the preceding development entry).
