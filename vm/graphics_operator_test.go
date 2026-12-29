@@ -6457,6 +6457,61 @@ func TestDeviceRGBProcedureDataSourceEmptyFirstChunkProducesTransparentImage(t *
 	}
 }
 
+// TestDeviceCMYKProcedureDataSourceEmptyFirstChunkProducesTransparentImage verifies
+// an empty initial procedure result terminates a 12-bit CMYK image without
+// painting partial samples or leaking operands.
+func TestDeviceCMYKProcedureDataSourceEmptyFirstChunkProducesTransparentImage(t *testing.T) {
+	source := "10 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceCMYK put dup /Decode [0 1 0 1 0 1 0 1] put " +
+		"dup /Interpolate true put dup /DataSource { <> } put image"
+
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute DeviceCMYK image with empty first data chunk: %v", err)
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("empty DeviceCMYK image lost /Interpolate true")
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 0).A; got != 0 {
+		t.Errorf("empty-source CMYK pixel alpha = %d; want transparent", got)
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+}
+
 // TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows verifies
 // that a chunked 12-bit CMYK source keeps complete rows, leaves the missing
 // remainder transparent, and retains Decode and Interpolate metadata.
