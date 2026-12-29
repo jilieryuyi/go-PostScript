@@ -1,3 +1,10 @@
+## Increment 5386 — empty-first-chunk DeviceCMYK regression
+
+- The latest root `debug.log` confirms the Increment 5384 truncated-row regression passes (`2.994s`).
+- Added missing parity coverage for a 12-bit DeviceCMYK procedure source that returns an empty string immediately. Assertions cover transparent output, preserved `/Interpolate`, one image operation, and no operand-stack leakage.
+- **Status: COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** The new regression has not yet been run.
+- **Next:** Run the focused test and the adjacent RGB/DeviceN/CMYK empty-source and truncated-row tests.
+
 ## Increment 5385 — CMYK regression compile fix
 
 - Read root `debug.log`: the focused test failed to compile because `image.Point` was referenced without importing `image`.
