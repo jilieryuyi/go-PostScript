@@ -3655,7 +3655,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticompo
 		},
 		{
 			name: "DeviceN row with partial following row",
-			source: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource { <800fff12> () } put image",
+			source: "/devN12ChunkCount 0 def [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource { devN12ChunkCount 0 eq { /devN12ChunkCount 1 def <800fff12> } { () } ifelse } put image",
 			want: color.RGBA{G: 128, A: 255},
 		},
 	}
@@ -3698,7 +3698,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMultiPixel
 	}{
 		{
 			name: "RGB two-pixel row with reversed red Decode",
-			source: "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource { <000fff800fff0004001234> () } put dup /Decode [1 0 0 1 0 1] put image",
+			source: "/rgb12DecodeChunkCount 0 def 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource { rgb12DecodeChunkCount 0 eq { /rgb12DecodeChunkCount 1 def <000fff800fff0004001234> } { () } ifelse } put dup /Decode [1 0 0 1 0 1] put image",
 			width: 2,
 			want: []color.RGBA{
 				{R: 255, G: 255, B: 128, A: 255},
@@ -3707,7 +3707,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMultiPixel
 		},
 		{
 			name: "DeviceGray three-pixel row with inverted Decode",
-			source: "8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <000800fff01234> () } put dup /Decode [1 0] put image",
+			source: "/gray12DecodeChunkCount 0 def 8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { gray12DecodeChunkCount 0 eq { /gray12DecodeChunkCount 1 def <000800fff01234> } { () } ifelse } put dup /Decode [1 0] put image",
 			width: 3,
 			want: []color.RGBA{
 				{R: 255, G: 255, B: 255, A: 255},
@@ -3758,7 +3758,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitCMYKAndDev
 	}{
 		{
 			name: "CMYK two-pixel row with component Decode",
-			source: "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource { <000fff800000fff00000080012ab> () } put dup /Decode [0 1 0 1 0 1 0 1] put image",
+			source: "/cmyk12DecodeChunkCount 0 def 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource { cmyk12DecodeChunkCount 0 eq { /cmyk12DecodeChunkCount 1 def <000fff800000fff00000080012ab> } { () } ifelse } put dup /Decode [0 1 0 1 0 1 0 1] put image",
 			want: []color.RGBA{
 				{R: 255, G: 0, B: 127, A: 255},
 				{R: 0, G: 127, B: 127, A: 255},
@@ -3766,7 +3766,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitCMYKAndDev
 		},
 		{
 			name: "DeviceN two-pixel row with per-colorant Decode",
-			source: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource { <800fff00040012> () } put dup /Decode [0 1 0 1] put image",
+			source: "/devN12DecodeChunkCount 0 def [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource { devN12DecodeChunkCount 0 eq { /devN12DecodeChunkCount 1 def <800fff00040012> } { () } ifelse } put dup /Decode [0 1 0 1] put image",
 			want: []color.RGBA{
 				{G: 255, A: 255},
 				{G: 64, A: 255},
