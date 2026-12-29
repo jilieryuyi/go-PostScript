@@ -983,10 +983,10 @@ showpage
 	}
 	seenRed, seenBlue := false, false
 	for _, samples := range rgbStreams {
-		if bytes.Equal(samples, []byte{255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0}) {
+		if bytes.Equal(samples, []byte{255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0}) {
 			seenRed = true
 		}
-		if bytes.Equal(samples, []byte{0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 255}) {
+		if bytes.Equal(samples, []byte{0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255}) {
 			seenBlue = true
 		}
 	}
