@@ -15690,3 +15690,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: EXECUTION-STACK RESTORATION ASSERTION COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** Validate the five focused regressions; then cover non-string procedure results and failures that occur after a procedure has pushed temporary operands.
 
+## Increment 5382 — image data-source procedure failure cleanup
+
+- [x] Read the root `debug.log`: only the pre-existing DeviceCMYK row-accumulation test is recorded as passing (`3.399s`); the five focused regressions from Increment 5381 remain absent and unverified.
+- [x] Trace image-source continuation cleanup in the execution loop: errors inside a pending data-source procedure discard operands above the caller boundary, and failed continuation resumption performs the same cleanup.
+- [x] Add a non-string procedure-result case that first pushes a temporary integer and then returns it; require `ErrTypeCheck` and an empty operand stack after failure.
+- [x] Add a procedure-execution error case that pushes a temporary integer before resolving an undefined name; require `ErrUndefinedName` and cleanup back to the caller boundary.
+- [x] Assert both failures restore the entry execution-stack pointer, record no image operation, and leave the destination pixel unchanged.
+- [ ] Run the six focused image-source regressions (Decode, interpolation, chunked planar continuation, packed-row alignment, premature end, and procedure failure cleanup).
+- **Status: PROCEDURE RESULT AND MID-PROCEDURE ERROR CLEANUP REGRESSIONS COMMITTED / LOCAL VALIDATION PENDING.** The implementation already has caller-boundary cleanup; this increment adds direct regression coverage for non-string results and failures after temporary operand pushes.
+- **Next:** Validate all six focused regressions; then exercise the same cleanup guarantees for procedure-backed `imagemask` and DeviceN image sources.
