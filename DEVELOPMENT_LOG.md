@@ -20281,3 +20281,11 @@ The initial inventory note overstated the object package production-file count. 
 - Compared with the passing VM planar procedure fixtures, which use the unit-pixel matrix `[1 0 0 1 0 0]`, and corrected only the EPS test fixture.
 - No renderer implementation change is justified by this failure; the corrected fixture is committed but awaits local validation.
 - **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends$' -count=1` and inspect the next root `debug*.log` before proceeding.
+
+
+## Increment 5422 — make JPEG assertions chroma-subsampling aware
+
+- Read the latest root `debug.log`: after the EPS matrix correction, PNG exact-pixel assertions, SVG embedded-PNG exact-pixel assertions, and PDF exact DeviceRGB stream assertions pass. JPEG dimensions also pass, but its two-pixel color-dominance assertions fail with blended samples.
+- The JPEG fixture is only two pixels wide, below a typical chroma-subsampling block; per-pixel channel dominance is therefore not a sound assertion for this fixture. The test now requires non-white encoded content and distinct samples, while exact source RGB remains asserted through lossless PNG/SVG/PDF outputs.
+- No renderer implementation change was made. The revised JPEG assertions await a fresh local run.
+- **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends$' -count=1` and inspect the next root `debug*.log`.
