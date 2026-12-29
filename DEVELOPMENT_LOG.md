@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5385: fix missing image import in CMYK regression
+
+- Read the newest root `debug.log`. The Increment 5384 focused command failed during package compilation: `vm/graphics_operator_test.go:6508:44: undefined: image`.
+- Added the missing standard-library `image` import required by the test's `image.Point` bounds assertion and ordered imports consistently.
+- This is a test-only compile fix; no production renderer behavior changed. The logged failure predates the fix, so the updated revision remains unverified.
+- **Status: COMPILE FIX COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** No pass is claimed.
+- **Next:** Run the focused CMYK regression, then adjacent DeviceRGB/DeviceN/CMYK procedure-source tests.
+
 ## 2026-12-29 — Increment 5384: truncated 12-bit DeviceCMYK procedure-source rows
 
 - Added a two-row, one-pixel-wide ImageType 1 DeviceCMYK fixture using 12-bit samples, a non-identity-capable per-component Decode array, and `/Interpolate true`.
