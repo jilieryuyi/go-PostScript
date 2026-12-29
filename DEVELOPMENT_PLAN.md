@@ -1,3 +1,13 @@
+## Increment 5369 — repair focused render and VM test compilation failures
+
+- [x] Read the latest root `debug.log`; it records the focused `go test ./render ./vm -count=1 -timeout=60s` run against `ec1d9a3` and reports a render parser error plus two VM test call-signature errors.
+- [x] Compare the reported locations with current `main`: the indexed lookup-stream regression closed its test function before the cancellation and decoded-size assertions, leaving those statements at package scope.
+- [x] Keep the cancellation and decoded-size assertions inside the indexed lookup-stream test by moving its closing brace to the end of the test.
+- [x] Update the two VM error-wrapper assertions to format their complete diagnostic strings with `fmt.Sprintf`, matching the fixed-message helper signatures while preserving their expected text and cause-chain checks.
+- [ ] Re-run the focused render and VM package tests locally; no Go checkout or executable test environment is available in the connected GitHub editing environment.
+- **Status: SOURCE FIXES COMMITTED / LOCAL VALIDATION PENDING.** The debug log reports failures and no test pass is claimed.
+- **Next:** Run `go test ./render ./vm -count=1`; resolve any new focused failures before broadening test scope.
+
 ## Increment 5368 — fix follow-up render and VM compile errors
 
 - [x] Read the latest root `debug.log` produced after commit `008b158`; it tests that exact commit and reports one remaining malformed PDF string fixture plus eight VM call sites still passing formatting arguments.

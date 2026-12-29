@@ -91109,14 +91109,14 @@ func TestExecutionErrorWrapperNilAndMultiCauseBranches(t *testing.T) {
 
 	cause := errors.New("classified cause")
 	underlying := errors.New("underlying cause")
-	wrapped := postScriptLanguageErrorWithCause(ErrTypeCheck, underlying, "typecheck: %s", "bad operand")
+	wrapped := postScriptLanguageErrorWithCause(ErrTypeCheck, underlying, fmt.Sprintf("typecheck: %s", "bad operand"))
 	if wrapped.Error() != "typecheck: bad operand" {
 		t.Fatalf("multi-cause diagnostic = %q", wrapped.Error())
 	}
 	if !errors.Is(wrapped, ErrTypeCheck) || !errors.Is(wrapped, underlying) {
 		t.Fatal("postScriptLanguageErrorWithCause did not expose both causes")
 	}
-	if got := postScriptLanguageError(cause, "wrapped %d", 7); got.Error() != "wrapped 7" || !errors.Is(got, cause) {
+	if got := postScriptLanguageError(cause, fmt.Sprintf("wrapped %d", 7)); got.Error() != "wrapped 7" || !errors.Is(got, cause) {
 		t.Fatalf("postScriptLanguageError = %v; cause chain was not preserved", got)
 	}
 

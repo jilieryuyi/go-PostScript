@@ -40048,7 +40048,6 @@ func TestParsePDFColorSpaceResourceDefinitionsResolveIndexedLookupStreams(t *tes
 		if (err!=nil)!=test.wantErr{t.Fatalf("parse error=%v wantErr=%t",err,test.wantErr)}
 		if !test.wantErr{if got:=definitions["Palette"].lookup;!bytes.Equal(got,lookup){t.Fatalf("lookup=%v want %v",got,lookup)}}
 	})}
-}
 
 	canceled,cancel:=context.WithCancel(context.Background())
 	cancel()
@@ -40064,6 +40063,7 @@ func TestParsePDFColorSpaceResourceDefinitionsResolveIndexedLookupStreams(t *tes
 	if _,err:=decodePDFColorSpaceLookupStreamContext(nil,largeStream);!errors.Is(err,ErrInvalidOptions){
 		t.Fatalf("oversized decoded lookup error=%v want ErrInvalidOptions",err)
 	}
+}
 
 func TestParsePDFColorSpaceResourceDefinitionsResolveIndirectArrays(t *testing.T) {
 	objects:=map[int][]byte{
