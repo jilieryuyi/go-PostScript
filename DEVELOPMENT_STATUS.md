@@ -1,3 +1,11 @@
+## Current continuation — Increment 5419
+
+- Added a 5×2, 2-bit planar procedure regression that yields one byte before overflowing the 16-entry operand stack on its next invocation.
+- Assertions cover ErrStackOverflow, unchanged transparent output, no image snapshot, operand/interpreter execution-stack cleanup, and restored context execution-stack pointer.
+- Root debug.log confirms Increment 5418's focused planar procedure suite passed (2.457s).
+- **Validation:** Increment 5419 local focused Go test pending.
+- **Next:** run the focused planar procedure suite.
+
 ## Current continuation — Increment 5418
 
 - Added a 5×2, 2-bit planar procedure regression that yields two one-byte chunks before a 41-step execution budget is exhausted.
