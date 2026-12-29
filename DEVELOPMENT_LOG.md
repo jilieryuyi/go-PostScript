@@ -20742,3 +20742,12 @@ The initial inventory note overstated the object package production-file count. 
 - This VM test covers independently terminated planar 12-bit sources with 2, 1, and 3 complete rows and verifies that only the common complete row is retained, remaining pixels stay transparent, and execution stacks are restored.
 - The log did not execute `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends`; PNG/JPEG/SVG/PDF validation remains pending. No cross-backend pass is claimed.
 - Next focused validation: `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5451 planar unequal-row EOF cross-backend validation
+
+- Read the only repository-root debug log, `debug.log`, at commit `5eaf21dace8e96840b309fac2488e29078300b06`. The checkout pulled `main` to `ef7a86c1a`.
+- The focused test `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends` passed in `render` (2.798s, exit code 0).
+- Verified the 2/1/3 complete-row planar procedure EOF case through exact PNG pixels, embedded SVG PNG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Combined with the previously logged passing VM test for the same unequal-plane row counts and stack restoration, Increment 5451 is verified.
+- No production code change was needed in this validation step.
+
