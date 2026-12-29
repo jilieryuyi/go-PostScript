@@ -9,7 +9,9 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.100s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm ./render -run '^(TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow|TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks|TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.126s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.184s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.158s
 
 ===== exit 0 =====
