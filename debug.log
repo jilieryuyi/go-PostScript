@@ -5,11 +5,23 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   acccb74f6..4d04c7193  main       -> origin/main
+Updating acccb74f6..4d04c7193
+Fast-forward
+ DEVELOPMENT_LOG.md    |  7 +++++++
+ DEVELOPMENT_PLAN.md   |  9 +++++++++
+ DEVELOPMENT_STATUS.md | 12 ++++++++++++
+ 3 files changed, 28 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.297s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.354s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.455s
 
 ===== exit 0 =====
