@@ -10,9 +10,9 @@
 
 - Added a sub-byte planar procedure EOF regression: a 5×2, 2-bit red plane receives one byte, then an empty chunk before its four-byte plane is complete.
 - The test verifies ErrRangeCheck, no partial rendering/snapshot, and operand/execution stack cleanup.
-- The latest root debug.log validates the previous planar-procedure suite after Increment 5411 fixture corrections; this new regression has not yet been run.
-- **Validation:** Increment 5412 local Go test pending.
-- **Next:** run the targeted regression and then the focused planar procedure suite.
+- Root debug.log reports the focused `^TestColorImageOperatorPlanarProcedure` suite passing (1.622s), including this Increment 5412 regression.
+- **Validation:** Increment 5412 locally validated by the focused planar procedure suite.
+- **Next:** extend partial sub-byte plane EOF coverage to green and blue component positions.
 
 ## Current continuation — Increment 5411
 
