@@ -12041,8 +12041,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a DeviceRGB ImageType 1 regression with two string-backed component planes and a procedure-backed plane that immediately returns an empty string.
 - The test checks that the destination and image-operation snapshot remain fully transparent, retain their original 2×2 dimensions, and leave the operand stack empty.
-- Focused local validation is pending.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- The focused VM regression passed locally (`vm` 0.545s, exit 0), confirmed by the local root debug log reviewed during Increment 5365.
+- **Status: VERIFIED BY LOCAL TESTS.**
 
 
 ## Increment 5365 — Level 1 12-bit grayscale image across output backends
