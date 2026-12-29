@@ -14015,3 +14015,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the existing focused planar parent test to validate the new mixed-source case.
 - **Status: EMPTY-PLANE CASE VERIFIED / MIXED SOURCE CASE PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5330 — partial string-backed planar component EOF
+
+- [x] Latest root debug log confirms the mixed string/procedure planar parent test passed (`render 2.284s`, exit 0).
+- [x] Add a complementary fixture where the string-backed plane ends with an incomplete byte sequence after one full 12-bit row, while procedure-backed planes provide two complete rows.
+- [x] Assert the complete common row and transparent incomplete row across PNG, JPEG, SVG, and PDF.
+- [ ] Run the focused planar parent regression to validate partial string-plane EOF.
+- **Status: MIXED SOURCE CASE VERIFIED / PARTIAL STRING-PLANE CASE PENDING.**
+- **Next:** execute the focused planar render regression.
