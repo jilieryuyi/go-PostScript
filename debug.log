@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   0684f8aa5..15f903b5e  main       -> origin/main
-Updating 0684f8aa5..15f903b5e
+   6c3becbcf..5b05a317b  main       -> origin/main
+Updating 6c3becbcf..5b05a317b
 Fast-forward
- DEVELOPMENT_STATUS.md            | 11 +++++++++++
- docs/DEVELOPMENT_PLAN.md         | 10 ++++++++++
- render/colorimage_render_test.go | 21 +++++++++++++++++++++
- 3 files changed, 42 insertions(+)
+ DEVELOPMENT_PLAN.md                | 27 +++++++++++++++++++++++++++
+ DEVELOPMENT_STATUS.md              | 27 +++++++++++++++++++++++++++
+ docs/DEVELOPMENT_INCREMENT_5350.md |  7 +++++++
+ docs/DEVELOPMENT_INCREMENT_5351.md |  7 +++++++
+ docs/DEVELOPMENT_INCREMENT_5352.md |  7 +++++++
+ render/colorimage_render_test.go   |  8 ++++----
+ 6 files changed, 79 insertions(+), 4 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5350.md
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5351.md
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5352.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\colorimage_render_test.go:1634:16: no new variables on left side of :=
-render\colorimage_render_test.go:1634:19: cannot use make([]byte, 0, len(want) * 3) (value of type []byte) as [3]int value in assignment
-render\colorimage_render_test.go:1636:26: invalid append: argument must be a slice; have expectedRGB (variable of type [3]int)
-render\colorimage_render_test.go:1638:35: cannot use expectedRGB (variable of type [3]int) as []byte value in argument to bytes.Equal
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.819s
 
-===== exit 1 =====
+===== exit 0 =====
