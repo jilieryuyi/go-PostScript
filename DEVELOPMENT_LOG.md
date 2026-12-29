@@ -20056,3 +20056,13 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: a3ec0d527fcb99110624e80cf6cdcebafa5106be.
 - **Status: FIX AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No test after these two commits has been run or claimed.
 - **Next:** Run focused empty-source and premature-end regressions across imagemask, DeviceGray, DeviceRGB, DeviceN, and DeviceCMYK. Then inspect planar colorimage multi-source EOF semantics and continuation cleanup on errors.
+
+ 
+## 2026-12-29 — Increment 5395: planar colorimage partial-source EOF cleanup
+
+- Added three planar colorimage failure regressions covering EOF after a partial chunk in the first, middle, and last component source.
+- The tests verify RangeCheck, caller operand cleanup, execution-stack restoration, absence of image operations, and unchanged transparent surface pixels.
+- Confirmed the current continuation path rejects premature EOF for planar multi-source colorimage before attempting plane interleaving or rendering; no production behavior was changed.
+- The root debug.log available for this increment contains only the two previous DeviceCMYK results; it does not validate Increment 5394/5395.
+- Test commit: 658bdbff11db9a9dd74daba1dd44aaaf17d93ee5.
+- Local Go validation remains pending; no test pass is claimed.
