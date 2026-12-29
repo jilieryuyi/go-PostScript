@@ -608,3 +608,111 @@ func TestPDFSerializerKeepsEqualRGBWithDifferentAlphaAsDistinctImages(t *testing
 		}
 	}
 }
+
+// TestRenderPDFPageSelectionKeepsEqualRGBWithDifferentAlphaPlanes verifies
+// that real PostScript imagemask execution reaches PDF serialization with
+// identical RGB samples but page-local, distinct alpha planes. Black paint
+// deliberately keeps the RGB plane byte-identical while the two masks differ.
+func TestRenderPDFPageSelectionKeepsEqualRGBWithDifferentAlphaPlanes(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 2 2
+%%Page: diagonal-a 1
+0 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: diagonal-b 2
+0 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <4080> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "1,2")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(1,2): %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("selected PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return pdf[start : start+end]
+	}
+	imageAndMask := func(pageObject int) (int, int) {
+		t.Helper()
+		page := string(objectBody(pageObject))
+		const marker = "/XObject << /Im1 "
+		at := strings.Index(page, marker)
+		if at < 0 {
+			t.Fatalf("page object %d has no Im1 resource: %s", pageObject, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[at:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
+		}
+		image := string(objectBody(imageObject))
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("image object %d has no soft mask: %s", imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse image object %d soft-mask reference: %v", imageObject, err)
+		}
+		contentObject := pageObject + 1
+		content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+		if !bytes.Contains(content, []byte("/Im1 Do")) {
+			t.Fatalf("page object %d content does not invoke Im1: %s", pageObject, content)
+		}
+		return imageObject, maskObject
+	}
+
+	firstImage, firstMask := imageAndMask(3)
+	secondImage, secondMask := imageAndMask(5)
+	if firstImage == secondImage {
+		t.Fatalf("different alpha planes unexpectedly share image XObject %d", firstImage)
+	}
+	if firstMask == secondMask {
+		t.Fatalf("different alpha planes unexpectedly share soft-mask object %d", firstMask)
+	}
+
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	if len(rgbStreams) != 2 {
+		t.Fatalf("PDF RGB image streams = %d; want two image XObjects", len(rgbStreams))
+	}
+	for index, samples := range rgbStreams {
+		if !bytes.Equal(samples, make([]byte, 12)) {
+			t.Fatalf("PDF RGB stream %d = %v; want twelve zero bytes", index, samples)
+		}
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 2 {
+		t.Fatalf("PDF soft-mask streams = %d; want two distinct masks", len(maskStreams))
+	}
+	wantMasks := [][]byte{{0xFF, 0x00, 0x00, 0xFF}, {0x00, 0xFF, 0xFF, 0x00}}
+	for _, want := range wantMasks {
+		found := false
+		for _, samples := range maskStreams {
+			if bytes.Equal(samples, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("PDF soft-mask streams %v do not contain expected samples %v", maskStreams, want)
+		}
+	}
+}
