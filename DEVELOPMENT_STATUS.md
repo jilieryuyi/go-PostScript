@@ -1,8 +1,9 @@
 ## Current continuation — Increment 5420
 
 - Added a render-level EPS regression for procedure-backed planar RGB `colorimage` across PNG, JPEG, SVG, and PDF.
-- The fixture uses two pixels with distinct red/green samples; assertions inspect decoded PNG pixels, JPEG channel dominance, SVG embedded PNG pixels, and exact PDF DeviceRGB samples.
-- The root debug.log separately confirms the prior VM planar procedure suite passes (1.901s) and its exact operand-overflow regression passes (0.403s).
-- **Validation:** Increment 5420 render regression is newly committed and awaits local Go 1.26 execution.
-- **Next:** validate the focused render regression; then extend render-level planar colorimage coverage to packed low-bit-depth rows.
+- The first local run exposed an invalid fixture ImageMatrix: `[2 0 0 1 0 0]` scaled each image pixel twice. The existing VM planar fixture uses `[1 0 0 1 0 0]`; the render EPS fixture has now been corrected to that unit pixel matrix.
+- No renderer implementation change was made; the observed raster/JPEG mismatch was caused by fixture geometry.
+- The root debug.log confirms the preceding VM planar procedure suite passes (1.901s) and its exact operand-overflow regression passes (0.403s).
+- **Validation:** corrected cross-backend render regression awaits a fresh local Go 1.26 run.
+- **Next:** validate PNG/JPEG/SVG/PDF; then extend render-level planar colorimage coverage to packed low-bit-depth rows.
 
