@@ -1,3 +1,12 @@
+## 2026-12-30 — distinct-sample 12-bit RGB multi-pixel regression added
+
+- [x] Verify the distinct-sample 12-bit CMYK 2×2 cross-backend regression from root `debug.log` (2.289s, exit 0); the tested source includes commit `d9ada3e` and is unchanged at the current code head.
+- [x] Add a 2×2 procedure-backed 12-bit DeviceRGB fixture with four distinct RGB tuples and identity Decode ranges.
+- [x] Assert exact PNG/SVG embedded pixels and PDF DeviceRGB sample ordering; check JPEG dimensions and bounded channel-average error.
+- [ ] Run the focused RGB regression on the current checkout.
+- **Status: CMYK DISTINCT-SAMPLE REGRESSION VERIFIED; RGB DISTINCT-SAMPLE REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — distinct-sample 12-bit CMYK multi-pixel regression added
 
 - [x] Add a 2×2 procedure-backed 12-bit DeviceCMYK fixture with four distinct per-pixel CMYK tuples and byte-packed 12-bit samples.
