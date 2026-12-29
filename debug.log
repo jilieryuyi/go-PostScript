@@ -6,25 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   312a59f44..ced6becba  main       -> origin/main
-Updating 312a59f44..ced6becba
+   464ea3cbf..a532e74c6  main       -> origin/main
+Updating 464ea3cbf..a532e74c6
 Fast-forward
- README.md                          |  2 +-
- docs/DEVELOPMENT_INCREMENT_5354.md | 10 ++++
- docs/DEVELOPMENT_PLAN.md           | 20 ++++++++
- docs/DEVELOPMENT_STATUS.md         | 15 ++++++
- render/colorimage_render_test.go   | 91 +++++++++++++++++++++++++++++++++++++
- vm/graphics_operator.go            | 93 +++++++++++++++++++++++++++++++++++++-
- 6 files changed, 229 insertions(+), 2 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5354.md
+ docs/DEVELOPMENT_INCREMENT_5355.md |  7 +++++++
+ docs/DEVELOPMENT_PLAN.md           | 10 ++++++++++
+ docs/DEVELOPMENT_STATUS.md         |  7 +++++++
+ render/colorimage_render_test.go   |  9 ++++-----
+ 4 files changed, 28 insertions(+), 5 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5355.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSImageType1MultipleDataSourcesAcrossBackends (0.00s)
-    colorimage_render_test.go:2573: RenderPNG: render: execute PostScript: vm: runtime error at 8:1 (bytes 407:412): vm: operator image: image requires a valid image dictionary
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.827s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.598s
 
-===== exit 1 =====
+===== exit 0 =====
