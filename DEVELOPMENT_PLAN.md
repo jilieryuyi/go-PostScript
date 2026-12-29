@@ -1,3 +1,11 @@
+## Increment 5385 — repair CMYK regression compile failure
+
+- [x] Read the newest root `debug.log`: the focused Increment 5384 test fails at compile time because `graphics_operator_test.go` references `image.Point` without importing `image`.
+- [x] Add the missing standard-library import and keep the import block in gofmt order.
+- [ ] Re-run the focused CMYK procedure-source regression; this GitHub editing environment cannot execute Go tests.
+- **Status: COMPILE FIX COMMITTED / LOCAL VALIDATION PENDING.** The previous run did not reach test execution; no pass is claimed.
+- **Next:** Re-run the focused CMYK regression, then the adjacent DeviceRGB/DeviceN/CMYK procedure-source cases. Investigate any runtime assertion failure before expanding coverage.
+
 ## Increment 5377 — interpolation metadata on chunked 12-bit CMYK rows
 
 - [x] Read the root `debug.log`: Increment 5375's chunked 12-bit DeviceCMYK accumulation test passed (`3.036s`). The log does not contain the Increment 5376 Decode-across-rows test, which remains unverified.
