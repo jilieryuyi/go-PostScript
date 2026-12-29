@@ -20045,3 +20045,14 @@ The initial inventory note overstated the object package production-file count. 
 - Production fix commit: c12e267be425eadbdfad375ebb791f87aa8504ca.
 - **Status: FIX COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** The pre-fix failing log is not evidence of a post-fix pass; no Go test was run after the change.
 - **Next:** Run the empty-first-chunk CMYK regression together with complete-row premature-end, DeviceRGB, and DeviceN source tests. Then expand coverage to imagemask and audit colorimage continuation cleanup.
+
+
+## 2026-12-29 — Increment 5394: empty procedure-backed imagemask
+
+- Read the latest root debug.log. After the Increment 5393 production fix, TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows passed (3.831s) and TestDeviceCMYKProcedureDataSourceEmptyFirstChunkProducesTransparentImage passed (0.449s). This confirms the previously failing CMYK empty-first-chunk path is fixed.
+- Audited procedure-backed imagemask and found the parallel early return in graphics.State.drawImageMaskWithColorPartial when no complete scanline is available. Removed it so a zero-row source still creates the transparent full-size image snapshot and operation metadata.
+- Added TestImageMaskProcedureDataSourceEmptyFirstChunkRecordsTransparentOperation. Updated TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted to expect one transparent operation for the empty-source case, matching the corrected image-source semantics.
+- Production commit: 6a4fe6fa04118d062d197b61555a784896471ef2.
+- Test commit: a3ec0d527fcb99110624e80cf6cdcebafa5106be.
+- **Status: FIX AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No test after these two commits has been run or claimed.
+- **Next:** Run focused empty-source and premature-end regressions across imagemask, DeviceGray, DeviceRGB, DeviceN, and DeviceCMYK. Then inspect planar colorimage multi-source EOF semantics and continuation cleanup on errors.
