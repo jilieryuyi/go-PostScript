@@ -25,7 +25,7 @@ var ErrInvalidDashPattern = errors.New("graphics: dash lengths must be finite, n
 var ErrNilSurface = errors.New("graphics: nil raster surface")
 var ErrInvalidImageDimensions = errors.New("graphics: image dimensions must be positive and bounded")
 var ErrInvalidImageData = errors.New("graphics: image data is shorter than the required samples")
-var ErrUnsupportedImageBits = errors.New("graphics: image bits per component must be 1, 2, 4, or 8")
+var ErrUnsupportedImageBits = errors.New("graphics: image bits per component must be 1, 2, 4, 8, or 12")
 var ErrInvalidImageMatrix = errors.New("graphics: image matrix must be finite and invertible")
 var ErrInvalidImageDecode = errors.New("graphics: image Decode array must contain finite low/high pairs for every component")
 var ErrGraphicsStateStackUnderflow = errors.New("graphics: graphics state stack underflow")
@@ -857,7 +857,7 @@ func (s *State) DrawColorImage(width, height int, imageMatrix Matrix, data []byt
 }
 
 // DrawColorImageBits paints an interleaved RGB image using packed 1-, 2-, 4-,
-// or 8-bit samples. Each scanline is independently byte-aligned.
+// 8-, or 12-bit samples. Each scanline is independently byte-aligned.
 func (s *State) DrawColorImageBits(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte) error {
 	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, 3, nil, false, nil)
 }
