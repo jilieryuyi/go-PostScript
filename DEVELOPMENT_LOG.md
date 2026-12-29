@@ -20783,3 +20783,12 @@ The initial inventory note overstated the object package production-file count. 
 - The log does not run Increment 5453's `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends`. DeviceN partial-row EOF remains locally unverified; no pass is claimed.
 - No production change was made because this log contains no DeviceN execution result or failure to diagnose.
 - Next focused command: `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5456 latest focused test log review
+
+- Read the only repository-root `debug.log`. It pulls `main` from `e0d1c280f` to `133359523`.
+- The log executes only `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends`, which passes in `render` (9.465s, exit code 0).
+- The outstanding DeviceN regression `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` is absent from the log and remains locally unverified.
+- Reviewed the continuation path: the DeviceN descriptor is retained in the image-source marker and the premature-EOF branch calls the partial-image draw path with that descriptor. This code inspection does not replace the missing end-to-end test.
+- No production code was changed. Next: `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
