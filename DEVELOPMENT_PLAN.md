@@ -1,3 +1,13 @@
+## Increment — audit of DeviceN CMYK alternate test run
+
+- [x] Inspect root `debug.log` and verify the checkout and exact test names.
+- [x] RGB distinct-sample test passed (2.403s, exit 0).
+- [x] DeviceN RGB-alternate distinct-sample test passed (0.161s, exit 0).
+- [x] Confirm the newly added DeviceN CMYK-alternate regression was not run; do not infer its result from either neighboring test.
+- [ ] Execute the dedicated CMYK-alternate regression and inspect the resulting root `debug*.log`.
+- **Status: CMYK-ALTERNATE REGRESSION VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — 12-bit DeviceN CMYK alternate-space decode
 
 - [x] Verify the prior DeviceN distinct multi-pixel procedure regression from root `debug.log` (0.162s, exit 0); RGB repeat also passed (0.187s).
