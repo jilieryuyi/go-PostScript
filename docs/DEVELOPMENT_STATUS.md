@@ -11960,5 +11960,13 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a cross-backend regression where two independent DeviceRGB component procedures each return one complete row and then EOF, while the third component is string-backed.
 - The regression checks PNG/SVG transparency, JPEG white-background compositing, and PDF RGB plus soft-mask samples for the common complete row.
-- The new test has not yet been executed locally on the exact current revision.
+- The latest root debug.log does not contain an execution record for this EOF test; it only reports the preceding primary ImageType 1 regression passing.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.**
+
+
+## Increment 5357 — malformed ImageType 1 source validation
+
+- Added VM regressions for non-array DataSource values, incorrect component-source counts, invalid component element types, unsupported DeviceGray, and a non-boolean MultipleDataSources value.
+- Each case asserts the expected PostScript error and verifies no image operation is recorded.
+- Local execution is pending.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.**
