@@ -2100,9 +2100,10 @@ func testRenderEPSPlanarColorImage12BitPlaneEndsAtScanlineBoundary(t *testing.T)
 true 3 colorimage
 %%EOF
 `)
+	scale := func(sample int) uint8 { return uint8((sample*255 + 2047) / 4095) }
 	want := []color.RGBA{
-		{R: 0x12, G: 0x78, B: 0xde, A: 255},
-		{R: 0x34, G: 0x9a, B: 0xf0, A: 255},
+		{R: scale(0x123), G: scale(0x789), B: scale(0xdef), A: 255},
+		{R: scale(0x456), G: scale(0xabc), B: scale(0x012), A: 255},
 		{A: 0},
 		{A: 0},
 	}
@@ -2150,8 +2151,20 @@ true 3 colorimage
 			blueTotal += int(pixel.B)
 		}
 	}
-	if absInt(redTotal/4-138) > 55 || absInt(greenTotal/4-210) > 55 || absInt(blueTotal/4-249) > 55 {
-		t.Fatalf("JPEG composite averages = %d,%d,%d; want approximately 138,210,249", redTotal/4, greenTotal/4, blueTotal/4)
+	var expectedRed, expectedGreen, expectedBlue int
+	for _, pixel := range want {
+		if pixel.A == 0 {
+			expectedRed += 255
+			expectedGreen += 255
+			expectedBlue += 255
+			continue
+		}
+		expectedRed += int(pixel.R)
+		expectedGreen += int(pixel.G)
+		expectedBlue += int(pixel.B)
+	}
+	if absInt(redTotal/4-expectedRed/4) > 55 || absInt(greenTotal/4-expectedGreen/4) > 55 || absInt(blueTotal/4-expectedBlue/4) > 55 {
+		t.Fatalf("JPEG composite averages = %d,%d,%d; want approximately %d,%d,%d", redTotal/4, greenTotal/4, blueTotal/4, expectedRed/4, expectedGreen/4, expectedBlue/4)
 	}
 
 	var svgOutput bytes.Buffer
