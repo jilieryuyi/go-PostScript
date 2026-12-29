@@ -14189,9 +14189,9 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add three independent DeviceRGB ImageType 1 procedure sources for a 2×1, 12-bit image.
 - [x] Split each plane into one-byte and two-byte procedure returns to exercise packed-sample accumulation across arbitrary chunk boundaries.
 - [x] Check exact RGB pixels in both the rendered surface and immutable image-operation snapshot, plus operand-stack cleanup.
-- [ ] Run the focused VM regression on the latest main revision.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
-- **Next:** validate split-chunk assembly, then verify asymmetric EOF row truncation.
+- [x] Run the focused split-chunk and asymmetric-EOF VM regressions together (`vm 2.022s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
+- **Next:** cover EOF before the first complete planar row.
 
 
 ## Increment 5363 — asymmetric 12-bit planar EOF row truncation
@@ -14199,6 +14199,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a two-row 12-bit DeviceRGB ImageType 1 case with three independent procedure-backed planes.
 - [x] Make one plane return a complete row and one stray byte before EOF, while the other planes return complete images.
 - [x] Assert that only common complete rows are painted and the original image bounds retain a transparent incomplete row.
-- [ ] Run the focused VM regression on the latest main revision.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
-- **Next:** run focused tests for Increments 5362 and 5363; fix any sample packing, row truncation, or snapshot discrepancy.
+- [x] Run the focused split-chunk and asymmetric-EOF VM regressions together (`vm 2.022s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
+- **Next:** cover EOF before the first complete planar row.
+
+
+## Increment 5364 — planar EOF before the first complete row
+
+- [ ] Add a DeviceRGB ImageType 1 test where one procedure source ends before any complete row while the other planes return full data.
+- [ ] Verify execution completes without interleaving partial samples, leaves the destination transparent, and records a correctly sized transparent snapshot.
+- [ ] Run the focused VM regression.
+- **Status: PLANNED.**
