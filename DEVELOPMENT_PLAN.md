@@ -15843,3 +15843,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused regression with Go 1.26; the connected GitHub editing interface cannot execute Go commands.
 - **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No passing result is claimed.
 - **Next:** Run this focused test together with the recent DeviceRGB/DeviceN empty-first-chunk and 12-bit CMYK Decode/interpolation regressions; then address any observed renderer defect before expanding the image-source matrix.
+
+
+## Increment 5393 — preserve empty partial image operations
+
+- [x] Read the latest root debug.log: the 12-bit DeviceCMYK complete-row premature-end test passed, while the empty-first-chunk test failed because no image operation was recorded.
+- [x] Trace the failure to graphics.State.drawImageChannelsWithPartialData: it returned early when the source ended before the first complete row, bypassing image-operation snapshot creation.
+- [x] Remove the zero-row early return so the renderer records a full-size transparent snapshot and retains the normal image metadata/operation sequence even when no source row is complete.
+- [ ] Run the focused DeviceCMYK empty-first-chunk and complete-row premature-end regressions, plus the related DeviceRGB and DeviceN empty-first-chunk tests.
+- **Status: PRODUCTION FIX COMMITTED / LOCAL VALIDATION PENDING.** No local Go test has been executed in this environment.
+- **Next:** Validate the zero-row partial-image path across gray/RGB/CMYK/DeviceN and imagemask; then continue with colorimage continuation and cleanup coverage.
