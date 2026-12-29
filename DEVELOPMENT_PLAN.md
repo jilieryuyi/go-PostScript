@@ -1,3 +1,12 @@
+## Increment 5437 — mixed direct-string and procedure-backed 12-bit planar sources
+
+- [x] Verify Increment 5436 from root `debug.log` (render, 2.725s).
+- [x] Add a six-case matrix mixing direct string sources and one-byte procedure chunks across the three 12-bit planar RGB components.
+- [x] Assert exact PNG pixels and PDF DeviceRGB samples for each source combination.
+- [ ] Run the focused mixed-source 12-bit planar regression and inspect root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** validate independent direct-string/procedure source consumption for each nonempty mixture.
+
 ## Increment 5436 — one-byte 12-bit planar procedure sources
 
 - [x] Verify Increment 5432 from root `debug.log` (render, 0.298s).
