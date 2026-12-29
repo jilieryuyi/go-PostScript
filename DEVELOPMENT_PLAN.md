@@ -1,3 +1,12 @@
+## Increment 5463 — DeviceN 12-bit procedure chunk partition coverage
+
+- [x] Verify the latest root `debug.log`: graphics, VM, and EPS render regressions all pass together on the pulled `main` checkout.
+- [x] Add VM-level coverage for four uneven procedure-return partitions of the same nine-byte, two-colorant 12-bit DeviceN image, including one-byte returns and boundaries inside packed samples.
+- [x] Assert identical retained pixels on the raster surface and image-operation snapshot, plus operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused VM regression against the committed revision and inspect root `debug*.log`.
+- **Status: REGRESSION COMMITTED / FOCUSED LOCAL VALIDATION PENDING.**
+- **Next:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks$' -count=1 -timeout=60s`.
+
 ## Increment 5462 — repeated render test; VM isolation still pending
 
 - [x] Read root `debug.log`; identify the actual executed command and result.
