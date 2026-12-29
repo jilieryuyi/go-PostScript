@@ -1,3 +1,12 @@
+## 2026-12-30 — audit of chunked DeviceN partial-row validation
+
+- [x] Inspect every repository-root `debug*.log`; the root contains only `debug.log`.
+- [x] Confirm the latest log pulls `main` through `e5f9a549d816504df58115b046c11df8dbaeb6b0`.
+- [x] Confirm the only Go test executed by this log is `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends`; it passes (`render 2.157s`, exit code 0).
+- [ ] The updated `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` was **not** executed. Its four-uneven-chunk EOF behavior remains unverified.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+- **Status: CMYK ALTERNATE STILL VERIFIED; CHUNKED PARTIAL-ROW TEST PENDING.** No production behavior change is justified by this log.
+
 ## 2026-12-30 — DeviceN CMYK alternate pass; partial-row chunk-boundary coverage extended
 
 - [x] Read the latest root `debug.log`: it pulled `main` from `7344b596d` to `b026f2cca`.
