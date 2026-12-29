@@ -6,22 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   5c8e75c9b..21bc30495  main       -> origin/main
-Updating 5c8e75c9b..21bc30495
+   70e7447f4..a98884e49  main       -> origin/main
+Updating 70e7447f4..a98884e49
 Fast-forward
- DEVELOPMENT_STATUS.md             |  12 ++++
- docs/DEVELOPMENT_PLAN.md          |  10 +++
- render/devicen_cmyk_12bit_test.go | 144 ++++++++++++++++++++++++++++++++++++++
- 3 files changed, 166 insertions(+)
+ DEVELOPMENT_STATUS.md        | 12 ++++++++++++
+ docs/DEVELOPMENT_PLAN.md     | 11 +++++++++++
+ render/devicen_image_test.go | 31 +++++++++++++++++++++++++++++++
+ 3 files changed, 54 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageOperatorCMYK12BitProcedureEOFPreservesCompleteMultiPixelRows|TestDeviceNImageProcedurePartial12BitEOFPreservesCompleteMultiPixelRows)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.120s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.272s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.238s
 
 ===== exit 0 =====
