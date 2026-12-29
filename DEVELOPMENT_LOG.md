@@ -20264,3 +20264,12 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: `a4ea2c1846dc08871f58faa7a940bf77a45ab5a4`.
 - Local Go validation remains pending; the log predates this correction.
 - **Next:** Re-run focused 12-bit multicomponent premature-end and Decode regressions; then continue planar colorimage procedure-source success-path coverage.
+
+
+## 2026-12-29 — Increment 5420: planar colorimage EPS cross-backend regression
+
+- Added `render/colorimage_render_test.go` with a real EPS-format source using three procedure-backed planar RGB component sources.
+- The regression checks exact decoded PNG pixels, lossy JPEG color dominance, SVG's embedded PNG pixels, and exact PDF DeviceRGB image samples.
+- The VM suite remains locally validated by root debug.log; the new render test is committed but awaits local execution.
+- **Status: RENDER-LAYER REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run the focused render test, correct any discovered output mismatch, then expand to packed low-bit-depth and multi-row planar images.
