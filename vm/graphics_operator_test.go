@@ -5765,3 +5765,65 @@ func TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd(t *testing.T
 	}
 }
 
+// TestImageProcedureSourceFailuresDiscardTemporaryOperands verifies that both
+// an invalid procedure result and an execution error after temporary pushes
+// restore the operand stack to the image operator's caller boundary.
+func TestImageProcedureSourceFailuresDiscardTemporaryOperands(t *testing.T) {
+	cases := []struct {
+		name       string
+		procedure  string
+		want       error
+	}{
+		{name: "non-string result", procedure: "{ 99 }", want: ErrTypeCheck},
+		{name: "execution error after temporary push", procedure: "{ 99 missingImageSourceName }", want: ErrUndefinedName},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(32, 16, 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+
+			source := "1 1 8 [1 0 0 1 0 0] " + tc.procedure + " image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); !errors.Is(err, tc.want) {
+				t.Fatalf("execute image with failing source %s = %v; want %v", tc.procedure, err, tc.want)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth after failed source = %d; want 0", got)
+			}
+			if context.ExecutionStack != nil {
+				t.Fatalf("execution stack after failed source = %p; want restored nil entry stack", context.ExecutionStack)
+			}
+			if operations := state.ImageOperations(); len(operations) != 0 {
+				t.Fatalf("image operations after failed source = %d; want 0", len(operations))
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+				t.Fatalf("pixel after failed source = %+v; want unchanged transparent pixel", got)
+			}
+		})
+	}
+}
