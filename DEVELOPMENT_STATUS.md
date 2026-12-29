@@ -1,3 +1,12 @@
+## 2026-12-30 — repeated test-command mismatch; chunked EOF remains unverified
+
+- [x] Read the only root `debug*.log` (`debug.log`) and inspect the latest log commit.
+- [x] Confirm the checkout in the log reaches `d256a6bc36b70223bf634cc166bd79ed32a9a187`.
+- [x] Confirm the command actually executed again is `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends`; it passes (`render 0.302s`, exit code 0).
+- [ ] The requested `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` is still not present in the executed command/output. The chunked four-part procedure source fixture is therefore **not yet validated**.
+- **Next focused command (run exactly as written):** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+- **Status: CMYK ALTERNATE PASS RECONFIRMED; CHUNKED PARTIAL-ROW EOF VALIDATION STILL PENDING.** No production change is warranted without a failure or additional behavior evidence.
+
 ## 2026-12-30 — audit of chunked DeviceN partial-row validation
 
 - [x] Inspect every repository-root `debug*.log`; the root contains only `debug.log`.
