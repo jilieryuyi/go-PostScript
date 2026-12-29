@@ -1395,3 +1395,14 @@
 - [ ] Re-run the focused planar parent test; runtime validation of the restored tests and final-string case is pending.
 - **Status: TEST FILE RESTORED / COMPILATION AND REGRESSION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — strengthen JPEG verification for 12-bit mixed planar sources
+
+- [x] Latest root `debug.log` confirms the restored focused planar parent test passes (`render 2.619s`, exit 0); all nested regressions, including the final-string-plane permutation, ran successfully.
+- [x] Inspect the six 12-bit mixed string/procedure masks: PNG and SVG compare decoded pixels, PDF compares exact RGB samples, but JPEG previously checked dimensions only.
+- [x] Add RGB average comparisons for JPEG output across the six mixed-source masks, using the existing lossy-output tolerance approach.
+- [x] Assert that fully opaque mixed-source PDF output does not contain an unnecessary `/SMask`.
+- [ ] Re-run the focused mixed-source test to validate the stronger JPEG and PDF assertions.
+- **Status: ASSERTIONS ADDED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
