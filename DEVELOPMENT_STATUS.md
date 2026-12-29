@@ -1,3 +1,11 @@
+## 2026-12-30 — repeated DeviceN test audit
+
+- [x] Read root `debug.log`; the checkout updated from `169c442` to `c83a71b`.
+- [x] Confirm the actual command reran the RGB distinct-sample regression, which passed in 0.251s (exit 0).
+- [x] Confirm the DeviceN distinct-sample test was **not** invoked in this run; its result remains unknown.
+- **Status: CMYK/RGB DISTINCT-SAMPLE REGRESSIONS VERIFIED; DEVICEN DISTINCT-SAMPLE REGRESSION PENDING.**
+- **Required focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN distinct-sample test result audit
 
 - [x] Read root `debug.log` and inspect its checkout and exact test command.
