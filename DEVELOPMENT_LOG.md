@@ -1,3 +1,10 @@
+
+## 2026-12-29 — Increment 5437: mixed 12-bit planar data sources
+
+- Verified Increment 5436 from root `debug.log`: the focused one-byte-per-call planar 12-bit regression passed (render, 2.725s).
+- Added a six-case matrix covering all nontrivial mixtures of direct string and procedure-backed planar component sources at 12 bits per sample. Procedure-backed planes yield one byte per invocation.
+- Each case checks exact PNG pixels and exact PDF DeviceRGB image samples.
+- Test commit: `3889764bac7e0c66e9ca0fa419ce47588f6ec6b1`; focused local validation pending.
 ## Current continuation — Increment 5436 validation
 
 - Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 2.725s`.
