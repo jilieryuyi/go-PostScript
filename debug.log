@@ -5,13 +5,20 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   f134f97b3..7abb504cb  main       -> origin/main
+Updating f134f97b3..7abb504cb
+Fast-forward
+ DEVELOPMENT_PLAN.md      |  9 +++++++++
+ DEVELOPMENT_STATUS.md    | 10 ++++++++++
+ docs/OPERATOR_SUPPORT.md |  2 +-
+ graphics/state.go        |  4 ++--
+ 4 files changed, 22 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm ./render -run '^(TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow|TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks|TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.126s
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.184s
-ok  	github.com/jilieryuyi/go-PostScript/render	0.158s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm -run '12Bit|TwelveBit' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.075s
+ok  	github.com/jilieryuyi/go-PostScript/vm	1.370s
 
 ===== exit 0 =====
