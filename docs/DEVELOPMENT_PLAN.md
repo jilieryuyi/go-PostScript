@@ -14085,3 +14085,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run the focused planar parent regression to confirm compilation and behavior.
 - **Status: RESTORATION COMMITTED / VALIDATION PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5337 — verify JPEG color output for 12-bit mixed planar sources
+
+- [x] Record successful validation of the restored Planar 12-bit parent regression (`render 2.619s`, exit 0).
+- [x] Strengthen the six mixed string/procedure source permutations: compare JPEG RGB channel averages against expected samples rather than checking dimensions alone.
+- [x] Keep exact PNG/SVG pixel and PDF RGB stream checks; additionally assert no PDF soft mask for fully opaque source data.
+- [ ] Run the focused mixed-source test to validate these assertions.
+- **Status: TEST ASSERTIONS UPDATED / VALIDATION PENDING.**
+- **Next:** execute `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
