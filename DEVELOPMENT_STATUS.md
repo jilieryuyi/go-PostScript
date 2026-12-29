@@ -7864,3 +7864,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Test commit: `8845c0b4ec30212c15414dcd7fdae05aad39a1cf`.
 - **Status: EXPECTATION CORRECTED / LOCAL GO 1.26 VALIDATION PENDING.** No renderer change or post-fix pass is claimed.
 - **Next:** Run the focused 12-bit multicomponent premature-end and Decode tests, then continue planar colorimage procedure-source success-path coverage.
+
+
+## Increment 5399 — inverted 12-bit DeviceGray quantization expectation
+
+- Latest root `debug.log` was generated from commit `217f7a72` and ran the focused 12-bit regression command. The RGB/DeviceN tests did not report failures; the remaining failure was the DeviceGray inverted-Decode pixel: actual `{127,127,127,255}`, expected `{128,128,128,255}`.
+- The packed sample `0x800` is 2048/4095. Inverted Decode maps it to 1 - 2048/4095; the renderer's normalized-to-8-bit conversion truncates this value to 127. The test's expected 128 incorrectly assumed rounding.
+- Corrected the test expectation to 127. Test commit: `a4ea2c1846dc08871f58faa7a940bf77a45ab5a4`.
+- **Status: EXPECTATION CORRECTED / LOCAL GO 1.26 VALIDATION PENDING.** No production renderer change or post-fix pass is claimed.
+- **Next:** Re-run the focused 12-bit multicomponent premature-end and Decode tests; then continue planar colorimage procedure-source success-path coverage.
