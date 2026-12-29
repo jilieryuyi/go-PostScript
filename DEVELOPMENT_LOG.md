@@ -1,3 +1,18 @@
+## 2026-12-29 — Increment 5431: unequal packed sub-byte planar component chunks
+
+- Added `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB images.
+- Each component has a distinct sample pattern and its own independently byte-aligned rows. Red, green, and blue procedure sources use different chunk partitions (1+2+1, 2+1+1, and 3+1 bytes).
+- The regression checks exact PNG pixels, SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `fc00a665945122c53c5d4bc4e3ef733e0cec0c05`; focused local validation is pending.
+- **Next:** run the focused unequal sub-byte chunk regression and inspect the root `debug*.log`.
+
+## 2026-12-29 — Increment 5430: unequal planar component chunk sizes
+
+- Verified the root `debug.log` result for `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends`: `ok github.com/jilieryuyi/go-PostScript/render 0.401s`.
+- The 3×2 8-bit planar RGB test exercises different component chunk sequences (1+4+1, 2+3+1, and 4+1+1 bytes), including pixel-triplet splits and scanline-crossing boundaries.
+- PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions pass across the four output backends.
+- **Status: UNEQUAL-CHUNK REGRESSION LOCALLY VERIFIED.** No renderer implementation was changed.
+
 ## 2026-12-29 — Increment 5430: unequal planar component chunk sizes
 
 - Verified Increment 5429 from the root `debug.log`: `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` passes (render, 3.287s).
