@@ -32801,3 +32801,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Validate the focused mixed-planar cross-backend test against the updated `main`.
 - **Status: PRECISE COMPILE FIX COMMITTED / RUNTIME VALIDATION PENDING.**
 - **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## Increment 5352 — scope the mixed-planar variable rename
+
+- [x] Inspect the follow-up patch and find that the rename extended past the target test function into the next independent test, changing references without changing its local declaration.
+- [x] Limit `expectedRGBBytes` to the target mixed-planar function and restore the following function's `expectedRGB` references.
+- [ ] Validate the focused cross-backend regression against current `main`.
+- **Status: TEST-SCOPE CORRECTED / LOCAL VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.

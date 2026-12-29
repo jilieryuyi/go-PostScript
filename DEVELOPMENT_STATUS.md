@@ -1424,3 +1424,12 @@
 - [ ] Re-run the focused mixed-planar render regression on the current `main` head.
 - **Status: CORRECT TARGETED SOURCE FIX COMMITTED / FOCUSED VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — isolate compile fix to one test function
+
+- [x] Verify Increment 5351 renamed the conflicting declaration in the intended test, but its broad text replacement also changed references in the following independent test function.
+- [x] Restrict the rename to the mixed-planar test function and restore the following test's local `expectedRGB` references.
+- [ ] Re-run the focused mixed-planar render regression.
+- **Status: SCOPE-CORRECTED COMPILE FIX COMMITTED / FOCUSED VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
