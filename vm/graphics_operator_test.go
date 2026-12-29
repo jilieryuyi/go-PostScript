@@ -7924,3 +7924,66 @@ func TestColorImageOperatorPlanarProcedureSubByteMultipleChunksBudgetFailureRest
 		}
 	}
 }
+
+
+func TestColorImageOperatorPlanarProcedureSubByteMultipleChunksOperandOverflowRestoresStacks(t *testing.T) {
+	// The first invocation contributes one byte to a 5x2, 2-bit plane.
+	// The second invocation overflows the bounded operand stack before it
+	// can return the next chunk; the buffered partial plane must be discarded.
+	source := "/planarOverflowChunkCount 0 def 5 2 2 [1 0 0 1 0 0] " +
+		"{ planarOverflowChunkCount 0 eq { /planarOverflowChunkCount 1 def <ff> } " +
+		"{ 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 <aa> } ifelse } " +
+		"<00000000> <00000000> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 13 {
+		t.Fatalf("top-level program object count = %d; want 13", got)
+	}
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(16, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("execute operand-stack-limited multi-chunk sub-byte planar source = %v; want ErrStackOverflow", err)
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after multi-chunk source overflow = %d; want caller boundary 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after multi-chunk source overflow = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after multi-chunk source overflow = %d; want 0", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 5; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("pixel after multi-chunk source overflow at (%d,%d) = %+v; want unchanged transparent pixel", x, y, got)
+			}
+		}
+	}
+}
