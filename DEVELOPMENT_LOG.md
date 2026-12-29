@@ -1,3 +1,14 @@
+## 2026-12-30 — Increment 5465 DeviceN nil-resolver panic guard
+
+- Latest root `debug.log` confirms `TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends` passes (render, 0.218s, exit 0).
+- The same log records a broader `go test ./render -timeout=60s` failure with numerous unrelated regressions and a panic in `FuzzPDFColorSpaceArrayDefinition/seed#8`.
+- Traced the panic to `validatePDFDeviceNAttributesDictionaryContext`: an inline DeviceN `/Colorants` Separation definition stores an indirect tint-function reference, but the parser may be called without an object resolver. The code called the nil resolver at `pdf.go:2098`.
+- Added an explicit nil-resolver rejection and deterministic test `TestPDFDeviceNColorantsRequireObjectResolver`.
+- Production commit: `21086321e47d1c44e2cc6898922896b2b7f77b6e`.
+- Test commit: `71d5ee5dad82a1a7921ccd3643e7440913b44b81`.
+- New regression is not yet executed; no pass is claimed.
+- **Next:** `go test ./render -run '^TestPDFDeviceNColorantsRequireObjectResolver$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5464 cross-backend uneven DeviceN chunks
 
 - Read the latest root `debug.log`: `git pull` fast-forwarded to the documentation commit for Increment 5463, then the requested focused VM test passed (1.494s, exit code 0).
