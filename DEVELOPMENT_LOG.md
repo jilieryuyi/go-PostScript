@@ -20328,3 +20328,14 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: `d3332310e4fcd938e93d9817cbfa68f8c5a424a0`.
 - Local validation of the new Increment 5426 test is pending; the observed passing results apply only to Increment 5424 and Increment 5425.
 - **Next:** run `TestRenderEPSPlanarColorImageChunkedMixedSourcesAcrossBackends`; then expand packed sub-byte planar source coverage if the continuation matrix passes.
+
+
+## 2026-12-29 — Increment 5427: chunked mixed planar sub-byte sources
+
+- Read the latest root `debug.log`: Increment 5426's chunked mixed-source planar EPS regression passed across PNG, JPEG, SVG, and PDF checks in 3.602s.
+- Added a render-level EPS regression for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar images. For each bit depth, it places a procedure-backed component in each of the three RGB channel positions and supplies the other two planes as direct strings.
+- Each procedure invocation returns one byte. The fixture repeats a valid packed row byte across the plane, including zeroed unused trailing bits, so the VM must accumulate multiple chunks across independently byte-aligned scanlines.
+- The regression checks exact PNG pixels, exact SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commits: `9fa6d7775103a9a1799a721e18d32044d2537cc6` (initial test) and `448d897a50d74c5634c64975a5e3dd00ef2197d9` (corrected packed-row fixtures).
+- Local validation of Increment 5427 is pending; only Increment 5426 is validated by the latest log.
+- **Next:** run `TestRenderEPSPlanarColorImageSubByteChunkedMixedSourcesAcrossBackends`; inspect the new log before proceeding.
