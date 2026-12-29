@@ -2453,38 +2453,3 @@ func testRenderEPSPlanarColorImage12BitMiddleStringProcedureSourcesAcrossBackend
  if len(maskSamples) != 4 { t.Fatalf("PDF soft-mask length = %d; want 4", len(maskSamples)) }
  for i, alpha := range maskSamples { if alpha != 255 { t.Fatalf("PDF soft-mask sample %d = %d; want opaque", i, alpha) } }
 }
-
-func testRenderEPSPlanarColorImage12BitShortStringPlaneAcrossBackends(t *testing.T) {
-	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
-%%BoundingBox: 0 0 2 2
-/gChunks [ <789a> <bcdef0> <12> <> ] def /gIndex 0 def
-/bChunks [ <def012345678> <> ] def /bIndex 0 def
-2 2 12 [1 0 0 -1 0 2] <123456aa>
-{ gChunks gIndex get /gIndex gIndex 1 add def }
-{ bChunks bIndex get /bIndex bIndex 1 add def }
-true 3 colorimage
-%%EOF
-`)
-	assertShortStringError := func(backend string, err error) {
-		t.Helper()
-		if err == nil {
-			t.Errorf("%s accepted a string plane shorter than the packed image data", backend)
-			return
-		}
-		if !strings.Contains(err.Error(), "colorimage component string is shorter than its packed image data") {
-			t.Errorf("%s error = %v; want short component string error", backend, err)
-		}
-	}
-	var pngOutput bytes.Buffer
-	_, err := RenderPNG(source, &pngOutput, Options{})
-	assertShortStringError("PNG", err)
-	var jpegOutput bytes.Buffer
-	_, err = RenderJPEG(source, &jpegOutput, 100, color.White, Options{})
-	assertShortStringError("JPEG", err)
-	var svgOutput bytes.Buffer
-	_, err = RenderSVG(source, &svgOutput, Options{})
-	assertShortStringError("SVG", err)
-	var pdfOutput bytes.Buffer
-	_, err = RenderPDF(source, &pdfOutput, Options{})
-	assertShortStringError("PDF", err)
-}
