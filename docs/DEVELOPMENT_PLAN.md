@@ -13956,3 +13956,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Execute the new focused test and inspect the root debug log before marking it verified.
 - **Status: CHUNKY + UNEQUAL PLANAR EOF VERIFIED / ZERO-COMMON-ROW EDGE PENDING.**
 - **Next:** validate `TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends` across all four output backends.
+
+
+### Increment 5324 — confirm existing RGB EOF regressions; keep new boundary pending
+
+- [x] Latest root debug log reran the chunky 12-bit partial-row EOF test successfully (`2.371s`).
+- [x] Latest root debug log reran the planar unequal-procedure EOF test successfully (`0.154s`).
+- [ ] The newly added no-common-complete-row planar test was not invoked; do not infer its result from the other two tests.
+- **Status: EXISTING RGB EOF CASES VERIFIED / ZERO-COMMON-ROW CASE AWAITS EXECUTION.**
+- **Next:** run the exact no-common-complete-row test independently.
