@@ -1,3 +1,13 @@
+## Increment 5450 — planar multi-source partial EOF handling
+
+- [x] Reproduce the failure from Increment 5449's four-backend EPS regression.
+- [x] Allow each planar procedure source to terminate independently without rejecting the whole image.
+- [x] Preserve only scanlines complete in all three independently byte-aligned planes; discard partial trailing scanline bytes.
+- [x] Reuse the existing partial image drawing path so missing rows remain transparent across raster/vector/PDF output.
+- [ ] Run the focused Increment 5449 render regression and inspect the resulting output.
+- **Status: IMPLEMENTATION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5449 — planar 12-bit procedure partial final row
 
 - [x] Add a 3×2 12-bit planar RGB EPS regression; each component procedure returns a complete first scanline plus a partial second scanline, then EOF.
