@@ -1,0 +1,113 @@
+package render
+
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/xml"
+	"image"
+	"image/color"
+	"image/jpeg"
+	"image/png"
+	"reflect"
+	"strings"
+	"testing"
+)
+
+// TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends verifies that
+// 12-bit DeviceN rows with an odd number of colorant samples are byte-aligned
+// independently, and that a truncated following row is discarded.
+func TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends(t *testing.T) {
+	const width, height = 1, 2
+	// Three 12-bit colorants form a 36-bit row, padded to five bytes.
+	// The first row is split after 24 bits; the final chunk is a partial row.
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 2
+[/DeviceN [/Red /Green /Blue] /DeviceRGB {}] setcolorspace
+/chunks [<000fff> <8000> <ffff>] def
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /Decode [0 1 0 1 0 1] put
+dup /DataSource {
+  n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
+} put image
+%%EOF
+`)
+	wantPixels := map[color.RGBA]int{
+		{G: 255, B: 128, A: 255}: 1,
+		{}:                       1,
+	}
+	assertPixels := func(t *testing.T, backend string, img image.Image) {
+		t.Helper()
+		if got := img.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+			t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
+		}
+		gotPixels := make(map[color.RGBA]int)
+		for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+			for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+				pixel := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+				gotPixels[pixel]++
+			}
+		}
+		if !reflect.DeepEqual(gotPixels, wantPixels) {
+			t.Fatalf("%s pixels = %v; want %v", backend, gotPixels, wantPixels)
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG 12-bit odd-component DeviceN EOF: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertPixels(t, "PNG", pngImage)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG 12-bit odd-component DeviceN EOF: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG 12-bit odd-component DeviceN EOF: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	assertPixels(t, "SVG", embeddedPNG)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF 12-bit odd-component DeviceN EOF: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	firstRow := []byte{0, 255, 128}
+	secondRow := []byte{0, 0, 0}
+	forward := append(append([]byte(nil), firstRow...), secondRow...)
+	reverse := append(append([]byte(nil), secondRow...), firstRow...)
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
+		t.Fatalf("PDF DeviceN RGB streams = %v; want one complete odd-component row and one zero-filled row", rgbStreams)
+	}
+}
