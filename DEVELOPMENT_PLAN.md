@@ -1,11 +1,20 @@
+## Increment 5374 — 12-bit DeviceCMYK scanline alignment
+
+- [x] Read the newest root `debug.log`: the focused Increment 5373 regression completed successfully with `go test ./vm -run '^TestSetColorSpaceAcceptsDirectDeviceNamesAtomically$' -count=1 -timeout=60s`.
+- [x] Add a two-row, one-pixel-wide, 12-bit DeviceCMYK image regression. The six-byte row boundaries ensure the second row is decoded independently rather than continuing from residual bits in the first row.
+- [x] Assert both converted row pixels, one recorded image operation, and a fully consumed operand stack.
+- [ ] Run the focused 12-bit row-alignment regression with Go 1.26.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The latest supplied debug log predates this new test; its result does not imply this regression passed.
+- **Next:** Run the new 12-bit row-alignment regression, then execute the existing DeviceCMYK and Separation tint regressions together.
+
 ## Increment 5373 — direct device color-space regression matrix
 
 - [x] Add end-to-end VM regressions for direct `/DeviceGray`, `/DeviceRGB`, and `/DeviceCMYK setcolorspace` operands.
 - [x] Verify successful selection updates the graphics state's device color space and consumes exactly the color-space operand.
 - [x] Verify unsupported names and wrong operand types return their PostScript error category without changing the prior graphics color space or consuming the operand.
-- [ ] Run `go test ./vm -run '^TestSetColorSpaceAcceptsDirectDeviceNamesAtomically$' -count=1` with Go 1.26.
-- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The connected GitHub editing session can update repository files but cannot execute Go commands; no test pass is claimed.
-- **Next:** Run the focused device-color-space regression, then the existing DeviceCMYK image and Separation tint regressions recorded in Increment 5372.
+- [x] Read the root `debug.log`: the focused command `go test ./vm -run '^TestSetColorSpaceAcceptsDirectDeviceNamesAtomically$' -count=1 -timeout=60s` completed successfully (`ok github.com/jilieryuyi/go-PostScript/vm 2.626s`).
+- **Status: REGRESSION COMMITTED / FOCUSED TEST PASSED.**
+- **Next:** Extend 12-bit DeviceCMYK image coverage to multiple byte-aligned scanlines and continue procedure-backed image-source compatibility.
 
 ## Increment 5372 — accept direct device color-space names
 
