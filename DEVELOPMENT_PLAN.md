@@ -1,3 +1,14 @@
+## Increment 5366 — follow-up fixes from latest Go test log
+
+- [x] Repair malformed CRLF literal-string test fixture in `render/render_test.go` that contained an invalid Go escape sequence.
+- [x] Update the two unsafe TintTransform VM assertions to use the declared `ErrUndefinedName` sentinel.
+- [x] Align the Separation selection-atomicity expected pixel with its test transform, which explicitly returns 0.5 gray.
+- [x] Remove an unused hexadecimal-string offset variable in the PDF scanner.
+- [x] Add package-level PDF dictionary-key helpers used by the color-space stream validators; previously the only matching implementations were local closures in a separate validator and were out of scope.
+- [ ] Re-run render, VM, graphics, parser, and full Go tests. Local parser fixture mismatches remain an environment/worktree issue and must be corrected locally from tracked `main` content before interpreting those failures as source regressions.
+- **Status: SOURCE FIXES COMMITTED / LOCAL VALIDATION PENDING.** The latest `debug.log` was read from repository root. No test pass is claimed.
+- **Next:** Verify all package build blockers are cleared, then return to selected-page transparent image memory allocation benchmarks.
+
 ## Increment 5365 — repair Go test blockers reported by local debug log
 
 - [x] Close the preceding multi-page PDF regression test before the following EPS test declaration; the missing brace prevented the entire `render` package from parsing.
