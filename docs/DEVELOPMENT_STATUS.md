@@ -12020,9 +12020,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
 
 
-## Increment 5362 — split 12-bit planar procedure chunks
 
-- Added a VM regression for three independent DeviceRGB procedure sources returning a 12-bit packed plane in uneven one-byte and two-byte chunks.
-- The test checks exact decoded RGB pixels in the rendered surface and detached image-operation snapshot, and verifies operand-stack cleanup.
-- Local focused validation is pending.
+## Increment 5363 — asymmetric 12-bit planar EOF row truncation
+
+- Added a VM regression with three independent 12-bit DeviceRGB procedure planes for a two-row image.
+- One component returns one complete row plus an extra byte before EOF; the other components return complete images.
+- The test checks that the incomplete row is discarded consistently, while the image snapshot retains its original height and transparent second row.
+- Focused local validation is pending.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
