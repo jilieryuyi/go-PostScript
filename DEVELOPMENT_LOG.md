@@ -20543,3 +20543,13 @@ The initial inventory note overstated the object package production-file count. 
 - In the VM regression, raster-surface pixel checks passed with the complete RGB row at device y=1. Only image-operation snapshot checks failed: the snapshot stores the same image-space row at y=0.
 - Updated the test to use distinct expected pixel layouts for the device-space raster surface and image-operation snapshot. Operand and execution-stack restoration assertions remain in place.
 - No production code changed; focused rerun is pending.
+
+
+## 2026-12-30 — Increment 5441 verified; Increment 5442 added
+
+- Read the latest root `debug.log`: the Increment 5441 render and VM tests both pass (0.343s and 1.314s respectively).
+- Confirmed the VM regression now independently validates device-space raster row order and image-space snapshot row order, followed by all three stack-restoration assertions.
+- Added `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends` for a chunky 12-bit RGB source that yields one complete scanline and five bytes of the next before EOF.
+- The new render test checks exact PNG/SVG pixels and PDF DeviceRGB samples, plus JPEG decoding and dimensions.
+- Test commit: `3cdfb35b87e3d1e15a7b89b18bdccd1d5ef27e84`.
+- Increment 5442 awaits the focused local render test; no pass is claimed.
