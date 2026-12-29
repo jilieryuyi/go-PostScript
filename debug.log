@@ -5,16 +5,24 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   c9fdeb7e6..fcef0f7b0  main       -> origin/main
+Updating c9fdeb7e6..fcef0f7b0
+Fast-forward
+ DEVELOPMENT_PLAN.md                                |   7 ++
+ DEVELOPMENT_STATUS.md                              |  10 ++
+ render/devicen_12bit_odd_component_row_eof_test.go | 113 +++++++++++++++++++++
+ 3 files changed, 130 insertions(+)
+ create mode 100644 render/devicen_12bit_odd_component_row_eof_test.go
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.155s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.329s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.152s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.161s
 
 ===== exit 0 =====
