@@ -20317,3 +20317,14 @@ The initial inventory note overstated the object package production-file count. 
 - The test asserts exact pixels for PNG and SVG's embedded PNG, exact PDF DeviceRGB samples, and successful JPEG decoding with expected dimensions.
 - Test commit: `11ef40e6faa9ce0331c4b86a64be2d738039c309`.
 - Local validation of this new regression is pending; no pass is claimed.
+
+
+## 2026-12-29 — Increment 5426: chunked mixed planar colorimage sources
+
+- Read the latest root `debug.log`: the Increment 5424 sub-byte planar regression passed in 0.358s, and the Increment 5425 mixed direct-string/procedure regression passed in 0.603s.
+- Added a render-level EPS regression that places a procedure-backed planar component in each of the first, middle, and last positions while the remaining two components are direct strings.
+- Each procedure invocation returns a one-byte string, forcing the VM to resume and accumulate the same component source across multiple calls before advancing to the next plane.
+- The regression checks exact PNG pixels, exact SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `d3332310e4fcd938e93d9817cbfa68f8c5a424a0`.
+- Local validation of the new Increment 5426 test is pending; the observed passing results apply only to Increment 5424 and Increment 5425.
+- **Next:** run `TestRenderEPSPlanarColorImageChunkedMixedSourcesAcrossBackends`; then expand packed sub-byte planar source coverage if the continuation matrix passes.
