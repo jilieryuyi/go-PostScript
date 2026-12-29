@@ -32762,3 +32762,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused VM regression and inspect root debug*.log; verify retained pixels, transparent discarded rows, and stack cleanup.
 - **Status: NEW UNEQUAL-ROW-COUNT TEST COMMITTED / VALIDATION PENDING.**
 - **Next:** run the focused command recorded in DEVELOPMENT_STATUS.md.
+
+
+## Level 1 operand-form 12-bit image EOF regression
+
+- Corrected the procedure fixture so its data source returns a two-byte prefix, then a one-byte partial next row, and finally an empty string to signal EOF. A non-empty partial chunk is not an EOF signal; the previous fixture returned that chunk indefinitely until the requested byte count was reached.
+- The original failure was caused by the test procedure never signaling EOF, not by the 12-bit partial-row renderer.
+- **Validation pending:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
