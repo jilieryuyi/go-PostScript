@@ -14122,6 +14122,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Read the latest root `debug.log`: the new ImageType 1 regression failed before sample decoding with `image requires a valid image dictionary`.
 - [x] Compare the fixture with existing VM ImageType 1 tests and identify that supported fixtures construct dictionaries using `dict` and `put`; the failing fixture used the parser's `<< >>` literal form, which does not produce the dictionary object expected by this operator.
 - [x] Rewrite the regression fixture to use `12 dict`, `dup`, and `put`, preserving the three-source array and 12-bit samples.
-- [ ] Re-run the focused ImageType 1 multiple-source cross-backend regression.
-- **Status: FIXTURE CORRECTED / VALIDATION PENDING.**
-- **Next:** inspect any new runtime result, then cover malformed arrays and early EOF in component procedures.
+- [x] Latest root `debug.log` reports `TestRenderEPSImageType1MultipleDataSourcesAcrossBackends` passed (`render 2.598s`, exit 0) after the fixture correction.
+- **Status: FIXTURE CORRECTION VERIFIED.**
+- **Next:** cover incomplete component-procedure rows across all render backends.
+
+
+## Increment 5356 — ImageType 1 component-procedure early EOF
+
+- [x] Add an ImageType 1 DeviceRGB fixture with one complete string-backed plane and two procedure-backed planes that each return one complete row followed by an empty string.
+- [x] Assert the common complete row, transparent remainder, and expected JPEG white compositing across PNG, JPEG, SVG, and PDF.
+- [ ] Run the focused ImageType 1 early-EOF regression on this exact revision.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** use the result to decide whether the continuation needs a behavioral fix; then cover malformed source arrays and element types.
