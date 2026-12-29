@@ -1433,3 +1433,14 @@
 - [ ] Re-run the focused mixed-planar render regression.
 - **Status: SCOPE-CORRECTED COMPILE FIX COMMITTED / FOCUSED VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — ImageType 1 DeviceRGB 12-bit chunked-row validation
+
+- [x] Read the latest root `debug.log`: it contains the focused `TestImageDictionarySupportsTwelveBitSamples` run and reports `vm 0.752s`, exit code 0.
+- [x] Confirm the formerly disputed blue sample is `0xDEF`, which correctly scales to 222; the corrected expected value is a test-fixture correction, not a production decoder change.
+- [x] Add a cross-backend regression for `/MultipleDataSources true` with 12-bit planar RGB, where the green procedure returns a complete first row, a partial second row, then EOF.
+- [x] Assert retained PNG/SVG pixels, JPEG compositing, exact PDF RGB samples, and the PDF soft mask for the discarded row.
+- [ ] Run `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends$' -count=1 -timeout=60s` on the updated main checkout.
+- **Status: VM 12-BIT DICTIONARY TEST VERIFIED / NEW 12-BIT PLANAR EOF CROSS-BACKEND REGRESSION ADDED, VALIDATION PENDING.**
+- **Next:** run the focused render command above and inspect the resulting root `debug*.log`.

@@ -2615,6 +2615,105 @@ dup /DataSource [ <%x> %s <%x> ] put image
 }
 
 
+// TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends
+// verifies that an incomplete 12-bit planar row is discarded consistently
+// when one component procedure reaches EOF after a complete first row.
+func TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends(t *testing.T) {
+	const width, height = 1, 2
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 2
+/greenChunks [ <800f> <80> <> ] def /greenIndex 0 def
+12 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [ <fff08000>
+  { greenChunks greenIndex get /greenIndex greenIndex 1 add def }
+  <000f0000>
+] put image
+%%EOF
+`)
+	want := []color.RGBA{
+		{R: 255, G: 128, B: 0, A: 255},
+		{A: 0},
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "PNG", pngImage, width, height, want)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+	var actualRGB, expectedRGB [3]int
+	for index, expected := range want {
+		x, y := index%width, index/width
+		actual := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+		actualRGB[0] += int(actual.R)
+		actualRGB[1] += int(actual.G)
+		actualRGB[2] += int(actual.B)
+		if expected.A == 0 {
+			expected = color.RGBA{R: 255, G: 255, B: 255, A: 255}
+		}
+		expectedRGB[0] += int(expected.R)
+		expectedRGB[1] += int(expected.G)
+		expectedRGB[2] += int(expected.B)
+	}
+	for channel := range actualRGB {
+		if delta := absInt(actualRGB[channel]/len(want) - expectedRGB[channel]/len(want)); delta > 55 {
+			t.Fatalf("JPEG channel %d average = %d; want approximately %d (delta %d)", channel, actualRGB[channel]/len(want), expectedRGB[channel]/len(want), delta)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode embedded SVG PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "SVG", embeddedPNG, width, height, want)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{255, 128, 0, 0, 0, 0}) {
+		t.Fatalf("PDF RGB samples = %v; want complete first row and zeroed transparent row", rgbStreams)
+	}
+	maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
+	if len(maskSamples) != 2 || !bytes.Equal(maskSamples, []byte{255, 0}) {
+		t.Fatalf("PDF soft-mask samples = %v; want [255 0]", maskSamples)
+	}
+}
+
+
 // TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends verifies
 // that a procedure-backed component ending after one complete planar row keeps
 // only the common complete row and makes the remaining image area transparent.
