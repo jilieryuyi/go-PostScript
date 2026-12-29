@@ -15797,3 +15797,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the new Decode/interpolation premature-end regression with the existing packed DeviceN continuation and cleanup tests.
 - **Status: DECODE/INTERPOLATION PREMATURE-END REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No renderer implementation was changed.
 - **Next:** Validate this focused batch; then cover incomplete packed DeviceN streams that terminate after returning an empty first chunk and verify consistent stack and image-state cleanup.
+
+
+## Increment 5391 — empty first packed DeviceN data-source chunk
+
+- [x] Read the root `debug.log`: Increment 5389 passed (2.867s); the log does not contain Increment 5390's Decode/interpolation premature-end test, which remains unverified.
+- [x] Add a packed 1-bit, two-row DeviceN ImageType 1 case whose procedure returns an empty string on its first invocation.
+- [x] Verify the empty source produces one transparent image operation, preserves interpolation metadata, and leaves the operand stack empty.
+- [ ] Run the new empty-first-chunk regression.
+- **Status: EMPTY-FIRST-CHUNK DEVICEN REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** This increment adds focused regression coverage; renderer behavior is unchanged.
+- **Next:** Validate this case; then extend empty-first-chunk termination coverage to ImageType 1 DeviceRGB and imagemask sources.
