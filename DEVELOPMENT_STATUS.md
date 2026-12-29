@@ -1,7 +1,8 @@
-## Current continuation — Increment 5424
+## Current continuation — Increment 5425
 
-- Read root `debug.log`: the previous 8-bit planar EPS regression passed (2.977s), but the new sub-byte integration regression failed in PNG exact-pixel checks for 2-bit and 4-bit cases; 1-bit passed.
-- Compared the actual samples against the generated expected rows. The mismatch is a complete vertical row reversal, not bit corruption: for each failing depth, output row 0 matches input row 1 and output row 1 matches input row 0. The 1-bit pattern masked the reversal because its row pattern repeats every two rows.
-- Corrected the multi-row EPS fixture to use the conventional vertically flipped image matrix `[1 0 0 -1 0 height]`, keeping the packed source rows and expected decoded samples unchanged.
-- No production code change is justified by the evidence so far. The corrected focused regression is committed but awaits a new local run.
-- **Next:** rerun the sub-byte render regression; if PNG/SVG/PDF pixels pass, review JPEG and all backend paths before expanding source-chunk combinations.
+- Read the latest root `debug.log`: the corrected Increment 5424 sub-byte planar EPS regression passed across its PNG, JPEG, SVG, and PDF backend checks (focused test: 2.752s).
+- Added `TestRenderEPSPlanarColorImageMixedStringAndProcedureSourcesAcrossBackends`. It exercises all six mixed source-type combinations for the three planar color components: each component independently uses either a direct string or a procedure-backed string source.
+- The render-level regression checks exact PNG pixels, exact SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `11ef40e6faa9ce0331c4b86a64be2d738039c309`.
+- **Status: MIXED-SOURCE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No result for Increment 5425 is available yet; the passing Increment 5424 log does not validate this new test.
+- **Next:** run the focused mixed-source regression. Diagnose any operand/source-consumption mismatch before adding partial-chunk combinations.
