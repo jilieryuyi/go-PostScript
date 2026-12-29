@@ -15863,3 +15863,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run focused empty-source and premature-end regressions across mask, DeviceGray, DeviceRGB, DeviceN, and DeviceCMYK.
 - **Status: IMAGEMASK FIX AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** Validate this batch; then inspect planar colorimage multi-source EOF semantics and execution-marker cleanup on errors.
+
+ 
+## Increment 5395 — partial planar colorimage source EOF cleanup
+
+- [x] Read the latest root debug.log: only the two Increment 5393 DeviceCMYK tests are recorded; Increment 5394 and the focused cross-format batch remain unverified.
+- [x] Inspect planar colorimage continuation handling: premature EOF in any component source is deliberately rejected with RangeCheck before interleaving or drawing.
+- [x] Add first/middle/last planar-component regressions where a procedure returns a partial plane chunk and then EOF.
+- [x] Assert RangeCheck, empty operand stack, restored entry execution stack, and no image operation or pixel mutation for every component position.
+- [ ] Run the focused partial-plane EOF regressions together with the existing empty-first-chunk planar EOF and source-failure cleanup tests.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer behavior is unchanged; no post-commit Go test pass is claimed.
+- **Next:** Validate the partial-plane cleanup batch; then address any observed continuation cleanup defect before expanding planar colorimage success-path coverage.
