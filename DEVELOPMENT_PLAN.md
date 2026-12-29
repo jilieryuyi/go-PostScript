@@ -1,3 +1,12 @@
+## Increment 5411 — repair planar cancellation regression fixtures
+
+- [x] Read the latest root debug.log from commit caf62e8: the focused planar procedure suite reports two failures, one stale top-level object-count expectation (10 actual versus 9 expected) and one sub-byte test whose one-byte literal planes are rejected as shorter than the required four-byte planes before cancellation can occur.
+- [x] Correct the between-component-sources test's expected top-level object count to 10, matching the parsed program.
+- [x] Supply complete four-byte green and blue string planes in the 5×2, 2-bit cancellation case. This allows the red procedure continuation to be scheduled and the intended cancellation boundary to be exercised instead of failing during operand admission.
+- [ ] Re-run the focused planar procedure suite and inspect any remaining cancellation-boundary mismatch.
+- **Status: TEST FIXTURES COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Verify Increments 5406–5411 with the focused planar suite; then add sub-byte procedure-source short-read/EOF coverage only after the cancellation tests pass.
+
 ## Increment 5410 — cancellation during a sub-byte planar component plane
 
 - [x] Add a 2-bit, 5×2 planar RGB cancellation case whose red-plane rows require two independently aligned bytes.
