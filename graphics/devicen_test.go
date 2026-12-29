@@ -4,6 +4,7 @@ import (
 	"errors"
 	"image/color"
 	"math"
+	"reflect"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/raster"
@@ -335,5 +336,49 @@ func TestDrawPartialDeviceNImageUsesCapturedColorSpace(t *testing.T) {
 	}
 	if got := len(state.ImageOperations()); got != 1 {
 		t.Fatalf("partial DeviceN image operations = %d; want 1", got)
+	}
+}
+
+
+func TestDrawPartialDeviceNImageDecodes12BitCompleteRows(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	descriptor := DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			if len(tints) != 2 { t.Fatalf("DeviceN tint components = %v; want two", tints) }
+			return []float64{0, tints[1], 0}, nil
+		},
+	}
+	data := []byte{0x00, 0x0f, 0xff, 0x80, 0x00, 0x00, 0xff, 0xff, 0xff}
+	decode := []float64{0, 1, 0, 0.5}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 2, 12, Identity(), data, 2, decode, false, &descriptor,
+	); err != nil {
+		t.Fatalf("draw partial 12-bit DeviceN image: %v", err)
+	}
+	want := map[color.RGBA]int{
+		{G: 128, A: 255}: 1,
+		{A: 255}: 1,
+		{}: 2,
+	}
+	got := make(map[color.RGBA]int)
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 2; x++ {
+			got[surface.RGBA().RGBAAt(x, y)]++
+		}
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("partial 12-bit DeviceN pixels = %v; want %v", got, want)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("partial 12-bit DeviceN image operations = %+v; want one pixel snapshot", operations)
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 0); got != (color.RGBA{G: 128, A: 255}) {
+		t.Fatalf("partial 12-bit DeviceN image snapshot pixel = %+v; want opaque green", got)
 	}
 }
