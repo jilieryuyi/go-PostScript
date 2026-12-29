@@ -5995,6 +5995,100 @@ func TestDeviceNImageProcedureSourcePreservesPackedRowsAcrossChunks(t *testing.T
 	}
 }
 
+// TestDeviceNImageProcedureSourceAppliesPackedDecodeAcrossChunks verifies
+// that Decode remapping is applied to packed DeviceN samples after procedure
+// chunks have been assembled across byte-aligned scanline boundaries.
+func TestDeviceNImageProcedureSourceAppliesPackedDecodeAcrossChunks(t *testing.T) {
+	tests := []struct {
+		name      string
+		width     int
+		bits      int
+		firstByte string
+		middle    string
+		lastByte  string
+		wantGreen [][]uint8
+	}{
+		{
+			name: "one-bit components", width: 5, bits: 1,
+			firstByte: "66", middle: "4099", lastByte: "80",
+			wantGreen: [][]uint8{{0, 255, 0, 255, 0}, {255, 0, 255, 0, 255}},
+		},
+		{
+			name: "two-bit components", width: 3, bits: 2,
+			firstByte: "3c", middle: "30c3", lastByte: "c0",
+			wantGreen: [][]uint8{{0, 255, 0}, {255, 0, 255}},
+		},
+		{
+			name: "four-bit components", width: 2, bits: 4,
+			firstByte: "0f", middle: "f0f0", lastByte: "0f",
+			wantGreen: [][]uint8{{0, 255}, {255, 0}},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			source := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+				"/n 0 def 9 dict dup /ImageType 1 put " +
+				fmt.Sprintf("dup /Width %d put dup /Height 2 put dup /BitsPerComponent %d put ", test.width, test.bits) +
+				"dup /ImageMatrix [1 0 0 2 0 0] put dup /Decode [0 1 1 0] put " +
+				"dup /ColorSpace /DeviceN put dup /Interpolate true put dup /DataSource { " +
+				"n 0 eq { /n 1 def <" + test.firstByte + "> } " +
+				"{ n 1 eq { /n 2 def <" + test.middle + "> } { <" + test.lastByte + "> } ifelse } ifelse " +
+				"} put image"
+
+			surface, err := raster.NewSurface(test.width, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute packed DeviceN image with Decode: %v", err)
+			}
+
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations = %d; want 1", len(operations))
+			}
+			if !operations[0].Interpolate {
+				t.Fatal("packed DeviceN Decode image lost /Interpolate true")
+			}
+			for y, row := range test.wantGreen {
+				for x, green := range row {
+					want := color.RGBA{G: green, A: 255}
+					if got := operations[0].Pixels.RGBAAt(x, y); got != want {
+						t.Errorf("packed DeviceN Decode pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+					}
+				}
+			}
+			if got := ctx.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", got)
+			}
+		})
+	}
+}
+
 // TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks verifies that
 // per-colorant Decode pairs are applied after procedure chunks are assembled,
 // including when a component pair spans a chunk and scanline boundary.
