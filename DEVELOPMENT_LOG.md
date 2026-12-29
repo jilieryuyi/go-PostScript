@@ -1,7 +1,7 @@
 ## 2026-12-29 — Increment 5430: unequal planar component chunk sizes
 
 - Verified Increment 5429 from the root `debug.log`: `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` passes (render, 3.287s).
-- Added `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends`: red, green, and blue procedure sources return distinct 1+2+3, 2+1+3, and 3+2+1 byte chunk sequences.
+- Added `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends`: red, green, and blue procedure sources return distinct 1+4+1, 2+3+1, and 4+1+1 byte chunk sequences.
 - The different boundaries split pixel triplets, and selected chunks span the row boundary; the test checks exact PNG pixels, SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG dimensions.
 - The new regression is committed but awaits the focused local Go test; no renderer implementation was changed and no pass is claimed.
 - **Next:** run the focused unequal-chunk regression and inspect the root `debug*.log`; diagnose any mismatch before expanding to packed sub-byte variable-length chunks.
