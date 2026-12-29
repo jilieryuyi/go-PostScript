@@ -14191,4 +14191,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Check exact RGB pixels in both the rendered surface and immutable image-operation snapshot, plus operand-stack cleanup.
 - [ ] Run the focused VM regression on the latest main revision.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
-- **Next:** run the focused Increment 5362 VM test; extend coverage to asymmetric per-plane EOF boundaries after verifying the split-chunk path.
+- **Next:** validate split-chunk assembly, then verify asymmetric EOF row truncation.
+
+
+## Increment 5363 — asymmetric 12-bit planar EOF row truncation
+
+- [x] Add a two-row 12-bit DeviceRGB ImageType 1 case with three independent procedure-backed planes.
+- [x] Make one plane return a complete row and one stray byte before EOF, while the other planes return complete images.
+- [x] Assert that only common complete rows are painted and the original image bounds retain a transparent incomplete row.
+- [ ] Run the focused VM regression on the latest main revision.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** run focused tests for Increments 5362 and 5363; fix any sample packing, row truncation, or snapshot discrepancy.
