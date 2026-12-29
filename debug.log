@@ -6,19 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7ff941c82..4a942585d  main       -> origin/main
-Updating 7ff941c82..4a942585d
+   a5e5fa9c5..fe8a0f320  main       -> origin/main
+Updating a5e5fa9c5..fe8a0f320
 Fast-forward
- DEVELOPMENT_LOG.md                                 |  9 ++
+ DEVELOPMENT_LOG.md                                 |  9 +++
  DEVELOPMENT_PLAN.md                                | 10 +++
- DEVELOPMENT_STATUS.md                              |  9 ++
- vm/colorimage_planar_12bit_procedure_error_test.go | 96 ++++++++++++++++++++++
- 4 files changed, 124 insertions(+)
- create mode 100644 vm/colorimage_planar_12bit_procedure_error_test.go
+ DEVELOPMENT_STATUS.md                              |  9 +++
+ vm/colorimage_planar_12bit_procedure_error_test.go | 85 ++++++++++++++++++++++
+ 4 files changed, 113 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.180s
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.224s
 
 ===== exit 0 =====
