@@ -856,16 +856,8 @@ func TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped(t *testing.T) 
 			t.Fatalf("page object %d has no %s resource: %s", pageObject, resource, page)
 		}
 		var imageObject int
-		if _, err := fmt.Sscanf(page[at:], "/%s %d 0 R", new(string), &imageObject); err != nil {
-			// Parse the resource target separately to avoid accepting a malformed
-			// page dictionary merely because the resource name was present.
-			fields := strings.Fields(page[at:])
-			if len(fields) < 3 || fields[1] == "" {
-				t.Fatalf("parse page %d image reference: %v", pageObject, err)
-			}
-			if _, scanErr := fmt.Sscanf(fields[1], "%d", &imageObject); scanErr != nil {
-				t.Fatalf("parse page %d image reference %q: %v", pageObject, fields[1], scanErr)
-			}
+		if _, err := fmt.Sscanf(page[at:], fmt.Sprintf("/%s %%d 0 R", name), &imageObject); err != nil {
+			t.Fatalf("parse page %d image reference: %v", pageObject, err)
 		}
 		image := string(objectBody(imageObject))
 		maskAt := strings.Index(image, "/SMask ")
