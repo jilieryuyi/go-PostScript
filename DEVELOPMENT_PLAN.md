@@ -32388,3 +32388,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: RENDER VERIFIED / VM VALIDATION PENDING.**
 - **Next:** run the VM test alone to isolate the outstanding check:
   `go test ./vm -run '^TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks$' -count=1 -timeout=60s`.
+
+## Increment 5443 — verify 12-bit planar procedure success path
+
+- [ ] Run the existing VM regression `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` against current `main`; verify packed 12-bit samples, independently byte-aligned component rows, image recording, and operand consumption.
+- [ ] Run the cross-backend EPS regression `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends`; verify distinct per-plane chunk partitions and exact PNG/SVG/PDF samples plus JPEG decoding/dimensions.
+- [ ] Inspect root `debug*.log` and record only the tests actually executed; fix any VM continuation or renderer mismatch before expanding coverage.
+- **Status: EXISTING REGRESSIONS AWAITING EXACT-HEAD VALIDATION.**
+- **Next:** execute the focused command in `DEVELOPMENT_STATUS.md`, then extend planar 12-bit EOF/partial-row behavior if the success-path checks pass.
