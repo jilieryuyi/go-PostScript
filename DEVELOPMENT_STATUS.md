@@ -1,3 +1,12 @@
+## Current continuation — Increment 5456
+
+- Read the only repository-root debug log, `debug.log`. The checkout pulled `main` from `e0d1c280f` to `133359523`.
+- The log ran only `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends`; it passed in `render` (9.465s, exit code 0).
+- It did **not** execute the outstanding DeviceN test `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends`. Its four-backend partial-row EOF behavior remains unverified.
+- Reviewed the DeviceN procedure continuation: it preserves the captured DeviceN descriptor and routes premature EOF through `DrawImageDataPartialWithDecodeAndInterpolation`; the focused test is needed to validate that end-to-end behavior rather than infer correctness from the planar regression.
+- No production code change is justified without a DeviceN test result. Keep this isolated regression as the next validation target.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5455
 
 - Read the latest repository-root `debug.log`. The checkout pulled `main` from `bb3a3199b` to `0a6d57a5a`.
