@@ -7666,3 +7666,64 @@ func TestColorImageOperatorPlanarProcedureCancellationDuringSubBytePlaneRestores
 		}
 	}
 }
+
+
+func TestColorImageOperatorPlanarProcedureSubByteMultipleChunksMalformedResultRestoresStacks(t *testing.T) {
+	// A 5x2 plane at 2 bits per sample needs four bytes. The green
+	// procedure yields two bytes across separate continuations, then returns
+	// an integer instead of a string while the component plane is incomplete.
+	source := "/planarGCount 0 def 5 2 2 [1 0 0 1 0 0] " +
+		"<00000000> " +
+		"{ planarGCount 0 eq { /planarGCount 1 def <ff> } " +
+		"{ planarGCount 1 eq { /planarGCount 2 def <aa> } { 123 } ifelse } ifelse } " +
+		"<00000000> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("execute malformed multi-chunk sub-byte green plane = %v; want ErrTypeCheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after malformed multi-chunk plane = %d; want 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after malformed multi-chunk plane = %d; want 0", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after malformed multi-chunk plane = %p; want restored nil entry stack", context.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after malformed multi-chunk plane = %d; want 0", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 5; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("pixel (%d,%d) after malformed multi-chunk plane = %+v; want unchanged transparent pixel", x, y, got)
+			}
+		}
+	}
+}
