@@ -1,5 +1,9 @@
 ## 2026-12-29 — Increment 5433: enable 12-bit colorimage
 
+- Root `debug.log` confirms the focused VM packed RGB test passed (`vm`, 2.251s). The cross-backend render test exposed an incorrect expected-value calculation in the test: it truncated 12-bit-to-8-bit samples, while the renderer correctly rounds to nearest.
+- Updated the test fixture expectation to `(sample*255 + maxSample/2) / maxSample`; correction commit: `5d19d4a36de9a2bcbd6c0f485fe2414c3719c68e`.
+- Render revalidation remains pending; the original render failure is not recorded as a renderer defect or a passing test.
+
 - Inspection found the graphics image decoder already supports 12-bit samples, but the VM's `colorimage` bit-depth validation and planar interleaver rejected 12-bit input.
 - Extended chunky and planar `colorimage` validation to include 12-bit samples. The existing generic high-bit-first bit-copy interleaver remains in use and preserves per-plane byte-aligned rows.
 - Added a VM regression for a chunky 12-bit RGB sample whose channel values straddle byte boundaries.
