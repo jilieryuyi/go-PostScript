@@ -15646,3 +15646,15 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run gofmt, focused DeviceN tests, full go test, and go vet locally with Go 1.26.
 - **Status: NAME-ARRAY STRUCTURAL VALIDATION IMPLEMENTED / RENDERING SEMANTICS AND LOCAL VALIDATION PENDING.** The PDF Reference permits repeated None names but prohibits All and other duplicate names. The current code change validates the names array only; it does not claim to implement direct-ink selection or alternate-space rendering.
 - **Next:** Trace DeviceN definitions into the PDF color conversion/rendering path and implement None behavior without changing the tint-transform input arity.
+
+
+## Increment 5378 — chunked planar colorimage source continuation
+
+- [x] Read the root `debug.log`: the existing chunked 12-bit DeviceCMYK row-accumulation test passed (`2.263s`).
+- [x] Confirm the log does not contain the Increment 5376 Decode-across-rows or Increment 5377 interpolation-across-rows tests; both remain unverified.
+- [x] Review planar `colorimage` continuation: each procedure-backed component is resumed independently and its bytes are accumulated to the byte-aligned plane length before advancing to the next source.
+- [x] Add a two-row regression where the three component procedures return differently sized short chunks, exercising row accumulation and transitions between component sources.
+- [x] Assert the interleaved raster pixels, single recorded image operation, and empty operand stack.
+- [ ] Run the focused planar continuation regression and the two pending DeviceCMYK regressions with Go 1.26.
+- **Status: MULTI-SOURCE CHUNKED CONTINUATION REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** Validate the three focused regressions; if they pass, extend planar-source coverage to packed sub-byte row alignment and premature-end behavior.
