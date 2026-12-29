@@ -1,3 +1,13 @@
+## Increment 5368 — fix follow-up render and VM compile errors
+
+- [x] Read the latest root `debug.log` produced after commit `008b158`; it tests that exact commit and reports one remaining malformed PDF string fixture plus eight VM call sites still passing formatting arguments.
+- [x] Escape the trailing backslash in the PDF literal-string fixture at `render/render_test.go`.
+- [x] Move the five remaining numeric diagnostic interpolations and three wrapped I/O error messages to explicit `fmt.Sprintf` calls before passing them to the fixed-message language-error helpers.
+- [x] Preserve the error category and original underlying cause chains.
+- [ ] Re-run the focused render and VM tests locally; this GitHub editing environment has no local Go checkout.
+- **Status: SOURCE FIXES COMMITTED / LOCAL VALIDATION PENDING.** No test pass is claimed.
+- **Next:** Run `go test ./render ./vm -count=1`; resolve any new focused failures before broader testing.
+
 ## Increment 5367 — repair current Go test blockers from root debug log
 
 - [x] Read the root `debug.log` and distinguish its tested revision (`c95069e`) from the newer current `main` head (`59257bb`); the log's old VM sentinel diagnostic is not present in the current test source.

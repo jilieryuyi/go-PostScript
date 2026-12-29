@@ -2536,7 +2536,7 @@ func operatorCopy(c *ExecutionContext) error {
 			return err
 		}
 		if n < 0 || uint64(n) > uint64(c.OperandStack.Len()-1) {
-			return postScriptLanguageError(ErrRangeCheck, "vm: copy: rangecheck: count %d exceeds available operands", n)
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: copy: rangecheck: count %d exceeds available operands", n))
 		}
 		if n > 0 && n-1 > int64(c.OperandStack.Limit()-c.OperandStack.Len()) {
 			return ErrStackOverflow
@@ -2596,7 +2596,7 @@ func operatorCopy(c *ExecutionContext) error {
 			return err
 		}
 		if len(sourceBytes) > destinationString.Len() {
-			return postScriptLanguageError(ErrRangeCheck, "vm: copy: rangecheck: source string length %d exceeds destination length %d", len(sourceBytes), destinationString.Len())
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: copy: rangecheck: source string length %d exceeds destination length %d", len(sourceBytes), destinationString.Len()))
 		}
 		// Bytes returns a detached snapshot, making overlapping string views safe.
 		if err := destinationString.PutRange(0, sourceBytes); err != nil {
@@ -2625,7 +2625,7 @@ func operatorCopy(c *ExecutionContext) error {
 		return err
 	}
 	if len(source) > len(destinationContents) {
-		return postScriptLanguageError(ErrRangeCheck, "vm: copy: rangecheck: source length %d exceeds destination length %d", len(source), len(destinationContents))
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: copy: rangecheck: source length %d exceeds destination length %d", len(source), len(destinationContents)))
 	}
 	if destination != nil {
 		if destination.Access() != object.ReadWrite {
@@ -2659,7 +2659,7 @@ func operatorIndex(c *ExecutionContext) error {
 		return err
 	}
 	if n < 0 || n >= int64(c.OperandStack.Len()-1) {
-		return postScriptLanguageError(ErrRangeCheck, "vm: index: rangecheck: index %d exceeds available operands", n)
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: index: rangecheck: index %d exceeds available operands", n))
 	}
 	value, _ := c.OperandStack.Peek(int(n) + 1)
 	_, _ = c.OperandStack.Pop()
@@ -2690,7 +2690,7 @@ func operatorRoll(c *ExecutionContext) error {
 		return err
 	}
 	if n < 0 || n > int64(c.OperandStack.Len()-2) {
-		return postScriptLanguageError(ErrRangeCheck, "vm: roll: rangecheck: count %d exceeds available operands", n)
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: roll: rangecheck: count %d exceeds available operands", n))
 	}
 	_, _ = c.OperandStack.Pop()
 	_, _ = c.OperandStack.Pop()
@@ -5084,7 +5084,7 @@ func operatorReadHexString(c *ExecutionContext) error {
 	}
 	if err := target.PutRange(0, decoded); err != nil {
 		if target.Access() != object.ReadWrite {
-			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, "vm: readhexstring: invalidaccess: %v", err)
+			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, fmt.Sprintf("vm: readhexstring: invalidaccess: %v", err))
 		}
 		return err
 	}
@@ -5277,7 +5277,7 @@ func operatorReadString(c *ExecutionContext) error {
 	}
 	if err := target.PutRange(0, data); err != nil {
 		if target.Access() != object.ReadWrite {
-			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, "vm: readstring: invalidaccess: %v", err)
+			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, fmt.Sprintf("vm: readstring: invalidaccess: %v", err))
 		}
 		return err
 	}
@@ -5375,7 +5375,7 @@ func operatorReadLine(c *ExecutionContext) error {
 	}
 	if err := target.PutRange(0, line); err != nil {
 		if target.Access() != object.ReadWrite {
-			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, "vm: readline: invalidaccess: %v", err)
+			return postScriptLanguageErrorWithCause(ErrInvalidAccess, err, fmt.Sprintf("vm: readline: invalidaccess: %v", err))
 		}
 		return err
 	}
