@@ -1738,3 +1738,115 @@ func TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends(
 		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
 	}
 }
+
+
+// TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends
+// verifies chunky RGB colorimage preserves its complete first scanline when
+// a procedure source ends after a fragment of the second scanline.
+func TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 2
+/chunks [ <12> <3a> <bc> <ff> <f0> <45> <67> <> ] def
+/chunkIndex 0 def
+1 2 12 [1 0 0 -1 0 2]
+{ chunks chunkIndex get /chunkIndex chunkIndex 1 add def } false 3 colorimage
+%%EOF
+`)
+	want := []color.RGBA{{R: 18, G: 171, B: 255, A: 255}, {A: 0}}
+	assertPixels := func(backend string, img image.Image) {
+		t.Helper()
+		if got := img.Bounds().Size(); got != (image.Point{X: 1, Y: 2}) {
+			t.Fatalf("%s dimensions = %v; want 1x2", backend, got)
+		}
+		for y, expected := range want {
+			if got := color.RGBAModel.Convert(img.At(0, y)).(color.RGBA); got != expected {
+				t.Errorf("%s pixel (0,%d) = %+v; want %+v", backend, y, got, expected)
+			}
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG partial 12-bit chunky RGB: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode partial 12-bit chunky RGB PNG: %v", err)
+	}
+	assertPixels("PNG", pngImage)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG partial 12-bit chunky RGB: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode partial 12-bit chunky RGB JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: 1, Y: 2}) {
+		t.Fatalf("JPEG dimensions = %v; want 1x2", got)
+	}
+	var redTotal, greenTotal, blueTotal int
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		pixel := color.RGBAModel.Convert(jpegImage.At(0, y)).(color.RGBA)
+		redTotal += int(pixel.R)
+		greenTotal += int(pixel.G)
+		blueTotal += int(pixel.B)
+	}
+	if absInt(redTotal/2-137) > 30 || absInt(greenTotal/2-213) > 30 || absInt(blueTotal/2-255) > 20 {
+		t.Fatalf("JPEG channel averages = %d,%d,%d; want approximately 137,213,255", redTotal/2, greenTotal/2, blueTotal/2)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG partial 12-bit chunky RGB: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode partial 12-bit chunky RGB SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode chunky RGB SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode embedded chunky RGB PNG: %v", err)
+	}
+	assertPixels("SVG", embeddedPNG)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF partial 12-bit chunky RGB: %v", err)
+	}
+	pdfBytes := pdfOutput.Bytes()
+	if !bytes.HasPrefix(pdfBytes, []byte("%PDF-")) {
+		t.Fatal("PDF has invalid header")
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+	opaqueRGB := []byte{18, 171, 255}
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], opaqueRGB) && !bytes.Equal(rgbStreams[0], []byte{0, 0, 0, 18, 171, 255})) {
+		t.Fatalf("PDF RGB samples = %v; want the complete RGB pixel and optional transparent pixel", rgbStreams)
+	}
+	maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
+	if len(maskSamples) != 2 {
+		t.Fatalf("PDF soft-mask length = %d; want 2", len(maskSamples))
+	}
+	opaque, transparent := 0, 0
+	for _, alpha := range maskSamples {
+		switch alpha {
+		case 255:
+			opaque++
+		case 0:
+			transparent++
+		default:
+			t.Fatalf("PDF soft-mask alpha = %d; want 0 or 255", alpha)
+		}
+	}
+	if opaque != 1 || transparent != 1 {
+		t.Fatalf("PDF soft-mask opaque/transparent counts = %d/%d; want 1/1", opaque, transparent)
+	}
+}
