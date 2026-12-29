@@ -12,8 +12,8 @@ import (
 )
 
 // TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF
-// verifies cleanup when a planar 12-bit source yields five of its six required
-// bytes across multiple procedure calls and then reaches EOF.
+// verifies that a planar 12-bit source yielding one complete row plus a
+// partial next row retains only the complete row and restores execution stacks.
 func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t *testing.T) {
 	procedure := func(counter string) string {
 		return "/" + counter + " 0 def {" +
@@ -71,8 +71,8 @@ func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t 
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
-				t.Fatalf("execute near-complete 12-bit %s plane = %v; want ErrRangeCheck", tc.name, err)
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute partial 12-bit %s plane = %v; want successful partial image", tc.name, err)
 			}
 			if got := context.OperandStack.Len(); got != 0 {
 				t.Fatalf("operand stack after near-complete 12-bit %s plane = %d; want 0", tc.name, got)
@@ -83,13 +83,22 @@ func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t 
 			if context.ExecutionStack != nil {
 				t.Fatalf("context execution stack after near-complete 12-bit %s plane = %p; want restored nil entry stack", tc.name, context.ExecutionStack)
 			}
-			if operations := state.ImageOperations(); len(operations) != 0 {
-				t.Fatalf("image operations after near-complete 12-bit %s plane = %d; want 0", tc.name, len(operations))
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations after near-complete 12-bit %s plane = %d; want 1", tc.name, len(operations))
+			}
+			for x := 0; x < 2; x++ {
+				if got := operations[0].Pixels.RGBAAt(x, 0); got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+					t.Errorf("image snapshot first-row pixel (%d,0) = %+v; want opaque white", x, got)
+				}
+				if got := operations[0].Pixels.RGBAAt(x, 1); got != (color.RGBA{}) {
+					t.Errorf("image snapshot partial-row pixel (%d,1) = %+v; want transparent", x, got)
+				}
 			}
 			for y := 0; y < 2; y++ {
 				for x := 0; x < 2; x++ {
 					if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
-						t.Errorf("pixel (%d,%d) after near-complete 12-bit %s plane = %+v; want unchanged transparent pixel", x, y, tc.name, got)
+						t.Errorf("pixel (%d,%d) after near-complete 12-bit %s plane = %+v; want partial image pixels", x, y, tc.name, got)
 					}
 				}
 			}
