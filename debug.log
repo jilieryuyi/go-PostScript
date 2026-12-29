@@ -6,18 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   bfa6c5e26..30d25cb81  main       -> origin/main
-Updating bfa6c5e26..30d25cb81
+   98183670b..d29fff687  main       -> origin/main
+Updating 98183670b..d29fff687
 Fast-forward
  DEVELOPMENT_LOG.md           |  7 +++++
  DEVELOPMENT_PLAN.md          |  7 +++++
  DEVELOPMENT_STATUS.md        |  8 ++++++
- vm/graphics_operator_test.go | 65 ++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 87 insertions(+)
+ vm/graphics_operator_test.go | 63 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 85 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorPlanarProcedure' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.457s
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.049s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorPlanarProcedureSubByteMultipleChunksOperandOverflowRestoresStacks$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.458s
 
 ===== exit 0 =====
