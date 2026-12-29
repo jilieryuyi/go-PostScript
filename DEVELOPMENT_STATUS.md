@@ -1,3 +1,11 @@
+## Current continuation — Increment 5417
+
+- Added a 5×2, 2-bit planar procedure cancellation regression that consumes two one-byte chunks before cancellation blocks the third source invocation.
+- Assertions cover unchanged transparent output, no image snapshot, operand/interpreter execution-stack cleanup, and restored context execution-stack pointer.
+- Root debug.log confirms Increment 5416's focused planar procedure suite passed (2.667s), including execution failure after multiple partial-plane chunks.
+- **Validation:** Increment 5417 local focused Go test pending.
+- **Next:** run the focused planar procedure suite.
+
 ## Current continuation — Increment 5416
 
 - Added a green-component 5×2, 2-bit planar procedure regression that yields two one-byte chunks, then executes an undefined name while the four-byte plane remains incomplete.
