@@ -5898,3 +5898,62 @@ func TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands(t *t
 	}
 }
 
+// TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows verifies that
+// a DeviceN image data-source procedure can return partial component data
+// across scanline boundaries without losing its color-space transform.
+func TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 1024)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := "[/DeviceN [/Cyan /Magenta] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+		"/n 0 def 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 2 0 0] put " +
+		"dup /ColorSpace /DeviceN put dup /Interpolate true put dup /DataSource { " +
+		"n 0 eq { /n 1 def <40> } { n 1 eq { /n 2 def <c040> } { <c0> } ifelse } ifelse " +
+		"} put image"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute chunked DeviceN image: %v", err)
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("DeviceN image lost /Interpolate true")
+	}
+	for y := 0; y < 2; y++ {
+		if got := operations[0].Pixels.RGBAAt(0, y); got != (color.RGBA{G: 191, A: 255}) {
+			t.Errorf("DeviceN image pixel (0,%d) = %+v; want %+v", y, got, color.RGBA{G: 191, A: 255})
+		}
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+}
+
