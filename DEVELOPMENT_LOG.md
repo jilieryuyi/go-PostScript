@@ -20656,3 +20656,13 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: `ceef60b0809e6b5bd1644996cbcef0cc49e063b0`.
 - **Status: INCREMENT 5448 COMMITTED / LOCAL VALIDATION PENDING.** No local Go test was run here.
 - **Next:** run the combined focused Increment 5446/5447/5448 VM test command recorded in `DEVELOPMENT_STATUS.md` and inspect root `debug*.log`.
+
+## 2026-12-30 — Increment 5446/5447/5448 verified; Increment 5449 added
+
+- Read the current root `debug.log`. It pulls the local checkout from `25f91d059` to `5a40c9311`, then runs the combined focused VM tests for planar 12-bit non-string continuation, execution-error cleanup, and temporary-operand cleanup.
+- All three tests passed: `ok github.com/jilieryuyi/go-PostScript/vm 4.376s`; command exit code 0.
+- Marked Increment 5446, 5447, and 5448 verified on the logged checkout.
+- Added `TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends`. The three independent planar component procedures each return a complete first row plus a partial second row, then EOF. The regression checks exact retained PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit sequence: `3e0b03f` (initial file), `a7e8afb`, `a9da02e`, `0dcfe50`, `547d93f` (fixture corrections).
+- Increment 5449 is committed but awaits local focused validation; no pass is claimed.
+- **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s` and inspect root `debug*.log`.
