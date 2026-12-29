@@ -5,20 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.993s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends (0.00s)
-    devicen_image_test.go:1009: PNG DeviceN partial-row EOF pixels = map[{0 0 0 0}:4]; want map[{0 0 0 0}:2 {0 0 0 255}:1 {0 128 0 255}:1]
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.183s
-FAIL
+From https://github.com/jilieryuyi/go-PostScript
+   4b6124792..fee4d0567  main       -> origin/main
+Updating 4b6124792..fee4d0567
+Fast-forward
+ DEVELOPMENT_STATUS.md | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
 
 ===== exit 1 =====
