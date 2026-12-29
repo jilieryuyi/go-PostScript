@@ -6,16 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e40874507..7f179d6e5  main       -> origin/main
-Updating e40874507..7f179d6e5
+   973675313..73aae7cd3  main       -> origin/main
+Updating 973675313..73aae7cd3
 Fast-forward
- DEVELOPMENT_PLAN.md          | 10 ++++++++
- vm/graphics_operator_test.go | 57 ++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 67 insertions(+)
+ DEVELOPMENT_PLAN.md          | 12 ++++++++++
+ vm/graphics_operator_test.go | 56 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 68 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryDeviceCMYKProcedureSourceAccumulatesRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.263s
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.688s
 
 ===== exit 0 =====
