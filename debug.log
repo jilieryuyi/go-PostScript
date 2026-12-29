@@ -5,11 +5,23 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   8ebdd3875..32bbd40e7  main       -> origin/main
+Updating 8ebdd3875..32bbd40e7
+Fast-forward
+ DEVELOPMENT_STATUS.md | 9 +++++++++
+ 1 file changed, 9 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.083s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.090s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm ./render -run '^(TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.087s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.087s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.130s
 
 ===== exit 0 =====
