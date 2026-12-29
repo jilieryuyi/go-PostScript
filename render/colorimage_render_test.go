@@ -161,9 +161,9 @@ func TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends(t *testing.T) {
 
 			source := fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
-%d %d %d [1 0 0 1 0 0] { <%x> } { <%x> } { <%x> } true 3 colorimage
+%d %d %d [1 0 0 -1 0 %d] { <%x> } { <%x> } { <%x> } true 3 colorimage
 %%%%EOF
-`, test.width, test.height, test.width, test.height, test.bits,
+`, test.width, test.height, test.width, test.height, test.bits, test.height,
 				planes[0], planes[1], planes[2])
 
 			var pngOutput bytes.Buffer
