@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   485b39d2e..b2ad8fca2  main       -> origin/main
-Updating 485b39d2e..b2ad8fca2
+   82d77ae16..131099647  main       -> origin/main
+Updating 82d77ae16..131099647
 Fast-forward
- DEVELOPMENT_STATUS.md            |  11 ++++
- docs/DEVELOPMENT_PLAN.md         |  10 +++
- render/colorimage_render_test.go | 135 +++++++++++++++++++++++++++++++++++++++
- 3 files changed, 156 insertions(+)
+ DEVELOPMENT_STATUS.md            | 11 +++++
+ docs/DEVELOPMENT_PLAN.md         | 10 +++++
+ render/colorimage_render_test.go | 91 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 112 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.824s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.361s
 
 ===== exit 0 =====
