@@ -1,3 +1,12 @@
+## Increment 5460 — VM-level DeviceN partial image isolation
+
+- [x] Inspect the new root `debug.log`: the cross-backend PNG assertion still fails with four transparent pixels; the graphics isolation test was not executed.
+- [x] Confirm no production or graphics test source changed after Increment 5459; the latest pre-increment change was only the test log.
+- [x] Add a VM regression executing the exact 2×2, two-channel, 12-bit DeviceN ImageType 1 procedure and checking the graphics surface plus retained image-operation snapshot.
+- [ ] Run the focused VM regression and inspect root `debug*.log`.
+- **Status: VM ISOLATION REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## Increment 5459 — DeviceN partial-row decoder isolation validation
 
 - [x] Re-read the repository-root `debug.log`; confirm it contains no Go test command or test result because the shell step exits immediately after `git pull`.
