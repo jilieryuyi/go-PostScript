@@ -2164,7 +2164,7 @@ func evaluateDeviceNTintProcedure(procedure psobject.Object, tints []float64) ([
 				}
 				stack[len(stack)-1] = value
 			default:
-				return nil, postScriptLanguageError(ErrUndefined, fmt.Sprintf("TintTransform operator %q is not permitted", name))
+				return nil, postScriptLanguageError(ErrUndefinedName, fmt.Sprintf("TintTransform operator %q is not permitted", name))
 			}
 		default:
 			return nil, postScriptLanguageError(ErrTypeCheck, "TintTransform contains an unsupported object")
@@ -2246,7 +2246,7 @@ func operatorSetColorSpace(context *ExecutionContext) error {
 			}
 			name, ok := instruction.Value.(string)
 			if instruction.Kind != psobject.NameKind || !instruction.Executable || !ok { return postScriptLanguageError(ErrTypeCheck, "TintTransform contains an unsupported object") }
-			switch name { case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt": default: return postScriptLanguageError(ErrUndefined, fmt.Sprintf("TintTransform operator %q is not permitted", name)) }
+			switch name { case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt": default: return postScriptLanguageError(ErrUndefinedName, fmt.Sprintf("TintTransform operator %q is not permitted", name)) }
 			program = append(program, graphics.SeparationTintInstruction{Operator: name})
 		}
 		state, err := graphicsState(context, "setcolorspace")
