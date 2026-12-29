@@ -12087,5 +12087,6 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a 1×2 DeviceRGB ImageType 1 dictionary regression with a procedure returning each of the ten packed bytes as an independent one-byte string.
 - Each row contains three 12-bit component samples (36 bits) and four padding bits; the test asserts both decoded RGB pixels.
-- The focused VM test is pending local execution.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- The first local run failed only because the expected first-row blue channel was incorrectly set to 255; the packed sample is 0xDEF and correctly decodes to 222. Corrected the expected value; production code was not changed.
+- Re-run of the focused VM test is pending.
+- **Status: EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.**
