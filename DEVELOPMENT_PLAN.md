@@ -1,3 +1,12 @@
+## Increment 5410 — cancellation during a sub-byte planar component plane
+
+- [x] Add a 2-bit, 5×2 planar RGB cancellation case whose red-plane rows require two independently aligned bytes.
+- [x] Return one byte per procedure invocation and cancel after the first chunk is consumed, while the current component plane is incomplete.
+- [x] Assert cancellation propagation, unchanged transparent output, no image snapshot, operand/execution stack cleanup, and context execution-stack restoration.
+- [ ] Run the focused planar continuation suite covering increments 5406–5410.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Validate the focused continuation matrix, then add targeted sub-byte procedure-source failure/EOF coverage if gaps remain.
+
 ## Increment 5409 — 2-bit and 4-bit planar procedure streams
 
 - [x] Add 2-bit (5×2) and 4-bit (3×2) planar RGB cases; both widths leave partially used final bytes on each independently aligned row.
