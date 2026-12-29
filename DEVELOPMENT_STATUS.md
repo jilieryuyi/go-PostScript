@@ -1311,3 +1311,14 @@
 - [ ] Run the focused planar parent test to validate the immediate-empty-component case.
 - **Status: PRIOR PLANAR EOF CASES VERIFIED / IMMEDIATE EMPTY-COMPONENT CASE PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — immediate empty-plane EOF verified; mixed-source case added
+
+- [x] Latest root `debug.log` confirms the planar parent regression passed (`render 2.361s`, exit 0), including the immediate-empty-component case.
+- [x] Inspect the planar continuation path: string planes are preloaded; procedure planes are consumed sequentially; premature EOF truncates all planes to their common complete-row count.
+- [x] Add a mixed-source regression with one complete string plane and two procedure planes using different chunk boundaries, one of which ends with a partial next row.
+- [x] Assert common first-row pixels and transparent second-row behavior across PNG/JPEG/SVG/PDF.
+- [ ] Run the focused planar parent test to validate mixed string/procedure sources.
+- **Status: EMPTY-PLANE EOF VERIFIED / MIXED SOURCE COMBINATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
