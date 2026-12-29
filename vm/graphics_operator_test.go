@@ -2192,6 +2192,63 @@ func TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows(t *testing
 	}
 }
 
+func TestColorImageOperatorPlanarProcedureSourcesPreservePackedRowAlignment(t *testing.T) {
+	surface, err := raster.NewSurface(3, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	// Three 4-bit samples occupy two bytes per component row. Each source
+	// returns one byte per invocation, so the second byte must be accumulated
+	// without carrying the row's unused low nibble into the next row.
+	source := "3 2 4 [1 0 0 1 0 0] { <f0> } { <0f> } { <a0> } true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute packed planar colorimage: %v", err)
+	}
+
+	want := color.RGBA{R: 255, B: 170, A: 255}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 3; x++ {
+			expected := want
+			if x == 1 {
+				expected = color.RGBA{G: 255, A: 255}
+			}
+			if got := surface.RGBA().RGBAAt(x, y); got != expected {
+				t.Errorf("pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+	}
+	if operations := state.Operations(); len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+}
+
 func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T) {
 	surface, err := raster.NewSurface(3, 1)
 	if err != nil {
