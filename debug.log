@@ -6,16 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   da3fbf943..1f810c005  main       -> origin/main
-Updating da3fbf943..1f810c005
+   61be529b0..8598dee8e  main       -> origin/main
+Updating 61be529b0..8598dee8e
 Fast-forward
- DEVELOPMENT_PLAN.md          | 6 ++++--
- vm/graphics_operator_test.go | 4 ++--
- 2 files changed, 6 insertions(+), 4 deletions(-)
+ DEVELOPMENT_PLAN.md          | 11 +++++++++
+ vm/graphics_operator_test.go | 59 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 70 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.374s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks|TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
+--- FAIL: TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks (0.00s)
+    graphics_operator_test.go:5940: execute DeviceN image with chunked Decode: vm: runtime error at 1:391 (bytes 390:393): vm: operator put: object: dictionary capacity 8 exceeded
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	2.791s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
