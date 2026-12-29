@@ -820,6 +820,15 @@ func TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped(t *testing.T) 
 			}},
 		},
 		{
+			content: []byte("/Repeated Do\n"),
+			images: []pdfImageResource{{
+				Name: "Repeated", Width: 2, Height: 1,
+				RGB: []byte{0, 0, 255, 255, 255, 0},
+				Alpha: []byte{0x40, 0x80},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
 			content: []byte("/Tall Do\n"),
 			images: []pdfImageResource{{
 				Name: "Tall", Width: 1, Height: 2,
@@ -871,7 +880,14 @@ func TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped(t *testing.T) 
 		return imageObject, maskObject
 	}
 	wideImage, wideMask := softMaskReference(3, "Wide")
-	tallImage, tallMask := softMaskReference(5, "Tall")
+	repeatedImage, repeatedMask := softMaskReference(5, "Repeated")
+	tallImage, tallMask := softMaskReference(7, "Tall")
+	if wideImage == repeatedImage {
+		t.Fatalf("different RGB samples unexpectedly share Image XObject %d", wideImage)
+	}
+	if wideMask != repeatedMask {
+		t.Fatalf("equal partial-alpha planes with equal dimensions did not share soft-mask object: %d != %d", wideMask, repeatedMask)
+	}
 	if wideImage == tallImage {
 		t.Fatalf("different image dimensions unexpectedly share Image XObject %d", wideImage)
 	}
