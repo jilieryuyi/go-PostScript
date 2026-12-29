@@ -35,3 +35,13 @@
 - [ ] Re-run the focused cross-backend regression; the row-orientation correction is committed but not yet locally verified.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s`.
 - **Status: RASTER-ROW EXPECTATIONS CORRECTED / VALIDATION PENDING.**
+
+
+## 2026-12-30 — correct SVG embedded-image row expectations
+
+- [x] Read the latest repository-root `debug.log` from commit `f880776f4de21ad977f96faa2f6a8f46e32fc5eb`.
+- [x] Confirm the focused cross-backend test still fails only in the SVG embedded-PNG row assertions; PNG and JPEG row checks pass.
+- [x] Correct SVG expectations to use the PostScript source row order in the embedded PNG. The SVG image transform handles its displayed vertical orientation; the embedded raster itself is not row-reversed like the PNG/JPEG raster outputs.
+- [ ] Re-run the focused cross-backend regression after correcting SVG expectations.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s`.
+- **Status: SVG EMBEDDED-RASTER ROW EXPECTATIONS CORRECTED / VALIDATION PENDING.**
