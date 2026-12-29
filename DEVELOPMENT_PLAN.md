@@ -32243,3 +32243,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Re-run the focused 12-bit multicomponent premature-end and Decode tests.
 - **Status: TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.** No production rendering behavior changed.
 - **Next:** Validate the 12-bit matrix; then continue planar colorimage procedure-source success-path coverage.
+
+
+## Increment 5433 — chunked 12-bit planar colorimage source coverage
+
+- [x] Confirm the existing planar implementation accepts 12-bit samples and uses independently byte-aligned component rows.
+- [x] Add a VM regression with three procedure-backed component planes; each procedure yields one byte per invocation, splitting 12-bit samples and three-byte row boundaries.
+- [x] Assert exact RGBA pixels, successful operand consumption, and one recorded image operation.
+- [ ] Run the focused VM regression on the current main checkout.
+- **Status: REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- **Next:** after the VM regression passes, add a cross-backend EPS fixture for chunked 12-bit planar RGB and verify decoded PNG/SVG/PDF samples plus JPEG dimensions and decoding.
