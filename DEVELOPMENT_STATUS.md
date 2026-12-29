@@ -1,3 +1,13 @@
+## 2026-12-30 — latest 12-bit RGB/DeviceN validation log review
+
+- [x] Confirm current `main` HEAD is `7344b596d53ae312666fb5254fecd2de09db00e4`; the latest commit updates the root `debug.log`.
+- [x] Read the root `debug.log`: the local checkout pulls `main` from `c7806a610` to `198e7bc9d`.
+- [x] Confirm `TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends` passed (`render 0.177s`, exit code 0).
+- [x] Confirm `TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends` passed (`render 0.147s`, exit code 0).
+- [ ] The log does not run `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends`; its result remains unknown. Do not infer it from the RGB/DeviceN-RGB passes.
+- **Status: RGB AND DEVICEN RGB-ALTERNATE CROSS-BACKEND TESTS VERIFIED BY THE SUPPLIED LOG; DEVICEN CMYK-ALTERNATE TEST STILL PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — CMYK alternate test still not exercised
 
 - [x] Read the current root `debug.log`; the test checkout pulls documentation updates from `2c096f8` through `2c62090`.
