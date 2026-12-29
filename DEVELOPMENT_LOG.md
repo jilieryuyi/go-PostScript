@@ -20553,3 +20553,12 @@ The initial inventory note overstated the object package production-file count. 
 - The new render test checks exact PNG/SVG pixels and PDF DeviceRGB samples, plus JPEG decoding and dimensions.
 - Test commit: `3cdfb35b87e3d1e15a7b89b18bdccd1d5ef27e84`.
 - Increment 5442 awaits the focused local render test; no pass is claimed.
+
+
+## 2026-12-30 — Increment 5442 render verified; VM partial-row regression added
+
+- Read root `debug.log`: `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (render, 2.734s).
+- The render test validates the complete first chunky 12-bit RGB scanline and discarded five-byte partial second scanline through PNG, SVG, PDF, and JPEG output paths.
+- Added the corresponding VM regression, which verifies raster surface pixels, image-operation snapshot pixels, and operand/interpreter/context execution stack restoration after EOF in the middle of the second row.
+- VM test commit: `81b19846aa1d1c3c567121a441e21fc771169654`.
+- The VM test awaits focused local validation; no pass is claimed for it.
