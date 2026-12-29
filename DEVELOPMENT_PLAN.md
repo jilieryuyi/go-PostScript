@@ -1,3 +1,12 @@
+## Increment 5386 — empty-first-chunk 12-bit DeviceCMYK source
+
+- [x] Read root `debug.log`: the repaired Increment 5384 focused regression passes (`2.994s`).
+- [x] Compare existing premature-end coverage: DeviceRGB and DeviceN have empty-first-chunk tests, but DeviceCMYK did not.
+- [x] Add a 1x1, 12-bit DeviceCMYK ImageType 1 procedure-source regression whose first result is empty; assert transparent output, preserved interpolation metadata, one image operation, and an empty operand stack.
+- [ ] Run the focused empty-source CMYK regression and the related RGB/DeviceN/CMYK empty-source and truncated-row tests.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No pass is claimed for the new test.
+- **Next:** Validate the empty-source regression, then inspect colorimage multi-source continuation and error cleanup.
+
 ## Increment 5385 — repair CMYK regression compile failure
 
 - [x] Read the newest root `debug.log`: the focused Increment 5384 test fails at compile time because `graphics_operator_test.go` references `image.Point` without importing `image`.
