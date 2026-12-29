@@ -20576,3 +20576,11 @@ The initial inventory note overstated the object package production-file count. 
 - Latest root `debug.log` again ran only `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends`, which passed (`render 0.297s`).
 - The requested combined render + VM command was not run. The VM partial-final-row test has no execution result yet.
 - Narrowed the next requested test to the VM test alone to isolate the outstanding validation.
+
+## 2026-12-30 — Increment 5442 verified; Increment 5443 selected
+
+- Read the current root `debug.log` after the `main` checkout update. The cross-backend partial-final-row render test passed (`render 0.354s`), and the matching VM partial-final-row test passed (`vm 2.455s`). Both commands exited with code 0.
+- Confirmed the VM test completed its retained-pixel, image-operation snapshot, operand-stack, interpreter execution-stack, and context execution-stack assertions.
+- Marked Increment 5442 verified; no production code change was made in this validation-only step.
+- Selected the existing 12-bit planar procedure-source success-path regressions as Increment 5443. Exact-HEAD validation is pending; no pass is claimed.
+- **Next:** run the focused render + VM command recorded in `DEVELOPMENT_STATUS.md` and inspect root `debug*.log`.
