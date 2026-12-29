@@ -809,3 +809,13 @@
 - **Status: INCREMENT 5458 TEST COMMITTED / CURRENT-HEAD GRAPHICS VALIDATION PENDING.** No pass is inferred from the stale render log.
 - **Next command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
 - **Decision rule:** If this graphics test fails, fix the DeviceN sample decoding/alternate-color conversion first. If it passes, continue tracing the VM-captured TintTransform and image-source continuation before changing cross-backend serialization.
+
+## 2026-12-30 — DeviceN 12-bit partial-row EPS render failure isolation
+
+- [x] Read the current root `debug.log` from `main` at commit `4b6124792840b8bbd2dcac3c384f93729fbadbd4`.
+- [x] Confirm the graphics-layer isolation test `TestDrawPartialDeviceNImageDecodes12BitCompleteRows` passed (`graphics 0.993s`, exit code 0).
+- [x] Confirm `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` ran and failed in the PNG assertion at `render/devicen_image_test.go:1009`: all four pixels were transparent; expected two transparent pixels, one opaque black pixel, and one opaque green pixel. JPEG/SVG/PDF assertions were not reached after the PNG failure.
+- [x] Trace the image procedure continuation: the dictionary image path captures the active DeviceN descriptor, Decode array, channel count, and required byte count; EOF dispatches to `DrawImageDataPartialWithDecodeAndInterpolation`. No root cause is established yet.
+- [ ] Isolate VM execution from EPS page geometry by running the existing direct-VM regression `TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow` on current `main`. Compare its surface and image-operation snapshot assertions with the failing EPS render output before changing production code.
+- **Status: GRAPHICS ISOLATION VERIFIED; EPS RENDER REGRESSION FAILED; VM-VS-EPS ROOT-CAUSE ISOLATION PENDING.** Do not claim cross-backend validation; later backend checks did not execute after the PNG failure.
+- **Next focused command:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
