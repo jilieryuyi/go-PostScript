@@ -1163,3 +1163,15 @@
 - [ ] Run the two focused VM regressions on the local Go 1.26 environment.
 - **Status: REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.** No test pass is claimed; the GitHub editing environment does not provide a checked-out Go 1.26 runtime.
 - **Next:** Execute the focused CMYK and DeviceN tests, then add a cross-backend EPS integration case if either source-decoding boundary reveals a discrepancy.
+
+
+## 2026-12-30 — multi-pixel 12-bit CMYK/DeviceN procedure EOF validation and EPS backend extension
+
+- [x] Read the latest repository-root `debug.log` after the previous test commit.
+- [x] Confirm both `TestImageOperatorCMYK12BitProcedureEOFPreservesCompleteMultiPixelRows` and `TestDeviceNImageProcedurePartial12BitEOFPreservesCompleteMultiPixelRows` passed (`vm 1.568s`, exit code 0).
+- [x] Add `TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends` for a two-pixel 12-bit DeviceCMYK ImageType 1 procedure source.
+- [x] Exercise uneven source chunks: a complete 12-byte first row, a two-byte fragment of the second row, then explicit empty-string EOF.
+- [x] Assert decoded PNG and embedded SVG pixels, JPEG compositing averages, PDF RGB samples, and PDF soft-mask opaque/transparent counts.
+- [ ] Run the focused render regression on Go 1.26; no result is available yet.
+- **Status: VM REGRESSIONS VERIFIED; NEW CMYK EPS CROSS-BACKEND TEST COMMITTED / VALIDATION PENDING.**
+- **Next:** run `go test ./render -run '^TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`, inspect output and the next root `debug*.log`, and correct any fixture or implementation issue revealed.
