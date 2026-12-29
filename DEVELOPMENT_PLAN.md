@@ -1,3 +1,11 @@
+## Increment — audit exact command in latest debug log
+
+- [x] Enumerate root `debug*.log`; only `debug.log` exists.
+- [x] Verify it checks out `e5f9a549d816504df58115b046c11df8dbaeb6b0`.
+- [x] Verify its sole Go test is the CMYK alternate regression (render 2.157s, exit 0).
+- [ ] Run the chunked 12-bit DeviceN partial-row EOF cross-backend regression; this log does not contain it.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — chunked 12-bit DeviceN partial-row EOF coverage
 
 - [x] Verify the dedicated 12-bit DeviceN CMYK alternate render test from root `debug.log` (0.141s, exit 0).
