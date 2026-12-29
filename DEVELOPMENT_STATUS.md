@@ -1,3 +1,11 @@
+## Current continuation — Increment 5458
+
+- Re-read the repository-root `debug.log`. It pulled `main` to `c09fd91c9` and reran `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends`; PNG still contains four transparent pixels instead of the expected two transparent and two opaque DeviceN pixels. The focused render command failed (render package 13.521s, exit code 1).
+- Confirmed the previous suppression-flag correction is not sufficient. The current test's DeviceN descriptor is captured from the active color space and the partial decoder receives it, but the end-to-end image still does not paint. The next isolation point is the graphics decoder with the exact same 12-bit packed row bytes and Decode pairs, independent of VM procedure scheduling.
+- Added `TestDrawPartialDeviceNImageDecodes12BitCompleteRows` to `graphics/devicen_test.go`. It feeds the exact nine-byte sample sequence, two-channel DeviceN transform, and Decode array directly to the partial decoder, then checks both the surface and retained image snapshot.
+- **Validation pending:** this isolation test has not been run; neither has the original cross-backend render regression passed.
+- **Next:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5457
 
 - Reviewed the latest root `debug.log`: Increment 5453's `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` finally ran and failed in the PNG pixel assertion. Actual pixels were four transparent pixels; expected two transparent plus one opaque black and one opaque green pixel. The command exited 1 after 0.138s.
