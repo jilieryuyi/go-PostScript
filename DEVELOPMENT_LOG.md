@@ -1,3 +1,9 @@
+
+## 2026-12-29 — Increment 5438: broaden mixed 12-bit planar backend assertions
+
+- Increment 5437 passed in root `debug.log` (render, 0.231s): six mixed source combinations passed PNG exact-pixel and PDF DeviceRGB checks.
+- Extended all six mixed-source cases with JPEG decode/dimension checks and exact SVG embedded-PNG pixel checks, completing four-backend coverage.
+- Test commit: `25d08657d7e65ec691bcf2660fa624a0fb678d7c`; focused local validation pending.
 ## Current continuation — Increment 5437 validation
 
 - Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed (render, 0.231s).
