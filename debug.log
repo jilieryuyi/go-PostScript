@@ -9,12 +9,16 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.116s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends (0.03s)
+    --- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends/string_source (0.01s)
+        packed_image_truncation_test.go:350: PDF RGB image streams [] do not contain grayscale sample 171
+        packed_image_truncation_test.go:350: PDF RGB image streams [] do not contain grayscale sample 18
+        packed_image_truncation_test.go:353: PDF image has no soft-mask reference
+    --- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends/procedure_source_discards_partial_final_row (0.01s)
+        packed_image_truncation_test.go:350: PDF RGB image streams [] do not contain grayscale sample 171
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	3.234s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.592s
-
-===== exit 0 =====
+===== exit 1 =====
