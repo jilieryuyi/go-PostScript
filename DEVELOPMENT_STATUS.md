@@ -586,3 +586,12 @@
 - The regression checks `ErrRangeCheck`, no image operation, unchanged transparent pixels, and operand/interpreter/context execution-stack cleanup.
 - The supplied root `debug.log` is stale relative to current `main` and does not execute Increment 5444; Increment 5444 remains unvalidated. Increment 5445 is newly committed and also awaits focused local execution.
 - **Next test:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF$' -count=1 -timeout=60s`
+
+## Increment 5443 — latest root debug.log verification
+
+- Re-read the only root debug file, `debug.log`, from current `main`.
+- The log records `git pull` from `2150ad194` to `adcff6cdc`, then runs:
+  `go test ./render ./vm -run '^(TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`.
+- Both packages passed: render `0.475s`, vm `0.344s`; command exit code is 0.
+- **Status: INCREMENT 5443 VERIFIED by the supplied log.** The log does not include Increment 5444 or 5445, and its checkout predates the current `main` HEAD; those tests remain pending.
+- **Next focused test:** `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s`
