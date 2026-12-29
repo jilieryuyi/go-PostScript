@@ -1,3 +1,10 @@
+## Increment — exercise byte padding for odd-component 12-bit DeviceN rows
+
+- [x] Verify the previous four-chunk partial-row EOF cross-backend regression from root `debug.log` (0.152s, exit 0); CMYK alternate regression also passes (0.155s).
+- [x] Add a focused 3-colorant DeviceN fixture: each 1-pixel row contains 36 sample bits and therefore occupies five bytes after row padding. The procedure splits the first row across two chunks and ends with a partial second row.
+- [ ] Run the new regression on the local Go 1.26 checkout and inspect the resulting root `debug*.log`.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — third audit of the still-unselected chunked EOF regression
 
 - [x] Inspect the only root `debug.log`; its checkout reaches `bcd602c142e3e4cfaab6b07532c3ea90f2903286`.
