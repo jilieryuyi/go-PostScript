@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5463 DeviceN uneven procedure chunk regression
+
+- Read the latest root `debug.log`: the isolated graphics test passed again (graphics, 0.090s), and the combined graphics/VM/EPS render command passed all three packages (0.087s, 0.087s, and 0.130s; exit code 0).
+- Added `TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks` in `vm/graphics_operator_test.go`. It replays the same nine-byte DeviceN image through four procedure chunk partitions: 1+5+3, 2+3+4, 5+4, and 2+1+4+2 bytes.
+- Each subtest asserts the complete decoded row, transparent incomplete row, retained image snapshot, and operand/interpreter/context execution-stack cleanup.
+- Test commit: `5c42836fd105371dcf28c2bfe90d80f866adc636`.
+- The new regression has not yet been executed locally; no pass is claimed.
+- **Next:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5462 DeviceN isolation remains pending
 
 - Root `debug.log` pulled `main` from `544a90e44` to `9c319b945`, then ran the cross-backend render regression again rather than the requested VM test.
