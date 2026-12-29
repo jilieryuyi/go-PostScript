@@ -6,17 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e132f32de..922ce4c30  main       -> origin/main
-Updating e132f32de..922ce4c30
+   5cd7e826c..d0ed607ed  main       -> origin/main
+Updating 5cd7e826c..d0ed607ed
 Fast-forward
  DEVELOPMENT_STATUS.md            | 11 ++++++++
- docs/DEVELOPMENT_PLAN.md         | 11 ++++++++
- render/colorimage_render_test.go | 56 ++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 78 insertions(+)
+ docs/DEVELOPMENT_PLAN.md         | 10 ++++++++
+ render/colorimage_render_test.go | 54 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 75 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.284s
+--- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends (0.07s)
+    --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends/partial-string-plane (0.00s)
+        colorimage_render_test.go:2394: RenderPNG partial-string planar sources: render: execute PostScript: vm: runtime error at 8:8 (bytes 287:297): vm: operator colorimage: colorimage component string is shorter than its packed image data
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.401s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
