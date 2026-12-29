@@ -12043,3 +12043,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The test checks that the destination and image-operation snapshot remain fully transparent, retain their original 2×2 dimensions, and leave the operand stack empty.
 - Focused local validation is pending.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+
+
+## Increment 5365 — Level 1 12-bit grayscale image across output backends
+
+- Added an EPS integration regression for the Level 1 operand-form 12-bit grayscale `image` operator, covering a complete string source and a procedure source ending after a complete row plus a partial trailing row.
+- Verified ordered PNG/JPEG raster samples, SVG embedded PNG pixels and alpha, and PDF DeviceGray image samples plus soft-mask alpha.
+- Two test-only expectation corrections were driven by local failures: PNG/JPEG raster row orientation differs from SVG's embedded PNG row storage; SVG's outer transform handles display orientation.
+- The focused cross-backend test passed locally (`render 2.642s`, exit 0), confirmed by root `debug.log` in commit `531d3a3b4ba082860054c05b4aee5c2f0b1aa9ca`.
+- **Status: VERIFIED BY LOCAL TESTS.**
