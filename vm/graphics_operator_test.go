@@ -3469,6 +3469,14 @@ func TestImageDictionarySupportsTwelveBitSamples(t *testing.T) {
 			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <abc01230> } put image",
 			width: 1, height: 2, want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
 		},
+		{
+			name: "DeviceGray procedure source aligns 12-bit rows across single-byte chunks",
+			source: "/chunks [<12> <3a> <bc> <de> <f0> <08> <04> <56> <78> <90>] def /n 0 def 8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [3 0 0 2 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { n 10 lt { chunks n get /n n 1 add def } { <> } ifelse } put image",
+			width: 3, height: 2, want: []color.RGBA{
+				{R:18,G:18,B:18,A:255}, {R:171,G:171,B:171,A:255}, {R:222,G:222,B:222,A:255},
+				{R:8,G:8,B:8,A:255}, {R:69,G:69,B:69,A:255}, {R:120,G:120,B:120,A:255},
+			},
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
