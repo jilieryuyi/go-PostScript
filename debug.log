@@ -6,27 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   12e9c26d9..d919c1807  main       -> origin/main
-Updating 12e9c26d9..d919c1807
+   a6a68f140..08c1c2a8d  main       -> origin/main
+Updating a6a68f140..08c1c2a8d
 Fast-forward
- DEVELOPMENT_LOG.md           | 10 ++++++
- DEVELOPMENT_PLAN.md          | 11 +++++++
- DEVELOPMENT_STATUS.md        | 11 +++++++
- vm/graphics_operator_test.go | 75 ++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 107 insertions(+)
+ DEVELOPMENT_LOG.md           | 11 +++++++++++
+ DEVELOPMENT_PLAN.md          | 11 +++++++++++
+ DEVELOPMENT_STATUS.md        | 12 ++++++++++++
+ vm/graphics_operator.go      |  8 ++++++++
+ vm/graphics_operator_test.go | 20 ++++++++++----------
+ 5 files changed, 52 insertions(+), 10 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageMaskProcedureDataSourceEmptyFirstChunkRecordsTransparentOperation|TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows|TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted|TestDeviceRGBProcedureDataSourceEmptyFirstChunkProducesTransparentImage|TestDeviceNProcedureDataSourceEmptyFirstChunkProducesTransparentImage|TestDeviceCMYKProcedureDataSourceEmptyFirstChunkProducesTransparentImage|TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd|TestImageProcedureSourceFailuresDiscardTemporaryOperands|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
---- FAIL: TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows (0.00s)
-    graphics_operator_test.go:2010: complete mask row alpha = 0; want 255
---- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted (0.00s)
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted/one_complete_row (0.00s)
-        graphics_operator_test.go:3594: operand stack depth = 1; want 0
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted/discard_incomplete_final_row (0.00s)
-        graphics_operator_test.go:3594: operand stack depth = 1; want 0
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageMaskProcedureDataSourceEmptyFirstChunkRecordsTransparentOperation|TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows|TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted|TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitRows|TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd|TestImageProcedureSourceFailuresDiscardTemporaryOperands|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestDeviceCMYKProcedureDataSourceEmptyFirstChunkProducesTransparentImage|TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows)$' -count=1 -timeout=60s =====
+--- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows (0.00s)
+    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/DeviceN_row_with_partial_following_row (0.00s)
+        graphics_operator_test.go:3683: complete 12-bit row pixel = {R:0 G:0 B:0 A:0}; want {R:0 G:128 B:0 A:255}
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	4.185s
+FAIL	github.com/jilieryuyi/go-PostScript/vm	3.371s
 FAIL
 
 ===== exit 1 =====
