@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5460 DeviceN VM isolation
+
+- The latest root `debug.log` ran `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` and failed in PNG pixel validation: actual four transparent pixels; expected two transparent, one opaque black, and one opaque green. Render exited 1 (0.136s).
+- The log did not run `TestDrawPartialDeviceNImageDecodes12BitCompleteRows`; graphics-layer behavior remains unknown.
+- Added `TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow` to `vm/graphics_operator_test.go`. It executes the exact DeviceN ImageType 1 procedure used by the failing EPS, then checks both the graphics surface and retained image snapshot for one complete decoded row and one transparent row.
+- No production code was changed: the outstanding evidence must distinguish VM continuation/descriptor capture from the graphics decoder itself.
+- Next focused command: `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5459 DeviceN isolation test result unavailable
 
 - Read the only root `debug.log`. It shows `git pull` fast-forwarded the checkout to `873f2648a`, then the shell step exited 1. There is no Go test command or test output in the log.
