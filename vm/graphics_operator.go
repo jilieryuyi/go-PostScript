@@ -1811,8 +1811,8 @@ func operatorColorImage(context *ExecutionContext) error {
 		return postScriptLanguageError(ErrTypeCheck, "malformed colorimage operands")
 	}
 	if width <= 0 || height <= 0 || width > int64(^uint(0)>>1) || height > int64(^uint(0)>>1) ||
-		(bits != 1 && bits != 2 && bits != 4 && bits != 8) || components != 3 {
-		return postScriptLanguageError(ErrRangeCheck, "colorimage supports positive dimensions, 1-, 2-, 4-, or 8-bit samples, and three components")
+		(bits != 1 && bits != 2 && bits != 4 && bits != 8 && bits != 12) || components != 3 {
+		return postScriptLanguageError(ErrRangeCheck, "colorimage supports positive dimensions, 1-, 2-, 4-, 8-, or 12-bit samples, and three components")
 	}
 	if width > raster.DefaultMaxPixels/height {
 		return postScriptLanguageError(ErrLimitCheck, "colorimage dimensions exceed the raster pixel limit")
@@ -1965,7 +1965,7 @@ func stackValueAt(stack *OperandStack, depth int) psobject.Object {
 // interleaveColorImagePlanes packs three independently byte-aligned component
 // planes into the interleaved RGB sample layout consumed by the graphics layer.
 func interleaveColorImagePlanes(width, height, bits int, planes [3][]byte) ([]byte, error) {
-	if width <= 0 || height <= 0 || bits != 1 && bits != 2 && bits != 4 && bits != 8 {
+	if width <= 0 || height <= 0 || bits != 1 && bits != 2 && bits != 4 && bits != 8 && bits != 12 {
 		return nil, postScriptLanguageError(ErrRangeCheck, "invalid planar colorimage dimensions or bit depth")
 	}
 	planeRowBytes64 := (int64(width)*int64(bits) + 7) / 8
