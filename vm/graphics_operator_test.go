@@ -1997,7 +1997,7 @@ func TestImageMaskProcedureDataSourceEmptyFirstChunkRecordsTransparentOperation(
 }
 
 func TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows(t *testing.T) {
-	surface, err := raster.NewSurface(test.width, test.height)
+	surface, err := raster.NewSurface(1, 2)
 	if err != nil { t.Fatal(err) }
 	state, err := graphics.NewState(surface)
 	if err != nil { t.Fatal(err) }
@@ -3381,7 +3381,7 @@ func TestImageOperatorSupportsTwelveBitSamples(t *testing.T) {
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			surface, err := raster.NewSurface(1, 2)
+			surface, err := raster.NewSurface(test.width, test.height)
 			if err != nil { t.Fatal(err) }
 			state, err := graphics.NewState(surface)
 			if err != nil { t.Fatal(err) }
