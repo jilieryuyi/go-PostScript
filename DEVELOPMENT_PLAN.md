@@ -1,3 +1,12 @@
+## Increment 5472 — audit DeviceN distinct-sample test validation
+
+- [x] Read root `debug.log`; checkout pulled through `626b34c`, which contains the new DeviceN test.
+- [x] Identify the actual executed command: the log reran `TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends` (2.361s, exit 0).
+- [x] Do not misattribute that RGB pass to DeviceN; no DeviceN distinct-sample test result appears in this log.
+- [ ] Run the focused DeviceN distinct-sample test on the current checkout.
+- **Status: DEVICE N TEST COMMITTED; VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5471 — distinct-sample 12-bit DeviceN multi-pixel regression
 
 - [x] Verify Increment 5470 from root `debug.log`: the RGB distinct-sample 2×2 cross-backend test passed (2.403s, exit 0).
