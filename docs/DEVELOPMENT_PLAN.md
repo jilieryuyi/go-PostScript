@@ -14162,3 +14162,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Construct the `noaccess` component procedure through an explicit array `put`, ensuring the array retains exactly three component sources.
 - [x] Re-run the focused render EOF and VM malformed-source tests successfully (render 2.692s; vm 2.769s; both exit 0).
 - **Status: FIXTURE CORRECTIONS VERIFIED BY LOCAL TESTS.**
+
+
+## Increment 5360 — preserve Decode and Interpolate for planar sources
+
+- [x] Add a VM regression combining a procedure-backed middle DeviceRGB plane with string-backed outer planes.
+- [x] Verify component-wise Decode mapping in the rendered surface and immutable image-operation snapshot.
+- [x] Verify `/Interpolate true` survives the execution-stack continuation and is retained by the image operation.
+- [ ] Run the focused VM regression on this exact revision.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
