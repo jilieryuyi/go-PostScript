@@ -7400,3 +7400,71 @@ func TestColorImageOperatorPlanarProcedureSourcesStreamTwoAndFourBitRows(t *test
 		})
 	}
 }
+
+
+func TestColorImageOperatorPlanarProcedureCancellationDuringSubBytePlaneRestoresStacks(t *testing.T) {
+	// A 5-pixel row at 2 bits per sample occupies two bytes. The procedure
+	// returns one byte per invocation, so cancellation after the first chunk
+	// leaves a partially accumulated row in the red component plane.
+	source := "5 2 2 [1 0 0 1 0 0] { <ff> } <00> <00> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 10 {
+		t.Fatalf("top-level program object count = %d; want 10", got)
+	}
+
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(32, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The first one-byte procedure result is consumed, then cancellation is
+	// observed before the procedure runs again to complete the sub-byte plane.
+	cancelContext := newCancelAfterContextErrCalls(14)
+	if err := interpreter.ExecuteWithOptions(program, ExecuteOptions{Context: cancelContext}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("execute cancelled sub-byte planar source = %v; want context.Canceled", err)
+	}
+	if got := cancelContext.calls; got != 14 {
+		t.Fatalf("context cancellation checks = %d; want 14 (after first partial-plane chunk)", got)
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after cancelled sub-byte plane = %d; want caller boundary 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after cancelled sub-byte plane = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after cancelled partial plane = %d; want 0", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 5; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("pixel after cancelled partial plane at (%d,%d) = %+v; want unchanged transparent pixel", x, y, got)
+			}
+		}
+	}
+}
