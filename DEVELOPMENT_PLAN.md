@@ -15895,3 +15895,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the affected 12-bit multicomponent premature-end and Decode regressions, including operand-stack cleanup.
 - **Status: TEST FIXTURES CORRECTED / LOCAL VALIDATION PENDING.** This increment corrects procedure-call semantics in tests; it does not change renderer behavior.
 - **Next:** Validate the focused 12-bit matrix; then resume successful planar colorimage continuation coverage.
+
+
+## Increment 5398 — correct 12-bit DeviceN Decode expectation
+
+- [x] Read the newest root `debug.log`: the focused VM batch still reports the DeviceN complete-row pixel as green 255, while the fixture expected green 128.
+- [x] Re-evaluate the fixture's packed 12-bit samples: the first complete pixel contains DeviceN components `0x800` and `0xfff`; with Decode `[0 1 0 1]`, the second component maps to 1.0 and the tint transform emits green 255.
+- [x] Correct the single-pixel DeviceN expected value to opaque green 255, consistent with the neighboring two-pixel DeviceN Decode regression.
+- [ ] Run the focused 12-bit multicomponent premature-end and DeviceN Decode tests.
+- **Status: TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.** No production renderer change is made.
+- **Next:** Validate the 12-bit matrix; then continue planar colorimage procedure-source success-path coverage.
