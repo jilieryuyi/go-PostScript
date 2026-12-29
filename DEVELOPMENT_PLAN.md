@@ -2,8 +2,8 @@
 
 - [x] Verify Increment 5437's six mixed-source combinations from root `debug.log` (PNG and PDF, render 0.231s).
 - [x] Extend every mixed-source case with JPEG decode/dimension checks and exact SVG embedded-PNG pixel checks.
-- [ ] Run the focused mixed-source regression and inspect root `debug*.log`.
-- **Status: CROSS-BACKEND COVERAGE EXTENDED / LOCAL VALIDATION PENDING.**
+- [x] Verify all six mixed-source combinations across PNG, JPEG, SVG, and PDF from root `debug.log` (render, 0.237s).
+- **Status: VERIFIED — six mixed-source combinations passed four-backend checks (render, 0.237s).**
 - **Next:** verify all six mixed-source combinations across PNG, JPEG, SVG, and PDF.
 
 ## Increment 5437 — mixed direct-string and procedure-backed 12-bit planar sources
