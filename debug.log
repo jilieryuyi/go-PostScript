@@ -5,11 +5,24 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   fe1fd6fc9..0596d9463  main       -> origin/main
+Updating fe1fd6fc9..0596d9463
+Fast-forward
+ DEVELOPMENT_LOG.md               |  15 ++++
+ DEVELOPMENT_PLAN.md              |  16 ++++-
+ DEVELOPMENT_STATUS.md            |  20 ++++--
+ render/colorimage_render_test.go | 143 +++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 185 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.401s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.045s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	1.105s
 
 ===== exit 0 =====
