@@ -8560,3 +8560,60 @@ func TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows(t *
 		t.Fatalf("image operations = %d; want 1", len(operations))
 	}
 }
+
+// TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows
+// verifies planar colorimage keeps rows complete in every component plane
+// when one procedure ends after returning a fragment of the next row.
+func TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	// Each 1-pixel 12-bit component row is two bytes. Red supplies one
+	// complete row plus one byte of the next row, then explicitly signals EOF.
+	// Green and blue contain both rows; only their common complete row may draw.
+	source := "/redChunks [ <12> <30> <56> <> ] def /redIndex 0 def " +
+		"1 2 12 [1 0 0 1 0 0] " +
+		"{ redChunks redIndex get /redIndex redIndex 1 add def } " +
+		"<45607890> <7890abcd> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute planar 12-bit colorimage with truncated red plane: %v", err)
+	}
+
+	want := []color.RGBA{{R: 18, G: 69, B: 120, A: 255}, {A: 0}}
+	for y, expected := range want {
+		if got := surface.RGBA().RGBAAt(0, y); got != expected {
+			t.Errorf("pixel (0,%d) = %+v; want %+v", y, got, expected)
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+	}
+	if operations := state.ImageOperations(); len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+}
