@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a808ae869..36bb6b6f7  main       -> origin/main
-Updating a808ae869..36bb6b6f7
+   c2d78464e..bd9dea439  main       -> origin/main
+Updating c2d78464e..bd9dea439
 Fast-forward
- DEVELOPMENT_LOG.md           |  16 ++++++
- DEVELOPMENT_PLAN.md          |  17 ++++++
- DEVELOPMENT_STATUS.md        |  16 ++++++
- vm/graphics_operator_test.go | 120 +++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 169 insertions(+)
+ DEVELOPMENT_LOG.md           |  8 ++++++
+ DEVELOPMENT_PLAN.md          | 10 +++++++
+ DEVELOPMENT_STATUS.md        |  8 ++++++
+ vm/graphics_operator_test.go | 63 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 89 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks|TestColorImageOperatorPlanarProcedureContextCancellationRestoresStacks|TestColorImageOperatorPlanarProcedureCancellationAfterChunkConsumptionRestoresStacks|TestColorImageOperatorPlanarProcedureExecStackOverflowIsAtomic|TestColorImageOperatorPlanarProcedureFailuresRestoreStacks|TestColorImageOperatorPlanarProcedureSourcesMixWithStringPlanes|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.452s
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.299s
 
 ===== exit 0 =====
