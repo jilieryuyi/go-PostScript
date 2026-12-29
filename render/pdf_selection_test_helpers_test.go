@@ -198,9 +198,11 @@ func TestOrderedPDFPagesForSelectionPreservesOrderAndCanonicalSampleLifetime(t *
 	}
 	set := newPDFPageImageSampleSet()
 	for _, pageIndex := range []int{1, 3} {
-		if err := set.sharePageContext(nil, &captured[pageIndex]); err != nil {
+		page := captured[pageIndex]
+		if err := set.sharePageContext(nil, &page); err != nil {
 			t.Fatalf("share selected page %d samples: %v", pageIndex+1, err)
 		}
+		captured[pageIndex] = page
 	}
 	if &captured[1].images[0].RGB[0] != &captured[3].images[0].RGB[0] {
 		t.Fatal("equal selected-page image samples were not canonicalized")

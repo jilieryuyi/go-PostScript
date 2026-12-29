@@ -4773,9 +4773,50 @@ func TestRenderPDFMultipageXrefOffsetsPointToObjects(t *testing.T) {
 // selected DeviceRGB image dictionary and decodes that exact object. It avoids
 // accidentally pairing an image with an unrelated soft mask elsewhere in a
 // PDF containing multiple image XObjects.
+func validateStreamLength(body []byte) error {
+	lengthAt := bytes.Index(body, []byte("/Length"))
+	if lengthAt < 0 {
+		return ErrInvalidOptions
+	}
+	valueAt := lengthAt + len("/Length")
+	for valueAt < len(body) && (body[valueAt] == ' ' || body[valueAt] == '\t' || body[valueAt] == '\r' || body[valueAt] == '\n') {
+		valueAt++
+	}
+	var declared int
+	if n, err := fmt.Sscanf(string(body[valueAt:]), "%d", &declared); err != nil || n != 1 || declared < 0 {
+		return ErrInvalidOptions
+	}
+	streamAt := bytes.Index(body[valueAt:], []byte("stream"))
+	if streamAt < 0 {
+		return ErrInvalidOptions
+	}
+	streamAt += valueAt + len("stream")
+	if streamAt < len(body) && body[streamAt] == '\r' {
+		streamAt++
+		if streamAt < len(body) && body[streamAt] == '\n' {
+			streamAt++
+		}
+	} else if streamAt < len(body) && body[streamAt] == '\n' {
+		streamAt++
+	} else {
+		return ErrInvalidOptions
+	}
+	end := streamAt + declared
+	if end < streamAt || end > len(body) {
+		return ErrInvalidOptions
+	}
+	remainder := body[end:]
+	if bytes.HasPrefix(remainder, []byte("\r\nendstream")) ||
+		bytes.HasPrefix(remainder, []byte("\nendstream")) ||
+		bytes.HasPrefix(remainder, []byte("\rendstream")) {
+		return nil
+	}
+	return ErrInvalidOptions
+}
+
 func decodePDFImageAndSoftMaskSamples(t *testing.T, pdf []byte, wantRGB []byte) ([]byte, []byte) {
 	t.Helper()
-	const colorMarker = []byte("/ColorSpace /DeviceRGB")
+	colorMarker := []byte("/ColorSpace /DeviceRGB")
 	for searchFrom := 0; ; {
 		relative := bytes.Index(pdf[searchFrom:], colorMarker)
 		if relative < 0 {
@@ -16536,10 +16577,10 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 	if thirdMask <= 0 || thirdMask == firstMask {
 		t.Fatalf("different-dimension soft-mask object = %d; want a distinct positive object from %d", thirdMask, firstMask)
 	}
-	if body := objectBody(firstImage); countPDFDictionaryKeys(body, "Interpolate") != 0 {
+	if body := objectBody(firstImage); countPDFDictionaryKeys([]byte(body), "Interpolate") != 0 {
 		t.Errorf("non-interpolated image unexpectedly has /Interpolate: %s", body)
 	}
-	if body := objectBody(secondImage); !pdfDictionaryEntryMatches(body, "Interpolate", []string{"true"}) {
+	if body := objectBody(secondImage); !pdfDictionaryEntryMatches([]byte(body), "Interpolate", []string{"true"}) {
 		t.Errorf("interpolated image does not preserve /Interpolate true: %s", body)
 	}
 	if got := bytes.Count(output, []byte(fmt.Sprintf("%d 0 obj\n", firstImage))); got != 1 {
@@ -16587,9 +16628,9 @@ func TestBuildVectorPagesPDFSharesSoftMasksAcrossDistinctImages(t *testing.T) {
 		thirdMask: {"1", "2"},
 	} {
 		maskBody := objectBody(object)
-		if !pdfDictionaryEntryMatches(maskBody, "Width", []string{dimensions[0]}) ||
-			!pdfDictionaryEntryMatches(maskBody, "Height", []string{dimensions[1]}) ||
-			!pdfDictionaryEntryMatches(maskBody, "ColorSpace", []string{"/DeviceGray"}) {
+		if !pdfDictionaryEntryMatches([]byte(maskBody), "Width", []string{dimensions[0]}) ||
+			!pdfDictionaryEntryMatches([]byte(maskBody), "Height", []string{dimensions[1]}) ||
+			!pdfDictionaryEntryMatches([]byte(maskBody), "ColorSpace", []string{"/DeviceGray"}) {
 			t.Errorf("soft-mask object %d has incorrect geometry or color space: %s", object, maskBody)
 		}
 		if err := validateStreamLength([]byte(maskBody)); err != nil {
@@ -22305,7 +22346,7 @@ func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
 
 // TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages verifies
 // that mask deduplication is independent of the associated color image payload.
-func TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages(t *testing.T) {
+func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
 			content: []byte("/RGBImage Do\n"),

@@ -1,3 +1,14 @@
+## Increment 5370 — clear render test compilation blockers
+
+- [x] Read the newest root `debug.log`; it tests commit `200a697` and reports multiple render compilation errors plus VM runtime regressions and a 60-second nested-`forall` timeout.
+- [x] Replace the invalid byte-slice constant with a local variable and align PDF dictionary helper calls with their `[]byte` parameter types.
+- [x] Add a focused test helper that verifies a stream's declared `/Length` against its payload terminator.
+- [x] Give the second RGB/Gray shared-soft-mask regression a unique test name instead of redeclaring an existing test.
+- [x] Avoid taking the address of a map index by copying, updating, and writing back the selected page record.
+- [ ] Re-run focused render compilation/tests and investigate the separately reported VM image/color regressions and nested-`forall` timeout; local execution is unavailable in this GitHub editing environment.
+- **Status: SOURCE FIXES COMMITTED / LOCAL VALIDATION PENDING.** The supplied log reports failures; no test pass is claimed.
+- **Next:** Run `go test ./render -count=1` to confirm render compilation and surface any remaining render test failures.
+
 ## Increment 5369 — repair focused render and VM test compilation failures
 
 - [x] Read the latest root `debug.log`; it records the focused `go test ./render ./vm -count=1 -timeout=60s` run against `ec1d9a3` and reports a render parser error plus two VM test call-signature errors.
