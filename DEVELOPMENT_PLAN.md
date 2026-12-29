@@ -1,3 +1,12 @@
+## Increment 5404 — planar colorimage continuation cancellation cleanup
+
+- [x] Re-read the root debug.log: it pulled commit 69c3d80e, but its test command omitted `TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks`; therefore Increment 5403 remains unverified by that log despite the package test command passing for the older cases.
+- [x] Add deterministic cancellation coverage after the planar image-source procedure has been scheduled and its first literal has executed. The context cancels before the next procedure object, leaving a temporary operand above the continuation's caller boundary.
+- [x] Assert `context.Canceled`, the exact cancellation-check boundary, operand/execution stack cleanup, context execution-stack restoration, and no image/raster side effects.
+- [ ] Run the Increment 5403 budget regression and Increment 5404 cancellation regression together with the planar admission/failure cases.
+- **Status: CANCELLATION REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** The latest debug.log does not execute either newly added regression.
+- **Next:** Validate both interruption paths; if they pass, add a multi-chunk cancellation case to verify cleanup after a returned source chunk has been consumed.
+
 ## Increment 5403 — planar colorimage continuation budget cleanup
 
 - [x] Read the latest root debug.log: after pulling commit 5fbc42e9, the Increment 5402 execution-stack admission regression and adjacent planar failure/mixed-source tests pass (vm, 3.408s).

@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5404: planar colorimage continuation cancellation cleanup
+
+- Read the latest root debug.log. It pulls 69c3d80e and reports a passing VM test command, but that command lists the Increment 5402 admission/failure/mixed-source tests only. It omits the Increment 5403 budget regression, so no pass is claimed for Increment 5403.
+- Added deterministic cancellation coverage after the planar source procedure is scheduled and its first literal has executed. Cancellation occurs before the next procedure object, when a temporary operand must be discarded to the continuation's caller boundary.
+- Assertions cover context.Canceled, the exact cancellation-check boundary, operand/execution stack cleanup, context stack restoration, and absence of image/raster side effects.
+- Neither Increment 5403 nor Increment 5404 has local Go validation evidence yet.
+- **Next:** Run both interruption regressions with planar admission/failure tests, then cover cancellation after a returned source chunk.
+
 ## 2026-12-29 — Increment 5403: planar colorimage continuation budget cleanup
 
 - Read root debug.log: it pulled commit 5fbc42e9 and reports the Increment 5402 bounded execution-stack admission test plus the adjacent planar failure/mixed-source tests passing (ok .../vm 3.408s).

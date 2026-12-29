@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"context"
 	"errors"
 	"fmt"
 	"image"
@@ -8,6 +9,7 @@ import (
 	"math"
 	"reflect"
 	"testing"
+	"time"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
 	"github.com/jilieryuyi/go-PostScript/object"
@@ -6927,6 +6929,93 @@ func TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks(t *testing
 	}
 	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
 		t.Fatalf("pixel after aborted continuation = %+v; want unchanged transparent pixel", got)
+	}
+}
+
+
+type cancelAfterContextErrCalls struct {
+	calls     int
+	cancelAt  int
+	done      chan struct{}
+	cancelled bool
+}
+
+func newCancelAfterContextErrCalls(cancelAt int) *cancelAfterContextErrCalls {
+	return &cancelAfterContextErrCalls{cancelAt: cancelAt, done: make(chan struct{})}
+}
+
+func (c *cancelAfterContextErrCalls) Deadline() (time.Time, bool) { return time.Time{}, false }
+func (c *cancelAfterContextErrCalls) Done() <-chan struct{}       { return c.done }
+func (c *cancelAfterContextErrCalls) Value(any) any               { return nil }
+func (c *cancelAfterContextErrCalls) Err() error {
+	c.calls++
+	if !c.cancelled && c.calls >= c.cancelAt {
+		close(c.done)
+		c.cancelled = true
+	}
+	if c.cancelled {
+		return context.Canceled
+	}
+	return nil
+}
+
+func TestColorImageOperatorPlanarProcedureContextCancellationRestoresStacks(t *testing.T) {
+	// Execute checks cancellation once on entry and once before each object.
+	// Ten top-level objects schedule the continuation; call 12 admits the
+	// first procedure literal, and call 13 cancels before the next one.
+	source := "1 1 8 [1 0 0 1 0 0] { 123 456 0 0 0 0 0 0 0 0 } <00> <00> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 10 {
+		t.Fatalf("top-level program object count = %d; want 10", got)
+	}
+
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(32, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	cancelContext := newCancelAfterContextErrCalls(13)
+	if err := interpreter.ExecuteWithOptions(program, ExecuteOptions{Context: cancelContext}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("execute cancelled planar source procedure = %v; want context.Canceled", err)
+	}
+	if got := cancelContext.calls; got != 13 {
+		t.Fatalf("context cancellation checks = %d; want 13 (after first procedure literal)", got)
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after cancelled continuation = %d; want caller boundary 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after cancelled continuation = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after cancelled continuation = %d; want 0", len(operations))
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel after cancelled continuation = %+v; want unchanged transparent pixel", got)
 	}
 }
 

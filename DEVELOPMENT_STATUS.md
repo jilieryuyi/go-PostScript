@@ -1,3 +1,11 @@
+## Increment 5404 — planar colorimage continuation cancellation cleanup
+
+- Added a deterministic `context.Context` test double that cancels after the first object of the scheduled source procedure has executed, leaving a temporary operand above the image continuation's saved caller depth.
+- The regression asserts context.Canceled, exact cancellation-check placement, operand and execution stack cleanup, restoration of the context execution-stack pointer, and no image operation or pixel mutation.
+- The latest root debug.log pulls commit 69c3d80e but does not include either the Increment 5403 budget test or this new cancellation test. Both remain unverified.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Run both interruption regressions with planar admission and failure cleanup tests; then cover cancellation after a returned source chunk.
+
 ## Increment 5403 — planar colorimage continuation budget cleanup
 
 - Added a bounded-budget VM regression that exhausts execution after the first procedure object has run but before the pending image-source continuation resumes.
