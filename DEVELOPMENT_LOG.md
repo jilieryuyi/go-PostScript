@@ -1,3 +1,10 @@
+
+## 2026-12-29 — Increment 5436 fixture correction
+
+- Latest root `debug.log` shows the focused test failed during package build, before execution: `fmt.Sprintf format %! has unknown verb !` at `render/colorimage_render_test.go:1419`.
+- Corrected the PostScript EPS header in the `fmt.Sprintf` format string from `%!PS` to `%%!PS`, so generated input retains `%!PS` without fmt treating `%!` as a directive.
+- Fix commit: `21fd53a99d5032ae80850ebed39bf5e288cc2227`.
+- Focused rerun remains pending; no passing result is claimed.
 ## 2026-12-29 — Increment 5435: chunky 12-bit procedure-backed image chunks\n\n- Root `debug.log` confirms Increment 5434's inline-data chunky 12-bit regression passed across PNG, JPEG, SVG, and PDF (render, 0.346s).\n- Added a procedure-backed variant that returns the packed image one byte per invocation, stressing continuation across 12-bit sample and scanline boundaries.\n- Test commit: `fe0c5ce96e309b7b98212ab36392c4b07b1f845e`; focused local validation is pending.\n\n- Verified Increment 5433 from root `debug.log`: the focused VM test passed (2.753s) and the planar 12-bit cross-backend render test passed (0.210s).\n- Added `TestRenderEPSChunkyColorImage12BitAcrossBackends` for a 3×2 chunky RGB EPS image. Samples are packed high-bit-first with independently byte-aligned rows; PNG/SVG pixels and PDF RGB samples are checked exactly, and JPEG dimensions are checked.\n- Test commit: `904b3bf837c4834c26f3265dff2270b67d316261`; focused local validation pending.\n\n## 2026-12-29 — Increment 5433: enable 12-bit colorimage
 
 - The latest root `debug.log` shows the VM focused test passed (0.726s), but the render test repeated the earlier one-level failures. Re-fetching the test source revealed the prior fixture correction was not present in the target test function.
