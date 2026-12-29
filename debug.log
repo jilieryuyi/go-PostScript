@@ -6,25 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6ffcb7c40..64f6c2d3c  main       -> origin/main
-Updating 6ffcb7c40..64f6c2d3c
+   519c8ceeb..5db3aff75  main       -> origin/main
+Updating 519c8ceeb..5db3aff75
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5368.md |  8 ++++++--
- docs/DEVELOPMENT_INCREMENT_5369.md | 20 ++++++++++++++++++++
- docs/DEVELOPMENT_PLAN.md           | 13 +++++++++++--
+ docs/DEVELOPMENT_INCREMENT_5369.md |  6 +++---
+ docs/DEVELOPMENT_INCREMENT_5370.md | 20 ++++++++++++++++++++
+ docs/DEVELOPMENT_PLAN.md           | 20 +++++++++++++-------
  docs/DEVELOPMENT_STATUS.md         |  9 ++++++++-
  vm/graphics_operator_test.go       |  8 ++++++++
- 5 files changed, 53 insertions(+), 5 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5369.md
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.780s
+ 5 files changed, 52 insertions(+), 11 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5370.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.339s
+--- FAIL: TestImageDictionarySupportsTwelveBitSamples (0.01s)
+    --- FAIL: TestImageDictionarySupportsTwelveBitSamples/DeviceRGB_procedure_source_aligns_12-bit_component_rows_across_single-byte_chunks (0.00s)
+        graphics_operator_test.go:3510: pixel (0,0) = {R:18 G:171 B:222 A:255}; want {R:18 G:171 B:255 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	3.396s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
