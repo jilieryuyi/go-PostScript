@@ -6,338 +6,45 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   db3f371ce..c95069e23  main       -> origin/main
-Updating db3f371ce..c95069e23
+   59257bb13..008b15845  main       -> origin/main
+Updating 59257bb13..008b15845
 Fast-forward
- DEVELOPMENT_PLAN.md          |  11 ++++
- graphics/devicen_test.go     |   2 +-
- render/pdf.go                | 138 ++++++++++++++++++++++++++++++++++++++++++-
- render/render_test.go        |   4 +-
- vm/graphics_operator_test.go |   4 +-
- 5 files changed, 153 insertions(+), 6 deletions(-)
+ DEVELOPMENT_PLAN.md   | 10 ++++++++++
+ render/render_test.go |  2 +-
+ vm/execution.go       |  8 ++++----
+ 3 files changed, 15 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -count=1 -timeout=60s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render ./vm -count=1 -timeout=60s =====
 # github.com/jilieryuyi/go-PostScript/render
-render\render_test.go:14759:3: string literal not terminated
-FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./graphics -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/vm
-# [github.com/jilieryuyi/go-PostScript/vm]
-vm\graphics_operator.go:196:81: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:241:98: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:275:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:314:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:327:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:329:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:368:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:372:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:379:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:414:92: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:442:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:479:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:498:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:505:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:521:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:676:65: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:680:101: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:702:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:732:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:738:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:774:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:779:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:784:51: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:788:51: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:798:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:802:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:808:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:810:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:952:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:956:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1039:103: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1078:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1179:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1204:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1219:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1237:95: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1252:99: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1275:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1290:98: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1372:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1382:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1404:56: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1407:56: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1410:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1414:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1435:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1440:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1456:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1472:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1479:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1492:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1503:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1509:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1556:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1605:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1672:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1750:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1756:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1857:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1866:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1902:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1943:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2167:59: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2187:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2199:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2203:106: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2212:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2234:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2249:153: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2255:155: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2265:73: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2281:57: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2308:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2344:149: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2362:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2392:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2402:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2426:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2460:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2470:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2495:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2563:59: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2571:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2581:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2637:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2688:77: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2698:73: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2724:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2740:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2766:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2805:85: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2807:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2808:94: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2809:93: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2811:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2868:65: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2901:65: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2941:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2967:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2973:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2975:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3001:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3046:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3052:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3054:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3076:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3112:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3118:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3120:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3146:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3160:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3196:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3199:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3201:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3236:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3244:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3249:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3277:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3282:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3303:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3309:81: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3314:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4497:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4503:51: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4591:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4600:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4628:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4631:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4713:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4724:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-FAIL	github.com/jilieryuyi/go-PostScript/vm [build failed]
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.982s
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./parser -count=1 -timeout=60s =====
---- FAIL: TestParseSourcePublicDomainSimpleEPSCorpus (0.00s)
-    parser_test.go:50458: test-simple.eps size = 195, want 183 bytes
---- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.01s)
-    parser_test.go:50627: testdata/postscript/doretree.ps size = 139796, manifest says 137311
-    parser_test.go:50633: testdata/postscript/doretree.ps Git blob SHA-1 = b4f6f5ea176286a5dc3636116743c2aa360874d0, manifest says 63933953385db0083af8860ea06d2b2792efcb4b
-    parser_test.go:50627: testdata/postscript/test-simple.eps size = 195, manifest says 183
-    parser_test.go:50633: testdata/postscript/test-simple.eps Git blob SHA-1 = 9c822792a477450ffdc94030ec1ad877b3cf9290, manifest says 10a06d16543b3f94677b838947a99554b391cb0e
-    parser_test.go:50627: testdata/postscript/multipage.ps size = 306, manifest says 293
-    parser_test.go:50633: testdata/postscript/multipage.ps Git blob SHA-1 = 33a129fa1016f6c657fd829548ceca80360dec9b, manifest says bf17e5d0a491322ee775147d0170b8140cfefea0
-    parser_test.go:50627: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348
-    parser_test.go:50633: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	2.754s
-FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./... -count=1 -timeout=300s =====
-# github.com/jilieryuyi/go-PostScript/render
-render\render_test.go:14759:3: string literal not terminated
+render\render_test.go:15331:34: string literal not terminated
 FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
 # github.com/jilieryuyi/go-PostScript/vm
-# [github.com/jilieryuyi/go-PostScript/vm]
-vm\graphics_operator.go:196:81: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:241:98: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:275:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:314:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:327:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:329:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:368:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:372:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:379:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:414:92: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:442:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:479:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:498:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:505:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:521:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:676:65: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:680:101: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:702:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:732:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:738:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:774:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:779:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:784:51: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:788:51: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:798:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:802:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:808:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:810:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:952:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:956:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1039:103: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1078:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1179:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1204:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1219:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1237:95: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1252:99: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1275:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1290:98: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1372:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1382:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1404:56: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1407:56: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1410:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1414:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1435:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1440:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1456:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1472:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1479:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1492:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1503:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1509:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1556:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1605:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1672:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1750:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1756:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1857:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1866:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1902:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:1943:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2167:59: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2187:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2199:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2203:106: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2212:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2234:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2249:153: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2255:155: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2265:73: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2281:57: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2308:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2344:149: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2362:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2392:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2402:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2426:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2460:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2470:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2495:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2563:59: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2571:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2581:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2637:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2688:77: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2698:73: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2724:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2740:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2766:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2805:85: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2807:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2808:94: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2809:93: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2811:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2868:65: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2901:65: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2941:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2967:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2973:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:2975:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3001:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3046:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3052:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3054:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3076:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3112:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3118:50: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3120:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3146:68: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3160:67: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3196:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3199:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3201:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3236:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3244:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3249:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3277:72: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3282:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3303:58: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3309:81: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\graphics_operator.go:3314:55: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4497:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4503:51: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4591:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4600:52: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4628:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4631:49: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4713:48: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-vm\operator.go:4724:54: non-constant format string in call to github.com/jilieryuyi/go-PostScript/vm.postScriptLanguageError
-ok  	github.com/jilieryuyi/go-PostScript/cmd/gops	6.445s
-ok  	github.com/jilieryuyi/go-PostScript/document	1.626s
-ok  	github.com/jilieryuyi/go-PostScript/graphics	1.864s
-ok  	github.com/jilieryuyi/go-PostScript/lexer	65.716s
-ok  	github.com/jilieryuyi/go-PostScript/object	5.959s
---- FAIL: TestParseSourcePublicDomainSimpleEPSCorpus (0.01s)
-    parser_test.go:50458: test-simple.eps size = 195, want 183 bytes
---- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.04s)
-    parser_test.go:50627: testdata/postscript/doretree.ps size = 139796, manifest says 137311
-    parser_test.go:50633: testdata/postscript/doretree.ps Git blob SHA-1 = b4f6f5ea176286a5dc3636116743c2aa360874d0, manifest says 63933953385db0083af8860ea06d2b2792efcb4b
-    parser_test.go:50627: testdata/postscript/test-simple.eps size = 195, manifest says 183
-    parser_test.go:50633: testdata/postscript/test-simple.eps Git blob SHA-1 = 9c822792a477450ffdc94030ec1ad877b3cf9290, manifest says 10a06d16543b3f94677b838947a99554b391cb0e
-    parser_test.go:50627: testdata/postscript/multipage.ps size = 306, manifest says 293
-    parser_test.go:50633: testdata/postscript/multipage.ps Git blob SHA-1 = 33a129fa1016f6c657fd829548ceca80360dec9b, manifest says bf17e5d0a491322ee775147d0170b8140cfefea0
-    parser_test.go:50627: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348
-    parser_test.go:50633: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	8.138s
-ok  	github.com/jilieryuyi/go-PostScript/raster	1.485s
+vm\operator.go:2539:111: too many arguments in call to postScriptLanguageError
+	have (error, string, int64)
+	want (error, string)
+vm\operator.go:2599:129: too many arguments in call to postScriptLanguageError
+	have (error, string, int, int)
+	want (error, string)
+vm\operator.go:2628:121: too many arguments in call to postScriptLanguageError
+	have (error, string, int, int)
+	want (error, string)
+vm\operator.go:2662:111: too many arguments in call to postScriptLanguageError
+	have (error, string, int64)
+	want (error, string)
+vm\operator.go:2693:110: too many arguments in call to postScriptLanguageError
+	have (error, string, int64)
+	want (error, string)
+vm\operator.go:5087:107: too many arguments in call to postScriptLanguageErrorWithCause
+	have (error, error, string, error)
+	want (error, error, string)
+vm\operator.go:5280:104: too many arguments in call to postScriptLanguageErrorWithCause
+	have (error, error, string, error)
+	want (error, error, string)
+vm\operator.go:5378:102: too many arguments in call to postScriptLanguageErrorWithCause
+	have (error, error, string, error)
+	want (error, error, string)
 FAIL	github.com/jilieryuyi/go-PostScript/vm [build failed]
 FAIL
 
