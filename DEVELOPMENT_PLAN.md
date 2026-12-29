@@ -1,3 +1,13 @@
+## Increment 5365 — repair Go test blockers reported by local debug log
+
+- [x] Close the preceding multi-page PDF regression test before the following EPS test declaration; the missing brace prevented the entire `render` package from parsing.
+- [x] Replace two stale `ErrUndefined` references in restricted DeviceN TintTransform validation with the VM's declared `ErrUndefinedName` category.
+- [x] Make the two Separation graphics-state regressions perform a paint operation before asserting raster pixels; `setcolor` updates current paint state and does not itself paint the surface.
+- [x] Inspect the corpus mismatch against the tracked `main` fixtures: the repository's `testdata/postscript/manifest.json` and fixture blobs retain the expected byte counts and Git blob IDs. The debug log's local sizes/hashes therefore indicate a divergent local fixture copy, not a manifest change in `main`.
+- [ ] Run the focused render, VM, graphics, and parser Go tests locally; confirm the parser fixture files are restored to the tracked repository versions before treating corpus failures as code regressions.
+- **Status: SOURCE-LEVEL FIXES COMMITTED / LOCAL VALIDATION PENDING.** The reported test log is diagnostic evidence only; no local test execution is available in the connected GitHub editing environment.
+- **Next:** Re-run the focused Go tests. Once the package blockers and fixture drift are resolved, resume the planned multi-page PDF transparent-image memory profiling and allocation benchmarks.
+
 ## Increment 5364 — selected-page transparent image sharing and exclusion
 
 - [x] Add a public `RenderPDFPageSelection` regression with identical transparent RGB image content on two selected pages and a repeated draw on one selected page.
