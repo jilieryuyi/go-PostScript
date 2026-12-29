@@ -6,22 +6,26 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d6657fcb0..fd220365d  main       -> origin/main
-Updating d6657fcb0..fd220365d
+   a3b5344ca..f99851b4d  main       -> origin/main
+Updating a3b5344ca..f99851b4d
 Fast-forward
- DEVELOPMENT_LOG.md    |  1 +
- DEVELOPMENT_PLAN.md   | 16 ++++++++--------
- DEVELOPMENT_STATUS.md |  5 +++--
- 3 files changed, 12 insertions(+), 10 deletions(-)
+ DEVELOPMENT_LOG.md               |    9 +
+ DEVELOPMENT_PLAN.md              |    9 +
+ DEVELOPMENT_STATUS.md            | 8039 +-------------------------------------
+ render/colorimage_render_test.go |  112 +
+ 4 files changed, 136 insertions(+), 8033 deletions(-)
+ create mode 100644 render/colorimage_render_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorPlanarProcedure' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	1.901s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSPlanarColorImageProcedureAcrossBackends (0.01s)
+    colorimage_render_test.go:41: PNG pixel (0,0) = {R:0 G:255 B:0 A:255}; want {R:255 G:0 B:0 A:255}
+    colorimage_render_test.go:41: PNG pixel (1,0) = {R:0 G:0 B:0 A:0}; want {R:0 G:255 B:0 A:255}
+    colorimage_render_test.go:59: JPEG red pixel = {R:76 G:202 B:76 A:255}; want red-dominant lossy sample
+    colorimage_render_test.go:62: JPEG green pixel = {R:181 G:255 B:181 A:255}; want green-dominant lossy sample
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	3.185s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorPlanarProcedureSubByteMultipleChunksOperandOverflowRestoresStacks$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.403s
-
-===== exit 0 =====
+===== exit 1 =====
