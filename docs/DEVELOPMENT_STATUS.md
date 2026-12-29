@@ -11946,3 +11946,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The ImageType 1 Decode and Interpolate settings are carried through both the all-string and procedure-backed paths.
 - Added a 12-bit mixed string/procedure EPS regression that checks PNG/SVG pixels, JPEG channel averages, and PDF RGB samples.
 - **Status: IMPLEMENTED / EXACT-REVISION TEST PENDING.**
+
+
+## Increment 5355 — ImageType 1 regression fixture correction
+
+- The latest tester run failed at the VM dictionary type boundary, before image data was decoded. Existing ImageType 1 VM regressions construct dictionaries through `dict` and `put`; the new fixture used `<< >>`, which did not yield the dictionary object expected by the current operator implementation.
+- Rewrote the fixture to use the established `12 dict` / `put` construction while retaining the mixed string/procedure planar source.
+- **Status: FIXTURE CORRECTED / EXACT-REVISION TEST PENDING.**
