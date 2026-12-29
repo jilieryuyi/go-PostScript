@@ -4817,7 +4817,7 @@ func TestSetColorUsesSelectedSeparationTintFromSource(t *testing.T) {
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
 	if err != nil { t.Fatal(err) }
-	parsed, err := parser.ParseSource([]byte("0.25 setcolor"))
+	parsed, err := parser.ParseSource([]byte("0.25 setcolor 0 0 2 2 rectfill"))
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
 	if err != nil { t.Fatal(err) }

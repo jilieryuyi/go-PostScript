@@ -2180,7 +2180,25 @@ func operatorSetColorSpace(context *ExecutionContext) error {
 	stack := context.OperandStack
 	if stack.Len() < 1 { return ErrStackUnderflow }
 	value, _ := stack.Peek(0)
-	if value.Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, "setcolorspace requires a color-space array") }
+	// Device color spaces may be selected directly by name; composite color
+	// spaces such as Separation and DeviceN use the array form below.
+	if value.Kind == psobject.NameKind || value.Kind == psobject.LiteralNameKind {
+		name, ok := value.Value.(string)
+		if !ok { return postScriptLanguageError(ErrTypeCheck, "malformed device color-space name") }
+		var space graphics.DeviceColorSpace
+		switch name {
+		case "DeviceGray": space = graphics.DeviceGrayColorSpace
+		case "DeviceRGB": space = graphics.DeviceRGBColorSpace
+		case "DeviceCMYK": space = graphics.DeviceCMYKColorSpace
+		default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported color space /%s", name))
+		}
+		state, err := graphicsState(context, "setcolorspace")
+		if err != nil { return err }
+		if err := state.SetDeviceColorSpace(space); err != nil { return postScriptLanguageError(ErrRangeCheck, err.Error()) }
+		_, _ = stack.Pop()
+		return nil
+	}
+	if value.Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, "setcolorspace requires a color-space name or array") }
 	array, ok := value.Value.(*psobject.Array)
 	if !ok || array == nil { return postScriptLanguageError(ErrTypeCheck, "malformed color-space array") }
 	entries, err := array.Values()

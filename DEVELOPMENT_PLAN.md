@@ -1,3 +1,12 @@
+## Increment 5372 — accept direct device color-space names
+
+- [x] Read the newest root `debug.log`: it fast-forwards to `3834cfed` and confirms `go test ./render -run '^$' -count=1` succeeds. The log contains no fresh VM test run, so prior VM failures are not represented as newly reproduced results.
+- [x] Fix `setcolorspace` to accept the PostScript device-space name form (`/DeviceGray`, `/DeviceRGB`, `/DeviceCMYK`) as well as the existing one-element array and composite color-space array forms. Previously a valid direct device-space name was rejected as a typecheck, blocking the 12-bit DeviceCMYK image regression before image decoding.
+- [x] Correct the Separation setcolor regression to paint after selecting the tint. `setcolor` changes the current paint color; it does not itself rasterize pixels.
+- [ ] Run focused VM tests covering direct device color-space selection, DeviceCMYK image decoding, and Separation tint application. Further image-procedure and DeviceN/forall regressions remain open and require fresh focused test output.
+- **Status: SOURCE AND REGRESSION FIXES COMMITTED / VALIDATION PENDING.** No local Go test execution was available in the connected GitHub editing environment.
+- **Next:** Run `go test ./vm -run 'TestImageDictionarySupportsDeviceCMYK|TestSetColorUsesSelectedSeparationTintFromSource|TestSeparationColorSpaceArrayAndTintProcedureFromSource' -count=1`.
+
 ## Increment 5371 — remove duplicate soft-mask regression declaration
 
 - [x] Re-read the root `debug.log` after the latest pull. The recorded test command ran after the worktree fast-forwarded to commit `7469a05`, so its failures apply to that revision.
