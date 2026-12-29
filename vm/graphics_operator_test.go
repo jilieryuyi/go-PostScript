@@ -8850,3 +8850,70 @@ dup /DataSource [<00> { <80> } <ff>] put image`)
 		t.Fatalf("snapshot pixel = %+v; want %+v", got, want)
 	}
 }
+
+func TestImageDictionaryMultipleDataSourcesRunsAllProcedurePlanesIndependently(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`/redChunks [<10> <20>] def /redIndex 0 def
+/greenChunks [<30> <40>] def /greenIndex 0 def
+/blueChunks [<50> <60>] def /blueIndex 0 def
+8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [
+	{ redChunks redIndex get /redIndex redIndex 1 add def }
+	{ greenChunks greenIndex get /greenIndex greenIndex 1 add def }
+	{ blueChunks blueIndex get /blueIndex blueIndex 1 add def }
+] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute all-procedure planar image: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+
+	want := []color.RGBA{
+		{R: 0x10, G: 0x30, B: 0x50, A: 255},
+		{R: 0x20, G: 0x40, B: 0x60, A: 255},
+	}
+	for y, expected := range want {
+		if got := surface.RGBA().RGBAAt(0, y); got != expected {
+			t.Errorf("surface pixel (0,%d) = %+v; want %+v", y, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+	}
+	for y, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(0, y); got != expected {
+			t.Errorf("snapshot pixel (0,%d) = %+v; want %+v", y, got, expected)
+		}
+	}
+}
