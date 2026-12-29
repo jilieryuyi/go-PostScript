@@ -20759,3 +20759,10 @@ The initial inventory note overstated the object package production-file count. 
 - Production code is unchanged. Focused local validation is pending; no pass is claimed.
 - **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
 
+## 2026-12-30 — Increment 5453 test fixture hardening
+
+- Reviewed the newly added DeviceN partial-row EOF test before requesting execution.
+- Removed assumptions about vertical row orientation: PNG and embedded-SVG assertions now compare exact pixel multiplicities, and PDF RGB samples accept either valid row order while still requiring the complete row and zero-filled remainder.
+- Correction commit: `6048c1a505a14e557c546a44c98f25ec2c1aa67e`.
+- Focused local validation remains pending.
+
