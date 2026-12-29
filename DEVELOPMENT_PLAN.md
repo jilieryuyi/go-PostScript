@@ -1,3 +1,11 @@
+## Increment 5469 — distinct-sample 12-bit CMYK multi-pixel regression
+
+- [x] Add a 2×2 procedure-backed 12-bit DeviceCMYK fixture containing four distinct CMYK tuples, including varying values in every component.
+- [x] Assert exact PNG and embedded SVG pixel values and PDF DeviceRGB sample ordering; check JPEG dimensions and channel-average tolerance.
+- [ ] Run the focused regression and inspect the root `debug*.log` result.
+- **Status: REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitCMYKMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5468 — verify 12-bit CMYK multi-pixel sample ordering
 
 - [x] Read the latest root `debug.log` and verify the DeviceN multi-pixel test passed (6.948s, exit 0).
