@@ -1,3 +1,12 @@
+## 2026-12-30 — DeviceN 12-bit repeat run; requested matrix still pending
+
+- [x] Read the latest root `debug.log`: checkout fast-forwarded from `5c263402a` to `80636b58a`.
+- [x] Confirmed the log reran only `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`; it passed (`render 0.186s`, exit code 0).
+- [x] Confirmed the current follow-up commit `f356d7d` changes only `debug.log`; the source tree tested by the log matches the current source tree.
+- [ ] The requested DeviceN single-pixel, CMYK multi-row, and RGB multi-row batch was not run. Their status remains unverified.
+- **Status: DEVICE N MULTI-PIXEL CASE PASSED AGAIN; THE REQUESTED THREE-CASE MATRIX IS STILL PENDING.**
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSLevelTwoTwelveBitDeviceNProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitCMYKMultiRowProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitRGBMultiRowProcedureDecodeAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN 12-bit cross-backend repeat result
 
 - [x] Read the latest repository-root `debug.log`: the checkout pulled `main` from `6e75b3b62` to `58a1219b9`; the subsequent head commit `5c263402` changes only this log.
