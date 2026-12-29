@@ -1,5 +1,9 @@
 ## Current continuation — Increment 5433
 
+- Latest root `debug.log` shows the VM test passed (0.726s), while the render test still failed with the prior truncation-based expected values. Inspection of the fetched test source confirmed the previous correction had not actually landed in the function.
+- Reapplied the correction specifically inside `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` and fetched `main` to verify the round-to-nearest expression is present and truncation is absent. Commit: `3e1cdffcb57116bb9ed6e2007baa64a637882609`.
+- The render regression must be rerun against this verified source; no render pass is claimed.
+
 - Root `debug.log` reports `TestColorImageOperatorSupportsPackedRGBBitDepths` passed in `vm` (2.251s). The render regression failed only because its expected 12-bit-to-8-bit conversion used truncation; renderer behavior uses round-to-nearest, matching the existing graphics decoder.
 - Corrected the fixture expectation to `(sample*255 + maxSample/2) / maxSample`; render correction commit: `5d19d4a36de9a2bcbd6c0f485fe2414c3719c68e`.
 - The cross-backend render regression needs a focused rerun; no render pass is claimed yet.
