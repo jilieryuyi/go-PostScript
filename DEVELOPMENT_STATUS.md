@@ -1,3 +1,12 @@
+## 2026-12-30 — DeviceN uneven procedure chunks: VM verified, backend coverage added
+
+- [x] Read root `debug.log`; the focused VM test `TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks` passed (1.494s, exit code 0).
+- [x] Add matching EPS render coverage for four uneven procedure-return partitions.
+- [x] Assert PNG pixels, JPEG dimensions, SVG embedded raster pixels, and PDF DeviceRGB rows for all partitions.
+- [ ] Validate the new cross-backend render test on the current checkout.
+- **Status: VM UNEVEN-CHUNK REGRESSION VERIFIED; EPS CROSS-BACKEND REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN 12-bit uneven procedure chunks added
 
 - [x] Read the latest root `debug.log`; the focused graphics test and the combined graphics/VM/EPS DeviceN partial-row regression all pass (all commands exit 0).
