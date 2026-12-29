@@ -8092,9 +8092,11 @@ func TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRows
 		t.Fatalf("execute prematurely terminated chunky 12-bit colorimage: %v", err)
 	}
 
+	// The VM raster surface's device-space origin places the first
+	// PostScript image row at y=1 for this image matrix.
 	want := []color.RGBA{
-		{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255},
 		{}, {}, {},
+		{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255},
 	}
 	for y := 0; y < 2; y++ {
 		for x := 0; x < 3; x++ {
