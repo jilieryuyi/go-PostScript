@@ -70,3 +70,4 @@
 - Commit: `c24b5131b3fdfe26ca0521cc2d8d9ee8d1924e28`.
 - **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.** No test pass is claimed for this commit.
 - **Next:** run the focused VM test; if it passes, add render-level 12-bit planar EPS coverage across PNG, JPEG, SVG, and PDF.
+\n\n## Completed continuation — Increment 5435\n\n- Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends` passes (render, 0.232s).\n- The regression feeds the packed 12-bit chunky RGB image one byte per procedure invocation and checks exact PNG/SVG pixels, PDF DeviceRGB bytes, and JPEG decoding/dimensions.\n- Test commit: `fe0c5ce96e309b7b98212ab36392c4b07b1f845e`.\n- **Status: LOCALLY VERIFIED.**\n- **Next:** rerun Increment 5432's unequal 12-bit planar procedure test against the current corrected fixture.\n
