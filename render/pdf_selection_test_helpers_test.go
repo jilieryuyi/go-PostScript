@@ -352,3 +352,108 @@ showpage
 		if !bytes.Equal(samples, []byte{255, 0, 0, 255}) { t.Fatalf("selected PDF soft-mask stream %d = %v; want [255 0 0 255]", index, samples) }
 	}
 }
+
+// TestRenderPDFPageSelectionSharesRepeatedImageXObjectsAcrossPages verifies
+// that equal image samples are serialized once even when multiple page-local
+// resource names refer to them, and that unselected-page images stay absent.
+func TestRenderPDFPageSelectionSharesRepeatedImageXObjectsAcrossPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 4 4
+%%EndComments
+%%Page: repeated 1
+2 2 8 [2 0 0 -2 0 2] <20406080> image
+2 2 8 [2 0 0 -2 0 2] <20406080> image
+showpage
+%%Page: omitted 2
+2 2 8 [2 0 0 -2 0 2] <FFFFFFFF> image
+showpage
+%%Page: repeated 3
+2 2 8 [2 0 0 -2 0 2] <20406080> image
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "3,1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(3,1): %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("selected PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return pdf[start : start+end]
+	}
+	resourceObject := func(pageObject int, name string) int {
+		t.Helper()
+		page := string(objectBody(pageObject))
+		marker := "/XObject <<"
+		start := strings.Index(page, marker)
+		if start < 0 {
+			t.Fatalf("page %d has no XObject resources: %s", pageObject, page)
+		}
+		entry := fmt.Sprintf("/%s ", name)
+		at := strings.Index(page[start:], entry)
+		if at < 0 {
+			t.Fatalf("page %d has no %s resource: %s", pageObject, entry, page)
+		}
+		var object int
+		if _, err := fmt.Sscanf(page[start+at:], "/%s %d 0 R", new(string), &object); err != nil {
+			// Parse the exact resource token without relying on the remainder
+			// of the page dictionary's XObject entries.
+			if _, scanErr := fmt.Sscanf(page[start+at:], "/"+name+" %d 0 R", &object); scanErr != nil {
+				t.Fatalf("parse page %d %s reference: %v", pageObject, name, scanErr)
+			}
+		}
+		return object
+	}
+	assertInvokes := func(contentObject int, names ...string) {
+		t.Helper()
+		content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+		for _, name := range names {
+			if !bytes.Contains(content, []byte("/"+name+" Do")) {
+				t.Fatalf("content object %d does not invoke /%s: %s", contentObject, name, content)
+			}
+		}
+	}
+
+	// Selection order is 3,1: output page objects are 3 and 5, with content
+	// objects 4 and 6. Page 1 contains two aliases of the same image payload.
+	pageThreeImage := resourceObject(3, "Im1")
+	pageOneImageA := resourceObject(5, "Im1")
+	pageOneImageB := resourceObject(5, "Im2")
+	if pageThreeImage != pageOneImageA || pageThreeImage != pageOneImageB {
+		t.Fatalf("equal image aliases were not shared: page3=%d page1/Im1=%d page1/Im2=%d",
+			pageThreeImage, pageOneImageA, pageOneImageB)
+	}
+	assertInvokes(4, "Im1")
+	assertInvokes(6, "Im1", "Im2")
+
+	image := string(objectBody(pageThreeImage))
+	if !strings.Contains(image, "/Subtype /Image") || !strings.Contains(image, "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared object %d is not the expected grayscale image: %s", pageThreeImage, image)
+	}
+	streams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(streams) != 1 {
+		t.Fatalf("selected PDF grayscale image streams = %d; want one shared XObject", len(streams))
+	}
+	if !bytes.Equal(streams[0], []byte{0x20, 0x40, 0x60, 0x80}) {
+		t.Fatalf("shared image samples = %v; want [32 64 96 128]", streams[0])
+	}
+	if bytes.Contains(pdf, []byte{0xFF, 0xFF, 0xFF, 0xFF}) {
+		t.Fatal("unselected page image samples leaked into the PDF")
+	}
+}
