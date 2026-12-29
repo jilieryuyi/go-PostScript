@@ -1,3 +1,11 @@
+## Increment 5438 — mixed 12-bit planar sources across four backends
+
+- [x] Verify Increment 5437's six mixed-source combinations from root `debug.log` (PNG and PDF, render 0.231s).
+- [x] Extend every mixed-source case with JPEG decode/dimension checks and exact SVG embedded-PNG pixel checks.
+- [ ] Run the focused mixed-source regression and inspect root `debug*.log`.
+- **Status: CROSS-BACKEND COVERAGE EXTENDED / LOCAL VALIDATION PENDING.**
+- **Next:** verify all six mixed-source combinations across PNG, JPEG, SVG, and PDF.
+
 ## Increment 5437 — mixed direct-string and procedure-backed 12-bit planar sources
 
 - [x] Verify Increment 5436 from root `debug.log` (render, 2.725s).
