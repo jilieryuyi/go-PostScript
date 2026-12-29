@@ -5,16 +5,18 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   7b057adf3..c478ed724  main       -> origin/main
+Updating 7b057adf3..c478ed724
+Fast-forward
+ DEVELOPMENT_LOG.md               | 11 +++++
+ DEVELOPMENT_STATUS.md            | 12 +++---
+ render/colorimage_render_test.go | 93 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 110 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.358s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.603s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageChunkedMixedSourcesAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	3.602s
 
 ===== exit 0 =====
