@@ -1126,3 +1126,12 @@
 - [x] The graphics-layer partial decoder regression now has a direct passing result, complementing the previously verified VM and EPS cross-backend cases.
 - **Status: DEVICE N 12-BIT PARTIAL-ROW EOF VERIFIED AT GRAPHICS, VM, AND EPS RENDER LAYERS.**
 - **Next focused integration check:** `go test ./graphics ./vm ./render -run '^(TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Level 1 operand-form 12-bit EOF fixture correction
+
+- [x] Read the root `debug.log`; the focused `TestImageOperatorSupportsTwelveBitSamples` failed only in the procedure EOF subtest because the procedure returned `<12>` on every invocation after its first chunk and never returned an empty string.
+- [x] Correct the fixture to return `<abc0>`, then `<12>`, then `<>`; this now models a partial final row followed by the PostScript data-source EOF signal.
+- [ ] Re-run the focused VM regression against current `main`.
+- **Status: FIXTURE CORRECTED; TEST VALIDATION PENDING.**
+- **Next:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
