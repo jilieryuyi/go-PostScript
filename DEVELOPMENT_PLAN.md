@@ -1,3 +1,11 @@
+## Increment 5473 — repeat audit of DeviceN validation log
+
+- [x] The latest root `debug.log` checkout is `c83a71b`.
+- [x] The command actually run is the RGB distinct-sample test; result 0.251s, exit 0.
+- [x] DeviceN test was not run, so no DeviceN pass is claimed.
+- [ ] Execute the DeviceN-specific test before extending this validation chain.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5472 — audit DeviceN distinct-sample test validation
 
 - [x] Read root `debug.log`; checkout pulled through `626b34c`, which contains the new DeviceN test.
