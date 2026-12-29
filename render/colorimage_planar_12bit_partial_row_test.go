@@ -44,8 +44,8 @@ func TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends(t 
 		}
 		planes[channel] = packPlanarColorImageSamples(samples, width, height, bits)
 	}
-	for x := 0; x < width; x++ {
-		want[x].A = 255
+	for i := range want {
+		want[i].A = 255
 	}
 
 	procedures := make([]string, 3)
