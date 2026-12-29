@@ -8297,3 +8297,71 @@ func TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresS
 		})
 	}
 }
+
+
+func TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	source := []byte(`[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource {
+  n 0 eq { /n 1 def <000fff800000ffffff> } { <> } ifelse
+} put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute DeviceN partial image procedure: %v", err)
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("DeviceN image operations = %+v; want one decoded image snapshot", operations)
+	}
+	want := map[color.RGBA]int{
+		{G: 128, A: 255}: 1,
+		{A: 255}: 1,
+		{}: 2,
+	}
+	for label, pixels := range map[string]*image.RGBA{
+		"surface": surface.RGBA(),
+		"snapshot": operations[0].Pixels,
+	} {
+		got := make(map[color.RGBA]int)
+		for y := 0; y < 2; y++ {
+			for x := 0; x < 2; x++ {
+				got[pixels.RGBAAt(x, y)]++
+			}
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%s DeviceN partial image pixels = %v; want %v", label, got, want)
+		}
+	}
+}
