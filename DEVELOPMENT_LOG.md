@@ -20350,3 +20350,15 @@ The initial inventory note overstated the object package production-file count. 
 - Local validation of Increment 5428 is pending; no pass is claimed.
 - **Next:** run the focused all-three-procedure-source regression and inspect the new root `debug*.log`.
 
+
+
+## 2026-12-29 — Increment 5429: all planar sub-byte component sources chunked
+
+- Read the latest root `debug.log`: Increment 5428's all-three-procedure-source render regression passed across the available backend checks (0.891s).
+- Added a render-level EPS regression for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB images where all three component sources are procedures.
+- Each procedure invocation returns one packed byte. Distinct repeated bytes per component exercise independent continuation accumulation and scanline byte alignment; widths leave unused trailing bits in each row.
+- The regression asserts exact PNG pixels, exact SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `d9f5de486ab90fe10d89d93af962d0cb4a48c2fa`.
+- Local validation of Increment 5429 is pending; no pass is claimed.
+- **Next:** run `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` and inspect the new root `debug*.log`.
+
