@@ -8503,3 +8503,60 @@ dup /DataSource {
 		})
 	}
 }
+
+// TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows
+// verifies chunky RGB data-source continuations retain complete 12-bit rows
+// while discarding a truncated trailing row after the procedure signals EOF.
+func TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	// A 1-pixel RGB row occupies five bytes at 12 bits per component.
+	// The procedure supplies one complete row, two bytes of the next row,
+	// then an empty string to signal EOF.
+	source := "/chunks [ <12> <3a> <bc> <ff> <f0> <45> <67> <> ] def " +
+		"/index 0 def " +
+		"1 2 12 [1 0 0 1 0 0] " +
+		"{ chunks index get /index index 1 add def } false 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute chunked 12-bit RGB colorimage: %v", err)
+	}
+
+	want := []color.RGBA{{R: 18, G: 171, B: 255, A: 255}, {A: 0}}
+	for y, expected := range want {
+		if got := surface.RGBA().RGBAAt(0, y); got != expected {
+			t.Errorf("pixel (0,%d) = %+v; want %+v", y, got, expected)
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+	}
+	if operations := state.ImageOperations(); len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+}
