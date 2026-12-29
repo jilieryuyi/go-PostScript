@@ -1,5 +1,9 @@
 ## Current continuation — Increment 5433
 
+- Root `debug.log` reports `TestColorImageOperatorSupportsPackedRGBBitDepths` passed in `vm` (2.251s). The render regression failed only because its expected 12-bit-to-8-bit conversion used truncation; renderer behavior uses round-to-nearest, matching the existing graphics decoder.
+- Corrected the fixture expectation to `(sample*255 + maxSample/2) / maxSample`; render correction commit: `5d19d4a36de9a2bcbd6c0f485fe2414c3719c68e`.
+- The cross-backend render regression needs a focused rerun; no render pass is claimed yet.
+
 - The renderer's graphics layer already decodes 12-bit image samples, but the VM `colorimage` operand validation and planar interleaver previously rejected that bit depth.
 - Extended both chunky and planar `colorimage` paths to accept 12-bit samples; the existing bit-copy interleaver handles packed 12-bit channel samples and byte-aligned component rows.
 - Added a VM regression for a chunky 12-bit RGB sample crossing byte boundaries.
