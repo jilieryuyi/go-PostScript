@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ed1a4aa84..bb12a0e6b  main       -> origin/main
-Updating ed1a4aa84..bb12a0e6b
+   9d5f57624..08ec8cf83  main       -> origin/main
+Updating 9d5f57624..08ec8cf83
 Fast-forward
- DEVELOPMENT_STATUS.md                            |   7 +
- render/colorimage_chunky_12bit_partition_test.go | 159 +++++++++++++++++++++++
- 2 files changed, 166 insertions(+)
- create mode 100644 render/colorimage_chunky_12bit_partition_test.go
+ DEVELOPMENT_LOG.md    | 8 ++++++++
+ DEVELOPMENT_PLAN.md   | 9 +++++++++
+ DEVELOPMENT_STATUS.md | 7 +++++++
+ 3 files changed, 24 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.840s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.350s
 
 ===== exit 0 =====
