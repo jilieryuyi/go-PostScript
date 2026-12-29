@@ -14208,7 +14208,8 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 - [x] Add a DeviceRGB ImageType 1 regression with two string-backed planes and one procedure-backed plane that immediately returns an empty string.
 - [x] Verify no partial samples are interleaved, all destination pixels remain transparent, and the operation snapshot retains the original 2×2 bounds.
-- [x] Run `go test ./vm -run '^TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow
+- [x] Run the focused VM regression successfully (`vm` 0.545s, exit 0; confirmed by local root debug log).
+- **Status: VERIFIED BY LOCAL TESTS.**
 
 
 ## Increment 5365 — Level 1 12-bit grayscale image across output backends
@@ -14237,6 +14238,6 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 - [x] Add a Level 1 operand-form `image` regression whose procedure yields a 12-bit grayscale row in four independent one-byte chunks.
 - [x] Assert both decoded pixels exactly, including the 12-bit samples split across byte/chunk boundaries.
-- [ ] Run the focused Level 1 12-bit image VM regression on the local Go 1.26 checkout.
-- **Next:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
-- **Status: CHUNKED PROCEDURE REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- [x] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+ -count=1 -timeout=60s` successfully (`vm` 2.573s, exit 0; root `debug.log` in commit `25af958de60f6c12df060d9339d39f98e6f559ec`).
+- **Status: VERIFIED BY LOCAL TESTS.**
