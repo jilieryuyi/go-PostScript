@@ -20610,3 +20610,12 @@ The initial inventory note overstated the object package production-file count. 
 - The log does not execute `TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks`. The new regression remains unvalidated; the prior success-path results do not establish premature-EOF cleanup behavior.
 - The existing render-side chunky 12-bit premature-EOF test demonstrates a useful four-backend test pattern, but no planar render EOF behavior is claimed here.
 - **Next:** run the focused VM regression recorded in `DEVELOPMENT_STATUS.md` and inspect the next root `debug*.log`.
+
+## 2026-12-30 — Increment 5445: multi-chunk planar 12-bit near-complete EOF
+
+- Reviewed root `debug.log`: it contains only Increment 5443 success-path tests and its checkout stops at `adcff6c`, behind the then-current main revision; it does not execute Increment 5444.
+- Added `TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF` in a dedicated VM test file. For each RGB component position, the procedure returns 2 bytes and then 3 bytes before EOF, leaving one byte missing from the 6-byte 2×2 12-bit plane.
+- The regression checks `ErrRangeCheck`, transparent unchanged pixels, no image operation, and cleanup of operand, interpreter execution, and context execution stacks.
+- Test commit: `3abe736dd428a88379a9e6a9701d840c9862209c`.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.** No local Go test was run in this environment.
+- **Next:** run the focused Increment 5445 VM test; separately rerun Increment 5444 because the supplied log did not execute it.
