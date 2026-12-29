@@ -6,22 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   381f50675..8317f16a5  main       -> origin/main
-Updating 381f50675..8317f16a5
+   9fc97ad28..f5a67eb57  main       -> origin/main
+Updating 9fc97ad28..f5a67eb57
 Fast-forward
- DEVELOPMENT_STATUS.md            |  9 +++++++++
+ DEVELOPMENT_STATUS.md            | 10 ++++++++++
  docs/DEVELOPMENT_PLAN.md         |  9 +++++++++
- render/colorimage_render_test.go | 35 -----------------------------------
- 3 files changed, 18 insertions(+), 35 deletions(-)
+ render/colorimage_render_test.go |  4 +---
+ 3 files changed, 20 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends (0.09s)
-    --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends/middle-string-and-procedure-sources (0.02s)
-        colorimage_render_test.go:2452: PDF image has no soft-mask reference
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.490s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.875s
 
-===== exit 1 =====
+===== exit 0 =====
