@@ -6,8 +6,8 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1f2ecfe68..b90597ded  main       -> origin/main
-Updating 1f2ecfe68..b90597ded
+   7aa78d779..e058c8b03  main       -> origin/main
+Updating 7aa78d779..e058c8b03
 Fast-forward
  DEVELOPMENT_LOG.md               | 4 ++++
  DEVELOPMENT_PLAN.md              | 6 ++++--
@@ -18,23 +18,7 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./render -run '^(TestColorImageOperatorSupportsPackedRGBBitDepths|TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.726s
---- FAIL: TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends (0.01s)
-    colorimage_render_test.go:1107: PNG pixel (0,0) = {R:8 G:77 B:145 A:255}; want {R:7 G:76 B:145 A:255}
-    colorimage_render_test.go:1107: PNG pixel (1,0) = {R:46 G:115 B:183 A:255}; want {R:46 G:114 B:183 A:255}
-    colorimage_render_test.go:1107: PNG pixel (2,0) = {R:84 G:153 B:222 A:255}; want {R:84 G:152 B:221 A:255}
-    colorimage_render_test.go:1107: PNG pixel (0,1) = {R:67 G:136 B:204 A:255}; want {R:66 G:135 B:204 A:255}
-    colorimage_render_test.go:1107: PNG pixel (1,1) = {R:105 G:174 B:242 A:255}; want {R:105 G:173 B:242 A:255}
-    colorimage_render_test.go:1107: PNG pixel (2,1) = {R:143 G:212 B:26 A:255}; want {R:143 G:211 B:25 A:255}
-    colorimage_render_test.go:1144: SVG pixel (0,0) = {R:8 G:77 B:145 A:255}; want {R:7 G:76 B:145 A:255}
-    colorimage_render_test.go:1144: SVG pixel (1,0) = {R:46 G:115 B:183 A:255}; want {R:46 G:114 B:183 A:255}
-    colorimage_render_test.go:1144: SVG pixel (2,0) = {R:84 G:153 B:222 A:255}; want {R:84 G:152 B:221 A:255}
-    colorimage_render_test.go:1144: SVG pixel (0,1) = {R:67 G:136 B:204 A:255}; want {R:66 G:135 B:204 A:255}
-    colorimage_render_test.go:1144: SVG pixel (1,1) = {R:105 G:174 B:242 A:255}; want {R:105 G:173 B:242 A:255}
-    colorimage_render_test.go:1144: SVG pixel (2,1) = {R:143 G:212 B:26 A:255}; want {R:143 G:211 B:25 A:255}
-    colorimage_render_test.go:1159: PDF RGB samples = [8 77 145 46 115 183 84 153 222 67 136 204 105 174 242 143 212 26]; want [7 76 145 46 114 183 84 152 221 66 135 204 105 173 242 143 211 25]
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.537s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.753s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.210s
 
-===== exit 1 =====
+===== exit 0 =====
