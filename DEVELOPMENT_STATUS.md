@@ -273,3 +273,12 @@
 - **Next — Increment 5443:** validate the 12-bit planar procedure-source success path across VM and EPS backends, especially independent per-plane chunk boundaries and row alignment.
 - **Next test command:**
   `go test ./render ./vm -run '^(TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`
+
+## Increment 5443 — validation log review
+
+- [x] Read the latest root `debug.log` on current `main` (`2a6710fece5625bd40f3251ee2f8fb0577b03e42`).
+- [x] Confirmed the log reruns only Increment 5442: the chunky 12-bit render regression passes (`render 0.391s`) and its VM partial-final-row/stack-restoration regression passes (`vm 0.525s`).
+- [ ] The log does not contain either Increment 5443 command: `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` or `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment`.
+- **Status: INCREMENT 5443 EXACT-HEAD VALIDATION PENDING.** Increment 5442's repeated passes do not validate planar procedure sources.
+- **Next test command:**
+  `go test ./render ./vm -run '^(TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`
