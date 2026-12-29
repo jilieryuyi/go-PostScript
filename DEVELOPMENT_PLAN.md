@@ -15710,3 +15710,15 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Rerun the six focused image-source regressions to validate the corrected assertions and preserve the four previously passing cases.
 - **Status: TEST ASSERTION API MISMATCH CORRECTED / LOCAL VALIDATION PENDING.** No renderer behavior change was needed; the failures came from checking the paint-operation collection instead of the image-operation collection.
 - **Next:** Run the focused batch; after it passes, extend procedure-source cleanup coverage to `imagemask` and DeviceN image sources.
+
+## Increment 5384 — imagemask and DeviceN image-source failure cleanup
+
+- [x] Read the root `debug.log`: the six focused regressions from Increment 5383 all passed (`go test ./vm -run '^(TestImageDictionaryDeviceCMYKProcedureSourceAppliesDecodeAcrossRows|TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRows|TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows|TestColorImageOperatorPlanarProcedureSourcesPreservePackedRowAlignment|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s`; package passed in 0.640s).
+- [x] Confirm procedure-backed `imagemask` creates the same image-source continuation marker and that ImageType 1 DeviceN dictionaries preserve the selected DeviceN descriptor in that marker.
+- [x] Add a failing procedure-backed `imagemask` regression that pushes a temporary operand before returning a non-string value.
+- [x] Add a failing procedure-backed DeviceN ImageType 1 regression with the same temporary-operand pattern.
+- [x] Assert both failure paths return `ErrTypeCheck`, restore the operand and execution stacks, record no image operation, and leave the destination pixel unchanged.
+- [ ] Run the two new failure-cleanup cases together with the existing generic image-source cleanup regression.
+- **Status: IMAGEMASK AND DEVICEN FAILURE-CLEANUP REGRESSIONS COMMITTED / LOCAL VALIDATION PENDING.** The change adds focused coverage without changing image execution behavior.
+- **Next:** Validate the focused cleanup batch; then investigate successful multi-chunk DeviceN source continuation and its Decode/interpolation handling.
+
