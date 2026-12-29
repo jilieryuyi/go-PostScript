@@ -6,8 +6,8 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   522fd80d2..51504a5c4  main       -> origin/main
-Updating 522fd80d2..51504a5c4
+   f36213a54..9a15938c5  main       -> origin/main
+Updating f36213a54..9a15938c5
 Fast-forward
  DEVELOPMENT_PLAN.md          | 15 +++++++++---
  vm/graphics_operator_test.go | 56 ++++++++++++++++++++++++++++++++++++++++++++
@@ -15,12 +15,7 @@ Fast-forward
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestSetColorSpaceAcceptsDirectDeviceNamesAtomically$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.232s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryDeviceCMYK12BitRowsRemainByteAligned$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.380s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryDeviceCMYKProcedureSourceAccumulatesRows$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.015s
 
 ===== exit 0 =====
