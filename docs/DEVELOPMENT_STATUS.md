@@ -11986,3 +11986,10 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The inaccessible-procedure fixture initially altered the array construction rather than reliably storing a noaccess procedure. Rebuilt the array first and then replaced its procedure element with the noaccess object using `put`.
 - Both focused tests require rerunning; neither is marked verified yet.
 - **Status: TEST FIXTURES CORRECTED / LOCAL VALIDATION PENDING.**
+
+
+## Verification update — Increments 5356–5359
+
+- The focused cross-backend procedure-EOF test passed: `go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends$' -count=1 -timeout=60s` (`render 2.692s`, exit 0).
+- The focused malformed-source VM test passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSourcesRejectsMalformedSources$' -count=1 -timeout=60s` (`vm 2.769s`, exit 0).
+- These results validate the PDF zero-padding/soft-mask assertion and the corrected `noaccess` procedure fixture. Increments 5356–5359 are now verified.
