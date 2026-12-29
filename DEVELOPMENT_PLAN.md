@@ -15853,3 +15853,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused DeviceCMYK empty-first-chunk and complete-row premature-end regressions, plus the related DeviceRGB and DeviceN empty-first-chunk tests.
 - **Status: PRODUCTION FIX COMMITTED / LOCAL VALIDATION PENDING.** No local Go test has been executed in this environment.
 - **Next:** Validate the zero-row partial-image path across gray/RGB/CMYK/DeviceN and imagemask; then continue with colorimage continuation and cleanup coverage.
+
+
+## Increment 5394 — empty procedure-backed imagemask termination
+
+- [x] Read the latest root debug.log: after Increment 5393, the DeviceCMYK complete-row premature-end test passed (3.831s) and the DeviceCMYK empty-first-chunk test passed (0.449s).
+- [x] Trace procedure-backed imagemask's partial renderer and find the same zero-complete-row early return, which bypassed transparent image-operation creation.
+- [x] Remove the early return, add an empty-first-chunk imagemask regression, and align the existing DeviceGray empty-source expectation with the now-consistent transparent-operation behavior.
+- [ ] Run focused empty-source and premature-end regressions across mask, DeviceGray, DeviceRGB, DeviceN, and DeviceCMYK.
+- **Status: IMAGEMASK FIX AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** Validate this batch; then inspect planar colorimage multi-source EOF semantics and execution-marker cleanup on errors.
