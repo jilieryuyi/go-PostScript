@@ -14045,3 +14045,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused planar parent regression to validate the new permutation across all render backends.
 - **Status: MIDDLE STRING-PLANE CASE PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5333 — remove duplicate planar short-string test declaration
+
+- [x] Record the latest tester failure: duplicate declaration of `testRenderEPSPlanarColorImage12BitShortStringPlaneAcrossBackends` prevented package compilation; exit 1, no tests executed.
+- [x] Remove the duplicate trailing function body while retaining the first definition and the parent subtest.
+- [ ] Re-run the focused planar parent regression to establish that the test package compiles and all nested cases pass.
+- **Status: FIX COMMITTED / VALIDATION PENDING.**
+- **Next:** execute the focused planar render regression.
