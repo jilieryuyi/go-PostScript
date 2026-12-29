@@ -32792,3 +32792,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused cross-backend regression on the corrected `main` revision.
 - **Status: TEST COMPILATION FIX COMMITTED / RUNTIME VALIDATION PENDING.**
 - **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## Increment 5351 — apply mixed-planar compile fix to the correct helper
+
+- [x] Reinspect the full render test source after Increment 5350; the initial replacement affected an earlier similar PDF assertion, leaving the actual JPEG/PDF variable collision intact.
+- [x] Restore the unrelated earlier assertion and rename only the PDF expected sample slice within the mixed 12-bit string/procedure regression to `expectedRGBBytes`.
+- [ ] Validate the focused mixed-planar cross-backend test against the updated `main`.
+- **Status: PRECISE COMPILE FIX COMMITTED / RUNTIME VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.

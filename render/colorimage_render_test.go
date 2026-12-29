@@ -225,12 +225,12 @@ func TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends(t *testing.T) {
 			if len(rgbStreams) != 1 {
 				t.Fatalf("PDF RGB image stream count = %d; want 1", len(rgbStreams))
 			}
-			expectedRGBBytes := make([]byte, 0, len(want)*3)
+			expectedRGB := make([]byte, 0, len(want)*3)
 			for _, pixel := range want {
-				expectedRGBBytes = append(expectedRGBBytes, pixel.R, pixel.G, pixel.B)
+				expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B)
 			}
-			if !bytes.Equal(rgbStreams[0], expectedRGBBytes) {
-				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGBBytes)
+			if !bytes.Equal(rgbStreams[0], expectedRGB) {
+				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
 			}
 		})
 	}
@@ -1631,12 +1631,12 @@ func TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBacke
 			if len(rgbStreams) != 1 {
 				t.Fatalf("PDF RGB image stream count = %d; want 1", len(rgbStreams))
 			}
-			expectedRGB := make([]byte, 0, len(want)*3)
+			expectedRGBBytes := make([]byte, 0, len(want)*3)
 			for _, pixel := range want {
-				expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B)
+				expectedRGBBytes = append(expectedRGBBytes, pixel.R, pixel.G, pixel.B)
 			}
-			if !bytes.Equal(rgbStreams[0], expectedRGB) {
-				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
+			if !bytes.Equal(rgbStreams[0], expectedRGBBytes) {
+				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGBBytes)
 			}
 			if bytes.Contains(pdfOutput.Bytes(), []byte("/SMask")) {
 				t.Fatal("PDF unexpectedly contains a soft mask for fully opaque mixed-source pixels")
@@ -1753,10 +1753,10 @@ func TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends(
 	}
 	expectedRGB := make([]byte, 0, len(want)*3)
 	for _, pixel := range want {
-		expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B)
+		expectedRGBBytes = append(expectedRGBBytes, pixel.R, pixel.G, pixel.B)
 	}
-	if !bytes.Equal(rgbStreams[0], expectedRGB) {
-		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
+	if !bytes.Equal(rgbStreams[0], expectedRGBBytes) {
+		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGBBytes)
 	}
 }
 
@@ -1988,7 +1988,7 @@ true 3 colorimage
 	pdfBytes := pdfOutput.Bytes()
 	rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
 	expectedRGB := []byte{want[0].R, want[0].G, want[0].B, want[1].R, want[1].G, want[1].B}
-	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGB) && !bytes.Equal(rgbStreams[0], append(append([]byte{}, expectedRGB...), 0, 0, 0, 0, 0, 0))) {
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGBBytes) && !bytes.Equal(rgbStreams[0], append(append([]byte{}, expectedRGB...), 0, 0, 0, 0, 0, 0))) {
 		t.Fatalf("PDF RGB samples = %v; want complete first row (and optional transparent row)", rgbStreams)
 	}
 	maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
@@ -2220,7 +2220,7 @@ true 3 colorimage
 	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
 	expectedRGB := []byte{want[0].R, want[0].G, want[0].B, want[1].R, want[1].G, want[1].B}
-	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGB) && !bytes.Equal(rgbStreams[0], append(append([]byte{}, expectedRGB...), 0, 0, 0, 0, 0, 0))) {
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGBBytes) && !bytes.Equal(rgbStreams[0], append(append([]byte{}, expectedRGB...), 0, 0, 0, 0, 0, 0))) {
 		t.Fatalf("PDF RGB samples = %v; want complete first row and optional zeroed transparent row", rgbStreams)
 	}
 	maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
@@ -2383,7 +2383,7 @@ true 3 colorimage
  if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF mixed planar sources: %v", err) }
  rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
  expectedRGB := []byte{want[0].R, want[0].G, want[0].B, want[1].R, want[1].G, want[1].B}
- if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGB) && !bytes.Equal(rgbStreams[0], append(append([]byte{}, expectedRGB...), 0, 0, 0, 0, 0, 0))) { t.Fatalf("PDF RGB samples = %v; want first row plus optional transparent row", rgbStreams) }
+ if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGBBytes) && !bytes.Equal(rgbStreams[0], append(append([]byte{}, expectedRGB...), 0, 0, 0, 0, 0, 0))) { t.Fatalf("PDF RGB samples = %v; want first row plus optional transparent row", rgbStreams) }
  maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
  if len(maskSamples) != 4 { t.Fatalf("PDF soft-mask length = %d; want 4", len(maskSamples)) }
  if maskSamples[0] != 255 || maskSamples[1] != 255 || maskSamples[2] != 0 || maskSamples[3] != 0 { t.Fatalf("PDF soft-mask samples = %v; want [255 255 0 0]", maskSamples) }
@@ -2469,8 +2469,8 @@ func testRenderEPSPlanarColorImage12BitMiddleStringProcedureSourcesAcrossBackend
  if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF middle-string planar sources: %v", err) }
  rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
  expectedRGB := make([]byte, 0, len(want)*3)
- for _, pixel := range want { expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B) }
- if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], expectedRGB) { t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, expectedRGB) }
+ for _, pixel := range want { expectedRGBBytes = append(expectedRGBBytes, pixel.R, pixel.G, pixel.B) }
+ if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], expectedRGBBytes) { t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, expectedRGB) }
  if bytes.Contains(pdfOutput.Bytes(), []byte("/SMask")) { t.Fatal("PDF unexpectedly contains a soft mask for a fully opaque image") }
 }
 
@@ -2519,7 +2519,7 @@ func testRenderEPSPlanarColorImage12BitLastStringProcedureSourcesAcrossBackends(
  if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF last-string planar sources: %v", err) }
  rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
  expectedRGB := make([]byte, 0, len(want)*3)
- for _, pixel := range want { expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B) }
- if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], expectedRGB) { t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, expectedRGB) }
+ for _, pixel := range want { expectedRGBBytes = append(expectedRGBBytes, pixel.R, pixel.G, pixel.B) }
+ if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], expectedRGBBytes) { t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, expectedRGB) }
  if bytes.Contains(pdfOutput.Bytes(), []byte("/SMask")) { t.Fatal("PDF unexpectedly contains a soft mask for a fully opaque image") }
 }

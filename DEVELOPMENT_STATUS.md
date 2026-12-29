@@ -1415,3 +1415,12 @@
 - [ ] Re-run the focused mixed-planar render regression on the current `main` head.
 - **Status: COMPILE-TIME NAME COLLISION FIX COMMITTED / FOCUSED VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — target mixed-planar compile fix applied at the correct test
+
+- [x] Recheck the committed Increment 5350 patch against the exact failing function; the first similarly named PDF assertion earlier in the file was changed instead of the target helper.
+- [x] Restore that unrelated earlier assertion and rename only the PDF sample slice inside `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` to `expectedRGBBytes`.
+- [ ] Re-run the focused mixed-planar render regression on the current `main` head.
+- **Status: CORRECT TARGETED SOURCE FIX COMMITTED / FOCUSED VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
