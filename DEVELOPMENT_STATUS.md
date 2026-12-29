@@ -1,3 +1,12 @@
+## 2026-12-30 — 12-bit DeviceN/CMYK/RGB cross-backend matrix verified
+
+- [x] Read the latest root `debug.log`: checkout fast-forwarded from `f356d7d31` to `f6a7146ce`.
+- [x] Confirmed the repeated DeviceN 12-bit multi-pixel cross-backend test passed (`render 6.948s`, exit code 0).
+- [x] Confirmed the previously pending DeviceN single-pixel, CMYK multi-row, and RGB multi-row tests all passed in one focused command (`render 0.195s`, exit code 0).
+- [x] Confirmed current head `7d63865` changes only `debug.log`; the tested source tree is unchanged.
+- **Status: DEVICE N SINGLE-PIXEL/MULTI-PIXEL AND CMYK/RGB MULTI-ROW 12-BIT PROCEDURE IMAGE CASES VERIFIED ACROSS PNG/JPEG/SVG/PDF.**
+- **Next:** add a 12-bit CMYK multi-pixel fixture with distinct per-pixel channel samples, asserting pixel order and decoded values across PNG/JPEG/SVG/PDF; retain tolerances only for JPEG compression.
+
 ## 2026-12-30 — DeviceN 12-bit repeat run; requested matrix still pending
 
 - [x] Read the latest root `debug.log`: checkout fast-forwarded from `5c263402a` to `80636b58a`.
