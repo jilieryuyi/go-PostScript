@@ -3127,6 +3127,78 @@ func TestImageDictionarySupportsTwelveBitSamples(t *testing.T) {
 	}
 }
 
+func TestSetColorSpaceAcceptsDirectDeviceNamesAtomically(t *testing.T) {
+	tests := []struct {
+		name string
+		source string
+		want graphics.DeviceColorSpace
+	}{
+		{name: "DeviceGray", source: "/DeviceGray setcolorspace", want: graphics.DeviceGrayColorSpace},
+		{name: "DeviceRGB", source: "/DeviceRGB setcolorspace", want: graphics.DeviceRGBColorSpace},
+		{name: "DeviceCMYK", source: "/DeviceCMYK setcolorspace", want: graphics.DeviceCMYKColorSpace},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetDeviceColorSpace(graphics.DeviceRGBColorSpace); err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := state.CurrentDeviceColorSpace(); got != test.want {
+				t.Fatalf("current device color space = %v; want %v", got, test.want)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", got)
+			}
+		})
+	}
+
+	for _, test := range []struct {
+		name string
+		source string
+		want error
+	}{
+		{name: "unsupported name", source: "/DeviceN setcolorspace", want: ErrRangeCheck},
+		{name: "wrong operand type", source: "42 setcolorspace", want: ErrTypeCheck},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetDeviceColorSpace(graphics.DeviceRGBColorSpace); err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(8, 4, 64)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 32)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); !errors.Is(err, test.want) {
+				t.Fatalf("setcolorspace error = %v; want %v", err, test.want)
+			}
+			if got := state.CurrentDeviceColorSpace(); got != graphics.DeviceRGBColorSpace {
+				t.Fatalf("failed setcolorspace changed device color space to %v", got)
+			}
+			if got := context.OperandStack.Len(); got != 1 {
+				t.Fatalf("failed setcolorspace operand stack depth = %d; want 1", got)
+			}
+		})
+	}
+}
+
 func TestImageDictionarySupportsDeviceCMYK(t *testing.T) {
 	tests := []struct { name, source string; want color.RGBA }{
 		{name:"explicit CMYK 8-bit string samples",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource <00ff0080> put image",want:color.RGBA{R:127,G:0,B:127,A:255}},
