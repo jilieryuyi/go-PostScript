@@ -10,3 +10,11 @@
 - [ ] Run the focused render regression on the local Go 1.26 checkout.
 - **Next:** `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s`.
 - **Status: CROSS-BACKEND REGRESSION ADDED / LOCAL VALIDATION PENDING.** No Go execution result is claimed for this increment.
+
+## 2026-12-30 — Level 1 12-bit grayscale image cross-backend regression verified
+
+- [x] Read the latest repository-root `debug.log` from commit `bf69f1d53a57a3941153239bdd5eb53f45997365`.
+- [x] Confirm the local checkout pulled the PDF grayscale-stream assertion correction at `9f707c9f432d22f8ba9c0d737c35c4f857c8d841`.
+- [x] Confirm `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s` passed (`render 2.998s`, exit code 0).
+- [x] Verify the test covers the complete string source and procedure-source partial-final-row EOF case across PNG, JPEG, SVG, and PDF.
+- **Status: LEVEL 1 12-BIT GRAYSCALE IMAGE CROSS-BACKEND REGRESSION VERIFIED.**
