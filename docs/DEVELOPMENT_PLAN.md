@@ -13876,3 +13876,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Execute the focused render test on Go 1.26 and inspect the generated root debug log.
 - **Status: CROSS-BACKEND REGRESSION COMMITTED / VALIDATION PENDING.**
 - **Next:** validate the new CMYK test, fix any actual failure, then add an equivalent DeviceN procedure EOF backend test if the existing DeviceN test does not already cover the multi-pixel partial-row contract.
+
+
+### Increment 5316 — strengthen DeviceN partial-row EOF backend output assertions
+
+- [x] Read the latest root `debug.log` and confirm the 12-bit CMYK partial-row procedure regression passes across PNG, JPEG, SVG, and PDF.
+- [x] Reuse the existing DeviceN EPS partial-row test instead of duplicating its fixture.
+- [x] Add JPEG composite channel-average assertions to distinguish opaque pixels from transparent pixels composited against white.
+- [x] Add PDF DeviceGray soft-mask assertions requiring exactly one complete opaque row and one transparent incomplete row.
+- [ ] Run the focused DeviceN backend regression after the assertion changes.
+- **Status: ASSERTIONS COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** validate DeviceN assertions, then continue adjacent 12-bit colorimage chunk-boundary coverage.
