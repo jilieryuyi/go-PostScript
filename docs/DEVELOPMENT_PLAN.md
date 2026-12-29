@@ -14074,3 +14074,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused planar parent regression.
 - **Status: NEW PERMUTATION ADDED / VALIDATION PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5336 — restore planar EOF test helpers and preserve final-string permutation
+
+- [x] Tester output confirms the focused test failed during compilation because six existing planar EOF helpers were undefined; no test cases executed.
+- [x] Restore the complete prior test-file content, including no-common-row, scanline-boundary, empty-plane, mixed-source, short-string, and middle-string helpers.
+- [x] Append the new final-string-backed blue-plane permutation and wire it into the parent regression.
+- [x] Verify seven helper declarations exist and the new parent invocation is present.
+- [ ] Re-run the focused planar parent regression to confirm compilation and behavior.
+- **Status: RESTORATION COMMITTED / VALIDATION PENDING.**
+- **Next:** execute the focused planar render regression.
