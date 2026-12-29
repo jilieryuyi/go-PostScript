@@ -2186,7 +2186,7 @@ func TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows(t *testing
 	if context.OperandStack.Len() != 0 {
 		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
 	}
-	operations := state.Operations()
+	operations := state.ImageOperations()
 	if len(operations) != 1 {
 		t.Fatalf("image operations = %d; want 1", len(operations))
 	}
@@ -2244,7 +2244,7 @@ func TestColorImageOperatorPlanarProcedureSourcesPreservePackedRowAlignment(t *t
 	if context.OperandStack.Len() != 0 {
 		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
 	}
-	if operations := state.Operations(); len(operations) != 1 {
+	if operations := state.ImageOperations(); len(operations) != 1 {
 		t.Fatalf("image operations = %d; want 1", len(operations))
 	}
 }
