@@ -25084,7 +25084,7 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 		"%%BoundingBox: 0 0 2 2\n" +
 		"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /DataSource { <000400000c00000200000e00> } put dup /Decode [0 1 0 1] put image\n%%EOF\n")
 	want := [][]color.RGBA{{{G: 64, A: 255}, {G: 192, A: 255}}, {{G: 32, A: 255}, {G: 224, A: 255}}}
 
@@ -25217,7 +25217,7 @@ func TestRenderEPSLevelTwoTwelveBitCMYKMultiRowProcedureDecodeAcrossBackends(t *
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 2 2\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceCMYK put " +
 		"dup /DataSource { <123abcfff000123abcfff000123abcfff000123abcfff000> } put " +
 		"dup /Decode [1 0 0 1 0.25 0.75 0 1] put image\n%%EOF\n")
@@ -25414,7 +25414,7 @@ func TestRenderEPSLevelTwoTwelveBitRGBMultiRowProcedureDecodeAcrossBackends(t *t
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 2 2\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceRGB put " +
 		"dup /DataSource { <123abcfff000000000fffffffff800800800> } put " +
 		"dup /Decode [1 0 0 1 0.25 0.75] put image\n%%EOF\n")
