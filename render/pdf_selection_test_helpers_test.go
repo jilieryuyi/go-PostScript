@@ -450,3 +450,47 @@ showpage
 		t.Fatalf("shared image samples = %v; want [32 64 96 128]", streams[0])
 	}
 }
+
+
+// TestPDFPageImageSampleSetSharesRGBIndependentlyFromAlpha verifies that PDF
+// image collection canonicalizes color and alpha planes independently. Equal
+// RGB samples must be reusable even when page-local transparency differs.
+func TestPDFPageImageSampleSetSharesRGBIndependentlyFromAlpha(t *testing.T) {
+	first := pdfVectorPage{images: []pdfImageResource{{
+		Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60},
+		Alpha: []byte{0xFF, 0x00},
+	}}}
+	second := pdfVectorPage{images: []pdfImageResource{{
+		Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
+		RGB: []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60},
+		Alpha: []byte{0x00, 0xFF},
+	}}}
+
+	set := newPDFPageImageSampleSet()
+	defer set.release()
+	if err := set.sharePageContext(nil, &first); err != nil {
+		t.Fatalf("share first page samples: %v", err)
+	}
+	if err := set.sharePageContext(nil, &second); err != nil {
+		t.Fatalf("share second page samples: %v", err)
+	}
+	firstImage, secondImage := first.images[0], second.images[0]
+	if len(firstImage.RGB) == 0 || len(secondImage.RGB) == 0 ||
+		&firstImage.RGB[0] != &secondImage.RGB[0] {
+		t.Fatal("equal RGB planes were not canonicalized across pages")
+	}
+	if len(firstImage.Alpha) == 0 || len(secondImage.Alpha) == 0 {
+		t.Fatal("expected both images to retain alpha planes")
+	}
+	if &firstImage.Alpha[0] == &secondImage.Alpha[0] {
+		t.Fatal("different alpha planes were incorrectly canonicalized")
+	}
+	if !bytes.Equal(firstImage.Alpha, []byte{0xFF, 0x00}) ||
+		!bytes.Equal(secondImage.Alpha, []byte{0x00, 0xFF}) {
+		t.Fatalf("page-local alpha samples changed: first=%v second=%v", firstImage.Alpha, secondImage.Alpha)
+	}
+	if !firstImage.sampleDigestsValid || !secondImage.sampleDigestsValid {
+		t.Fatal("shared page images did not retain valid sample digests")
+	}
+}

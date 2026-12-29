@@ -1,3 +1,13 @@
+## Increment 5358 — verify independent PDF RGB and alpha plane sharing
+
+- [x] Add a render-package regression with identical RGB samples and different alpha samples on separate PDF pages.
+- [x] Assert the RGB backing plane is canonicalized across pages while the distinct alpha planes remain independent and byte-exact.
+- [x] Keep the regression in the existing PDF page-selection/resource test file rather than adding another narrowly scoped test file.
+- [ ] Run gofmt, the focused regression, render tests, the full suite, and vet with Go 1.26.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment cannot execute the repository's Go 1.26 test commands; no test pass is claimed. The previously reported tester path error also leaves that batch's result unknown.
+- **Boundary:** This test exercises the sample-plane canonicalization layer directly. It does not yet prove serialized PDF XObject and soft-mask object-graph sharing for images with equal RGB but different alpha.
+- **Next:** Validate this regression locally, then extend the public RenderPDFPageSelection fixture to inspect RGB XObject reuse and distinct soft-mask reachability across selected pages.
+
 ## Increment 5356 — verify selected-page PDF image and soft-mask reachability
 
 - [x] Add a three-page PostScript fixture with distinct red, green, and blue image resources.
