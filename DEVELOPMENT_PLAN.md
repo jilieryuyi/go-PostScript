@@ -15801,9 +15801,19 @@ After every commit that adds or changes code, the developer must tell the user t
 
 ## Increment 5391 — empty first packed DeviceN data-source chunk
 
-- [x] Read the root `debug.log`: Increment 5389 passed (2.867s); the log does not contain Increment 5390's Decode/interpolation premature-end test, which remains unverified.
+- [x] Read the root `debug.log`: Increment 5389 passed (3.648s); the log does not contain Increment 5390's Decode/interpolation premature-end test or Increment 5391's empty-first-chunk test, which remain unverified.
 - [x] Add a packed 1-bit, two-row DeviceN ImageType 1 case whose procedure returns an empty string on its first invocation.
 - [x] Verify the empty source produces one transparent image operation, preserves interpolation metadata, and leaves the operand stack empty.
 - [ ] Run the new empty-first-chunk regression.
 - **Status: EMPTY-FIRST-CHUNK DEVICEN REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** This increment adds focused regression coverage; renderer behavior is unchanged.
 - **Next:** Validate this case; then extend empty-first-chunk termination coverage to ImageType 1 DeviceRGB and imagemask sources.
+
+
+## Increment 5392 — empty first DeviceRGB data-source chunk
+
+- [x] Read the root `debug.log`: the packed DeviceN multi-chunk premature-end regression passed (3.648s); Increment 5390 and 5391 tests are not present in the log and remain unverified.
+- [x] Add an ImageType 1 DeviceRGB regression whose procedure returns an empty string on its first invocation.
+- [x] Verify a single transparent image operation is recorded, `/Interpolate true` is retained, and the operand stack is empty.
+- [ ] Run the empty-first-chunk DeviceRGB regression.
+- **Status: EMPTY-FIRST-CHUNK DEVICERGB REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
+- **Next:** Validate this regression; then add equivalent empty-first-chunk coverage for procedure-backed `imagemask`.
