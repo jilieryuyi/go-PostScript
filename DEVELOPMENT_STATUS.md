@@ -1,3 +1,12 @@
+## Current continuation — Increment 5446
+
+- Root `debug.log` confirms Increment 5444's `TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks` and Increment 5445's `TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF` both passed in `vm` (2.585s); the focused command exited 0.
+- Increment 5444 and Increment 5445 are locally verified.
+- Added `TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks`, covering red, green, and blue procedure sources that yield a partial 12-bit plane and then return an integer instead of a string. It asserts `ErrTypeCheck`, no image operation or paint, and cleanup of operand/interpreter/context execution stacks.
+- Test commit: `48318fb0e934020a3b2c762d32dc647bd8194c1a`.
+- **Status: INCREMENT 5444/5445 VERIFIED; INCREMENT 5446 TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
 ## Current continuation — Increment 5444
 
 - Root `debug.log` on the pulled `main` checkout confirms both Increment 5443 regressions passed: `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` (render, 0.623s) and `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` (vm, 0.519s). Both commands exited 0.
