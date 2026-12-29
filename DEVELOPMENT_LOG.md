@@ -20035,3 +20035,13 @@ The initial inventory note overstated the object package production-file count. 
 - No production behavior changed; the increment protects the memory-lifecycle and cancellation guarantees of the PDF sample-plane sharing optimization.
 - Local Go 1.26 formatting and test execution have not been run; no validation pass is claimed.
 - **Next:** Validate increments 5348–5349 with Go 1.26, then profile large multi-page PDF image workloads.
+
+
+## 2026-12-29 — Increment 5393: preserve empty partial image operations
+
+- Read the latest root debug.log. The 12-bit DeviceCMYK procedure-source test that supplies one complete row and then ends passed (3.219s). The empty-first-chunk DeviceCMYK regression failed: the interpreter completed without error, but the graphics state recorded zero image operations instead of one.
+- Traced the defect to graphics.State.drawImageChannelsWithPartialData. Its partial-data branch computed zero complete rows and returned before creating the transparent image snapshot and appending the ImageOperation.
+- Removed that early return. Empty/truncated sources now continue through the standard snapshot and operation-recording path; a zero-row snapshot remains transparent while retaining interpolation and other operation metadata.
+- Production fix commit: c12e267be425eadbdfad375ebb791f87aa8504ca.
+- **Status: FIX COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** The pre-fix failing log is not evidence of a post-fix pass; no Go test was run after the change.
+- **Next:** Run the empty-first-chunk CMYK regression together with complete-row premature-end, DeviceRGB, and DeviceN source tests. Then expand coverage to imagemask and audit colorimage continuation cleanup.
