@@ -8214,9 +8214,8 @@ func TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteR
 
 
 // TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks
-// verifies that incomplete 12-bit planar procedure data is rejected atomically
-// for each component position and that all image-source continuations are
-// removed from the interpreter and execution-context stacks.
+// verifies that an EOF before the first complete planar row leaves the image
+// transparent while consuming its operands and restoring execution stacks.
 func TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks(t *testing.T) {
 	cases := []struct {
 		name   string
@@ -8273,8 +8272,8 @@ func TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresS
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
-				t.Fatalf("execute incomplete 12-bit %s plane = %v; want ErrRangeCheck", tc.name, err)
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute partial 12-bit %s plane = %v; want successful partial image", tc.name, err)
 			}
 			if got := context.OperandStack.Len(); got != 0 {
 				t.Fatalf("operand stack after incomplete 12-bit %s plane = %d; want 0", tc.name, got)
@@ -8285,13 +8284,13 @@ func TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresS
 			if context.ExecutionStack != nil {
 				t.Fatalf("context execution stack after incomplete 12-bit %s plane = %p; want restored nil entry stack", tc.name, context.ExecutionStack)
 			}
-			if operations := state.ImageOperations(); len(operations) != 0 {
-				t.Fatalf("image operations after incomplete 12-bit %s plane = %d; want 0", tc.name, len(operations))
+			if operations := state.ImageOperations(); len(operations) != 1 {
+				t.Fatalf("image operations after incomplete 12-bit %s plane = %d; want 1", tc.name, len(operations))
 			}
 			for y := 0; y < 2; y++ {
 				for x := 0; x < 2; x++ {
 					if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
-						t.Errorf("pixel (%d,%d) after incomplete 12-bit %s plane = %+v; want unchanged transparent pixel", x, y, tc.name, got)
+						t.Errorf("pixel (%d,%d) after incomplete 12-bit %s plane = %+v; want transparent pixel", x, y, tc.name, got)
 					}
 				}
 			}
