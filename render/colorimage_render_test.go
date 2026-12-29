@@ -53,14 +53,18 @@ func TestRenderEPSPlanarColorImageProcedureAcrossBackends(t *testing.T) {
 	if got := jpegImage.Bounds().Size(); got.X != 2 || got.Y != 1 {
 		t.Fatalf("JPEG dimensions = %v; want 2x1", got)
 	}
-	for x, expected := range want {
-		got := color.RGBAModel.Convert(jpegImage.At(x, 0)).(color.RGBA)
-		if expected.R == 255 && (got.R < 180 || got.G > 90 || got.B > 90) {
-			t.Errorf("JPEG red pixel = %+v; want red-dominant lossy sample", got)
-		}
-		if expected.G == 255 && (got.G < 180 || got.R > 90 || got.B > 90) {
-			t.Errorf("JPEG green pixel = %+v; want green-dominant lossy sample", got)
-		}
+	// A two-pixel JPEG is smaller than a typical chroma-subsampling block,
+	// so per-pixel RGB dominance is not a valid fidelity assertion here.
+	// Require visible, distinct encoded samples while PNG/SVG/PDF provide
+	// exact component-level checks for the source pixels.
+	jpegFirst := color.RGBAModel.Convert(jpegImage.At(0, 0)).(color.RGBA)
+	jpegSecond := color.RGBAModel.Convert(jpegImage.At(1, 0)).(color.RGBA)
+	if jpegFirst == (color.RGBA{R: 255, G: 255, B: 255, A: 255}) ||
+		jpegSecond == (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+		t.Fatalf("JPEG pixels = %+v, %+v; want encoded image content over white background", jpegFirst, jpegSecond)
+	}
+	if jpegFirst == jpegSecond {
+		t.Fatalf("JPEG pixels are identical (%+v); want distinct source samples", jpegFirst)
 	}
 
 	var svgOutput bytes.Buffer
