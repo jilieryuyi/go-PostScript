@@ -6,19 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7aa78d779..e058c8b03  main       -> origin/main
-Updating 7aa78d779..e058c8b03
+   38756bfbb..b42b80c0a  main       -> origin/main
+Updating 38756bfbb..b42b80c0a
 Fast-forward
- DEVELOPMENT_LOG.md               | 4 ++++
- DEVELOPMENT_PLAN.md              | 6 ++++--
- DEVELOPMENT_STATUS.md            | 4 ++++
- render/colorimage_render_test.go | 2 +-
- 4 files changed, 13 insertions(+), 3 deletions(-)
+ DEVELOPMENT_LOG.md               |   4 +-
+ DEVELOPMENT_PLAN.md              |   8 +--
+ DEVELOPMENT_STATUS.md            |   2 +-
+ render/colorimage_render_test.go | 103 +++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 110 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./render -run '^(TestColorImageOperatorSupportsPackedRGBBitDepths|TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.753s
-ok  	github.com/jilieryuyi/go-PostScript/render	0.210s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.571s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.808s
 
 ===== exit 0 =====
