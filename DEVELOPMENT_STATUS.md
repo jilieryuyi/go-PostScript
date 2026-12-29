@@ -1,3 +1,13 @@
+## 2026-12-30 — CMYK alternate regression log audit
+
+- [x] Read the latest root `debug.log`; the log checkout advances from `cd4ae5b` to `3e0f339`.
+- [x] Confirm the actual RGB 12-bit distinct-sample regression passed (`render 2.403s`, exit 0).
+- [x] Confirm the actual DeviceN RGB-alternate distinct-sample regression passed (`render 0.161s`, exit 0).
+- [x] Confirm neither command invokes `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends`; the new CMYK-alternate test result remains unknown.
+- [ ] Run the CMYK-alternate test specifically against the current main checkout.
+- **Status: DEVICE N RGB-ALTERNATE DISTINCT-SAMPLE PATH VERIFIED; DEVICE N CMYK-ALTERNATE TEST PRESENT / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN distinct-sample validation and CMYK alternate coverage
 
 - [x] Read the latest root `debug.log`; it checks out `db3e552`.
