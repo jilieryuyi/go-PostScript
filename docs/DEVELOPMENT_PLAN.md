@@ -13928,3 +13928,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run chunky and planar 12-bit procedure EOF regressions together and inspect the root debug log.
 - **Status: ASSERTION ORACLES CORRECTED / VALIDATION PENDING.**
 - **Next:** resolve any remaining backend discrepancies based on actual focused test output.
+
+
+### Increment 5321 — verify chunky RGB EOF and isolate planar validation
+
+- [x] Confirm the latest root debug log ran the corrected chunky 12-bit RGB partial-row EOF regression successfully (`render 2.628s`, exit 0).
+- [x] Mark the chunky RGB EOF case verified across PNG/JPEG/SVG/PDF.
+- [ ] Run the new planar RGB 12-bit unequal procedure EOF test independently; the prior tester invocation only executed the chunky test.
+- **Status: CHUNKY RGB VERIFIED / PLANAR RGB VALIDATION PENDING.**
+- **Next:** validate the planar test with its own focused command before any further expansion.
