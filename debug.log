@@ -6,30 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d5dc8f6c0..200a69774  main       -> origin/main
-Updating d5dc8f6c0..200a69774
+   a67a9a479..7469a0512  main       -> origin/main
+Updating a67a9a479..7469a0512
 Fast-forward
- DEVELOPMENT_PLAN.md   | 10 ++++++++++
- render/render_test.go |  2 +-
- vm/vm_test.go         |  4 ++--
- 3 files changed, 13 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md                       | 11 +++++++
+ render/pdf_selection_test_helpers_test.go |  4 ++-
+ render/render_test.go                     | 55 +++++++++++++++++++++++++++----
+ 3 files changed, 62 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render ./vm -count=1 -timeout=60s =====
 # github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\render_test.go:4778:22: []byte("/ColorSpace /DeviceRGB") (value of type []byte) is not constant
-render\render_test.go:5606:12: undefined: validateStreamLength
-render\render_test.go:16414:12: undefined: validateStreamLength
-render\render_test.go:16539:60: cannot use body (variable of type string) as []byte value in argument to countPDFDictionaryKeys
-render\render_test.go:16542:65: cannot use body (variable of type string) as []byte value in argument to pdfDictionaryEntryMatches
-render\render_test.go:16590:33: cannot use maskBody (variable of type string) as []byte value in argument to pdfDictionaryEntryMatches
-render\render_test.go:16591:31: cannot use maskBody (variable of type string) as []byte value in argument to pdfDictionaryEntryMatches
-render\render_test.go:16592:31: cannot use maskBody (variable of type string) as []byte value in argument to pdfDictionaryEntryMatches
-render\render_test.go:22308:6: TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages redeclared in this block
-	render\render_test.go:8345:6: other declaration of TestBuildVectorPagesPDFSharesSoftMaskAcrossRGBAndGrayImages
-render\pdf_selection_test_helpers_test.go:201:40: invalid operation: cannot take address of captured[pageIndex] (map index expression of struct type pdfVectorPage)
-render\render_test.go:16592:31: too many errors
+render\render_test.go:22447:6: TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages redeclared in this block
+	render\render_test.go:22349:6: other declaration of TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages
 FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
 --- FAIL: TestImageOperatorSupportsProcedureDataSources (0.00s)
     --- FAIL: TestImageOperatorSupportsProcedureDataSources/execution_budget (0.00s)
@@ -53,10 +43,10 @@ FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
         graphics_operator_test.go:3386: operand stack depth = 1; want 0
 --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitRows (0.00s)
     graphics_operator_test.go:3426: image operations = 0; want 1
---- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows (0.00s)
+--- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows (0.01s)
     --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/RGB_row_with_partial_following_row (0.00s)
         graphics_operator_test.go:3477: image operations = 0; want 1
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/CMYK_row_with_partial_following_row (0.00s)
+    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/CMYK_row_with_partial_following_row (0.01s)
         graphics_operator_test.go:3477: image operations = 0; want 1
     --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/DeviceN_row_with_partial_following_row (0.00s)
         graphics_operator_test.go:3477: image operations = 0; want 1
@@ -78,48 +68,44 @@ FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
     graphics_operator_test.go:4834: Separation setcolor output = {R:0 G:0 B:0 A:0}; want {R:64 G:0 B:191 A:255}
 panic: test timed out after 1m0s
 	running tests:
-		TestStopOnThreeHundredFortyEighthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations (0s)
+		TestStopOnThreeHundredSixtyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations (0s)
 
-goroutine 762 [running]:
+goroutine 949 [running]:
 testing.(*M).startAlarm.func1()
 	C:/Program Files/Go/src/testing/testing.go:2802 +0x354
 created by time.goFunc
 	C:/Program Files/Go/src/time/sleep.go:215 +0x2d
 
 goroutine 1 [chan receive]:
-testing.(*T).Run(0x2b6febb10000, {0x7ff6bf04f158?, 0x7ff6be54fbce?}, 0x7ff6bf070180)
+testing.(*T).Run(0xbff13c0a200, {0x7ff67e96f360?, 0x7ff67de6fbce?}, 0x7ff67e9902d0)
 	C:/Program Files/Go/src/testing/testing.go:2109 +0x4c7
-testing.runTests.func1(0x2b6febb10000)
+testing.runTests.func1(0xbff13c0a200)
 	C:/Program Files/Go/src/testing/testing.go:2585 +0x3e
-testing.tRunner(0x2b6febb10000, 0x2b6feb959c58)
+testing.tRunner(0xbff13c0a200, 0xbff13c3dc58)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-testing.runTests({0x7ff6befd0aaf, 0x23}, {0x7ff6befd7f7a, 0x26}, 0x2b6feba940d8, {0x7ff6bfebca60, 0x75d, 0x75d}, {0xc2c4fc2e6dd943d8, 0xdf852e4a5, ...})
+testing.runTests({0x7ff67e8f0aaf, 0x23}, {0x7ff67e8f7f7a, 0x26}, 0xbff13c120f0, {0x7ff67f7dca60, 0x75d, 0x75d}, {0xc2c4fc729f191134, 0xdf8579a1d, ...})
 	C:/Program Files/Go/src/testing/testing.go:2583 +0x4f0
-testing.(*M).Run(0x2b6feba90280)
+testing.(*M).Run(0xbff13d34280)
 	C:/Program Files/Go/src/testing/testing.go:2443 +0x6ac
 main.main()
 	_testmain.go:3814 +0x9b
 
-goroutine 735 [runnable]:
-github.com/jilieryuyi/go-PostScript/object.equalDictionaryKey({0x7, {0x7ff6bef32b80, 0x2b6feb955c00}, 0x0, 0x0, {0x0, 0x0, 0x0}, {0x0, 0x0, ...}, ...}, ...)
-	D:/github/go-PostScript/object/dictionary.go:312 +0x70c
-github.com/jilieryuyi/go-PostScript/object.(*Dictionary).Get(0x2b6febf000c0, {0x7, {0x7ff6bef32b80, 0x2b6febcce1a0}, 0x0, 0x0, {0x0, 0x0, 0x0}, {0x0, ...}, ...})
-	D:/github/go-PostScript/object/dictionary.go:99 +0x35f
-github.com/jilieryuyi/go-PostScript/vm.(*DictionaryStack).Lookup(0x2b6feba9e980, {0x7, {0x7ff6bef32b80, 0x2b6febcce1a0}, 0x0, 0x0, {0x0, 0x0, 0x0}, {0x0, ...}, ...})
-	D:/github/go-PostScript/vm/vm.go:213 +0x16c
-github.com/jilieryuyi/go-PostScript/vm.(*Interpreter).ExecuteWithOptions(0x2b6febf00120, 0x2b6febf10fc8, {{0x0?, 0x0?}, 0xc0?, 0xa5?})
-	D:/github/go-PostScript/vm/execution.go:1352 +0x1a14
+goroutine 896 [runnable]:
+github.com/jilieryuyi/go-PostScript/vm.(*Interpreter).ExecuteWithOptions.func4({0x7ff67e8cf12d, 0x2})
+	D:/github/go-PostScript/vm/execution.go:903 +0x245
+github.com/jilieryuyi/go-PostScript/vm.(*Interpreter).ExecuteWithOptions(0xbff13c35410, 0xbff13ed0fc8, {{0x0?, 0x0?}, 0xc0?, 0xa5?})
+	D:/github/go-PostScript/vm/execution.go:1364 +0x1b25
 github.com/jilieryuyi/go-PostScript/vm.(*Interpreter).Execute(...)
 	D:/github/go-PostScript/vm/execution.go:587
-github.com/jilieryuyi/go-PostScript/vm.runSixLevelNestedArrayForallMainStopRegression(0x2b6febb10200, 0xef4, 0x154, {0x2b6febf11f60, 0x0, 0x0?})
+github.com/jilieryuyi/go-PostScript/vm.runSixLevelNestedArrayForallMainStopRegression(0xbff13c0a000, 0xfa4, 0x164, {0xbff13ed1f60, 0x0, 0x0?})
 	D:/github/go-PostScript/vm/vm_forall_stop_regression_test.go:39238 +0x25b4
-github.com/jilieryuyi/go-PostScript/vm.TestStopOnThreeHundredFortyEighthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(0x2b6febb10200?)
-	D:/github/go-PostScript/vm/vm_forall_stop_regression_test.go:40153 +0x27
-testing.tRunner(0x2b6febb10200, 0x7ff6bf070180)
+github.com/jilieryuyi/go-PostScript/vm.TestStopOnThreeHundredSixtyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(0xbff13c0a000?)
+	D:/github/go-PostScript/vm/vm_forall_stop_regression_test.go:40233 +0x27
+testing.tRunner(0xbff13c0a000, 0x7ff67e9902d0)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
 created by testing.(*T).Run in goroutine 1
 	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-PostScript/vm	62.891s
+FAIL	github.com/jilieryuyi/go-PostScript/vm	60.209s
 FAIL
 
 ===== exit 1 =====
