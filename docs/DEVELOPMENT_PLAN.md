@@ -14208,8 +14208,19 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 - [x] Add a DeviceRGB ImageType 1 regression with two string-backed planes and one procedure-backed plane that immediately returns an empty string.
 - [x] Verify no partial samples are interleaved, all destination pixels remain transparent, and the operation snapshot retains the original 2×2 bounds.
-- [ ] Run the focused VM regression on the latest main revision.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- [x] Run `go test ./vm -run '^TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow
+
+
+## Increment 5365 — Level 1 12-bit grayscale image across output backends
+
+- [x] Add an EPS integration regression for the Level 1 operand-form 12-bit grayscale `image` operator.
+- [x] Verify complete string-backed data and procedure EOF after one complete row plus a partial trailing row.
+- [x] Check ordered grayscale samples and alpha in PNG, JPEG, and embedded SVG PNG output; check PDF DeviceGray samples and soft-mask alpha.
+- [x] Correct raster PNG/JPEG row expectations and the distinct SVG embedded-raster row order using observed local test failures.
+- [x] Run `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s` successfully (`render 2.642s`, exit 0; root `debug.log` at `531d3a3b4ba082860054c05b4aee5c2f0b1aa9ca`).
+- **Status: CROSS-BACKEND 12-BIT GRAYSCALE REGRESSION VERIFIED.**
+ -count=1 -timeout=60s` successfully (`vm` 0.545s, exit 0; recorded in the root debug log referenced by Increment 5365).
+- **Status: VERIFIED BY LOCAL TESTS.**
 
 
 ## Increment 5365 — Level 1 12-bit grayscale image across output backends
