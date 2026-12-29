@@ -6,25 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   53981f583..293c747ce  main       -> origin/main
-Updating 53981f583..293c747ce
+   16ffc24a4..0ee78750a  main       -> origin/main
+Updating 16ffc24a4..0ee78750a
 Fast-forward
  DEVELOPMENT_STATUS.md            |  11 +
  docs/DEVELOPMENT_PLAN.md         |  11 +
- render/colorimage_render_test.go | 431 ++-------------------------------------
- 3 files changed, 35 insertions(+), 418 deletions(-)
+ render/colorimage_render_test.go | 456 +++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 478 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\colorimage_render_test.go:1991:34: undefined: testRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends
-render\colorimage_render_test.go:1992:43: undefined: testRenderEPSPlanarColorImage12BitPlaneEndsAtScanlineBoundary
-render\colorimage_render_test.go:1993:38: undefined: testRenderEPSPlanarColorImage12BitOnePlaneEmptyFromStartAcrossBackends
-render\colorimage_render_test.go:1994:46: undefined: testRenderEPSPlanarColorImage12BitMixedStringProcedureSourcesAcrossBackends
-render\colorimage_render_test.go:1995:47: undefined: testRenderEPSPlanarColorImage12BitMiddleStringProcedureSourcesAcrossBackends
-render\colorimage_render_test.go:1997:39: undefined: testRenderEPSPlanarColorImage12BitShortStringPlaneAcrossBackends
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.619s
 
-===== exit 1 =====
+===== exit 0 =====
