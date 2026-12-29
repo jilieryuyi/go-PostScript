@@ -20299,3 +20299,12 @@ The initial inventory note overstated the object package production-file count. 
 - Exact decoded pixels are asserted for PNG and SVG's embedded PNG; PDF's decoded DeviceRGB image stream is compared byte-for-byte. JPEG is checked for successful decode and dimensions because it is lossy.
 - No production rendering code was changed. The regression and documentation are committed; local validation is pending.
 - **Next:** run the focused sub-byte render test and diagnose any sample packing or backend geometry discrepancy before adding mixed string/procedure planar-source cases.
+
+
+## 2026-12-29 — Increment 5424: correct multi-row planar EPS image orientation
+
+- Read the latest root `debug.log`: the 8-bit cross-backend planar regression passed in 2.977s. The 1-bit sub-byte case passed, while 2-bit and 4-bit failed exact PNG pixels.
+- The 2-bit and 4-bit samples were not corrupted or shifted within a scanline: every output row matched the opposite expected input row. The original identity ImageMatrix caused the multi-row image's PostScript vertical orientation to appear reversed on the EPS raster surface; the 1-bit fixture's two-row pattern accidentally hid this because the pattern repeated after two rows.
+- Updated only the multi-row EPS test fixture to use `[1 0 0 -1 0 height]`, the top-to-bottom image orientation appropriate for the expected scanline order. Packed per-row component data and expected samples remain unchanged.
+- No production code was changed. The orientation correction awaits focused local validation.
+- **Next:** rerun the focused sub-byte render regression and inspect PNG, SVG, PDF, and JPEG results before broadening coverage.
