@@ -1,3 +1,11 @@
+## Increment 5400 — mixed planar colorimage source coverage
+
+- Added a table-driven VM regression for all three procedure-source positions (red, green, blue), with the other two planes supplied as strings.
+- Procedure chunks are accumulated across multiple continuation calls; the test checks both the live raster surface and captured image snapshot, plus an empty operand stack.
+- The current main already contains the prior 12-bit gray expected-value correction (127); the root debug.log reports the pre-correction run and is stale for that assertion.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.** No pass is claimed.
+- **Next:** Run the focused mixed-source and existing planar continuation/alignment/error regressions, then inspect malformed-result cleanup.
+
 ## Increment 5386 — empty-first-chunk DeviceCMYK regression
 
 - The latest root `debug.log` confirms the Increment 5384 truncated-row regression passes (`2.994s`).
