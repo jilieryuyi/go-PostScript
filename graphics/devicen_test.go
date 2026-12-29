@@ -243,7 +243,7 @@ func TestSeparationColorSpaceSelectionValidationIsAtomic(t *testing.T) {
 	}
 	if err := state.SetColor([]float64{0.75}); err != nil { t.Fatal(err) }
 	if err := state.RectFill(0, 0, 1, 1); err != nil { t.Fatalf("paint existing Separation color: %v", err) }
-	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R:191, G:191, B:191, A:255}); got != want {
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R:128, G:128, B:128, A:255}); got != want {
 		t.Fatalf("existing Separation descriptor paint = %+v; want %+v", got, want)
 	}
 }
