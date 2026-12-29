@@ -32469,3 +32469,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: INCREMENT 5443 VERIFIED.**
 - [ ] Execute Increment 5444 and 5445 together against the current `main` revision; the supplied log predates those commits.
 - **Next:** run the focused VM command in `DEVELOPMENT_STATUS.md` and inspect the next root `debug*.log`.
+
+## Increment 5449 — planar 12-bit partial final row across output backends
+
+- [x] Add a 3×2, 12-bit planar RGB EPS regression with three independent procedure sources.
+- [x] Each component procedure returns one complete 5-byte scanline plus 2 bytes of the next scanline, then EOF; the remaining partial row must not be painted.
+- [x] Assert exact retained PNG and SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [ ] Run the focused render regression on current main and inspect root `debug*.log`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** execute the focused command in `DEVELOPMENT_STATUS.md`; diagnose any mismatch before changing production code.
