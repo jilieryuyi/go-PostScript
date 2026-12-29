@@ -6,106 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a67a9a479..7469a0512  main       -> origin/main
-Updating a67a9a479..7469a0512
+   a720b51ad..3834cfed5  main       -> origin/main
+Updating a720b51ad..3834cfed5
 Fast-forward
- DEVELOPMENT_PLAN.md                       | 11 +++++++
- render/pdf_selection_test_helpers_test.go |  4 ++-
- render/render_test.go                     | 55 +++++++++++++++++++++++++++----
- 3 files changed, 62 insertions(+), 8 deletions(-)
+ DEVELOPMENT_PLAN.md   | 9 +++++++++
+ render/render_test.go | 2 +-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render ./vm -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\render_test.go:22447:6: TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages redeclared in this block
-	render\render_test.go:22349:6: other declaration of TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
---- FAIL: TestImageOperatorSupportsProcedureDataSources (0.00s)
-    --- FAIL: TestImageOperatorSupportsProcedureDataSources/execution_budget (0.00s)
-        graphics_operator_test.go:1794: Execute() error = <nil>; want vm: execution budget exhausted
---- FAIL: TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows (0.00s)
-    graphics_operator_test.go:1985: image operations = 0; want 1
---- FAIL: TestColorImageOperatorSupportsProcedureDataSource (0.00s)
-    --- FAIL: TestColorImageOperatorSupportsProcedureDataSource/repeated_short_chunks (0.00s)
-        graphics_operator_test.go:2049: pixel = {R:128 G:128 B:128 A:255}; want {R:127 G:127 B:127 A:255}
---- FAIL: TestImageDictionarySupportsDeviceCMYK (0.00s)
-    --- FAIL: TestImageDictionarySupportsDeviceCMYK/current_CMYK_12-bit_samples_with_Decode (0.00s)
-        graphics_operator_test.go:3144: vm: runtime error at 1:13 (bytes 12:25): vm: operator setcolorspace: setcolorspace requires a color-space array
---- FAIL: TestImageDictionaryProcedureDataSourceHonorsExecutionBudget (0.00s)
-    graphics_operator_test.go:3251: Execute() error = <nil>; want vm: execution budget exhausted
---- FAIL: TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands (0.00s)
-    graphics_operator_test.go:3297: Execute() error = <nil>; want vm: execution budget exhausted
---- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted (0.00s)
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted/one_complete_row (0.00s)
-        graphics_operator_test.go:3386: operand stack depth = 1; want 0
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted/discard_incomplete_final_row (0.00s)
-        graphics_operator_test.go:3386: operand stack depth = 1; want 0
---- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitRows (0.00s)
-    graphics_operator_test.go:3426: image operations = 0; want 1
---- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows (0.01s)
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/RGB_row_with_partial_following_row (0.00s)
-        graphics_operator_test.go:3477: image operations = 0; want 1
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/CMYK_row_with_partial_following_row (0.01s)
-        graphics_operator_test.go:3477: image operations = 0; want 1
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows/DeviceN_row_with_partial_following_row (0.00s)
-        graphics_operator_test.go:3477: image operations = 0; want 1
---- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMultiPixelRowsWithDecode (0.00s)
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMultiPixelRowsWithDecode/RGB_two-pixel_row_with_reversed_red_Decode (0.00s)
-        graphics_operator_test.go:3534: image operations = 0; want 1
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMultiPixelRowsWithDecode/DeviceGray_three-pixel_row_with_inverted_Decode (0.00s)
-        graphics_operator_test.go:3534: image operations = 0; want 1
---- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitCMYKAndDeviceNMultiPixelRows (0.00s)
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitCMYKAndDeviceNMultiPixelRows/CMYK_two-pixel_row_with_component_Decode (0.00s)
-        graphics_operator_test.go:3591: image operations = 0; want 1
-    --- FAIL: TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitCMYKAndDeviceNMultiPixelRows/DeviceN_two-pixel_row_with_per-colorant_Decode (0.00s)
-        graphics_operator_test.go:3591: image operations = 0; want 1
---- FAIL: TestDeviceNSetColorRequiresEveryTintOperand (0.00s)
-    graphics_operator_test.go:4674: setcolor error = vm: runtime error at 1:50 (bytes 49:62): vm: operator setcolorspace: graphics: invalid DeviceN tint transform; want stackunderflow
---- FAIL: TestDeviceNColorSpaceGSaveGRestoreAndInvalidColorants (0.00s)
-    graphics_operator_test.go:4687: execute state restore: vm: runtime error at 1:49 (bytes 48:61): vm: operator setcolorspace: graphics: invalid DeviceN tint transform
---- FAIL: TestSetColorUsesSelectedSeparationTintFromSource (0.00s)
-    graphics_operator_test.go:4834: Separation setcolor output = {R:0 G:0 B:0 A:0}; want {R:64 G:0 B:191 A:255}
-panic: test timed out after 1m0s
-	running tests:
-		TestStopOnThreeHundredSixtyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations (0s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.931s [no tests to run]
 
-goroutine 949 [running]:
-testing.(*M).startAlarm.func1()
-	C:/Program Files/Go/src/testing/testing.go:2802 +0x354
-created by time.goFunc
-	C:/Program Files/Go/src/time/sleep.go:215 +0x2d
-
-goroutine 1 [chan receive]:
-testing.(*T).Run(0xbff13c0a200, {0x7ff67e96f360?, 0x7ff67de6fbce?}, 0x7ff67e9902d0)
-	C:/Program Files/Go/src/testing/testing.go:2109 +0x4c7
-testing.runTests.func1(0xbff13c0a200)
-	C:/Program Files/Go/src/testing/testing.go:2585 +0x3e
-testing.tRunner(0xbff13c0a200, 0xbff13c3dc58)
-	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-testing.runTests({0x7ff67e8f0aaf, 0x23}, {0x7ff67e8f7f7a, 0x26}, 0xbff13c120f0, {0x7ff67f7dca60, 0x75d, 0x75d}, {0xc2c4fc729f191134, 0xdf8579a1d, ...})
-	C:/Program Files/Go/src/testing/testing.go:2583 +0x4f0
-testing.(*M).Run(0xbff13d34280)
-	C:/Program Files/Go/src/testing/testing.go:2443 +0x6ac
-main.main()
-	_testmain.go:3814 +0x9b
-
-goroutine 896 [runnable]:
-github.com/jilieryuyi/go-PostScript/vm.(*Interpreter).ExecuteWithOptions.func4({0x7ff67e8cf12d, 0x2})
-	D:/github/go-PostScript/vm/execution.go:903 +0x245
-github.com/jilieryuyi/go-PostScript/vm.(*Interpreter).ExecuteWithOptions(0xbff13c35410, 0xbff13ed0fc8, {{0x0?, 0x0?}, 0xc0?, 0xa5?})
-	D:/github/go-PostScript/vm/execution.go:1364 +0x1b25
-github.com/jilieryuyi/go-PostScript/vm.(*Interpreter).Execute(...)
-	D:/github/go-PostScript/vm/execution.go:587
-github.com/jilieryuyi/go-PostScript/vm.runSixLevelNestedArrayForallMainStopRegression(0xbff13c0a000, 0xfa4, 0x164, {0xbff13ed1f60, 0x0, 0x0?})
-	D:/github/go-PostScript/vm/vm_forall_stop_regression_test.go:39238 +0x25b4
-github.com/jilieryuyi/go-PostScript/vm.TestStopOnThreeHundredSixtyFourthElementInsideSixLevelNestedArrayForallPreservesTwentyOneOuterIterations(0xbff13c0a000?)
-	D:/github/go-PostScript/vm/vm_forall_stop_regression_test.go:40233 +0x27
-testing.tRunner(0xbff13c0a000, 0x7ff67e9902d0)
-	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-created by testing.(*T).Run in goroutine 1
-	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-PostScript/vm	60.209s
-FAIL
-
-===== exit 1 =====
+===== exit 0 =====
