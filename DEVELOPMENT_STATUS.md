@@ -1198,3 +1198,14 @@
 - [ ] Run the focused chunky RGB EPS regression against current main.
 - **Status: DEVICEN PARTIAL-ROW EOF FOUR-BACKEND ASSERTIONS VERIFIED; CHUNKY RGB PARTIAL-ROW EOF TEST COMMITTED / VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — chunky RGB JPEG assertion calibration
+
+- [x] Read the latest root `debug.log`; it confirms the prior DeviceN four-backend test passed (`render 2.298s`).
+- [x] Confirm the new chunky 12-bit RGB partial-row EOF test ran and failed only at the JPEG channel-average assertion: observed `138,204,225`, expected approximately `137,213,255`.
+- [x] Keep exact PNG/SVG pixel and PDF sample/soft-mask checks unchanged; no production rendering failure was demonstrated.
+- [x] Adjust the tiny 1x2 JPEG channel-average tolerance to account for chroma subsampling across a block larger than the image.
+- [ ] Rerun the focused chunky RGB EPS regression; the corrected assertion has not yet been validated.
+- **Status: DEVICE-N PARTIAL-ROW EOF VERIFIED; CHUNKY RGB TEST JPEG EXPECTATION ADJUSTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
