@@ -1,3 +1,12 @@
+## Increment 5449 — planar 12-bit procedure partial final row
+
+- [x] Add a 3×2 12-bit planar RGB EPS regression; each component procedure returns a complete first scanline plus a partial second scanline, then EOF.
+- [x] Assert exact PNG and embedded-SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [x] Correct expected alpha initialization for every output pixel.
+- [ ] Execute the focused render regression on the current main checkout and inspect root `debug*.log`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.** The latest supplied log only reruns older VM tests; no render pass is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5448 — planar 12-bit procedure temporary-operand cleanup
 
 - [x] Review the latest root `debug.log`; confirm the logged 5444/5445 EOF tests pass and 5446/5447 are absent.
