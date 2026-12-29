@@ -56,3 +56,11 @@ func FuzzPDFColorSpaceResourceDefinitions(f *testing.F) {
 		_, _, _ = parsePDFColorSpaceResourceDefinitionsContext(context.Background(), data)
 	})
 }
+
+
+func TestPDFDeviceNColorantsRequireObjectResolver(t *testing.T) {
+	input := []byte("[/DeviceN [/Cyan] /DeviceGray 12 0 R << /Subtype /DeviceN /Colorants << /Cyan [/Separation /Cyan /DeviceGray 13 0 R] >> >>]")
+	if _, _, err := parsePDFColorSpaceArrayDefinitionContext(context.Background(), input, 0); err != ErrInvalidOptions {
+		t.Fatalf("parse DeviceN Colorants without object resolver error = %v; want %v", err, ErrInvalidOptions)
+	}
+}
