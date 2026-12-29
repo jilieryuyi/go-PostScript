@@ -1,3 +1,11 @@
+## Increment 5410 — cancellation during a sub-byte planar component plane
+
+- Added a 2-bit, 5×2 planar RGB regression that cancels after consuming the first one-byte procedure chunk, before the red plane's first row is complete.
+- The test asserts cancellation propagation, no painted pixels/image snapshot, empty operand and interpreter execution stacks, and restored context execution-stack pointer.
+- Root debug.log reports a passing focused command for increments 5403–5405 only; it does not validate increments 5406–5409. Increment 5410 also awaits local execution.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Run the focused planar continuation suite covering increments 5406–5410.
+
 ## Increment 5409 — 2-bit and 4-bit planar procedure streams
 
 - Added table-driven 2-bit (5×2) and 4-bit (3×2) planar RGB regressions. Both dimensions require row-local byte padding; each of the three procedure sources returns one byte per invocation.
