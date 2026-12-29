@@ -578,3 +578,11 @@
 - **Status: INCREMENT 5443 EXACT-HEAD VALIDATION PENDING.** Increment 5442's repeated passes do not validate planar procedure sources.
 - **Next test command:**
   `go test ./render ./vm -run '^(TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`
+
+## Increment 5445 — planar 12-bit multi-chunk near-complete EOF
+
+- Added `TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF` for red, green, and blue procedure-backed planes.
+- Each procedure returns two chunks (2 bytes, then 3 bytes) and EOF, leaving exactly one byte missing from the required six-byte 2×2 12-bit component plane.
+- The regression checks `ErrRangeCheck`, no image operation, unchanged transparent pixels, and operand/interpreter/context execution-stack cleanup.
+- The supplied root `debug.log` is stale relative to current `main` and does not execute Increment 5444; Increment 5444 remains unvalidated. Increment 5445 is newly committed and also awaits focused local execution.
+- **Next test:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF$' -count=1 -timeout=60s`
