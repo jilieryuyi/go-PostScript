@@ -20702,3 +20702,15 @@ The initial inventory note overstated the object package production-file count. 
 - The previous run's PDF and JPEG portions emitted no failure, but the whole test failed in PNG/SVG assertions; do not mark the cross-backend test verified.
 - **Status: CORRECTED FIXTURE COMMITTED / FOCUSED RENDER RETEST PENDING.**
 - **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s` and inspect the next root `debug*.log`.
+
+ 
+## 2026-12-30 — Planar 12-bit partial-row render passed; VM EOF regressions aligned
+
+- Read the only root `debug*.log`, `debug.log`. The checkout pulled `main` from `2afe254bf` to `a4fb2d009`.
+- `TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (`render 0.422s), exit code 0. This verifies PNG/SVG pixel alpha and samples, PDF DeviceRGB samples, and JPEG decode/dimensions.
+- Reviewed existing VM tests for premature planar EOF and found their old expectations (`ErrRangeCheck`, no image operation) contradicted the newly implemented partial-image behavior.
+- Updated the one-byte-per-plane case to expect a successful transparent partial image, one image-operation snapshot, and clean operand/interpreter/context execution stacks.
+- Updated the five-of-six-byte-per-plane case to expect exactly one complete opaque white row, a discarded transparent partial row, one image-operation snapshot, and clean stack restoration.
+- Test commits: `4f6921a79c906639e4b5c10b5b68860abdd5a461`, `65c8dd62ca42c54236c089da1217d23b7b5f86d4`, `5ab608ee5f05ebf644a962446ed2cfec91027aa0`.
+- **Status: RENDER VERIFIED / UPDATED VM REGRESSIONS COMMITTED, NOT YET LOCALLY VERIFIED.**
+- **Next:** `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s`; inspect the next root `debug*.log`.
