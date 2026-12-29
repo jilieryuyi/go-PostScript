@@ -20087,3 +20087,13 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: `8d0801dc6d32cf87cedc042b9e00f941bf6729a3`.
 - No production code changed. Local Go 1.26 validation remains pending; the pre-fix failure is not evidence of a post-fix pass.
 - **Next:** Run the focused 12-bit multicomponent premature-end and Decode regressions, including stack cleanup; then continue planar colorimage success-path coverage.
+
+
+## 2026-12-29 — Increment 5398: correct 12-bit DeviceN Decode expectation
+
+- Read the root `debug.log`: the 12-bit DeviceN premature-end case now renders its complete first row as `{R:0 G:255 B:0 A:255}`, but the test expected green 128.
+- Checked the packed samples: the first complete pixel contains DeviceN components `0x800` and `0xfff`. Decode `[0 1 0 1]` leaves the second component at 1.0; the tint transform `{ exch pop 0 exch 0 }` maps it to full green. The neighboring two-pixel DeviceN Decode regression also expects full green for the same second component value.
+- Corrected the single-pixel test expectation to opaque green 255. No production code changed.
+- Test commit: `8845c0b4ec30212c15414dcd7fdae05aad39a1cf`.
+- Local Go validation remains pending; the debug log predates this expectation correction.
+- **Next:** Run focused 12-bit multicomponent premature-end and Decode tests; then continue planar colorimage procedure-source success-path coverage.
