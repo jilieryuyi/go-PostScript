@@ -1373,3 +1373,14 @@
 - [ ] Re-run the focused planar parent test; all results after this correction are pending.
 - **Status: PRIOR COMPILE FAILURE FIXED / OPAQUE PDF ASSERTION FIXED / REGRESSION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — middle-string planar permutation verified; final-string permutation added
+
+- [x] Latest root `debug.log` confirms the focused planar parent test passed (`render 2.875s`, exit 0), including the middle-position string/procedure source permutation and corrected opaque PDF expectation.
+- [x] Add the complementary valid 12-bit planar permutation with procedure-backed red and green planes and a complete string-backed blue plane.
+- [x] Reuse distinct four-pixel channel samples to verify RGB component ordering; check decoded PNG/SVG pixels, JPEG compositing, exact PDF RGB samples, and absence of an unnecessary PDF soft mask.
+- [x] Confirm the new helper is declared once and invoked by the existing focused parent test.
+- [ ] Run the focused planar parent test to validate the final-position string source case.
+- **Status: MIDDLE-POSITION MIXED SOURCE VERIFIED / FINAL-POSITION STRING SOURCE ADDED, PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
