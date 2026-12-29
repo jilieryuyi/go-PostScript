@@ -1240,3 +1240,12 @@
 - [ ] Execute `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`; it has not appeared in the latest log and remains unverified.
 - **Status: CHUNKY 12-BIT RGB PARTIAL-ROW EOF VERIFIED ACROSS FOUR BACKENDS; PLANAR RGB UNEQUAL EOF VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — repeat chunky RGB pass; planar command still not executed
+
+- [x] Read the latest root `debug.log`; it ran `TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends` again and passed (`render 0.162s`, exit code 0).
+- [x] Confirm this is a repeat confirmation of the already verified chunky RGB path, not a planar test run.
+- [ ] Run `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`; the latest log does not contain this test name and provides no result for it.
+- **Status: CHUNKY RGB EOF VERIFIED; PLANAR RGB UNEQUAL EOF STILL UNVERIFIED.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
