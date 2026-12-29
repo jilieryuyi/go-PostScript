@@ -1363,3 +1363,13 @@
 - [ ] Re-run the focused planar parent test; results remain unknown until a fresh tester run.
 - **Status: DUPLICATE DECLARATION FIX COMMITTED / COMPILE AND TEST PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — opaque middle-string PDF assertion corrected
+
+- [x] Latest root `debug.log` confirms the duplicate-helper compile error is resolved and the focused parent test executes.
+- [x] The run fails only in `middle-string-and-procedure-sources`: PDF RGB assertions reach the soft-mask check, which incorrectly requires a soft mask for a fully opaque image.
+- [x] Correct the PDF expectation: retain exact four-pixel DeviceRGB stream verification and assert that no `/SMask` is emitted for this fully opaque image.
+- [ ] Re-run the focused planar parent test; all results after this correction are pending.
+- **Status: PRIOR COMPILE FAILURE FIXED / OPAQUE PDF ASSERTION FIXED / REGRESSION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
