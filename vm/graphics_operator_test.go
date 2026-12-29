@@ -7202,3 +7202,92 @@ func TestColorImageOperatorPlanarProcedureSourcesStreamMultipleChunks(t *testing
 		}
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureSourcesStreamSubByteRows(t *testing.T) {
+	// Each procedure returns one byte per invocation. For a 9-pixel-wide,
+	// two-row, 1-bit plane, each row occupies two independently aligned bytes.
+	redSource := "{ planarR 0 eq { /planarR 1 def <80> } " +
+		"{ planarR 1 eq { /planarR 2 def <80> } " +
+		"{ planarR 2 eq { /planarR 3 def <40> } { /planarR 4 def <00> } ifelse } ifelse } ifelse }"
+	greenSource := "{ planarG 0 eq { /planarG 1 def <40> } " +
+		"{ planarG 1 eq { /planarG 2 def <00> } " +
+		"{ planarG 2 eq { /planarG 3 def <80> } { /planarG 4 def <80> } ifelse } ifelse } ifelse }"
+	blueSource := "{ planarB 0 eq { /planarB 1 def <20> } " +
+		"{ planarB 1 eq { /planarB 2 def <00> } " +
+		"{ planarB 2 eq { /planarB 3 def <40> } { /planarB 4 def <00> } ifelse } ifelse } ifelse }"
+	source := "/planarR 0 def /planarG 0 def /planarB 0 def " +
+		"9 2 1 [1 0 0 1 0 0] " + redSource + " " + greenSource + " " + blueSource +
+		" true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(9, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(128, 16, 2048)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute sub-byte multi-row planar streams: %v", err)
+	}
+	want := make([]color.RGBA, 18)
+	redBits := []int{0, 8, 10}
+	greenBits := []int{1, 9, 17}
+	blueBits := []int{2, 10}
+	for i := range want {
+		want[i].A = 255
+	}
+	for _, index := range redBits {
+		want[index].R = 255
+	}
+	for _, index := range greenBits {
+		want[index].G = 255
+	}
+	for _, index := range blueBits {
+		want[index].B = 255
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 9; x++ {
+			expected := want[y*9+x]
+			if got := surface.RGBA().RGBAAt(x, y); got != expected {
+				t.Errorf("surface pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
+		}
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after sub-byte planar streams = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after sub-byte planar streams = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 9; x++ {
+			expected := want[y*9+x]
+			if got := operations[0].Pixels.RGBAAt(x, y); got != expected {
+				t.Errorf("image snapshot pixel (%d,%d) = %+v; want %+v", x, y, expected, got)
+			}
+		}
+	}
+}

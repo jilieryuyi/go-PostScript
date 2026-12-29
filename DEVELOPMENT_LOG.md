@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5408: sub-byte planar procedure streams across row boundaries
+
+- Read root debug.log: `git pull` advances to bd9dea439, the parent of current debug-only HEAD f763e3c. The focused VM test passes; its regex includes Increment 5403, 5404, and 5405, but excludes Increment 5406 and 5407. Do not infer those omitted tests passed.
+- Added a 1-bit planar RGB regression at 9×2 pixels. Each procedure source returns one byte per invocation, with each plane's two rows independently byte-aligned. This exercises chunk continuation across row boundaries and switching between three procedure-backed component sources.
+- The test checks all output pixels in the surface and image snapshot and confirms operand/execution stack restoration.
+- Increment 5406 and 5407 remain unverified; Increment 5408 awaits focused local Go execution.
+- **Next:** Cover 2-bit and 4-bit multi-row planar sources with non-byte-aligned row widths.
+
 ## 2026-12-29 — Increment 5407: complete multi-chunk planar procedure streams
 
 - Read root debug.log. It pulls 36bb6b6f, the parent of current debug-only HEAD c2d78464. The focused `go test ./vm` command passes; it includes Increment 5403, 5404, and 5405 regressions but omits Increment 5406, so only 5403–5405 are marked locally validated.

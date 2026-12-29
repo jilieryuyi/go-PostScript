@@ -1,3 +1,11 @@
+## Increment 5408 — sub-byte planar procedure streams across row boundaries
+
+- Added a 1-bit, 9×2 planar RGB test where every component source is a procedure and returns one byte per invocation. Each component plane contains independently byte-aligned two-byte rows; the test detects accidental bit carry-over between rows and across component transitions.
+- Checks all 18 decoded pixels in both the raster surface and image-operation snapshot, and verifies clean operand/execution stacks after completion.
+- Root debug.log pulls bd9dea439 (parent of debug-only HEAD f763e3c). Its focused VM test command passes and includes Increment 5403–5405, but omits Increment 5406 and 5407. Increment 5406/5407 remain pending; Increment 5408 is newly added and pending.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Expand sub-byte coverage to 2-bit and 4-bit samples with partially used final bytes per row.
+
 ## Increment 5407 — complete multi-chunk planar procedure streams
 
 - Added a successful planar RGB test with all three component sources implemented as procedures. Each source returns its two-byte component plane in two one-byte chunks, requiring the continuation to resume and then advance to the next component.

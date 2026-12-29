@@ -1,3 +1,13 @@
+## Increment 5408 — sub-byte planar procedure streams across row boundaries
+
+- [x] Add a 1-bit planar RGB regression with width 9 and height 2, forcing each component row to occupy two independently byte-aligned bytes.
+- [x] Each of the three procedure sources returns one byte per invocation, exercising continuation accumulation across both row boundaries and all component transitions.
+- [x] Assert every output pixel in the raster surface and image-operation snapshot, plus successful operand/execution stack restoration.
+- [x] Review root debug.log: it pulls bd9dea439, the parent of current debug-only HEAD f763e3c. The focused command passes and includes Increment 5403–5405, but omits Increment 5406 and 5407; those remain unverified.
+- [ ] Run the focused planar suite including Increment 5406, 5407, and this new sub-byte case.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Expand sub-byte coverage to 2-bit and 4-bit samples, especially widths that leave partially used final bytes on every row.
+
 ## Increment 5407 — complete multi-chunk planar procedure streams
 
 - [x] Add a successful three-procedure `colorimage` case; each component source returns its complete two-byte plane as two one-byte strings.
