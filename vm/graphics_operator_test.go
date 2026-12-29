@@ -3339,6 +3339,55 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 	})}
 }
 
+func TestImageOperatorSupportsTwelveBitSamples(t *testing.T) {
+	tests := []struct {
+		name, source string
+		want []color.RGBA
+	}{
+		{
+			name: "string source decodes byte-aligned grayscale rows",
+			source: "1 2 12 [1 0 0 1 0 0] <abc01230> image",
+			want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
+		},
+		{
+			name: "procedure source decodes byte-aligned grayscale rows",
+			source: "1 2 12 [1 0 0 1 0 0] { <abc01230> } image",
+			want: []color.RGBA{{R:171,G:171,B:171,A:255},{R:18,G:18,B:18,A:255}},
+		},
+		{
+			name: "procedure source drops an incomplete trailing 12-bit row",
+			source: "/n 0 def 1 2 12 [1 0 0 1 0 0] { n 0 eq { /n 1 def <abc0> } { <12> } ifelse } image",
+			want: []color.RGBA{{R:171,G:171,B:171,A:255},{A:0}},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 2)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := ctx.OperandStack.Len(); got != 0 { t.Fatalf("operand stack depth = %d; want 0", got) }
+			operations := state.ImageOperations()
+			if len(operations) != 1 { t.Fatalf("image operation count = %d; want 1", len(operations)) }
+			for y, want := range test.want {
+				if got := operations[0].Pixels.RGBAAt(0,y); got != want {
+					t.Errorf("pixel (0,%d) = %+v; want %+v", y, got, want)
+				}
+			}
+		})
+	}
+}
+
 func TestImageDictionarySupportsTwelveBitSamples(t *testing.T) {
 	tests := []struct {
 		name string
