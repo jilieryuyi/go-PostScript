@@ -6,30 +6,26 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   bf69f1d53..2d35deb34  main       -> origin/main
-Updating bf69f1d53..2d35deb34
+   0bf36ebe9..a3669f256  main       -> origin/main
+Updating 0bf36ebe9..a3669f256
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5365.md     | 16 ++++++++++++
- render/packed_image_truncation_test.go | 48 +++++++++++++++++-----------------
- 2 files changed, 40 insertions(+), 24 deletions(-)
+ docs/DEVELOPMENT_INCREMENT_5365.md     |  9 +++++++++
+ render/packed_image_truncation_test.go | 27 ++++++++++++++++-----------
+ 2 files changed, 25 insertions(+), 11 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends (0.03s)
-    --- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends/string_source (0.02s)
-        packed_image_truncation_test.go:246: PNG opaque pixel (0,0) gray = 18; want 171
-        packed_image_truncation_test.go:246: PNG opaque pixel (0,1) gray = 171; want 18
-        packed_image_truncation_test.go:274: JPEG gray pixel (0,0) = 18; want approximately 171
-        packed_image_truncation_test.go:274: JPEG gray pixel (0,1) = 171; want approximately 18
+--- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends (0.02s)
+    --- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends/string_source (0.01s)
+        packed_image_truncation_test.go:323: SVG embedded pixel (0,0) = {R:171 G:171 B:171 A:255}; want gray 18
+        packed_image_truncation_test.go:323: SVG embedded pixel (0,1) = {R:18 G:18 B:18 A:255}; want gray 171
     --- FAIL: TestRenderEPSLevelOneTwelveBitImageAcrossBackends/procedure_source_discards_partial_final_row (0.01s)
-        packed_image_truncation_test.go:240: PNG pixel (0,0) alpha = 0; want opaque
-        packed_image_truncation_test.go:246: PNG opaque pixel (0,0) gray = 0; want 171
-        packed_image_truncation_test.go:234: PNG pixel (0,1) alpha = 255; want transparent
-        packed_image_truncation_test.go:274: JPEG gray pixel (0,0) = 255; want approximately 171
-        packed_image_truncation_test.go:274: JPEG gray pixel (0,1) = 171; want approximately 255
+        packed_image_truncation_test.go:313: SVG embedded pixel (0,0) alpha = 255; want transparent
+        packed_image_truncation_test.go:319: SVG embedded pixel (0,1) alpha = 0; want opaque
+        packed_image_truncation_test.go:323: SVG embedded pixel (0,1) = {R:0 G:0 B:0 A:0}; want gray 171
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.591s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.960s
 FAIL
 
 ===== exit 1 =====
