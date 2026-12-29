@@ -8092,7 +8092,7 @@ func TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRows
 		t.Fatalf("execute prematurely terminated chunky 12-bit colorimage: %v", err)
 	}
 
-	// The VM raster surface's device-space origin places the first
+	// The raster surface uses device-space row order, placing the first
 	// PostScript image row at y=1 for this image matrix.
 	want := []color.RGBA{
 		{}, {}, {},
@@ -8109,10 +8109,16 @@ func TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRows
 	if len(operations) != 1 {
 		t.Fatalf("image operations = %d; want 1", len(operations))
 	}
+	// Image-operation snapshots retain PostScript image-space row order,
+	// which is vertically opposite to the VM raster surface's device rows.
+	snapshotWant := []color.RGBA{
+		{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255},
+		{}, {}, {},
+	}
 	for y := 0; y < 2; y++ {
 		for x := 0; x < 3; x++ {
-			if got := operations[0].Pixels.RGBAAt(x, y); got != want[y*3+x] {
-				t.Errorf("image snapshot pixel (%d,%d) = %+v; want %+v", x, y, got, want[y*3+x])
+			if got := operations[0].Pixels.RGBAAt(x, y); got != snapshotWant[y*3+x] {
+				t.Errorf("image snapshot pixel (%d,%d) = %+v; want %+v", x, y, got, snapshotWant[y*3+x])
 			}
 		}
 	}
