@@ -3,5 +3,5 @@
 - [x] Add a too-short component string case and assert `rangecheck`.
 - [x] Add a `noaccess` component procedure case and assert `invalidaccess`.
 - [x] Reuse the malformed-source test's no-image-operation atomicity assertion.
-- [ ] Run the focused VM regression on this exact revision.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- [x] Run the focused VM regression successfully (`vm 2.769s`, exit 0).
+- **Status: REGRESSION ADDED / VERIFIED.**
