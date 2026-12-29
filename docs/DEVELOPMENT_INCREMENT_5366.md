@@ -12,7 +12,7 @@ Exercise the Level 1 operand-form `image` operator when a procedure-backed data 
 
 ## Validation
 
-- [ ] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s` on the local Go 1.26 checkout.
-- Do not claim this test passed until its local output is recorded.
+- [x] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+ -count=1 -timeout=60s` successfully (`vm` 2.573s, exit 0; root `debug.log` in commit `25af958de60f6c12df060d9339d39f98e6f559ec`).
 
-**Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED BY LOCAL TESTS.**
