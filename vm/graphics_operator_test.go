@@ -8812,7 +8812,7 @@ func TestImageDictionaryMultipleDataSourcesPreservesDecodeAndInterpolate(t *test
 		t.Fatal(err)
 	}
 
-	source := []byte(`8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+	source := []byte(`12 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
 dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
 dup /Interpolate true put dup /Decode [1 0 0 1 0 1] put
