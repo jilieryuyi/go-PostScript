@@ -1249,3 +1249,14 @@
 - [ ] Run `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`; the latest log does not contain this test name and provides no result for it.
 - **Status: CHUNKY RGB EOF VERIFIED; PLANAR RGB UNEQUAL EOF STILL UNVERIFIED.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — planar RGB unequal EOF verified; no-common-row edge added
+
+- [x] Read the latest root `debug.log`: chunky 12-bit RGB procedure partial-row EOF passed (`render 0.170s`, exit 0).
+- [x] Read the latest root `debug.log`: planar 12-bit RGB unequal-procedure EOF passed (`render 0.214s`, exit 0).
+- [x] Confirm both cases exercise PNG, JPEG, SVG, and PDF output assertions.
+- [x] Add `TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends`: one plane supplies a full row while the other planes end mid-row; assert that no incomplete cross-plane row becomes visible in PNG/SVG, JPEG composites transparency over white, and PDF RGB/soft-mask samples remain transparent.
+- [ ] Run the new no-common-complete-row regression; it has not yet been executed.
+- **Status: CHUNKY AND UNEQUAL PLANAR RGB EOF VERIFIED; PLANAR ZERO-COMMON-ROW EDGE AWAITS TESTER VALIDATION.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends$' -count=1 -timeout=60s`.
