@@ -14095,3 +14095,23 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused mixed-source test to validate these assertions.
 - **Status: TEST ASSERTIONS UPDATED / VALIDATION PENDING.**
 - **Next:** execute `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## Increment 5353 — validate mixed planar 12-bit sources
+
+- [x] Inspect the root `debug.log` from the latest local run.
+- [x] Record the focused mixed string/procedure 12-bit planar cross-backend test result: `ok github.com/jilieryuyi/go-PostScript/render 2.819s`, exit 0.
+- [x] Confirm the previous test-variable scope correction is validated on the current main revision.
+- **Status: PREVIOUS PLANAR REGRESSION VERIFIED.**
+- **Next:** extend the ImageType 1 dictionary path to support independent DeviceRGB component sources.
+
+## Increment 5354 — ImageType 1 planar DeviceRGB data sources
+
+- [x] Parse and validate the ImageType 1 `/MultipleDataSources` boolean.
+- [x] Support a three-element DeviceRGB `/DataSource` array containing independently byte-aligned string and procedure component sources.
+- [x] Reuse the existing bounded execution-stack continuation and planar row interleaving path for procedure sources; retain Decode and Interpolate handling.
+- [x] Add an EPS-to-PNG/JPEG/SVG/PDF regression using 12-bit planes and a procedure-backed middle component.
+- [ ] Run the focused ImageType 1 multiple-source cross-backend regression on this exact revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Scope:** `/MultipleDataSources true` is currently supported for DeviceRGB with exactly three string/procedure component sources. Other color spaces and component counts remain unsupported.
+- **Next:** validate the focused regression, then add malformed-source and incomplete-procedure-row boundary coverage.
