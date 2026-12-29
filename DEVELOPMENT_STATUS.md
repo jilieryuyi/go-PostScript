@@ -1,3 +1,11 @@
+## Current continuation — Increment 5455
+
+- Read the latest repository-root `debug.log`. The checkout pulled `main` from `bb3a3199b` to `0a6d57a5a`.
+- The focused planar unequal-row EOF cross-backend regression passed again: `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends` (`render 40.509s`, exit code 0).
+- The log does **not** execute Increment 5453's `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends`; DeviceN partial-row EOF remains unverified. No DeviceN pass is claimed.
+- No production change is justified by this log. Keep the outstanding DeviceN regression as the next isolated validation target.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5454
 
 - Read the only repository-root debug log, `debug.log`, from the checkout pulled to `742f2324d`.
