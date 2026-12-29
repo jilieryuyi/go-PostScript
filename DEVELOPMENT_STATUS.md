@@ -263,3 +263,13 @@
   ```bash
   go test ./vm -run '^TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks$' -count=1 -timeout=60s
   ```
+
+## Increment 5442 — render and VM validation complete
+
+- [x] Read the latest root `debug.log` from current `main`; it contains successful, separate focused runs for both Increment 5442 regressions.
+- [x] `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (`render 0.354s`), covering PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [x] `TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks` passed (`vm 2.455s`), covering retained complete-row pixels, image-operation snapshot, and operand/interpreter/context execution-stack restoration.
+- **Status: INCREMENT 5442 VERIFIED.** Both commands exited successfully; this is not inferred from the earlier render-only run.
+- **Next — Increment 5443:** validate the 12-bit planar procedure-source success path across VM and EPS backends, especially independent per-plane chunk boundaries and row alignment.
+- **Next test command:**
+  `go test ./render ./vm -run '^(TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`
