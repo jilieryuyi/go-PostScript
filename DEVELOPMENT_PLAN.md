@@ -32515,3 +32515,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Re-run the focused cross-backend render test against the corrected fixture and inspect root `debug*.log`.
 - **Status: IMPLEMENTATION AND TEST FIXTURE COMMITTED / VALIDATION PENDING.**
 - **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`.
+
+ 
+## Increment 5449/5450 — VM parity for planar partial-row EOF
+
+- [x] Verify cross-backend render output for a 3×2 12-bit planar RGB image with a complete first row and incomplete second row.
+- [x] Revise the older VM premature-EOF regressions: zero complete rows must remain transparent; one complete row must be retained while the partial next row is discarded.
+- [ ] Execute the two focused VM regressions and verify image snapshots, raster pixels, and all execution-stack cleanup assertions.
+- **Status: RENDER VERIFIED / VM VALIDATION PENDING.**
+- **Next:** run the focused VM command in `DEVELOPMENT_STATUS.md` and inspect root `debug*.log`.
