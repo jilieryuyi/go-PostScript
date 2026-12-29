@@ -1289,3 +1289,14 @@
 - [ ] Validate the updated parent test and its nested no-common-row case using the existing focused planar command.
 - **Status: ZERO-COMMON-ROW CASE WIRED INTO THE EXECUTED PLANAR REGRESSION / UPDATED TEST PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — planar EOF regression and nested zero-row case verified
+
+- [x] Latest root `debug.log` ran `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends` and passed (`render 2.229s`, exit 0).
+- [x] The passing parent test includes the nested `no-common-complete-row` subtest added in the prior increment; both complete successfully.
+- [x] Add a second nested boundary case where the red procedure ends exactly after one complete scanline while green and blue return partial bytes for the next scanline.
+- [x] Assert the first complete row is retained and the incomplete second row remains transparent across PNG/JPEG/SVG/PDF.
+- [ ] Run the updated planar parent test to validate the exact-scanline-boundary subtest.
+- **Status: NO-COMMON-ROW SUBTEST VERIFIED VIA PARENT; EXACT-ROW EOF SUBTEST PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
