@@ -1231,3 +1231,12 @@
 - [ ] Run both focused 12-bit RGB EOF regressions; the latest log contains only the chunky test and does not validate the new planar test or these assertion corrections.
 - **Status: ASSERTION FIXES COMMITTED / BOTH RGB EOF REGRESSIONS AWAITING VALIDATION.**
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — chunky RGB partial-row EOF regression verified
+
+- [x] Read the latest root `debug.log`; it executed `TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends` and reports `ok github.com/jilieryuyi/go-PostScript/render 2.628s` (exit code 0).
+- [x] Confirm the corrected chunky RGB test now passes its PNG, JPEG, SVG, and PDF assertions.
+- [ ] Execute `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`; it has not appeared in the latest log and remains unverified.
+- **Status: CHUNKY 12-BIT RGB PARTIAL-ROW EOF VERIFIED ACROSS FOUR BACKENDS; PLANAR RGB UNEQUAL EOF VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
