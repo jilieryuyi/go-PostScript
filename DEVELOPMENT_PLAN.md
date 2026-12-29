@@ -1,3 +1,10 @@
+## Increment 5418 — execution-budget exhaustion after multiple sub-byte planar chunks
+
+- [x] Add a 5×2, 2-bit planar procedure regression that supplies two one-byte chunks before its execution budget is exhausted.
+- [x] Assert ErrExecutionLimit, the budget boundary, unchanged transparent output, no image snapshot, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused planar procedure suite including the multi-chunk budget regression.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+
 ## Increment 5417 — cancellation after multiple sub-byte planar chunks
 
 - [x] Add a 5×2, 2-bit planar procedure regression that yields two one-byte chunks, leaving one complete row and one partial row buffered before cancellation blocks the third invocation.
