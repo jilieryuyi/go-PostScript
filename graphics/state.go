@@ -958,7 +958,8 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 		rowsToDecode = int(int64(len(data)) / rowBytes)
 		if rowsToDecode > height { rowsToDecode = height }
 		data = data[:int64(rowsToDecode)*rowBytes]
-		if rowsToDecode == 0 { return nil }
+		// Keep an all-transparent image operation when the source ends before
+		// its first complete row. The zero-value pixels snapshot is intentional.
 	}
 	if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
 		return ErrInvalidImageMatrix
