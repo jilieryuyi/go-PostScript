@@ -2,29 +2,29 @@
 
 - [x] Add a 5×2, 2-bit planar procedure regression whose first invocation returns one byte and whose next invocation overflows a bounded operand stack before returning another chunk.
 - [x] Assert ErrStackOverflow, operand/interpreter/context execution-stack cleanup, no image snapshot, and unchanged transparent pixels.
-- [ ] Run the focused planar procedure suite including the partial-plane operand-overflow regression.
-- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- [x] Run the focused planar procedure suite; root debug.log reports ok for github.com/jilieryuyi/go-PostScript/vm (3.049s), including this regression. including the partial-plane operand-overflow regression.
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
 
 ## Increment 5418 — execution-budget exhaustion after multiple sub-byte planar chunks
 
 - [x] Add a 5×2, 2-bit planar procedure regression that supplies two one-byte chunks before its execution budget is exhausted.
 - [x] Assert ErrExecutionLimit, the budget boundary, unchanged transparent output, no image snapshot, and operand/interpreter/context execution-stack cleanup.
-- [ ] Run the focused planar procedure suite including the multi-chunk budget regression.
-- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- [x] Run the focused planar procedure suite; root debug.log reports ok for github.com/jilieryuyi/go-PostScript/vm (3.049s), including this regression. including the multi-chunk budget regression.
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
 
 ## Increment 5417 — cancellation after multiple sub-byte planar chunks
 
 - [x] Add a 5×2, 2-bit planar procedure regression that yields two one-byte chunks, leaving one complete row and one partial row buffered before cancellation blocks the third invocation.
 - [x] Assert context cancellation, unchanged transparent output, no image snapshot, and operand/interpreter/context execution-stack cleanup.
-- [ ] Run the focused planar procedure suite including cancellation after multiple consumed chunks.
-- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- [x] Run the focused planar procedure suite; root debug.log reports ok for github.com/jilieryuyi/go-PostScript/vm (3.049s), including this regression. including cancellation after multiple consumed chunks.
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
 
 ## Increment 5416 — execution failure after multiple sub-byte planar chunks
 
 - [x] Add a 5×2, 2-bit green component procedure that yields two one-byte chunks, then executes an undefined name while its four-byte plane remains incomplete.
 - [x] Assert ErrUndefinedName, no image operation or painted pixels, and operand/interpreter/context execution-stack cleanup.
-- [ ] Run the focused planar procedure suite including the execution-failure regression.
-- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- [x] Run the focused planar procedure suite; root debug.log reports ok for github.com/jilieryuyi/go-PostScript/vm (3.049s), including this regression. including the execution-failure regression.
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
 
 ## Increment 5415 — malformed planar source after multiple sub-byte chunks
 
