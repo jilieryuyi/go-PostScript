@@ -1988,13 +1988,14 @@ true 3 colorimage
 	if opaque != 2 || transparent != 2 {
 		t.Fatalf("PDF soft-mask opaque/transparent counts = %d/%d; want 2/2", opaque, transparent)
 	}
-}
+	t.Run("no-common-complete-row", testRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends)
 
+}
 
 // TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends verifies
 // that a plane ending before the first complete scanline prevents partial
 // per-plane data from being exposed as a partially assembled RGB row.
-func TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends(t *testing.T) {
+func testRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 2 1
 /rChunks [ <123456> <> ] def /rIndex 0 def
