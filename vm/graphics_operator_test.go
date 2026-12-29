@@ -8918,6 +8918,82 @@ dup /DataSource [
 	}
 }
 
+func TestImageDictionaryMultipleDataSourcesDiscardsAsymmetricPartialRows(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`/redChunks [<000555> <aaafff>] def /redIndex 0 def
+/greenChunks [<550aaa> <00>] def /greenIndex 0 def
+/blueChunks [<fff000> <123456>] def /blueIndex 0 def
+12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [
+	{ redChunks redIndex get /redIndex redIndex 1 add def }
+	{ greenIndex 2 lt { greenChunks greenIndex get /greenIndex greenIndex 1 add def } { <> } ifelse }
+	{ blueChunks blueIndex get /blueIndex blueIndex 1 add def }
+] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute asymmetric 12-bit planar EOF: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+
+	want := []color.RGBA{
+		{R: 0, G: 85, B: 255, A: 255},
+		{R: 85, G: 170, B: 0, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("surface pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+		if got := surface.RGBA().RGBAAt(x, 1); got != (color.RGBA{}) {
+			t.Errorf("surface pixel (%d,1) = %+v; want transparent", x, got)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+	}
+	if got := operations[0].Pixels.Bounds().Dy(); got != 2 {
+		t.Fatalf("snapshot height = %d; want original image height 2", got)
+	}
+	for x, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
+			t.Errorf("snapshot pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+		if got := operations[0].Pixels.RGBAAt(x, 1); got != (color.RGBA{}) {
+			t.Errorf("snapshot pixel (%d,1) = %+v; want transparent", x, got)
+		}
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesRunsAllProcedurePlanesIndependently(t *testing.T) {
 	surface, err := raster.NewSurface(1, 2)
 	if err != nil {
