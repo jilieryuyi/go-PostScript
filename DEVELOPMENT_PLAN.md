@@ -1,3 +1,10 @@
+## Increment 5417 — cancellation after multiple sub-byte planar chunks
+
+- [x] Add a 5×2, 2-bit planar procedure regression that yields two one-byte chunks, leaving one complete row and one partial row buffered before cancellation blocks the third invocation.
+- [x] Assert context cancellation, unchanged transparent output, no image snapshot, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused planar procedure suite including cancellation after multiple consumed chunks.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+
 ## Increment 5416 — execution failure after multiple sub-byte planar chunks
 
 - [x] Add a 5×2, 2-bit green component procedure that yields two one-byte chunks, then executes an undefined name while its four-byte plane remains incomplete.
