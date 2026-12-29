@@ -1849,6 +1849,11 @@ func TestColorImageOperatorSupportsPackedRGBBitDepths(t *testing.T) {
 			want: []color.RGBA{{R: 136, A: 255}, {G: 68, A: 255}},
 		},
 		{
+			name: "twelve-bit-samples-straddle-byte-boundaries",
+			width: 1, height: 1, bits: 12, data: "123abcfff0",
+			want: []color.RGBA{{R: 18, G: 171, B: 255, A: 255}},
+		},
+		{
 			name: "one-bit-scanline-padding",
 			width: 1, height: 2, bits: 1, data: "8040",
 			want: []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}},
