@@ -1,9 +1,17 @@
+## Current continuation — Increment 5416
+
+- Added a green-component 5×2, 2-bit planar procedure regression that yields two one-byte chunks, then executes an undefined name while the four-byte plane remains incomplete.
+- Assertions cover ErrUndefinedName, unchanged transparent output, no image snapshot, operand/interpreter execution-stack cleanup, and restored context execution-stack pointer.
+- Root debug.log confirms Increment 5415's focused planar procedure suite passed (2.621s), including the malformed non-string result after partial data.
+- **Validation:** Increment 5416 local focused Go test pending.
+- **Next:** run the focused planar procedure suite.
+
 ## Current continuation — Increment 5415
 
 - Added a green-component 5×2, 2-bit planar procedure regression that yields two one-byte chunks, then returns an integer while the four-byte plane remains incomplete.
 - Assertions cover ErrTypeCheck, unchanged transparent output, no image snapshot, operand/interpreter execution-stack cleanup, and restored context execution-stack pointer.
-- Root debug.log confirms Increment 5414's focused planar procedure suite passed (1.808s); Increment 5415 awaits local execution.
-- **Validation:** Increment 5415 local focused Go test pending.
+- Root debug.log confirms Increment 5414's focused planar procedure suite passed (1.808s); Increment 5415 was validated by the focused planar procedure suite (2.621s).
+- **Validation:** Increment 5415 local focused Go validation passed (2.621s).
 - **Next:** run the focused planar procedure suite.
 
 ## Current continuation — Increment 5414
