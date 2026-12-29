@@ -13866,3 +13866,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the two focused VM tests with Go 1.26; no local validation result is available from the GitHub editing environment.
 - **Status: TESTS COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** Validate both tests, then extend the highest-value case through EPS PNG/JPEG/SVG/PDF conversion and inspect decoded output rather than only container headers.
+
+
+### Increment 5315 — multi-pixel 12-bit CMYK procedure EOF across EPS backends
+
+- [x] Confirm the two multi-pixel 12-bit CMYK and DeviceN VM procedure-EOF regressions passed from the supplied root `debug.log`.
+- [x] Add a 2×2 EPS fixture using a 12-bit DeviceCMYK ImageType 1 procedure data source: two distinct complete-row pixels, a truncated next row, then explicit EOF.
+- [x] Verify decoded PNG pixels, embedded SVG PNG pixels, JPEG compositing, PDF RGB samples, and PDF soft-mask alpha distribution.
+- [ ] Execute the focused render test on Go 1.26 and inspect the generated root debug log.
+- **Status: CROSS-BACKEND REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** validate the new CMYK test, fix any actual failure, then add an equivalent DeviceN procedure EOF backend test if the existing DeviceN test does not already cover the multi-pixel partial-row contract.
