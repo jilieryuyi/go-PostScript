@@ -1,11 +1,20 @@
-## Current continuation — Increment 5431
+## Current continuation — Increment 5432
 
-- Increment 5430's unequal 8-bit planar procedure chunk regression is locally verified by root `debug.log`: the exact focused command reports `ok github.com/jilieryuyi/go-PostScript/render 0.401s`.
-- Added `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB images. Red, green, and blue use distinct sample patterns and independently aligned component rows.
-- Procedure chunk partitions differ by channel: red 1+2+1, green 2+1+1, blue 3+1 bytes. PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions are asserted.
+- Root `debug.log` confirms Increment 5431's `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` passes (render, 1.105s); Increment 5430's focused test also passes (3.045s).
+- Added `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` for a 3×2, 12-bit planar RGB EPS image. Each channel has distinct samples and independently byte-aligned scanlines.
+- Red, green, and blue procedure sources use different partitions (1+4+5, 3+4+3, and 4+2+4 bytes), splitting packed 12-bit samples at different offsets.
+- The test asserts exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `6ab48c25dd6424a35ffd400dab746186e69cc683`.
+- **Status: 12-BIT UNEQUAL-CHUNK REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run the focused 12-bit unequal-chunk regression and inspect root `debug*.log`.
+
+## Completed continuation — Increment 5431
+
+- Root `debug.log` confirms `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` passes (render, 1.105s).
+- The regression covers 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 images with different RGB component chunk partitions: 1+2+1, 2+1+1, and 3+1 bytes.
+- Exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions are checked across all four backends.
 - Test commit: `fc00a665945122c53c5d4bc4e3ef733e0cec0c05`.
-- **Status: UNEQUAL SUB-BYTE CHUNK REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
-- **Next:** run the focused sub-byte unequal-chunk regression and inspect the root `debug*.log`.
+- **Status: UNEQUAL SUB-BYTE CHUNK REGRESSION LOCALLY VERIFIED.** Renderer implementation is unchanged.
 
 ## Completed continuation — Increment 5430
 
