@@ -20691,3 +20691,14 @@ The initial inventory note overstated the object package production-file count. 
 - Correction commit: `bed3fda88bfcef5225801428becdb0e2f6b4689f`.
 - **Status: INCREMENT 5449 TEST COMMITTED / FOCUSED RENDER VALIDATION STILL PENDING.**
 - **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`; inspect the resulting root `debug*.log`.
+
+ 
+## 2026-12-30 — Increment 5449/5450 planar partial-row render retry
+
+- Read the only root `debug*.log`, `debug.log`. The checkout pulled `main` from `94a185f27` to `9383d6ce6`, then ran the focused planar 12-bit partial-final-row render regression; command exit code was 1.
+- The prior premature multiple-image-source EOF error no longer occurs. PNG and SVG pixel assertions show the first complete row is rendered and the incomplete second row is transparent. The test had incorrectly expected the discarded row to be opaque black.
+- Corrected the fixture to mark only the complete first row opaque; the incomplete row remains transparent in raster output and zero-filled in PDF DeviceRGB samples.
+- Test correction commit: `4501bd4064a959019decc33dd177b9d7e60e30df`.
+- The previous run's PDF and JPEG portions emitted no failure, but the whole test failed in PNG/SVG assertions; do not mark the cross-backend test verified.
+- **Status: CORRECTED FIXTURE COMMITTED / FOCUSED RENDER RETEST PENDING.**
+- **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s` and inspect the next root `debug*.log`.
