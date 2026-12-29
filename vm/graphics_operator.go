@@ -1468,11 +1468,50 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			}
 		}
 	}
+	multipleDataSources := false
+	multipleObject, hasMultiple, err := get("MultipleDataSources")
+	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	if hasMultiple {
+		if multipleObject.Kind != psobject.BooleanKind {
+			return postScriptLanguageError(ErrTypeCheck, "image dictionary /MultipleDataSources must be a boolean")
+		}
+		value, valid := multipleObject.Value.(bool)
+		if !valid { return postScriptLanguageError(ErrTypeCheck, "image dictionary /MultipleDataSources is malformed") }
+		multipleDataSources = value
+	}
 	sourceObject, found, err := get("DataSource")
 	if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
 	if !found { return postScriptLanguageError(ErrUndefinedName, "image dictionary is missing /DataSource") }
 	var data []byte
-	if sourceObject.Kind == psobject.StringKind {
+	var componentSources [3]psobject.Object
+	if multipleDataSources {
+		if channels != 3 || imageDeviceN != nil {
+			return postScriptLanguageError(ErrRangeCheck, "image dictionary /MultipleDataSources currently requires DeviceRGB")
+		}
+		if sourceObject.Kind != psobject.ArrayKind {
+			return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be an array when /MultipleDataSources is true")
+		}
+		array, valid := sourceObject.Value.(*psobject.Array)
+		if !valid || array == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource array is malformed") }
+		values, readErr := array.Values()
+		if readErr != nil { return postScriptLanguageError(ErrInvalidAccess, readErr.Error()) }
+		if len(values) != 3 {
+			return postScriptLanguageError(ErrRangeCheck, "image dictionary /DataSource must contain three component sources")
+		}
+		copy(componentSources[:], values)
+		for _, source := range componentSources {
+			switch source.Kind {
+			case psobject.StringKind:
+				value, valid := source.Value.(*psobject.String)
+				if !valid || value == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary component source is a malformed string") }
+			case psobject.ProcedureKind:
+				if source.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary component procedure is malformed") }
+				if procedureAccess(source) == psobject.NoAccess { return postScriptLanguageError(ErrInvalidAccess, "image dictionary component procedure is not executable") }
+			default:
+				return postScriptLanguageError(ErrTypeCheck, "image dictionary component sources must be strings or procedures")
+			}
+		}
+	} else if sourceObject.Kind == psobject.StringKind {
 		source, valid := sourceObject.Value.(*psobject.String)
 		if !valid || source == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource is malformed") }
 		data, err = source.Bytes()
@@ -1517,6 +1556,58 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	}
 	state, err := graphicsState(context, "image")
 	if err != nil { return err }
+	if multipleDataSources {
+		planeRowBytes := (width*bits + 7) / 8
+		planeBytes := planeRowBytes * height
+		if planeBytes <= 0 || planeBytes > int64(raster.DefaultMaxPixels)/3 {
+			return postScriptLanguageError(ErrLimitCheck, "image dictionary component planes exceed the raster byte limit")
+		}
+		marker := &executionMarker{
+			kind: markerImageSource, imageWidth: int(width), imageHeight: int(height),
+			imageBits: int(bits), imageChannels: 3, imageMulti: true,
+			imageOperandDepth: context.OperandStack.Len() - 1,
+			imageBytes: int(planeBytes), imagePlaneBytes: int(planeBytes),
+			imageMatrix: [6]float64{matrix.A, matrix.B, matrix.C, matrix.D, matrix.TX, matrix.TY},
+			imageDecode: append([]float64(nil), decode...), imageInterpolate: interpolate,
+		}
+		firstProcedure := -1
+		for channel, source := range componentSources {
+			marker.imageSources[channel] = source
+			switch source.Kind {
+			case psobject.StringKind:
+				value := source.Value.(*psobject.String)
+				componentData, readErr := value.Bytes()
+				if readErr != nil { return postScriptLanguageError(ErrInvalidAccess, readErr.Error()) }
+				if len(componentData) < int(planeBytes) {
+					return postScriptLanguageError(ErrRangeCheck, "image dictionary component string is shorter than its packed image data")
+				}
+				marker.imagePlanes[channel] = append([]byte(nil), componentData[:int(planeBytes)]...)
+			case psobject.ProcedureKind:
+				if firstProcedure < 0 { firstProcedure = channel }
+			}
+		}
+		if firstProcedure >= 0 {
+			marker.imageSourceIndex = firstProcedure
+			marker.procedure = componentSources[firstProcedure]
+			marker.imageData = make([]byte, 0, min(int(planeBytes), 64*1024))
+			if err := scheduleImageSource(context.ExecutionStack, marker); err != nil { return err }
+			_, _ = context.OperandStack.Pop()
+			return nil
+		}
+		interleaved, interleaveErr := interleaveColorImagePlanes(int(width), int(height), int(bits), marker.imagePlanes)
+		if interleaveErr != nil { return interleaveErr }
+		drawErr := state.DrawColorImageBitsWithDecodeAndInterpolation(int(width), int(height), int(bits), matrix, interleaved, decode, interpolate)
+		if drawErr != nil {
+			switch {
+			case errors.Is(drawErr, graphics.ErrInvalidImageDimensions), errors.Is(drawErr, graphics.ErrUnsupportedImageBits),
+				errors.Is(drawErr, graphics.ErrInvalidImageData), errors.Is(drawErr, graphics.ErrInvalidImageMatrix), errors.Is(drawErr, graphics.ErrInvalidImageDecode):
+				return postScriptLanguageError(ErrRangeCheck, drawErr.Error())
+			default: return drawErr
+			}
+		}
+		_, _ = context.OperandStack.Pop()
+		return nil
+	}
 	if sourceObject.Kind == psobject.ProcedureKind {
 		rowBits := width * bits * int64(channels)
 		rowBytes := (rowBits + 7) / 8
