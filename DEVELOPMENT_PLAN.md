@@ -32336,3 +32336,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Re-run both focused Increment 5441 tests against the corrected test.
 - **Status: RENDER TEST VERIFIED / VM TEST EXPECTATION CORRECTED, VALIDATION PENDING.** Stack-restoration assertions have not yet completed successfully because the test stopped at pixel mismatches.
 - **Next:** rerun the focused render + VM test command in `DEVELOPMENT_STATUS.md`.
+
+
+## Increment 5441 follow-up — distinguish surface and snapshot row order
+
+- [x] Read the latest root `debug.log`: the focused render test passed; VM surface pixel assertions matched the existing y=1 expectation, while only image-operation snapshot assertions failed because snapshot pixels use the opposite row order.
+- [x] Correct the VM regression to retain device-space row expectations for the raster surface and assert a separate, vertically reversed expectation for the image-operation snapshot.
+- [ ] Re-run the focused render + VM tests, including operand and execution-stack restoration assertions.
+- **Status: TEST EXPECTATIONS CORRECTED / LOCAL VALIDATION PENDING.** No production rendering code changed.
+- **Next:** run the focused Increment 5441 command and inspect the new root `debug*.log`.
