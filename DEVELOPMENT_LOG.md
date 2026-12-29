@@ -1,3 +1,12 @@
+## 2026-12-29 — Increment 5433: enable 12-bit colorimage
+
+- Inspection found the graphics image decoder already supports 12-bit samples, but the VM's `colorimage` bit-depth validation and planar interleaver rejected 12-bit input.
+- Extended chunky and planar `colorimage` validation to include 12-bit samples. The existing generic high-bit-first bit-copy interleaver remains in use and preserves per-plane byte-aligned rows.
+- Added a VM regression for a chunky 12-bit RGB sample whose channel values straddle byte boundaries.
+- Production commit: `3ca01492ea2152a0facd470933c13f35a043d243`; test commit: `89e8123f0c32ae03e0f7455ff32a4b9bc8297db1`.
+- Local validation is pending; the previous Increment 5432 cross-backend planar 12-bit test has not yet appeared in the supplied root `debug.log`.
+- **Next:** run the focused VM and render tests and inspect the root `debug*.log`.
+
 ## 2026-12-29 — Increment 5432: unequal 12-bit planar component chunks
 
 - Verified Increment 5431 from root `debug.log`: `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` passes (render, 1.105s). Increment 5430's focused test also passes (3.045s).
