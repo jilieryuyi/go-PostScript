@@ -973,6 +973,39 @@ dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n 0 eq { /n 1 def <000fff800000ffffff> } { <> } ifelse
+}
+
+// TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends verifies that
+// arbitrary procedure chunk boundaries preserve identical DeviceN pixels
+// through PNG, JPEG, SVG, and PDF conversion.
+func TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends(t *testing.T) {
+	cases := []struct {
+		name string
+		chunks string
+	}{
+		{name: "one-byte boundary", chunks: "<00> <0fff800000> <ffffff>"},
+		{name: "split packed sample", chunks: "<000f> <ff8000> <00ffffff>"},
+		{name: "complete-row boundary", chunks: "<000fff8000> <00ffffff>"},
+		{name: "four uneven chunks", chunks: "<000f> <ff> <800000ff> <ffff>"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%!BoundingBox: 0 0 2 2
+[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+/chunks [%s] def
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource {
+  n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
+} put image
+%%%%EOF
+`, tc.chunks))
+		}
+	})
+	}
 } put image
 %%EOF
 `)
