@@ -32327,3 +32327,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run both Increment 5441 focused tests against the current `main` checkout.
 - **Status: TESTS COMMITTED / LOCAL VALIDATION PENDING.** The latest log does not execute either new test; no pass is claimed.
 - **Next:** run the focused render + VM test command recorded in the development status.
+
+
+## Increment 5441 follow-up — VM raster row orientation
+
+- [x] Read the latest root `debug.log`: the cross-backend render EOF regression passed (render, 0.217s); the VM regression failed only because the expected complete scanline was assigned to y=0 while the actual VM raster surface placed it at y=1.
+- [x] Align the VM test's expected pixel rows with the device-space orientation used by the VM surface. No production rendering code changed.
+- [ ] Re-run both focused Increment 5441 tests against the corrected test.
+- **Status: RENDER TEST VERIFIED / VM TEST EXPECTATION CORRECTED, VALIDATION PENDING.** Stack-restoration assertions have not yet completed successfully because the test stopped at pixel mismatches.
+- **Next:** rerun the focused render + VM test command in `DEVELOPMENT_STATUS.md`.
