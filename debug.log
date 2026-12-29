@@ -6,16 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   f880776f4..bb83f7d91  main       -> origin/main
-Updating f880776f4..bb83f7d91
+   531d3a3b4..df851db08  main       -> origin/main
+Updating 531d3a3b4..df851db08
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5365.md     | 10 ++++++++++
- render/packed_image_truncation_test.go |  4 +++-
- 2 files changed, 13 insertions(+), 1 deletion(-)
+ docs/DEVELOPMENT_INCREMENT_5365.md |  9 +++++++++
+ docs/DEVELOPMENT_INCREMENT_5366.md | 18 ++++++++++++++++++
+ docs/DEVELOPMENT_PLAN.md           | 34 ++++++++++++++++++++++++++++++++--
+ docs/DEVELOPMENT_STATUS.md         | 19 ++++++++++++++++++-
+ vm/graphics_operator_test.go       |  5 +++++
+ 5 files changed, 82 insertions(+), 3 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5366.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.642s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.573s
 
 ===== exit 0 =====
