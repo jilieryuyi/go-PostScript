@@ -5,17 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   232b06242..a8e0fc5c4  main       -> origin/main
-Updating 232b06242..a8e0fc5c4
-Fast-forward
- DEVELOPMENT_PLAN.md   | 7 +++++++
- DEVELOPMENT_STATUS.md | 9 +++++++++
- 2 files changed, 16 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s =====
 ok  	github.com/jilieryuyi/go-PostScript/render	0.155s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.152s
 
 ===== exit 0 =====
