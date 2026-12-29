@@ -1406,3 +1406,12 @@
 - [ ] Re-run the focused mixed-source test to validate the stronger JPEG and PDF assertions.
 - **Status: ASSERTIONS ADDED / VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — mixed planar JPEG assertion compile fix
+
+- [x] Inspect the latest root `debug.log`: the focused mixed-planar test did not compile because a PDF byte-slice variable reused the name `expectedRGB` already declared for the JPEG channel-average accumulator.
+- [x] Rename the PDF expected sample slice to `expectedRGBBytes`; preserve the independent JPEG average accumulator and all cross-backend assertions.
+- [ ] Re-run the focused mixed-planar render regression on the current `main` head.
+- **Status: COMPILE-TIME NAME COLLISION FIX COMMITTED / FOCUSED VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.

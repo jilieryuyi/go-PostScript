@@ -32783,3 +32783,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - Add a VM regression where the red component procedure supplies one complete 12-bit scanline, a fragment of the next scanline, and explicit EOF while green and blue string planes contain two rows.
 - Verify interleaving is limited to the minimum complete row count shared by all three planes: the first RGB pixel is rendered and the second row remains transparent. Also verify operand-stack cleanup and one recorded image operation.
 - **Validation pending:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows$' -count=1 -timeout=60s`.
+
+
+## Increment 5350 — mixed planar JPEG assertion compile fix
+
+- [x] Inspect the latest root `debug.log`: the new focused mixed-source regression failed at compile time because the PDF expected-byte slice redeclared the JPEG RGB-average accumulator name in the same scope.
+- [x] Rename the PDF byte slice to `expectedRGBBytes`, preserving JPEG channel-average checks and exact PDF DeviceRGB sample comparison.
+- [ ] Run the focused cross-backend regression on the corrected `main` revision.
+- **Status: TEST COMPILATION FIX COMMITTED / RUNTIME VALIDATION PENDING.**
+- **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s`.

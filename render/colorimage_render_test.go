@@ -225,12 +225,12 @@ func TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends(t *testing.T) {
 			if len(rgbStreams) != 1 {
 				t.Fatalf("PDF RGB image stream count = %d; want 1", len(rgbStreams))
 			}
-			expectedRGB := make([]byte, 0, len(want)*3)
+			expectedRGBBytes := make([]byte, 0, len(want)*3)
 			for _, pixel := range want {
-				expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B)
+				expectedRGBBytes = append(expectedRGBBytes, pixel.R, pixel.G, pixel.B)
 			}
-			if !bytes.Equal(rgbStreams[0], expectedRGB) {
-				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
+			if !bytes.Equal(rgbStreams[0], expectedRGBBytes) {
+				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGBBytes)
 			}
 		})
 	}
