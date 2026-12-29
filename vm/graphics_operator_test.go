@@ -3656,7 +3656,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticompo
 		{
 			name: "DeviceN row with partial following row",
 			source: "/devN12ChunkCount 0 def [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource { devN12ChunkCount 0 eq { /devN12ChunkCount 1 def <800fff12> } { () } ifelse } put image",
-			want: color.RGBA{G: 128, A: 255},
+			want: color.RGBA{G: 255, A: 255},
 		},
 	}
 
