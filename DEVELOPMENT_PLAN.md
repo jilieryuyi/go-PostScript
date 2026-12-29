@@ -1,3 +1,15 @@
+## Increment 5357 — verify repeated PDF image XObject aliases across selected pages
+
+- [x] Add a public `RenderPDFPageSelection` regression with identical grayscale image samples on two selected pages and a distinct image on an unselected page.
+- [x] Draw the same image twice on one selected page and verify both page-local resource names resolve to the same indirect image object.
+- [x] Verify the other selected page references that same canonical image object and its content stream invokes the expected local resource.
+- [x] Decode the emitted grayscale image stream and assert exactly one canonical XObject contains the expected samples.
+- [x] Verify the unselected page's distinct image does not appear in the emitted image resource set.
+- [ ] Run gofmt, the focused regression, render tests, the full suite, and vet with the repository's Go 1.26 toolchain.
+- **Status: END-TO-END REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The GitHub editing environment cannot execute Go commands; no formatting, test, or vet pass is claimed.
+- **Boundary:** The fixture covers identical opaque DeviceGray samples, two page-local aliases on one page, cross-page sharing, and exclusion of one unselected image. It does not add production behavior or claim coverage for digest collisions, soft-mask sharing, interpolation variants, or all color spaces.
+- **Next:** Run the focused regression and PDF resource-validation tests locally. If the fixture passes, extend the same object-graph assertion to repeated RGB images with alpha and verify shared `/SMask` references remain reachable from every alias.
+
 ## Increment 5356 — verify selected-page PDF image and soft-mask reachability
 
 - [x] Add a three-page PostScript fixture with distinct red, green, and blue image resources.
