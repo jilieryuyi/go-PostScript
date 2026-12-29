@@ -8053,3 +8053,74 @@ func TestColorImageOperatorPlanarProcedureSubByteMultipleChunksOperandOverflowRe
 		}
 	}
 }
+
+func TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks(t *testing.T) {
+	// A 3x2 chunky RGB image has a 14-byte packed row. The procedure
+	// supplies exactly that row, then signals EOF; the complete row must
+	// render while the missing row remains transparent.
+	source := "/chunky12Count 0 def 3 2 12 [1 0 0 -1 0 2] " +
+		"{ chunky12Count 0 eq { /chunky12Count 1 def <fff000000000fff000000000fff0> } { () } ifelse } " +
+		"false 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(3, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute prematurely terminated chunky 12-bit colorimage: %v", err)
+	}
+
+	want := []color.RGBA{
+		{R: 255, A: 255}, {G: 255, A: 255}, {B: 255, A: 255},
+		{}, {}, {},
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 3; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != want[y*3+x] {
+				t.Errorf("surface pixel (%d,%d) = %+v; want %+v", x, y, got, want[y*3+x])
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 3; x++ {
+			if got := operations[0].Pixels.RGBAAt(x, y); got != want[y*3+x] {
+				t.Errorf("image snapshot pixel (%d,%d) = %+v; want %+v", x, y, got, want[y*3+x])
+			}
+		}
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after partial chunky image = %d; want 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after partial chunky image = %d; want 0", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", context.ExecutionStack)
+	}
+}
