@@ -1,3 +1,10 @@
+## Increment — chunked 12-bit DeviceN partial-row EOF coverage
+
+- [x] Verify the dedicated 12-bit DeviceN CMYK alternate render test from root `debug.log` (0.141s, exit 0).
+- [x] Extend the existing DeviceN 12-bit partial-row EOF cross-backend fixture to return its complete row plus incomplete trailing row in four uneven procedure chunks; chunk boundaries split packed samples and cross the scanline boundary.
+- [ ] Run the focused render regression against the updated fixture and inspect the root `debug*.log`.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — second audit of DeviceN CMYK alternate validation
 
 - [x] Inspect the latest root `debug.log`; its checkout pulls the documentation-only changes through `2c62090`.
