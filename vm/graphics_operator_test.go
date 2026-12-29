@@ -2,6 +2,7 @@ package vm
 
 import (
 	"errors"
+	"image"
 	"fmt"
 	"image/color"
 	"math"
