@@ -1,3 +1,11 @@
+## Current continuation — Increment 5454
+
+- Read the only repository-root debug log, `debug.log`, from the checkout pulled to `742f2324d`.
+- It reran `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends`; that existing regression passed (render, 2.902s, exit code 0).
+- The log did **not** run Increment 5453's new `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends`. Its DeviceN partial-row behavior remains unverified; no pass is claimed.
+- No production behavior change is justified by this log. Increment 5453's test remains committed; next validation must target it directly.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5453
 
 - Increment 5451's planar unequal-row EOF case is verified across all backends: the supplied root `debug.log` records the focused render test passing (2.798s, exit code 0), and its matching VM regression had already passed.
