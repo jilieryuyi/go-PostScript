@@ -20418,3 +20418,13 @@ The initial inventory note overstated the object package production-file count. 
 - Local validation of Increment 5429 is pending; no pass is claimed.
 - **Next:** run `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` and inspect the new root `debug*.log`.
 
+
+
+## 2026-12-29 — Increment 5433: chunked 12-bit planar colorimage regression
+
+- Confirmed the planar `colorimage` execution path already accepts 12-bit samples and independently byte-aligns each component row.
+- Added a VM-level 2×2 regression with three procedure-backed planes. Each source returns one byte per invocation, exercising accumulation through 12-bit sample boundaries and per-plane row transitions.
+- Exact RGB pixels, successful operand consumption, and one image-operation event are asserted.
+- Commit: `c24b5131b3fdfe26ca0521cc2d8d9ee8d1924e28`.
+- Exact-revision local test execution remains pending; no pass is claimed.
+- **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment$' -count=1 -timeout=60s`; if it passes, extend the same case through all render backends.
