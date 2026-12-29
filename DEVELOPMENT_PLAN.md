@@ -1,10 +1,17 @@
+## Increment 5413 — sub-byte partial-plane EOF in later components
+
+- [x] Add 5×2, 2-bit planar RGB cases where the green or blue procedure returns one byte and then an empty string, after earlier component planes have completed.
+- [x] Assert ErrRangeCheck, no image operation or painted pixels, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused planar procedure suite including the new later-component cases.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+
 ## Increment 5412 — sub-byte planar partial-plane premature EOF
 
 - [x] Add a 5×2, 2-bit planar RGB case whose red procedure yields one byte and then an empty string, leaving a four-byte component plane incomplete.
 - [x] Assert ErrRangeCheck, no image operation or painted pixels, and cleanup of operand, interpreter execution, and context execution stacks.
-- [ ] Run the targeted regression and focused planar procedure suite.
-- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
-- **Next:** Validate Increment 5412, then inspect remaining planar continuation gaps before extending behavior.
+- [x] Run the focused planar procedure suite; root debug.log reports `ok github.com/jilieryuyi/go-PostScript/vm 1.622s`, including this regression.
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
+- **Next:** Extend sub-byte partial-plane premature-EOF coverage to the green and blue component positions.
 
 ## Increment 5411 — repair planar cancellation regression fixtures
 
