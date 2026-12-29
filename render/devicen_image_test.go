@@ -973,39 +973,6 @@ dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n 0 eq { /n 1 def <000fff800000ffffff> } { <> } ifelse
-}
-
-// TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends verifies that
-// arbitrary procedure chunk boundaries preserve identical DeviceN pixels
-// through PNG, JPEG, SVG, and PDF conversion.
-func TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends(t *testing.T) {
-	cases := []struct {
-		name string
-		chunks string
-	}{
-		{name: "one-byte boundary", chunks: "<00> <0fff800000> <ffffff>"},
-		{name: "split packed sample", chunks: "<000f> <ff8000> <00ffffff>"},
-		{name: "complete-row boundary", chunks: "<000fff8000> <00ffffff>"},
-		{name: "four uneven chunks", chunks: "<000f> <ff> <800000ff> <ffff>"},
-	}
-	for _, tc := range cases {
-		t.Run(tc.name, func(t *testing.T) {
-			source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
-%%!BoundingBox: 0 0 2 2
-[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
-/chunks [%s] def
-/n 0 def
-8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
-dup /Decode [0 1 0 0.5] put
-dup /DataSource {
-  n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
-} put image
-%%%%EOF
-`, tc.chunks))
-		}
-	})
-	}
 } put image
 %%EOF
 `)
@@ -1085,5 +1052,115 @@ dup /DataSource {
 	reverse := append(append([]byte(nil), transparentRow...), opaqueRow...)
 	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
 		t.Fatalf("PDF DeviceN RGB streams = %v; want one complete RGB row and one zero-filled row", rgbStreams)
+	}
+}
+
+
+// TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends verifies that
+// arbitrary procedure chunk boundaries preserve identical DeviceN pixels
+// through PNG, JPEG, SVG, and PDF conversion.
+func TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends(t *testing.T) {
+	cases := []struct {
+		name   string
+		chunks string
+	}{
+		{name: "one-byte boundary", chunks: "<00> <0fff800000> <ffffff>"},
+		{name: "split packed sample", chunks: "<000f> <ff8000> <00ffffff>"},
+		{name: "complete-row boundary", chunks: "<000fff8000> <00ffffff>"},
+		{name: "four uneven chunks", chunks: "<000f> <ff> <800000ff> <ffff>"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 2
+[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+/chunks [%s] def
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource {
+  n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
+} put image
+%%%%EOF
+`, tc.chunks))
+			wantPixels := map[color.RGBA]int{
+				{G: 128, A: 255}: 1,
+				{A: 255}: 1,
+				{}: 2,
+			}
+			assertPixels := func(backend string, img image.Image) {
+				t.Helper()
+				if got := img.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+					t.Fatalf("%s dimensions = %v; want 2x2", backend, got)
+				}
+				gotPixels := make(map[color.RGBA]int)
+				for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+					for x := img.Bounds().Min.X; x < img.Bounds().Max.X; x++ {
+						pixel := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+						gotPixels[pixel]++
+					}
+				}
+				if !reflect.DeepEqual(gotPixels, wantPixels) {
+					t.Fatalf("%s pixels = %v; want %v", backend, gotPixels, wantPixels)
+				}
+			}
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG DeviceN uneven chunks: %v", err)
+			}
+			pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode DeviceN PNG: %v", err)
+			}
+			assertPixels("PNG", pngImage)
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+				t.Fatalf("RenderJPEG DeviceN uneven chunks: %v", err)
+			}
+			jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode DeviceN JPEG: %v", err)
+			}
+			if got := jpegImage.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+				t.Fatalf("JPEG dimensions = %v; want 2x2", got)
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG DeviceN uneven chunks: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode DeviceN SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+				t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+			}
+			embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+			if err != nil {
+				t.Fatalf("decode DeviceN SVG data URI: %v", err)
+			}
+			embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+			if err != nil {
+				t.Fatalf("decode DeviceN embedded PNG: %v", err)
+			}
+			assertPixels("SVG", embeddedPNG)
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF DeviceN uneven chunks: %v", err)
+			}
+			rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+			opaqueRow := []byte{0, 128, 0, 0, 0, 0}
+			transparentRow := []byte{0, 0, 0, 0, 0, 0}
+			forward := append(append([]byte(nil), opaqueRow...), transparentRow...)
+			reverse := append(append([]byte(nil), transparentRow...), opaqueRow...)
+			if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
+				t.Fatalf("PDF DeviceN RGB streams = %v; want one complete RGB row and one zero-filled row", rgbStreams)
+			}
+		})
 	}
 }
