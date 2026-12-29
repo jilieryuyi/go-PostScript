@@ -32345,3 +32345,19 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Re-run the focused render + VM tests, including operand and execution-stack restoration assertions.
 - **Status: TEST EXPECTATIONS CORRECTED / LOCAL VALIDATION PENDING.** No production rendering code changed.
 - **Next:** run the focused Increment 5441 command and inspect the new root `debug*.log`.
+
+
+## Increment 5441 — verified
+
+- [x] Read the latest root `debug.log`: both focused tests pass; render completes in 0.343s and VM in 1.314s.
+- [x] Confirm the VM regression checks raster-surface and image-operation snapshot row order independently, then verifies operand, interpreter execution, and context execution stack restoration.
+- **Status: CHUNKY 12-BIT COMPLETE-ROW EOF REGRESSIONS VERIFIED.**
+- **Next:** add a cross-backend chunky 12-bit case where EOF follows a partial second scanline; ensure the complete first row survives and the incomplete row remains transparent.
+
+## Increment 5442 — chunky 12-bit partial final scanline
+
+- [x] Add an EPS regression whose procedure returns one complete 14-byte RGB scanline followed by five bytes of the next scanline, then EOF.
+- [x] Assert exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [ ] Run the focused regression against current main.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run the single focused render test and inspect root `debug*.log`.
