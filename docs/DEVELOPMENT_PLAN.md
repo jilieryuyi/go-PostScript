@@ -14273,5 +14273,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Extend TestImageDictionarySupportsTwelveBitSamples with a 1×2 DeviceRGB ImageType 1 dictionary image.
 - [x] Deliver all ten packed bytes through a procedure returning one-byte strings; each row contains three 12-bit components (36 bits) plus four row-padding bits.
 - [x] Assert both RGB pixels exactly, exercising component sample assembly and byte-aligned row resets across procedure chunks.
-- [ ] Run go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples$' -count=1 -timeout=60s on the local Go 1.26 checkout.
-- **Status: RGB CHUNKED ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- [x] Correct the first run's expected blue sample: packed value 0xDEF scales to 222 (not 255); this was a test expectation error, not a production-code failure.
+- [ ] Re-run go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples
+ -count=1 -timeout=60s after the expectation correction.
+- **Status: RGB CHUNKED ROW-ALIGNMENT REGRESSION CORRECTED / LOCAL VALIDATION PENDING.**
