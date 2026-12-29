@@ -1,3 +1,10 @@
+## Increment — third audit of the still-unselected chunked EOF regression
+
+- [x] Inspect the only root `debug.log`; its checkout reaches `bcd602c142e3e4cfaab6b07532c3ea90f2903286`.
+- [x] Confirm CMYK alternate test passes (0.166s, exit 0).
+- [ ] Run the distinct chunked partial-row EOF regression; it was not invoked in this batch.
+- **Next command:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — repeated wrong test selection; preserve focused EOF verification
 
 - [x] Inspect the latest root `debug.log`; it checks out `d256a6bc36b70223bf634cc166bd79ed32a9a187`.
