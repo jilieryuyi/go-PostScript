@@ -5,20 +5,20 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   6ce1500ad..f11f08983  main       -> origin/main
+Updating 6ce1500ad..f11f08983
+Fast-forward
+ DEVELOPMENT_STATUS.md | 10 ++++++++++
+ 1 file changed, 10 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.092s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends (0.01s)
-    devicen_image_test.go:1009: PNG DeviceN partial-row EOF pixels = map[{0 0 0 0}:4]; want map[{0 0 0 0}:2 {0 0 0 255}:1 {0 128 0 255}:1]
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s =====
+--- FAIL: TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow (0.00s)
+    graphics_operator_test.go:8364: surface DeviceN partial image pixels = map[{0 0 0 0}:4]; want map[{0 0 0 0}:2 {0 0 0 255}:1 {0 128 0 255}:1]
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.149s
+FAIL	github.com/jilieryuyi/go-PostScript/vm	7.393s
 FAIL
 
 ===== exit 1 =====
