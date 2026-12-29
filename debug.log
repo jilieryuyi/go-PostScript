@@ -6,21 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   f25b2a862..84512e96e  main       -> origin/main
-Updating f25b2a862..84512e96e
+   d3d4a63d4..24fa0f16c  main       -> origin/main
+Updating d3d4a63d4..24fa0f16c
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5360.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5361.md |  4 +--
- docs/DEVELOPMENT_INCREMENT_5362.md |  7 ++++
- docs/DEVELOPMENT_PLAN.md           | 18 +++++++---
- docs/DEVELOPMENT_STATUS.md         | 22 +++++++++++--
- vm/graphics_operator_test.go       | 67 ++++++++++++++++++++++++++++++++++++++
- 6 files changed, 111 insertions(+), 11 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5362.md
+ docs/DEVELOPMENT_INCREMENT_5363.md |  7 ++++
+ docs/DEVELOPMENT_PLAN.md           | 12 +++++-
+ docs/DEVELOPMENT_STATUS.md         | 10 +++--
+ vm/graphics_operator_test.go       | 76 ++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 100 insertions(+), 5 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5363.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSources(PreservesDecodeAndInterpolate|RunsAllProcedurePlanesIndependently)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.997s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSources(AssemblesSplit12BitProcedureChunks|DiscardsAsymmetricPartialRows)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.022s
 
 ===== exit 0 =====
