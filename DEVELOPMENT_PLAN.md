@@ -1,3 +1,13 @@
+## Increment 5360 — exercise distinct PDF alpha planes through the PostScript interpreter
+
+- [x] Add a public `RenderPDFPageSelection` regression driven by two real PostScript `imagemask` operations on separate pages.
+- [x] Keep the two image RGB planes byte-identical while using different mask bitmaps to produce distinct alpha planes.
+- [x] Assert both pages invoke their local image resource, resolve to distinct Image XObjects and distinct `/SMask` objects, and preserve exact RGB/alpha stream samples.
+- [ ] Run gofmt, the focused regression, render tests, the full suite, and vet with Go 1.26.
+- **Status: INTERPRETER-TO-PDF REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The tester batch still reports a missing/non-directory path and its result remains unknown. No test, formatting, or vet pass is claimed.
+- **Boundary:** The fixture uses black paint so RGB samples remain identical while the binary image masks differ. It verifies the real interpreter-to-PDF resource path, but does not yet cover non-black RGB values with distinct alpha planes or partial (non-binary) alpha.
+- **Next:** Run the focused test and the PDF image/resource regression group locally. If successful, extend the fixture to non-black content without conflating premultiplied raster color with alpha-plane identity.
+
 ## Increment 5359 — verify PDF RGB reuse boundaries with distinct alpha planes
 
 - [x] Add a PDF serializer regression with two pages containing identical DeviceRGB samples and different alpha samples.
