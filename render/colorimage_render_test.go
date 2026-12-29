@@ -1262,3 +1262,111 @@ func TestRenderEPSChunkyColorImage12BitAcrossBackends(t *testing.T) {
 		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
 	}
 }
+
+func TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends(t *testing.T) {
+	const width, height, bits = 3, 2, 12
+	const maxSample = (1 << bits) - 1
+	rowBytes := (width*3*bits + 7) / 8
+	packed := make([]byte, rowBytes*height)
+	want := make([]color.RGBA, width*height)
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			pixel := color.RGBA{A: 255}
+			for channel := 0; channel < 3; channel++ {
+				sample := (x*613 + y*947 + channel*1103 + 127) % (maxSample + 1)
+				sampleIndex := x*3 + channel
+				for bit := 0; bit < bits; bit++ {
+					if sample&(1<<(bits-1-bit)) == 0 {
+						continue
+					}
+					bitOffset := sampleIndex*bits + bit
+					packed[y*rowBytes+bitOffset/8] |= 1 << uint(7-bitOffset%8)
+				}
+				value := uint8((sample*255 + maxSample/2) / maxSample)
+				switch channel {
+				case 0:
+					pixel.R = value
+				case 1:
+					pixel.G = value
+				case 2:
+					pixel.B = value
+				}
+			}
+			want[y*width+x] = pixel
+		}
+	}
+	chunks := make([]string, len(packed))
+	for i, value := range packed {
+		chunks[i] = fmt.Sprintf("<%02x>", value)
+	}
+	source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+/chunks [%s] def
+/chunkIndex 0 def
+%d %d %d [1 0 0 -1 0 %d] { chunks chunkIndex get /chunkIndex chunkIndex 1 add def } false 3 colorimage
+%%%%EOF
+`, width, height, strings.Join(chunks, " "), width, height, bits, height))
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "PNG", pngImage, width, height, want)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got.X != width || got.Y != height {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG image href = %q; want embedded PNG data URI", svgDocument.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "SVG", embeddedPNG, width, height, want)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(rgbStreams) != 1 {
+		t.Fatalf("PDF RGB image stream count = %d; want 1", len(rgbStreams))
+	}
+	expectedRGB := make([]byte, 0, len(want)*3)
+	for _, pixel := range want {
+		expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B)
+	}
+	if !bytes.Equal(rgbStreams[0], expectedRGB) {
+		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
+	}
+}
