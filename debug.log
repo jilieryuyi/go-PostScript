@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a5c49f043..220208ebc  main       -> origin/main
-Updating a5c49f043..220208ebc
+   b0569e77e..5fbc42e9a  main       -> origin/main
+Updating b0569e77e..5fbc42e9a
 Fast-forward
- DEVELOPMENT_LOG.md           |  8 ++++++
- DEVELOPMENT_PLAN.md          |  9 +++++++
- DEVELOPMENT_STATUS.md        |  8 ++++++
- vm/graphics_operator_test.go | 62 ++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 87 insertions(+)
+ DEVELOPMENT_LOG.md           |  8 +++++++
+ DEVELOPMENT_PLAN.md          |  9 ++++++++
+ DEVELOPMENT_STATUS.md        |  7 ++++++
+ vm/graphics_operator_test.go | 53 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 77 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestColorImageOperatorPlanarProcedureFailuresRestoreStacks|TestColorImageOperatorPlanarProcedureSourcesMixWithStringPlanes|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.451s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestColorImageOperatorPlanarProcedureExecStackOverflowIsAtomic|TestColorImageOperatorPlanarProcedureFailuresRestoreStacks|TestColorImageOperatorPlanarProcedureSourcesMixWithStringPlanes|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.408s
 
 ===== exit 0 =====
