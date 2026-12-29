@@ -22346,7 +22346,7 @@ func TestBuildVectorPagesPDFKeepsDifferentSoftMasksSeparate(t *testing.T) {
 
 // TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages verifies
 // that mask deduplication is independent of the associated color image payload.
-func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages(t *testing.T) {
+func TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossRGBAndGrayImages(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
 			content: []byte("/RGBImage Do\n"),

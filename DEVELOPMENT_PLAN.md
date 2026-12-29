@@ -1,3 +1,12 @@
+## Increment 5371 — remove duplicate soft-mask regression declaration
+
+- [x] Re-read the root `debug.log` after the latest pull. The recorded test command ran after the worktree fast-forwarded to commit `7469a05`, so its failures apply to that revision.
+- [x] Fix the remaining `render` package compile blocker: the RGB/Gray shared-soft-mask regression and the distinct-RGB shared-alpha regression had the same Go test function name. Rename the RGB/Gray case to `TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossRGBAndGrayImages`, preserving both independent test bodies.
+- [x] Confirm the second declaration remains uniquely named `TestBuildVectorPagesPDFSharesIdenticalSoftMasksAcrossDifferentImages`.
+- [ ] Re-run focused render compilation. Continue VM investigation separately: the supplied log still reports procedure data-source execution-budget and premature-EOF behavior, 12-bit row decoding, DeviceN/Separation color handling, and a nested-`forall` timeout. These are not treated as fixed by this commit.
+- **Status: SOURCE FIX COMMITTED / VALIDATION PENDING.** No Go test was executable in this GitHub editing environment; no test pass is claimed.
+- **Next:** Run `go test ./render -run '^$' -count=1` to confirm the render test package compiles, then run the focused VM image/color regressions after the compile blocker is cleared.
+
 ## Increment 5370 — clear render test compilation blockers
 
 - [x] Read the newest root `debug.log`; it tests commit `200a697` and reports multiple render compilation errors plus VM runtime regressions and a 60-second nested-`forall` timeout.
