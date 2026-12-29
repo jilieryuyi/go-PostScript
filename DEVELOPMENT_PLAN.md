@@ -4,6 +4,7 @@
 - [x] Select pages in reverse order to exercise selection ordering while checking page-local `/Im1` resource bindings.
 - [x] Assert distinct RGB Image XObjects retain both colors while their identical alpha planes share one Soft Mask XObject.
 - [x] Decode the serialized RGB and DeviceGray streams and verify both color payloads and the shared mask samples.
+- [x] Align expected RGB bytes with the renderer's mask-aware sample generation: masked-out pixels remain zero in the RGB plane.
 - [ ] Run gofmt, focused PDF transparency regressions, render tests, the full suite, and vet with Go 1.26.
 - **Status: END-TO-END BINARY-ALPHA REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** This public interpreter test exercises binary `imagemask` alpha; Increment 5362 separately verifies partial 8-bit alpha at the serializer boundary. The tester batch again failed with `path 不存在或不是目录`; its result is unknown. A root-level `debug*.log` search returned no matches, and this environment has no mounted checkout or Go module for local execution. No test or formatting pass is claimed.
 - **Next:** Exercise selected-page deduplication with repeated image content plus an unselected page containing distinct image samples; verify omitted resources do not enter the output object graph and selected page-local names remain valid.
