@@ -14206,7 +14206,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 ## Increment 5364 — planar EOF before the first complete row
 
-- [ ] Add a DeviceRGB ImageType 1 test where one procedure source ends before any complete row while the other planes return full data.
-- [ ] Verify execution completes without interleaving partial samples, leaves the destination transparent, and records a correctly sized transparent snapshot.
-- [ ] Run the focused VM regression.
-- **Status: PLANNED.**
+- [x] Add a DeviceRGB ImageType 1 regression with two string-backed planes and one procedure-backed plane that immediately returns an empty string.
+- [x] Verify no partial samples are interleaved, all destination pixels remain transparent, and the operation snapshot retains the original 2×2 bounds.
+- [ ] Run the focused VM regression on the latest main revision.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
