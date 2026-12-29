@@ -1,3 +1,12 @@
+## Increment 5373 — direct device color-space regression matrix
+
+- [x] Add end-to-end VM regressions for direct `/DeviceGray`, `/DeviceRGB`, and `/DeviceCMYK setcolorspace` operands.
+- [x] Verify successful selection updates the graphics state's device color space and consumes exactly the color-space operand.
+- [x] Verify unsupported names and wrong operand types return their PostScript error category without changing the prior graphics color space or consuming the operand.
+- [ ] Run `go test ./vm -run '^TestSetColorSpaceAcceptsDirectDeviceNamesAtomically$' -count=1` with Go 1.26.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The connected GitHub editing session can update repository files but cannot execute Go commands; no test pass is claimed.
+- **Next:** Run the focused device-color-space regression, then the existing DeviceCMYK image and Separation tint regressions recorded in Increment 5372.
+
 ## Increment 5372 — accept direct device color-space names
 
 - [x] Read the newest root `debug.log`: it fast-forwards to `3834cfed` and confirms `go test ./render -run '^$' -count=1` succeeds. The log contains no fresh VM test run, so prior VM failures are not represented as newly reproduced results.
