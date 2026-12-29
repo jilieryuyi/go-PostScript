@@ -12035,3 +12035,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Planned a VM regression where one DeviceRGB component procedure reaches EOF before a complete row while the other planes provide full data.
 - The expected behavior is a transparent destination and a correctly sized transparent image-operation snapshot, with no partial sample interleaving.
 - **Status: PLANNED.**
+
+
+## Increment 5364 — planar EOF before the first complete row
+
+- Added a DeviceRGB ImageType 1 regression with two string-backed component planes and a procedure-backed plane that immediately returns an empty string.
+- The test checks that the destination and image-operation snapshot remain fully transparent, retain their original 2×2 dimensions, and leave the operand stack empty.
+- Focused local validation is pending.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
