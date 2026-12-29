@@ -6,20 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   61be529b0..8598dee8e  main       -> origin/main
-Updating 61be529b0..8598dee8e
+   d22d313a5..3fa031d51  main       -> origin/main
+Updating d22d313a5..3fa031d51
 Fast-forward
- DEVELOPMENT_PLAN.md          | 11 +++++++++
- vm/graphics_operator_test.go | 59 ++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 70 insertions(+)
+ DEVELOPMENT_PLAN.md          | 9 +++++++++
+ vm/graphics_operator_test.go | 2 +-
+ 2 files changed, 10 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks|TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
---- FAIL: TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks (0.00s)
-    graphics_operator_test.go:5940: execute DeviceN image with chunked Decode: vm: runtime error at 1:391 (bytes 390:393): vm: operator put: object: dictionary capacity 8 exceeded
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	2.791s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.370s
 
-===== exit 1 =====
+===== exit 0 =====
