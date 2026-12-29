@@ -1,11 +1,19 @@
+## Increment 5412 — sub-byte planar partial-plane premature EOF
+
+- [x] Add a 5×2, 2-bit planar RGB case whose red procedure yields one byte and then an empty string, leaving a four-byte component plane incomplete.
+- [x] Assert ErrRangeCheck, no image operation or painted pixels, and cleanup of operand, interpreter execution, and context execution stacks.
+- [ ] Run the targeted regression and focused planar procedure suite.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Validate Increment 5412, then inspect remaining planar continuation gaps before extending behavior.
+
 ## Increment 5411 — repair planar cancellation regression fixtures
 
 - [x] Read the latest root debug.log from commit caf62e8: the focused planar procedure suite reports two failures, one stale top-level object-count expectation (10 actual versus 9 expected) and one sub-byte test whose one-byte literal planes are rejected as shorter than the required four-byte planes before cancellation can occur.
 - [x] Correct the between-component-sources test's expected top-level object count to 10, matching the parsed program.
 - [x] Supply complete four-byte green and blue string planes in the 5×2, 2-bit cancellation case. This allows the red procedure continuation to be scheduled and the intended cancellation boundary to be exercised instead of failing during operand admission.
-- [ ] Re-run the focused planar procedure suite and inspect any remaining cancellation-boundary mismatch.
-- **Status: TEST FIXTURES COMMITTED / LOCAL GO VALIDATION PENDING.**
-- **Next:** Verify Increments 5406–5411 with the focused planar suite; then add sub-byte procedure-source short-read/EOF coverage only after the cancellation tests pass.
+- [x] Re-run the focused planar procedure suite; root debug.log reports ok for ^TestColorImageOperatorPlanarProcedure (2.653s).
+- **Status: FIXTURE REPAIRS VALIDATED BY LOCAL FOCUSED TEST RUN.**
+- **Next:** Cover premature EOF after a partial sub-byte component-plane chunk and assert complete stack/render cleanup.
 
 ## Increment 5410 — cancellation during a sub-byte planar component plane
 
