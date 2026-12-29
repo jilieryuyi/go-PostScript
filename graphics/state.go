@@ -798,7 +798,7 @@ func (s *State) drawImageMaskWithColorPartial(width, height int, polarity bool, 
 		rowsToPaint = int(int64(len(data)) / rowBytes)
 		if rowsToPaint > height { rowsToPaint = height }
 		data = data[:int64(rowsToPaint)*rowBytes]
-		if rowsToPaint == 0 { return nil }
+		// Preserve a transparent image operation when no complete mask row arrived.
 	}
 	if !finite(imageMatrix.A, imageMatrix.B, imageMatrix.C, imageMatrix.D, imageMatrix.TX, imageMatrix.TY) {
 		return ErrInvalidImageMatrix
