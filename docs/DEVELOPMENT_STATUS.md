@@ -12066,5 +12066,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a 3×2 Level 1 12-bit grayscale image case with three samples per row (36 bits), requiring a four-bit pad at each row boundary.
 - The test asserts all six decoded grayscale pixels to detect accidental cross-row nibble carry or incorrect row byte alignment.
+- The focused VM test passed locally (`vm` 2.902s, exit 0), confirmed by the root `debug.log` in commit `210b87c65d1e4977efd39a0ffe5358c3320ef42b`.
+- **Status: VERIFIED BY LOCAL TESTS.**
+
+## Increment 5368 — chunked procedure source row alignment for 12-bit images
+
+- Added a procedure-backed 3×2 Level 1 12-bit grayscale image case with each of the ten source bytes returned as an independent one-byte string.
+- The assertions cover all six pixels, ensuring the 36-bit row payload plus four padding bits is respected across procedure chunk boundaries.
 - The focused VM test is pending local execution.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
