@@ -1,3 +1,14 @@
+## Increment — second audit of DeviceN CMYK alternate validation
+
+- [x] Inspect the latest root `debug.log`; its checkout pulls the documentation-only changes through `2c62090`.
+- [x] Confirm the actual RGB regression passed (0.140s, exit 0).
+- [x] Confirm the actual DeviceN RGB-alternate regression passed (0.141s, exit 0).
+- [x] Recalculate the 12-bit fixture packing and confirm the four tint pairs are distinct and the second tint is scaled by the declared Decode range.
+- [x] Identify that the requested CMYK-alternate test was not invoked; keep its result pending.
+- [ ] Run the dedicated CMYK-alternate test and inspect its own result.
+- **Status: CMYK-ALTERNATE VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — audit of DeviceN CMYK alternate test run
 
 - [x] Inspect root `debug.log` and verify the checkout and exact test names.
