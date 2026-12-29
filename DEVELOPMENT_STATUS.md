@@ -1,3 +1,11 @@
+## Current continuation — Increment 5459
+
+- Re-read the only root `debug*.log`, `debug.log`. It records a fast-forward pull from `834ff0655` to `873f2648a`, but the shell step ends with exit code 1 immediately afterward. No Go test command or test output is present, so Increment 5458's graphics isolation test remains unexecuted; no pass or failure is inferred.
+- The current `main` head is `34af7b5036203c166a930af20e927829dda88b44`. Comparing it with `873f2648a` shows only a subsequent `debug.log` edit; production and test sources are unchanged.
+- Rechecked the 12-bit DeviceN path: for a 2×2, two-channel, 12-bit image, each row occupies 6 bytes; the 9-byte procedure result therefore contains exactly one complete row. `resumeImageSource` retains the accumulated bytes and captured DeviceN descriptor when the following procedure invocation returns an empty string, then dispatches the partial decoder.
+- The new graphics-level regression isolates that decoder from VM scheduling. Its result is still required before changing production code.
+- **Next:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5458
 
 - Re-read the repository-root `debug.log`. It pulled `main` to `c09fd91c9` and reran `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends`; PNG still contains four transparent pixels instead of the expected two transparent and two opaque DeviceN pixels. The focused render command failed (render package 13.521s, exit code 1).
