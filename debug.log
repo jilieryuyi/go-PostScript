@@ -5,18 +5,6 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   a385511a7..fd9662711  main       -> origin/main
-Updating a385511a7..fd9662711
-Fast-forward
- DEVELOPMENT_LOG.md    | 17 +++++++++++++++++
- DEVELOPMENT_PLAN.md   | 10 ++++++++++
- DEVELOPMENT_STATUS.md | 21 +++++++++++++++++++++
- 3 files changed, 48 insertions(+)
+Already up to date.
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	4.179s
-
-===== exit 0 =====
+===== exit 1 =====
