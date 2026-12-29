@@ -32396,3 +32396,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Inspect root `debug*.log` and record only the tests actually executed; fix any VM continuation or renderer mismatch before expanding coverage.
 - **Status: EXISTING REGRESSIONS AWAITING EXACT-HEAD VALIDATION.**
 - **Next:** execute the focused command in `DEVELOPMENT_STATUS.md`, then extend planar 12-bit EOF/partial-row behavior if the success-path checks pass.
+
+## Increment 5443 — validation retry required
+
+- [x] Inspect the latest root `debug.log`; it contains only Increment 5442 chunky partial-final-row tests, both passing.
+- [ ] Execute both 12-bit planar procedure-source regressions; the latest log does not show either test name.
+- **Status: PLANAR SUCCESS-PATH VALIDATION STILL PENDING.** Do not mark this increment verified based on unrelated chunky tests.
+- **Next:** run the focused command in `DEVELOPMENT_STATUS.md` and inspect the new root `debug*.log`.
