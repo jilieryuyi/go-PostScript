@@ -12016,8 +12016,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a VM regression for three independent DeviceRGB procedure sources returning 12-bit packed planes in uneven chunks (one byte followed by two bytes).
 - The fixture checks exact decoded pixels in both the painted surface and immutable image-operation snapshot, and verifies operand-stack cleanup.
-- Focused local validation is pending.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- The focused split-chunk and asymmetric-EOF regressions passed together (`vm 2.022s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
 
 
 
@@ -12026,5 +12026,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added a VM regression with three independent 12-bit DeviceRGB procedure planes for a two-row image.
 - One component returns one complete row plus an extra byte before EOF; the other components return complete images.
 - The test checks that the incomplete row is discarded consistently, while the image snapshot retains its original height and transparent second row.
-- Focused local validation is pending.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- The focused split-chunk and asymmetric-EOF regressions passed together (`vm 2.022s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
+
+
+## Increment 5364 — planar EOF before the first complete row
+
+- Planned a VM regression where one DeviceRGB component procedure reaches EOF before a complete row while the other planes provide full data.
+- The expected behavior is a transparent destination and a correctly sized transparent image-operation snapshot, with no partial sample interleaving.
+- **Status: PLANNED.**
