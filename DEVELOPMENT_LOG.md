@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5466 12-bit EPS fixture geometry
+
+- The latest full render run no longer reproduces the DeviceN Colorants nil-resolver fuzz panic; the deterministic regression passed (0.144s).
+- Investigated three multi-row 12-bit EPS tests still failing across PNG/JPEG/SVG/PDF. All declared a 2×2 EPS BoundingBox and a 2×2 image, but used ImageMatrix `[2 0 0 2 0 0]`, which maps a different, smaller image-space region and has the wrong vertical orientation for the intended full-page raster.
+- Corrected the three fixtures (DeviceN, CMYK, RGB) to `[1 0 0 -1 0 2]`, mapping the full image sample grid into the 2×2 page.
+- Test fixture commit: `896fb256b8b0c2a121fcb4ed0709a4e75fe1a1b6`.
+- The three focused tests have not yet been rerun; no pass is claimed.
+- **Next:** `go test ./render -run '^(TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitCMYKMultiRowProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitRGBMultiRowProcedureDecodeAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5465 DeviceN nil-resolver panic guard
 
 - Latest root `debug.log` confirms `TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends` passes (render, 0.218s, exit 0).
