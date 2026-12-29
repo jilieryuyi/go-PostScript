@@ -5,19 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   c3999b2df..ee5226489  main       -> origin/main
-Updating c3999b2df..ee5226489
-Fast-forward
- DEVELOPMENT_LOG.md               |   2 +-
- DEVELOPMENT_PLAN.md              |   2 +-
- DEVELOPMENT_STATUS.md            |   2 +-
- render/colorimage_render_test.go | 108 +++++++++++++++++++++++++++++++++++++++
- 4 files changed, 111 insertions(+), 3 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.863s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.413s
 
 ===== exit 0 =====
