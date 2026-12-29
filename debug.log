@@ -9,12 +9,7 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.134s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.202s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.422s
 
 ===== exit 0 =====
