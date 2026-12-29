@@ -6,8 +6,8 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   67aa5600c..bcd602c14  main       -> origin/main
-Updating 67aa5600c..bcd602c14
+   232b06242..a8e0fc5c4  main       -> origin/main
+Updating 232b06242..a8e0fc5c4
 Fast-forward
  DEVELOPMENT_PLAN.md   | 7 +++++++
  DEVELOPMENT_STATUS.md | 9 +++++++++
@@ -16,6 +16,6 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.166s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.155s
 
 ===== exit 0 =====
