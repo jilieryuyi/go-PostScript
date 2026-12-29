@@ -695,3 +695,13 @@
   ```bash
   go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s
   ```
+
+
+## 2026-12-30 — Planar 12-bit EOF VM verification and unequal-row regression
+
+- [x] Read the only root debug log, debug.log; it pulls main through the corrected component-color fixture commit 7ec5e4a1.
+- [x] Confirm both focused VM EOF regressions passed: zero-complete-row EOF/stack restoration and multi-chunk one-complete-row retention (vm 12.306s, exit code 0).
+- [x] Add TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts: red, green, and blue procedure planes end with 2, 1, and 3 complete 12-bit rows respectively; assert only the one common complete row is retained, later rows remain transparent, and all execution stacks are restored.
+- [ ] Run the new unequal-plane-row-count regression on current main; inspect root debug*.log.
+- **Status: PRIOR PLANAR EOF VM REGRESSIONS VERIFIED; UNEQUAL-ROW-COUNT REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s`
