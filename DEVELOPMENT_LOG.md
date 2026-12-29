@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5450 planar multi-source premature EOF fix
+
+- The supplied root `debug.log` ran Increment 5449's focused render test and exposed a production failure in `RenderPNG`: premature EOF from multiple planar image sources was explicitly rejected.
+- Updated the VM image continuation to remember premature EOF across the three component procedures, then calculate the number of scanlines fully present in every plane. It trims all planes to that common complete-row boundary before interleaving and dispatches through the existing partial-image draw path.
+- This handles a partial trailing row without allowing its plane bytes to shift into a complete interleaved RGB row; if no complete row exists, the existing partial renderer can retain a transparent image operation.
+- Commits: `c0b5da15094709a957e2dc2f1f5ff6d940f2f192` (`vm/execution.go`), `4dc2ecd2a425bdd8492b3c70f9124899740cfdf0` (`vm/graphics_operator.go`).
+- The fix has not yet been tested locally. Next: `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5449 validation review
 
 - Read the latest root `debug.log` (blob `bb914c3dd3e3199cfe9d7359f341a385e7e279a1`). It reports `git pull` already up to date and runs three legacy planar 12-bit VM tests; those pass in 0.162s with exit code 0.
