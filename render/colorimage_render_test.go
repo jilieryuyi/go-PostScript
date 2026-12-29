@@ -2561,11 +2561,10 @@ func TestRenderEPSImageType1MultipleDataSourcesAcrossBackends(t *testing.T) {
 	source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
 %s
-<< /ImageType 1 /Width %d /Height %d /BitsPerComponent %d
-   /ImageMatrix [1 0 0 -1 0 %d] /ColorSpace /DeviceRGB
-   /MultipleDataSources true
-   /DataSource [ <%x> %s <%x> ] >>
-image
+12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent %d put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [ <%x> %s <%x> ] put image
 %%%%EOF
 `, width, height, definitions, width, height, bits, height, planes[0], procedure, planes[2]))
 
