@@ -1445,6 +1445,43 @@ func TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBacke
 			}
 			assertPlanarRenderPixels(t, "PNG", pngImage, width, height, want)
 
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+				t.Fatalf("RenderJPEG: %v", err)
+			}
+			jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			if got := jpegImage.Bounds().Size(); got.X != width || got.Y != height {
+				t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 {
+				t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+			}
+			const dataPrefix = "data:image/png;base64,"
+			if !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+				t.Fatalf("SVG image href = %q; want embedded PNG data URI", svgDocument.Images[0].Href)
+			}
+			embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+			if err != nil {
+				t.Fatalf("decode SVG data URI: %v", err)
+			}
+			embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG: %v", err)
+			}
+			assertPlanarRenderPixels(t, "SVG", embeddedPNG, width, height, want)
+
 			var pdfOutput bytes.Buffer
 			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
 				t.Fatalf("RenderPDF: %v", err)
