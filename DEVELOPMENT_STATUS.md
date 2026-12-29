@@ -885,3 +885,12 @@
 - [ ] The requested graphics isolation test `TestDrawPartialDeviceNImageDecodes12BitCompleteRows` is absent from this log; no current-batch graphics result is available.
 - **Status: EXISTING EOF REGRESSIONS RECONFIRMED; GRAPHICS ISOLATION STILL NOT EXECUTED.**
 - **Next focused command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — DeviceN graphics-layer partial-row isolation verified
+
+- [x] Read the latest root `debug.log`; the checkout reports `Already up to date` at current `main`.
+- [x] Confirm `TestDrawPartialDeviceNImageDecodes12BitCompleteRows` passed in `graphics` (`0.083s`, exit code 0).
+- [x] The graphics-layer partial decoder regression now has a direct passing result, complementing the previously verified VM and EPS cross-backend cases.
+- **Status: DEVICE N 12-BIT PARTIAL-ROW EOF VERIFIED AT GRAPHICS, VM, AND EPS RENDER LAYERS.**
+- **Next focused integration check:** `go test ./graphics ./vm ./render -run '^(TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
