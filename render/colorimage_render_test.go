@@ -791,9 +791,9 @@ func TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends(t *test
 // boundaries that split pixels and cross scanlines, without changing output.
 func TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends(t *testing.T) {
 	chunks := [3][]string{
-		{"<11>", "<2233>", "<112233>"},
-		{"<4455>", "<66>", "<445566>"},
-		{"<778899>", "<7788>", "<99>"},
+		{"<11>", "<22334455>", "<66>"},
+		{"<4455>", "<667788>", "<99>"},
+		{"<778899aa>", "<bb>", "<cc>"},
 	}
 	channels := [3]string{"r", "g", "b"}
 	procedures := make([]string, 3)
