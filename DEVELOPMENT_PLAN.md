@@ -1,3 +1,11 @@
+## Increment 5466 — correct 12-bit EPS multi-row test geometry
+
+- [x] Trace the remaining DeviceN/CMYK/RGB 12-bit multi-row backend failures to their shared EPS fixture geometry.
+- [x] Correct the three 2×2 image fixtures to use the inverse image matrix `[1 0 0 -1 0 2]`, which maps the full 2×2 sample grid into the 2×2 EPS BoundingBox. The previous `[2 0 0 2 0 0]` mapped a smaller region and used the wrong vertical orientation.
+- [ ] Run the three focused backend tests and inspect the results.
+- **Status: TEST FIXTURE GEOMETRY CORRECTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^(TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitCMYKMultiRowProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitRGBMultiRowProcedureDecodeAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## Increment 5465 — guard unresolved DeviceN tint-function references
 
 - [x] Read the latest root `debug.log`: the uneven-chunk EPS test passes across PNG/JPEG/SVG/PDF (0.218s, exit 0).
