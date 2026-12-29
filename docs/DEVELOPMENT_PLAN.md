@@ -13984,3 +13984,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the planar parent test and confirm the nested subtest passes.
 - **Status: TEST EXECUTION PATH ADAPTED / VALIDATION PENDING.**
 - **Next:** execute the existing planar test entry point.
+
+
+### Increment 5327 — verify nested no-common-row and add exact scanline-boundary EOF
+
+- [x] Latest root debug log confirms the planar parent test passed (`render 2.229s`); it now executes the nested no-common-complete-row case too.
+- [x] Add a boundary scenario in which one plane reaches EOF exactly at a complete scanline boundary and the other two planes contain only partial data for the next row.
+- [x] Validate expected 12-bit sample expansion and JPEG white-background compositing against computed pixel expectations.
+- [ ] Run the updated planar parent test, including both nested EOF boundary subtests.
+- **Status: ZERO-COMMON-ROW VERIFIED / EXACT-ROW EOF ADDED AND PENDING.**
+- **Next:** execute the existing focused planar regression command.
