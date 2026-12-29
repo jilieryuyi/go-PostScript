@@ -1,3 +1,13 @@
+## Increment 5359 — verify PDF RGB reuse boundaries with distinct alpha planes
+
+- [x] Add a PDF serializer regression with two pages containing identical DeviceRGB samples and different alpha samples.
+- [x] Assert each page resolves to a distinct image XObject and each image references a distinct soft-mask object.
+- [x] Decode the serialized RGB and DeviceGray streams and verify exact source samples and both alpha patterns.
+- [ ] Run gofmt, the focused regression, render tests, the full suite, and vet with Go 1.26.
+- **Status: SERIALIZER REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The tester batch reported a missing/non-directory path; its result remains unknown. The GitHub repository-root listing contains no `debug*.log` files, so there was no root debug log available to inspect. No test or formatting pass is claimed.
+- **Boundary:** This exercises the vector PDF serializer with constructed page resources. It does not yet prove that interpreter-generated transparent image content reaches this serializer with the same resource boundaries.
+- **Next:** Run the focused regression and render package tests locally, then add an interpreter-to-PDF fixture for identical RGB content with distinct alpha planes if the current graphics operators can express that source case.
+
 ## Increment 5358 — verify independent PDF RGB and alpha plane sharing
 
 - [x] Add a render-package regression with identical RGB samples and different alpha samples on separate PDF pages.
