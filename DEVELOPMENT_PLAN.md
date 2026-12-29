@@ -32776,3 +32776,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - Add a VM regression for the interleaved (`false 3 colorimage`) 12-bit RGB procedure source, complementing the existing packed-string and planar-procedure cases.
 - Feed a complete five-byte 36-bit scanline as uneven one-byte chunks, then a two-byte fragment of the next scanline, and finally an empty string EOF marker. Assert that only the complete first row is painted and the operand stack is restored.
 - **Validation pending:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s`.
+
+
+## Planar 12-bit colorimage common-row EOF coverage
+
+- Add a VM regression where the red component procedure supplies one complete 12-bit scanline, a fragment of the next scanline, and explicit EOF while green and blue string planes contain two rows.
+- Verify interleaving is limited to the minimum complete row count shared by all three planes: the first RGB pixel is rendered and the second row remains transparent. Also verify operand-stack cleanup and one recorded image operation.
+- **Validation pending:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows$' -count=1 -timeout=60s`.
