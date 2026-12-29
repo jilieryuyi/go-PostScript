@@ -1,3 +1,12 @@
+## Increment 5441 — chunky 12-bit procedure-source premature end
+
+- [x] Add a 3×2 chunky 12-bit RGB EPS regression whose procedure returns one complete packed scanline and then an empty string.
+- [x] Assert the completed first row's exact PNG/SVG pixels and transparent incomplete second row.
+- [x] Assert PDF DeviceRGB sample bytes and JPEG decoding/dimensions.
+- [ ] Run the focused regression on the committed revision and inspect root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No renderer behavior change or test pass is claimed.
+- **Next:** validate the focused test; if any assertion exposes a mismatch, trace the partial-row path and correct the smallest responsible layer before expanding coverage.
+
 ## Increment 5440 — chunky 12-bit procedure chunk partition matrix
 
 - [x] Add a table-driven 12-bit chunky RGB EPS regression with a direct-string baseline.
