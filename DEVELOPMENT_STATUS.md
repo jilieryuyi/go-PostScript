@@ -1,3 +1,10 @@
+## Current continuation — Increment 5436 test-helper correction
+
+- Latest root `debug.log` shows the EPS header format issue is fixed; the test now starts but panics in `packPlanarColorImageSamples` with a negative shift because that helper used an 8-bit-only placement formula.
+- Generalized the helper to write each sample's bits most-significant-first across byte boundaries and independently aligned rows. This supports 12-bit samples without changing production renderer code.
+- Fix commit: `11e8ff8ffa914f160d83bca0857aa6c7fe86121f`.
+- Focused rerun remains pending.
+
 ## Current continuation — Increment 5436 follow-up
 
 - Root `debug.log` reports the new single-byte planar 12-bit test failed at build time: `fmt.Sprintf format %! has unknown verb !` at `render/colorimage_render_test.go:1419`.
