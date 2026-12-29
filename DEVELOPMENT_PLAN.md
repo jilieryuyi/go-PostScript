@@ -1,3 +1,13 @@
+## Increment 5407 — complete multi-chunk planar procedure streams
+
+- [x] Add a successful three-procedure `colorimage` case; each component source returns its complete two-byte plane as two one-byte strings.
+- [x] Verify each plane's bytes survive its own continuation cycle and source transitions, and the final interleaved RGB pixels match both the raster surface and recorded image snapshot.
+- [x] Verify operand and execution-stack restoration after successful completion.
+- [x] Review root debug.log: it pulls 36bb6b6f (parent of the debug-only HEAD c2d78464) and its focused Go command passes. The command includes Increment 5403, 5404, and 5405 regressions, but omits Increment 5406; therefore 5403–5405 are locally validated and 5406 remains pending.
+- [ ] Run the Increment 5406 cancellation-between-sources test and this new Increment 5407 successful multi-chunk test with the focused planar suite.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Exercise multi-chunk planes at sub-byte depths and row boundaries, where each component's scanlines are independently byte-aligned.
+
 ## Increment 5406 — planar colorimage cancellation between component sources
 
 - [x] Add a deterministic mixed-source planar case: the first procedure returns a complete plane, the continuation stores it and schedules the next procedure source, and cancellation occurs before that next source executes.

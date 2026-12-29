@@ -1,3 +1,11 @@
+## Increment 5407 — complete multi-chunk planar procedure streams
+
+- Added a successful planar RGB test with all three component sources implemented as procedures. Each source returns its two-byte component plane in two one-byte chunks, requiring the continuation to resume and then advance to the next component.
+- Asserted exact final pixels in both the raster surface and image-operation snapshot, plus clean operand and execution stacks.
+- Root debug.log pulls 36bb6b6f, the parent of current debug-only HEAD c2d78464. Its focused test command passes and includes the Increment 5403 budget, 5404 cancellation, and 5405 post-chunk cancellation tests; it omits Increment 5406, which remains unverified. Increment 5407 is newly added and pending.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Test sub-byte component planes with independent row-byte alignment across multi-chunk procedure sources.
+
 ## Increment 5406 — planar colorimage cancellation between component sources
 
 - Added a regression where the first planar procedure completes its component plane and the continuation schedules the second procedure-backed component source. Cancellation is injected before that second source executes.

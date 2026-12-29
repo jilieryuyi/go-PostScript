@@ -7139,3 +7139,66 @@ func TestColorImageOperatorPlanarProcedureCancellationBetweenComponentSourcesRes
 		t.Fatalf("pixel after cancelled plane transition = %+v; want unchanged transparent pixel", got)
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureSourcesStreamMultipleChunks(t *testing.T) {
+	// Every component is procedure-backed and returns its two-byte plane in
+	// two separate one-byte strings. This exercises continuation completion
+	// and source switching for all three component streams in one image.
+	source := "/planarR 0 def /planarG 0 def /planarB 0 def " +
+		"2 1 8 [1 0 0 1 0 0] " +
+		"{ planarR 0 eq { /planarR 1 def <ff> } { <00> } ifelse } " +
+		"{ planarG 0 eq { /planarG 1 def <00> } { <ff> } ifelse } " +
+		"{ planarB 0 eq { /planarB 1 def <20> } { <40> } ifelse } " +
+		"true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute three procedure-backed planar streams: %v", err)
+	}
+	want := []color.RGBA{{R: 255, B: 32, A: 255}, {G: 255, B: 64, A: 255}}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("surface pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after complete planar streams = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after complete planar streams = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	for x, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
+			t.Errorf("image snapshot pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+}

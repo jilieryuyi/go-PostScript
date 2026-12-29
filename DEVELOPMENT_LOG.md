@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5407: complete multi-chunk planar procedure streams
+
+- Read root debug.log. It pulls 36bb6b6f, the parent of current debug-only HEAD c2d78464. The focused `go test ./vm` command passes; it includes Increment 5403, 5404, and 5405 regressions but omits Increment 5406, so only 5403–5405 are marked locally validated.
+- Audited `resumeImageSource` and `operatorColorImageMulti`: procedure-backed component planes are accumulated independently, stored after completion, and the next procedure-backed source is scheduled before final RGB interleaving.
+- Added a successful all-procedure RGB case where each of the three component sources returns a two-byte plane as two one-byte chunks. It verifies exact output pixels in the surface and image snapshot, and clean operand/execution stacks.
+- Increment 5407 requires focused local validation; Increment 5406 remains pending because the latest debug test regex omitted its test.
+- **Next:** Exercise multi-chunk planar sources at sub-byte depths and across independently byte-aligned row boundaries.
+
 ## 2026-12-29 — Increment 5406: planar colorimage cancellation between component sources
 
 - Rechecked root debug.log: it pulls 9b5c0976, while current HEAD is 1035cf76. Its passing VM command covers only four earlier planar admission/failure/mixed-source tests and omits Increment 5403–5405.
