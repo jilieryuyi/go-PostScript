@@ -17,7 +17,7 @@ import (
 func TestRenderEPSPlanarColorImageProcedureAcrossBackends(t *testing.T) {
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 2 1
-2 1 8 [2 0 0 1 0 0] { <ff00> } { <00ff> } { <0000> } true 3 colorimage
+2 1 8 [1 0 0 1 0 0] { <ff00> } { <00ff> } { <0000> } true 3 colorimage
 %%EOF
 `)
 	want := []color.RGBA{
