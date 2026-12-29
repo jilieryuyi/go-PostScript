@@ -15670,3 +15670,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the packed-row regression together with the pending Decode, interpolation, and chunked planar continuation tests.
 - **Status: PACKED SUB-BYTE MULTI-ROW REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** Validate all four focused regressions; then add explicit premature-end coverage for a procedure-backed planar component.
+
+## Increment 5380 — premature planar colorimage source termination
+
+- [x] Read the root `debug.log`: the existing DeviceCMYK procedure-source row accumulation regression passed (`2.964s`).
+- [x] Confirm the four focused regressions from Increments 5376–5379 are still absent from the log and remain unverified.
+- [x] Add first-, middle-, and last-component cases where a planar procedure returns an empty chunk before its component plane is complete.
+- [x] Assert each case returns `ErrRangeCheck`, leaves the operand stack empty, records no image operation, and leaves the destination pixel unchanged.
+- [ ] Run the premature-end regression together with the four pending Decode, interpolation, and planar continuation/alignment regressions.
+- **Status: PREMATURE-END REJECTION REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The implementation continues to reject incomplete planar component streams; this increment locks down that behavior and its no-partial-rendering guarantee.
+- **Next:** Validate all five focused image-source regressions; then inspect and test cleanup of execution markers after a failed procedure-backed image source.
+
