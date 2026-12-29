@@ -13063,7 +13063,7 @@ func TestPDFContentTokensRejectMalformedStringBoundaries(t *testing.T) {
 	}{
 		{
 			name:    "valid CRLF literal-string continuation",
-			content: "(continued \" + "\r\n/Hidden Do) /Im1 Do",
+			content: "(continued \\" + "\r\n/Hidden Do) /Im1 Do",
 			want:    []string{"/Im1", "Do"},
 		},
 		{
@@ -13071,7 +13071,7 @@ func TestPDFContentTokensRejectMalformedStringBoundaries(t *testing.T) {
 			content: "<ABC> /Im1 Do",
 			want:    []string{"/Im1", "Do"},
 		},
-		{name: "dangling literal escape", content: "(dangling \", wantErr: true},
+		{name: "dangling literal escape", content: "(dangling \\", wantErr: true},
 		{name: "unterminated literal string", content: "(unterminated /Im1 Do", wantErr: true},
 		{name: "unmatched literal closer", content: ") /Im1 Do", wantErr: true},
 		{name: "unmatched array closer", content: "] /Im1 Do", wantErr: true},
