@@ -2095,6 +2095,9 @@ func validatePDFDeviceNAttributesDictionaryContext(ctx context.Context, body []b
 		if definition.kind != "/Separation" || len(definition.colorants) != 1 || definition.colorants[0] != name || definition.functionObject == 0 {
 			return nil, 0, ErrInvalidOptions
 		}
+		if resolveObject == nil {
+			return nil, 0, ErrInvalidOptions
+		}
 		functionBody, resolveErr := resolveObject(definition.functionObject, definition.functionGeneration)
 		if resolveErr != nil || validatePDFTintFunctionObjectGraphContext(ctx, functionBody, definition.alternateComponents, resolveObject, definition.components) != nil {
 			return nil, 0, ErrInvalidOptions
