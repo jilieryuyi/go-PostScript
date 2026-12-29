@@ -11978,3 +11978,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Expected errors are rangecheck and invalidaccess; both cases assert no image operation was recorded.
 - Local execution is pending.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+
+
+## Increment 5359 — correct boundary regression expectations
+
+- The EOF test reached PDF serialization. PDF keeps the full image dimensions: its RGB stream contains zero padding for the incomplete row, while the soft mask carries zero alpha for those pixels. Updated the assertion to check both representations.
+- The inaccessible-procedure fixture initially altered the array construction rather than reliably storing a noaccess procedure. Rebuilt the array first and then replaced its procedure element with the noaccess object using `put`.
+- Both focused tests require rerunning; neither is marked verified yet.
+- **Status: TEST FIXTURES CORRECTED / LOCAL VALIDATION PENDING.**
