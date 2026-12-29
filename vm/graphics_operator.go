@@ -1593,6 +1593,14 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	if err != nil {
 		return postScriptLanguageError(ErrStackUnderflow, "image data-source procedure did not return a string")
 	}
+	// A data-source invocation returns one string. Discard any temporary
+	// operands it left above the caller boundary before rescheduling it.
+	for index := marker.imageOperandDepth; index < context.OperandStack.Len(); index++ {
+		context.OperandStack.values[index] = psobject.Object{}
+	}
+	if context.OperandStack.Len() > marker.imageOperandDepth {
+		context.OperandStack.values = context.OperandStack.values[:marker.imageOperandDepth]
+	}
 	if chunkObject.Kind != psobject.StringKind {
 		return postScriptLanguageError(ErrTypeCheck, "image data-source procedure must return a string")
 	}
