@@ -1,4 +1,11 @@
 
+## 2026-12-29 — Increment 5436 planar fixture packer correction
+
+- Root `debug.log` confirms the previous `%!PS` format-string build failure is resolved, but the focused test then panicked with `negative shift amount` in `packPlanarColorImageSamples`.
+- The helper's previous shift formula only supported samples no wider than one byte. Replaced it with an MSB-first bit writer that correctly spans byte boundaries and resets alignment for each component scanline.
+- Production renderer code was not changed. Fix commit: `11e8ff8ffa914f160d83bca0857aa6c7fe86121f`.
+- Focused rerun is pending; no pass is claimed.
+
 ## 2026-12-29 — Increment 5436 fixture correction
 
 - Latest root `debug.log` shows the focused test failed during package build, before execution: `fmt.Sprintf format %! has unknown verb !` at `render/colorimage_render_test.go:1419`.
