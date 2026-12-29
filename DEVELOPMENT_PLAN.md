@@ -15885,3 +15885,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused partial-row, empty-source, planar EOF, and source-failure cleanup regressions.
 - **Status: VM FIX AND FIXTURE CORRECTIONS COMMITTED / LOCAL VALIDATION PENDING.** The new debug.log failures have not yet been re-run.
 - **Next:** Validate the focused batch; then inspect any remaining procedure-source fixture or cleanup failures before extending image continuation coverage.
+
+
+## Increment 5397 — remaining 12-bit procedure-source fixture semantics
+
+- [x] Read the newest root `debug.log`: the focused batch failed only in the 12-bit DeviceN single-pixel premature-end case; its complete first row was transparent.
+- [x] Trace the failure to a remaining legacy fixture that returned a data string and an empty string from the same procedure invocation. The source continuation consumes one returned string per invocation, so the fixture ended before supplying its intended data.
+- [x] Convert the remaining 12-bit RGB, gray, CMYK, and DeviceN Decode/premature-end fixtures to stateful procedures that return one data chunk first and EOF on the following call.
+- [ ] Run the affected 12-bit multicomponent premature-end and Decode regressions, including operand-stack cleanup.
+- **Status: TEST FIXTURES CORRECTED / LOCAL VALIDATION PENDING.** This increment corrects procedure-call semantics in tests; it does not change renderer behavior.
+- **Next:** Validate the focused 12-bit matrix; then resume successful planar colorimage continuation coverage.
