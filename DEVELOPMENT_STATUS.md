@@ -656,3 +656,16 @@
 - Correction commit: `bed3fda88bfcef5225801428becdb0e2f6b4689f`.
 - **Status: INCREMENT 5449 TEST COMMITTED / FOCUSED RENDER VALIDATION STILL PENDING.**
 - **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`; inspect the resulting root `debug*.log`.
+
+ 
+## Increment 5449/5450 — planar procedure EOF render retry
+
+- [x] Read the only root debug file, `debug.log`, after the checkout pulled `main` from `94a185f27` to `9383d6ce6`.
+- [x] Confirm the focused `TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends` ran and exited 1. The earlier premature-multiple-source-EOF error is gone; PNG and SVG both render the complete first row and leave the incomplete second row transparent.
+- [x] Correct the test fixture: only the complete first row is opaque; the incomplete second row remains transparent (and zero-filled in the PDF DeviceRGB sample stream). This aligns the assertions with the test's stated requirement to discard the incomplete row; no production-code change is justified by this alpha mismatch.
+- Test-fixture correction commit: `4501bd4064a959019decc33dd177b9d7e60e30df`.
+- **Status: PRODUCTION EOF FIX COMMITTED; RENDER REGRESSION FIXTURE CORRECTED / EXACT-HEAD VALIDATION PENDING.** No passing result is claimed.
+- **Next focused test:**
+  ```bash
+  go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s
+  ```
