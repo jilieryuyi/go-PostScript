@@ -6,22 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   344d6bea4..4fb63df52  main       -> origin/main
-Updating 344d6bea4..4fb63df52
+   484c65870..6d757593e  main       -> origin/main
+Updating 484c65870..6d757593e
 Fast-forward
- DEVELOPMENT_LOG.md               |  11 ++++
- DEVELOPMENT_STATUS.md            |  15 +++--
- render/colorimage_render_test.go | 138 +++++++++++++++++++++++++++++++++++++++
- 3 files changed, 157 insertions(+), 7 deletions(-)
+ DEVELOPMENT_LOG.md               | 11 ++++++
+ DEVELOPMENT_STATUS.md            |  9 +++++
+ render/colorimage_render_test.go | 82 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 102 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageChunkedMixedSourcesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.866s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.544s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageSubByteChunkedMixedSourcesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	1.086s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.577s
 
 ===== exit 0 =====
