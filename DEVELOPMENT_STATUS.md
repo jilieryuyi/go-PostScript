@@ -1,3 +1,14 @@
+## 2026-12-30 — DeviceN distinct-sample validation and CMYK alternate coverage
+
+- [x] Read the latest root `debug.log`; it checks out `db3e552`.
+- [x] Confirm the 12-bit DeviceN distinct multi-pixel procedure test passed (`render 0.162s`, exit code 0).
+- [x] Confirm the RGB distinct multi-pixel procedure test also passed (`render 0.187s`, exit code 0).
+- [x] Mark the previously pending DeviceN distinct-sample regression as verified.
+- [x] Add `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends` for four distinct 12-bit DeviceN pixels, per-colorant Decode mapping, a DeviceCMYK alternate tint transform, and PNG/JPEG/SVG/PDF output checks.
+- [ ] Run the new CMYK-alternate regression against the current main revision; its result is pending.
+- **Status: RGB AND DEVICEN DISTINCT-SAMPLE PROCEDURE REGRESSIONS VERIFIED; DEVICEN CMYK-ALTERNATE REGRESSION ADDED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — repeated DeviceN test audit
 
 - [x] Read root `debug.log`; the checkout updated from `169c442` to `c83a71b`.
