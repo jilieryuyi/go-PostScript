@@ -1,3 +1,13 @@
+## Increment 5361 — verify cross-page sharing of identical transparent PDF images
+
+- [x] Add a public `RenderPDFPageSelection` fixture with identical `imagemask` image content on two selected PostScript pages.
+- [x] Assert both page-local `/Im1` resources resolve to the same Image XObject and both images retain the same reachable `/SMask` object.
+- [x] Decode the output streams and assert exactly one RGB image plane and one DeviceGray soft-mask plane are emitted with exact sample bytes.
+- [ ] Run gofmt, the focused transparent-image regressions, render tests, the full suite, and vet with Go 1.26.
+- **Status: END-TO-END SHARING REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The latest tester batch again failed before returning results because its submitted path was missing or not a directory. Its test result remains unknown. A repository search for root-level `debug*.log` found no matching files. The current editing environment has no mounted repository checkout or Go module, so local Go execution is unavailable; no test or formatting pass is claimed.
+- **Coverage boundary:** Combined with Increment 5360, this now has committed fixtures for both distinct alpha planes requiring distinct image/soft-mask objects and identical alpha-bearing images sharing both objects. Partial alpha values and independent non-black RGB plane identity remain open coverage.
+- **Next:** Run both transparent-image integration regressions locally. Then add partial-alpha coverage and verify that soft-mask stream reuse remains correct when image dimensions differ.
+
 ## Increment 5360 — exercise distinct PDF alpha planes through the PostScript interpreter
 
 - [x] Add a public `RenderPDFPageSelection` regression driven by two real PostScript `imagemask` operations on separate pages.
