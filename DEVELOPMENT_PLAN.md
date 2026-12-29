@@ -32318,3 +32318,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: REGRESSION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
 - **Next:** after the VM regression passes, add a cross-backend EPS fixture for chunked 12-bit planar RGB and verify decoded PNG/SVG/PDF samples plus JPEG dimensions and decoding.
 \n\n## Increment 5435 — chunky 12-bit procedure-backed image chunks (verified)\n\n- [x] Read the latest root `debug.log`: `TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends` passed (render, 0.232s).\n- [x] Confirm the procedure returns one byte per invocation and the four-backend assertions cover PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.\n- **Status: CHUNKED CHUNKY 12-BIT FOUR-BACKEND REGRESSION LOCALLY VERIFIED.**\n- **Next:** validate Increment 5432's unequal-chunk planar 12-bit regression against the corrected round-to-nearest fixture on current main; do not infer its status from the earlier failing log.\n
+
+## Increment 5441 — chunky 12-bit procedure EOF and VM cleanup
+
+- [x] Add a render-level EPS regression for a chunky 12-bit RGB procedure that supplies one complete scanline and then EOF; assert exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decode/dimensions.
+- [x] Add a VM-level regression for the same EOF boundary; assert retained complete-row pixels and image snapshot, transparent missing row, and restoration of operand/execution stacks.
+- [x] Read the latest root `debug.log`: it reruns only Increment 5440's partition-matrix test (`render 0.243s`); the log's checkout is `d32709ba`, while remote `main` is now `58e8ad6a`.
+- [ ] Run both Increment 5441 focused tests against the current `main` checkout.
+- **Status: TESTS COMMITTED / LOCAL VALIDATION PENDING.** The latest log does not execute either new test; no pass is claimed.
+- **Next:** run the focused render + VM test command recorded in the development status.
