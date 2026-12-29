@@ -20714,3 +20714,13 @@ The initial inventory note overstated the object package production-file count. 
 - Test commits: `4f6921a79c906639e4b5c10b5b68860abdd5a461`, `65c8dd62ca42c54236c089da1217d23b7b5f86d4`, `5ab608ee5f05ebf644a962446ed2cfec91027aa0`.
 - **Status: RENDER VERIFIED / UPDATED VM REGRESSIONS COMMITTED, NOT YET LOCALLY VERIFIED.**
 - **Next:** `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s`; inspect the next root `debug*.log`.
+
+
+## 2026-12-30 — Planar 12-bit EOF VM regression diagnosis
+
+- Read root `debug.log`: the zero-complete-row partial-plane EOF test passed. The multi-chunk near-complete test failed only because its expected retained pixels were incorrectly white.
+- The test's red/green/blue subcases each provide full-scale samples in one procedure-backed plane and zero samples in the other two; actual retained pixels were correctly opaque red, green, and blue, respectively.
+- Corrected the test fixture to assert the component-specific colors in both image snapshots and the raster surface. No production code changed.
+- Test correction commit: `7ec5e4a19a95e55f6c41941ea6dda07dedd1bb33`.
+- **Status: FIRST VM EOF REGRESSION PASSED; CORRECTED MULTI-CHUNK REGRESSION AWAITS RERUN.**
+- **Next:** run `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s` and inspect root `debug*.log`.
