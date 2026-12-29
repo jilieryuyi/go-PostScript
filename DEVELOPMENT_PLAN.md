@@ -3,9 +3,11 @@
 - [x] Read the root debug.log and confirm the planar procedure VM suite passes (1.901s), including the independent partial-plane operand-overflow regression (0.403s).
 - [x] Identify a render-layer coverage gap: planar `colorimage` procedure sources had VM-level tests but no dedicated EPS end-to-end regression across all four output backends.
 - [x] Add `TestRenderEPSPlanarColorImageProcedureAcrossBackends`: a two-pixel EPS with three procedure-backed planar sources; assert exact PNG and SVG-embedded PNG pixels, JPEG dominant-channel fidelity, and exact PDF DeviceRGB samples.
-- [ ] Run the focused render regression with Go 1.26.
-- **Status: CROSS-BACKEND RENDER REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
-- **Next:** Resolve any observed output mismatch; if it passes, extend the same render-level matrix to packed 1/2/4-bit planar rows and multi-row row-padding boundaries.
+- [x] Read the root debug.log: the initial render regression failed because its EPS ImageMatrix scaled the image twice ([2 0 0 1 0 0]); the existing VM fixture and image-space semantics use a unit pixel matrix ([1 0 0 1 0 0]).
+- [x] Correct the EPS fixture matrix without changing renderer code; the prior green/transparent raster and JPEG color failures are attributed to the test fixture geometry, not backend conversion.
+- [ ] Re-run the focused render regression with Go 1.26.
+- **Status: EPS FIXTURE CORRECTED / LOCAL VALIDATION PENDING.**
+- **Next:** Validate all four backends; then extend render-level planar colorimage coverage to packed 1/2/4-bit rows and multi-row row-padding boundaries.
 
 ## Increment 5419 — operand-stack overflow after a partial sub-byte planar chunk
 
