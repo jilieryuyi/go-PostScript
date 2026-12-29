@@ -13887,3 +13887,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused DeviceN backend regression after the assertion changes.
 - **Status: ASSERTIONS COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** validate DeviceN assertions, then continue adjacent 12-bit colorimage chunk-boundary coverage.
+
+
+### Increment 5317 — chunky 12-bit RGB colorimage partial-row EOF across EPS backends
+
+- [x] Confirm DeviceN partial-row EOF output assertions pass for PNG, JPEG, SVG, and PDF.
+- [x] Add a chunky RGB 12-bit `colorimage` EPS fixture with a complete first scanline, a two-byte partial second scanline delivered in one-byte procedure results, and explicit EOF.
+- [x] Assert exact PNG/SVG pixels and alpha, JPEG white-background composite averages, PDF RGB sample data, and PDF soft-mask alpha counts.
+- [ ] Execute the focused render regression and inspect the next root `debug*.log`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** validate this case; if it passes, extend planar RGB 12-bit procedure EOF coverage across all backends, including unequal plane completion boundaries.
