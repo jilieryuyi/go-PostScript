@@ -1,10 +1,8 @@
-## Current continuation — Increment 5420
+## Current continuation — Increment 5423
 
-- Added a render-level EPS regression for procedure-backed planar RGB `colorimage` across PNG, JPEG, SVG, and PDF.
-- The EPS fixture matrix is now corrected to `[1 0 0 1 0 0]`.
-- The latest local run passes PNG, SVG-embedded PNG, and PDF assertions. JPEG dimensions pass, but its two-pixel per-pixel dominant-channel assertions fail because JPEG chroma subsampling blends color at this tiny width.
-- Updated only the JPEG test expectations: require visible, distinct encoded samples rather than exact per-pixel channel dominance. Lossless PNG/SVG/PDF continue to verify exact source colors.
-- No renderer implementation change was made.
-- **Validation:** adjusted cross-backend render regression awaits a fresh local Go 1.26 run.
-- **Next:** validate all four backends; then extend render-level planar colorimage coverage to packed low-bit-depth rows.
-
+- Increment 5422's adjusted two-pixel procedure-backed planar EPS regression was verified from root `debug.log`: the focused render test passed in 2.500s.
+- Added a new render-level matrix for packed 1-, 2-, and 4-bit planar RGB samples using multi-row EPS images. Widths 9, 5, and 3 respectively force unused trailing bits on each independently byte-aligned component row.
+- PNG and SVG-embedded PNG assert every decoded pixel; PDF asserts exact DeviceRGB stream bytes; JPEG asserts successful decoding and dimensions.
+- Added a test-only MSB-first, per-row packing helper. No production renderer code changed.
+- **Validation:** new sub-byte cross-backend regression is committed but has not yet been run locally.
+- **Next:** run the focused sub-byte regression; repair any failures before expanding mixed planar source coverage.
