@@ -5,21 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   aef691941..e2aa6b291  main       -> origin/main
-Updating aef691941..e2aa6b291
-Fast-forward
- docs/DEVELOPMENT_INCREMENT_5365.md | 5 +++--
- 1 file changed, 3 insertions(+), 2 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.436s
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.116s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.324s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.592s
 
 ===== exit 0 =====
