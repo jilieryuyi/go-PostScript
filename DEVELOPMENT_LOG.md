@@ -20562,3 +20562,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added the corresponding VM regression, which verifies raster surface pixels, image-operation snapshot pixels, and operand/interpreter/context execution stack restoration after EOF in the middle of the second row.
 - VM test commit: `81b19846aa1d1c3c567121a441e21fc771169654`.
 - The VM test awaits focused local validation; no pass is claimed for it.
+
+
+## 2026-12-30 — Increment 5442 latest log review
+
+- The latest root `debug.log` ran the render-only partial-final-row regression and passed (`render 0.146s`).
+- The log does not show the combined render + VM test command. The VM partial-final-row test and its pixel/snapshot/stack assertions therefore remain unverified.
+- Updated the next-step instruction to run both focused tests together; no VM pass is claimed.
