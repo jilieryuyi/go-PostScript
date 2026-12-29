@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5447 planar 12-bit procedure execution-error regression
+
+- Read the latest root `debug.log`: Increment 5444 and 5445 focused EOF regressions passed together (`vm` 3.180s, exit code 0).
+- The supplied log does not execute Increment 5446's non-string continuation regression; its local validation remains pending.
+- Added `TestColorImageOperatorPlanar12BitProcedureExecutionErrorAfterPartialChunkRestoresStacks` for all three planar RGB component positions. Each procedure returns a partial chunk and then triggers an undefined-name error.
+- Assertions cover `ErrUndefinedName`, no image operation or painted pixels, and cleanup of operand/interpreter/context execution stacks.
+- Test commit: `352fbe8f11bb93db195edfc31ad6a75e47b03335`.
+- Both Increment 5446 and 5447 await focused local execution; no pass is claimed.
+
 ## 2026-12-30 — Increment 5446 planar 12-bit procedure result validation
 
 - Read root `debug.log`: the focused Increment 5444/5445 command passed in `vm` (2.585s), with exit code 0.
