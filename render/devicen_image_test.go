@@ -1072,7 +1072,7 @@ func TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends(t *testing.T) 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
 			source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
-%%BoundingBox: 0 0 2 2
+%%%%BoundingBox: 0 0 2 2
 [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /chunks [%s] def
 /n 0 def
