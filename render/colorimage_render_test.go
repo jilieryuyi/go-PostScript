@@ -457,9 +457,9 @@ func TestRenderEPSPlanarColorImageSubByteChunkedMixedSourcesAcrossBackends(t *te
 		bits, width, height int
 		chunkByte            byte
 	}{
-		{bits: 1, width: 9, height: 2, chunkByte: 0xaa},
-		{bits: 2, width: 5, height: 2, chunkByte: 0x1b},
-		{bits: 4, width: 3, height: 2, chunkByte: 0x1e},
+		{bits: 1, width: 9, height: 2, chunkByte: 0x80},
+		{bits: 2, width: 5, height: 2, chunkByte: 0x40},
+		{bits: 4, width: 3, height: 2, chunkByte: 0x10},
 	}
 
 	for _, test := range tests {
