@@ -15658,3 +15658,15 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused planar continuation regression and the two pending DeviceCMYK regressions with Go 1.26.
 - **Status: MULTI-SOURCE CHUNKED CONTINUATION REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** Validate the three focused regressions; if they pass, extend planar-source coverage to packed sub-byte row alignment and premature-end behavior.
+
+
+## Increment 5379 — packed planar colorimage row alignment
+
+- [x] Read the root `debug.log`: the existing DeviceCMYK procedure-source row accumulation regression passed (`2.688s`).
+- [x] Confirm the log does not contain the three focused tests requested after Increment 5378; Decode, interpolation, and chunked planar continuation remain unverified.
+- [x] Review planar interleaving: each component row is independently byte-aligned, while the interleaved RGB output has its own packed row stride.
+- [x] Add a two-row, three-pixel, 4-bit planar regression with each component procedure returning one byte per invocation.
+- [x] Assert nibble/sample placement in every pixel, one recorded image operation, and an empty operand stack.
+- [ ] Run the packed-row regression together with the pending Decode, interpolation, and chunked planar continuation tests.
+- **Status: PACKED SUB-BYTE MULTI-ROW REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** Validate all four focused regressions; then add explicit premature-end coverage for a procedure-backed planar component.
