@@ -15681,3 +15681,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: PREMATURE-END REJECTION REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The implementation continues to reject incomplete planar component streams; this increment locks down that behavior and its no-partial-rendering guarantee.
 - **Next:** Validate all five focused image-source regressions; then inspect and test cleanup of execution markers after a failed procedure-backed image source.
 
+## Increment 5381 — failed planar image execution-stack restoration
+
+- [x] Read the root `debug.log`: the existing DeviceCMYK procedure-source row accumulation test passed (`2.304s`); the five focused regressions from Increment 5380 remain absent and unverified.
+- [x] Trace image-source failure handling through the execution loop and its deferred cleanup. The per-Execute execution stack is restored to the context's entry value, while image-procedure operands are discarded back to the marker's caller boundary.
+- [x] Extend the first-, middle-, and last-component premature-end regression to assert that `context.ExecutionStack` is restored to its original nil entry value after each failure.
+- [ ] Run the five focused image-source regressions, including the new execution-stack restoration assertion.
+- **Status: EXECUTION-STACK RESTORATION ASSERTION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** Validate the five focused regressions; then cover non-string procedure results and failures that occur after a procedure has pushed temporary operands.
+
