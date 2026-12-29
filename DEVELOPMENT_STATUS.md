@@ -1,3 +1,12 @@
+## 2026-12-30 — DeviceN 12-bit cross-backend repeat result
+
+- [x] Read the latest repository-root `debug.log`: the checkout pulled `main` from `6e75b3b62` to `58a1219b9`; the subsequent head commit `5c263402` changes only this log.
+- [x] Confirm the log ran `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`; it passed (`render 0.155s`, exit code 0).
+- [x] Confirm the DeviceN single-pixel, CMYK multi-row, and RGB multi-row test functions are present in `render/render_test.go`.
+- [ ] The log did **not** run the previously requested three-test validation batch. Those three cases remain unverified by this batch; no pass is inferred from the repeated DeviceN multi-pixel test.
+- **Status: DEVICE N MULTI-PIXEL REGRESSION RECONFIRMED; SINGLE-PIXEL/CMYK/RGB MATRIX PENDING.**
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSLevelTwoTwelveBitDeviceNProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitCMYKMultiRowProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitRGBMultiRowProcedureDecodeAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN multi-pixel 12-bit cross-backend regression verified
 
 - [x] Read the repository-root `debug.log`: it fast-forwarded the checkout to `8be9f2ab6048bda9133cc15e3b30731686511e84`, then ran the focused DeviceN cross-backend test.
