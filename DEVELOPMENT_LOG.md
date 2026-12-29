@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5467 DeviceN 12-bit quantization expectations
+
+- Latest full render log shows the CMYK and RGB 12-bit multi-row procedure tests now pass after the ImageMatrix correction; the remaining targeted failure is DeviceN.
+- Traced the 1-level PNG/SVG/PDF sample differences to the test's expected quantization: 12-bit samples normalize against 4095. Thus 3072/4095×255 rounds to 191, and 3584/4095×255 rounds to 223. The previous expected values 192 and 224 incorrectly treated the denominator as 4096.
+- Adjusted the DeviceN fixture's expected values accordingly. The 2×2 JPEG check now allows ±32 for average channel error because chroma subsampling on a tiny image introduces edge-color bleed; it still checks the expected green-dominant output.
+- Test-only commit: `dd7837306406bd06bf4ee228cbfaa7b830ef8b59`.
+- Focused test has not yet been rerun; no pass is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5466 12-bit EPS fixture geometry
 
 - The latest full render run no longer reproduces the DeviceN Colorants nil-resolver fuzz panic; the deterministic regression passed (0.144s).
