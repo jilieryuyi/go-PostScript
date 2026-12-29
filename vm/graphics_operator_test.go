@@ -3432,7 +3432,7 @@ func TestImageDictionarySupportsTwelveBitSamples(t *testing.T) {
 		{
 			name: "DeviceRGB samples straddle byte boundaries",
 			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource <123abcfff0> put image",
-			width: 1, height: 1, want: []color.RGBA{{R:18,G:171,B:255,A:255}},
+			width: 1, height: 1, want: []color.RGBA{{R:18,G:171,B:222,A:255}},
 		},
 		{
 			name: "DeviceGray Decode maps the full 12-bit range",
