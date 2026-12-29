@@ -20429,3 +20429,11 @@ The initial inventory note overstated the object package production-file count. 
 - Exact-revision local test execution remains pending; no pass is claimed.
 - **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment$' -count=1 -timeout=60s`; if it passes, extend the same case through all render backends.
 \n\n## 2026-12-29 — Increment 5435: chunky 12-bit procedure-backed image chunks (verified)\n\n- Read the latest root `debug.log`: `TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends` reports `ok github.com/jilieryuyi/go-PostScript/render 0.232s`.\n- The test delivers a packed 12-bit chunky RGB EPS image one byte per procedure call, crossing both 12-bit sample and scanline boundaries.\n- PNG and SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions are asserted.\n- Test commit: `fe0c5ce96e309b7b98212ab36392c4b07b1f845e`.\n- **Status: CHUNKED CHUNKY 12-BIT FOUR-BACKEND REGRESSION LOCALLY VERIFIED.**\n- **Next:** validate the corrected unequal-chunk 12-bit planar render regression (Increment 5432).\n
+## 2026-12-29 — Increment 5436: one-byte 12-bit planar procedure sources
+
+- Read the latest root `debug.log`: Increment 5435's chunky 12-bit one-byte procedure regression passed (render, 0.255s), and Increment 5432's unequal-chunk planar 12-bit regression passed (render, 0.298s).
+- Added `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends`. Each of the three planar RGB procedures returns exactly one byte per invocation, exercising continuation across packed 12-bit samples and independently byte-aligned component scanlines.
+- The regression asserts exact PNG/SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `e61f1fb8897b3cf1d0451fd49262458befde431d`.
+- Focused local validation is pending; no pass is claimed.
+- **Next:** run the focused single-byte planar 12-bit regression and inspect root `debug*.log`.
