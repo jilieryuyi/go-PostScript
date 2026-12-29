@@ -14,7 +14,11 @@ Verify that Level 1 operand-form 12-bit grayscale image rows retain independent 
 
 ## Validation
 
-- [ ] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s` locally.
-- Do not mark this increment verified until the local result is recorded.
+- [x] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+
+**Status: CHUNKED ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+ -count=1 -timeout=60s` successfully (`vm` 2.845s, exit 0; root `debug.log` in commit `6ffcb7c4031e2792aa3e692291bf7be5b46fb34c`).
+
+**Status: VERIFIED BY LOCAL TESTS.**
 
 **Status: CHUNKED ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
