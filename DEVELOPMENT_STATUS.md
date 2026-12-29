@@ -865,3 +865,13 @@
 - [ ] Re-run the isolated graphics-layer DeviceN partial-row regression against the same current `main` and inspect the new root debug log.
 - **Status: DEVICE N VM/EPS AND PLANAR UNEQUAL-ROW EOF REGRESSIONS VERIFIED; GRAPHICS-LAYER CURRENT-HEAD RECHECK PENDING.**
 - **Next focused command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — latest debug log review
+
+- [x] Read the latest root `debug.log`; the checkout reports `Already up to date` at the current `main` HEAD.
+- [x] Confirm the repeated DeviceN VM/EPS focused regressions pass (`vm 0.089s`, `render 0.134s`, exit code 0).
+- [x] Confirm the repeated Planar unequal-plane-row-count EOF regression passes (`vm 0.080s`, exit code 0).
+- [ ] The log still does not contain `TestDrawPartialDeviceNImageDecodes12BitCompleteRows`; current-HEAD graphics-layer isolation remains unverified.
+- **Status: VM/EPS AND PLANAR EOF REGRESSIONS RECONFIRMED; GRAPHICS ISOLATION TEST NOT RUN IN THIS BATCH.**
+- **Next focused command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
