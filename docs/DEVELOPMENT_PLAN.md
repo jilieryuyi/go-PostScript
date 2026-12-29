@@ -14025,3 +14025,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused planar parent regression to validate partial string-plane EOF.
 - **Status: MIXED SOURCE CASE VERIFIED / PARTIAL STRING-PLANE CASE PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5331 — undersized planar string source validation
+
+- [x] Latest root debug log establishes that a string-backed planar component shorter than its required packed image data is rejected by VM validation, rather than treated as a streaming EOF.
+- [x] Replace the incorrect partial-string transparency case with an explicit cross-backend error-contract regression.
+- [x] Assert the same short-component-string error for PNG, JPEG, SVG, and PDF.
+- [ ] Run the focused planar parent regression to validate the error contract.
+- **Status: STRING SOURCE LENGTH CONTRACT REGRESSION PENDING.**
+- **Next:** execute the focused planar render regression.
