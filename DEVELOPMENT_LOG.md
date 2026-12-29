@@ -20289,3 +20289,13 @@ The initial inventory note overstated the object package production-file count. 
 - The JPEG fixture is only two pixels wide, below a typical chroma-subsampling block; per-pixel channel dominance is therefore not a sound assertion for this fixture. The test now requires non-white encoded content and distinct samples, while exact source RGB remains asserted through lossless PNG/SVG/PDF outputs.
 - No renderer implementation change was made. The revised JPEG assertions await a fresh local run.
 - **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends$' -count=1` and inspect the next root `debug*.log`.
+
+
+## 2026-12-29 — Increment 5423: render-level sub-byte planar colorimage rows
+
+- Read the root `debug.log` and confirmed the previous two-pixel planar EPS regression passes across PNG, JPEG, SVG, and PDF (focused render test: 2.500s).
+- Added `TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends` for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 RGB images. Each planar component is returned by a procedure as a packed string; the helper packs samples most-significant-bit first and starts every scanline at a fresh byte boundary.
+- The widths intentionally leave unused trailing bits in every row, making the test sensitive to accidental cross-row bit carry and incorrect row-stride calculations.
+- Exact decoded pixels are asserted for PNG and SVG's embedded PNG; PDF's decoded DeviceRGB image stream is compared byte-for-byte. JPEG is checked for successful decode and dimensions because it is lossy.
+- No production rendering code was changed. The regression and documentation are committed; local validation is pending.
+- **Next:** run the focused sub-byte render test and diagnose any sample packing or backend geometry discrepancy before adding mixed string/procedure planar-source cases.
