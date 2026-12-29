@@ -7821,3 +7821,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Test commit: a3ec0d527fcb99110624e80cf6cdcebafa5106be.
 - **Status: COMMITTED / LOCAL VALIDATION PENDING.** No post-commit test pass is claimed.
 - **Next:** Run focused mask and gray/RGB/DeviceN/CMYK empty-source and premature-end regressions, then continue planar colorimage source termination and cleanup.
+
+ 
+## Increment 5395 — partial planar colorimage source EOF cleanup
+
+- Added first/middle/last component tests where planar colorimage procedure sources return an incomplete plane chunk and then an empty string.
+- Each case asserts RangeCheck and atomic failure: caller operand stack restored, execution stack restored to its entry state, no image operation recorded, and surface pixels unchanged.
+- Inspected resumeImageSource: planar premature EOF is intentionally rejected before plane interleaving/drawing. This increment adds regression coverage only; production behavior is unchanged.
+- Latest root debug.log contains only the two prior DeviceCMYK tests and does not validate Increment 5394 or 5395.
+- Test commit: 658bdbff11db9a9dd74daba1dd44aaaf17d93ee5.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.** No post-commit Go test pass is claimed.
+- **Next:** Run the focused partial-plane EOF tests with existing planar empty-source and procedure-source failure cleanup coverage.
