@@ -808,7 +808,26 @@ func (s *State) drawImageMaskWithColorPartial(width, height int, polarity bool, 
 	deviceToImage := imageMatrix.Multiply(inverseCTM)
 	imageToDevice, ok := inverseAffine(deviceToImage)
 	if !ok { return ErrInvalidImageMatrix }
-	if s.separationNoOutput { return nil }
+	// A procedure-backed ImageType 1 source may change the current color
+	// space while it is being consumed. The image's DeviceN descriptor was
+	// captured when the image operator was invoked, so it—not the mutable
+	// current graphics-state suppression flag—determines whether these
+	// samples represent an all-None image.
+	if s.separationNoOutput {
+		if deviceN == nil {
+			return nil
+		}
+		allNone := true
+		for _, colorant := range deviceN.Colorants {
+			if colorant != "None" {
+				allNone = false
+				break
+			}
+		}
+		if allNone {
+			return nil
+		}
+	}
 
 	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
 	for y := 0; y < rowsToPaint; y++ {
