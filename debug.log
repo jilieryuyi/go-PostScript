@@ -5,22 +5,17 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   2b5ab71dd..64eac5198  main       -> origin/main
-Updating 2b5ab71dd..64eac5198
-Fast-forward
- DEVELOPMENT_STATUS.md | 12 ++++++++++++
- 1 file changed, 12 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./render -run '^(TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.104s
-ok  	github.com/jilieryuyi/go-PostScript/render	0.169s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.089s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.134s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.088s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.080s
 
 ===== exit 0 =====
