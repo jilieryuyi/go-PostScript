@@ -1,3 +1,12 @@
+## 2026-12-30 — distinct-sample 12-bit DeviceN multi-pixel regression added
+
+- [x] Verify the distinct-sample 12-bit RGB 2×2 cross-backend regression from root `debug.log` (2.403s, exit 0); the tested checkout includes RGB commit `ff0e315`, and later commits before this DeviceN addition do not change the RGB test.
+- [x] Add a 2×2 procedure-backed 12-bit DeviceN fixture with four distinct two-component tint tuples and a three-component RGB tint transform.
+- [x] Assert exact PNG/SVG embedded pixels and PDF DeviceRGB sample order; validate JPEG dimensions and compare channel averages against expected values with lossy tolerance.
+- [ ] Run the focused DeviceN distinct-sample regression on the current checkout.
+- **Status: DISTINCT-SAMPLE CMYK AND RGB REGRESSIONS VERIFIED; DISTINCT-SAMPLE DEVICEN REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — distinct-sample 12-bit RGB multi-pixel regression added
 
 - [x] Verify the distinct-sample 12-bit CMYK 2×2 cross-backend regression from root `debug.log` (2.289s, exit 0); the tested source includes commit `d9ada3e` and is unchanged at the current code head.
