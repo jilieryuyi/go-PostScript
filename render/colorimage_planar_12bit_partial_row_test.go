@@ -44,7 +44,9 @@ func TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends(t 
 		}
 		planes[channel] = packPlanarColorImageSamples(samples, width, height, bits)
 	}
-	for i := range want {
+	// Only the complete first row is painted. The incomplete second row
+	// remains transparent in raster backends and zero-filled in PDF samples.
+	for i := 0; i < width; i++ {
 		want[i].A = 255
 	}
 
