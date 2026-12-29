@@ -1,3 +1,13 @@
+## Increment 5433 — enable 12-bit chunky and planar colorimage
+
+- [x] Confirm graphics image decoding already accepts 12-bit samples; identify the VM colorimage gate and planar interleaver as the remaining blockers.
+- [x] Extend both chunky and planar `colorimage` validation to accept 12-bit samples.
+- [x] Preserve the existing generic high-bit-first planar interleaving path for 12-bit data.
+- [x] Add a focused VM regression for a chunky 12-bit RGB sample spanning byte boundaries.
+- [ ] Run the focused VM and cross-backend render regressions; inspect root `debug*.log`.
+- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** validate both focused tests, then address any sample packing or backend mismatch.
+
 ## Increment 5432 — unequal 12-bit planar component chunks
 
 - [x] Verify Increment 5431 from root `debug.log`: the focused 1/2/4-bit unequal sub-byte chunk regression passes (render, 1.105s).
