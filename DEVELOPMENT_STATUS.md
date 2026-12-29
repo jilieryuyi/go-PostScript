@@ -4,8 +4,295 @@
 - Increment 5443 is verified for unequal per-plane chunk partitions across PNG/JPEG/SVG/PDF and for VM-level 12-bit planar procedure row alignment.
 - Added `TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks`. It exercises early EOF after a partial 12-bit component plane in red, green, and blue positions; each case asserts rangecheck, no image paint/operation, and operand/interpreter/context execution-stack cleanup.
 - Test commit: `5e2ce7180760822d87fe26eef211428589913c62`.
+- Latest root `debug.log` reruns only Increment 5443: the unequal-chunk render test passes (0.331s) and the 12-bit planar VM row-alignment test passes (2.649s). It does not contain the Increment 5444 premature-EOF test command or result.
 - **Status: Increment 5443 VERIFIED; Increment 5444 TEST COMMITTED / LOCAL VALIDATION PENDING.** No pass is claimed for the new test.
-- **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+- **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks
+
+## Current continuation — Increment 5441
+
+- Latest root `debug.log` confirms Increment 5440's partition-matrix test passed again (`ok github.com/jilieryuyi/go-PostScript/render 2.578s`). The log's pull step advanced from `2b4fc9e` to `b9bb13d`; it does **not** run the new Increment 5441 regression.
+- Added render-level `TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends`: a 3×2 chunky RGB image supplies one complete packed 12-bit scanline, then EOF; it checks exact PNG/SVG pixels, transparent missing-row pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Added VM-level `TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks`: checks rendered/snapshot pixels, one image operation, empty operand and interpreter execution stacks, and restored context execution stack.
+- Commits: render regression `42d3fb2c16c348fd7db8d4b546f48f75df8b91a5`; VM regression `8de98a2b99383b09e1aaf78f0e2282956ee01be0`.
+- **Status: BOTH TESTS COMMITTED / LOCAL VALIDATION PENDING.** No test pass is claimed.
+- **Next:** run `go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
+## Current continuation — Increment 5441
+
+- Latest root `debug.log` confirms Increment 5440's `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (`ok github.com/jilieryuyi/go-PostScript/render 0.350s`). The log's pull step advanced from `9d5f576` to `08ec8cf`; the test result applies to that pulled checkout.
+- Added `TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends`: a 3×2 chunky RGB image supplies one full packed 12-bit row, then returns an empty string. It checks exact PNG/SVG pixels, transparent second-row pixels, PDF DeviceRGB bytes, and JPEG decoding/dimensions.
+- Test commit: `42d3fb2c16c348fd7db8d4b546f48f75df8b91a5`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.** No pass is claimed.
+- **Next:** run `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
+## Current continuation — Increment 5441 planning
+
+- Increment 5440 is verified from the latest root `debug.log`: `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (render, 2.840s).
+- The partition matrix covers one-byte and mixed-size procedure returns, including boundaries across packed samples and independently byte-aligned scanlines; the direct-string baseline and all four output backends are exercised.
+- Added test commit: `a35958c0ffd42b3758088f066a996c5db4405e51`; fixture correction commit: `6fb57141a07f2dca5e6e7d8b7e990fbbdf472e84`.
+- **Next:** cover early termination of a chunky 12-bit procedure source after a partial data chunk, including partial-image output and operand/execution-stack cleanup. Empty returned strings signal source termination in the current continuation implementation; they are not empty data chunks to skip.
+
+## Current continuation — Increment 5440 implementation
+
+- Added `render/colorimage_chunky_12bit_partition_test.go` with a table-driven chunky 12-bit procedure-source partition matrix: one-byte returns, mixed-size returns, mixed partitions crossing the byte-aligned row boundary, and uneven returns.
+- The direct-string EPS fixture is retained as the reference case. Every case asserts exact PNG/SVG pixels and PDF DeviceRGB samples, plus JPEG decoding and dimensions.
+- Test commit: pending focused local validation; no pass is claimed.
+- **Next:** run `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
+## Current continuation — Increment 5439 validation
+
+- Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 0.197s`.
+- The regression verifies uneven procedure-return chunks that split packed 12-bit samples and cross the row-alignment boundary; PNG/SVG exact pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions passed.
+- Increment 5439 is verified. No production renderer code changed in this increment.
+- **Next:** add a table-driven chunky 12-bit procedure chunk-partition matrix, including one-byte and mixed-size returns, and compare against the direct-string baseline across PNG, JPEG, SVG, and PDF.
+
+## Current continuation — Increment 5439 validation
+
+- Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 2.177s`.
+- The test exercises uneven procedure-return chunks that split packed 12-bit samples and cross the row-alignment boundary; PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions all passed.
+- Increment 5439 is locally verified on `main` at the test revision recorded in the preceding section. No production renderer code changed in this increment.
+- **Next:** add complementary chunky 12-bit mixed direct-string/procedure source coverage, then verify exact output across all four backends.
+
+## Current continuation — Increment 5439
+
+- Increment 5438 passed in root `debug.log` (render, 0.237s): all six 12-bit planar direct-string/procedure mixtures passed PNG, JPEG, SVG, and PDF checks.
+- Added `TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends`. Its single chunky source procedure returns deliberately uneven byte chunks, with boundaries splitting 12-bit samples and placed immediately around the row-alignment boundary.
+- The regression checks exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `c54bf4e666ebc78a801d7243673d2c7bdba73984`.
+- Focused validation pending.
+
+## Current continuation — Increment 5438 validation
+
+- Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed (render, 0.237s).
+- All six nontrivial 12-bit planar direct-string/procedure mixtures passed PNG exact-pixel, JPEG decode/dimension, SVG embedded-PNG exact-pixel, and PDF DeviceRGB sample checks.
+- Increment 5438 is verified across all four output backends.
+
+## Current continuation — Increment 5438
+
+- Increment 5437 passed according to root `debug.log`: six nontrivial 12-bit planar direct-string/procedure combinations passed exact PNG pixels and PDF DeviceRGB sample checks (render, 0.231s).
+- Extended the same six cases to check JPEG decoding and dimensions plus exact SVG embedded-PNG pixels.
+- Test commit: `25d08657d7e65ec691bcf2660fa624a0fb678d7c`.
+- Focused validation is pending; the broader four-backend result is not yet known.
+
+## Current continuation — Increment 5437 validation
+
+- Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed (render, 0.231s).
+- All six nontrivial combinations of direct-string and one-byte procedure sources across the three planar 12-bit components passed exact PNG pixel and PDF DeviceRGB sample checks.
+- Increment 5437 is verified for the asserted backends; follow-up will broaden the same mixed-source matrix to SVG and JPEG.
+
+## Current continuation — Increment 5437
+
+- Increment 5436 is verified by root `debug.log`: `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends` passed (render, 2.725s).
+- Added `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends`, covering all six nontrivial direct-string/procedure combinations across three independent 12-bit planar components. Procedure-backed components yield one byte per call; PNG pixels and PDF DeviceRGB samples are checked exactly.
+- Test commit: `3889764bac7e0c66e9ca0fa419ce47588f6ec6b1`.
+- Focused validation is pending; do not treat the new regression as passed.
+
+## Current continuation — Increment 5436 validation
+
+- Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 2.725s`.
+- This validates one-byte procedure returns for each of the three independent 12-bit planar components, including packed-sample continuation and per-plane scanline alignment; PNG/SVG pixels and PDF RGB samples are exact, and JPEG decoding/dimensions pass.
+- The fixture packer correction is in commit `11e8ff8ffa914f160d83bca0857aa6c7fe86121f`; validation is complete.
+
+## Current continuation — Increment 5436 test-helper correction
+
+- Latest root `debug.log` shows the EPS header format issue is fixed; the test now starts but panics in `packPlanarColorImageSamples` with a negative shift because that helper used an 8-bit-only placement formula.
+- Generalized the helper to write each sample's bits most-significant-first across byte boundaries and independently aligned rows. This supports 12-bit samples without changing production renderer code.
+- Fix commit: `11e8ff8ffa914f160d83bca0857aa6c7fe86121f`.
+- Focused rerun remains pending.
+
+## Current continuation — Increment 5436 follow-up
+
+- Root `debug.log` reports the new single-byte planar 12-bit test failed at build time: `fmt.Sprintf format %! has unknown verb !` at `render/colorimage_render_test.go:1419`.
+- Fixed the fixture's literal PostScript `%!PS` header by escaping it as `%%!PS` inside the `fmt.Sprintf` format string. Fix commit: `21fd53a99d5032ae80850ebed39bf5e288cc2227`.
+- The focused test must be rerun; no successful test result is claimed.
+
+## Current continuation — Increment 5436
+
+- Latest root `debug.log` verifies Increment 5435's chunky 12-bit one-byte procedure regression (render, 0.255s) and Increment 5432's unequal-chunk planar 12-bit regression (render, 0.298s).
+- Added `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends`: all three planar RGB procedures return one byte per invocation, covering packed-sample continuation and per-plane scanline alignment. It checks exact PNG/SVG pixels, PDF DeviceRGB bytes, and JPEG dimensions.
+- Test commit: `e61f1fb8897b3cf1d0451fd49262458befde431d`.
+- Focused local validation is pending.
+
+## Current continuation — Increment 5435\n\n- Root `debug.log` confirms Increment 5434's inline-data chunky 12-bit cross-backend test passed (render, 0.346s).\n- Added `TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends`. Its procedure returns one byte per call, forcing source continuation across packed 12-bit samples and row boundaries; it checks PNG/SVG pixels, PDF DeviceRGB bytes, and JPEG dimensions.\n- Test commit: `fe0c5ce96e309b7b98212ab36392c4b07b1f845e`.\n- Focused local validation is pending.\n\n- Root `debug.log` confirms Increment 5433's focused VM test passed (2.753s) and the cross-backend planar 12-bit render test passed (0.210s).\n- Added `TestRenderEPSChunkyColorImage12BitAcrossBackends`, covering a 3×2 chunky RGB EPS image with packed 12-bit samples and per-row padding. It checks exact PNG/SVG pixels, PDF RGB samples, and JPEG dimensions. Test commit: `904b3bf837c4834c26f3265dff2270b67d316261`.\n- The new chunky cross-backend regression awaits local validation.\n\n## Completed continuation — Increment 5433
+
+- Latest root `debug.log` shows the VM test passed (0.726s), while the render test still failed with the prior truncation-based expected values. Inspection of the fetched test source confirmed the previous correction had not actually landed in the function.
+- Reapplied the correction specifically inside `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` and fetched `main` to verify the round-to-nearest expression is present and truncation is absent. Commit: `3e1cdffcb57116bb9ed6e2007baa64a637882609`.
+- The render regression must be rerun against this verified source; no render pass is claimed.
+
+- Root `debug.log` reports `TestColorImageOperatorSupportsPackedRGBBitDepths` passed in `vm` (2.251s). The render regression failed only because its expected 12-bit-to-8-bit conversion used truncation; renderer behavior uses round-to-nearest, matching the existing graphics decoder.
+- Corrected the fixture expectation to `(sample*255 + maxSample/2) / maxSample`; render correction commit: `5d19d4a36de9a2bcbd6c0f485fe2414c3719c68e`.
+- The cross-backend render regression needs a focused rerun; no render pass is claimed yet.
+
+- The renderer's graphics layer already decodes 12-bit image samples, but the VM `colorimage` operand validation and planar interleaver previously rejected that bit depth.
+- Extended both chunky and planar `colorimage` paths to accept 12-bit samples; the existing bit-copy interleaver handles packed 12-bit channel samples and byte-aligned component rows.
+- Added a VM regression for a chunky 12-bit RGB sample crossing byte boundaries.
+- Production commit: `3ca01492ea2152a0facd470933c13f35a043d243`; focused test commit: `89e8123f0c32ae03e0f7455ff32a4b9bc8297db1`.
+- Increment 5432's cross-backend planar 12-bit regression remains **LOCAL VALIDATION PENDING**; this change is also awaiting local focused tests.
+- **Next:** run the focused VM 12-bit colorimage test and the cross-backend planar 12-bit render test; inspect root `debug*.log`.
+
+## Previous continuation — Increment 5432
+
+
+- Root `debug.log` confirms Increment 5431's `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` passes (render, 1.105s); Increment 5430's focused test also passes (3.045s).
+- Added `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` for a 3×2, 12-bit planar RGB EPS image. Each channel has distinct samples and independently byte-aligned scanlines.
+- Red, green, and blue procedure sources use different partitions (1+4+5, 3+4+3, and 4+2+4 bytes), splitting packed 12-bit samples at different offsets.
+- The test asserts exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `6ab48c25dd6424a35ffd400dab746186e69cc683`.
+- **Status: 12-BIT UNEQUAL-CHUNK REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run the focused 12-bit unequal-chunk regression and inspect root `debug*.log`.
+
+## Completed continuation — Increment 5431
+
+- Root `debug.log` confirms `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` passes (render, 1.105s).
+- The regression covers 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 images with different RGB component chunk partitions: 1+2+1, 2+1+1, and 3+1 bytes.
+- Exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions are checked across all four backends.
+- Test commit: `fc00a665945122c53c5d4bc4e3ef733e0cec0c05`.
+- **Status: UNEQUAL SUB-BYTE CHUNK REGRESSION LOCALLY VERIFIED.** Renderer implementation is unchanged.
+
+## Completed continuation — Increment 5430
+
+- Root `debug.log` confirms `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends` passes (render, 0.401s).
+- The test exercises different RGB procedure chunk sequences (1+4+1, 2+3+1, and 4+1+1 bytes), including chunks that split pixel triplets and cross the scanline boundary.
+- Exact PNG and SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions are checked across all four backends.
+- Test commit: `baa5b186d16e8095dd21008d951ab63cde7de8e1`.
+- **Status: UNEQUAL-CHUNK REGRESSION LOCALLY VERIFIED.** Renderer implementation is unchanged.
+
+## Completed continuation — Increment 5428
+
+- Read the latest root `debug.log`: Increment 5427's `TestRenderEPSPlanarColorImageSubByteChunkedMixedSourcesAcrossBackends` passed (1.086s); Increment 5426's focused regression also passed (2.866s).
+- Added `TestRenderEPSPlanarColorImageAllChunkedProcedureSourcesAcrossBackends`. Unlike the preceding mixed-source tests, all three planar RGB component sources are procedures and each invocation yields only one byte. This exercises continuation completion and source-index transitions across all three independently chunked planes.
+- The EPS fixture uses a 3×2 8-bit image with distinct constant R/G/B plane values. The regression asserts exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `8f3c77ea49edd1fe23e11e7a748572743d13349b`.
+- Latest root `debug.log` confirms `TestRenderEPSPlanarColorImageAllChunkedProcedureSourcesAcrossBackends` passed (0.891s).
+- **Status: ALL-THREE-CHUNKED-SOURCES REGRESSION LOCALLY VERIFIED.**
+
+## Current continuation — Increment 5427
+
+- Read the latest root `debug.log`: Increment 5426's chunked mixed-source planar EPS regression passed across PNG, JPEG, SVG, and PDF checks (3.602s).
+- Added `TestRenderEPSPlanarColorImageSubByteChunkedMixedSourcesAcrossBackends` for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar images.
+- For each bit depth, the procedure-backed component is tested in all three RGB channel positions. Its procedure yields one byte per invocation; the other two components are direct packed strings. The repeated-byte fixtures preserve each row's unused trailing bits and exercise accumulation across row boundaries.
+- The test checks exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commits: `9fa6d7775103a9a1799a721e18d32044d2537cc6` (initial test) and `448d897a50d74c5634c64975a5e3dd00ef2197d9` (packed-row fixture correction).
+- **Status: SUB-BYTE CHUNKED MIXED-SOURCE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No local result for Increment 5427 is available yet.
+- **Next:** run the focused sub-byte chunked mixed-source regression. Diagnose any mismatch before changing production code.
+
+
+## Increment 5433 — chunked 12-bit planar colorimage
+
+- Added `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` in the existing VM graphics-operator test file.
+- The 2×2 fixture uses 12-bit planar RGB; each of the three procedure sources returns one byte per invocation. This forces continuation accumulation across packed 12-bit samples and independently byte-aligned three-byte scanlines.
+- The test asserts four exact output pixels, an empty operand stack after success, and exactly one recorded image operation.
+- Commit: `c24b5131b3fdfe26ca0521cc2d8d9ee8d1924e28`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.** No test pass is claimed for this commit.
+- **Next:** run the focused VM test; if it passes, add render-level 12-bit planar EPS coverage across PNG, JPEG, SVG, and PDF.
+\n\n## Completed continuation — Increment 5435\n\n- Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends` passes (render, 0.232s).\n- The regression feeds the packed 12-bit chunky RGB image one byte per procedure invocation and checks exact PNG/SVG pixels, PDF DeviceRGB bytes, and JPEG decoding/dimensions.\n- Test commit: `fe0c5ce96e309b7b98212ab36392c4b07b1f845e`.\n- **Status: LOCALLY VERIFIED.**\n- **Next:** rerun Increment 5432's unequal 12-bit planar procedure test against the current corrected fixture.\n
+
+## Current continuation — Increment 5441
+
+- Added render regression `TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends` and VM regression `TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks`.
+- The tests cover a 3×2 chunky 12-bit RGB image whose procedure returns one complete 14-byte scanline, then EOF. They check exact retained pixels, transparent missing-row behavior, image snapshot, and VM stack restoration.
+- The latest root `debug.log` reports only Increment 5440's partition-matrix test passing (render, 0.243s); it does not execute either Increment 5441 test. The log checkout is `d32709ba`, not current remote `main` (`58e8ad6a`).
+- Both Increment 5441 tests remain **LOCAL VALIDATION PENDING**.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
+
+
+## Increment 5441 validation update
+
+- Latest root `debug.log` ran both focused tests. Render passed (`render 0.217s`). VM failed only on pixel row placement: actual RGB row was at y=1, while the test expected y=0; the transparent row was correspondingly reversed.
+- Corrected the VM regression's expected surface/snapshot row order in commit `eca3e9cb3b7061be239d220d51b38a9b7af65b7c`. This follows the VM surface's device-space orientation; no production code changed.
+- The render test is verified. The corrected VM test and its stack-restoration assertions remain **LOCAL VALIDATION PENDING**.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
+
+
+## Increment 5441 validation update — separate snapshot orientation
+
+- Latest root `debug.log`: the render regression passed (0.144s). The VM raster-surface pixel assertions matched the expected RGB row at y=1; only image-operation snapshot assertions failed, showing RGB at y=0.
+- The raster surface and image-operation snapshot use opposite row orders. Updated the VM test to assert each representation against its own expected pixel layout; no production code changed.
+- The focused VM test and stack-restoration assertions await rerun.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
+
+
+## Completed continuation — Increment 5441
+
+- Latest root `debug.log` confirms both focused tests pass: render (0.343s) and VM (1.314s).
+- The VM test validates the complete RGB row at device-space y=1 and in the image-operation snapshot at image-space y=0, then confirms operand, interpreter execution, and context execution stack restoration.
+- **Status: INCREMENT 5441 VERIFIED.** No production rendering code changed.
+
+## Current continuation — Increment 5442
+
+- Added `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends`.
+- The procedure supplies one complete 14-byte chunky 12-bit RGB scanline plus five bytes of the next scanline, then EOF. The regression asserts that only the complete row is retained in PNG/SVG, PDF DeviceRGB samples, and JPEG dimensions/decoding.
+- Commit: `3cdfb35b87e3d1e15a7b89b18bdccd1d5ef27e84`.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next test command:**
+  ```bash
+  go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s
+  ```
+
+
+## Increment 5442 — partial final row validation and VM extension
+
+- Root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (render, 2.734s). The test covers PNG/SVG exact pixels, PDF DeviceRGB samples, and JPEG decode/dimensions.
+- Added `TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks`, mirroring the same data boundary in the VM: a complete 14-byte first row, five bytes of the second row, then EOF. It checks raster pixels, image-operation snapshot, and all three stack-restoration conditions.
+- VM test commit: `81b19846aa1d1c3c567121a441e21fc771169654`.
+- **Status: RENDER VERIFIED; VM VALIDATION PENDING.**
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
+
+
+## Increment 5442 — latest test result
+
+- Latest root `debug.log` was pulled from the checkout containing the new VM regression and reports:
+  `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`
+  passed (`render 0.146s`).
+- This is a render-only run. It does not execute `TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks`; VM validation remains pending.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
+
+
+## Increment 5442 — latest retry result
+
+- Latest root `debug.log` contains only the render command:
+  `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`
+  passed (`render 0.297s`).
+- The VM regression is still not executed. Repeated render-only success does not validate VM pixels, image snapshots, or stack restoration.
+- **Next test command (VM only):**
+  ```bash
+  go test ./vm -run '^TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks$' -count=1 -timeout=60s
+  ```
+
+## Increment 5442 — render and VM validation complete
+
+- [x] Read the latest root `debug.log` from current `main`; it contains successful, separate focused runs for both Increment 5442 regressions.
+- [x] `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (`render 0.354s`), covering PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [x] `TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks` passed (`vm 2.455s`), covering retained complete-row pixels, image-operation snapshot, and operand/interpreter/context execution-stack restoration.
+- **Status: INCREMENT 5442 VERIFIED.** Both commands exited successfully; this is not inferred from the earlier render-only run.
+- **Next — Increment 5443:** validate the 12-bit planar procedure-source success path across VM and EPS backends, especially independent per-plane chunk boundaries and row alignment.
+- **Next test command:**
+  `go test ./render ./vm -run '^(TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`
+
+## Increment 5443 — validation log review
+
+- [x] Read the latest root `debug.log` on current `main` (`2a6710fece5625bd40f3251ee2f8fb0577b03e42`).
+- [x] Confirmed the log reruns only Increment 5442: the chunky 12-bit render regression passes (`render 0.391s`) and its VM partial-final-row/stack-restoration regression passes (`vm 0.525s`).
+- [ ] The log does not contain either Increment 5443 command: `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` or `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment`.
+- **Status: INCREMENT 5443 EXACT-HEAD VALIDATION PENDING.** Increment 5442's repeated passes do not validate planar procedure sources.
+- **Next test command:**
+  `go test ./render ./vm -run '^(TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`
+ -count=1 -timeout=60s` and inspect root `debug*.log`.
 
 ## Current continuation — Increment 5441
 
