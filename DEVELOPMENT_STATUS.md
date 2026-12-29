@@ -1,3 +1,11 @@
+## Current continuation — Increment 5413
+
+- Added green- and blue-component 5×2, 2-bit planar procedure EOF regressions. Each yields a partial plane chunk followed by an empty string after preceding component planes have completed.
+- Assertions cover ErrRangeCheck, unchanged transparent output, no image snapshot, operand/interpreter execution-stack cleanup, and restored context execution-stack pointer.
+- Root debug.log confirms Increment 5412 and the focused planar procedure suite passed (1.622s); the new Increment 5413 cases are pending local execution.
+- **Validation:** Increment 5413 local focused Go test pending.
+- **Next:** run the focused planar procedure suite.
+
 ## Current continuation — Increment 5412
 
 - Added a sub-byte planar procedure EOF regression: a 5×2, 2-bit red plane receives one byte, then an empty chunk before its four-byte plane is complete.
