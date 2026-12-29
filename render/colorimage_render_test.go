@@ -142,7 +142,15 @@ func TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends(t *testing.T) {
 					for x := 0; x < test.width; x++ {
 						sample := (x + 2*y + channel) % (maxSample + 1)
 						samples[y*test.width+x] = sample
-						want[y*test.width+x][channel] = uint8(sample * 255 / maxSample)
+						value := uint8(sample * 255 / maxSample)
+						switch channel {
+						case 0:
+							want[y*test.width+x].R = value
+						case 1:
+							want[y*test.width+x].G = value
+						case 2:
+							want[y*test.width+x].B = value
+						}
 					}
 				}
 				planes[channel] = packPlanarColorImageSamples(samples, test.width, test.height, test.bits)
