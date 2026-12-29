@@ -15775,3 +15775,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run both packed-row and packed-Decode regressions together with the existing DeviceN continuation and failure-cleanup tests.
 - **Status: PACKED DEVICEN DECODE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The latest log does not validate the previous packed-row test; both packed regressions need explicit execution.
 - **Next:** Validate the packed tests; then add a premature-end case where the procedure returns partial bytes across multiple calls before ending inside a packed DeviceN row.
+
+
+## Increment 5389 — packed DeviceN chunk accumulation before premature end
+
+- [x] Read the root `debug.log`: the packed-row, packed-Decode, byte-aligned Decode/chunk continuation, and procedure-source cleanup batch passed all six tests (7.213s).
+- [x] Add a 1-bit, two-row DeviceN ImageType 1 regression whose first complete scanline is split across two short procedure results.
+- [x] Return a further partial second-row chunk followed by an empty result; verify the complete first row renders correctly and every pixel in the incomplete row remains transparent.
+- [x] Assert exactly one image operation is recorded and the operand stack is empty after successful early termination.
+- [ ] Run the new packed-chunk premature-end regression together with packed-row, packed-Decode, and DeviceN procedure-source cleanup coverage.
+- **Status: PACKED DEVICEN MULTI-CHUNK PREMATURE-END REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** This increment adds focused regression coverage; renderer behavior is unchanged.
+- **Next:** Validate the focused packed DeviceN batch; then extend procedure-backed image-source termination coverage to Decode and interpolation metadata on incomplete final rows.
