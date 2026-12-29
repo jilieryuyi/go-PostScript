@@ -295,6 +295,7 @@ type executionMarker struct {
 	imagePlanes [3][]byte
 	imageSourceIndex int
 	imagePlaneBytes int
+	imagePrematureEnd bool
 }
 
 func markerObject(marker *executionMarker) object.Object {
