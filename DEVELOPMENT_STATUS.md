@@ -1153,3 +1153,13 @@
 - [ ] Run the new focused VM regression locally.
 - **Status: TEST ADDED; VALIDATION PENDING.**
 - **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — multi-pixel 12-bit CMYK and DeviceN procedure EOF regressions
+
+- [x] Add a VM regression for a two-pixel DeviceCMYK ImageType 1 row followed by a truncated second row and explicit procedure EOF.
+- [x] Add a matching two-pixel DeviceN 12-bit ImageType 1 regression using packed interleaved samples and a truncated second row.
+- [x] Check both the live raster surface and the recorded image-operation snapshot: both pixels in the complete row remain opaque and both pixels in the incomplete row remain transparent.
+- [ ] Run the two focused VM regressions on the local Go 1.26 environment.
+- **Status: REGRESSION TESTS COMMITTED; LOCAL VALIDATION PENDING.** No test pass is claimed; the GitHub editing environment does not provide a checked-out Go 1.26 runtime.
+- **Next:** Execute the focused CMYK and DeviceN tests, then add a cross-backend EPS integration case if either source-decoding boundary reveals a discrepancy.
