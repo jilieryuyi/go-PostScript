@@ -14115,3 +14115,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
 - **Scope:** `/MultipleDataSources true` is currently supported for DeviceRGB with exactly three string/procedure component sources. Other color spaces and component counts remain unsupported.
 - **Next:** validate the focused regression, then add malformed-source and incomplete-procedure-row boundary coverage.
+
+
+## Increment 5355 — correct ImageType 1 regression dictionary construction
+
+- [x] Read the latest root `debug.log`: the new ImageType 1 regression failed before sample decoding with `image requires a valid image dictionary`.
+- [x] Compare the fixture with existing VM ImageType 1 tests and identify that supported fixtures construct dictionaries using `dict` and `put`; the failing fixture used the parser's `<< >>` literal form, which does not produce the dictionary object expected by this operator.
+- [x] Rewrite the regression fixture to use `12 dict`, `dup`, and `put`, preserving the three-source array and 12-bit samples.
+- [ ] Re-run the focused ImageType 1 multiple-source cross-backend regression.
+- **Status: FIXTURE CORRECTED / VALIDATION PENDING.**
+- **Next:** inspect any new runtime result, then cover malformed arrays and early EOF in component procedures.
