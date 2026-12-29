@@ -6,22 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   41ab5c697..8af562f0e  main       -> origin/main
-Updating 41ab5c697..8af562f0e
+   2523b887c..897dcbeb3  main       -> origin/main
+Updating 2523b887c..897dcbeb3
 Fast-forward
- DEVELOPMENT_LOG.md    | 1 +
- DEVELOPMENT_PLAN.md   | 1 +
- DEVELOPMENT_STATUS.md | 1 +
- 3 files changed, 3 insertions(+)
+ DEVELOPMENT_LOG.md               |  10 +++-
+ DEVELOPMENT_PLAN.md              |  13 ++++-
+ DEVELOPMENT_STATUS.md            |   7 +++
+ render/colorimage_render_test.go | 116 +++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 143 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.255s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends$' -count=1 -timeout=60s =====
+# github.com/jilieryuyi/go-PostScript/render
+# [github.com/jilieryuyi/go-PostScript/render]
+render\colorimage_render_test.go:1419:32: fmt.Sprintf format %! has unknown verb !
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.298s
-
-===== exit 0 =====
+===== exit 1 =====
