@@ -23,19 +23,23 @@ func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t 
 	cases := []struct {
 		name   string
 		source string
+		want   color.RGBA
 	}{
 		{
 			name: "red component",
+			want: color.RGBA{R: 255, A: 255},
 			source: "2 2 12 [1 0 0 1 0 0] " + procedure("redCount") +
 				" <000000000000> <000000000000> true 3 colorimage",
 		},
 		{
 			name: "green component",
+			want: color.RGBA{G: 255, A: 255},
 			source: "2 2 12 [1 0 0 1 0 0] <000000000000> " +
 				procedure("greenCount") + " <000000000000> true 3 colorimage",
 		},
 		{
 			name: "blue component",
+			want: color.RGBA{B: 255, A: 255},
 			source: "2 2 12 [1 0 0 1 0 0] <000000000000> <000000000000> " +
 				procedure("blueCount") + " true 3 colorimage",
 		},
@@ -87,8 +91,8 @@ func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t 
 				t.Fatalf("image operations after near-complete 12-bit %s plane = %d; want 1", tc.name, len(operations))
 			}
 			for x := 0; x < 2; x++ {
-				if got := operations[0].Pixels.RGBAAt(x, 0); got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
-					t.Errorf("image snapshot first-row pixel (%d,0) = %+v; want opaque white", x, got)
+				if got := operations[0].Pixels.RGBAAt(x, 0); got != tc.want {
+					t.Errorf("image snapshot first-row pixel (%d,0) = %+v; want %+v", x, got, tc.want)
 				}
 				if got := operations[0].Pixels.RGBAAt(x, 1); got != (color.RGBA{}) {
 					t.Errorf("image snapshot partial-row pixel (%d,1) = %+v; want transparent", x, got)
@@ -100,8 +104,8 @@ func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t 
 					got := surface.RGBA().RGBAAt(x, y)
 					if got.A != 0 {
 						painted++
-						if got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
-							t.Errorf("pixel (%d,%d) after near-complete 12-bit %s plane = %+v; want opaque white", x, y, tc.name, got)
+						if got != tc.want {
+							t.Errorf("pixel (%d,%d) after near-complete 12-bit %s plane = %+v; want %+v", x, y, tc.name, got, tc.want)
 						}
 					}
 				}
