@@ -1,3 +1,12 @@
+## Increment 5436 — one-byte 12-bit planar procedure sources
+
+- [x] Verify Increment 5432 from root `debug.log` (render, 0.298s).
+- [x] Add a 3×2 12-bit planar RGB EPS regression in which each of the three independent component procedures returns exactly one byte per invocation.
+- [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [ ] Run the focused single-byte planar 12-bit regression and inspect root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** verify per-plane continuation across packed 12-bit samples and independently byte-aligned scanlines.
+
 ## Increment 5435 — chunky 12-bit procedure-backed image chunks\n\n- [x] Verify Increment 5434's inline-data four-backend regression from root `debug.log` (render, 0.346s).\n- [x] Add a 3×2 chunky 12-bit RGB EPS regression whose data-source procedure returns one byte per invocation, crossing packed sample and scanline boundaries.\n- [ ] Run the focused chunked-procedure regression and inspect root `debug*.log`.\n- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**\n- **Next:** validate continuation and row alignment across PNG, JPEG, SVG, and PDF.\n\n- [x] Verify Increment 5433 focused tests from root `debug.log`: VM passed (2.753s), render passed (0.210s).\n- [x] Add a 3×2 chunky 12-bit RGB EPS regression with high-bit-first packed samples and per-row byte padding.\n- [x] Assert exact PNG and SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG dimensions across all four backends.\n- [ ] Run the focused chunky 12-bit render regression and inspect root `debug*.log`.\n- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**\n- **Next:** validate chunky 12-bit output and address any backend or scanline-padding discrepancy.\n\n## Increment 5433 — enable 12-bit chunky and planar colorimage
 
 - [x] Confirm graphics image decoding already accepts 12-bit samples; identify the VM colorimage gate and planar interleaver as the remaining blockers.
@@ -18,8 +27,8 @@
 - [x] Add a 3×2 12-bit planar RGB EPS regression with distinct component samples and independently byte-aligned scanlines.
 - [x] Split each 10-byte component plane at different byte offsets (red 1+4+5, green 3+4+3, blue 4+2+4), including boundaries inside 12-bit samples.
 - [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
-- [ ] Run the focused 12-bit unequal-chunk regression and inspect the root `debug*.log`.
-- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
+- [x] Run the focused 12-bit unequal-chunk regression; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/render 0.298s`.
+- **Status: UNEQUAL 12-BIT PLANAR CHUNK REGRESSION LOCALLY VERIFIED.** Renderer implementation is unchanged.
 - **Next:** validate the 12-bit chunk-boundary case and diagnose any sample alignment or backend discrepancy.
 
 ## Increment 5431 — unequal packed sub-byte planar component chunks
