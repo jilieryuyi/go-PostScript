@@ -1,3 +1,10 @@
+## Increment 5419 — operand-stack overflow after a partial sub-byte planar chunk
+
+- [x] Add a 5×2, 2-bit planar procedure regression whose first invocation returns one byte and whose next invocation overflows a bounded operand stack before returning another chunk.
+- [x] Assert ErrStackOverflow, operand/interpreter/context execution-stack cleanup, no image snapshot, and unchanged transparent pixels.
+- [ ] Run the focused planar procedure suite including the partial-plane operand-overflow regression.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+
 ## Increment 5418 — execution-budget exhaustion after multiple sub-byte planar chunks
 
 - [x] Add a 5×2, 2-bit planar procedure regression that supplies two one-byte chunks before its execution budget is exhausted.
