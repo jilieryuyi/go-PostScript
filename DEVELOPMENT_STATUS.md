@@ -1,11 +1,19 @@
-## Current continuation — Increment 5430
+## Current continuation — Increment 5431
 
-- Root `debug.log` confirms Increment 5429's `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` passes (render, 3.287s).
-- Added `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends` with different red/green/blue procedure chunk sequences (1+4+1, 2+3+1, and 4+1+1 bytes).
-- Chunk boundaries split RGB pixel triplets, with selected chunks crossing the scanline boundary; all four backends are checked using exact PNG/SVG/PDF pixel data and JPEG decoding/dimensions.
+- Increment 5430's unequal 8-bit planar procedure chunk regression is locally verified by root `debug.log`: the exact focused command reports `ok github.com/jilieryuyi/go-PostScript/render 0.401s`.
+- Added `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB images. Red, green, and blue use distinct sample patterns and independently aligned component rows.
+- Procedure chunk partitions differ by channel: red 1+2+1, green 2+1+1, blue 3+1 bytes. PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions are asserted.
+- Test commit: `fc00a665945122c53c5d4bc4e3ef733e0cec0c05`.
+- **Status: UNEQUAL SUB-BYTE CHUNK REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run the focused sub-byte unequal-chunk regression and inspect the root `debug*.log`.
+
+## Completed continuation — Increment 5430
+
+- Root `debug.log` confirms `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends` passes (render, 0.401s).
+- The test exercises different RGB procedure chunk sequences (1+4+1, 2+3+1, and 4+1+1 bytes), including chunks that split pixel triplets and cross the scanline boundary.
+- Exact PNG and SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions are checked across all four backends.
 - Test commit: `baa5b186d16e8095dd21008d951ab63cde7de8e1`.
-- **Status: UNEQUAL-CHUNK REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
-- **Next:** run the focused unequal-chunk regression and inspect the next root `debug*.log` before expanding to packed sub-byte variable-length chunks.
+- **Status: UNEQUAL-CHUNK REGRESSION LOCALLY VERIFIED.** Renderer implementation is unchanged.
 
 ## Completed continuation — Increment 5428
 
