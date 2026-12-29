@@ -1,3 +1,11 @@
+## Current continuation — Increment 5441
+
+- Latest root `debug.log` confirms Increment 5440's `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (`ok github.com/jilieryuyi/go-PostScript/render 0.350s`). The log's pull step advanced from `9d5f576` to `08ec8cf`; the test result applies to that pulled checkout.
+- Added `TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends`: a 3×2 chunky RGB image supplies one full packed 12-bit row, then returns an empty string. It checks exact PNG/SVG pixels, transparent second-row pixels, PDF DeviceRGB bytes, and JPEG decoding/dimensions.
+- Test commit: `42d3fb2c16c348fd7db8d4b546f48f75df8b91a5`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.** No pass is claimed.
+- **Next:** run `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
 ## Current continuation — Increment 5441 planning
 
 - Increment 5440 is verified from the latest root `debug.log`: `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (render, 2.840s).
