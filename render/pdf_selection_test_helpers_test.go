@@ -804,3 +804,95 @@ showpage
 		t.Fatalf("shared PDF soft-mask streams = %v; want one [255 0 0 255] plane", maskStreams)
 	}
 }
+
+// TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped verifies that
+// non-binary alpha samples survive PDF serialization and that equal byte
+// sequences with different image dimensions cannot alias one soft-mask XObject.
+func TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped(t *testing.T) {
+	pages := []pdfVectorPage{
+		{
+			content: []byte("/Wide Do\n"),
+			images: []pdfImageResource{{
+				Name: "Wide", Width: 2, Height: 1,
+				RGB: []byte{255, 0, 0, 0, 255, 0},
+				Alpha: []byte{0x40, 0x80},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+		{
+			content: []byte("/Tall Do\n"),
+			images: []pdfImageResource{{
+				Name: "Tall", Width: 1, Height: 2,
+				RGB: []byte{0, 0, 255, 255, 255, 0},
+				Alpha: []byte{0x40, 0x80},
+				ColorSpace: graphics.ImageColorSpaceRGB,
+			}},
+		},
+	}
+	pdf, err := buildVectorPagesPDF(pages, 10, 10)
+	if err != nil {
+		t.Fatalf("buildVectorPagesPDF: %v", err)
+	}
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return pdf[start : start+end]
+	}
+	softMaskReference := func(pageObject int, name string) (int, int) {
+		t.Helper()
+		page := string(objectBody(pageObject))
+		resource := fmt.Sprintf("/%s ", name)
+		at := strings.Index(page, resource)
+		if at < 0 {
+			t.Fatalf("page object %d has no %s resource: %s", pageObject, resource, page)
+		}
+		var imageObject int
+		if _, err := fmt.Sscanf(page[at:], "/%s %d 0 R", new(string), &imageObject); err != nil {
+			// Parse the resource target separately to avoid accepting a malformed
+			// page dictionary merely because the resource name was present.
+			fields := strings.Fields(page[at:])
+			if len(fields) < 3 || fields[1] == "" {
+				t.Fatalf("parse page %d image reference: %v", pageObject, err)
+			}
+			if _, scanErr := fmt.Sscanf(fields[1], "%d", &imageObject); scanErr != nil {
+				t.Fatalf("parse page %d image reference %q: %v", pageObject, fields[1], scanErr)
+			}
+		}
+		image := string(objectBody(imageObject))
+		maskAt := strings.Index(image, "/SMask ")
+		if maskAt < 0 {
+			t.Fatalf("image object %d has no /SMask: %s", imageObject, image)
+		}
+		var maskObject int
+		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+			t.Fatalf("parse image object %d /SMask: %v", imageObject, err)
+		}
+		return imageObject, maskObject
+	}
+	wideImage, wideMask := softMaskReference(3, "Wide")
+	tallImage, tallMask := softMaskReference(5, "Tall")
+	if wideImage == tallImage {
+		t.Fatalf("different image dimensions unexpectedly share Image XObject %d", wideImage)
+	}
+	if wideMask == tallMask {
+		t.Fatalf("different image dimensions unexpectedly share soft-mask object %d", wideMask)
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 2 {
+		t.Fatalf("PDF soft-mask streams = %d; want two dimension-scoped streams", len(maskStreams))
+	}
+	for index, samples := range maskStreams {
+		if !bytes.Equal(samples, []byte{0x40, 0x80}) {
+			t.Fatalf("PDF soft-mask stream %d = %v; want partial-alpha samples [64 128]", index, samples)
+		}
+	}
+}
