@@ -20751,3 +20751,11 @@ The initial inventory note overstated the object package production-file count. 
 - Combined with the previously logged passing VM test for the same unequal-plane row counts and stack restoration, Increment 5451 is verified.
 - No production code change was needed in this validation step.
 
+## 2026-12-30 — Increment 5453: 12-bit DeviceN procedure partial-row EOF regression
+
+- Added a four-backend EPS regression for a two-colorant DeviceN ImageType 1 image with 12-bit samples and a procedure-backed data source.
+- The source yields one complete two-pixel row and a partial second row before EOF. The test checks exact PNG/SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `e9979e626fb7cf285ea9e178926c0d29b310d098`.
+- Production code is unchanged. Focused local validation is pending; no pass is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
