@@ -1354,3 +1354,12 @@
 - [ ] Run the focused planar parent test to validate the middle-string permutation.
 - **Status: SHORT-STRING VALIDATION VERIFIED / MIDDLE STRING-PLANE MIXED SOURCE PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — duplicate test helper compile failure fixed
+
+- [x] Latest root `debug.log` shows tester pulled `27a75f51` and the focused planar test failed at compile time because `testRenderEPSPlanarColorImage12BitShortStringPlaneAcrossBackends` was declared twice (lines 2370 and 2457); no test cases ran.
+- [x] Removed the duplicate trailing helper declaration, preserving the single helper and its existing parent-test invocation.
+- [ ] Re-run the focused planar parent test; results remain unknown until a fresh tester run.
+- **Status: DUPLICATE DECLARATION FIX COMMITTED / COMPILE AND TEST PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
