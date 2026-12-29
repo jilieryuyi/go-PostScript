@@ -1,3 +1,12 @@
+## Current continuation — Increment 5447
+
+- Root `debug.log` was read from the latest supplied checkout. It runs the Increment 5444 and 5445 EOF regressions (combined `vm` result: 3.180s, exit code 0); both are verified.
+- The log does not contain the Increment 5446 command `TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks`. Increment 5446 remains committed but locally unvalidated.
+- Added `TestColorImageOperatorPlanar12BitProcedureExecutionErrorAfterPartialChunkRestoresStacks` for red, green, and blue component procedures. Each yields a partial 12-bit plane, then raises an undefined-name execution error; the test checks error propagation, no partial paint/image operation, and stack restoration.
+- Test commit: `352fbe8f11bb93db195edfc31ad6a75e47b03335`.
+- **Status: INCREMENT 5444/5445 VERIFIED; INCREMENT 5446/5447 TESTS COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks|TestColorImageOperatorPlanar12BitProcedureExecutionErrorAfterPartialChunkRestoresStacks)$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
 ## Current continuation — Increment 5446
 
 - Root `debug.log` confirms Increment 5444's `TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks` and Increment 5445's `TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF` both passed in `vm` (2.585s); the focused command exited 0.
