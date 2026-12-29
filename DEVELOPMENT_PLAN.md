@@ -1,3 +1,12 @@
+## Increment 5470 — distinct-sample 12-bit RGB multi-pixel regression
+
+- [x] Verify Increment 5469 from root `debug.log`: the CMYK distinct-sample 2×2 cross-backend test passed (2.289s, exit 0).
+- [x] Add a procedure-backed 12-bit DeviceRGB 2×2 fixture with four distinct channel tuples, including boundary, midpoint, and nonuniform values.
+- [x] Assert exact PNG and SVG embedded pixels and PDF RGB stream order; validate JPEG dimensions and aggregate channel averages with lossy tolerance.
+- [ ] Run the focused RGB regression and inspect the resulting root `debug*.log`.
+- **Status: CMYK DISTINCT-SAMPLE COVERAGE VERIFIED; RGB DISTINCT-SAMPLE REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5469 — distinct-sample 12-bit CMYK multi-pixel regression
 
 - [x] Add a 2×2 procedure-backed 12-bit DeviceCMYK fixture containing four distinct CMYK tuples, including varying values in every component.
