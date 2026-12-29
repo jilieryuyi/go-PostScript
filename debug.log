@@ -6,19 +6,38 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   dd0082a39..3ed8a98e3  main       -> origin/main
-Updating dd0082a39..3ed8a98e3
+   8d5259daa..4aa7fe5f0  main       -> origin/main
+Updating 8d5259daa..4aa7fe5f0
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5357.md |  6 ++++++
- docs/DEVELOPMENT_PLAN.md           | 15 +++++++++++--
- docs/DEVELOPMENT_STATUS.md         | 10 ++++++++-
- vm/graphics_operator_test.go       | 44 ++++++++++++++++++++++++++++++++++++++
- 4 files changed, 72 insertions(+), 3 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5357.md
+ docs/DEVELOPMENT_INCREMENT_5358.md | 7 +++++++
+ docs/DEVELOPMENT_PLAN.md           | 9 +++++++++
+ docs/DEVELOPMENT_STATUS.md         | 8 ++++++++
+ vm/graphics_operator_test.go       | 2 ++
+ 4 files changed, 26 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5358.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.163s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.423s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends (0.01s)
+    colorimage_render_test.go:2711: PDF RGB samples = [[10 50 70 20 60 80 0 0 0 0 0 0]]; want first complete row only
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	1.906s
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesRejectsMalformedSources$' -count=1 -timeout=60s =====
+--- FAIL: TestImageDictionaryMultipleDataSourcesRejectsMalformedSources (0.01s)
+    --- FAIL: TestImageDictionaryMultipleDataSourcesRejectsMalformedSources/non-executable_component_procedure (0.00s)
+        graphics_operator_test.go:8788: Execute error = vm: runtime error at 1:243 (bytes 242:247): vm: operator image: image dictionary /DataSource must contain three component sources; want vm: invalidaccess
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	12.892s
+FAIL
+
+===== exit 1 =====
