@@ -1209,3 +1209,14 @@
 - [ ] Rerun the focused chunky RGB EPS regression; the corrected assertion has not yet been validated.
 - **Status: DEVICE-N PARTIAL-ROW EOF VERIFIED; CHUNKY RGB TEST JPEG EXPECTATION ADJUSTED / VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — repair chunky RGB test syntax and add planar RGB EOF regression
+
+- [x] Read the latest root `debug.log`; the focused chunky RGB test did not reach execution because malformed literal escape sequences in the newly edited comment caused a Go parser error at `render/colorimage_render_test.go:1801`.
+- [x] Repair the comment as actual Go source lines; no production code changes.
+- [x] Add `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`: 2x2 planar RGB, with the three 12-bit component procedures ending after different partial-second-row byte counts and explicit empty-string EOF.
+- [x] Assert exact PNG and embedded-SVG pixels/alpha, JPEG white-background composite averages, PDF RGB image samples, and PDF soft-mask distribution.
+- [ ] Run both the repaired chunky RGB regression and the new planar RGB regression; neither change has local validation yet.
+- **Status: PRIOR DEVICE-N REGRESSION VERIFIED; CHUNKY RGB REPAIR AND PLANAR RGB EOF TEST COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends)$' -count=1 -timeout=60s`.
