@@ -1,8 +1,8 @@
-## 2026-12-29 — Increment 5433: enable 12-bit colorimage
+## 2026-12-29 — Increment 5434: end-to-end chunky 12-bit RGB rendering\n\n- Verified Increment 5433 from root `debug.log`: the focused VM test passed (2.753s) and the planar 12-bit cross-backend render test passed (0.210s).\n- Added `TestRenderEPSChunkyColorImage12BitAcrossBackends` for a 3×2 chunky RGB EPS image. Samples are packed high-bit-first with independently byte-aligned rows; PNG/SVG pixels and PDF RGB samples are checked exactly, and JPEG dimensions are checked.\n- Test commit: `904b3bf837c4834c26f3265dff2270b67d316261`; focused local validation pending.\n\n## 2026-12-29 — Increment 5433: enable 12-bit colorimage
 
 - The latest root `debug.log` shows the VM focused test passed (0.726s), but the render test repeated the earlier one-level failures. Re-fetching the test source revealed the prior fixture correction was not present in the target test function.
 - Reapplied the round-to-nearest expected conversion within the exact 12-bit regression and verified the fetched `main` source contains it; commit: `3e1cdffcb57116bb9ed6e2007baa64a637882609`.
-- Awaiting a fresh focused render/VM run; no render pass is claimed.
+- The fresh root `debug.log` run passed both focused tests: VM (2.753s) and render (0.210s). Increment 5433's focused regressions are locally verified.
 
 - Root `debug.log` confirms the focused VM packed RGB test passed (`vm`, 2.251s). The cross-backend render test exposed an incorrect expected-value calculation in the test: it truncated 12-bit-to-8-bit samples, while the renderer correctly rounds to nearest.
 - Updated the test fixture expectation to `(sample*255 + maxSample/2) / maxSample`; correction commit: `5d19d4a36de9a2bcbd6c0f485fe2414c3719c68e`.
