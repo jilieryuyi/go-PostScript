@@ -15905,3 +15905,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused 12-bit multicomponent premature-end and DeviceN Decode tests.
 - **Status: TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.** No production renderer change is made.
 - **Next:** Validate the 12-bit matrix; then continue planar colorimage procedure-source success-path coverage.
+
+
+## Increment 5399 — inverted 12-bit DeviceGray quantization expectation
+
+- [x] Read the latest root `debug.log`: the 12-bit RGB/DeviceN cases no longer appear in the failure output; one DeviceGray inverted-Decode pixel differs by one channel value (actual 127, expected 128).
+- [x] Trace the sample: 12-bit value `0x800` normalizes as `2048/4095`; inverted Decode produces `1 - 2048/4095`. The renderer converts normalized channel values to 8-bit using truncating conversion, yielding 127, not rounded 128.
+- [x] Correct the expected grayscale pixel to `{127,127,127,255}`.
+- [ ] Re-run the focused 12-bit multicomponent premature-end and Decode tests.
+- **Status: TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.** No production rendering behavior changed.
+- **Next:** Validate the 12-bit matrix; then continue planar colorimage procedure-source success-path coverage.
