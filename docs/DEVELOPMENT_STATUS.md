@@ -12000,13 +12000,21 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Added a VM regression using two string-backed planes and a procedure-backed middle plane with `/Decode [1 0 0 1 0 1]` and `/Interpolate true`.
 - The test checks decoded RGB pixels in both the surface and detached image-operation snapshot, and checks the retained Interpolate flag.
 - The first focused run failed during fixture construction: `8 dict` was too small for the nine ImageType 1 keys, producing `dictfull` before image decoding.
-- Increased the fixture capacity to `12 dict`; the corrected fixture has not yet been rerun locally.
-- **Status: FIXTURE CORRECTED / LOCAL VALIDATION PENDING.**
+- Increased the fixture capacity to `12 dict`; the corrected focused VM run passed (`vm 3.223s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
 
 ## Increment 5361 — independent procedure-backed component planes
 
 - Added a VM regression where all three ImageType 1 DeviceRGB component sources are separate procedures.
 - Each procedure independently yields two one-byte chunks for a two-row image, checking continuation order and byte-aligned row assembly across every plane.
 - The test asserts exact RGB values in the rendered surface and detached image-operation snapshot, plus an empty operand stack after execution.
-- The test has been committed but has not been run locally in this environment.
+- The test passed in the same focused VM run (`vm 3.223s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
+
+
+## Increment 5362 — split 12-bit planar procedure chunks
+
+- Added a VM regression for three independent DeviceRGB procedure sources returning 12-bit packed planes in uneven chunks (one byte followed by two bytes).
+- The fixture checks exact decoded pixels in both the painted surface and immutable image-operation snapshot, and verifies operand-stack cleanup.
+- Focused local validation is pending.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
