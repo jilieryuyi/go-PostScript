@@ -1,12 +1,22 @@
+## Increment 5431 — unequal packed sub-byte planar component chunks
+
+- [x] Verify Increment 5430's unequal 8-bit planar chunk regression from root `debug.log` (render, 0.401s).
+- [x] Add 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB cases with distinct channel samples and independently byte-aligned rows.
+- [x] Give red, green, and blue procedures different chunk partitions (1+2+1, 2+1+1, and 3+1 bytes) while preserving exact component-plane boundaries.
+- [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [ ] Run the focused unequal sub-byte chunk regression and inspect the root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
+- **Next:** validate the mixed-length packed sub-byte case; investigate any mismatch before adding further continuation-boundary coverage.
+
 ## Increment 5430 — unequal planar component chunk sizes
 
 - [x] Read root `debug.log` and verify Increment 5429's all-three-chunked sub-byte regression passes (render, 3.287s).
 - [x] Add a 3×2 planar RGB render regression where red, green, and blue procedures return different chunk sequences (1+4+1, 2+3+1, and 4+1+1 bytes).
 - [x] Make chunk boundaries split pixel triplets, with middle/first chunks crossing the scanline boundary; the final chunk in each plane completes the exact six-byte source without an extra EOF call.
 - [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
-- [ ] Run the focused unequal-chunk regression and inspect the root `debug*.log`.
-- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
-- **Next:** validate the unequal-chunk case; investigate any failure before extending to packed sub-byte mixed-length chunks.
+- [x] Run the focused unequal-chunk regression; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/render 0.401s`.
+- **Status: UNEQUAL-CHUNK REGRESSION LOCALLY VERIFIED.** Renderer implementation is unchanged.
+- **Next:** cover unequal per-component chunk sizes for packed sub-byte samples and independently byte-aligned rows.
 
 ## Increment 5429 — all three planar sub-byte sources delivered in chunks
 
