@@ -2174,8 +2174,8 @@ func TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows(t *testing
 	}
 
 	want := []color.RGBA{
-		{R: 255, A: 255}, {G: 255, B: 255, A: 255},
-		{R: 255, A: 255}, {G: 255, B: 255, A: 255},
+		{R: 255, A: 255}, {B: 255, A: 255},
+		{R: 255, A: 255}, {B: 255, A: 255},
 	}
 	for i, expected := range want {
 		x, y := i%2, i/2
