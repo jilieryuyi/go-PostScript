@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/base64"
 	"encoding/xml"
+	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
@@ -21,7 +22,7 @@ func TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends(t *testing.T) {
 %%BoundingBox: 0 0 2 2
 [/DeviceN [/Orange /Blue] /DeviceCMYK { exch pop 0 0 exch 0 }] setcolorspace
 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 -2 0 2] put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /DataSource <000000ffffff400800c00400> put
 dup /Decode [0 1 0 0.5] put image
 %%EOF
