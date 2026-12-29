@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   f36521ca0..e5899d771  main       -> origin/main
-Updating f36521ca0..e5899d771
+   e2122e47f..cbadf6f1f  main       -> origin/main
+Updating e2122e47f..cbadf6f1f
 Fast-forward
- DEVELOPMENT_LOG.md               | 12 ++++++++++++
- DEVELOPMENT_PLAN.md              | 12 ++++++++++--
- DEVELOPMENT_STATUS.md            | 13 +++++++++++++
- render/colorimage_render_test.go | 37 +++++++++++++++++++++++++++++++++++++
- 4 files changed, 72 insertions(+), 2 deletions(-)
+ DEVELOPMENT_LOG.md               |  13 +++++
+ DEVELOPMENT_PLAN.md              |  13 ++++-
+ DEVELOPMENT_STATUS.md            |  14 +++++
+ render/colorimage_render_test.go | 123 +++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 161 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.475s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.881s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.237s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.255s
 
 ===== exit 0 =====
