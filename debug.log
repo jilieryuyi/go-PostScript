@@ -5,19 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   ca92fe9db..2350fa193  main       -> origin/main
-Updating ca92fe9db..2350fa193
-Fast-forward
- DEVELOPMENT_LOG.md           |   9 ++++
- DEVELOPMENT_PLAN.md          |   9 ++++
- DEVELOPMENT_STATUS.md        |   9 ++++
- render/devicen_image_test.go | 110 +++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 137 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.087s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.103s
 
 ===== exit 0 =====
