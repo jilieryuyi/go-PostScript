@@ -6,22 +6,37 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2523b887c..897dcbeb3  main       -> origin/main
-Updating 2523b887c..897dcbeb3
+   022f25177..d0831621b  main       -> origin/main
+Updating 022f25177..d0831621b
 Fast-forward
- DEVELOPMENT_LOG.md               |  10 +++-
- DEVELOPMENT_PLAN.md              |  13 ++++-
- DEVELOPMENT_STATUS.md            |   7 +++
- render/colorimage_render_test.go | 116 +++++++++++++++++++++++++++++++++++++++
- 4 files changed, 143 insertions(+), 3 deletions(-)
+ DEVELOPMENT_LOG.md               | 7 +++++++
+ DEVELOPMENT_PLAN.md              | 4 ++--
+ DEVELOPMENT_STATUS.md            | 6 ++++++
+ render/colorimage_render_test.go | 2 +-
+ 4 files changed, 16 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render
-# [github.com/jilieryuyi/go-PostScript/render]
-render\colorimage_render_test.go:1419:32: fmt.Sprintf format %! has unknown verb !
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+--- FAIL: TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends (0.00s)
+panic: runtime error: negative shift amount [recovered, repanicked]
+
+goroutine 7 [running]:
+testing.tRunner.func1.2({0x7ff7d501f0a0, 0x7ff7d551c020})
+	C:/Program Files/Go/src/testing/testing.go:1974 +0x239
+testing.tRunner.func1()
+	C:/Program Files/Go/src/testing/testing.go:1977 +0x349
+panic({0x7ff7d501f0a0?, 0x7ff7d551c020?})
+	C:/Program Files/Go/src/runtime/panic.go:860 +0x13a
+github.com/jilieryuyi/go-PostScript/render.packPlanarColorImageSamples({0x22255e1f1c88, 0x6, 0x7ff7d4a59fe0?}, 0x3, 0x2, 0xc)
+	D:/github/go-PostScript/render/colorimage_render_test.go:250 +0x165
+github.com/jilieryuyi/go-PostScript/render.TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends(0x22255e0de400)
+	D:/github/go-PostScript/render/colorimage_render_test.go:1402 +0xd3
+testing.tRunner(0x22255e0de400, 0x7ff7d5114c68)
+	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
+created by testing.(*T).Run in goroutine 1
+	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.746s
 FAIL
 
 ===== exit 1 =====
