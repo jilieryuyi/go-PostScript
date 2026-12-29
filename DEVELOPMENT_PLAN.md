@@ -15874,3 +15874,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused partial-plane EOF regressions together with the existing empty-first-chunk planar EOF and source-failure cleanup tests.
 - **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer behavior is unchanged; no post-commit Go test pass is claimed.
 - **Next:** Validate the partial-plane cleanup batch; then address any observed continuation cleanup defect before expanding planar colorimage success-path coverage.
+
+
+## Increment 5396 — image-source chunk boundary cleanup
+
+- [x] Read the newest root debug.log and record the focused failures: mask partial-row rendering failed, and ImageType 1 procedure-backed gray cases leaked one operand.
+- [x] Trace the failing fixtures: they pushed a data chunk and an empty string in one procedure invocation, although each invocation must return one string; the continuation consumed only the topmost empty string.
+- [x] Update partial-source fixtures for imagemask, DeviceGray, 12-bit gray/RGB/CMYK, and first/middle/last planar colorimage components to return a chunk on one invocation and EOF on the next.
+- [x] Fix resumeImageSource to discard temporary operands above the saved caller boundary after consuming each returned chunk, preventing successful continuation calls from leaking procedure temporaries.
+- [ ] Run the focused partial-row, empty-source, planar EOF, and source-failure cleanup regressions.
+- **Status: VM FIX AND FIXTURE CORRECTIONS COMMITTED / LOCAL VALIDATION PENDING.** The new debug.log failures have not yet been re-run.
+- **Next:** Validate the focused batch; then inspect any remaining procedure-source fixture or cleanup failures before extending image continuation coverage.
