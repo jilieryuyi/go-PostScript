@@ -819,3 +819,13 @@
 - [ ] Isolate VM execution from EPS page geometry by running the existing direct-VM regression `TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow` on current `main`. Compare its surface and image-operation snapshot assertions with the failing EPS render output before changing production code.
 - **Status: GRAPHICS ISOLATION VERIFIED; EPS RENDER REGRESSION FAILED; VM-VS-EPS ROOT-CAUSE ISOLATION PENDING.** Do not claim cross-backend validation; later backend checks did not execute after the PNG failure.
 - **Next focused command:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — DeviceN partial-row EPS regression recheck
+
+- [x] Read the latest root `debug.log` at the current `main` checkout; `git pull` reports already up to date.
+- [x] Reconfirm `TestDrawPartialDeviceNImageDecodes12BitCompleteRows` passes (graphics 0.092s, exit code 0).
+- [x] Reconfirm `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` fails at the PNG pixel assertion: all four pixels are transparent; JPEG/SVG/PDF assertions are not reached.
+- [x] Review the direct VM regression and the EPS render setup. The VM test uses the same DeviceN procedure fixture and checks both raster surface and image-operation snapshot; the render path additionally installs a document-bounds-derived CTM.
+- [ ] Run the direct VM regression on current `main`; the latest log does not contain that command or its result, so VM behavior remains unknown.
+- **Status: GRAPHICS DECODING RECONFIRMED; EPS PNG REGRESSION REPRODUCED; VM-VS-RENDER GEOMETRY ISOLATION STILL PENDING.** No production-code change is justified until the VM result is available.
+- **Next focused command:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
