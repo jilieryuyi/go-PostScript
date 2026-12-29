@@ -7859,3 +7859,68 @@ func TestColorImageOperatorPlanarProcedureCancellationAfterMultipleSubByteChunks
 		}
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureSubByteMultipleChunksBudgetFailureRestoresStacks(t *testing.T) {
+	// A 5x2, 2-bit plane needs four bytes. The procedure supplies two
+	// one-byte chunks, then the execution budget expires before the third
+	// invocation can complete the plane.
+	source := "/planarBudgetChunkCount 0 def 5 2 2 [1 0 0 1 0 0] " +
+		"{ planarBudgetChunkCount 0 eq { /planarBudgetChunkCount 1 def <ff> } " +
+		"{ planarBudgetChunkCount 1 eq { /planarBudgetChunkCount 2 def <aa> } { <55> } ifelse } ifelse } " +
+		"<00000000> <00000000> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 13 {
+		t.Fatalf("top-level program object count = %d; want 13", got)
+	}
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(32, 16, 41)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("execute budget-limited multi-chunk sub-byte planar source = %v; want ErrExecutionLimit", err)
+	}
+	if got := executionContext.Steps(); got != 41 {
+		t.Fatalf("execution steps = %d; want budget boundary 41", got)
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after budget-limited multi-chunk plane = %d; want caller boundary 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after budget-limited multi-chunk plane = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after budget-limited multi-chunk plane = %d; want 0", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 5; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("pixel after budget-limited multi-chunk plane at (%d,%d) = %+v; want unchanged transparent pixel", x, y, got)
+			}
+		}
+	}
+}
