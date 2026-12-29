@@ -13856,3 +13856,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - **Follow-up Increment 5311 — cover decoded 12-bit multi-pixel scanlines:** Added procedure-backed partial-source regressions for a two-pixel DeviceRGB row and a three-pixel DeviceGray row. The cases exercise per-component Decode mapping, byte-aligned row padding, and EOF after a fragment of the following row; all completed-row pixels are checked and every pixel in the incomplete row must remain transparent.
 - **Status: TESTS COMMITTED / GO 1.26 VALIDATION PENDING.** The expected 12-bit midpoint quantization is asserted as 127 after the inverted Decode mapping. No local test, vet, or formatting pass is claimed because the current editing environment does not provide the Go 1.26 toolchain.
 - **Next:** Add equivalent multi-pixel CMYK and DeviceN partial-row cases, then continue strict validation of PDF image resources and content streams.
+
+
+### Increment 5314 — cover multi-pixel 12-bit CMYK and DeviceN procedure EOF
+
+- [x] Add a two-pixel DeviceCMYK ImageType 1 procedure-source regression with a complete first scanline and a truncated second scanline.
+- [x] Add the equivalent two-pixel DeviceN ImageType 1 regression, preserving packed 12-bit sample boundaries.
+- [x] Assert row-level alpha behavior in both the rendered surface and the captured image-operation snapshot.
+- [ ] Run the two focused VM tests with Go 1.26; no local validation result is available from the GitHub editing environment.
+- **Status: TESTS COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** Validate both tests, then extend the highest-value case through EPS PNG/JPEG/SVG/PDF conversion and inspect decoded output rather than only container headers.
