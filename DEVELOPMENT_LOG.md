@@ -20308,3 +20308,12 @@ The initial inventory note overstated the object package production-file count. 
 - Updated only the multi-row EPS test fixture to use `[1 0 0 -1 0 height]`, the top-to-bottom image orientation appropriate for the expected scanline order. Packed per-row component data and expected samples remain unchanged.
 - No production code was changed. The orientation correction awaits focused local validation.
 - **Next:** rerun the focused sub-byte render regression and inspect PNG, SVG, PDF, and JPEG results before broadening coverage.
+
+
+## 2026-12-29 — Increment 5425: mixed planar colorimage source types
+
+- Read the latest root `debug.log`: the corrected sub-byte planar EPS test passed across PNG, JPEG, SVG, and PDF checks in 2.752s.
+- Added a render-level EPS regression covering all six mixed direct-string/procedure-backed combinations across the three planar colorimage component sources.
+- The test asserts exact pixels for PNG and SVG's embedded PNG, exact PDF DeviceRGB samples, and successful JPEG decoding with expected dimensions.
+- Test commit: `11ef40e6faa9ce0331c4b86a64be2d738039c309`.
+- Local validation of this new regression is pending; no pass is claimed.
