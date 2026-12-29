@@ -1,3 +1,13 @@
+## Increment 5363 — share alpha planes across distinct selected-page images
+
+- [x] Add a public `RenderPDFPageSelection` regression with two selected PostScript pages that paint different RGB colors through the same `imagemask` alpha pattern.
+- [x] Select pages in reverse order to exercise selection ordering while checking page-local `/Im1` resource bindings.
+- [x] Assert distinct RGB Image XObjects retain both colors while their identical alpha planes share one Soft Mask XObject.
+- [x] Decode the serialized RGB and DeviceGray streams and verify both color payloads and the shared mask samples.
+- [ ] Run gofmt, focused PDF transparency regressions, render tests, the full suite, and vet with Go 1.26.
+- **Status: END-TO-END BINARY-ALPHA REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** This public interpreter test exercises binary `imagemask` alpha; Increment 5362 separately verifies partial 8-bit alpha at the serializer boundary. The tester batch again failed with `path 不存在或不是目录`; its result is unknown. A root-level `debug*.log` search returned no matches, and this environment has no mounted checkout or Go module for local execution. No test or formatting pass is claimed.
+- **Next:** Exercise selected-page deduplication with repeated image content plus an unselected page containing distinct image samples; verify omitted resources do not enter the output object graph and selected page-local names remain valid.
+
 ## Increment 5362 — preserve partial alpha and scope soft masks by dimensions
 
 - [x] Add a PDF serializer fixture with non-binary 8-bit alpha samples (64 and 128).
@@ -7,7 +17,7 @@
 - [ ] Run gofmt, the focused PDF transparency regressions, render tests, the full suite, and vet with Go 1.26.
 - **Status: SERIALIZER REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The tester batch again failed before returning test output because the submitted path was missing or not a directory. Its result is unknown. A root-level `debug*.log` search returned no matches. This environment has no mounted checkout or Go module for local execution; no formatting or test pass is claimed.
 - **Coverage boundary:** This is a serializer-level fixture. The current PostScript interpreter coverage still exercises binary `imagemask` alpha; partial-alpha samples are injected at the PDF page-resource boundary. The fixture confirms that equal alpha bytes are not shared across different dimensions.
-- **Next:** Add a extend the verified partial-alpha mask-only sharing case across selected PostScript pages and verify page-local image resource names remain independently bound.
+- **Next:** Extend the verified soft-mask-only sharing case across selected PostScript pages and verify page-local image resource names remain independently bound.
 
 ## Increment 5361 — verify cross-page sharing of identical transparent PDF images
 
