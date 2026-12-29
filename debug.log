@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2ba382622..15909312c  main       -> origin/main
-Updating 2ba382622..15909312c
+   336790e09..b8ba2ec3d  main       -> origin/main
+Updating 336790e09..b8ba2ec3d
 Fast-forward
- DEVELOPMENT_LOG.md               |  9 +++++++++
- DEVELOPMENT_STATUS.md            | 13 ++++++-------
- render/colorimage_render_test.go |  4 ++--
- 3 files changed, 17 insertions(+), 9 deletions(-)
+ DEVELOPMENT_LOG.md               |  9 +++++
+ DEVELOPMENT_STATUS.md            | 13 +++---
+ render/colorimage_render_test.go | 87 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 103 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.752s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.006s
 
 ===== exit 0 =====
