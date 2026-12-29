@@ -1,11 +1,20 @@
+## Increment 5375 — chunked 12-bit DeviceCMYK procedure sources
+
+- [x] Read the root `debug.log`: the direct device-color-space regression passed (`3.232s`) and the two-row 12-bit DeviceCMYK byte-alignment regression passed (`0.380s`).
+- [x] Add a procedure-backed 12-bit DeviceCMYK image regression whose data source returns one complete scanline per invocation.
+- [x] Verify the continuation requests enough chunks to complete the image, both rows decode to the expected pixel, one image operation is recorded, and the operand stack is empty.
+- [ ] Run the focused chunked procedure-source regression with Go 1.26.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The supplied debug log predates this new test.
+- **Next:** Validate the chunked procedure test, then exercise short/empty procedure returns and CMYK Decode behavior across multiple rows.
+
 ## Increment 5374 — 12-bit DeviceCMYK scanline alignment
 
 - [x] Read the newest root `debug.log`: the focused Increment 5373 regression completed successfully with `go test ./vm -run '^TestSetColorSpaceAcceptsDirectDeviceNamesAtomically$' -count=1 -timeout=60s`.
 - [x] Add a two-row, one-pixel-wide, 12-bit DeviceCMYK image regression. The six-byte row boundaries ensure the second row is decoded independently rather than continuing from residual bits in the first row.
 - [x] Assert both converted row pixels, one recorded image operation, and a fully consumed operand stack.
-- [ ] Run the focused 12-bit row-alignment regression with Go 1.26.
-- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The latest supplied debug log predates this new test; its result does not imply this regression passed.
-- **Next:** Run the new 12-bit row-alignment regression, then execute the existing DeviceCMYK and Separation tint regressions together.
+- [x] Read the root `debug.log`: `go test ./vm -run '^TestImageDictionaryDeviceCMYK12BitRowsRemainByteAligned$' -count=1 -timeout=60s` passed (`ok github.com/jilieryuyi/go-PostScript/vm 0.380s`).
+- **Status: REGRESSION COMMITTED / FOCUSED TEST PASSED.**
+- **Next:** Extend procedure-backed DeviceCMYK coverage to chunked 12-bit scanline delivery and continue image-source compatibility.
 
 ## Increment 5373 — direct device color-space regression matrix
 
