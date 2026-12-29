@@ -1,3 +1,11 @@
+## 2026-12-30 — DeviceN 12-bit expected quantization corrected
+
+- [x] Correct expected PNG/SVG/PDF values to 191 and 223 based on 12-bit normalization by 4095.
+- [x] Adjust the tiny JPEG fixture's chroma-average tolerance for subsampling.
+- [ ] Validate the focused DeviceN cross-backend test.
+- **Status: TEST EXPECTATIONS UPDATED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Corrected 12-bit EPS multi-row fixture transforms
 
 - [x] Fix the three DeviceN/CMYK/RGB 2×2 EPS fixtures to use a full-page, vertically oriented ImageMatrix.
