@@ -1,3 +1,12 @@
+## Current continuation — Increment 5460
+
+- Re-read the only root `debug*.log`, `debug.log`. It ran the original cross-backend DeviceN partial-row test, which still fails: PNG contains four transparent pixels rather than two transparent pixels plus opaque black and green. The focused render test exited 1 (0.136s).
+- The log did not run Increment 5458's graphics isolation test. Its result remains unknown; no graphics-decoder pass/failure is inferred.
+- Compared `main` with Increment 5459: the only change before this increment was the updated root test log; production and graphics-isolation sources were unchanged.
+- Added a VM-level regression that executes the exact ImageType 1 DeviceN procedure from the failing EPS directly against a graphics state, then checks both the surface and retained image-operation snapshot. This separates VM continuation/descriptor capture from the cross-backend serialization layer.
+- **Validation pending:** the new VM regression and the graphics decoder isolation test have not been run.
+- **Next:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5459
 
 - Re-read the only root `debug*.log`, `debug.log`. It records a fast-forward pull from `834ff0655` to `873f2648a`, but the shell step ends with exit code 1 immediately afterward. No Go test command or test output is present, so Increment 5458's graphics isolation test remains unexecuted; no pass or failure is inferred.
