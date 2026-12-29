@@ -116,3 +116,87 @@ func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t 
 		})
 	}
 }
+
+
+// TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts verifies
+// that planar components are truncated to the minimum number of complete rows
+// available across all three independent procedure-backed sources.
+func TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts(t *testing.T) {
+	procedure := func(counter, data string) string {
+		return "/" + counter + " 0 def {" +
+			counter + " 0 eq { /" + counter + " 1 def <" + data + "> } { () } ifelse }"
+	}
+	source := "2 3 12 [1 0 0 1 0 0] " +
+		procedure("redRows", "ffffffffffff") + " " +
+		procedure("greenRows", "ffffff") + " " +
+		procedure("blueRows", "ffffffffffffffffff") +
+		" true 3 colorimage"
+
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(2, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute planar 12-bit image with unequal plane EOF rows: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after unequal plane EOF = %d; want 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after unequal plane EOF = %d; want 0", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after unequal plane EOF = %p; want restored nil entry stack", context.ExecutionStack)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations after unequal plane EOF = %d; want 1", len(operations))
+	}
+	for x := 0; x < 2; x++ {
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+			t.Errorf("image snapshot common complete-row pixel (%d,0) = %+v; want opaque white", x, got)
+		}
+		for y := 1; y < 3; y++ {
+			if got := operations[0].Pixels.RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("image snapshot pixel (%d,%d) beyond common complete rows = %+v; want transparent", x, y, got)
+			}
+		}
+	}
+	painted := 0
+	for y := 0; y < 3; y++ {
+		for x := 0; x < 2; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got.A != 0 {
+				painted++
+				if got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+					t.Errorf("surface pixel (%d,%d) beyond common complete rows = %+v; want opaque white", x, y, got)
+				}
+			}
+		}
+	}
+	if painted != 2 {
+		t.Errorf("painted pixels after unequal plane EOF = %d; want exactly one common complete row (2 pixels)", painted)
+	}
+}
