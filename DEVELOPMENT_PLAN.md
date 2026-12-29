@@ -1,3 +1,13 @@
+## Increment 5446 — planar 12-bit non-string procedure continuation
+
+- [x] Verify Increment 5444's partial-plane premature-EOF regression from root `debug.log`.
+- [x] Verify Increment 5445's multi-chunk near-complete-plane EOF regression from root `debug.log`.
+- [x] Add a table-driven VM regression for red, green, and blue 12-bit planar procedure sources that yield a partial plane and then return a non-string value.
+- [x] Assert `ErrTypeCheck`, no image operation or painted pixels, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused regression on the committed revision and inspect root `debug*.log`.
+- **Status: INCREMENT 5444/5445 VERIFIED; INCREMENT 5446 REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks$' -count=1 -timeout=60s`.
+
 ## Increment 5444 — 12-bit planar procedure premature EOF
 
 - [x] Verify Increment 5443's unequal-chunk render regression across PNG, JPEG, SVG, and PDF from root `debug.log` (render, 0.623s).
