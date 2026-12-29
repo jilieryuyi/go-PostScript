@@ -14035,3 +14035,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused planar parent regression to validate the error contract.
 - **Status: STRING SOURCE LENGTH CONTRACT REGRESSION PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5332 — middle string-backed planar component ordering
+
+- [x] Latest root debug log confirms the planar parent regression passed (`render 2.339s`), including consistent undersized-string rejection by PNG/JPEG/SVG/PDF.
+- [x] Add a valid mixed-source permutation with red and blue procedure sources surrounding a complete green string source.
+- [x] Give all four pixels distinct channel values and split procedure data across unequal chunks to verify component ordering and sample assembly.
+- [ ] Run the focused planar parent regression to validate the new permutation across all render backends.
+- **Status: MIDDLE STRING-PLANE CASE PENDING.**
+- **Next:** execute the focused planar render regression.
