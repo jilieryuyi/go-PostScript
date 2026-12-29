@@ -14131,6 +14131,17 @@ This section supersedes earlier active-priority overrides that made complete Lan
 
 - [x] Add an ImageType 1 DeviceRGB fixture with one complete string-backed plane and two procedure-backed planes that each return one complete row followed by an empty string.
 - [x] Assert the common complete row, transparent remainder, and expected JPEG white compositing across PNG, JPEG, SVG, and PDF.
-- [ ] Run the focused ImageType 1 early-EOF regression on this exact revision.
+- [ ] Run the focused ImageType 1 early-EOF regression on this exact revision. The latest root debug.log contains only the preceding primary regression, not this EOF test.
+- [x] Add VM table coverage for non-array DataSource, incorrect component counts, invalid component types, unsupported DeviceGray, and non-boolean MultipleDataSources.
+- [ ] Run the focused malformed-source VM regression.
+- **Status: BOUNDARY REGRESSIONS ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** execute both focused tests; fix any continuation or validation defects exposed by their results.
+
+
+## Increment 5357 — reject malformed ImageType 1 component sources
+
+- [x] Add VM table-driven cases for non-array DataSource, too few/many component sources, invalid component element types, unsupported DeviceGray, and non-boolean MultipleDataSources.
+- [x] Assert each malformed dictionary returns its expected PostScript error and records no image operation.
+- [ ] Run the focused VM malformed-source regression.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
-- **Next:** use the result to decide whether the continuation needs a behavioral fix; then cover malformed source arrays and element types.
+- **Next:** validate Increment 5356 and 5357 using focused Go test commands.
