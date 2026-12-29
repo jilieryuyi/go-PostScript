@@ -6,21 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8e2e0cac5..db3e552af  main       -> origin/main
-Updating 8e2e0cac5..db3e552af
+   cd4ae5b59..3e0f339ed  main       -> origin/main
+Updating cd4ae5b59..3e0f339ed
 Fast-forward
- DEVELOPMENT_PLAN.md   | 8 ++++++++
- DEVELOPMENT_STATUS.md | 8 ++++++++
- 2 files changed, 16 insertions(+)
+ DEVELOPMENT_PLAN.md               |   9 +++
+ DEVELOPMENT_STATUS.md             |  11 ++++
+ render/devicen_cmyk_12bit_test.go | 130 ++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 150 insertions(+)
+ create mode 100644 render/devicen_cmyk_12bit_test.go
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.187s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.403s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.162s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.161s
 
 ===== exit 0 =====
