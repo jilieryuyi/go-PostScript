@@ -1,3 +1,12 @@
+## Current continuation — Increment 5444
+
+- Root `debug.log` on the pulled `main` checkout confirms both Increment 5443 regressions passed: `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` (render, 0.623s) and `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` (vm, 0.519s). Both commands exited 0.
+- Increment 5443 is verified for unequal per-plane chunk partitions across PNG/JPEG/SVG/PDF and for VM-level 12-bit planar procedure row alignment.
+- Added `TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks`. It exercises early EOF after a partial 12-bit component plane in red, green, and blue positions; each case asserts rangecheck, no image paint/operation, and operand/interpreter/context execution-stack cleanup.
+- Test commit: `5e2ce7180760822d87fe26eef211428589913c62`.
+- **Status: Increment 5443 VERIFIED; Increment 5444 TEST COMMITTED / LOCAL VALIDATION PENDING.** No pass is claimed for the new test.
+- **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
 ## Current continuation — Increment 5441
 
 - Latest root `debug.log` confirms Increment 5440's partition-matrix test passed again (`ok github.com/jilieryuyi/go-PostScript/render 2.578s`). The log's pull step advanced from `2b4fc9e` to `b9bb13d`; it does **not** run the new Increment 5441 regression.
