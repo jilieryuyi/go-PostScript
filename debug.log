@@ -10,6 +10,6 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.163s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.150s
 
 ===== exit 0 =====
