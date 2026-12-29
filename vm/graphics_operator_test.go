@@ -6397,3 +6397,61 @@ func TestDeviceNProcedureDataSourceEmptyFirstChunkProducesTransparentImage(t *te
 		t.Fatalf("operand stack depth = %d; want 0", got)
 	}
 }
+
+
+// TestDeviceRGBProcedureDataSourceEmptyFirstChunkProducesTransparentImage verifies
+// an empty first procedure result is handled consistently for ImageType 1 RGB
+// data sources and does not paint or leak operands.
+func TestDeviceRGBProcedureDataSourceEmptyFirstChunkProducesTransparentImage(t *testing.T) {
+	source := "10 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceRGB put dup /Interpolate true put " +
+		"dup /DataSource { <> } put image"
+
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute DeviceRGB image with empty first data chunk: %v", err)
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("empty DeviceRGB image lost /Interpolate true")
+	}
+	for x := 0; x < 2; x++ {
+		if got := operations[0].Pixels.RGBAAt(x, 0).A; got != 0 {
+			t.Errorf("empty-source RGB pixel (%d,0) alpha = %d; want transparent", x, got)
+		}
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+}
