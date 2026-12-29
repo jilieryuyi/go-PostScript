@@ -969,7 +969,7 @@ func TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends(t *testing.T)
 [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n 0 eq { /n 1 def <000fff800000ffffff> } { <> } ifelse
