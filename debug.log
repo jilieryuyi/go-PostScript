@@ -9,7 +9,7 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.185s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.232s
 
 ===== exit 0 =====
