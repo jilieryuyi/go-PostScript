@@ -682,3 +682,16 @@
   ```bash
   go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s
   ```
+
+
+## 2026-12-30 — Planar 12-bit EOF VM test review
+
+- [x] Read the only root test log, `debug.log`.
+- [x] Confirm `TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks` passed; the failure was isolated to the near-complete multi-chunk test's expected pixel colors.
+- [x] Correct the multi-chunk fixture to expect opaque red, green, or blue according to the procedure-backed component plane; the other two planes contain zero samples. Production code was not changed.
+- [ ] Re-run both focused VM EOF regressions against the corrected test.
+- **Status: ZERO-COMPLETE-ROW EOF TEST VERIFIED; MULTI-CHUNK COLOR EXPECTATION CORRECTED / VM RETEST PENDING.**
+- **Next command:**
+  ```bash
+  go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s
+  ```
