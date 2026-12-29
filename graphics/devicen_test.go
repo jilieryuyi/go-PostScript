@@ -205,6 +205,7 @@ func TestSeparationColorSpaceSetColorAndGraphicsStateRestore(t *testing.T) {
 		t.Fatalf("SetColor through restored Separation descriptor: %v", err)
 	}
 	if calls != 1 { t.Fatalf("tint transform calls = %d; want 1", calls) }
+	if err := state.RectFill(0, 0, 1, 1); err != nil { t.Fatalf("paint restored Separation color: %v", err) }
 	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R:64, B:191, A:255}); got != want {
 		t.Fatalf("Separation setcolor paint = %+v; want %+v", got, want)
 	}
@@ -241,6 +242,7 @@ func TestSeparationColorSpaceSelectionValidationIsAtomic(t *testing.T) {
 		})
 	}
 	if err := state.SetColor([]float64{0.75}); err != nil { t.Fatal(err) }
+	if err := state.RectFill(0, 0, 1, 1); err != nil { t.Fatalf("paint existing Separation color: %v", err) }
 	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R:191, G:191, B:191, A:255}); got != want {
 		t.Fatalf("existing Separation descriptor paint = %+v; want %+v", got, want)
 	}
