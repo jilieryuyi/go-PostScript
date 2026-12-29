@@ -6207,3 +6207,66 @@ func TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows(t *testing.T) {
 	}
 }
 
+
+
+// TestDeviceNProcedureDataSourceAccumulatesPackedChunksBeforePrematureEnd
+// verifies that several short procedure results can complete a packed row,
+// while a later incomplete row is kept out of the rendered image.
+func TestDeviceNProcedureDataSourceAccumulatesPackedChunksBeforePrematureEnd(t *testing.T) {
+	source := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+		"/n 0 def 9 dict dup /ImageType 1 put dup /Width 5 put dup /Height 2 put " +
+		"dup /BitsPerComponent 1 put dup /ImageMatrix [1 0 0 2 0 0] put " +
+		"dup /Decode [0 1 0 1] put dup /ColorSpace /DeviceN put " +
+		"dup /DataSource { n 0 eq { /n 1 def <66> } " +
+		"{ n 1 eq { /n 2 def <40> } " +
+		"{ n 2 eq { /n 3 def <99> } { <> } ifelse } ifelse } ifelse } put image"
+
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute chunked packed DeviceN image: %v", err)
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	wantGreen := []uint8{255, 0, 255, 0, 255}
+	for x, green := range wantGreen {
+		want := color.RGBA{G: green, A: 255}
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != want {
+			t.Errorf("complete packed row pixel (%d,0) = %+v; want %+v", x, got, want)
+		}
+		if got := operations[0].Pixels.RGBAAt(x, 1).A; got != 0 {
+			t.Errorf("incomplete packed row pixel (%d,1) alpha = %d; want transparent", x, got)
+		}
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+}
