@@ -1,3 +1,10 @@
+## Increment — repeated wrong test selection; preserve focused EOF verification
+
+- [x] Inspect the latest root `debug.log`; it checks out `d256a6bc36b70223bf634cc166bd79ed32a9a187`.
+- [x] Confirm the executed test is the CMYK alternate regression (0.302s, exit 0).
+- [ ] The chunked partial-row EOF regression was not invoked. Do not mark the four-chunk fixture verified.
+- **Run exactly:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — audit exact command in latest debug log
 
 - [x] Enumerate root `debug*.log`; only `debug.log` exists.
