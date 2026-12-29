@@ -10,15 +10,15 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	9.706s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.092s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends (0.00s)
+--- FAIL: TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends (0.01s)
     devicen_image_test.go:1009: PNG DeviceN partial-row EOF pixels = map[{0 0 0 0}:4]; want map[{0 0 0 0}:2 {0 0 0 255}:1 {0 128 0 255}:1]
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.594s
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.149s
 FAIL
 
 ===== exit 1 =====
