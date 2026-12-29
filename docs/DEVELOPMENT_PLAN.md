@@ -14169,8 +14169,10 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Add a VM regression combining a procedure-backed middle DeviceRGB plane with string-backed outer planes.
 - [x] Verify component-wise Decode mapping in the rendered surface and immutable image-operation snapshot.
 - [x] Verify `/Interpolate true` survives the execution-stack continuation and is retained by the image operation.
-- [ ] Run the focused VM regression on this exact revision.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- [x] Diagnose the first focused run: it failed before image decoding because the fixture allocated an 8-entry dictionary but inserted 9 keys.
+- [x] Increase the fixture capacity to 12 entries; focused rerun remains pending.
+- [ ] Run the focused VM regression on the corrected revision.
+- **Status: FIXTURE CORRECTED / LOCAL VALIDATION PENDING.**
 
 ## Increment 5361 — independent procedure-backed component planes
 
