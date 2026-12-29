@@ -13974,3 +13974,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] The tester again did not execute the new zero-common-complete-row planar regression.
 - **Status: TWO EXISTING REGRESSIONS PASS / NEW EDGE TEST STILL UNKNOWN.**
 - **Next:** run the exact zero-common-row test; do not substitute the two already passing tests.
+
+
+### Increment 5326 — include zero-common-row case in the stable planar test entry point
+
+- [x] Latest root debug log repeats successful chunky (`0.148s`) and planar unequal-EOF (`0.149s`) test runs.
+- [x] Tester continues to omit the standalone zero-common-row test despite repeated focused instructions.
+- [x] Convert the zero-common-row test body into a helper invoked as a subtest from the existing planar unequal-EOF test. This ensures the established planar test command exercises both cases.
+- [ ] Run the planar parent test and confirm the nested subtest passes.
+- **Status: TEST EXECUTION PATH ADAPTED / VALIDATION PENDING.**
+- **Next:** execute the existing planar test entry point.
