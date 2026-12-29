@@ -14154,3 +14154,11 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused VM malformed-source regression.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
 - **Next:** execute the render early-EOF regression and the VM malformed-source regression on this exact revision; correct implementation defects if exposed.
+
+
+## Increment 5359 — correct boundary regression expectations
+
+- [x] Correct the PDF assertion to account for full-size RGB image samples: the incomplete row is zero-padded in the RGB stream and represented as transparent by the soft mask.
+- [x] Construct the `noaccess` component procedure through an explicit array `put`, ensuring the array retains exactly three component sources.
+- [ ] Re-run the focused render EOF and VM malformed-source tests.
+- **Status: TEST FIXTURES CORRECTED / LOCAL VALIDATION PENDING.**
