@@ -8793,3 +8793,60 @@ func TestImageDictionaryMultipleDataSourcesRejectsMalformedSources(t *testing.T)
 		})
 	}
 }
+
+
+func TestImageDictionaryMultipleDataSourcesPreservesDecodeAndInterpolate(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 8, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /Interpolate true put dup /Decode [1 0 0 1 0 1] put
+dup /DataSource [<00> { <80> } <ff>] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	want := color.RGBA{R: 255, G: 128, B: 255, A: 255}
+	if got := surface.RGBA().RGBAAt(0, 0); got != want {
+		t.Fatalf("surface pixel = %+v; want %+v", got, want)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("image operation Interpolate = false; want true")
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 0); got != want {
+		t.Fatalf("snapshot pixel = %+v; want %+v", got, want)
+	}
+}
