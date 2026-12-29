@@ -7011,6 +7011,66 @@ func TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLater
 	}
 }
 
+
+func TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks(t *testing.T) {
+	// A 5x2 plane at 2 bits per sample needs four bytes. Two one-byte
+	// chunks are accumulated before the procedure returns an empty string.
+	source := "/planarGCount 0 def 5 2 2 [1 0 0 1 0 0] " +
+		"<00000000> " +
+		"{ planarGCount 0 eq { /planarGCount 1 def <ff> } " +
+		"{ planarGCount 1 eq { /planarGCount 2 def <aa> } { () } ifelse } ifelse } " +
+		"<00000000> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
+		t.Fatalf("execute incomplete multi-chunk sub-byte green plane = %v; want ErrRangeCheck", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after incomplete multi-chunk plane = %d; want 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after incomplete multi-chunk plane = %d; want 0", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after incomplete multi-chunk plane = %p; want restored nil entry stack", context.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after incomplete multi-chunk plane = %d; want 0", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 5; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("pixel (%d,%d) after incomplete multi-chunk plane = %+v; want unchanged transparent pixel", x, y, got)
+			}
+		}
+	}
+}
+
 func TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks(t *testing.T) {
 	// Nine literal operands and the colorimage dispatch consume ten steps.
 	// The first procedure literal then runs, and the next one exhausts the
