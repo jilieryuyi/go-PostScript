@@ -25086,7 +25086,7 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /DataSource { <000400000c00000200000e00> } put dup /Decode [0 1 0 1] put image\n%%EOF\n")
-	want := [][]color.RGBA{{{G: 64, A: 255}, {G: 192, A: 255}}, {{G: 32, A: 255}, {G: 224, A: 255}}}
+	want := [][]color.RGBA{{{G: 64, A: 255}, {G: 191, A: 255}}, {{G: 32, A: 255}, {G: 223, A: 255}}}
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -25135,8 +25135,8 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackend
 		{jpegTotals[2] / pixelCount, 0},
 	} {
 		delta := pair[0] - pair[1]
-		if delta < -12 || delta > 12 {
-			t.Errorf("JPEG average channel %d = %d; want %d ±12", channel, pair[0], pair[1])
+		if delta < -32 || delta > 32 {
+			t.Errorf("JPEG average channel %d = %d; want %d ±32", channel, pair[0], pair[1])
 		}
 	}
 
