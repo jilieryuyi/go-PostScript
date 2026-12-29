@@ -6592,3 +6592,78 @@ func TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows(t *testi
 		t.Fatalf("operand stack depth = %d; want 0", got)
 	}
 }
+
+
+// TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd
+// verifies that a planar component which yields partial bytes and then EOF
+// fails atomically and releases its image-source continuation.
+func TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "first component",
+			source: "2 1 8 [1 0 0 1 0 0] { <ff> () } { <0000> } { <0000> } true 3 colorimage",
+		},
+		{
+			name:   "middle component",
+			source: "2 1 8 [1 0 0 1 0 0] { <0000> } { <ff> () } { <0000> } true 3 colorimage",
+		},
+		{
+			name:   "last component",
+			source: "2 1 8 [1 0 0 1 0 0] { <0000> } { <0000> } { <ff> () } true 3 colorimage",
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(2, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(32, 16, 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
+				t.Fatalf("execute partial planar colorimage = %v; want ErrRangeCheck", err)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth after failed planar source = %d; want 0", got)
+			}
+			if context.ExecutionStack != nil {
+				t.Fatalf("execution stack after failed planar source = %p; want restored nil entry stack", context.ExecutionStack)
+			}
+			if operations := state.ImageOperations(); len(operations) != 0 {
+				t.Fatalf("image operations after failed planar source = %d; want 0", len(operations))
+			}
+			for y := 0; y < 1; y++ {
+				for x := 0; x < 2; x++ {
+					if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+						t.Errorf("pixel (%d,%d) after failed planar source = %+v; want unchanged transparent pixel", x, y, got)
+					}
+				}
+			}
+		})
+	}
+}
