@@ -5,19 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   c10947956..3151cff7c  main       -> origin/main
-Updating c10947956..3151cff7c
-Fast-forward
- DEVELOPMENT_LOG.md                                 | 9 +++++++++
- DEVELOPMENT_PLAN.md                                | 9 +++++++++
- DEVELOPMENT_STATUS.md                              | 9 +++++++++
- render/colorimage_planar_12bit_partial_row_test.go | 4 ++--
- 4 files changed, 29 insertions(+), 2 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedureNonStringContinuationPreservesStacks|TestColorImageOperatorPlanar12BitProcedureUndefinedNameRestoresStacks|TestColorImageOperatorPlanar12BitProcedureChunksDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.649s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.271s
 
 ===== exit 0 =====
