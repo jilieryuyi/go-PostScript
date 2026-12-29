@@ -1343,3 +1343,14 @@
 - [ ] Run the focused planar parent test to validate consistent rejection.
 - **Status: PROCEDURE EOF BEHAVIOR VERIFIED / UNDERSIZED STRING VALIDATION REGRESSION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — planar short-string rejection verified; middle string-plane ordering added
+
+- [x] Latest root `debug.log` confirms the focused planar parent test passed (`render 2.339s`, exit 0).
+- [x] The short planar string-source regression passed for PNG, JPEG, SVG, and PDF: each backend rejects the undersized component string with the expected VM error.
+- [x] Add a valid 12-bit planar mixed-source permutation with procedure-backed red and blue planes and a string-backed green plane in the middle.
+- [x] Use distinct per-channel samples and chunked procedure output to assert channel ordering and all four pixels across backends.
+- [ ] Run the focused planar parent test to validate the middle-string permutation.
+- **Status: SHORT-STRING VALIDATION VERIFIED / MIDDLE STRING-PLANE MIXED SOURCE PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
