@@ -1,3 +1,13 @@
+## Increment 5444 — 12-bit planar procedure premature EOF
+
+- [x] Verify Increment 5443's unequal-chunk render regression across PNG, JPEG, SVG, and PDF from root `debug.log` (render, 0.623s).
+- [x] Verify Increment 5443's 12-bit planar one-byte procedure-source VM regression from root `debug.log` (vm, 0.519s).
+- [x] Add VM regression cases where a 12-bit planar procedure returns a partial component plane and then EOF in the red, green, and blue positions.
+- [x] Assert `ErrRangeCheck`, unchanged transparent surface, no image-operation record, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused regression on the committed revision and inspect root `debug*.log`.
+- **Status: INCREMENT 5443 VERIFIED; INCREMENT 5444 REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks$' -count=1 -timeout=60s`; diagnose any mismatch before changing production code.
+
 ## Increment 5441 — chunky 12-bit procedure-source premature end
 
 - [x] Add a 3×2 chunky 12-bit RGB EPS regression whose procedure returns one complete packed scanline and then an empty string.
