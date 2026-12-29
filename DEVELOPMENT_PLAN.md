@@ -1,3 +1,13 @@
+## Increment 5447 — planar 12-bit procedure execution-error cleanup
+
+- [x] Review root `debug.log`: Increment 5444 and 5445 focused EOF tests passed in `vm` (3.180s, exit code 0).
+- [x] Confirm Increment 5446's non-string continuation test is absent from the supplied log; retain its validation as pending.
+- [x] Add a table-driven VM regression for execution errors after a partial 12-bit planar component chunk in red, green, and blue positions.
+- [x] Assert undefined-name error propagation, no partial image paint/operation, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run Increment 5446 and 5447 focused regressions on the committed revision and inspect root `debug*.log`.
+- **Status: INCREMENT 5444/5445 VERIFIED; INCREMENT 5446/5447 COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks|TestColorImageOperatorPlanar12BitProcedureExecutionErrorAfterPartialChunkRestoresStacks)$' -count=1 -timeout=60s`.
+
 ## Increment 5446 — planar 12-bit non-string procedure continuation
 
 - [x] Verify Increment 5444's partial-plane premature-EOF regression from root `debug.log`.
