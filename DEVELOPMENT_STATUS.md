@@ -1333,3 +1333,13 @@
 - [ ] Run the focused planar parent test to validate partial string-plane EOF.
 - **Status: MIXED COMPLETE-STRING/PROCEDURE CASE VERIFIED / PARTIAL STRING-PLANE EOF PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — short planar string source behavior clarified
+
+- [x] Latest root `debug.log` shows the partial-string-plane experiment fails intentionally at VM validation: a string-backed colorimage component shorter than the packed image data is rejected before rasterization.
+- [x] Do not treat string exhaustion as procedure EOF; these source types have different contracts.
+- [x] Replace the invalid transparency expectation with a cross-backend regression asserting that PNG/JPEG/SVG/PDF all reject the undersized planar string source with the specific colorimage component-string error.
+- [ ] Run the focused planar parent test to validate consistent rejection.
+- **Status: PROCEDURE EOF BEHAVIOR VERIFIED / UNDERSIZED STRING VALIDATION REGRESSION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
