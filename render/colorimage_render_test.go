@@ -1579,6 +1579,24 @@ func TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBacke
 			if got := jpegImage.Bounds().Size(); got.X != width || got.Y != height {
 				t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
 			}
+			var actualRGB [3]int
+			var expectedRGB [3]int
+			for index, expected := range want {
+				x, y := index%width, index/width
+				actual := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+				actualRGB[0] += int(actual.R)
+				actualRGB[1] += int(actual.G)
+				actualRGB[2] += int(actual.B)
+				expectedRGB[0] += int(expected.R)
+				expectedRGB[1] += int(expected.G)
+				expectedRGB[2] += int(expected.B)
+			}
+			for channel := range actualRGB {
+				if delta := absInt(actualRGB[channel]/len(want) - expectedRGB[channel]/len(want)); delta > 55 {
+					t.Fatalf("JPEG channel %d average = %d; want approximately %d (delta %d)",
+						channel, actualRGB[channel]/len(want), expectedRGB[channel]/len(want), delta)
+				}
+			}
 
 			var svgOutput bytes.Buffer
 			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
@@ -1619,6 +1637,9 @@ func TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBacke
 			}
 			if !bytes.Equal(rgbStreams[0], expectedRGB) {
 				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
+			}
+			if bytes.Contains(pdfOutput.Bytes(), []byte("/SMask")) {
+				t.Fatal("PDF unexpectedly contains a soft mask for fully opaque mixed-source pixels")
 			}
 		})
 	}
