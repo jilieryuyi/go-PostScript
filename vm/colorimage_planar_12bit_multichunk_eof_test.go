@@ -1,7 +1,6 @@
 package vm
 
 import (
-	"errors"
 	"image/color"
 	"testing"
 
@@ -95,12 +94,20 @@ func TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF(t 
 					t.Errorf("image snapshot partial-row pixel (%d,1) = %+v; want transparent", x, got)
 				}
 			}
+			painted := 0
 			for y := 0; y < 2; y++ {
 				for x := 0; x < 2; x++ {
-					if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
-						t.Errorf("pixel (%d,%d) after near-complete 12-bit %s plane = %+v; want partial image pixels", x, y, tc.name, got)
+					got := surface.RGBA().RGBAAt(x, y)
+					if got.A != 0 {
+						painted++
+						if got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+							t.Errorf("pixel (%d,%d) after near-complete 12-bit %s plane = %+v; want opaque white", x, y, tc.name, got)
+						}
 					}
 				}
+			}
+			if painted != 2 {
+				t.Errorf("painted pixels after near-complete 12-bit %s plane = %d; want exactly one complete row (2 pixels)", tc.name, painted)
 			}
 		})
 	}
