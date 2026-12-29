@@ -6,16 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d22d313a5..3fa031d51  main       -> origin/main
-Updating d22d313a5..3fa031d51
+   a5bc4dce6..aceeb9643  main       -> origin/main
+Updating a5bc4dce6..aceeb9643
 Fast-forward
- DEVELOPMENT_PLAN.md          | 9 +++++++++
- vm/graphics_operator_test.go | 2 +-
- 2 files changed, 10 insertions(+), 1 deletion(-)
+ DEVELOPMENT_PLAN.md          | 11 +++++
+ vm/graphics_operator_test.go | 97 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 108 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourceAppliesDecodeAcrossChunks|TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.370s
+ok  	github.com/jilieryuyi/go-PostScript/vm	4.070s
 
 ===== exit 0 =====
