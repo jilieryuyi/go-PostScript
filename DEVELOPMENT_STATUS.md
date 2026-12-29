@@ -187,3 +187,14 @@
   ```bash
   go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
   ```
+
+
+## Increment 5441 validation update
+
+- Latest root `debug.log` ran both focused tests. Render passed (`render 0.217s`). VM failed only on pixel row placement: actual RGB row was at y=1, while the test expected y=0; the transparent row was correspondingly reversed.
+- Corrected the VM regression's expected surface/snapshot row order in commit `eca3e9cb3b7061be239d220d51b38a9b7af65b7c`. This follows the VM surface's device-space orientation; no production code changed.
+- The render test is verified. The corrected VM test and its stack-restoration assertions remain **LOCAL VALIDATION PENDING**.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
