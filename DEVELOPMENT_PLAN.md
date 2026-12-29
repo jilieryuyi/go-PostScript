@@ -1,3 +1,13 @@
+## Increment 5448 — planar 12-bit procedure temporary-operand cleanup
+
+- [x] Review the latest root `debug.log`; confirm the logged 5444/5445 EOF tests pass and 5446/5447 are absent.
+- [x] Inspect `resumeImageSource`: it pops the returned string and truncates temporary operands back to the saved `imageOperandDepth` before validating/continuing the source.
+- [x] Add a VM regression for all three planar component procedures, each returning two chunks with a temporary integer below the returned string on every invocation.
+- [x] Assert successful completion, opaque-white output, one image-operation record, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the Increment 5446, 5447, and 5448 focused regressions on the current main checkout; inspect root `debug*.log`.
+- **Status: INCREMENT 5448 COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks|TestColorImageOperatorPlanar12BitProcedureExecutionErrorAfterPartialChunkRestoresStacks|TestColorImageOperatorPlanar12BitProcedureChunksDiscardTemporaryOperands)$' -count=1 -timeout=60s`.
+
 ## Increment 5447 — planar 12-bit procedure execution-error cleanup
 
 - [x] Review root `debug.log`: Increment 5444 and 5445 focused EOF tests passed in `vm` (3.180s, exit code 0).
