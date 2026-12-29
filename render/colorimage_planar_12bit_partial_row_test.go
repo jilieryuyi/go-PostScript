@@ -62,7 +62,7 @@ func TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends(t 
 %d %d %d [1 0 0 -1 0 %d] %s %s %s true 3 colorimage
 %%%%EOF
 `, width, height, strings.Join(procedures, "\n"), width, height, bits, height,
-		procedureSource(channels[0]), procedureSource(channels[1]), procedureSource(channels[2])))
+		procedures[0], procedures[1], procedures[2]))
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(eps, &pngOutput, Options{}); err != nil {
@@ -128,6 +128,3 @@ func TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends(t 
 	}
 }
 
-func procedureSource(name string) string {
-	return fmt.Sprintf("{ %sSent { <> } { /%sSent true def <%s> } ifelse }", name, name, "")
-}
