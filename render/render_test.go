@@ -25253,25 +25253,26 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcros
 	if decodedJPEG.Bounds().Dx() != len(want[0]) || decodedJPEG.Bounds().Dy() != len(want) {
 		t.Fatalf("JPEG bounds = %v; want %dx%d", decodedJPEG.Bounds(), len(want[0]), len(want))
 	}
-	var jpegTotals [3]int
+	var jpegTotals, expectedTotals [3]int
 	pixelCount := 0
 	for y, row := range want {
-		for x := range row {
+		for x, expected := range row {
 			got := color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA)
 			jpegTotals[0] += int(got.R)
 			jpegTotals[1] += int(got.G)
 			jpegTotals[2] += int(got.B)
+			expectedTotals[0] += int(expected.R)
+			expectedTotals[1] += int(expected.G)
+			expectedTotals[2] += int(expected.B)
 			pixelCount++
 		}
 	}
-	for channel, pair := range [][2]int{
-		{jpegTotals[0] / pixelCount, 0},
-		{jpegTotals[1] / pixelCount, 128},
-		{jpegTotals[2] / pixelCount, 0},
-	} {
-		delta := pair[0] - pair[1]
+	for channel := range jpegTotals {
+		actualAverage := jpegTotals[channel] / pixelCount
+		expectedAverage := expectedTotals[channel] / pixelCount
+		delta := actualAverage - expectedAverage
 		if delta < -32 || delta > 32 {
-			t.Errorf("JPEG average channel %d = %d; want %d ±32", channel, pair[0], pair[1])
+			t.Errorf("JPEG average channel %d = %d; want %d ±32", channel, actualAverage, expectedAverage)
 		}
 	}
 
