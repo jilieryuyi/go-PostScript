@@ -20518,3 +20518,11 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: `e61f1fb8897b3cf1d0451fd49262458befde431d`.
 - Focused local validation is pending; no pass is claimed.
 - **Next:** run the focused single-byte planar 12-bit regression and inspect root `debug*.log`.
+
+## 2026-12-30 — Increment 5441: chunky 12-bit procedure EOF cleanup
+
+- Added a cross-backend render regression for premature EOF after one complete chunky 12-bit RGB scanline, checking exact PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decode/dimensions.
+- Added a VM regression checking the retained scanline, transparent missing scanline, image-operation snapshot, and operand/interpreter/context execution-stack restoration.
+- The latest root `debug.log` reruns only Increment 5440's partition-matrix test (render, 0.243s); it does not run the two Increment 5441 tests. Its checkout is `d32709ba`, while remote `main` is `58e8ad6a`.
+- Increment 5441 remains **LOCAL VALIDATION PENDING**; no test pass is claimed.
+- **Next:** run the focused render + VM command in `DEVELOPMENT_STATUS.md` against the current checkout.
