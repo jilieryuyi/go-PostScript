@@ -14145,3 +14145,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused VM malformed-source regression.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
 - **Next:** validate Increment 5356 and 5357 using focused Go test commands.
+
+
+## Increment 5358 — inaccessible and undersized ImageType 1 sources
+
+- [x] Extend the malformed-source VM table with a component string shorter than its packed plane and a `noaccess` component procedure.
+- [x] Assert PostScript `rangecheck` and `invalidaccess` respectively, with no image operation recorded.
+- [ ] Run the focused VM malformed-source regression.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** execute the render early-EOF regression and the VM malformed-source regression on this exact revision; correct implementation defects if exposed.
