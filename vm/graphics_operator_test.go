@@ -5827,3 +5827,74 @@ func TestImageProcedureSourceFailuresDiscardTemporaryOperands(t *testing.T) {
 		})
 	}
 }
+
+// TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands
+// verifies that failed image-source procedures restore the caller's stacks
+// without recording a partial image for imagemask and DeviceN image paths.
+func TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "imagemask",
+			source: "1 1 true [1 0 0 1 0 0] { 99 } imagemask",
+		},
+		{
+			name: "DeviceN image dictionary",
+			source: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+				"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /ColorSpace /DeviceN put dup /DataSource { 99 } put image",
+		},
+	}
+
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(64, 16, 512)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); !errors.Is(err, ErrTypeCheck) {
+				t.Fatalf("execute failing %s source = %v; want %v", tc.name, err, ErrTypeCheck)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth after failed source = %d; want 0", got)
+			}
+			if context.ExecutionStack != nil {
+				t.Fatalf("execution stack after failed source = %p; want restored nil entry stack", context.ExecutionStack)
+			}
+			if operations := state.ImageOperations(); len(operations) != 0 {
+				t.Fatalf("image operations after failed source = %d; want 0", len(operations))
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+				t.Fatalf("pixel after failed source = %+v; want unchanged transparent pixel", got)
+			}
+		})
+	}
+}
+
