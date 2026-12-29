@@ -14171,3 +14171,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Verify `/Interpolate true` survives the execution-stack continuation and is retained by the image operation.
 - [ ] Run the focused VM regression on this exact revision.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+
+## Increment 5361 — independent procedure-backed component planes
+
+- [x] Add an ImageType 1 DeviceRGB regression with all three component sources supplied by separate procedures.
+- [x] Make each procedure return two one-byte chunks for a two-row image, exercising independent continuation and row assembly for every plane.
+- [x] Assert exact RGB pixels in both the painted surface and immutable image-operation snapshot, and verify operand-stack cleanup.
+- [ ] Run the focused VM regressions for Increments 5360 and 5361 on this exact revision.
+- **Status: REGRESSIONS ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** run both focused VM tests; investigate any continuation, sample-interleaving, Decode, or Interpolate failure before extending the boundary matrix.
