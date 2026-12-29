@@ -7810,3 +7810,14 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Code commit: c12e267be425eadbdfad375ebb791f87aa8504ca.
 - **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.** No post-fix test pass is claimed.
 - **Next:** Run the focused CMYK empty-first-chunk and complete-row tests with related DeviceRGB and DeviceN empty-first-chunk cases.
+
+
+## Increment 5394 — empty procedure-backed imagemask
+
+- Latest root debug.log confirms the Increment 5393 CMYK fix: complete-row premature-end passed (3.831s) and empty-first-chunk passed (0.449s).
+- Fixed graphics.State.drawImageMaskWithColorPartial to continue after zero complete rows so it records a full-size transparent mask snapshot and operation.
+- Added TestImageMaskProcedureDataSourceEmptyFirstChunkRecordsTransparentOperation. Updated the existing DeviceGray empty-source test to expect the same single transparent operation as the CMYK path.
+- Production commit: 6a4fe6fa04118d062d197b61555a784896471ef2.
+- Test commit: a3ec0d527fcb99110624e80cf6cdcebafa5106be.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.** No post-commit test pass is claimed.
+- **Next:** Run focused mask and gray/RGB/DeviceN/CMYK empty-source and premature-end regressions, then continue planar colorimage source termination and cleanup.
