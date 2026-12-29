@@ -13946,3 +13946,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Execute the exact planar 12-bit unequal-procedure EOF test independently.
 - **Status: CHUNKY VERIFIED / PLANAR TEST NOT YET RUN.**
 - **Next:** obtain a log containing `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`.
+
+
+### Increment 5323 — verify both RGB EOF cases and add zero-common-row boundary
+
+- [x] Latest root debug log confirms chunky 12-bit procedure EOF test passed (`0.170s`).
+- [x] Latest root debug log confirms planar 12-bit unequal procedure EOF test passed (`0.214s`).
+- [x] Add a planar case where one component has a full row but other components stop before completing it; the intersection of complete scanlines must be empty.
+- [ ] Execute the new focused test and inspect the root debug log before marking it verified.
+- **Status: CHUNKY + UNEQUAL PLANAR EOF VERIFIED / ZERO-COMMON-ROW EDGE PENDING.**
+- **Next:** validate `TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends` across all four output backends.
