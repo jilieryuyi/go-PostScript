@@ -6,10 +6,10 @@ import (
 	"encoding/xml"
 	"fmt"
 	"image"
-	"strings"
 	"image/color"
 	"image/jpeg"
 	"image/png"
+	"strings"
 	"testing"
 )
 
