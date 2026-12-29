@@ -45,3 +45,12 @@
 - [ ] Re-run the focused cross-backend regression after correcting SVG expectations.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s`.
 - **Status: SVG EMBEDDED-RASTER ROW EXPECTATIONS CORRECTED / VALIDATION PENDING.**
+
+
+## 2026-12-30 — cross-backend 12-bit grayscale regression verified
+
+- [x] Read the latest repository-root `debug.log` from commit `531d3a3b4ba082860054c05b4aee5c2f0b1aa9ca`.
+- [x] Confirm the local checkout pulled the SVG embedded-raster expectation correction at `bb83f7d91f7e9310a8298c1d8773ef4500019533`.
+- [x] Confirm `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s` passed (`render 2.642s`, exit code 0).
+- [x] Verify the regression now checks ordered grayscale values and alpha for PNG, JPEG, and SVG, plus PDF grayscale samples and soft-mask alpha, for both complete string data and procedure EOF with a partial trailing row.
+- **Status: LEVEL 1 12-BIT GRAYSCALE IMAGE CROSS-BACKEND REGRESSION VERIFIED.**
