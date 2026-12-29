@@ -20339,3 +20339,14 @@ The initial inventory note overstated the object package production-file count. 
 - Test commits: `9fa6d7775103a9a1799a721e18d32044d2537cc6` (initial test) and `448d897a50d74c5634c64975a5e3dd00ef2197d9` (corrected packed-row fixtures).
 - Local validation of Increment 5427 is pending; only Increment 5426 is validated by the latest log.
 - **Next:** run `TestRenderEPSPlanarColorImageSubByteChunkedMixedSourcesAcrossBackends`; inspect the new log before proceeding.
+
+
+## 2026-12-29 — Increment 5428: all planar component sources chunked
+
+- Read the root `debug.log`: Increment 5427's sub-byte chunked mixed-source render regression passed across PNG, JPEG, SVG, and PDF checks in 1.086s. The Increment 5426 focused regression also passed in 2.866s.
+- Added `TestRenderEPSPlanarColorImageAllChunkedProcedureSourcesAcrossBackends`. All three planar RGB sources are procedures, and each procedure invocation returns one byte. This verifies that the VM accumulates each plane completely and advances through the three source continuations in order.
+- The 3×2 8-bit EPS fixture uses distinct constant component values. Exact decoded pixels are asserted for PNG and SVG's embedded PNG; the PDF DeviceRGB stream is checked byte-for-byte; JPEG decoding and dimensions are checked.
+- Test commit: `8f3c77ea49edd1fe23e11e7a748572743d13349b`.
+- Local validation of Increment 5428 is pending; no pass is claimed.
+- **Next:** run the focused all-three-procedure-source regression and inspect the new root `debug*.log`.
+
