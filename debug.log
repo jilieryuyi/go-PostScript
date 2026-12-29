@@ -6,17 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   16ffc24a4..0ee78750a  main       -> origin/main
-Updating 16ffc24a4..0ee78750a
+   0684f8aa5..15f903b5e  main       -> origin/main
+Updating 0684f8aa5..15f903b5e
 Fast-forward
- DEVELOPMENT_STATUS.md            |  11 +
- docs/DEVELOPMENT_PLAN.md         |  11 +
- render/colorimage_render_test.go | 456 +++++++++++++++++++++++++++++++++++++++
- 3 files changed, 478 insertions(+)
+ DEVELOPMENT_STATUS.md            | 11 +++++++++++
+ docs/DEVELOPMENT_PLAN.md         | 10 ++++++++++
+ render/colorimage_render_test.go | 21 +++++++++++++++++++++
+ 3 files changed, 42 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.619s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends$' -count=1 -timeout=60s =====
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\colorimage_render_test.go:1634:16: no new variables on left side of :=
+render\colorimage_render_test.go:1634:19: cannot use make([]byte, 0, len(want) * 3) (value of type []byte) as [3]int value in assignment
+render\colorimage_render_test.go:1636:26: invalid append: argument must be a slice; have expectedRGB (variable of type [3]int)
+render\colorimage_render_test.go:1638:35: cannot use expectedRGB (variable of type [3]int) as []byte value in argument to bytes.Equal
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
