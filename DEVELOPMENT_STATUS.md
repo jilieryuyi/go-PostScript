@@ -1,3 +1,12 @@
+## 2026-12-30 — DeviceN multi-pixel 12-bit regression exact-head validation
+
+- [x] Re-read the repository-root `debug.log` from `main`. Its focused DeviceN run still expects the pre-correction 8-bit values 192 and 224; its test checkout predates the expected-value correction.
+- [x] Inspect commit `c9a9673514125ddea1a63cea1db31acf66f14c4a`: the committed test expectation now uses 191 and 223, derived from 12-bit normalization by 4095, and the tiny JPEG fixture allows the documented chroma-subsampling tolerance.
+- [x] Confirm the corrected regression exercises exact PNG pixels, decoded JPEG dimensions/average channels, embedded SVG PNG pixels, and PDF DeviceRGB samples.
+- [ ] Validate the corrected test against the current `main`; the root log cannot validate this revision because it contains the old expectations.
+- **Status: STALE DEBUG LOG IDENTIFIED / CORRECTED CROSS-BACKEND REGRESSION AWAITS EXACT-HEAD LOCAL VALIDATION.** No pass is inferred from the stale log.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN 12-bit expected quantization corrected
 
 - [x] Correct expected PNG/SVG/PDF values to 191 and 223 based on 12-bit normalization by 4095.
