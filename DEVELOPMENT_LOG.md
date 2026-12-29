@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5403: planar colorimage continuation budget cleanup
+
+- Read root debug.log: it pulled commit 5fbc42e9 and reports the Increment 5402 bounded execution-stack admission test plus the adjacent planar failure/mixed-source tests passing (ok .../vm 3.408s).
+- Audited Execute: the existing deferred cleanup scans pending execution markers when a procedure object fails, and removes continuation-owned operands to the saved caller boundary. Added a regression to protect this budget-exhaustion path after a procedure literal has already executed.
+- The new test uses an 11-step budget and asserts exact step accounting, ErrExecutionLimit, operand and execution stack cleanup, context stack restoration, and no raster/image side effects.
+- No local result for Increment 5403 is available yet; the new test remains pending.
+- **Next:** Run the focused budget cleanup test with planar continuation regressions, then cover context cancellation after scheduling.
+
 ## 2026-12-29 — Increment 5402: planar colorimage execution-stack admission
 
 - The latest root `debug.log` confirms Increment 5401's six malformed-result and execution-error cases pass, together with mixed-source, premature-end, and partial-plane tests (`ok github.com/jilieryuyi/go-PostScript/vm 3.451s`).

@@ -1,3 +1,11 @@
+## Increment 5403 — planar colorimage continuation budget cleanup
+
+- Added a bounded-budget VM regression that exhausts execution after the first procedure object has run but before the pending image-source continuation resumes.
+- Assertions cover ErrExecutionLimit at exactly 11 steps, removal of procedure temporaries to the caller operand boundary, execution-stack clearing, restoration of the context execution-stack pointer, and no image operation or pixel mutation.
+- The root debug.log validates Increment 5402 only; this new regression is pending local Go execution.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Run the focused budget cleanup regression with planar admission and malformed-source cleanup tests, then add cancellation coverage.
+
 ## Increment 5402 — planar colorimage execution-stack admission
 
 - Reviewed `scheduleImageSource` and `pushExecutionObjects`: the marker plus procedure body is capacity-checked before mutation; source operands are consumed only after successful scheduling.

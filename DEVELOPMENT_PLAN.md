@@ -1,3 +1,12 @@
+## Increment 5403 — planar colorimage continuation budget cleanup
+
+- [x] Read the latest root debug.log: after pulling commit 5fbc42e9, the Increment 5402 execution-stack admission regression and adjacent planar failure/mixed-source tests pass (vm, 3.408s).
+- [x] Inspect Execute cancellation and budget paths: after a source procedure has been admitted, an execution-budget failure can occur while its image-source marker remains pending and procedure temporaries are on the operand stack; deferred cleanup is responsible for restoring the marker's caller operand boundary.
+- [x] Add a focused regression with an 11-step budget: the nine literal operands and colorimage dispatch consume ten steps, the first procedure literal executes, and the next procedure object exhausts the budget. Assert ErrExecutionLimit, exact step count, operand/execution stack cleanup, context stack restoration, no image operation, and unchanged pixels.
+- [ ] Run the new budget-cleanup regression with the existing planar admission and malformed-source cases.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** The new budget test has not been executed.
+- **Next:** Validate the budget cleanup case, then cover cancellation between scheduled procedure objects and audit continuation cleanup on execution-stack interruptions.
+
 ## Increment 5402 — planar colorimage execution-stack admission
 
 - [x] Read the latest root `debug.log`: the six malformed-result and execution-error cases from Increment 5401 pass with the mixed-source, premature-end, and partial-plane regressions (`vm`, 3.451s).

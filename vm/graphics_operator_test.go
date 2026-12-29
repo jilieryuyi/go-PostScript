@@ -6870,3 +6870,63 @@ func TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureE
 		})
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks(t *testing.T) {
+	// Nine literal operands and the colorimage dispatch consume ten steps.
+	// The first procedure literal then runs, and the next one exhausts the
+	// budget while the image-source continuation marker is still pending.
+	source := "1 1 8 [1 0 0 1 0 0] { 123 456 0 0 0 0 0 0 0 0 } <00> <00> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 10 {
+		t.Fatalf("top-level program object count = %d; want 10", got)
+	}
+
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 11)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); !errors.Is(err, ErrExecutionLimit) {
+		t.Fatalf("execute budget-limited planar source procedure = %v; want ErrExecutionLimit", err)
+	}
+	if got := context.Steps(); got != 11 {
+		t.Fatalf("execution steps = %d; want 11 (first procedure object admitted)", got)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after aborted continuation = %d; want caller boundary 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after aborted continuation = %d; want 0", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", context.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after aborted continuation = %d; want 0", len(operations))
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel after aborted continuation = %+v; want unchanged transparent pixel", got)
+	}
+}
+
