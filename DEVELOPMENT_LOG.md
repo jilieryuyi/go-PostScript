@@ -1,3 +1,9 @@
+## Current continuation — Increment 5437 validation
+
+- Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed (render, 0.231s).
+- All six nontrivial combinations of direct-string and one-byte procedure sources across the three planar 12-bit components passed exact PNG pixel and PDF DeviceRGB sample checks.
+- Increment 5437 is verified for the asserted backends; follow-up will broaden the same mixed-source matrix to SVG and JPEG.
+
 
 ## 2026-12-29 — Increment 5437: mixed 12-bit planar data sources
 
