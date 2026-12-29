@@ -1,3 +1,12 @@
+## Current continuation — Increment 5450
+
+- Latest root `debug.log` executed Increment 5449's focused render regression and it failed immediately: `RenderPNG: render: execute PostScript: premature end of multiple image data sources is not supported` (exit code 1).
+- Root cause: the planar `colorimage` continuation rejected EOF from any component procedure instead of finalizing the planes and preserving only scanlines complete in all three byte-aligned component streams.
+- Implemented shared EOF tracking in the image continuation. After all procedure-backed planes have been consumed, the renderer computes the minimum complete plane-row count, trims every plane to that boundary, interleaves only those rows, and routes the result through the existing partial-image renderer. A zero-complete-row result remains a valid transparent partial image.
+- Code commits: `c0b5da15094709a957e2dc2f1f5ff6d940f2f192` (`vm/execution.go`) and `4dc2ecd2a425bdd8492b3c70f9124899740cfdf0` (`vm/graphics_operator.go`).
+- **Validation pending:** the focused cross-backend render regression has not yet been rerun against these changes.
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5449
 
 - Read the latest root `debug.log` at commit `2a8d25ed5077f388da54cc34e38df16f580349d0`. The log reports `git pull` already up to date, then runs only three older `./vm` tests; they pass (0.162s, exit code 0).
