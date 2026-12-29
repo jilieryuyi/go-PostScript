@@ -7077,3 +7077,65 @@ func TestColorImageOperatorPlanarProcedureCancellationAfterChunkConsumptionResto
 		t.Fatalf("pixel after cancelled partial continuation = %+v; want unchanged transparent pixel", got)
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureCancellationBetweenComponentSourcesRestoresStacks(t *testing.T) {
+	// The first procedure supplies the complete red plane. Its continuation
+	// stores that plane and schedules the green procedure; cancellation must
+	// stop execution before the second component source can run.
+	source := "1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } <00> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 9 {
+		t.Fatalf("top-level program object count = %d; want 9", got)
+	}
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(32, 16, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Execute checks once on entry and once before each top-level object.
+	// The first source literal runs at check 11, its continuation switches
+	// to the second source at check 12, and check 13 cancels before it runs.
+	cancelContext := newCancelAfterContextErrCalls(13)
+	if err := interpreter.ExecuteWithOptions(program, ExecuteOptions{Context: cancelContext}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("execute cancelled between planar component sources = %v; want context.Canceled", err)
+	}
+	if got := cancelContext.calls; got != 13 {
+		t.Fatalf("context cancellation checks = %d; want 13 (after first plane completion and second source scheduling)", got)
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after cancelled plane transition = %d; want caller boundary 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("execution stack after cancelled plane transition = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after cancelled plane transition = %d; want 0", len(operations))
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel after cancelled plane transition = %+v; want unchanged transparent pixel", got)
+	}
+}

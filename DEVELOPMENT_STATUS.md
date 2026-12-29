@@ -1,3 +1,11 @@
+## Increment 5406 — planar colorimage cancellation between component sources
+
+- Added a regression where the first planar procedure completes its component plane and the continuation schedules the second procedure-backed component source. Cancellation is injected before that second source executes.
+- Assertions cover the precise cancellation boundary, operand/execution stack cleanup, context stack restoration, and absence of image operations or pixel changes.
+- Root debug.log is stale (pulls 9b5c0976 rather than current HEAD 1035cf76) and its test command omits the Increment 5403–5406 interruption tests. All four require focused local validation.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Validate all interruption regressions, then test multi-chunk procedure-backed planes across component transitions.
+
 ## Increment 5405 — planar colorimage cancellation after chunk consumption
 
 - Added a deterministic one-byte chunk regression for a three-byte planar source procedure. The continuation consumes and retains the first byte, schedules the source again, and cancellation occurs at the next procedure-object boundary before the second invocation.

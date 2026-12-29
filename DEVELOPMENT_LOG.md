@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5406: planar colorimage cancellation between component sources
+
+- Rechecked root debug.log: it pulls 9b5c0976, while current HEAD is 1035cf76. Its passing VM command covers only four earlier planar admission/failure/mixed-source tests and omits Increment 5403–5405.
+- Added a deterministic cancellation case in the multi-source continuation: the first procedure completes the red plane, the continuation retains that plane and schedules the green procedure, and cancellation is observed before the green procedure executes.
+- Assertions cover exact cancellation placement, caller operand depth, execution-stack cleanup, context execution-stack restoration, and no image/raster side effects.
+- Increment 5403–5406 remain pending local Go validation.
+- **Next:** Run the focused interruption suite, then cover short chunks across multiple procedure-backed planes.
+
 ## 2026-12-29 — Increment 5405: planar colorimage cancellation after chunk consumption
 
 - Re-read the root debug.log. It pulls 9b5c0976 but its test command includes only the older four planar admission/failure/mixed-source tests; it does not run the Increment 5403 budget test or Increment 5404 cancellation test.

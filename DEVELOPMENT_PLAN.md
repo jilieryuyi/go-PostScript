@@ -1,3 +1,11 @@
+## Increment 5406 — planar colorimage cancellation between component sources
+
+- [x] Add a deterministic mixed-source planar case: the first procedure returns a complete plane, the continuation stores it and schedules the next procedure source, and cancellation occurs before that next source executes.
+- [x] Assert the exact cancellation boundary, caller operand depth, empty execution stack, restored context execution-stack pointer, and no image/raster side effects.
+- [ ] Run the focused Increment 5403–5406 interruption regressions and planar admission/failure cases locally.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** The current root debug.log is stale: it pulls 9b5c0976, not current HEAD 1035cf76, and omits all four interruption regressions.
+- **Next:** Validate the interruption suite, then exercise multiple procedure-backed planes with short chunks and verify completed-plane retention across the next source transition.
+
 ## Increment 5405 — planar colorimage cancellation after chunk consumption
 
 - [x] Inspect the image-source continuation: a non-empty short result is appended to the continuation buffer, then the procedure is scheduled again while the continuation retains the partial bytes.
