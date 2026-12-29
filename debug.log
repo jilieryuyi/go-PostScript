@@ -6,16 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   85ed3ab5d..c78956e4e  main       -> origin/main
-Updating 85ed3ab5d..c78956e4e
+   d74973e08..08d6f9b11  main       -> origin/main
+Updating d74973e08..08d6f9b11
 Fast-forward
- DEVELOPMENT_PLAN.md          | 10 ++++++++++
- vm/graphics_operator_test.go |  4 ++--
- 2 files changed, 12 insertions(+), 2 deletions(-)
+ DEVELOPMENT_PLAN.md          | 12 ++++++++
+ vm/graphics_operator_test.go | 71 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 83 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageDictionaryDeviceCMYKProcedureSourceAppliesDecodeAcrossRows|TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRows|TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows|TestColorImageOperatorPlanarProcedureSourcesPreservePackedRowAlignment|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.640s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.894s
 
 ===== exit 0 =====
