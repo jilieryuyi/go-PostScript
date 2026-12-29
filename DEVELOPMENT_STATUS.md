@@ -1,12 +1,11 @@
-## Current continuation — Increment 5429
+## Current continuation — Increment 5430
 
-- Read the latest root `debug.log`: Increment 5428's all-three-procedure-source regression passed (0.891s).
-- Added `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` for 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB images.
-- All three component sources are procedures, and each procedure invocation returns one packed byte. Distinct repeated component bytes exercise source continuation for every plane while preserving per-row padding bits.
-- The regression checks exact PNG pixels, exact SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
-- Test commit: `d9f5de486ab90fe10d89d93af962d0cb4a48c2fa`.
-- **Status: ALL-THREE-CHUNKED SUB-BYTE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
-- **Next:** run the focused sub-byte all-three-procedure regression and inspect the next root `debug*.log` before further changes.
+- Root `debug.log` confirms Increment 5429's `TestRenderEPSPlanarColorImageAllChunkedSubByteSourcesAcrossBackends` passes (render, 3.287s).
+- Added `TestRenderEPSPlanarColorImageUnequalChunkSizesAcrossBackends` with different red/green/blue procedure chunk sequences (1+2+3, 2+1+3, and 3+2+1 bytes).
+- Chunk boundaries split RGB pixel triplets and cross the scanline boundary; all four backends are checked using exact PNG/SVG/PDF pixel data and JPEG decoding/dimensions.
+- Test commit: `dfd499905450a901175583882d7c776de8406c32`.
+- **Status: UNEQUAL-CHUNK REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run the focused unequal-chunk regression and inspect the next root `debug*.log` before expanding to packed sub-byte variable-length chunks.
 
 ## Completed continuation — Increment 5428
 
