@@ -1,8 +1,8 @@
 ## Increment 5430 — unequal planar component chunk sizes
 
 - [x] Read root `debug.log` and verify Increment 5429's all-three-chunked sub-byte regression passes (render, 3.287s).
-- [x] Add a 3×2 planar RGB render regression where red, green, and blue procedures return different chunk sequences (1+2+3, 2+1+3, and 3+2+1 bytes).
-- [x] Make chunk boundaries split pixel triplets and cross the scanline boundary; the final chunk in each plane completes the exact six-byte source without an extra EOF call.
+- [x] Add a 3×2 planar RGB render regression where red, green, and blue procedures return different chunk sequences (1+4+1, 2+3+1, and 4+1+1 bytes).
+- [x] Make chunk boundaries split pixel triplets, with middle/first chunks crossing the scanline boundary; the final chunk in each plane completes the exact six-byte source without an extra EOF call.
 - [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
 - [ ] Run the focused unequal-chunk regression and inspect the root `debug*.log`.
 - **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
