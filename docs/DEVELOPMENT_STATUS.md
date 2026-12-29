@@ -12080,5 +12080,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a DeviceGray 3×2 dictionary-form image whose procedure-backed DataSource returns ten independent one-byte strings.
 - The test checks all six pixels across row boundaries, including the four padding bits after each row's 36 sample bits.
-- The focused dictionary-form VM test is pending local execution.
+- The focused dictionary-form VM test passed: go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples$' -count=1 -timeout=60s (vm 0.339s, exit 0), recorded in root debug.log at commit 519c8ceeb68475169b7f1b077b0e45c9e5269c1d.
+- **Status: VERIFIED BY LOCAL TESTS.**
+
+## Increment 5370 — chunked DeviceRGB dictionary rows at 12 bits per component
+
+- Added a 1×2 DeviceRGB ImageType 1 dictionary regression with a procedure returning each of the ten packed bytes as an independent one-byte string.
+- Each row contains three 12-bit component samples (36 bits) and four padding bits; the test asserts both decoded RGB pixels.
+- The focused VM test is pending local execution.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
