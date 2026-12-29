@@ -4,8 +4,10 @@
 - [x] Extend both chunky and planar `colorimage` validation to accept 12-bit samples.
 - [x] Preserve the existing generic high-bit-first planar interleaving path for 12-bit data.
 - [x] Add a focused VM regression for a chunky 12-bit RGB sample spanning byte boundaries.
-- [ ] Run the focused VM and cross-backend render regressions; inspect root `debug*.log`.
-- **Status: IMPLEMENTATION AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- [x] Run the focused VM and cross-backend render regressions; VM passed (2.251s), render exposed a one-level quantization expectation mismatch in the test fixture.
+- [x] Correct the 12-bit fixture's expected 8-bit conversion to use the renderer's round-to-nearest formula.
+- [ ] Re-run both focused regressions and inspect root `debug*.log`.
+- **Status: VM REGRESSION PASSED; RENDER FIX COMMITTED / LOCAL REVALIDATION PENDING.**
 - **Next:** validate both focused tests, then address any sample packing or backend mismatch.
 
 ## Increment 5432 — unequal 12-bit planar component chunks
