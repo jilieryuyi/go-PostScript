@@ -1830,8 +1830,8 @@ func TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends(t *t
 	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
 	opaqueRGB := []byte{18, 171, 255}
-	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], opaqueRGB) && !bytes.Equal(rgbStreams[0], []byte{0, 0, 0, 18, 171, 255})) {
-		t.Fatalf("PDF RGB samples = %v; want the complete RGB pixel and optional transparent pixel", rgbStreams)
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], opaqueRGB) && !bytes.Equal(rgbStreams[0], []byte{18, 171, 255, 0, 0, 0})) {
+		t.Fatalf("PDF RGB samples = %v; want the complete opaque RGB pixel and optional zeroed transparent pixel", rgbStreams)
 	}
 	maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
 	if len(maskSamples) != 2 {
