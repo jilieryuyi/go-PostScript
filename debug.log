@@ -6,45 +6,27 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   59257bb13..008b15845  main       -> origin/main
-Updating 59257bb13..008b15845
+   44151ba6d..ec1d9a3a5  main       -> origin/main
+Updating 44151ba6d..ec1d9a3a5
 Fast-forward
  DEVELOPMENT_PLAN.md   | 10 ++++++++++
  render/render_test.go |  2 +-
- vm/execution.go       |  8 ++++----
- 3 files changed, 15 insertions(+), 5 deletions(-)
+ vm/operator.go        | 16 ++++++++--------
+ 3 files changed, 19 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render ./vm -count=1 -timeout=60s =====
 # github.com/jilieryuyi/go-PostScript/render
-render\render_test.go:15331:34: string literal not terminated
+render\render_test.go:40053:2: expected declaration, found canceled
 FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
-# github.com/jilieryuyi/go-PostScript/vm
-vm\operator.go:2539:111: too many arguments in call to postScriptLanguageError
-	have (error, string, int64)
-	want (error, string)
-vm\operator.go:2599:129: too many arguments in call to postScriptLanguageError
-	have (error, string, int, int)
-	want (error, string)
-vm\operator.go:2628:121: too many arguments in call to postScriptLanguageError
-	have (error, string, int, int)
-	want (error, string)
-vm\operator.go:2662:111: too many arguments in call to postScriptLanguageError
-	have (error, string, int64)
-	want (error, string)
-vm\operator.go:2693:110: too many arguments in call to postScriptLanguageError
-	have (error, string, int64)
-	want (error, string)
-vm\operator.go:5087:107: too many arguments in call to postScriptLanguageErrorWithCause
-	have (error, error, string, error)
+# github.com/jilieryuyi/go-PostScript/vm [github.com/jilieryuyi/go-PostScript/vm.test]
+vm\vm_test.go:91112:89: too many arguments in call to postScriptLanguageErrorWithCause
+	have (error, error, string, string)
 	want (error, error, string)
-vm\operator.go:5280:104: too many arguments in call to postScriptLanguageErrorWithCause
-	have (error, error, string, error)
-	want (error, error, string)
-vm\operator.go:5378:102: too many arguments in call to postScriptLanguageErrorWithCause
-	have (error, error, string, error)
-	want (error, error, string)
+vm\vm_test.go:91119:57: too many arguments in call to postScriptLanguageError
+	have (error, string, number)
+	want (error, string)
 FAIL	github.com/jilieryuyi/go-PostScript/vm [build failed]
 FAIL
 
