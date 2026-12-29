@@ -11931,3 +11931,18 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The unknown-font integration test in current main uses a custom font dictionary and contains no `findfont` operation. A failure log still reporting `operator findfont` therefore corresponds to a test execution that did not use this current test source/revision; verify the checkout is updated before interpreting that result.
 - Exact-revision tests have not been run here.
 - **Status: FIX COMMITTED / VALIDATION PENDING.**
+
+
+## Increment 5353 — mixed planar 12-bit validation
+
+- The latest root `debug.log` reports the focused mixed string/procedure 12-bit planar cross-backend test passed in 2.819s (exit 0).
+- The prior `expectedRGBBytes` scope correction is validated by this exact-revision run.
+- **Status: VERIFIED.**
+
+## Increment 5354 — ImageType 1 MultipleDataSources
+
+- Added ImageType 1 `/MultipleDataSources true` parsing for DeviceRGB, requiring exactly three string/procedure component sources.
+- Component strings are length-checked and independently row-aligned; procedure sources use the existing execution-stack continuation, EOF handling, and interleaver.
+- The ImageType 1 Decode and Interpolate settings are carried through both the all-string and procedure-backed paths.
+- Added a 12-bit mixed string/procedure EPS regression that checks PNG/SVG pixels, JPEG channel averages, and PDF RGB samples.
+- **Status: IMPLEMENTED / EXACT-REVISION TEST PENDING.**
