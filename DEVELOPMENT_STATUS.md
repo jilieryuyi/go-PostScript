@@ -1322,3 +1322,14 @@
 - [ ] Run the focused planar parent test to validate mixed string/procedure sources.
 - **Status: EMPTY-PLANE EOF VERIFIED / MIXED SOURCE COMBINATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — mixed planar source regression verified; partial string plane added
+
+- [x] Latest root `debug.log` confirms the mixed string/procedure planar parent test passed (`render 2.284s`, exit 0).
+- [x] The successful parent run includes the mixed-source case: one string-backed plane and two procedure-backed planes with differing chunk boundaries.
+- [x] Add a complementary mixed-source case where the string-backed plane ends with a partial byte sequence after a complete row, while both procedure-backed planes provide complete image data.
+- [x] Reuse the cross-backend checks for PNG/JPEG/SVG/PDF, including PDF soft-mask transparency for the incomplete row.
+- [ ] Run the focused planar parent test to validate partial string-plane EOF.
+- **Status: MIXED COMPLETE-STRING/PROCEDURE CASE VERIFIED / PARTIAL STRING-PLANE EOF PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
