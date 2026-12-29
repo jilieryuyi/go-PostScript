@@ -6460,10 +6460,11 @@ func TestDeviceRGBProcedureDataSourceEmptyFirstChunkProducesTransparentImage(t *
 // that a chunked 12-bit CMYK source keeps complete rows, leaves the missing
 // remainder transparent, and retains Decode and Interpolate metadata.
 func TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows(t *testing.T) {
-	source := "10 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put " +
+	source := "/chunk 0 def " +
+		"10 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put " +
 		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
 		"dup /ColorSpace /DeviceCMYK put dup /Decode [0 1 0 1 0 1 0 1] put " +
-		"dup /Interpolate true put dup /DataSource { <000ffffff000> () } put image"
+		"dup /Interpolate true put dup /DataSource { chunk 0 eq { /chunk 1 def <000ffffff000> } { () } ifelse } put image"
 
 	surface, err := raster.NewSurface(1, 2)
 	if err != nil {
