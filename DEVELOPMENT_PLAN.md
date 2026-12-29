@@ -1,3 +1,13 @@
+## Increment 5465 — guard unresolved DeviceN tint-function references
+
+- [x] Read the latest root `debug.log`: the uneven-chunk EPS test passes across PNG/JPEG/SVG/PDF (0.218s, exit 0).
+- [x] Inspect the full render test failure and trace the `FuzzPDFColorSpaceArrayDefinition/seed#8` panic to a nil `resolveObject` callback invoked while validating an inline DeviceN `/Colorants` Separation definition.
+- [x] Reject this resolver-less reference path with `ErrInvalidOptions` rather than dereferencing nil.
+- [x] Add a deterministic regression test using the exact fuzz seed.
+- [ ] Run the focused regression on the committed revision and inspect root `debug*.log`.
+- **Status: NIL-RESOLVER PANIC GUARD AND REGRESSION COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestPDFDeviceNColorantsRequireObjectResolver$' -count=1 -timeout=60s`.
+
 ## Increment 5464 — cross-backend uneven DeviceN procedure chunks
 
 - [x] Verify Increment 5463 from root `debug.log`: the focused VM test passed (1.494s, exit code 0).
