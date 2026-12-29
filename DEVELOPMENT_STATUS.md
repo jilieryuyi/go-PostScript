@@ -1,3 +1,11 @@
+## Current continuation — Increment 5439
+
+- Increment 5438 passed in root `debug.log` (render, 0.237s): all six 12-bit planar direct-string/procedure mixtures passed PNG, JPEG, SVG, and PDF checks.
+- Added `TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends`. Its single chunky source procedure returns deliberately uneven byte chunks, with boundaries splitting 12-bit samples and placed immediately around the row-alignment boundary.
+- The regression checks exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `c54bf4e666ebc78a801d7243673d2c7bdba73984`.
+- Focused validation pending.
+
 ## Current continuation — Increment 5438 validation
 
 - Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed (render, 0.237s).
