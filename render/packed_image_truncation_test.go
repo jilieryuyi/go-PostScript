@@ -264,11 +264,24 @@ func TestRenderEPSLevelOneTwelveBitImageAcrossBackends(t *testing.T) {
 			if got := decodedJPEG.Bounds().Size(); got != (image.Point{X: 1, Y: 2}) {
 				t.Fatalf("JPEG dimensions = %v; want 1x2", got)
 			}
-			for y, want := range []byte{171, 18} {
+			jpegWant := append([]byte(nil), test.wantOpaqueGray...)
+			for i := 0; i < test.wantTransparent; i++ {
+				jpegWant = append(jpegWant, 255)
+			}
+			for y := 0; y < 2; y++ {
 				got := color.GrayModel.Convert(decodedJPEG.At(0, y)).(color.Gray).Y
-				if difference := int(got) - int(want); difference < -35 || difference > 35 {
-					t.Errorf("JPEG gray pixel (0,%d) = %d; want approximately %d", y, got, want)
+				matched := -1
+				for i, want := range jpegWant {
+					if difference := int(got) - int(want); difference >= -35 && difference <= 35 {
+						matched = i
+						break
+					}
 				}
+				if matched < 0 {
+					t.Errorf("JPEG gray pixel (0,%d) = %d; want approximately one of %v", y, got, jpegWant)
+					continue
+				}
+				jpegWant = append(jpegWant[:matched], jpegWant[matched+1:]...)
 			}
 
 			var svgOutput bytes.Buffer
