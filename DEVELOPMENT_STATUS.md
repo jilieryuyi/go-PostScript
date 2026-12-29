@@ -1,3 +1,13 @@
+## 2026-12-30 — chunked DeviceN partial-row regression passed; odd-component row case added
+
+- [x] Inspect the sole root `debug.log`. It reports `git pull: Already up to date`.
+- [x] Confirm `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends` passed (`render 0.155s`, exit 0).
+- [x] Confirm `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` passed (`render 0.152s`, exit 0). The four uneven procedure chunks and partial trailing row are now locally verified across the test's PNG/JPEG/SVG/PDF paths.
+- [x] Add `TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends`: three 12-bit DeviceN colorants produce a 36-bit row padded to five bytes; procedure chunks split that row and supply only a truncated next row. Assertions cover PNG/SVG pixels and PDF RGB samples, plus JPEG dimensions.
+- [ ] Run the new odd-component row regression on the user's local Go 1.26 environment. It has been committed but has **not** yet been executed in this environment.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+- **Status: FOUR-CHUNK PARTIAL-ROW EOF VERIFIED; ODD-COMPONENT 12-BIT ROW ALIGNMENT TEST ADDED / VALIDATION PENDING.**
+
 ## 2026-12-30 — third audit: chunked partial-row EOF test still not selected
 
 - [x] Enumerate all root `debug*.log`; only `debug.log` exists.
