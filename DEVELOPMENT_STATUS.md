@@ -1,3 +1,12 @@
+## 2026-12-30 — DeviceN distinct-sample test result audit
+
+- [x] Read root `debug.log` and inspect its checkout and exact test command.
+- [x] Confirm the log pulled through `626b34c`, so the distinct-sample DeviceN test source was present in that checkout.
+- [x] Confirm the log actually reran the RGB distinct-sample test (2.361s, exit 0), **not** the newly added DeviceN distinct-sample test.
+- [ ] Run `TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends`; its result remains unknown.
+- **Status: CMYK/RGB DISTINCT-SAMPLE REGRESSIONS VERIFIED; DEVICEN DISTINCT-SAMPLE TEST PRESENT BUT NOT YET VALIDATED.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNDistinctMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — distinct-sample 12-bit DeviceN multi-pixel regression added
 
 - [x] Verify the distinct-sample 12-bit RGB 2×2 cross-backend regression from root `debug.log` (2.403s, exit 0); the tested checkout includes RGB commit `ff0e315`, and later commits before this DeviceN addition do not change the RGB test.
