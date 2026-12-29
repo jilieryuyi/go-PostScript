@@ -251,3 +251,15 @@
   ```bash
   go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
   ```
+
+
+## Increment 5442 — latest retry result
+
+- Latest root `debug.log` contains only the render command:
+  `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`
+  passed (`render 0.297s`).
+- The VM regression is still not executed. Repeated render-only success does not validate VM pixels, image snapshots, or stack restoration.
+- **Next test command (VM only):**
+  ```bash
+  go test ./vm -run '^TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks$' -count=1 -timeout=60s
+  ```
