@@ -18,3 +18,11 @@
 - [x] Confirm `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s` passed (`render 2.998s`, exit code 0).
 - [x] Verify the test covers the complete string source and procedure-source partial-final-row EOF case across PNG, JPEG, SVG, and PDF.
 - **Status: LEVEL 1 12-BIT GRAYSCALE IMAGE CROSS-BACKEND REGRESSION VERIFIED.**
+
+## 2026-12-30 — strengthen ordered grayscale pixel assertions
+
+- [x] Tighten the Level 1 12-bit grayscale cross-backend regression to verify the exact row-position grayscale values and alpha state in PNG and embedded SVG output.
+- [x] Tighten JPEG checks to compare each row against its corresponding expected grayscale sample (including white compositing for the transparent row), rather than accepting a matching unordered set.
+- [ ] Re-run the focused cross-backend regression after strengthening the pixel-order assertions.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s`.
+- **Status: ORDERED PNG/JPEG/SVG PIXEL ASSERTIONS ADDED / VALIDATION PENDING.**
