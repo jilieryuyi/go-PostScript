@@ -6,15 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2f05bc3ed..028bdb0c4  main       -> origin/main
-Updating 2f05bc3ed..028bdb0c4
+   839dbcf7a..73cc2cc06  main       -> origin/main
+Updating 839dbcf7a..73cc2cc06
 Fast-forward
- DEVELOPMENT_PLAN.md                                |  8 ++
- DEVELOPMENT_STATUS.md                              |  9 +++
- docs/DEVELOPMENT_INCREMENT_5374.md                 | 21 +++++
- ...lorimage_planar_12bit_mixed_sources_eof_test.go | 93 ++++++++++++++++++++++
- 4 files changed, 131 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5374.md
- create mode 100644 vm/colorimage_planar_12bit_mixed_sources_eof_test.go
+ DEVELOPMENT_PLAN.md                                  |  8 ++++++++
+ DEVELOPMENT_STATUS.md                                |  8 ++++++++
+ docs/DEVELOPMENT_INCREMENT_5375.md                   | 19 +++++++++++++++++++
+ vm/colorimage_planar_12bit_mixed_sources_eof_test.go |  2 +-
+ 4 files changed, 36 insertions(+), 1 deletion(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5375.md
 
-===== exit 1 =====
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.507s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.590s
+
+===== exit 0 =====
