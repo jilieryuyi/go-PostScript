@@ -1,3 +1,11 @@
+## Increment 5385 — CMYK regression compile fix
+
+- Read root `debug.log`: the focused test failed to compile because `image.Point` was referenced without importing `image`.
+- Added the missing import to `vm/graphics_operator_test.go`; no production code changed.
+- The log records a compile failure before this fix. The fixed revision has not yet been tested locally.
+- **Status: COMPILE FIX COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.**
+- **Next:** Run the focused CMYK test, then adjacent DeviceRGB/DeviceN/CMYK procedure-source cases.
+
 ## Increment 5384 — truncated 12-bit DeviceCMYK procedure-source rows
 
 - Added a two-row 12-bit DeviceCMYK ImageType 1 procedure-source regression: one complete six-byte scanline followed by an empty chunk.
