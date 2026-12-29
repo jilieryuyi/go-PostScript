@@ -1,3 +1,10 @@
+
+## 2026-12-29 — Increment 5439: uneven chunky 12-bit procedure chunks
+
+- Verified Increment 5438 from root `debug.log` (render, 0.237s), including all six 12-bit planar direct-string/procedure mixtures across PNG, JPEG, SVG, and PDF.
+- Added a chunky 12-bit regression using a procedure that returns uneven chunks. Chunk boundaries deliberately split packed samples and straddle the row-byte alignment boundary.
+- Added exact PNG/SVG pixel and PDF DeviceRGB assertions plus JPEG decode/dimension checks.
+- Test commit: `c54bf4e666ebc78a801d7243673d2c7bdba73984`; focused validation pending.
 ## Current continuation — Increment 5438 validation
 
 - Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends` passed (render, 0.237s).
