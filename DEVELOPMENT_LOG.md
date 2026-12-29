@@ -1,3 +1,12 @@
+## 2026-12-29 — Increment 5411: repair planar cancellation regression fixtures
+
+- Read the latest root debug.log: the focused planar procedure command failed two tests. The between-component cancellation fixture's parsed top-level object count is 10, not 9. The new 5×2, 2-bit sub-byte fixture supplied only one byte for each literal component plane, but each plane requires four bytes; operator admission therefore returned a short-component-string RangeCheck before the red procedure could run.
+- Corrected the expected object count to 10 and expanded the green/blue literal component strings to four bytes each. The red procedure remains one-byte-per-invocation, so the cancellation regression now reaches the intended partial-plane continuation path.
+- **Status: TEST FIXTURES COMMITTED / LOCAL GO VALIDATION PENDING.** No post-fix Go test pass is claimed.
+- **Next:** Run the focused planar procedure suite; inspect the actual cancellation check count and cleanup assertions before extending coverage.
+
+
+
 ## 2026-12-29 — Increment 5410: cancellation during a sub-byte planar component plane
 
 - Added a 2-bit, 5×2 planar RGB procedure-source cancellation regression. Each red-plane row requires two bytes, while the source procedure yields one byte per invocation.
