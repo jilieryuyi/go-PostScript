@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5418: execution-budget exhaustion after multiple sub-byte planar chunks
+
+- Added a 5×2, 2-bit planar procedure regression configured with a 41-step execution budget; the procedure supplies two one-byte chunks before execution must stop.
+- Asserted ErrExecutionLimit, exact budget boundary, empty operand/interpreter execution stacks, restored context execution-stack pointer, no image-operation snapshot, and unchanged transparent pixels.
+- Increment 5417's focused planar procedure suite is validated by root debug.log: go test reports ok for github.com/jilieryuyi/go-PostScript/vm (3.171s).
+- **Next:** Run the focused planar procedure suite including the multi-chunk budget regression.
+
 ## 2026-12-29 — Increment 5417: cancellation after multiple sub-byte planar chunks
 
 - Added a 5×2, 2-bit planar procedure regression that returns two one-byte chunks, leaving one complete row and one partial row buffered before cancellation prevents the third invocation.
