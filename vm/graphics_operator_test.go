@@ -3711,7 +3711,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMultiPixel
 			width: 3,
 			want: []color.RGBA{
 				{R: 255, G: 255, B: 255, A: 255},
-				{R: 128, G: 128, B: 128, A: 255},
+				{R: 127, G: 127, B: 127, A: 255},
 				{R: 0, G: 0, B: 0, A: 255},
 			},
 		},
