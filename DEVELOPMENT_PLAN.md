@@ -1,3 +1,13 @@
+## Increment 5377 — interpolation metadata on chunked 12-bit CMYK rows
+
+- [x] Read the root `debug.log`: Increment 5375's chunked 12-bit DeviceCMYK accumulation test passed (`3.036s`). The log does not contain the Increment 5376 Decode-across-rows test, which remains unverified.
+- [x] Review existing interpolation coverage: string- and procedure-backed sources preserve the `/Interpolate` flag for a single-row DeviceGray image.
+- [x] Add a two-row, 12-bit DeviceCMYK procedure-source regression combining per-component `/Decode` and `/Interpolate true`.
+- [x] Assert the interpolation hint survives, both rows decode identically, one image operation is recorded, and the operand stack is empty.
+- [ ] Run the focused interpolation regression with Go 1.26.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The supplied log predates this new test.
+- **Next:** Validate this regression and the pending Decode-across-rows regression; then assess colorimage multi-source continuation coverage.
+
 ## Increment 5376 — Decode consistency across chunked 12-bit CMYK rows
 
 - [x] Read the root `debug.log`: Increment 5375's procedure-backed 12-bit DeviceCMYK scanline accumulation regression passed (`go test ./vm -run '^TestImageDictionaryDeviceCMYKProcedureSourceAccumulatesRows$' -count=1 -timeout=60s`, `2.015s`).
