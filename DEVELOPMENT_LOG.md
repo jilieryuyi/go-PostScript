@@ -20526,3 +20526,12 @@ The initial inventory note overstated the object package production-file count. 
 - The latest root `debug.log` reruns only Increment 5440's partition-matrix test (render, 0.243s); it does not run the two Increment 5441 tests. Its checkout is `d32709ba`, while remote `main` is `58e8ad6a`.
 - Increment 5441 remains **LOCAL VALIDATION PENDING**; no test pass is claimed.
 - **Next:** run the focused render + VM command in `DEVELOPMENT_STATUS.md` against the current checkout.
+
+
+## 2026-12-30 — Increment 5441 validation and VM orientation correction
+
+- The latest root `debug.log` executed both focused tests. The render cross-backend regression passed (`render 0.217s`).
+- The VM test reported the expected RGB row at y=0 but the actual VM raster surface placed it at y=1; the transparent row was correspondingly at y=0. The observed mismatch is row orientation, not sample values.
+- Corrected the VM test's expected pixel and snapshot row order in commit `eca3e9cb3b7061be239d220d51b38a9b7af65b7c`. No production code changed.
+- The corrected VM test, including stack restoration assertions, awaits rerun. Do not mark Increment 5441 fully verified yet.
+- **Next:** rerun the focused render + VM command recorded in `DEVELOPMENT_STATUS.md`.
