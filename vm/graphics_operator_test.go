@@ -7291,3 +7291,112 @@ func TestColorImageOperatorPlanarProcedureSourcesStreamSubByteRows(t *testing.T)
 		}
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureSourcesStreamTwoAndFourBitRows(t *testing.T) {
+	for _, bits := range []int{2, 4} {
+		bits := bits
+		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
+			width, height := 5, 2
+			if bits == 4 {
+				width = 3
+			}
+			maxSample := (1 << bits) - 1
+			rowBytes := (width*bits + 7) / 8
+			planeBytes := make([][]byte, 3)
+			want := make([]color.RGBA, width*height)
+			for channel := 0; channel < 3; channel++ {
+				planeBytes[channel] = make([]byte, rowBytes*height)
+				for y := 0; y < height; y++ {
+					for x := 0; x < width; x++ {
+						index := y*width + x
+						sample := 0
+						if (index+channel)%3 == 0 {
+							sample = maxSample
+						}
+						if channel == 0 {
+							want[index].R = uint8(sample * 255 / maxSample)
+						} else if channel == 1 {
+							want[index].G = uint8(sample * 255 / maxSample)
+						} else {
+							want[index].B = uint8(sample * 255 / maxSample)
+						}
+						want[index].A = 255
+						bitOffset := x * bits
+						byteIndex := y*rowBytes + bitOffset/8
+						shift := 8 - bits - bitOffset%8
+						planeBytes[channel][byteIndex] |= byte(sample << shift)
+					}
+				}
+			}
+			procedure := func(name string, data []byte) string {
+				body := fmt.Sprintf("<%02x>", data[len(data)-1])
+				for i := len(data) - 2; i >= 0; i-- {
+					body = fmt.Sprintf("%s %d eq { /%s %d def <%02x> } { %s } ifelse",
+						name, i, name, i+1, data[i], body)
+				}
+				return fmt.Sprintf("/%s 0 def { %s }", name, body)
+			}
+			source := fmt.Sprintf("%d %d %d [1 0 0 1 0 0] %s %s %s true 3 colorimage",
+				width, height, bits,
+				procedure("planarR", planeBytes[0]),
+				procedure("planarG", planeBytes[1]),
+				procedure("planarB", planeBytes[2]))
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			surface, err := raster.NewSurface(width, height)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			executionContext, err := NewExecutionContext(128, 16, 4096)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := executionContext.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 512)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute %d-bit multi-row planar streams: %v", bits, err)
+			}
+			for y := 0; y < height; y++ {
+				for x := 0; x < width; x++ {
+					expected := want[y*width+x]
+					if got := surface.RGBA().RGBAAt(x, y); got != expected {
+						t.Errorf("surface pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+					}
+				}
+			}
+			if got := executionContext.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack after %d-bit planar streams = %d; want 0", bits, got)
+			}
+			if executionContext.ExecutionStack != nil {
+				t.Fatalf("context execution stack after %d-bit planar streams = %p; want restored nil entry stack", bits, executionContext.ExecutionStack)
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations = %d; want 1", len(operations))
+			}
+			for y := 0; y < height; y++ {
+				for x := 0; x < width; x++ {
+					expected := want[y*width+x]
+					if got := operations[0].Pixels.RGBAAt(x, y); got != expected {
+						t.Errorf("image snapshot pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+					}
+				}
+			}
+		})
+	}
+}

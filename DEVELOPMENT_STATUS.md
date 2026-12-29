@@ -1,3 +1,12 @@
+## Increment 5409 — 2-bit and 4-bit planar procedure streams
+
+- Added table-driven 2-bit (5×2) and 4-bit (3×2) planar RGB regressions. Both dimensions require row-local byte padding; each of the three procedure sources returns one byte per invocation.
+- Packed per-channel sample patterns are deliberately distinct. Every decoded pixel is checked in both the raster surface and the recorded image-operation snapshot.
+- Tests also verify operand-stack cleanup and context execution-stack restoration after successful completion.
+- Root debug.log pulls 788f0c139. Its focused VM test passes but includes only Increment 5403–5405; Increment 5406–5408 remain unverified. Increment 5409 is newly added and pending local execution.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Test cancellation while a sub-byte component plane has accumulated partial row data.
+
 ## Increment 5408 — sub-byte planar procedure streams across row boundaries
 
 - Added a 1-bit, 9×2 planar RGB test where every component source is a procedure and returns one byte per invocation. Each component plane contains independently byte-aligned two-byte rows; the test detects accidental bit carry-over between rows and across component transitions.

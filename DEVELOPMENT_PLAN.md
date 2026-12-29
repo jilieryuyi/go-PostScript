@@ -1,3 +1,14 @@
+## Increment 5409 — 2-bit and 4-bit planar procedure streams
+
+- [x] Add 2-bit (5×2) and 4-bit (3×2) planar RGB cases; both widths leave partially used final bytes on each independently aligned row.
+- [x] Build all three component sources as procedures returning exactly one byte per invocation, forcing continuation across every row and component boundary.
+- [x] Generate packed samples with channel-distinct patterns and assert every decoded pixel in both raster output and image-operation snapshots.
+- [x] Verify operand-stack cleanup and restoration of the context execution-stack pointer.
+- [x] Review root debug.log: it pulls 788f0c139 and the focused VM command passes, but its regex includes only Increment 5403–5405. Increment 5406–5408 remain unverified.
+- [ ] Run the complete focused planar continuation suite including Increment 5406–5409.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Exercise cancellation during a multi-chunk sub-byte component plane and confirm the continuation releases buffered partial rows without leaking stack state.
+
 ## Increment 5408 — sub-byte planar procedure streams across row boundaries
 
 - [x] Add a 1-bit planar RGB regression with width 9 and height 2, forcing each component row to occupy two independently byte-aligned bytes.

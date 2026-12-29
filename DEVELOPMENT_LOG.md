@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5409: 2-bit and 4-bit planar procedure streams
+
+- Read root debug.log. It pulls 788f0c139 and reports a passing focused VM test, but its test regex includes only Increment 5403–5405. The omitted 5406–5408 regressions are not counted as passed.
+- Added table-driven 2-bit (5×2) and 4-bit (3×2) planar RGB tests. Three procedure-backed sources each return one byte at a time; each row has independent byte alignment and unused trailing bits.
+- Generated distinct per-channel packed samples and asserted all surface and image snapshot pixels, plus operand/execution stack cleanup.
+- Increment 5406–5408 remain pending local validation; Increment 5409 is newly committed and pending.
+- **Next:** Exercise cancellation during a multi-chunk sub-byte plane and verify partial row buffers and stack cleanup.
+
 ## 2026-12-29 — Increment 5408: sub-byte planar procedure streams across row boundaries
 
 - Read root debug.log: `git pull` advances to bd9dea439, the parent of current debug-only HEAD f763e3c. The focused VM test passes; its regex includes Increment 5403, 5404, and 5405, but excludes Increment 5406 and 5407. Do not infer those omitted tests passed.
