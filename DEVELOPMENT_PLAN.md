@@ -1,3 +1,13 @@
+## Increment 5376 — Decode consistency across chunked 12-bit CMYK rows
+
+- [x] Read the root `debug.log`: Increment 5375's procedure-backed 12-bit DeviceCMYK scanline accumulation regression passed (`go test ./vm -run '^TestImageDictionaryDeviceCMYKProcedureSourceAccumulatesRows$' -count=1 -timeout=60s`, `2.015s`).
+- [x] Review existing image-source coverage: short chunks, oversized final chunks, empty sources, incomplete rows, and 12-bit CMYK/DeviceN premature-end row alignment already have focused regressions.
+- [x] Add a complete two-row, 12-bit DeviceCMYK procedure-source regression with non-identity per-component `/Decode`.
+- [x] Assert both rows receive the same decoded pixel, one image operation is recorded, and the operand stack is empty.
+- [ ] Run the focused Decode-across-rows regression with Go 1.26.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The supplied log predates this new test.
+- **Next:** Validate this regression, then extend procedure-backed image tests to additional color-space and interpolation combinations.
+
 ## Increment 5375 — chunked 12-bit DeviceCMYK procedure sources
 
 - [x] Read the root `debug.log`: the direct device-color-space regression passed (`3.232s`) and the two-row 12-bit DeviceCMYK byte-alignment regression passed (`0.380s`).
