@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5419: operand-stack overflow after a partial sub-byte planar chunk
+
+- Added a 5×2, 2-bit planar procedure regression that first yields one byte, then pushes beyond a 16-entry operand-stack limit before the next chunk can be returned.
+- Asserted ErrStackOverflow, empty operand/interpreter execution stacks, restored context execution-stack pointer, no image-operation snapshot, and unchanged transparent pixels.
+- Increment 5418's focused planar procedure suite is validated by root debug.log: `go test ./vm -run '^TestColorImageOperatorPlanarProcedure' -count=1 -timeout=60s` reports ok (2.457s).
+- **Next:** Run the focused planar procedure suite including the partial-plane operand-overflow regression.
+
 ## 2026-12-29 — Increment 5418: execution-budget exhaustion after multiple sub-byte planar chunks
 
 - Added a 5×2, 2-bit planar procedure regression configured with a 41-step execution budget; the procedure supplies two one-byte chunks before execution must stop.
