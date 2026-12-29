@@ -2449,7 +2449,5 @@ func testRenderEPSPlanarColorImage12BitMiddleStringProcedureSourcesAcrossBackend
  expectedRGB := make([]byte, 0, len(want)*3)
  for _, pixel := range want { expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B) }
  if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], expectedRGB) { t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, expectedRGB) }
- maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
- if len(maskSamples) != 4 { t.Fatalf("PDF soft-mask length = %d; want 4", len(maskSamples)) }
- for i, alpha := range maskSamples { if alpha != 255 { t.Fatalf("PDF soft-mask sample %d = %d; want opaque", i, alpha) } }
+ if bytes.Contains(pdfOutput.Bytes(), []byte("/SMask")) { t.Fatal("PDF unexpectedly contains a soft mask for a fully opaque image") }
 }
