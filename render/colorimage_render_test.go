@@ -1,0 +1,112 @@
+package render
+
+import (
+	"bytes"
+	"encoding/base64"
+	"encoding/xml"
+	"image/color"
+	"image/jpeg"
+	"image/png"
+	"testing"
+)
+
+// TestRenderEPSPlanarColorImageProcedureAcrossBackends exercises the complete
+// EPS -> VM -> graphics -> PNG/JPEG/SVG/PDF path for three procedure-backed
+// planar component sources. VM-only tests cannot detect losses introduced by
+// page geometry, image snapshots, or individual output serializers.
+func TestRenderEPSPlanarColorImageProcedureAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 1
+2 1 8 [2 0 0 1 0 0] { <ff00> } { <00ff> } { <0000> } true 3 colorimage
+%%EOF
+`)
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG planar colorimage: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode planar colorimage PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got.X != 2 || got.Y != 1 {
+		t.Fatalf("PNG dimensions = %v; want 2x1", got)
+	}
+	for x, expected := range want {
+		if got := color.RGBAModel.Convert(pngImage.At(x, 0)).(color.RGBA); got != expected {
+			t.Errorf("PNG pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG planar colorimage: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode planar colorimage JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got.X != 2 || got.Y != 1 {
+		t.Fatalf("JPEG dimensions = %v; want 2x1", got)
+	}
+	for x, expected := range want {
+		got := color.RGBAModel.Convert(jpegImage.At(x, 0)).(color.RGBA)
+		if expected.R == 255 && (got.R < 180 || got.G > 90 || got.B > 90) {
+			t.Errorf("JPEG red pixel = %+v; want red-dominant lossy sample", got)
+		}
+		if expected.G == 255 && (got.G < 180 || got.R > 90 || got.B > 90) {
+			t.Errorf("JPEG green pixel = %+v; want green-dominant lossy sample", got)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG planar colorimage: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode planar colorimage SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 {
+		t.Fatalf("SVG image count = %d; want 1", len(svgDocument.Images))
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if !bytes.HasPrefix([]byte(svgDocument.Images[0].Href), []byte(dataPrefix)) {
+		t.Fatalf("SVG image href = %q; want embedded PNG data URI", svgDocument.Images[0].Href)
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(svgDocument.Images[0].Href[len(dataPrefix):])
+	if err != nil {
+		t.Fatalf("decode SVG image data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode embedded SVG PNG: %v", err)
+	}
+	if got := embeddedPNG.Bounds().Size(); got.X != 2 || got.Y != 1 {
+		t.Fatalf("SVG embedded PNG dimensions = %v; want 2x1", got)
+	}
+	for x, expected := range want {
+		if got := color.RGBAModel.Convert(embeddedPNG.At(x, 0)).(color.RGBA); got != expected {
+			t.Errorf("SVG embedded pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF planar colorimage: %v", err)
+	}
+	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+		t.Fatal("PDF has invalid header")
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(rgbStreams) != 1 {
+		t.Fatalf("PDF RGB image stream count = %d; want 1", len(rgbStreams))
+	}
+	if got, expected := rgbStreams[0], []byte{255, 0, 0, 0, 255, 0}; !bytes.Equal(got, expected) {
+		t.Fatalf("PDF planar colorimage RGB samples = %v; want %v", got, expected)
+	}
+}
