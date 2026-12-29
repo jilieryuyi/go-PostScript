@@ -32371,3 +32371,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the render and VM partial-final-row tests together against current main.
 - **Status: RENDER REGRESSION VERIFIED; VM REGRESSION COMMITTED / VALIDATION PENDING.**
 - **Next test:** `go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s`.
+
+
+## Increment 5442 — latest validation-log review
+
+- [x] Read the latest root `debug.log`: the render-only partial-final-row test passed (render, 0.146s).
+- [ ] The log does **not** contain the combined render + VM command; the new VM partial-final-row regression remains unverified.
+- **Status: RENDER VERIFIED / VM VALIDATION PENDING.**
+- **Next:** execute the combined focused command from `DEVELOPMENT_STATUS.md`; do not infer VM success from the render-only result.
