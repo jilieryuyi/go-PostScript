@@ -7091,8 +7091,8 @@ func TestColorImageOperatorPlanarProcedureCancellationBetweenComponentSourcesRes
 	if err != nil {
 		t.Fatal(err)
 	}
-	if got := len(program.Objects); got != 9 {
-		t.Fatalf("top-level program object count = %d; want 9", got)
+	if got := len(program.Objects); got != 10 {
+		t.Fatalf("top-level program object count = %d; want 10", got)
 	}
 	surface, err := raster.NewSurface(1, 1)
 	if err != nil {
@@ -7406,7 +7406,7 @@ func TestColorImageOperatorPlanarProcedureCancellationDuringSubBytePlaneRestores
 	// A 5-pixel row at 2 bits per sample occupies two bytes. The procedure
 	// returns one byte per invocation, so cancellation after the first chunk
 	// leaves a partially accumulated row in the red component plane.
-	source := "5 2 2 [1 0 0 1 0 0] { <ff> } <00> <00> true 3 colorimage"
+	source := "5 2 2 [1 0 0 1 0 0] { <ff> } <00000000> <00000000> true 3 colorimage"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil {
 		t.Fatal(err)
