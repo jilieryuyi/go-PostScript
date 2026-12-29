@@ -1,3 +1,12 @@
+## 2026-12-29 — Increment 5412: sub-byte planar partial-plane premature EOF
+
+- Added a 5×2, 2-bit planar RGB regression where the red procedure returns one byte and then an empty string. Since the plane requires four bytes, this exercises EOF after a partial component-plane chunk rather than immediate EOF.
+- Asserted ErrRangeCheck, empty operand and interpreter execution stacks, restored context execution-stack pointer, no image-operation snapshot, and unchanged transparent pixels.
+- The immediately preceding root debug.log validates the complete ^TestColorImageOperatorPlanarProcedure suite after the Increment 5411 fixture corrections (ok, 2.653s).
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Run the targeted Increment 5412 test, then the focused planar procedure suite.
+
+
 ## 2026-12-29 — Increment 5411: repair planar cancellation regression fixtures
 
 - Read the latest root debug.log: the focused planar procedure command failed two tests. The between-component cancellation fixture's parsed top-level object count is 10, not 9. The new 5×2, 2-bit sub-byte fixture supplied only one byte for each literal component plane, but each plane requires four bytes; operator admission therefore returned a short-component-string RangeCheck before the red procedure could run.
