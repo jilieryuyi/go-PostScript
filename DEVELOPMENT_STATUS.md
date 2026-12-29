@@ -7854,3 +7854,13 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Test commit: `8d0801dc6d32cf87cedc042b9e00f941bf6729a3`.
 - **Status: TEST FIXTURES CORRECTED / LOCAL GO 1.26 VALIDATION PENDING.** No renderer change or passing test result is claimed.
 - **Next:** Run the focused 12-bit multicomponent premature-end and Decode regressions; then continue planar colorimage success-path coverage.
+
+
+## Increment 5398 — correct 12-bit DeviceN Decode expectation
+
+- Latest root `debug.log` (pulled from the revision before Increment 5397) reports the 12-bit DeviceN complete-row pixel as green 255, while the test expected green 128.
+- The stateful source fixture from Increment 5397 now returns the intended first chunk. Its first complete pixel contains 12-bit components `0x800` and `0xfff`; with Decode `[0 1 0 1]`, the second component is 1.0. The tint transform `{ exch pop 0 exch 0 }` maps that component to green 255.
+- Corrected the single-pixel DeviceN expectation to opaque green 255, consistent with the neighboring two-pixel DeviceN Decode test.
+- Test commit: `8845c0b4ec30212c15414dcd7fdae05aad39a1cf`.
+- **Status: EXPECTATION CORRECTED / LOCAL GO 1.26 VALIDATION PENDING.** No renderer change or post-fix pass is claimed.
+- **Next:** Run the focused 12-bit multicomponent premature-end and Decode tests, then continue planar colorimage procedure-source success-path coverage.
