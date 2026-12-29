@@ -1,9 +1,17 @@
+## 2026-12-29 — Increment 5414: multi-chunk sub-byte planar partial-plane EOF
+
+- Added a 5×2, 2-bit planar RGB regression with a procedure-backed green plane that yields two one-byte chunks and then an empty string. The four-byte plane remains incomplete after two successful continuation resumes.
+- Asserted ErrRangeCheck, empty operand/interpreter execution stacks, restored context execution-stack pointer, no image-operation snapshot, and unchanged transparent pixels.
+- Increment 5413's green- and blue-position EOF cases are validated by the latest root debug.log: the focused planar procedure suite passes (ok, 1.767s). Increment 5414 is newly committed and awaits local execution.
+- **Next:** Run the focused planar procedure suite including the multi-chunk premature-EOF case.
+
 ## 2026-12-29 — Increment 5413: sub-byte partial-plane EOF in later components
 
 - Added table-driven green- and blue-component regressions for 5×2, 2-bit planar RGB. Each selected procedure returns one byte and then an empty string before its four-byte component plane is complete; preceding component planes are complete literal strings.
 - Both cases assert ErrRangeCheck, no image snapshot or pixel changes, empty operand/interpreter execution stacks, and restoration of the context execution-stack pointer.
-- The root debug.log validates the preceding Increment 5412 regression as part of the focused planar procedure suite (ok, 1.622s). Increment 5413 is newly committed and awaits local execution.
-- **Next:** Run the focused planar procedure suite including both later-component EOF cases.
+- Root debug.log reports the focused planar procedure suite passing (ok, 1.767s), including both new later-component cases.
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
+- **Next:** Exercise premature EOF after multiple non-empty sub-byte chunks have accumulated in one component plane.
 
 ## 2026-12-29 — Increment 5412: sub-byte planar partial-plane premature EOF
 
