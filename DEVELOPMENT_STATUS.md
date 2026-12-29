@@ -798,3 +798,14 @@
 - [ ] Run the new unequal-plane-row-count regression on current main; inspect root debug*.log.
 - **Status: PRIOR PLANAR EOF VM REGRESSIONS VERIFIED; UNEQUAL-ROW-COUNT REGRESSION COMMITTED / VALIDATION PENDING.**
 - **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s`
+
+
+## 2026-12-30 — Increment 5458 graphics-layer isolation pending
+
+- [x] Confirm current `main` HEAD from the repository commit history: `e31e2b6ab1150aa449a587598c741c9cc9718c06`.
+- [x] Read the repository-root `debug.log`. Its recorded checkout stops at `9c319b945` and its DeviceN render failure predates the Increment 5457/5458 corrections; it is stale relative to current `main` and must not be treated as validation of those corrections.
+- [x] Review `TestDrawPartialDeviceNImageDecodes12BitCompleteRows` in `graphics/devicen_test.go`. It exercises the exact nine-byte packed sample fixture, two DeviceN channels, 12-bit components, Decode pairs, retained complete row, transparent partial row, and image-operation snapshot without the VM continuation.
+- [ ] Run the isolated graphics regression on current `main`; inspect the newly generated root `debug*.log`.
+- **Status: INCREMENT 5458 TEST COMMITTED / CURRENT-HEAD GRAPHICS VALIDATION PENDING.** No pass is inferred from the stale render log.
+- **Next command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+- **Decision rule:** If this graphics test fails, fix the DeviceN sample decoding/alternate-color conversion first. If it passes, continue tracing the VM-captured TintTransform and image-source continuation before changing cross-backend serialization.
