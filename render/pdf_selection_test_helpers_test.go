@@ -998,3 +998,122 @@ showpage
 		t.Fatalf("shared PDF soft-mask streams = %v; want one [255 0 0 255] plane", maskStreams)
 	}
 }
+
+
+// TestRenderPDFPageSelectionSharesRepeatedTransparentImageAcrossPagesAndOmitsUnselectedImage verifies that selected pages share one complete transparent
+// image XObject (including its soft mask), preserve page-local resource aliases,
+// and do not serialize a distinct image from an unselected page.
+func TestRenderPDFPageSelectionSharesRepeatedTransparentImageAcrossPagesAndOmitsUnselectedImage(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 2 2
+%%EndComments
+%%Page: repeated-red 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: omitted-green 2
+0 1 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: repeated-red 3
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "3,1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(3,1): %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("selected PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	objectBody := func(number int) []byte {
+		t.Helper()
+		header := []byte(fmt.Sprintf("%d 0 obj\\n", number))
+		start := bytes.Index(pdf, header)
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
+		start += len(header)
+		end := bytes.Index(pdf[start:], []byte("\\nendobj"))
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
+		return pdf[start : start+end]
+	}
+	imageReference := func(pageObject int, name string) int {
+		t.Helper()
+		page := string(objectBody(pageObject))
+		marker := "/XObject <<"
+		start := strings.Index(page, marker)
+		if start < 0 {
+			t.Fatalf("page %d has no XObject resources: %s", pageObject, page)
+		}
+		entry := fmt.Sprintf("/%s ", name)
+		at := strings.Index(page[start:], entry)
+		if at < 0 {
+			t.Fatalf("page %d has no %s resource: %s", pageObject, entry, page)
+		}
+		var object int
+		if _, err := fmt.Sscanf(page[start+at:], "/"+name+" %d 0 R", &object); err != nil {
+			t.Fatalf("parse page %d %s reference: %v", pageObject, name, err)
+		}
+		return object
+	}
+	assertInvokes := func(contentObject int, names ...string) {
+		t.Helper()
+		content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+		for _, name := range names {
+			if !bytes.Contains(content, []byte("/"+name+" Do")) {
+				t.Fatalf("content object %d does not invoke /%s: %s", contentObject, name, content)
+			}
+		}
+	}
+
+	// Selection order is 3,1. The selected page objects are 3 and 5;
+	// their content streams are 4 and 6. Page 1 paints the same image twice.
+	pageThreeImage := imageReference(3, "Im1")
+	pageOneImageA := imageReference(5, "Im1")
+	pageOneImageB := imageReference(5, "Im2")
+	if pageThreeImage != pageOneImageA || pageThreeImage != pageOneImageB {
+		t.Fatalf("transparent image aliases were not shared: page3=%d page1/Im1=%d page1/Im2=%d",
+			pageThreeImage, pageOneImageA, pageOneImageB)
+	}
+	assertInvokes(4, "Im1")
+	assertInvokes(6, "Im1", "Im2")
+
+	image := string(objectBody(pageThreeImage))
+	maskAt := strings.Index(image, "/SMask ")
+	if maskAt < 0 {
+		t.Fatalf("shared image object %d has no soft-mask reference: %s", pageThreeImage, image)
+	}
+	var maskObject int
+	if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
+		t.Fatalf("parse shared image soft-mask reference: %v", err)
+	}
+	mask := string(objectBody(maskObject))
+	if !strings.Contains(mask, "/ColorSpace /DeviceGray") {
+		t.Fatalf("shared soft-mask object %d is not DeviceGray: %s", maskObject, mask)
+	}
+
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	wantRed := []byte{255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0}
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], wantRed) {
+		t.Fatalf("selected PDF RGB streams = %v; want one shared red plane %v", rgbStreams, wantRed)
+	}
+	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(maskStreams) != 1 || !bytes.Equal(maskStreams[0], []byte{0xFF, 0x00, 0x00, 0xFF}) {
+		t.Fatalf("selected PDF soft-mask streams = %v; want one shared [255 0 0 255] plane", maskStreams)
+	}
+	wantGreen := []byte{0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0}
+	for _, samples := range rgbStreams {
+		if bytes.Equal(samples, wantGreen) {
+			t.Fatal("unselected green page image leaked into the PDF object graph")
+		}
+	}
+}
