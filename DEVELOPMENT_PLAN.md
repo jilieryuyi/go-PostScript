@@ -15722,3 +15722,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: IMAGEMASK AND DEVICEN FAILURE-CLEANUP REGRESSIONS COMMITTED / LOCAL VALIDATION PENDING.** The change adds focused coverage without changing image execution behavior.
 - **Next:** Validate the focused cleanup batch; then investigate successful multi-chunk DeviceN source continuation and its Decode/interpolation handling.
 
+## Increment 5385 — DeviceN image procedure chunk continuation
+
+- [x] Read the root `debug.log`: the Increment 5384 imagemask/DeviceN failure-cleanup tests and the existing generic image-source cleanup test passed (`go test ./vm -run '^(TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s`; package passed in 2.894s).
+- [x] Add a successful ImageType 1 DeviceN image test whose procedure returns component bytes in chunks that cross scanline boundaries.
+- [x] Verify the selected two-colorant DeviceN tint transform is applied to both rows, `/Interpolate true` is retained, one image operation is recorded, and the operand stack is empty.
+- [ ] Run the new DeviceN continuation regression together with the existing DeviceN source and image-source cleanup coverage.
+- **Status: DEVICEN CHUNK-CONTINUATION REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No runtime behavior was changed.
+- **Next:** Validate the focused test; then add DeviceN Decode coverage across chunk boundaries and inspect packed (1/2/4-bit) DeviceN row alignment.
+
