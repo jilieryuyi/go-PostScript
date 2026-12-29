@@ -1924,6 +1924,12 @@ true 3 colorimage
 	}
 	var expectedRed, expectedGreen, expectedBlue int
 	for _, pixel := range want {
+		if pixel.A == 0 {
+			expectedRed += 255
+			expectedGreen += 255
+			expectedBlue += 255
+			continue
+		}
 		expectedRed += int(pixel.R)
 		expectedGreen += int(pixel.G)
 		expectedBlue += int(pixel.B)
@@ -1961,7 +1967,7 @@ true 3 colorimage
 	pdfBytes := pdfOutput.Bytes()
 	rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
 	expectedRGB := []byte{want[0].R, want[0].G, want[0].B, want[1].R, want[1].G, want[1].B}
-	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGB) && !bytes.Equal(rgbStreams[0], append([]byte{0, 0, 0, 0, 0, 0}, expectedRGB...))) {
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], expectedRGB) && !bytes.Equal(rgbStreams[0], append(append([]byte{}, expectedRGB...), 0, 0, 0, 0, 0, 0))) {
 		t.Fatalf("PDF RGB samples = %v; want complete first row (and optional transparent row)", rgbStreams)
 	}
 	maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
