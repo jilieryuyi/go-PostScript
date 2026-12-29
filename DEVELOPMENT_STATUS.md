@@ -1,3 +1,9 @@
+## Current continuation — Increment 5436 follow-up
+
+- Root `debug.log` reports the new single-byte planar 12-bit test failed at build time: `fmt.Sprintf format %! has unknown verb !` at `render/colorimage_render_test.go:1419`.
+- Fixed the fixture's literal PostScript `%!PS` header by escaping it as `%%!PS` inside the `fmt.Sprintf` format string. Fix commit: `21fd53a99d5032ae80850ebed39bf5e288cc2227`.
+- The focused test must be rerun; no successful test result is claimed.
+
 ## Current continuation — Increment 5436
 
 - Latest root `debug.log` verifies Increment 5435's chunky 12-bit one-byte procedure regression (render, 0.255s) and Increment 5432's unequal-chunk planar 12-bit regression (render, 0.298s).
