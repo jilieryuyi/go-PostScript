@@ -1,5 +1,9 @@
 ## 2026-12-29 — Increment 5433: enable 12-bit colorimage
 
+- The latest root `debug.log` shows the VM focused test passed (0.726s), but the render test repeated the earlier one-level failures. Re-fetching the test source revealed the prior fixture correction was not present in the target test function.
+- Reapplied the round-to-nearest expected conversion within the exact 12-bit regression and verified the fetched `main` source contains it; commit: `3e1cdffcb57116bb9ed6e2007baa64a637882609`.
+- Awaiting a fresh focused render/VM run; no render pass is claimed.
+
 - Root `debug.log` confirms the focused VM packed RGB test passed (`vm`, 2.251s). The cross-backend render test exposed an incorrect expected-value calculation in the test: it truncated 12-bit-to-8-bit samples, while the renderer correctly rounds to nearest.
 - Updated the test fixture expectation to `(sample*255 + maxSample/2) / maxSample`; correction commit: `5d19d4a36de9a2bcbd6c0f485fe2414c3719c68e`.
 - Render revalidation remains pending; the original render failure is not recorded as a renderer defect or a passing test.
