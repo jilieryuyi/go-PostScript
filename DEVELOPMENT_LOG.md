@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5459 DeviceN isolation test result unavailable
+
+- Read the only root `debug.log`. It shows `git pull` fast-forwarded the checkout to `873f2648a`, then the shell step exited 1. There is no Go test command or test output in the log.
+- Current `main` is `34af7b5036203c166a930af20e927829dda88b44`; the one commit after `873f2648a` changes only `debug.log`.
+- Rechecked the ImageType 1 continuation and packed-row sizing: a 2×2 DeviceN image with two 12-bit channels requires 12 bytes, and the 9-byte stream has one complete 6-byte row. The next empty procedure result should enter the partial-image decoder with the captured DeviceN descriptor.
+- No production change was made without a failing graphics-isolation result. The graphics regression from Increment 5458 remains unexecuted.
+- Next focused command: `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5450 planar multi-source premature EOF fix
 
 - The supplied root `debug.log` ran Increment 5449's focused render test and exposed a production failure in `RenderPNG`: premature EOF from multiple planar image sources was explicitly rejected.

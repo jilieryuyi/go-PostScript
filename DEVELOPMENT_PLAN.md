@@ -1,3 +1,12 @@
+## Increment 5459 — DeviceN partial-row decoder isolation validation
+
+- [x] Re-read the repository-root `debug.log`; confirm it contains no Go test command or test result because the shell step exits immediately after `git pull`.
+- [x] Confirm current `main` advances only by the debug-log edit after the previous test-isolation commit; no source change occurred.
+- [x] Trace the 12-bit DeviceN procedure continuation: the 2×2 two-channel image needs 12 bytes, while the 9-byte stream contains one complete 6-byte row and an incomplete trailing row; an empty next chunk triggers partial decoding.
+- [ ] Execute the isolated graphics decoder regression and inspect the next root `debug*.log`.
+- **Status: DIAGNOSIS RECORDED / GRAPHICS ISOLATION TEST PENDING.**
+- **Next:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+
 ## Increment 5450 — planar multi-source partial EOF handling
 
 - [x] Reproduce the failure from Increment 5449's four-backend EPS regression.
