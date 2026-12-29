@@ -1,3 +1,10 @@
+## 2026-12-30 — Corrected 12-bit EPS multi-row fixture transforms
+
+- [x] Fix the three DeviceN/CMYK/RGB 2×2 EPS fixtures to use a full-page, vertically oriented ImageMatrix.
+- [ ] Validate the three focused cross-backend tests.
+- **Status: FIXTURE CHANGE COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitCMYKMultiRowProcedureDecodeAcrossBackends|TestRenderEPSLevelTwoTwelveBitRGBMultiRowProcedureDecodeAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN resolver nil-panic guard added
 
 - [x] Verify uneven-chunk DeviceN EPS conversion through PNG/JPEG/SVG/PDF (focused render test passed, 0.218s).
