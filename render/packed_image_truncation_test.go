@@ -229,22 +229,21 @@ func TestRenderEPSLevelOneTwelveBitImageAcrossBackends(t *testing.T) {
 			opaque, transparent := 0, 0
 			for y := 0; y < 2; y++ {
 				pixel := color.NRGBAModel.Convert(decodedPNG.At(0, y)).(color.NRGBA)
-				if pixel.A == 0 {
+				if y >= len(test.wantOpaqueGray) {
+					if pixel.A != 0 {
+						t.Errorf("PNG pixel (0,%d) alpha = %d; want transparent", y, pixel.A)
+					}
 					transparent++
 					continue
+				}
+				if pixel.A != 255 {
+					t.Errorf("PNG pixel (0,%d) alpha = %d; want opaque", y, pixel.A)
 				}
 				if pixel.R != pixel.G || pixel.G != pixel.B {
 					t.Errorf("PNG pixel (0,%d) is not grayscale: %+v", y, pixel)
 				}
-				found := false
-				for _, want := range test.wantOpaqueGray {
-					if pixel.R == want {
-						found = true
-						break
-					}
-				}
-				if !found {
-					t.Errorf("PNG opaque pixel (0,%d) gray = %d; want one of %v", y, pixel.R, test.wantOpaqueGray)
+				if pixel.R != test.wantOpaqueGray[y] {
+					t.Errorf("PNG opaque pixel (0,%d) gray = %d; want %d", y, pixel.R, test.wantOpaqueGray[y])
 				}
 				opaque++
 			}
@@ -270,18 +269,10 @@ func TestRenderEPSLevelOneTwelveBitImageAcrossBackends(t *testing.T) {
 			}
 			for y := 0; y < 2; y++ {
 				got := color.GrayModel.Convert(decodedJPEG.At(0, y)).(color.Gray).Y
-				matched := -1
-				for i, want := range jpegWant {
-					if difference := int(got) - int(want); difference >= -35 && difference <= 35 {
-						matched = i
-						break
-					}
+				want := jpegWant[y]
+				if difference := int(got) - int(want); difference < -35 || difference > 35 {
+					t.Errorf("JPEG gray pixel (0,%d) = %d; want approximately %d", y, got, want)
 				}
-				if matched < 0 {
-					t.Errorf("JPEG gray pixel (0,%d) = %d; want approximately one of %v", y, got, jpegWant)
-					continue
-				}
-				jpegWant = append(jpegWant[:matched], jpegWant[matched+1:]...)
 			}
 
 			var svgOutput bytes.Buffer
@@ -313,11 +304,20 @@ func TestRenderEPSLevelOneTwelveBitImageAcrossBackends(t *testing.T) {
 			embeddedOpaque, embeddedTransparent := 0, 0
 			for y := 0; y < 2; y++ {
 				pixel := color.NRGBAModel.Convert(embeddedPNG.At(0, y)).(color.NRGBA)
-				if pixel.A == 0 {
+				if y >= len(test.wantOpaqueGray) {
+					if pixel.A != 0 {
+						t.Errorf("SVG embedded pixel (0,%d) alpha = %d; want transparent", y, pixel.A)
+					}
 					embeddedTransparent++
-				} else {
-					embeddedOpaque++
+					continue
 				}
+				if pixel.A != 255 {
+					t.Errorf("SVG embedded pixel (0,%d) alpha = %d; want opaque", y, pixel.A)
+				}
+				if pixel.R != test.wantOpaqueGray[y] || pixel.G != test.wantOpaqueGray[y] || pixel.B != test.wantOpaqueGray[y] {
+					t.Errorf("SVG embedded pixel (0,%d) = %+v; want gray %d", y, pixel, test.wantOpaqueGray[y])
+				}
+				embeddedOpaque++
 			}
 			if embeddedOpaque != len(test.wantOpaqueGray) || embeddedTransparent != test.wantTransparent {
 				t.Fatalf("SVG embedded PNG opaque/transparent counts = %d/%d; want %d/%d",
