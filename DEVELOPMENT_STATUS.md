@@ -1,3 +1,13 @@
+## 2026-12-30 — DeviceN CMYK alternate pass; partial-row chunk-boundary coverage extended
+
+- [x] Read the latest root `debug.log`: it pulled `main` from `7344b596d` to `b026f2cca`.
+- [x] Confirm `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends` passed (`render 0.141s`, exit code 0).
+- [x] Confirm the latest log ran only that CMYK-alternate test; it does not provide fresh results for the separate RGB tests.
+- [x] Extend `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` so its 9-byte 12-bit DeviceN procedure result arrives in four uneven chunks, splitting packed samples and crossing the complete-row boundary before EOF.
+- [ ] Run the updated render regression against current `main`; the chunked partial-row behavior is not yet validated.
+- **Status: 12-BIT DEVICEN CMYK ALTERNATE REGRESSION VERIFIED; CHUNKED 12-BIT DEVICEN PARTIAL-ROW CROSS-BACKEND REGRESSION UPDATED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — latest 12-bit RGB/DeviceN validation log review
 
 - [x] Confirm current `main` HEAD is `7344b596d53ae312666fb5254fecd2de09db00e4`; the latest commit updates the root `debug.log`.
