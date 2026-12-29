@@ -55,9 +55,9 @@ func TestPDFObjectExtentsSortsPhysicalOffsetsAndRejectsInvalidTables(t *testing.
 	}
 
 	tests := []struct {
-		name string
+		name    string
 		offsets []int
-		limit int
+		limit   int
 	}{
 		{name: "too few objects", offsets: []int{0, 10, 20}, limit: 100},
 		{name: "zero offset", offsets: []int{0, 0, 20, 30}, limit: 100},
@@ -162,7 +162,6 @@ func TestPDFObjectReferenceExtentsAllowZeroBasedFragments(t *testing.T) {
 		t.Fatal("pdfObjectExtents accepted a zero offset for a complete serialized PDF")
 	}
 }
-
 
 // TestOrderedPDFPagesForSelectionPreservesOrderAndCanonicalSampleLifetime
 // exercises sparse selected-page capture, caller-defined output order, and
@@ -283,18 +282,26 @@ showpage
 `)
 	var output bytes.Buffer
 	info, err := RenderPDFPageSelection(source, &output, Options{}, "3,1")
-	if err != nil { t.Fatalf("RenderPDFPageSelection(3,1): %v", err) }
-	if info.Pages != 2 { t.Fatalf("selected PDF pages = %d; want 2", info.Pages) }
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(3,1): %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("selected PDF pages = %d; want 2", info.Pages)
+	}
 	pdf := output.Bytes()
 
 	objectBody := func(number int) []byte {
 		t.Helper()
 		header := []byte(fmt.Sprintf("%d 0 obj\n", number))
 		start := bytes.Index(pdf, header)
-		if start < 0 { t.Fatalf("PDF object %d is missing", number) }
+		if start < 0 {
+			t.Fatalf("PDF object %d is missing", number)
+		}
 		start += len(header)
 		end := bytes.Index(pdf[start:], []byte("\nendobj"))
-		if end < 0 { t.Fatalf("PDF object %d has no endobj marker", number) }
+		if end < 0 {
+			t.Fatalf("PDF object %d has no endobj marker", number)
+		}
 		return pdf[start : start+end]
 	}
 	pageImageAndMask := func(pageObject, contentObject int) (int, int) {
@@ -302,19 +309,25 @@ showpage
 		page := string(objectBody(pageObject))
 		const marker = "/XObject << /Im1 "
 		resourceAt := strings.Index(page, marker)
-		if resourceAt < 0 { t.Fatalf("selected page object %d has no page-local Im1 XObject: %s", pageObject, page) }
+		if resourceAt < 0 {
+			t.Fatalf("selected page object %d has no page-local Im1 XObject: %s", pageObject, page)
+		}
 		var imageObject int
 		if _, err := fmt.Sscanf(page[resourceAt:], "/XObject << /Im1 %d 0 R", &imageObject); err != nil {
 			t.Fatalf("parse page %d image reference: %v", pageObject, err)
 		}
 		content := pdfPageContentForSelectionTest(t, pdf, contentObject)
-		if !bytes.Contains(content, []byte("/Im1 Do")) { t.Fatalf("selected page %d content does not invoke its local Im1 resource: %s", pageObject, content) }
+		if !bytes.Contains(content, []byte("/Im1 Do")) {
+			t.Fatalf("selected page %d content does not invoke its local Im1 resource: %s", pageObject, content)
+		}
 		image := string(objectBody(imageObject))
 		if !strings.Contains(image, "/Type /XObject") || !strings.Contains(image, "/Subtype /Image") {
 			t.Fatalf("page %d Im1 reference %d is not an image XObject: %s", pageObject, imageObject, image)
 		}
 		maskAt := strings.Index(image, "/SMask ")
-		if maskAt < 0 { t.Fatalf("page %d image object %d has no soft-mask reference: %s", pageObject, imageObject, image) }
+		if maskAt < 0 {
+			t.Fatalf("page %d image object %d has no soft-mask reference: %s", pageObject, imageObject, image)
+		}
 		var maskObject int
 		if _, err := fmt.Sscanf(image[maskAt:], "/SMask %d 0 R", &maskObject); err != nil {
 			t.Fatalf("parse page %d soft-mask reference: %v", pageObject, err)
@@ -331,11 +344,17 @@ showpage
 	// may be shared when their sample payloads are identical.
 	firstImage, firstMask := pageImageAndMask(3, 4)
 	secondImage, secondMask := pageImageAndMask(5, 6)
-	if firstImage == secondImage { t.Fatalf("different selected page images unexpectedly share object %d", firstImage) }
-	if firstMask <= 0 || secondMask <= 0 { t.Fatalf("selected page soft-mask references are invalid: %d, %d", firstMask, secondMask) }
+	if firstImage == secondImage {
+		t.Fatalf("different selected page images unexpectedly share object %d", firstImage)
+	}
+	if firstMask <= 0 || secondMask <= 0 {
+		t.Fatalf("selected page soft-mask references are invalid: %d, %d", firstMask, secondMask)
+	}
 
 	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
-	if len(rgbStreams) != 2 { t.Fatalf("selected PDF RGB image streams = %d; want 2", len(rgbStreams)) }
+	if len(rgbStreams) != 2 {
+		t.Fatalf("selected PDF RGB image streams = %d; want 2", len(rgbStreams))
+	}
 	wantRed := []byte{255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0}
 	wantBlue := []byte{0, 0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255}
 	wantGreen := []byte{0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0}
@@ -343,13 +362,21 @@ showpage
 	for _, samples := range rgbStreams {
 		foundRed = foundRed || bytes.Equal(samples, wantRed)
 		foundBlue = foundBlue || bytes.Equal(samples, wantBlue)
-		if bytes.Equal(samples, wantGreen) { t.Fatal("unselected green page image leaked into the PDF object graph") }
+		if bytes.Equal(samples, wantGreen) {
+			t.Fatal("unselected green page image leaked into the PDF object graph")
+		}
 	}
-	if !foundRed || !foundBlue { t.Fatalf("selected PDF RGB streams do not contain the red and blue page images: %v", rgbStreams) }
+	if !foundRed || !foundBlue {
+		t.Fatalf("selected PDF RGB streams do not contain the red and blue page images: %v", rgbStreams)
+	}
 	maskStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
-	if len(maskStreams) == 0 || len(maskStreams) > 2 { t.Fatalf("selected PDF soft-mask streams = %d; want one shared or two page-local masks", len(maskStreams)) }
+	if len(maskStreams) == 0 || len(maskStreams) > 2 {
+		t.Fatalf("selected PDF soft-mask streams = %d; want one shared or two page-local masks", len(maskStreams))
+	}
 	for index, samples := range maskStreams {
-		if !bytes.Equal(samples, []byte{255, 0, 0, 255}) { t.Fatalf("selected PDF soft-mask stream %d = %v; want [255 0 0 255]", index, samples) }
+		if !bytes.Equal(samples, []byte{255, 0, 0, 255}) {
+			t.Fatalf("selected PDF soft-mask stream %d = %v; want [255 0 0 255]", index, samples)
+		}
 	}
 }
 
@@ -451,19 +478,18 @@ showpage
 	}
 }
 
-
 // TestPDFPageImageSampleSetSharesRGBIndependentlyFromAlpha verifies that PDF
 // image collection canonicalizes color and alpha planes independently. Equal
 // RGB samples must be reusable even when page-local transparency differs.
 func TestPDFPageImageSampleSetSharesRGBIndependentlyFromAlpha(t *testing.T) {
 	first := pdfVectorPage{images: []pdfImageResource{{
 		Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
-		RGB: []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60},
+		RGB:   []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60},
 		Alpha: []byte{0xFF, 0x00},
 	}}}
 	second := pdfVectorPage{images: []pdfImageResource{{
 		Width: 2, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
-		RGB: []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60},
+		RGB:   []byte{0x10, 0x20, 0x30, 0x40, 0x50, 0x60},
 		Alpha: []byte{0x00, 0xFF},
 	}}}
 
@@ -495,7 +521,6 @@ func TestPDFPageImageSampleSetSharesRGBIndependentlyFromAlpha(t *testing.T) {
 	}
 }
 
-
 // TestPDFSerializerKeepsEqualRGBWithDifferentAlphaAsDistinctImages verifies
 // that two pages with identical RGB samples but different alpha planes receive
 // separate image XObjects and distinct soft masks. The decoded color payloads
@@ -508,8 +533,8 @@ func TestPDFSerializerKeepsEqualRGBWithDifferentAlphaAsDistinctImages(t *testing
 			images: []pdfImageResource{{
 				Name: "Im1", Width: 2, Height: 1,
 				ColorSpace: graphics.ImageColorSpaceRGB,
-				RGB: append([]byte(nil), rgb...),
-				Alpha: []byte{0xFF, 0x00},
+				RGB:        append([]byte(nil), rgb...),
+				Alpha:      []byte{0xFF, 0x00},
 			}},
 			width: 2, height: 1,
 		},
@@ -518,8 +543,8 @@ func TestPDFSerializerKeepsEqualRGBWithDifferentAlphaAsDistinctImages(t *testing
 			images: []pdfImageResource{{
 				Name: "Im1", Width: 2, Height: 1,
 				ColorSpace: graphics.ImageColorSpaceRGB,
-				RGB: append([]byte(nil), rgb...),
-				Alpha: []byte{0x00, 0xFF},
+				RGB:        append([]byte(nil), rgb...),
+				Alpha:      []byte{0x00, 0xFF},
 			}},
 			width: 2, height: 1,
 		},
@@ -814,8 +839,8 @@ func TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped(t *testing.T) 
 			content: []byte("/Wide Do\n"),
 			images: []pdfImageResource{{
 				Name: "Wide", Width: 2, Height: 1,
-				RGB: []byte{255, 0, 0, 0, 255, 0},
-				Alpha: []byte{0x40, 0x80},
+				RGB:        []byte{255, 0, 0, 0, 255, 0},
+				Alpha:      []byte{0x40, 0x80},
 				ColorSpace: graphics.ImageColorSpaceRGB,
 			}},
 		},
@@ -823,8 +848,8 @@ func TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped(t *testing.T) 
 			content: []byte("/Repeated Do\n"),
 			images: []pdfImageResource{{
 				Name: "Repeated", Width: 2, Height: 1,
-				RGB: []byte{0, 0, 255, 255, 255, 0},
-				Alpha: []byte{0x40, 0x80},
+				RGB:        []byte{0, 0, 255, 255, 255, 0},
+				Alpha:      []byte{0x40, 0x80},
 				ColorSpace: graphics.ImageColorSpaceRGB,
 			}},
 		},
@@ -832,8 +857,8 @@ func TestPDFSoftMasksPreservePartialAlphaAndRemainDimensionScoped(t *testing.T) 
 			content: []byte("/Tall Do\n"),
 			images: []pdfImageResource{{
 				Name: "Tall", Width: 1, Height: 2,
-				RGB: []byte{0, 0, 255, 255, 255, 0},
-				Alpha: []byte{0x40, 0x80},
+				RGB:        []byte{0, 0, 255, 255, 255, 0},
+				Alpha:      []byte{0x40, 0x80},
 				ColorSpace: graphics.ImageColorSpaceRGB,
 			}},
 		},
@@ -998,7 +1023,6 @@ showpage
 		t.Fatalf("shared PDF soft-mask streams = %v; want one [255 0 0 255] plane", maskStreams)
 	}
 }
-
 
 // TestRenderPDFPageSelectionSharesRepeatedTransparentImageAcrossPagesAndOmitsUnselectedImage verifies that selected pages share one complete transparent
 // image XObject (including its soft mask), preserve page-local resource aliases,
