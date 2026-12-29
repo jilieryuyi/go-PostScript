@@ -2707,8 +2707,8 @@ dup /DataSource [ <0a141e28>
 		t.Fatalf("RenderPDF: %v", err)
 	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
-	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{10, 50, 70, 20, 60, 80}) {
-		t.Fatalf("PDF RGB samples = %v; want first complete row only", rgbStreams)
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{10, 50, 70, 20, 60, 80, 0, 0, 0, 0, 0, 0}) {
+		t.Fatalf("PDF RGB samples = %v; want complete first row followed by transparent padding", rgbStreams)
 	}
 	maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
 	if len(maskSamples) != 4 || !bytes.Equal(maskSamples, []byte{255, 255, 0, 0}) {
