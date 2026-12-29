@@ -1,3 +1,13 @@
+## Increment 5364 — selected-page transparent image sharing and exclusion
+
+- [x] Add a public `RenderPDFPageSelection` regression with identical transparent RGB image content on two selected pages and a repeated draw on one selected page.
+- [x] Select pages in reverse order and verify every page-local image resource alias resolves to one canonical Image XObject and its reachable shared DeviceGray soft mask.
+- [x] Decode the serialized streams and assert exactly one red RGB plane and one byte-exact alpha plane are emitted.
+- [x] Include an unselected page with a distinct green image and assert its samples are absent from the final PDF image resources.
+- [ ] Run gofmt, the focused PDF image-sharing regressions, render tests, the full suite, and vet with Go 1.26.
+- **Status: END-TO-END REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment does not provide a mounted Go checkout or executable test environment. No formatting, test, or vet pass is claimed.
+- **Next:** Execute the focused selected-page PDF image/resource tests locally; then investigate bounded peak memory for large multi-page transparent-image documents using allocation benchmarks and profiles before changing resource collection behavior.
+
 ## Increment 5363 — share alpha planes across distinct selected-page images
 
 - [x] Add a public `RenderPDFPageSelection` regression with two selected PostScript pages that paint different RGB colors through the same `imagemask` alpha pattern.
