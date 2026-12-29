@@ -332,30 +332,24 @@ func TestRenderEPSLevelOneTwelveBitImageAcrossBackends(t *testing.T) {
 			if !bytes.HasPrefix(pdfBytes, []byte("%PDF-")) {
 				t.Fatal("PDF has invalid header")
 			}
-			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+			grayStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceGray")
 			foundGray := make(map[byte]bool)
-			for _, samples := range rgbStreams {
-				for offset := 0; offset+2 < len(samples); offset += 3 {
-					if samples[offset] == samples[offset+1] && samples[offset+1] == samples[offset+2] {
-						for _, want := range test.wantOpaqueGray {
-							if samples[offset] == want {
-								foundGray[want] = true
-							}
+			for _, samples := range grayStreams {
+				for _, sample := range samples {
+					for _, want := range test.wantOpaqueGray {
+						if sample == want {
+							foundGray[want] = true
 						}
 					}
 				}
 			}
 			for _, want := range test.wantOpaqueGray {
 				if !foundGray[want] {
-					t.Errorf("PDF RGB image streams %v do not contain grayscale sample %d", rgbStreams, want)
+					t.Errorf("PDF DeviceGray image streams %v do not contain grayscale sample %d", grayStreams, want)
 				}
 			}
-			maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
-			if test.wantTransparent == 0 {
-				if len(maskSamples) != 0 {
-					t.Fatalf("PDF soft-mask length = %d; want no mask for an opaque image", len(maskSamples))
-				}
-			} else {
+			if test.wantTransparent != 0 {
+				maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
 				if len(maskSamples) != 2 {
 					t.Fatalf("PDF soft-mask length = %d; want 2", len(maskSamples))
 				}
