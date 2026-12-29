@@ -1220,3 +1220,14 @@
 - [ ] Run both the repaired chunky RGB regression and the new planar RGB regression; neither change has local validation yet.
 - **Status: PRIOR DEVICE-N REGRESSION VERIFIED; CHUNKY RGB REPAIR AND PLANAR RGB EOF TEST COMMITTED / VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — correct chunky RGB PDF stream expectation and planar backend oracles
+
+- [x] Read the latest root `debug.log`; the chunky RGB test reached PDF validation and failed because its expected second-pixel bytes were incorrectly ordered. Actual PDF RGB samples were `[18 171 255 0 0 0]`: the opaque pixel followed by the transparent pixel's zero RGB.
+- [x] Correct the chunky PDF assertion to match the emitted opaque-then-transparent sample order.
+- [x] Review the new planar regression before its first run: correct JPEG expected averages to composite transparent pixels over white, matching `RenderJPEG` behavior.
+- [x] Correct the planar PDF RGB expectation to append the transparent row after the complete opaque row.
+- [ ] Run both focused 12-bit RGB EOF regressions; the latest log contains only the chunky test and does not validate the new planar test or these assertion corrections.
+- **Status: ASSERTION FIXES COMMITTED / BOTH RGB EOF REGRESSIONS AWAITING VALIDATION.**
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends)$' -count=1 -timeout=60s`.
