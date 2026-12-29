@@ -1054,7 +1054,7 @@ func TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends(t *testin
 					bitOffset := x*bits + bit
 					planes[channel][y*packedRowBytes+bitOffset/8] |= 1 << uint(7-bitOffset%8)
 				}
-				value := uint8(sample * 255 / maxSample)
+				value := uint8((sample*255 + maxSample/2) / maxSample)
 				switch channel {
 				case 0:
 					want[y*width+x].R = value
