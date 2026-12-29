@@ -14241,3 +14241,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
  -count=1 -timeout=60s` successfully (`vm` 2.573s, exit 0; root `debug.log` in commit `25af958de60f6c12df060d9339d39f98e6f559ec`).
 - **Status: VERIFIED BY LOCAL TESTS.**
+
+
+## Increment 5367 — 12-bit grayscale row byte alignment
+
+- [x] Extend the Level 1 operand-form image VM test matrix to a 3×2 grayscale image.
+- [x] Use three 12-bit samples per row (36 bits) so each row ends with a four-bit byte-alignment pad; verify the next row starts at the next byte rather than continuing the previous row's nibble stream.
+- [x] Assert all six decoded grayscale pixels exactly.
+- [ ] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s` on the local Go 1.26 checkout.
+- **Status: ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
