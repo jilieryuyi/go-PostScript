@@ -20734,3 +20734,11 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit: 4622b73ff9411c2b827bfdcf52ded75a09b6cbaa.
 - **Status: EXISTING VM EOF REGRESSIONS VERIFIED; UNEQUAL-ROW-COUNT TEST AWAITS FOCUSED LOCAL VALIDATION.**
 - **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s`; inspect root debug*.log.
+
+## 2026-12-30 — Increment 5451 planar unequal-row EOF validation
+
+- Read the latest repository-root `debug.log`; the checkout pulled the cross-backend regression commit `a091fd703`.
+- Confirmed `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s` passed (`vm 30.360s`, exit code 0).
+- This VM test covers independently terminated planar 12-bit sources with 2, 1, and 3 complete rows and verifies that only the common complete row is retained, remaining pixels stay transparent, and execution stacks are restored.
+- The log did not execute `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends`; PNG/JPEG/SVG/PDF validation remains pending. No cross-backend pass is claimed.
+- Next focused validation: `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=60s`.
