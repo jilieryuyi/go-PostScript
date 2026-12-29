@@ -1384,3 +1384,14 @@
 - [ ] Run the focused planar parent test to validate the final-position string source case.
 - **Status: MIDDLE-POSITION MIXED SOURCE VERIFIED / FINAL-POSITION STRING SOURCE ADDED, PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — restore planar EOF helpers after accidental test-file truncation
+
+- [x] Latest root `debug.log` shows the new focused test command failed at compile time: six previously defined planar EOF helper functions were undefined; no tests ran.
+- [x] Trace the regression to the preceding test-file update replacing the file tail rather than inserting the new helper, which removed the existing helper definitions.
+- [x] Restore the complete prior planar EOF test section and append the final-string-plane permutation; retain all six existing helpers.
+- [x] Verify the restored source contains seven planar helper declarations and the parent test invokes the new final-string permutation.
+- [ ] Re-run the focused planar parent test; runtime validation of the restored tests and final-string case is pending.
+- **Status: TEST FILE RESTORED / COMPILATION AND REGRESSION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
