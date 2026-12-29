@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5417: cancellation after multiple sub-byte planar chunks
+
+- Added a 5×2, 2-bit planar procedure regression that returns two one-byte chunks, leaving one complete row and one partial row buffered before cancellation prevents the third invocation.
+- Asserted context.Canceled, empty operand/interpreter execution stacks, restored context execution-stack pointer, no image-operation snapshot, and unchanged transparent pixels.
+- Increment 5416's focused planar procedure suite is validated by root debug.log: the command reports ok for github.com/jilieryuyi/go-PostScript/vm (2.667s), including the execution-failure-after-partial-data regression.
+- **Next:** Run the focused planar procedure suite including cancellation after multiple consumed chunks.
+
 ## 2026-12-29 — Increment 5416: execution failure after multiple sub-byte planar chunks
 
 - Added a 5×2, 2-bit planar RGB regression whose green procedure yields two one-byte chunks and then executes an undefined name while its four-byte plane is incomplete.
