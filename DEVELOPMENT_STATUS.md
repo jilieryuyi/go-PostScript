@@ -7832,3 +7832,15 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - Test commit: 658bdbff11db9a9dd74daba1dd44aaaf17d93ee5.
 - **Status: COMMITTED / LOCAL VALIDATION PENDING.** No post-commit Go test pass is claimed.
 - **Next:** Run the focused partial-plane EOF tests with existing planar empty-source and procedure-source failure cleanup coverage.
+
+
+## Increment 5396 — image-source chunk boundary cleanup
+
+- Latest root debug.log reported two failures in the requested batch: the imagemask complete-row case saw a transparent first row, and the ImageType 1 DeviceGray premature-end cases left one operand on the stack.
+- Root cause in the tests: `{ <chunk> () }` pushes two strings during one procedure invocation; the image continuation consumes only the topmost returned string, so the fixtures did not represent successive source calls.
+- Corrected partial-source fixtures to use a stateful procedure that returns the data chunk on its first invocation and an empty string on the next. Applied to imagemask, ImageType 1 DeviceGray, 12-bit gray/RGB/CMYK, and planar colorimage partial-plane cases.
+- Fixed resumeImageSource to clear procedure temporaries above marker.imageOperandDepth after consuming each chunk, preserving the caller operand boundary across repeated source invocations.
+- Production commit: dafa4fc8432c7d6d1b3057d07730f45e7086db39.
+- Test commit: 6b0334535aef934c8c9c625f9b1eeb53dc947871.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.** The fixes have not been locally tested; no pass is claimed.
+- **Next:** Run focused image-source partial-row and EOF cleanup tests, then follow any new failures.
