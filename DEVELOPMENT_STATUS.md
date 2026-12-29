@@ -1,5 +1,12 @@
 ## Current continuation — Increment 5439 validation
 
+- Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 0.197s`.
+- The regression verifies uneven procedure-return chunks that split packed 12-bit samples and cross the row-alignment boundary; PNG/SVG exact pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions passed.
+- Increment 5439 is verified. No production renderer code changed in this increment.
+- **Next:** add a table-driven chunky 12-bit procedure chunk-partition matrix, including one-byte and mixed-size returns, and compare against the direct-string baseline across PNG, JPEG, SVG, and PDF.
+
+## Current continuation — Increment 5439 validation
+
 - Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 2.177s`.
 - The test exercises uneven procedure-return chunks that split packed 12-bit samples and cross the row-alignment boundary; PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions all passed.
 - Increment 5439 is locally verified on `main` at the test revision recorded in the preceding section. No production renderer code changed in this increment.
