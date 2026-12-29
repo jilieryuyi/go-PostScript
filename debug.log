@@ -6,23 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   86dbd1eda..317487504  main       -> origin/main
-Updating 86dbd1eda..317487504
+   d7f7d8985..ee5a706e9  main       -> origin/main
+Updating d7f7d8985..ee5a706e9
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5361.md |  7 ++++
- docs/DEVELOPMENT_PLAN.md           |  9 +++++
- docs/DEVELOPMENT_STATUS.md         |  8 +++++
- vm/graphics_operator_test.go       | 67 ++++++++++++++++++++++++++++++++++++++
- 4 files changed, 91 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5361.md
+ docs/DEVELOPMENT_INCREMENT_5360.md | 6 ++++--
+ docs/DEVELOPMENT_PLAN.md           | 6 ++++--
+ docs/DEVELOPMENT_STATUS.md         | 5 +++--
+ vm/graphics_operator_test.go       | 2 +-
+ 4 files changed, 12 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSources(PreservesDecodeAndInterpolate|RunsAllProcedurePlanesIndependently)$' -count=1 -timeout=60s =====
---- FAIL: TestImageDictionaryMultipleDataSourcesPreservesDecodeAndInterpolate (0.00s)
-    graphics_operator_test.go:8833: Execute: vm: runtime error at 4:53 (bytes 243:246): vm: operator put: object: dictionary capacity 8 exceeded
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	2.874s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.223s
 
-===== exit 1 =====
+===== exit 0 =====
