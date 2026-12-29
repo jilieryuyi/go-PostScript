@@ -8851,6 +8851,73 @@ dup /DataSource [<00> { <80> } <ff>] put image`)
 	}
 }
 
+func TestImageDictionaryMultipleDataSourcesAssemblesSplit12BitProcedureChunks(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`/redChunks [<12> <3456>] def /redIndex 0 def
+/greenChunks [<78> <9abc>] def /greenIndex 0 def
+/blueChunks [<de> <f012>] def /blueIndex 0 def
+12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [
+	{ redChunks redIndex get /redIndex redIndex 1 add def }
+	{ greenChunks greenIndex get /greenIndex greenIndex 1 add def }
+	{ blueChunks blueIndex get /blueIndex blueIndex 1 add def }
+] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute split 12-bit planar procedures: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+
+	want := []color.RGBA{
+		{R: 18, G: 120, B: 222, A: 255},
+		{R: 69, G: 171, B: 1, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("surface pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+	}
+	for x, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
+			t.Errorf("snapshot pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesRunsAllProcedurePlanesIndependently(t *testing.T) {
 	surface, err := raster.NewSurface(1, 2)
 	if err != nil {
