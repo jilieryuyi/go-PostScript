@@ -2166,6 +2166,67 @@ func TestColorImageOperatorSupportsPlanarMultiSources(t *testing.T) {
 	if bad.OperandStack.Len() != 9 { t.Fatalf("failed planar colorimage consumed operands: %d", bad.OperandStack.Len()) }
 }
 
+func TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	// Each 12-bit component row occupies three bytes. Every procedure yields
+	// one byte per invocation, deliberately splitting packed samples and row
+	// boundaries independently for all three planes.
+	source := "/rChunks [ <ff> <f0> <00> <00> <0f> <ff> ] def /rIndex 0 def " +
+		"/gChunks [ <00> <0f> <ff> <ff> <f0> <00> ] def /gIndex 0 def " +
+		"/bChunks [ <ff> <ff> <ff> <00> <00> <00> ] def /bIndex 0 def " +
+		"2 2 12 [1 0 0 1 0 0] " +
+		"{ rChunks rIndex get /rIndex rIndex 1 add def } " +
+		"{ gChunks gIndex get /gIndex gIndex 1 add def } " +
+		"{ bChunks bIndex get /bIndex bIndex 1 add def } true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute chunked 12-bit planar colorimage: %v", err)
+	}
+
+	want := []color.RGBA{
+		{R: 255, B: 255, A: 255}, {G: 255, B: 255, A: 255},
+		{G: 255, A: 255}, {R: 255, A: 255},
+	}
+	for i, expected := range want {
+		x, y := i%2, i/2
+		if got := surface.RGBA().RGBAAt(x, y); got != expected {
+			t.Errorf("pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+	}
+	if operations := state.ImageOperations(); len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+}
+
 func TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows(t *testing.T) {
 	surface, err := raster.NewSurface(2, 2)
 	if err != nil {
