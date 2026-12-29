@@ -227,3 +227,15 @@
   ```bash
   go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s
   ```
+
+
+## Increment 5442 — partial final row validation and VM extension
+
+- Root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (render, 2.734s). The test covers PNG/SVG exact pixels, PDF DeviceRGB samples, and JPEG decode/dimensions.
+- Added `TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks`, mirroring the same data boundary in the VM: a complete 14-byte first row, five bytes of the second row, then EOF. It checks raster pixels, image-operation snapshot, and all three stack-restoration conditions.
+- VM test commit: `81b19846aa1d1c3c567121a441e21fc771169654`.
+- **Status: RENDER VERIFIED; VM VALIDATION PENDING.**
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends|TestColorImageOperatorChunky12BitProcedurePartialFinalRowPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
