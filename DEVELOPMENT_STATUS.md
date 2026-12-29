@@ -1,3 +1,12 @@
+## Current continuation — Increment 5428
+
+- Read the latest root `debug.log`: Increment 5427's `TestRenderEPSPlanarColorImageSubByteChunkedMixedSourcesAcrossBackends` passed (1.086s); Increment 5426's focused regression also passed (2.866s).
+- Added `TestRenderEPSPlanarColorImageAllChunkedProcedureSourcesAcrossBackends`. Unlike the preceding mixed-source tests, all three planar RGB component sources are procedures and each invocation yields only one byte. This exercises continuation completion and source-index transitions across all three independently chunked planes.
+- The EPS fixture uses a 3×2 8-bit image with distinct constant R/G/B plane values. The regression asserts exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Test commit: `8f3c77ea49edd1fe23e11e7a748572743d13349b`.
+- **Status: ALL-THREE-CHUNKED-SOURCES REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** run the focused all-three-procedure-source regression and inspect the new root `debug*.log` before proceeding.
+
 ## Current continuation — Increment 5427
 
 - Read the latest root `debug.log`: Increment 5426's chunked mixed-source planar EPS regression passed across PNG, JPEG, SVG, and PDF checks (3.602s).
