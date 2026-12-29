@@ -1,3 +1,12 @@
+## Increment 5400 — mixed planar colorimage string/procedure sources
+
+- [x] Reconcile the latest root debug.log with current main: the logged DeviceGray 127-versus-128 expectation mismatch came from commit 217f7a72; the expected pixel was corrected to 127 in commit a4ea2c1846dc08871f58faa7a940bf77a45ab5a4. The debug log predates that correction and is not evidence about the current test source.
+- [x] Review planar colorimage scheduling and continuation: string planes are retained while procedure planes are resumed in component order, then interleaved.
+- [x] Add a table-driven VM integration regression with the procedure source in the red, green, and blue positions while the other component planes use strings. Each procedure returns multiple chunks; assertions cover rendered pixels, immutable image snapshots, and operand-stack cleanup.
+- [ ] Run the focused mixed-source regression together with existing planar continuation, row-alignment, and premature-end tests.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** No test pass is claimed.
+- **Next:** Validate the mixed-source regression; then inspect planar source error cleanup and execution-stack restoration for malformed procedure results.
+
 ## Increment 5386 — empty-first-chunk 12-bit DeviceCMYK source
 
 - [x] Read root `debug.log`: the repaired Increment 5384 focused regression passes (`2.994s`).
