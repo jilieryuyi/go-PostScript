@@ -7801,3 +7801,12 @@ Current conversion status remains PARTIAL for PNG, JPEG, SVG, and PDF. The next 
 - The PDF Reference also specifies rendering behavior: None components are discarded for direct colorant output but remain inputs to the tint transform when the alternate color space is used; an all-None DeviceN color space discards its output. This increment deliberately does not claim to implement those rendering semantics.
 - **Status: STRUCTURAL VALIDATION IMPLEMENTED / RENDERING SEMANTICS AND LOCAL VALIDATION PENDING.** GitHub source and tests were committed and read back. Local Go 1.26 is unavailable, so gofmt, focused tests, full go test, and go vet were not run. No CI status was consulted.
 - **Next:** Trace DeviceN definitions into the PDF color conversion/rendering path and implement None behavior without changing tint-transform input arity.
+
+
+## Increment 5393 — empty partial image operation
+
+- Fixed graphics.State.drawImageChannelsWithPartialData to continue through image snapshot/operation creation when a procedure-backed source ends before its first complete row. The zero-value RGBA snapshot remains fully transparent; interpolation, color-space, matrix, clip, and sequence metadata are retained.
+- Root debug.log evidence before the fix: DeviceCMYK complete-row premature-end regression passed (3.219s); empty-first-chunk DeviceCMYK regression failed with zero image operations.
+- Code commit: c12e267be425eadbdfad375ebb791f87aa8504ca.
+- **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.** No post-fix test pass is claimed.
+- **Next:** Run the focused CMYK empty-first-chunk and complete-row tests with related DeviceRGB and DeviceN empty-first-chunk cases.
