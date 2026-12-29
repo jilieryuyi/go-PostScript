@@ -1269,3 +1269,12 @@
 - [ ] The log does not contain `TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends`; its result remains unknown.
 - **Status: CHUNKY AND UNEQUAL PLANAR EOF RECONFIRMED / NO-COMMON-COMPLETE-ROW TEST PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — repeated RGB EOF passes; zero-common-row regression still not invoked
+
+- [x] Latest root `debug.log` confirms chunky 12-bit RGB procedure partial-row EOF passed (`render 0.430s`, exit 0).
+- [x] Latest root `debug.log` confirms planar 12-bit unequal-procedure EOF passed (`render 0.329s`, exit 0).
+- [ ] The latest log again omits `TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends`; its result remains unknown.
+- **Status: CHUNKY AND UNEQUAL PLANAR EOF RECONFIRMED / ZERO-COMMON-ROW EDGE NOT EXECUTED.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends$' -count=1 -timeout=60s`.
