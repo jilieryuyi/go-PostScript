@@ -20645,3 +20645,14 @@ The initial inventory note overstated the object package production-file count. 
 - `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` passed (`vm 0.344s`).
 - Command exit code: 0. **Increment 5443 is verified.**
 - The log predates the Increment 5444/5445 test commits and contains neither test; both remain unvalidated.
+
+
+## 2026-12-30 — Increment 5448: planar 12-bit procedure temporary-operand cleanup
+
+- Re-read root `debug.log`. It pulls the checkout to `fe8a0f320`, then runs only Increment 5444 and 5445 EOF regressions; both pass (`vm 3.224s`, exit code 0).
+- The log does not run Increment 5446's non-string continuation test or Increment 5447's undefined-name execution-error test. Neither is marked verified.
+- Inspected `resumeImageSource`: after popping each procedure-returned string, it clears and truncates temporary operands above the saved `imageOperandDepth` before validating the chunk and rescheduling the next invocation.
+- Added `TestColorImageOperatorPlanar12BitProcedureChunksDiscardTemporaryOperands`. Each of the three planar 12-bit component procedures returns two chunks (2 bytes then 4 bytes), leaving an integer below each string on every invocation. The test asserts successful white output, one image-operation record, and clean operand/interpreter/context execution stacks.
+- Test commit: `ceef60b0809e6b5bd1644996cbcef0cc49e063b0`.
+- **Status: INCREMENT 5448 COMMITTED / LOCAL VALIDATION PENDING.** No local Go test was run here.
+- **Next:** run the combined focused Increment 5446/5447/5448 VM test command recorded in `DEVELOPMENT_STATUS.md` and inspect root `debug*.log`.
