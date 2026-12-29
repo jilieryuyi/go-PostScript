@@ -1021,6 +1021,19 @@ dup /DataSource {
 		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
 	}
 
+	var redTotal, greenTotal, blueTotal int
+	for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
+		for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			pixel := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+			redTotal += int(pixel.R)
+			greenTotal += int(pixel.G)
+			blueTotal += int(pixel.B)
+		}
+	}
+	if absInt(redTotal/4-128) > 25 || absInt(greenTotal/4-160) > 25 || absInt(blueTotal/4-128) > 25 {
+		t.Fatalf("JPEG channel averages = %d,%d,%d; want approximately 128,160,128", redTotal/4, greenTotal/4, blueTotal/4)
+	}
+
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 		t.Fatalf("RenderSVG 12-bit DeviceN partial-row EOF: %v", err)
@@ -1053,6 +1066,24 @@ dup /DataSource {
 	reverse := append(append([]byte(nil), transparentRow...), opaqueRow...)
 	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
 		t.Fatalf("PDF DeviceN RGB streams = %v; want one complete RGB row and one zero-filled row", rgbStreams)
+	}
+	maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
+	if len(maskSamples) != width*height {
+		t.Fatalf("PDF DeviceN soft-mask length = %d; want %d", len(maskSamples), width*height)
+	}
+	opaque, transparent := 0, 0
+	for _, alpha := range maskSamples {
+		switch alpha {
+		case 255:
+			opaque++
+		case 0:
+			transparent++
+		default:
+			t.Fatalf("PDF DeviceN soft-mask alpha = %d; want 0 or 255", alpha)
+		}
+	}
+	if opaque != width || transparent != width {
+		t.Fatalf("PDF DeviceN soft-mask opaque/transparent counts = %d/%d; want %d/%d", opaque, transparent, width, width)
 	}
 }
 
