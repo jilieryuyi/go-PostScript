@@ -6,8 +6,10 @@
 - [x] Add a focused VM regression for a chunky 12-bit RGB sample spanning byte boundaries.
 - [x] Run the focused VM and cross-backend render regressions; VM passed (2.251s), render exposed a one-level quantization expectation mismatch in the test fixture.
 - [x] Correct the 12-bit fixture's expected 8-bit conversion to use the renderer's round-to-nearest formula.
-- [ ] Re-run both focused regressions and inspect root `debug*.log`.
-- **Status: VM REGRESSION PASSED; RENDER FIX COMMITTED / LOCAL REVALIDATION PENDING.**
+- [x] Re-run both focused regressions and inspect root `debug*.log`: VM passed (0.726s); render still showed the old truncating fixture expectation because the earlier correction was not present in the committed test source.
+- [x] Reapply the round-to-nearest expected-value correction within the 12-bit regression and verify the fetched `main` source contains it (commit `3e1cdffcb57116bb9ed6e2007baa64a637882609`).
+- [ ] Re-run both focused regressions against the verified corrected source.
+- **Status: VM REGRESSION PASSED; EXPECTATION FIX NOW VERIFIED IN MAIN / RENDER REVALIDATION PENDING.**
 - **Next:** validate both focused tests, then address any sample packing or backend mismatch.
 
 ## Increment 5432 — unequal 12-bit planar component chunks
