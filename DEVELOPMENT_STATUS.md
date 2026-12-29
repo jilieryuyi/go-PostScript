@@ -1,3 +1,12 @@
+## 2026-12-30 — DeviceN resolver nil-panic guard added
+
+- [x] Verify uneven-chunk DeviceN EPS conversion through PNG/JPEG/SVG/PDF (focused render test passed, 0.218s).
+- [x] Fix the nil object-resolver dereference exposed by fuzz seed #8 in DeviceN Colorants Separation validation.
+- [x] Add a deterministic regression test for the malformed resolver-less input.
+- [ ] Validate the focused regression on the current checkout.
+- **Status: CROSS-BACKEND UNEVEN-CHUNK TEST VERIFIED; PDF DEVICE N NIL-RESOLVER FIX COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestPDFDeviceNColorantsRequireObjectResolver$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — DeviceN uneven procedure chunks: VM verified, backend coverage added
 
 - [x] Read root `debug.log`; the focused VM test `TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks` passed (1.494s, exit code 0).
