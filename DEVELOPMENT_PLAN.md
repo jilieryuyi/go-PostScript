@@ -15744,3 +15744,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status: DEVICEN DECODE-ACROSS-CHUNKS REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No renderer behavior was changed.
 - **Next:** Validate the focused batch; then add successful packed DeviceN procedure-source coverage where byte chunks cross 1/2/4-bit scanline boundaries.
 
+
+
+## Increment 5386 follow-up — DeviceN Decode dictionary capacity
+
+- [x] Read the root `debug.log`: the new Decode-across-chunks test failed before rendering because its ImageType 1 dictionary contained nine entries but was allocated with capacity eight; the other three focused tests were not reported as failing.
+- [x] Correct the test fixture dictionary capacity from `8 dict` to `9 dict`, matching its ImageType, dimensions, bit depth, matrix, Decode, ColorSpace, Interpolate, and DataSource entries.
+- [ ] Rerun the Decode-across-chunks regression together with the existing DeviceN chunk-continuation and procedure-source cleanup tests.
+- **Status: TEST FIXTURE CAPACITY CORRECTED / LOCAL VALIDATION PENDING.** This is a PostScript test-program construction fix; renderer code is unchanged.
+- **Next:** Validate the focused DeviceN batch; then add successful packed DeviceN procedure-source coverage for 1/2/4-bit row alignment.
