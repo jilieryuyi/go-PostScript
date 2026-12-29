@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5446 planar 12-bit procedure result validation
+
+- Read root `debug.log`: the focused Increment 5444/5445 command passed in `vm` (2.585s), with exit code 0.
+- Verified the partial-plane premature-EOF regression and the multi-chunk near-complete-plane EOF regression for red, green, and blue component positions.
+- Added `TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks`: each component procedure returns a two-byte partial chunk and then an integer, exercising type-check failure after continuation state has been accumulated.
+- The test asserts `ErrTypeCheck`, unchanged transparent pixels, no image operation, and cleanup of operand/interpreter/context execution stacks.
+- Test commit: `48318fb0e934020a3b2c762d32dc647bd8194c1a`.
+- The new Increment 5446 regression has not been executed in the supplied log; local validation remains pending.
+
 ## 2026-12-30 — Increment 5441 premature-end regressions
 
 - Latest root `debug.log` reran only Increment 5440's partition matrix, which passed (render, 2.578s); it did not include Increment 5441.
