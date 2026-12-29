@@ -1,3 +1,9 @@
+## Current continuation — Increment 5436 validation
+
+- Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 2.725s`.
+- This validates one-byte procedure returns for each of the three independent 12-bit planar components, including packed-sample continuation and per-plane scanline alignment; PNG/SVG pixels and PDF RGB samples are exact, and JPEG decoding/dimensions pass.
+- The fixture packer correction is in commit `11e8ff8ffa914f160d83bca0857aa6c7fe86121f`; validation is complete.
+
 
 ## 2026-12-29 — Increment 5436 planar fixture packer correction
 
