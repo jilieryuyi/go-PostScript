@@ -5695,3 +5695,70 @@ func TestImageDictionaryDeviceCMYKProcedureSourcePreservesInterpolationAcrossRow
 		}
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd(t *testing.T) {
+	// A planar source that returns an empty chunk before its complete plane
+	// is available must fail without recording or drawing a partial RGB image.
+	cases := []struct {
+		name   string
+		source string
+	}{
+		{
+			name:   "first component",
+			source: "1 1 8 [1 0 0 1 0 0] { <> } { <00> } { <00> } true 3 colorimage",
+		},
+		{
+			name:   "middle component",
+			source: "1 1 8 [1 0 0 1 0 0] { <ff> } { <> } { <00> } true 3 colorimage",
+		},
+		{
+			name:   "last component",
+			source: "1 1 8 [1 0 0 1 0 0] { <ff> } { <00> } { <> } true 3 colorimage",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(32, 16, 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
+				t.Fatalf("execute incomplete planar colorimage = %v; want ErrRangeCheck", err)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", got)
+			}
+			if operations := state.Operations(); len(operations) != 0 {
+				t.Fatalf("image operations = %d; want 0", len(operations))
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+				t.Fatalf("pixel after rejected image = %+v; want unchanged transparent pixel", got)
+			}
+		})
+	}
+}
+
