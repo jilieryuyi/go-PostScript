@@ -20591,3 +20591,13 @@ The initial inventory note overstated the object package production-file count. 
 - The requested Increment 5443 planar tests are absent from the log. No planar success-path validation pass is claimed.
 - The existing VM test `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` and render test `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` are present in the current source and remain pending exact-HEAD execution.
 - **Next:** run the focused render + VM command in `DEVELOPMENT_STATUS.md` and inspect root `debug*.log`.
+
+
+## 2026-12-30 — Increment 5443 verified; Increment 5444 added
+
+- Read the latest root `debug.log`: the unequal-chunk 12-bit planar cross-backend render regression passed (`render 0.623s`), and the planar 12-bit procedure row-alignment VM regression passed (`vm 0.519s`). Both focused commands exited 0.
+- Increment 5443 is verified. The render regression covers independent red/green/blue chunk partitions and exact PNG/SVG/PDF samples plus JPEG decoding/dimensions; the VM regression covers one-byte procedure chunks across packed samples and independently byte-aligned component rows.
+- Added a VM regression for premature EOF in each of the three 12-bit planar component positions. Each procedure yields one byte of its six-byte plane and then an empty string.
+- The new test asserts rangecheck, atomic no-paint behavior, no image-operation record, and cleanup of operand, interpreter execution, and context execution stacks.
+- Test commit: `5e2ce7180760822d87fe26eef211428589913c62`.
+- Increment 5444 remains locally unvalidated; no pass is claimed.
