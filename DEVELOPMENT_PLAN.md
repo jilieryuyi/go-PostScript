@@ -2,7 +2,7 @@
 
 - [x] Add a PDF serializer fixture with non-binary 8-bit alpha samples (64 and 128).
 - [x] Reuse the same alpha byte sequence in two images with different dimensions (2×1 and 1×2).
-- [x] Assert the image XObjects and their `/SMask` objects remain distinct when dimensions differ.
+- [x] Assert different RGB images with equal dimensions and equal partial-alpha samples share only the `/SMask`, while different dimensions keep separate image and soft-mask objects.
 - [x] Decode both DeviceGray soft-mask streams and verify the exact partial-alpha bytes survive serialization.
 - [ ] Run gofmt, the focused PDF transparency regressions, render tests, the full suite, and vet with Go 1.26.
 - **Status: SERIALIZER REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The tester batch again failed before returning test output because the submitted path was missing or not a directory. Its result is unknown. A root-level `debug*.log` search returned no matches. This environment has no mounted checkout or Go module for local execution; no formatting or test pass is claimed.
