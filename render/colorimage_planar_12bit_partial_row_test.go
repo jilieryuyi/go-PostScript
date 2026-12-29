@@ -58,7 +58,6 @@ func TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends(t 
 
 	eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
-%s
 %d %d %d [1 0 0 -1 0 %d] %s %s %s true 3 colorimage
 %%%%EOF
 `, width, height, strings.Join(procedures, "\n"), width, height, bits, height,
