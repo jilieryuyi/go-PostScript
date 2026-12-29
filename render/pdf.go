@@ -23,6 +23,143 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+
+// countPDFDictionaryKeys counts occurrences of a direct dictionary key. The
+// input may be a complete <<...>> dictionary or its extracted inner contents.
+func countPDFDictionaryKeys(body []byte, key string) int {
+	count := 0
+	_, _ = scanPDFTopLevelDictionaryKeys(body, key, func(_, _ int) { count++ })
+	return count
+}
+
+// findUniquePDFDictionaryValueStart returns the value offset only when a key
+// occurs exactly once at the top level of the supplied dictionary.
+func findUniquePDFDictionaryValueStart(body []byte, key string) (int, bool) {
+	count, start := 0, 0
+	scanPDFTopLevelDictionaryKeys(body, key, func(_, valueStart int) {
+		count++
+		start = valueStart
+	})
+	return start, count == 1 && start < len(body)
+}
+
+// scanPDFTopLevelDictionaryKeys skips comments, strings, hex strings, arrays,
+// and nested dictionaries while identifying key/value pairs at dictionary
+// depth one. It intentionally accepts extracted dictionary bodies as input.
+func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keyStart, valueStart int)) (int, bool) {
+	index := 0
+	for index < len(body) && isPDFTriviaByte(body[index]) { index++ }
+	depth := 1
+	if index+1 < len(body) && body[index] == '<' && body[index+1] == '<' {
+		depth = 0
+	}
+	arrayDepth := 0
+	expectingKey := true
+	count := 0
+	for index < len(body) {
+		value := body[index]
+		switch value {
+		case 0, '\t', '\n', '\f', '\r', ' ':
+			index++
+		case '%':
+			for index < len(body) && body[index] != '\n' && body[index] != '\r' { index++ }
+		case '(':
+			nesting := 1
+			index++
+			for index < len(body) && nesting > 0 {
+				switch body[index] {
+				case '\\':
+					index++
+					if index < len(body) && body[index] == '\r' && index+1 < len(body) && body[index+1] == '\n' { index++ }
+				case '(':
+					nesting++
+				case ')':
+					nesting--
+				}
+				index++
+			}
+			if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+		case '<':
+			if index+1 < len(body) && body[index+1] == '<' {
+				depth++
+				index += 2
+			} else {
+				index++
+				for index < len(body) && body[index] != '>' { index++ }
+				if index < len(body) { index++ }
+				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+			}
+		case '>':
+			if index+1 < len(body) && body[index+1] == '>' {
+				if depth == 0 { return count, false }
+				depth--
+				index += 2
+				if depth == 0 { return count, true }
+				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+			} else { index++ }
+		case '[':
+			arrayDepth++
+			index++
+		case ']':
+			if arrayDepth > 0 { arrayDepth-- }
+			index++
+			if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
+		case '/':
+			keyStart := index
+			index++
+			for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
+			if depth == 1 && arrayDepth == 0 {
+				if expectingKey {
+					nameBytes, valid := decodePDFName(body[keyStart+1:index])
+					valueStart, _ := skipPDFTriviaContext(nil, body, index, len(body))
+					if valid && string(nameBytes) == wanted {
+						count++
+						visit(keyStart, valueStart)
+					}
+					expectingKey = false
+				} else {
+					expectingKey = true
+				}
+			}
+		case ')':
+			return count, false
+		default:
+			if depth == 1 && arrayDepth == 0 && !expectingKey {
+				for index < len(body) && !isPDFTokenDelimiter(body[index]) { index++ }
+				expectingKey = true
+			} else { index++ }
+		}
+	}
+	return count, depth == 1
+}
+
+func isPDFTriviaByte(value byte) bool {
+	return value == 0 || value == '\t' || value == '\n' || value == '\f' || value == '\r' || value == ' '
+}
+
+// pdfDictionaryEntryMatches compares a sequence of direct PDF tokens against
+// the unique top-level value for key.
+func pdfDictionaryEntryMatches(body []byte, key string, expected []string) bool {
+	position, found := findUniquePDFDictionaryValueStart(body, key)
+	if !found { return false }
+	for _, want := range expected {
+		position, _ = skipPDFTriviaContext(nil, body, position, len(body))
+		if position >= len(body) { return false }
+		start := position
+		if body[position] == '/' {
+			position++
+			for position < len(body) && !isPDFTokenDelimiter(body[position]) { position++ }
+			decoded, valid := decodePDFName(body[start+1:position])
+			if !valid || "/"+string(decoded) != want { return false }
+		} else {
+			for position < len(body) && !isPDFTokenDelimiter(body[position]) { position++ }
+			if string(body[start:position]) != want { return false }
+		}
+	}
+	return true
+}
+
+
 // orderedPDFPagesForSelection assembles captured pages in the exact order
 // written by the caller's one-based page selector. Interpreter delivery is
 // always sequential, so map iteration or capture order must never define output.
@@ -945,7 +1082,6 @@ func skipPDFContentCompositeContext(ctx context.Context, content []byte, start i
 				index += 2
 				continue
 			}
-			hexStart := index
 			index++
 			closed := false
 			for index < len(content) {
