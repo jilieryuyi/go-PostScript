@@ -1444,3 +1444,13 @@
 - [ ] Run `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends$' -count=1 -timeout=60s` on the updated main checkout.
 - **Status: VM 12-BIT DICTIONARY TEST VERIFIED / NEW 12-BIT PLANAR EOF CROSS-BACKEND REGRESSION ADDED, VALIDATION PENDING.**
 - **Next:** run the focused render command above and inspect the resulting root `debug*.log`.
+
+
+## 2026-12-30 — 12-bit ImageType 1 partial-row EOF across all component procedure positions
+
+- [x] Read the latest root `debug.log`: `TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends` passed (`render 3.471s`, exit code 0).
+- [x] Confirm the existing regression verifies a procedure-backed green plane, complete first row, truncated second row, PNG/SVG transparency, JPEG white compositing, and PDF RGB/soft-mask samples.
+- [x] Add a table-driven cross-backend regression placing the chunked procedure source independently in the red, green, and blue planes; each case retains the same first-row RGB pixel and discards the incomplete second row.
+- [ ] Run the new three-position regression on the local Go 1.26 checkout.
+- **Status: GREEN-PLANE EOF CASE VERIFIED / RED-GREEN-BLUE PROCEDURE-POSITION MATRIX ADDED, VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=60s`.

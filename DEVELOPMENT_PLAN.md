@@ -32821,3 +32821,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused cross-backend regression on the user's local Go 1.26 checkout.
 - **Status: TEST ADDED / LOCAL VALIDATION PENDING.**
 - **Next:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## Increment — 12-bit ImageType 1 procedure-plane EOF position matrix
+
+- [x] Verify the preceding 12-bit `/MultipleDataSources true` partial-row EOF regression from root `debug.log` (render 3.471s, exit 0).
+- [x] Extend coverage beyond the green-plane fixture: procedure-backed red, green, and blue planes each return uneven chunks containing one complete row, a partial next row, and explicit EOF.
+- [x] Assert retained PNG/SVG pixels, JPEG white-background compositing, PDF RGB samples, and the PDF soft mask for all three plane positions.
+- [ ] Run the focused three-position cross-backend regression on the user's local Go 1.26 checkout.
+- **Next:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=60s`.
