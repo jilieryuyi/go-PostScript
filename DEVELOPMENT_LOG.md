@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5464 cross-backend uneven DeviceN chunks
+
+- Read the latest root `debug.log`: `git pull` fast-forwarded to the documentation commit for Increment 5463, then the requested focused VM test passed (1.494s, exit code 0).
+- The four uneven chunk partitions in `TestDeviceNImageProcedurePartial12BitEOFAccumulatesUnevenChunks` therefore pass against VM surface pixels, retained image-operation snapshots, and execution-stack cleanup.
+- Added `TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends` in `render/devicen_image_test.go`. It exercises the same four partitions through PNG, JPEG, SVG, and PDF and checks decoded pixels/samples and output dimensions.
+- Test commit: `9fbfb93c0c497d8bc25fb8b36160a262839dd9d3`.
+- The new render regression has not yet been executed; no cross-backend pass is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5463 DeviceN uneven procedure chunk regression
 
 - Read the latest root `debug.log`: the isolated graphics test passed again (graphics, 0.090s), and the combined graphics/VM/EPS render command passed all three packages (0.087s, 0.087s, and 0.130s; exit code 0).
