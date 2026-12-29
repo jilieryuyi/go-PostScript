@@ -1,12 +1,22 @@
+## Increment 5430 — unequal planar component chunk sizes
+
+- [x] Read root `debug.log` and verify Increment 5429's all-three-chunked sub-byte regression passes (render, 3.287s).
+- [x] Add a 3×2 planar RGB render regression where red, green, and blue procedures return different chunk sequences (1+2+3, 2+1+3, and 3+2+1 bytes).
+- [x] Make chunk boundaries split pixel triplets and cross the scanline boundary; the final chunk in each plane completes the exact six-byte source without an extra EOF call.
+- [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [ ] Run the focused unequal-chunk regression and inspect the root `debug*.log`.
+- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** Renderer implementation is unchanged.
+- **Next:** validate the unequal-chunk case; investigate any failure before extending to packed sub-byte mixed-length chunks.
+
 ## Increment 5429 — all three planar sub-byte sources delivered in chunks
 
 - [x] Read the latest root `debug.log` and verify Increment 5428's all-three-procedure-source regression passes (0.891s).
 - [x] Add 1-bit 9×2, 2-bit 5×2, and 4-bit 3×2 planar RGB render regressions with all three component sources implemented as procedures.
 - [x] Make each procedure return one packed byte per invocation; use distinct component bytes and widths with nonzero row padding to exercise independent continuation and scanline alignment.
 - [x] Assert exact PNG and SVG embedded-PNG pixels, exact PDF DeviceRGB stream bytes, and JPEG decoding/dimensions.
-- [ ] Run the focused all-three-chunked sub-byte regression and inspect the root `debug*.log`.
-- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No production code was changed.
-- **Next:** validate this test; then investigate mixed per-component chunk sizes and final-chunk boundaries without weakening the byte-exact cross-backend assertions.
+- [x] Run the focused all-three-chunked sub-byte regression; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/render 3.287s`.
+- **Status: ALL-THREE-CHUNKED SUB-BYTE REGRESSION LOCALLY VERIFIED.** No production code was changed.
+- **Next:** cover unequal per-component chunk sizes and final-chunk boundaries across all four output backends.
 
 ## Increment 5423 — render-level sub-byte planar colorimage rows across backends
 
