@@ -1,3 +1,10 @@
+## Current continuation — Increment 5440 implementation
+
+- Added `render/colorimage_chunky_12bit_partition_test.go` with a table-driven chunky 12-bit procedure-source partition matrix: one-byte returns, mixed-size returns, mixed partitions crossing the byte-aligned row boundary, and uneven returns.
+- The direct-string EPS fixture is retained as the reference case. Every case asserts exact PNG/SVG pixels and PDF DeviceRGB samples, plus JPEG decoding and dimensions.
+- Test commit: pending focused local validation; no pass is claimed.
+- **Next:** run `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
 ## Current continuation — Increment 5439 validation
 
 - Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 0.197s`.
