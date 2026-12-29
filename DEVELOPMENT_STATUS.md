@@ -1,3 +1,13 @@
+## Current continuation — Increment 5462
+
+- Re-read the only root `debug*.log`, `debug.log`. The checkout fast-forwarded from `544a90e44` to `9c319b945`, then reran the cross-backend render test instead of the requested VM isolation test.
+- `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` still fails: PNG contains four transparent pixels rather than two transparent, one opaque black, and one opaque green. Render exited 1 (6.058s).
+- Confirmed the committed VM regression is present and exercises the exact EPS DeviceN tint transform, 9-byte procedure result, empty follow-up chunk, graphics surface, and retained image snapshot. It has not been executed; no VM result is inferred.
+- Confirmed the separate graphics-level 12-bit DeviceN partial decoder test is also present but has not been executed.
+- No production change is justified yet: both isolation boundaries remain untested, and the repeated render failure alone does not identify whether the fault is in VM continuation or graphics decoding.
+- **Next:** run the VM regression directly:
+  `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5461
 
 - Re-read the only root `debug*.log`, `debug.log`. The checkout fast-forwarded to `b4afbfc6f`, but the command run afterward was the original cross-backend render regression, not Increment 5460's VM isolation test.

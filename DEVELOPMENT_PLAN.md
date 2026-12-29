@@ -1,3 +1,13 @@
+## Increment 5462 — repeated render test; VM isolation still pending
+
+- [x] Read root `debug.log`; identify the actual executed command and result.
+- [x] Confirm the render regression still fails with four transparent PNG pixels (exit 1, 6.058s).
+- [x] Inspect the committed VM isolation test: exact DeviceN ImageType 1 procedure, 9-byte chunk, EOF continuation, surface pixels, and operation snapshot are asserted.
+- [x] Confirm the independent graphics partial-decoder test exists.
+- [ ] Execute the VM isolation test; its result remains unknown.
+- **Status: FAILURE REPRODUCED / ISOLATION TESTS NOT EXECUTED.**
+- **Next:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## Increment 5461 — VM isolation test not executed
 
 - [x] Read root `debug.log`; verify the executed command was the old render regression, not the new VM test.

@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5462 DeviceN isolation remains pending
+
+- Root `debug.log` pulled `main` from `544a90e44` to `9c319b945`, then ran the cross-backend render regression again rather than the requested VM test.
+- `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` failed: PNG actual pixel map is four transparent pixels; expected two transparent, one opaque black, and one opaque green. Render exited 1 after 6.058s.
+- Inspected the existing VM regression and confirmed it covers the exact procedure-backed DeviceN image, tint transform, 9-byte chunk, empty EOF chunk, surface output, and image-operation snapshot. The test was not run.
+- Inspected the existing graphics-level decoder regression; it too remains unexecuted. No production change is made because the failing layer has not yet been isolated.
+- Next focused command: `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5461 DeviceN VM isolation pending
 
 - Root `debug.log` fast-forwarded the checkout to `b4afbfc6f`, then ran `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
