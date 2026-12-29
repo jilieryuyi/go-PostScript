@@ -1,3 +1,11 @@
+## Current continuation — Increment 5412
+
+- Added a sub-byte planar procedure EOF regression: a 5×2, 2-bit red plane receives one byte, then an empty chunk before its four-byte plane is complete.
+- The test verifies ErrRangeCheck, no partial rendering/snapshot, and operand/execution stack cleanup.
+- The latest root debug.log validates the previous planar-procedure suite after Increment 5411 fixture corrections; this new regression has not yet been run.
+- **Validation:** Increment 5412 local Go test pending.
+- **Next:** run the targeted regression and then the focused planar procedure suite.
+
 ## Current continuation — Increment 5411
 
 - Fixed both fixture defects reported by the latest root debug.log: the between-component test expected 9 top-level objects although parsing produces 10; the sub-byte cancellation case supplied undersized literal component planes and failed before reaching its procedure continuation.
