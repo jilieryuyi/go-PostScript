@@ -7788,3 +7788,74 @@ func TestColorImageOperatorPlanarProcedureSubByteMultipleChunksExecutionFailureR
 		}
 	}
 }
+
+func TestColorImageOperatorPlanarProcedureCancellationAfterMultipleSubByteChunksRestoresStacks(t *testing.T) {
+	// A 5x2, 2-bit plane needs four bytes. Let the procedure yield two
+	// one-byte chunks, then cancel before its third invocation. This leaves
+	// one complete row and one partial row buffered in the source continuation.
+	source := "/planarChunkCount 0 def 5 2 2 [1 0 0 1 0 0] " +
+		"{ planarChunkCount 0 eq { /planarChunkCount 1 def <ff> } " +
+		"{ planarChunkCount 1 eq { /planarChunkCount 2 def <aa> } { <55> } ifelse } ifelse } " +
+		"<00000000> <00000000> true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := len(program.Objects); got != 13 {
+		t.Fatalf("top-level program object count = %d; want 13", got)
+	}
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	executionContext, err := NewExecutionContext(32, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := executionContext.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(executionContext, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// The first procedure invocation consumes checks 15–24. The continuation
+	// schedules the second invocation; its nested branch consumes checks
+	// 26–41. Check 43 is the next source invocation, after two chunks have
+	// been appended and before a third chunk can be produced.
+	cancelContext := newCancelAfterContextErrCalls(43)
+	if err := interpreter.ExecuteWithOptions(program, ExecuteOptions{Context: cancelContext}); !errors.Is(err, context.Canceled) {
+		t.Fatalf("execute cancelled after multiple sub-byte planar chunks = %v; want context.Canceled", err)
+	}
+	if got := cancelContext.calls; got != 43 {
+		t.Fatalf("context cancellation checks = %d; want 43 (after two partial-plane chunks)", got)
+	}
+	if got := executionContext.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack after cancelled multi-chunk plane = %d; want caller boundary 0", got)
+	}
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack after cancelled multi-chunk plane = %d; want 0", got)
+	}
+	if executionContext.ExecutionStack != nil {
+		t.Fatalf("context execution stack after Execute = %p; want restored nil entry stack", executionContext.ExecutionStack)
+	}
+	if operations := state.ImageOperations(); len(operations) != 0 {
+		t.Fatalf("image operations after cancelled multi-chunk plane = %d; want 0", len(operations))
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 5; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("pixel after cancelled multi-chunk plane at (%d,%d) = %+v; want unchanged transparent pixel", x, y, got)
+			}
+		}
+	}
+}
