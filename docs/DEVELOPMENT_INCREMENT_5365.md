@@ -26,3 +26,12 @@
 - [ ] Re-run the focused cross-backend regression after strengthening the pixel-order assertions.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s`.
 - **Status: ORDERED PNG/JPEG/SVG PIXEL ASSERTIONS ADDED / VALIDATION PENDING.**
+
+## 2026-12-30 — correct raster-row expectations in the 12-bit image regression
+
+- [x] Inspect the failed ordered-pixel run: actual PNG/JPEG output reverses the PostScript source row order in raster coordinates; the procedure fixture's complete row is at raster y=1 and its transparent partial row at y=0.
+- [x] Update PNG and embedded-SVG assertions to map raster row `y` to PostScript source row `1-y`, checking exact gray values and alpha per output coordinate.
+- [x] Update JPEG checks to apply the same row mapping and compare transparent-row white compositing at its actual raster position.
+- [ ] Re-run the focused cross-backend regression; the row-orientation correction is committed but not yet locally verified.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s`.
+- **Status: RASTER-ROW EXPECTATIONS CORRECTED / VALIDATION PENDING.**
