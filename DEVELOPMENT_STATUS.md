@@ -1,3 +1,10 @@
+## Current continuation — Increment 5411
+
+- Fixed both fixture defects reported by the latest root debug.log: the between-component test expected 9 top-level objects although parsing produces 10; the sub-byte cancellation case supplied undersized literal component planes and failed before reaching its procedure continuation.
+- The test fixtures now use the correct object count and complete four-byte literal planes, preserving the intended one-byte red-procedure chunk/cancellation scenario.
+- **Validation:** local focused Go tests have not yet been rerun; no pass is claimed.
+- **Next:** run the focused planar procedure suite and resolve any remaining failure before adding more coverage.
+
 ## Increment 5410 — cancellation during a sub-byte planar component plane
 
 - Added a 2-bit, 5×2 planar RGB regression that cancels after consuming the first one-byte procedure chunk, before the red plane's first row is complete.
