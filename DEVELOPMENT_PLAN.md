@@ -1,4 +1,4 @@
-## Increment 5433 — enable 12-bit chunky and planar colorimage
+## Increment 5434 — end-to-end chunky 12-bit RGB rendering\n\n- [x] Verify Increment 5433 focused tests from root `debug.log`: VM passed (2.753s), render passed (0.210s).\n- [x] Add a 3×2 chunky 12-bit RGB EPS regression with high-bit-first packed samples and per-row byte padding.\n- [x] Assert exact PNG and SVG embedded-PNG pixels, PDF DeviceRGB samples, and JPEG dimensions across all four backends.\n- [ ] Run the focused chunky 12-bit render regression and inspect root `debug*.log`.\n- **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**\n- **Next:** validate chunky 12-bit output and address any backend or scanline-padding discrepancy.\n\n## Increment 5433 — enable 12-bit chunky and planar colorimage
 
 - [x] Confirm graphics image decoding already accepts 12-bit samples; identify the VM colorimage gate and planar interleaver as the remaining blockers.
 - [x] Extend both chunky and planar `colorimage` validation to accept 12-bit samples.
@@ -8,9 +8,9 @@
 - [x] Correct the 12-bit fixture's expected 8-bit conversion to use the renderer's round-to-nearest formula.
 - [x] Re-run both focused regressions and inspect root `debug*.log`: VM passed (0.726s); render still showed the old truncating fixture expectation because the earlier correction was not present in the committed test source.
 - [x] Reapply the round-to-nearest expected-value correction within the 12-bit regression and verify the fetched `main` source contains it (commit `3e1cdffcb57116bb9ed6e2007baa64a637882609`).
-- [ ] Re-run both focused regressions against the verified corrected source.
-- **Status: VM REGRESSION PASSED; EXPECTATION FIX NOW VERIFIED IN MAIN / RENDER REVALIDATION PENDING.**
-- **Next:** validate both focused tests, then address any sample packing or backend mismatch.
+- [x] Re-run both focused regressions against the verified corrected source: VM passed (2.753s), render passed (0.210s), from root `debug.log`.
+- **Status: 12-BIT CHUNKY VM AND PLANAR CROSS-BACKEND REGRESSIONS LOCALLY VERIFIED.**
+- **Next:** add an end-to-end chunky 12-bit RGB render regression across PNG, JPEG, SVG, and PDF.
 
 ## Increment 5432 — unequal 12-bit planar component chunks
 
