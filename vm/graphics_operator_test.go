@@ -6336,3 +6336,64 @@ func TestDeviceNProcedureDataSourcePrematureEndPreservesPackedDecodeAndInterpola
 		t.Fatalf("operand stack depth = %d; want 0", got)
 	}
 }
+
+
+// TestDeviceNProcedureDataSourceEmptyFirstChunkProducesTransparentImage verifies
+// that an immediately empty procedure result terminates a packed DeviceN image
+// without painting pixels or leaving temporary operands behind.
+func TestDeviceNProcedureDataSourceEmptyFirstChunkProducesTransparentImage(t *testing.T) {
+	source := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+		"10 dict dup /ImageType 1 put dup /Width 5 put dup /Height 2 put " +
+		"dup /BitsPerComponent 1 put dup /ImageMatrix [1 0 0 2 0 0] put " +
+		"dup /Decode [0 1 1 0] put dup /ColorSpace /DeviceN put " +
+		"dup /Interpolate true put dup /DataSource { <> } put image"
+
+	surface, err := raster.NewSurface(5, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute DeviceN image with empty first data chunk: %v", err)
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("empty packed DeviceN image lost /Interpolate true")
+	}
+	for y := 0; y < 2; y++ {
+		for x := 0; x < 5; x++ {
+			if got := operations[0].Pixels.RGBAAt(x, y).A; got != 0 {
+				t.Errorf("empty-source pixel (%d,%d) alpha = %d; want transparent", x, y, got)
+			}
+		}
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+}
