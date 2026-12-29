@@ -11984,8 +11984,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - The EOF test reached PDF serialization. PDF keeps the full image dimensions: its RGB stream contains zero padding for the incomplete row, while the soft mask carries zero alpha for those pixels. Updated the assertion to check both representations.
 - The inaccessible-procedure fixture initially altered the array construction rather than reliably storing a noaccess procedure. Rebuilt the array first and then replaced its procedure element with the noaccess object using `put`.
-- Both focused tests require rerunning; neither is marked verified yet.
-- **Status: TEST FIXTURES CORRECTED / LOCAL VALIDATION PENDING.**
+- Both focused tests subsequently passed on the corrected revision: render EOF regression `2.692s` and malformed-source VM regression `2.769s`, both exit 0.
+- **Status: TEST FIXTURES CORRECTED / VERIFIED.**
 
 
 ## Verification update — Increments 5356–5359
