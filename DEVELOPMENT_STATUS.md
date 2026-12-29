@@ -1,5 +1,14 @@
 ## Current continuation — Increment 5441
 
+- Latest root `debug.log` confirms Increment 5440's partition-matrix test passed again (`ok github.com/jilieryuyi/go-PostScript/render 2.578s`). The log's pull step advanced from `2b4fc9e` to `b9bb13d`; it does **not** run the new Increment 5441 regression.
+- Added render-level `TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends`: a 3×2 chunky RGB image supplies one complete packed 12-bit scanline, then EOF; it checks exact PNG/SVG pixels, transparent missing-row pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- Added VM-level `TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks`: checks rendered/snapshot pixels, one image operation, empty operand and interpreter execution stacks, and restored context execution stack.
+- Commits: render regression `42d3fb2c16c348fd7db8d4b546f48f75df8b91a5`; VM regression `8de98a2b99383b09e1aaf78f0e2282956ee01be0`.
+- **Status: BOTH TESTS COMMITTED / LOCAL VALIDATION PENDING.** No test pass is claimed.
+- **Next:** run `go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
+## Current continuation — Increment 5441
+
 - Latest root `debug.log` confirms Increment 5440's `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (`ok github.com/jilieryuyi/go-PostScript/render 0.350s`). The log's pull step advanced from `9d5f576` to `08ec8cf`; the test result applies to that pulled checkout.
 - Added `TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends`: a 3×2 chunky RGB image supplies one full packed 12-bit row, then returns an empty string. It checks exact PNG/SVG pixels, transparent second-row pixels, PDF DeviceRGB bytes, and JPEG decoding/dimensions.
 - Test commit: `42d3fb2c16c348fd7db8d4b546f48f75df8b91a5`.
