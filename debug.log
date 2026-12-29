@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7d6386523..f1cc37eaa  main       -> origin/main
-Updating 7d6386523..f1cc37eaa
+   6a5e51d77..50c920c99  main       -> origin/main
+Updating 6a5e51d77..50c920c99
 Fast-forward
- DEVELOPMENT_PLAN.md   |  18 +++++++
- DEVELOPMENT_STATUS.md |  18 +++++++
- render/render_test.go | 137 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 173 insertions(+)
+ DEVELOPMENT_PLAN.md   |   9 ++++
+ DEVELOPMENT_STATUS.md |   9 ++++
+ render/render_test.go | 138 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 156 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelTwoTwelveBitCMYKMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.289s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.403s
 
 ===== exit 0 =====
