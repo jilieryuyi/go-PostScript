@@ -32533,3 +32533,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Correct component-specific expected colors in the VM regression; no production implementation change was warranted.
 - [ ] Re-run the two focused VM EOF tests and inspect the next root `debug*.log`.
 - **Status: VM RETEST PENDING.**
+
+
+## Planar 12-bit EOF — unequal component row counts
+
+- [x] Verify the zero-complete-row and multi-chunk near-complete EOF VM regressions from the supplied root debug.log (vm 12.306s, exit code 0).
+- [x] Add a three-plane regression with different complete-row counts (2 red, 1 green, 3 blue) to verify truncation to the minimum common complete height before interleaving.
+- [ ] Run the focused VM regression and inspect root debug*.log; verify retained pixels, transparent discarded rows, and stack cleanup.
+- **Status: NEW UNEQUAL-ROW-COUNT TEST COMMITTED / VALIDATION PENDING.**
+- **Next:** run the focused command recorded in DEVELOPMENT_STATUS.md.
