@@ -12073,5 +12073,12 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a procedure-backed 3×2 Level 1 12-bit grayscale image case with each of the ten source bytes returned as an independent one-byte string.
 - The assertions cover all six pixels, ensuring the 36-bit row payload plus four padding bits is respected across procedure chunk boundaries.
-- The focused VM test is pending local execution.
+- The focused VM test passed locally (`vm` 2.845s, exit 0), confirmed by the root `debug.log` in commit `6ffcb7c4031e2792aa3e692291bf7be5b46fb34c`.
+- **Status: VERIFIED BY LOCAL TESTS.**
+
+## Increment 5369 — chunked procedure data for dictionary-form 12-bit images
+
+- Added a DeviceGray 3×2 dictionary-form image whose procedure-backed DataSource returns ten independent one-byte strings.
+- The test checks all six pixels across row boundaries, including the four padding bits after each row's 36 sample bits.
+- The focused dictionary-form VM test is pending local execution.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
