@@ -6,28 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   94a185f27..9383d6ce6  main       -> origin/main
-Updating 94a185f27..9383d6ce6
+   2afe254bf..a4fb2d009  main       -> origin/main
+Updating 2afe254bf..a4fb2d009
 Fast-forward
- DEVELOPMENT_LOG.md      |  8 ++++++++
- DEVELOPMENT_PLAN.md     | 10 ++++++++++
- DEVELOPMENT_STATUS.md   |  9 +++++++++
- vm/execution.go         |  1 +
- vm/graphics_operator.go | 35 +++++++++++++++++++++++++++++------
- 5 files changed, 57 insertions(+), 6 deletions(-)
+ DEVELOPMENT_LOG.md                                 | 11 +++++++++++
+ DEVELOPMENT_PLAN.md                                |  9 +++++++++
+ DEVELOPMENT_STATUS.md                              | 13 +++++++++++++
+ render/colorimage_planar_12bit_partial_row_test.go |  4 +++-
+ 4 files changed, 36 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends (0.02s)
-    colorimage_planar_12bit_partial_row_test.go:74: PNG pixel (0,1) = {R:0 G:0 B:0 A:0}; want {R:0 G:0 B:0 A:255}
-    colorimage_planar_12bit_partial_row_test.go:74: PNG pixel (1,1) = {R:0 G:0 B:0 A:0}; want {R:0 G:0 B:0 A:255}
-    colorimage_planar_12bit_partial_row_test.go:74: PNG pixel (2,1) = {R:0 G:0 B:0 A:0}; want {R:0 G:0 B:0 A:255}
-    colorimage_planar_12bit_partial_row_test.go:111: SVG pixel (0,1) = {R:0 G:0 B:0 A:0}; want {R:0 G:0 B:0 A:255}
-    colorimage_planar_12bit_partial_row_test.go:111: SVG pixel (1,1) = {R:0 G:0 B:0 A:0}; want {R:0 G:0 B:0 A:255}
-    colorimage_planar_12bit_partial_row_test.go:111: SVG pixel (2,1) = {R:0 G:0 B:0 A:0}; want {R:0 G:0 B:0 A:255}
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.675s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	0.422s
 
-===== exit 1 =====
+===== exit 0 =====
