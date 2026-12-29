@@ -12058,5 +12058,5 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a Level 1 operand-form `image` test where the procedure returns the four bytes of two 12-bit grayscale samples as separate one-byte chunks.
 - The assertion checks both decoded pixels exactly, exercising accumulation across arbitrary procedure chunk boundaries.
-- Local focused VM validation is pending.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- The focused VM test passed locally (`vm` 2.573s, exit 0), confirmed by the root `debug.log` in commit `25af958de60f6c12df060d9339d39f98e6f559ec`.
+- **Status: VERIFIED BY LOCAL TESTS.**
