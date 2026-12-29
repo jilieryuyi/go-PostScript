@@ -12001,3 +12001,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The test checks decoded RGB pixels in both the surface and detached image-operation snapshot, and checks the retained Interpolate flag.
 - Focused local execution is pending.
 - **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+
+## Increment 5361 — independent procedure-backed component planes
+
+- Added a VM regression where all three ImageType 1 DeviceRGB component sources are separate procedures.
+- Each procedure independently yields two one-byte chunks for a two-row image, checking continuation order and byte-aligned row assembly across every plane.
+- The test asserts exact RGB values in the rendered surface and detached image-operation snapshot, plus an empty operand stack after execution.
+- The test has been committed but has not been run locally in this environment.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
