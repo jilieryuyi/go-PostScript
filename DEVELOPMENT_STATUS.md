@@ -1,3 +1,12 @@
+## Current continuation — Increment 5448
+
+- Reviewed root `debug.log` from the latest supplied checkout: it passes only Increment 5444 and 5445 (combined `vm` result 3.224s, exit code 0). The log checkout is `fe8a0f320`, behind current `main` HEAD `25f91d059ed4c6d3730136a770eb42d4d98244ec`.
+- Increment 5446 (`TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks`) and Increment 5447 (`TestColorImageOperatorPlanar12BitProcedureExecutionErrorAfterPartialChunkRestoresStacks`) are absent from the log and remain locally unvalidated.
+- Added `TestColorImageOperatorPlanar12BitProcedureChunksDiscardTemporaryOperands`: each red/green/blue procedure returns two chunks while leaving a temporary integer below each returned string. The test checks successful white pixels, exactly one image operation, and complete operand/interpreter/context execution-stack cleanup.
+- Test commit: `ceef60b0809e6b5bd1644996cbcef0cc49e063b0`.
+- **Status: INCREMENT 5444/5445 VERIFIED on the logged checkout; INCREMENT 5446/5447/5448 LOCAL VALIDATION PENDING.**
+- **Next:** run `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedureNonStringAfterPartialChunkRestoresStacks|TestColorImageOperatorPlanar12BitProcedureExecutionErrorAfterPartialChunkRestoresStacks|TestColorImageOperatorPlanar12BitProcedureChunksDiscardTemporaryOperands)$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
 ## Current continuation — Increment 5447
 
 - Root `debug.log` was read from the latest supplied checkout. It runs the Increment 5444 and 5445 EOF regressions (combined `vm` result: 3.180s, exit code 0); both are verified.
