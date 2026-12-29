@@ -11993,3 +11993,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The focused cross-backend procedure-EOF test passed: `go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends$' -count=1 -timeout=60s` (`render 2.692s`, exit 0).
 - The focused malformed-source VM test passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSourcesRejectsMalformedSources$' -count=1 -timeout=60s` (`vm 2.769s`, exit 0).
 - These results validate the PDF zero-padding/soft-mask assertion and the corrected `noaccess` procedure fixture. Increments 5356–5359 are now verified.
+
+
+## Increment 5360 — preserve Decode and Interpolate for planar sources
+
+- Added a VM regression using two string-backed planes and a procedure-backed middle plane with `/Decode [1 0 0 1 0 1]` and `/Interpolate true`.
+- The test checks decoded RGB pixels in both the surface and detached image-operation snapshot, and checks the retained Interpolate flag.
+- Focused local execution is pending.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
