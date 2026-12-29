@@ -1,3 +1,10 @@
+## Current continuation — Increment 5441 planning
+
+- Increment 5440 is verified from the latest root `debug.log`: `TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends` passed (render, 2.840s).
+- The partition matrix covers one-byte and mixed-size procedure returns, including boundaries across packed samples and independently byte-aligned scanlines; the direct-string baseline and all four output backends are exercised.
+- Added test commit: `a35958c0ffd42b3758088f066a996c5db4405e51`; fixture correction commit: `6fb57141a07f2dca5e6e7d8b7e990fbbdf472e84`.
+- **Next:** cover early termination of a chunky 12-bit procedure source after a partial data chunk, including partial-image output and operand/execution-stack cleanup. Empty returned strings signal source termination in the current continuation implementation; they are not empty data chunks to skip.
+
 ## Current continuation — Increment 5440 implementation
 
 - Added `render/colorimage_chunky_12bit_partition_test.go` with a table-driven chunky 12-bit procedure-source partition matrix: one-byte returns, mixed-size returns, mixed partitions crossing the byte-aligned row boundary, and uneven returns.
