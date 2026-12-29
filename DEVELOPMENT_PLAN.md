@@ -3,6 +3,16 @@
 - [x] Add a 3×2 chunky 12-bit RGB EPS regression whose procedure returns one complete packed scanline and then an empty string.
 - [x] Assert the completed first row's exact PNG/SVG pixels and transparent incomplete second row.
 - [x] Assert PDF DeviceRGB sample bytes and JPEG decoding/dimensions.
+- [x] Add VM-level coverage for the same early-EOF case, including image snapshot pixels, operand-stack cleanup, and interpreter/context execution-stack restoration.
+- [ ] Run both focused regressions on the committed revision and inspect root `debug*.log`.
+- **Status: REGRESSIONS COMMITTED / LOCAL VALIDATION PENDING.** The latest log does not contain either Increment 5441 test; no pass is claimed.
+- **Next:** run the two focused render/VM tests; diagnose any observed mismatch before changing production code.
+
+## Increment 5441 — chunky 12-bit procedure-source premature end
+
+- [x] Add a 3×2 chunky 12-bit RGB EPS regression whose procedure returns one complete packed scanline and then an empty string.
+- [x] Assert the completed first row's exact PNG/SVG pixels and transparent incomplete second row.
+- [x] Assert PDF DeviceRGB sample bytes and JPEG decoding/dimensions.
 - [ ] Run the focused regression on the committed revision and inspect root `debug*.log`.
 - **Status: REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No renderer behavior change or test pass is claimed.
 - **Next:** validate the focused test; if any assertion exposes a mismatch, trace the partial-row path and correct the smallest responsible layer before expanding coverage.
