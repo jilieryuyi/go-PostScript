@@ -14756,7 +14756,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 
 	danglingResourceLiteralEscape, danglingResourceLiteralEscapeOffsets := mutatePageObject(
 		"/Font << /F1 5 0 R >>",
-		"/Font << /F1 5 0 R >> /Custom (dangling\",
+		"/Font << /F1 5 0 R >> /Custom (dangling\\",
 	)
 	if err := validatePDFResourceObjectTypes(danglingResourceLiteralEscape, danglingResourceLiteralEscapeOffsets, resources, len(danglingResourceLiteralEscape)); err == nil {
 		t.Fatal("page resource dictionary with a dangling literal-string escape was accepted")

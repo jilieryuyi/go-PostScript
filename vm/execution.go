@@ -34,12 +34,12 @@ func (e *classifiedLanguageError) Unwrap() []error {
 
 // postScriptLanguageError preserves an operator's established diagnostic text
 // while making its standard PostScript error category discoverable via errors.Is.
-func postScriptLanguageError(cause error, format string, args ...any) error {
-	return &classifiedLanguageError{message: fmt.Sprintf(format, args...), causes: []error{cause}}
+func postScriptLanguageError(cause error, message string) error {
+	return &classifiedLanguageError{message: message, causes: []error{cause}}
 }
 
-func postScriptLanguageErrorWithCause(cause, underlying error, format string, args ...any) error {
-	return &classifiedLanguageError{message: fmt.Sprintf(format, args...), causes: []error{cause, underlying}}
+func postScriptLanguageErrorWithCause(cause, underlying error, message string) error {
+	return &classifiedLanguageError{message: message, causes: []error{cause, underlying}}
 }
 
 // PostScriptErrorName reports the standard PostScript error name associated

@@ -1,3 +1,13 @@
+## Increment 5367 — repair current Go test blockers from root debug log
+
+- [x] Read the root `debug.log` and distinguish its tested revision (`c95069e`) from the newer current `main` head (`59257bb`); the log's old VM sentinel diagnostic is not present in the current test source.
+- [x] Repair the remaining unterminated Go string in the PDF resource literal-string regression by escaping its trailing backslash.
+- [x] Remove printf-wrapper inference from the VM language-error constructors: callers already provide fully formatted diagnostic messages, so accept a message string instead of a variadic format string.
+- [x] Keep parser corpus fixtures and manifest unchanged; the log's size/blob mismatches describe a divergent local fixture copy, not a repository-source change.
+- [ ] Run the focused `render` and `vm` package tests locally; no local Go checkout is available in the connected GitHub editing environment.
+- **Status: SOURCE FIXES COMMITTED / LOCAL VALIDATION PENDING.** The root debug log is stale relative to current `main`; its parser fixture drift is not treated as a source regression. No test pass is claimed.
+- **Next:** Run `go test ./render -count=1` and `go test ./vm -count=1`; after those pass, resume PDF transparent-image memory allocation benchmarks.
+
 ## Increment 5366 — follow-up fixes from latest Go test log
 
 - [x] Repair malformed CRLF literal-string test fixture in `render/render_test.go` that contained an invalid Go escape sequence.
