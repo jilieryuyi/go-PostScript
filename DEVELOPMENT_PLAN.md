@@ -1,3 +1,12 @@
+## Increment — 12-bit DeviceN CMYK alternate-space decode
+
+- [x] Verify the prior DeviceN distinct multi-pixel procedure regression from root `debug.log` (0.162s, exit 0); RGB repeat also passed (0.187s).
+- [x] Add a 2×2 12-bit DeviceN image with distinct tint pairs and a non-default Decode interval for the second colorant.
+- [x] Exercise the DeviceCMYK alternate tint transform and inspect PNG pixels, JPEG channel averages, embedded SVG PNG pixels, and PDF RGB image samples.
+- [ ] Run the focused render regression on the current main commit and inspect root `debug*.log`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5473 — repeat audit of DeviceN validation log
 
 - [x] The latest root `debug.log` checkout is `c83a71b`.
