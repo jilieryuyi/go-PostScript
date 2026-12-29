@@ -11970,3 +11970,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Each case asserts the expected PostScript error and verifies no image operation is recorded.
 - Local execution is pending.
 - **Status: REGRESSION ADDED / VALIDATION PENDING.**
+
+
+## Increment 5358 — inaccessible and undersized ImageType 1 sources
+
+- Extended the malformed-source VM regression with an undersized component string and a noaccess component procedure.
+- Expected errors are rangecheck and invalidaccess; both cases assert no image operation was recorded.
+- Local execution is pending.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
