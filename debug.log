@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6a5e51d77..50c920c99  main       -> origin/main
-Updating 6a5e51d77..50c920c99
+   f04b44f89..626b34cd5  main       -> origin/main
+Updating f04b44f89..626b34cd5
 Fast-forward
  DEVELOPMENT_PLAN.md   |   9 ++++
  DEVELOPMENT_STATUS.md |   9 ++++
- render/render_test.go | 138 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 156 insertions(+)
+ render/render_test.go | 136 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 154 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSLevelTwoTwelveBitRGBMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.403s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.361s
 
 ===== exit 0 =====
