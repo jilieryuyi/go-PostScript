@@ -14054,3 +14054,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run the focused planar parent regression to establish that the test package compiles and all nested cases pass.
 - **Status: FIX COMMITTED / VALIDATION PENDING.**
 - **Next:** execute the focused planar render regression.
+
+
+### Increment 5334 — opaque planar PDF must not require a soft mask
+
+- [x] Latest tester run compiles and executes; it fails in the middle-string mixed-source case because the test demanded a PDF soft mask for four fully opaque pixels.
+- [x] Preserve exact four-pixel DeviceRGB stream verification and change the alpha assertion to require absence of `/SMask` for this opaque fixture.
+- [ ] Re-run the focused planar parent regression to verify all nested cases.
+- **Status: ASSERTION CORRECTED / VALIDATION PENDING.**
+- **Next:** execute the focused planar render regression.
