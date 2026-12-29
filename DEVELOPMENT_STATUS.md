@@ -1,3 +1,10 @@
+## Increment 5384 — truncated 12-bit DeviceCMYK procedure-source rows
+
+- Added a two-row 12-bit DeviceCMYK ImageType 1 procedure-source regression: one complete six-byte scanline followed by an empty chunk.
+- Checks exact opaque-red decoding of the complete row, transparent missing row, preserved interpolation flag, one image snapshot, and an empty operand stack.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.** The repository's root `debug.log` only contains an older DeviceN test pass and does not validate this regression.
+- **Next:** Run the focused CMYK regression and the adjacent DeviceRGB/DeviceN/CMYK procedure-source cases with Go 1.26.
+
 ## Increment 5358 — verify independent PDF RGB and alpha plane sharing
 
 - [x] Add a render-package regression with identical RGB samples and different alpha samples on separate PDF pages.
