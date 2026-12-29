@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5386: empty-first-chunk 12-bit DeviceCMYK source
+
+- Read the newest root `debug.log`: the repaired truncated-row regression from Increment 5384 passes in the local Go run (`ok github.com/jilieryuyi/go-PostScript/vm 2.994s`).
+- Existing tests already cover empty-first-chunk DeviceRGB and DeviceN procedure sources, but no equivalent DeviceCMYK case was present.
+- Added a 1x1 12-bit DeviceCMYK ImageType 1 test with a procedure source that immediately returns an empty string. It asserts transparent output, retained interpolation metadata, one image snapshot, and an empty operand stack.
+- **Status: TEST COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** No pass is claimed for the new regression.
+- **Next:** Run the focused empty-source test and adjacent RGB/DeviceN/CMYK source-termination regressions.
+
 ## 2026-12-29 — Increment 5385: fix missing image import in CMYK regression
 
 - Read the newest root `debug.log`. The Increment 5384 focused command failed during package compilation: `vm/graphics_operator_test.go:6508:44: undefined: image`.
