@@ -1,9 +1,16 @@
+## Increment 5416 — execution failure after multiple sub-byte planar chunks
+
+- [x] Add a 5×2, 2-bit green component procedure that yields two one-byte chunks, then executes an undefined name while its four-byte plane remains incomplete.
+- [x] Assert ErrUndefinedName, no image operation or painted pixels, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused planar procedure suite including the execution-failure regression.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+
 ## Increment 5415 — malformed planar source after multiple sub-byte chunks
 
 - [x] Add a 5×2, 2-bit green component procedure that yields two one-byte chunks, then returns an integer while its four-byte plane is incomplete.
 - [x] Assert ErrTypeCheck, no image operation or painted pixels, and operand/interpreter/context execution-stack cleanup.
-- [ ] Run the focused planar procedure suite including the malformed-result regression.
-- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- [x] Run the focused planar procedure suite including the malformed-result regression; root debug.log reports ok for github.com/jilieryuyi/go-PostScript/vm (2.621s).
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
 
 ## Increment 5414 — multi-chunk sub-byte planar partial-plane EOF
 
