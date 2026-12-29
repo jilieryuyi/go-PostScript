@@ -15764,3 +15764,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the new packed DeviceN chunk regression together with Decode/chunk continuation and source-failure cleanup coverage.
 - **Status: PACKED DEVICEN CROSS-SCANLINE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The test covers 1/2/4-bit byte packing and deliberately non-row-aligned procedure chunk boundaries; renderer behavior is unchanged.
 - **Next:** Validate this focused batch; then extend successful packed DeviceN coverage to Decode remapping and premature-end handling at sub-byte depths.
+
+
+## Increment 5388 — packed DeviceN Decode across procedure chunks
+
+- [x] Read the root `debug.log`: the latest recorded focused run passed the Decode-across-chunks test, byte-aligned DeviceN continuation, and both source-failure cleanup tests (0.889s). The command did **not** include Increment 5387's packed-row test, so that regression remains unverified.
+- [x] Recheck packed test fixture bitstreams: each 1/2/4-bit two-colorant row occupies two bytes, and the middle procedure chunk crosses the row boundary.
+- [x] Add packed 1-, 2-, and 4-bit DeviceN cases using reversed Decode on the second colorant while retaining the split-row procedure chunk pattern.
+- [x] Assert per-pixel tint-transform results for both rows, interpolation metadata, one image operation, and an empty operand stack.
+- [ ] Run both packed-row and packed-Decode regressions together with the existing DeviceN continuation and failure-cleanup tests.
+- **Status: PACKED DEVICEN DECODE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The latest log does not validate the previous packed-row test; both packed regressions need explicit execution.
+- **Next:** Validate the packed tests; then add a premature-end case where the procedure returns partial bytes across multiple calls before ending inside a packed DeviceN row.
