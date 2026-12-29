@@ -20569,3 +20569,10 @@ The initial inventory note overstated the object package production-file count. 
 - The latest root `debug.log` ran the render-only partial-final-row regression and passed (`render 0.146s`).
 - The log does not show the combined render + VM test command. The VM partial-final-row test and its pixel/snapshot/stack assertions therefore remain unverified.
 - Updated the next-step instruction to run both focused tests together; no VM pass is claimed.
+
+
+## 2026-12-30 — Increment 5442 render retry; VM still pending
+
+- Latest root `debug.log` again ran only `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends`, which passed (`render 0.297s`).
+- The requested combined render + VM command was not run. The VM partial-final-row test has no execution result yet.
+- Narrowed the next requested test to the VM test alone to isolate the outstanding validation.
