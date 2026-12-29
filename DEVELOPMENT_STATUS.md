@@ -1,3 +1,11 @@
+## Current continuation — Increment 5451
+
+- Latest root `debug.log` was read from the checkout pulled to `a091fd703`.
+- The log runs `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s`; it passes (`ok .../vm 30.360s`, exit code 0).
+- The log does not run the newly added cross-backend regression `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends`. Its PNG/JPEG/SVG/PDF validation remains pending; no cross-backend pass is claimed.
+- The VM regression confirms red/green/blue planes supplying 2/1/3 complete rows are reduced to their one shared complete row, with transparent remaining pixels and restored execution stacks.
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5450
 
 - Latest root `debug.log` executed Increment 5449's focused render regression and it failed immediately: `RenderPNG: render: execute PostScript: premature end of multiple image data sources is not supported` (exit code 1).
