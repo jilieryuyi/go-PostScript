@@ -14,7 +14,7 @@ Exercise 12-bit row byte alignment through the ImageType 1 dictionary image oper
 
 ## Validation
 
-- [ ] Run `go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples$' -count=1 -timeout=60s` locally.
-- Do not mark this increment verified until the local result is recorded.
+- [x] Run `go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples
+ -count=1 -timeout=60s` locally; passed in 0.339s (exit 0), recorded in root `debug.log` at commit `519c8ceeb68475169b7f1b077b0e45c9e5269c1d`.
 
-**Status: DICTIONARY CHUNKED ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED BY LOCAL TESTS.**
