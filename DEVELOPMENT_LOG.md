@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5441 premature-end regressions
+
+- Latest root `debug.log` reran only Increment 5440's partition matrix, which passed (render, 2.578s); it did not include Increment 5441.
+- Added render-level four-backend coverage for a chunky 12-bit RGB procedure source that returns one complete row and then EOF.
+- Added VM-level coverage for exact complete/transparent rows, image snapshot creation, operand-stack cleanup, interpreter execution-stack cleanup, and context execution-stack restoration.
+- Commits: render test `42d3fb2c16c348fd7db8d4b546f48f75df8b91a5`; VM test `8de98a2b99383b09e1aaf78f0e2282956ee01be0`.
+- Both Increment 5441 tests remain unexecuted in the supplied log; no pass or production fix is claimed.
+
 ## 2026-12-30 — Increment 5441 regression added
 
 - Read root `debug.log`: Increment 5440's partition-matrix test passed on the pulled checkout (`ok github.com/jilieryuyi/go-PostScript/render 0.350s`).
