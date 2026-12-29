@@ -176,3 +176,14 @@
 - **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.** No test pass is claimed for this commit.
 - **Next:** run the focused VM test; if it passes, add render-level 12-bit planar EPS coverage across PNG, JPEG, SVG, and PDF.
 \n\n## Completed continuation — Increment 5435\n\n- Latest root `debug.log` confirms `TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends` passes (render, 0.232s).\n- The regression feeds the packed 12-bit chunky RGB image one byte per procedure invocation and checks exact PNG/SVG pixels, PDF DeviceRGB bytes, and JPEG decoding/dimensions.\n- Test commit: `fe0c5ce96e309b7b98212ab36392c4b07b1f845e`.\n- **Status: LOCALLY VERIFIED.**\n- **Next:** rerun Increment 5432's unequal 12-bit planar procedure test against the current corrected fixture.\n
+
+## Current continuation — Increment 5441
+
+- Added render regression `TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends` and VM regression `TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks`.
+- The tests cover a 3×2 chunky 12-bit RGB image whose procedure returns one complete 14-byte scanline, then EOF. They check exact retained pixels, transparent missing-row behavior, image snapshot, and VM stack restoration.
+- The latest root `debug.log` reports only Increment 5440's partition-matrix test passing (render, 0.243s); it does not execute either Increment 5441 test. The log checkout is `d32709ba`, not current remote `main` (`58e8ad6a`).
+- Both Increment 5441 tests remain **LOCAL VALIDATION PENDING**.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
