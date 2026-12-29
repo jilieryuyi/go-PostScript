@@ -1,3 +1,13 @@
+## Increment — close the Level 1 image 12-bit bit-depth gap
+
+- [x] Verify the latest 12-bit graphics and VM test batch passed (graphics 3.075s, vm 1.370s; exit code 0).
+- [x] Confirm `graphics.drawImageChannelsWithPartialData` already decodes 12-bit samples; the remaining rejection was in the Level 1 `image` operator's operand validation.
+- [x] Allow 12-bit samples for Level 1 grayscale `image` string and procedure sources.
+- [x] Add regression coverage for packed 12-bit grayscale rows from strings and procedures, including EOF truncation after a complete row.
+- [x] Update the operator support matrix.
+- [ ] Run the focused VM regression on the user's local Go 1.26 checkout.
+- **Next:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
+
 ## Increment — verify the cross-layer 12-bit EOF matrix and align image support descriptions
 
 - [x] Verify the exact focused command from root `debug.log`: graphics 0.126s, vm 0.184s, render 0.158s; exit code 0.
