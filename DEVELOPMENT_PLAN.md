@@ -32422,3 +32422,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Confirm that the log does not contain the Increment 5444 12-bit planar premature-EOF regression.
 - [ ] Run `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks$' -count=1 -timeout=60s` on the current main checkout.
 - **Status: Increment 5444 remains unvalidated; no pass is inferred from Increment 5443.**
+
+## Increment 5445 — multi-chunk planar 12-bit EOF boundary
+
+- [x] Add a three-component-position regression where a 12-bit planar procedure returns 2 bytes, then 3 bytes, then EOF; each plane requires 6 bytes.
+- [x] Assert range-check failure, no partial image snapshot or raster mutation, and complete stack restoration.
+- [ ] Run the focused VM regression against the new main revision.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next:** execute `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF$' -count=1 -timeout=60s` and inspect root `debug*.log`.
