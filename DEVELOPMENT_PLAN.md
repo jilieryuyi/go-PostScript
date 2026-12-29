@@ -1,3 +1,12 @@
+## Increment — verify the cross-layer 12-bit EOF matrix and align image support descriptions
+
+- [x] Verify the exact focused command from root `debug.log`: graphics 0.126s, vm 0.184s, render 0.158s; exit code 0.
+- [x] Confirm the DeviceN graphics/VM/EPS EOF cases and planar unequal-plane EOF case pass together.
+- [x] Align the graphics 12-bit unsupported-bits diagnostic and RGB image API comment with the already-supported 12-bit decoder.
+- [x] Clarify Level 1 operand-form `image` (1/2/4/8-bit) versus Level 2 ImageType 1 dictionary support (1/2/4/8/12-bit).
+- [ ] Run the focused graphics/VM regression command against this correction.
+- **Next:** `go test ./graphics ./vm -run '^(TestImageDictionarySupportsTwelveBitSamples|TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`.
+
 ## Increment — exercise byte padding for odd-component 12-bit DeviceN rows
 
 - [x] Verify the previous four-chunk partial-row EOF cross-backend regression from root `debug.log` (0.152s, exit 0); CMYK alternate regression also passes (0.155s).
