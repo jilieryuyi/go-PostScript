@@ -1,3 +1,9 @@
+## 2026-12-30 — Increment 5439 validation
+
+- Read the latest root `debug.log`: the focused command `go test ./render -run '^TestRenderEPSChunkyColorImage12BitUnevenProcedureChunksAcrossBackends$' -count=1 -timeout=60s` passed (`ok github.com/jilieryuyi/go-PostScript/render 0.197s`).
+- Confirms uneven procedure-return chunks split packed 12-bit samples and straddle the scanline byte-alignment boundary; PNG/SVG exact pixels, PDF DeviceRGB samples, and JPEG decode/dimensions passed.
+- Updated `DEVELOPMENT_PLAN.md` to close Increment 5439 and define the next chunk-partition matrix. No production code changed in this validation increment.
+
 
 ## 2026-12-29 — Increment 5439: uneven chunky 12-bit procedure chunks
 
