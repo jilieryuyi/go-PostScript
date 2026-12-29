@@ -20803,3 +20803,11 @@ The initial inventory note overstated the object package production-file count. 
 - **Validation pending:** the graphics regression and the original render regression have not been run against the fix. Next: `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
 
 - Follow-up correction: the initial edit landed at the wrong image-suppression site; it was immediately corrected before finalizing this increment. The actual image decoder change is in commit `376e25a21a9ae7bb52a60408f2eb8994d00e77b1` (the image-mask path retains its original suppression behavior).
+
+## 2026-12-30 — Increment 5458 isolate 12-bit DeviceN partial decoder
+
+- The supplied root `debug.log` pulled `main` to `c09fd91c9` and ran the focused four-backend DeviceN partial-row EOF regression. PNG still returned four transparent pixels rather than two transparent plus two opaque pixels; command failed (render 13.521s, exit 1).
+- Rechecked the current DeviceN image path. The image descriptor is captured before procedure execution and passed to the partial decoder. The previous live-suppression correction alone did not fix the observed output.
+- Added a graphics-level regression using the same nine packed bytes, two DeviceN components, 12-bit samples, and Decode pairs as the render fixture. It asserts the decoded surface and retained image-operation snapshot, isolating graphics decoding from VM data-source continuation.
+- Test commit: `9bd33d5039069033dfafac9aaed4bbf52b21db0a`.
+- **Validation pending:** run `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`. The original render regression remains failing/unresolved.
