@@ -829,3 +829,17 @@
 - [ ] Run the direct VM regression on current `main`; the latest log does not contain that command or its result, so VM behavior remains unknown.
 - **Status: GRAPHICS DECODING RECONFIRMED; EPS PNG REGRESSION REPRODUCED; VM-VS-RENDER GEOMETRY ISOLATION STILL PENDING.** No production-code change is justified until the VM result is available.
 - **Next focused command:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — DeviceN partial-row fixture geometry correction
+
+- [x] Read the latest root `debug.log`: the direct VM regression also failed with all four surface pixels transparent; the failure is no longer attributable only to EPS rendering.
+- [x] Compare the VM and EPS test image matrices with the graphics-layer isolation fixture. The isolated fixture uses an identity image-to-user mapping, while the VM/EPS fixtures used `[2 0 0 2 0 0]`, which does not map the retained first source row onto the tested 2×2 surface.
+- [x] Correct the direct VM fixture to use an identity image matrix, and the EPS fixture to use the page-aligned vertical-flip matrix `[1 0 0 -1 0 2]` for its 2×2 bounding box and render CTM.
+- [ ] Re-run the focused VM and EPS regressions against current main. No production-code change is made until these geometrically valid fixtures establish whether a runtime defect remains.
+- **Status: TEST FIXTURE GEOMETRY CORRECTED; VM/EPS RETEST PENDING.**
+- **Next focused commands:**
+  ```bash
+  go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s
+  go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s
+  ```
