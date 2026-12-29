@@ -5,11 +5,22 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   8a2bb4f50..0fa238ce0  main       -> origin/main
+Updating 8a2bb4f50..0fa238ce0
+Fast-forward
+ DEVELOPMENT_LOG.md    | 8 ++++++++
+ DEVELOPMENT_PLAN.md   | 9 +++++++++
+ DEVELOPMENT_STATUS.md | 7 +++++++
+ 3 files changed, 24 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedureNonStringContinuationPreservesStacks|TestColorImageOperatorPlanar12BitProcedureUndefinedNameRestoresStacks|TestColorImageOperatorPlanar12BitProcedureChunksDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.162s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends (0.00s)
+    colorimage_planar_12bit_partial_row_test.go:68: RenderPNG: render: execute PostScript: premature end of multiple image data sources is not supported
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.949s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
