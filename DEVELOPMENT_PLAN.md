@@ -32769,3 +32769,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - Corrected the procedure fixture so its data source returns a two-byte prefix, then a one-byte partial next row, and finally an empty string to signal EOF. A non-empty partial chunk is not an EOF signal; the previous fixture returned that chunk indefinitely until the requested byte count was reached.
 - The original failure was caused by the test procedure never signaling EOF, not by the 12-bit partial-row renderer.
 - **Validation pending:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
+
+
+## Chunky RGB colorimage 12-bit procedure EOF coverage
+
+- Add a VM regression for the interleaved (`false 3 colorimage`) 12-bit RGB procedure source, complementing the existing packed-string and planar-procedure cases.
+- Feed a complete five-byte 36-bit scanline as uneven one-byte chunks, then a two-byte fragment of the next scanline, and finally an empty string EOF marker. Assert that only the complete first row is painted and the operand stack is restored.
+- **Validation pending:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s`.
