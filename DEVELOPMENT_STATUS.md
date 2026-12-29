@@ -1,4 +1,14 @@
-## Current continuation — Increment 5432
+## Current continuation — Increment 5433
+
+- The renderer's graphics layer already decodes 12-bit image samples, but the VM `colorimage` operand validation and planar interleaver previously rejected that bit depth.
+- Extended both chunky and planar `colorimage` paths to accept 12-bit samples; the existing bit-copy interleaver handles packed 12-bit channel samples and byte-aligned component rows.
+- Added a VM regression for a chunky 12-bit RGB sample crossing byte boundaries.
+- Production commit: `3ca01492ea2152a0facd470933c13f35a043d243`; focused test commit: `89e8123f0c32ae03e0f7455ff32a4b9bc8297db1`.
+- Increment 5432's cross-backend planar 12-bit regression remains **LOCAL VALIDATION PENDING**; this change is also awaiting local focused tests.
+- **Next:** run the focused VM 12-bit colorimage test and the cross-backend planar 12-bit render test; inspect root `debug*.log`.
+
+## Previous continuation — Increment 5432
+
 
 - Root `debug.log` confirms Increment 5431's `TestRenderEPSPlanarColorImageUnequalSubByteChunkSizesAcrossBackends` passes (render, 1.105s); Increment 5430's focused test also passes (3.045s).
 - Added `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` for a 3×2, 12-bit planar RGB EPS image. Each channel has distinct samples and independently byte-aligned scanlines.
