@@ -1,3 +1,10 @@
+## Current continuation — Increment 5449
+
+- Read the latest root `debug.log` at commit `2a8d25ed5077f388da54cc34e38df16f580349d0`. The log reports `git pull` already up to date, then runs only three older `./vm` tests; they pass (0.162s, exit code 0).
+- The log does **not** execute `TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends`. Increment 5449 remains locally unvalidated; no render pass is claimed.
+- The regression is present in `render/colorimage_planar_12bit_partial_row_test.go` and checks PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions for three independently EOF-terminated planar 12-bit procedure sources.
+- **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
 ## Current continuation — Increment 5448
 
 - Reviewed root `debug.log` from the latest supplied checkout: it passes only Increment 5444 and 5445 (combined `vm` result 3.224s, exit code 0). The log checkout is `fe8a0f320`, behind current `main` HEAD `25f91d059ed4c6d3730136a770eb42d4d98244ec`.
