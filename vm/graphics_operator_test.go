@@ -4919,8 +4919,8 @@ func TestSeparationTintProcedureRejectsUnsafeOperator(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
 	if err != nil { t.Fatal(err) }
-	if err := interpreter.Execute(program); !errors.Is(err, ErrUndefined) {
-		t.Fatalf("unsafe TintTransform error = %v; want %v", err, ErrUndefined)
+	if err := interpreter.Execute(program); !errors.Is(err, ErrUndefinedName) {
+		t.Fatalf("unsafe TintTransform error = %v; want %v", err, ErrUndefinedName)
 	}
 }
 
