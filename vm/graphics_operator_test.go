@@ -8747,3 +8747,47 @@ dup /DataSource { chunks index get /index index 1 add def } put image`)
 		}
 	}
 }
+
+
+func TestImageDictionaryMultipleDataSourcesRejectsMalformedSources(t *testing.T) {
+	tests := []struct {
+		name string
+		colorSpace string
+		fields string
+		wantErr error
+	}{
+		{name: "non-array source", colorSpace: "/DeviceRGB", fields: "dup /DataSource <000000> put", wantErr: ErrTypeCheck},
+		{name: "too few component sources", colorSpace: "/DeviceRGB", fields: "dup /DataSource [<00> <00>] put", wantErr: ErrRangeCheck},
+		{name: "too many component sources", colorSpace: "/DeviceRGB", fields: "dup /DataSource [<00> <00> <00> <00>] put", wantErr: ErrRangeCheck},
+		{name: "non-string non-procedure component", colorSpace: "/DeviceRGB", fields: "dup /DataSource [<00> 1 <00>] put", wantErr: ErrTypeCheck},
+		{name: "unsupported grayscale color space", colorSpace: "/DeviceGray", fields: "dup /DataSource [<00> <00> <00>] put", wantErr: ErrRangeCheck},
+		{name: "multiple data sources is not boolean", colorSpace: "/DeviceRGB", fields: "dup /MultipleDataSources 1 put dup /DataSource [<00> <00> <00>] put", wantErr: ErrTypeCheck},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 8, 256)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			source := "12 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /ColorSpace " + test.colorSpace + " put dup /MultipleDataSources true put " +
+				test.fields + " image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatalf("ParseSource: %v", err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatalf("Convert: %v", err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); !errors.Is(err, test.wantErr) {
+				t.Fatalf("Execute error = %v; want %v", err, test.wantErr)
+			}
+			if operations := state.ImageOperations(); len(operations) != 0 {
+				t.Fatalf("invalid source recorded %d image operations", len(operations))
+			}
+		})
+	}
+}
