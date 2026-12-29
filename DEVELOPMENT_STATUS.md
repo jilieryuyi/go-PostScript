@@ -1187,3 +1187,14 @@
 - [ ] Run the focused DeviceN regression after these assertion additions.
 - **Status: 12-BIT CMYK VERIFIED ACROSS PNG/JPEG/SVG/PDF; DEVICEN ASSERTIONS STRENGTHENED / VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — DeviceN backend assertion verification and chunky RGB EOF extension
+
+- [x] Read the latest root `debug.log`; it checks out the DeviceN assertion commit and confirms `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` passed (`render 2.238s`, exit code 0).
+- [x] Confirm the existing DeviceN procedure partial-row EPS case now verifies PNG/SVG exact pixels, JPEG composite averages, PDF RGB samples, and PDF soft-mask opaque/transparent counts.
+- [x] Add `TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends` for interleaved 12-bit RGB `colorimage`: a complete five-byte first row, two bytes of the next row split into individual procedure chunks, then explicit empty-string EOF.
+- [x] Verify PNG and embedded SVG exact pixel/alpha values, JPEG compositing channel averages, PDF RGB image samples, and PDF soft-mask alpha distribution.
+- [ ] Run the focused chunky RGB EPS regression against current main.
+- **Status: DEVICEN PARTIAL-ROW EOF FOUR-BACKEND ASSERTIONS VERIFIED; CHUNKY RGB PARTIAL-ROW EOF TEST COMMITTED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
