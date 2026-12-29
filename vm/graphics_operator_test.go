@@ -1997,7 +1997,7 @@ func TestImageMaskProcedureDataSourcePrematureEndKeepsCompleteRows(t *testing.T)
 	ctx, err := NewExecutionContext(32, 8, 256)
 	if err != nil { t.Fatal(err) }
 	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-	parsed, err := parser.ParseSource([]byte("1 2 true [1 0 0 1 0 0] { <80> () } imagemask"))
+	parsed, err := parser.ParseSource([]byte("/imageMaskChunkCount 0 def 1 2 true [1 0 0 1 0 0] { imageMaskChunkCount 0 eq { /imageMaskChunkCount 1 def <80> } { () } ifelse } imagemask"))
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
 	if err != nil { t.Fatal(err) }
@@ -3572,8 +3572,8 @@ func TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted(
 		wantRows int
 	}{
 		{name: "empty source", dataSource: "{ () }", wantRows: 0},
-		{name: "one complete row", dataSource: "{ <4080> () }", wantRows: 1},
-		{name: "discard incomplete final row", dataSource: "{ <4080c0> () }", wantRows: 1},
+		{name: "one complete row", dataSource: "{ imageSourceChunkCount 0 eq { /imageSourceChunkCount 1 def <4080> } { () } ifelse }", wantRows: 1},
+		{name: "discard incomplete final row", dataSource: "{ imageSourceChunkCount 0 eq { /imageSourceChunkCount 1 def <4080c0> } { () } ifelse }", wantRows: 1},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			surface, err := raster.NewSurface(2, 2)
@@ -3583,7 +3583,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndLeavesRemainderUnpainted(
 			ctx, err := NewExecutionContext(32, 8, 256)
 			if err != nil { t.Fatal(err) }
 			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-			source := "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 2 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource " + test.dataSource + " put image"
+			source := "/imageSourceChunkCount 0 def 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 2 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource " + test.dataSource + " put image"
 			parsed, err := parser.ParseSource([]byte(source))
 			if err != nil { t.Fatal(err) }
 			program, err := object.Convert(parsed)
@@ -3618,7 +3618,7 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitRows(t *te
 	ctx, err := NewExecutionContext(32, 8, 256)
 	if err != nil { t.Fatal(err) }
 	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <abc012> () } put image"
+	source := "/gray12ChunkCount 0 def 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { gray12ChunkCount 0 eq { /gray12ChunkCount 1 def <abc012> } { () } ifelse } put image"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
@@ -3645,12 +3645,12 @@ func TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticompo
 	}{
 		{
 			name: "RGB row with partial following row",
-			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource { <123abcfff045> () } put image",
+			source: "/rgb12ChunkCount 0 def 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceRGB put dup /DataSource { rgb12ChunkCount 0 eq { /rgb12ChunkCount 1 def <123abcfff045> } { () } ifelse } put image",
 			want: color.RGBA{R: 18, G: 171, B: 255, A: 255},
 		},
 		{
 			name: "CMYK row with partial following row",
-			source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource { <000fff80000012> () } put image",
+			source: "/cmyk12ChunkCount 0 def 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceCMYK put dup /DataSource { cmyk12ChunkCount 0 eq { /cmyk12ChunkCount 1 def <000fff80000012> } { () } ifelse } put image",
 			want: color.RGBA{R: 255, G: 0, B: 127, A: 255},
 		},
 		{
@@ -6604,15 +6604,15 @@ func TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureE
 	}{
 		{
 			name:   "first component",
-			source: "2 1 8 [1 0 0 1 0 0] { <ff> () } { <0000> } { <0000> } true 3 colorimage",
+			source: "/planarRCount 0 def 2 1 8 [1 0 0 1 0 0] { planarRCount 0 eq { /planarRCount 1 def <ff> } { () } ifelse } { <0000> } { <0000> } true 3 colorimage",
 		},
 		{
 			name:   "middle component",
-			source: "2 1 8 [1 0 0 1 0 0] { <0000> } { <ff> () } { <0000> } true 3 colorimage",
+			source: "/planarGCount 0 def 2 1 8 [1 0 0 1 0 0] { <0000> } { planarGCount 0 eq { /planarGCount 1 def <ff> } { () } ifelse } { <0000> } true 3 colorimage",
 		},
 		{
 			name:   "last component",
-			source: "2 1 8 [1 0 0 1 0 0] { <0000> } { <0000> } { <ff> () } true 3 colorimage",
+			source: "/planarBCount 0 def 2 1 8 [1 0 0 1 0 0] { <0000> } { <0000> } { planarBCount 0 eq { /planarBCount 1 def <ff> } { () } ifelse } true 3 colorimage",
 		},
 	}
 
