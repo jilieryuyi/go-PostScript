@@ -307,7 +307,9 @@ func TestRenderEPSLevelOneTwelveBitImageAcrossBackends(t *testing.T) {
 			embeddedOpaque, embeddedTransparent := 0, 0
 			for y := 0; y < 2; y++ {
 				pixel := color.NRGBAModel.Convert(embeddedPNG.At(0, y)).(color.NRGBA)
-				sourceRow := 1 - y
+				// SVG preserves the PostScript source row order in its embedded PNG;
+				// the SVG image transform handles the vertical orientation.
+				sourceRow := y
 				if sourceRow >= len(test.wantOpaqueGray) {
 					if pixel.A != 0 {
 						t.Errorf("SVG embedded pixel (0,%d) alpha = %d; want transparent", y, pixel.A)
