@@ -6,21 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2f9748d29..12032a442  main       -> origin/main
-Updating 2f9748d29..12032a442
+   da3fbf943..1f810c005  main       -> origin/main
+Updating da3fbf943..1f810c005
 Fast-forward
- DEVELOPMENT_PLAN.md          |  9 +++++++
- vm/graphics_operator_test.go | 59 ++++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 68 insertions(+)
+ DEVELOPMENT_PLAN.md          | 6 ++++--
+ vm/graphics_operator_test.go | 4 ++--
+ 2 files changed, 6 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows|TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s =====
---- FAIL: TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows (0.00s)
-    graphics_operator_test.go:5952: DeviceN image pixel (0,0) = {R:0 G:192 B:0 A:255}; want {R:0 G:191 B:0 A:255}
-    graphics_operator_test.go:5952: DeviceN image pixel (0,1) = {R:0 G:192 B:0 A:255}; want {R:0 G:191 B:0 A:255}
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	3.031s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.374s
 
-===== exit 1 =====
+===== exit 0 =====
