@@ -32506,3 +32506,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - Correction commit: `bed3fda88bfcef5225801428becdb0e2f6b4689f`.
 - **Status: INCREMENT 5449 TEST COMMITTED / FOCUSED RENDER VALIDATION STILL PENDING.**
 - **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`; inspect the resulting root `debug*.log`.
+
+ 
+## Increment 5449/5450 — partial-row EOF retry
+
+- [x] Confirmed the previous render run now reaches pixel assertions instead of failing with an unsupported multiple-source EOF error.
+- [x] Confirmed the second row is intentionally discarded and therefore transparent in PNG/SVG; corrected the test fixture to expect that behavior and zero-filled PDF samples.
+- [ ] Re-run the focused cross-backend render test against the corrected fixture and inspect root `debug*.log`.
+- **Status: IMPLEMENTATION AND TEST FIXTURE COMMITTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`.
