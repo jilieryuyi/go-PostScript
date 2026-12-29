@@ -13994,3 +13994,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the updated planar parent test, including both nested EOF boundary subtests.
 - **Status: ZERO-COMMON-ROW VERIFIED / EXACT-ROW EOF ADDED AND PENDING.**
 - **Next:** execute the existing focused planar regression command.
+
+
+### Increment 5328 — cover a planar component that is empty from the outset
+
+- [x] Latest root debug log confirms the planar parent test passed (`render 2.824s`), including its nested zero-common-row and exact-scanline-boundary cases.
+- [x] Add a case where one color plane returns an empty string immediately while the other planes supply complete samples.
+- [x] Check transparent output consistently across PNG, SVG, PDF soft mask/RGB data, and white-composited JPEG.
+- [ ] Run the focused planar parent test to validate the new nested case.
+- **Status: EARLIER EOF BOUNDARIES VERIFIED / EMPTY-PLANE CASE PENDING.**
+- **Next:** execute the focused planar regression command.
