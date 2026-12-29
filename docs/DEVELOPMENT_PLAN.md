@@ -13918,3 +13918,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the repaired chunky RGB case and new planar RGB case together; inspect the resulting root debug log.
 - **Status: CODE COMMITTED / VALIDATION PENDING.**
 - **Next:** resolve any fixture/assertion issues revealed by the focused run before expanding planar colorimage coverage.
+
+
+### Increment 5320 — align RGB EOF backend assertions with encoded output semantics
+
+- [x] Inspect the chunky RGB failure: PDF RGB samples are opaque pixel RGB followed by zero RGB for the transparent pixel; fix the incorrect expected ordering.
+- [x] Ensure planar RGB JPEG expected averages composite transparent pixels against white rather than averaging their zero-valued source RGB.
+- [x] Ensure planar PDF sample expectation places transparent-row zero RGB after the complete opaque scanline.
+- [ ] Re-run chunky and planar 12-bit procedure EOF regressions together and inspect the root debug log.
+- **Status: ASSERTION ORACLES CORRECTED / VALIDATION PENDING.**
+- **Next:** resolve any remaining backend discrepancies based on actual focused test output.
