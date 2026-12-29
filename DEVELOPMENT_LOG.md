@@ -1,3 +1,11 @@
+## 2026-12-29 — Increment 5384: truncated 12-bit DeviceCMYK procedure-source rows
+
+- Added a two-row, one-pixel-wide ImageType 1 DeviceCMYK fixture using 12-bit samples, a non-identity-capable per-component Decode array, and `/Interpolate true`.
+- The procedure emits one complete byte-aligned CMYK row and then an empty string. Assertions require the complete row to decode as opaque red, the unavailable row to remain transparent, the interpolation metadata to survive, exactly one image operation to be recorded, and no operand-stack leakage.
+- The root `debug.log` currently contains only an older DeviceN packed-chunk pass; it is not evidence for this new regression.
+- **Status: TEST COMMITTED / LOCAL GO 1.26 VALIDATION PENDING.** No test pass is claimed.
+- **Next:** Run the focused CMYK test with adjacent DeviceRGB/DeviceN empty-source and CMYK Decode/interpolation regressions.
+
 ## 2026-12-29 — Increment 5356: selected-page image and soft-mask reachability
 
 - Added a three-page PostScript regression with unique red, green, and blue image payloads; rendered the caller-ordered selection `3,1` through the public `RenderPDFPageSelection` entry point.
