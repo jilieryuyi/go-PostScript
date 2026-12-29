@@ -13965,3 +13965,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] The newly added no-common-complete-row planar test was not invoked; do not infer its result from the other two tests.
 - **Status: EXISTING RGB EOF CASES VERIFIED / ZERO-COMMON-ROW CASE AWAITS EXECUTION.**
 - **Next:** run the exact no-common-complete-row test independently.
+
+
+### Increment 5325 — repeated RGB EOF passes; isolate unexecuted zero-common-row case
+
+- [x] Latest root debug log reports chunky 12-bit RGB EOF test passed (`0.430s`).
+- [x] Latest root debug log reports planar unequal-procedure 12-bit RGB EOF test passed (`0.329s`).
+- [ ] The tester again did not execute the new zero-common-complete-row planar regression.
+- **Status: TWO EXISTING REGRESSIONS PASS / NEW EDGE TEST STILL UNKNOWN.**
+- **Next:** run the exact zero-common-row test; do not substitute the two already passing tests.
