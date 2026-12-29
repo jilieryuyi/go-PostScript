@@ -32430,3 +32430,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused VM regression against the new main revision.
 - **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** execute `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
+## Increment 5443 — validation result
+
+- [x] Read root `debug.log` and confirm it runs both planar 12-bit procedure-source regressions.
+- [x] `TestRenderEPSPlanarColorImageUnequal12BitChunkSizesAcrossBackends` passed (`render 0.475s`).
+- [x] `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` passed (`vm 0.344s`).
+- **Status: INCREMENT 5443 VERIFIED.**
+- [ ] Execute Increment 5444 and 5445 together against the current `main` revision; the supplied log predates those commits.
+- **Next:** run the focused VM command in `DEVELOPMENT_STATUS.md` and inspect the next root `debug*.log`.
