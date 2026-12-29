@@ -1416,7 +1416,7 @@ func TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends(
 			channels[channel], channels[channel], channels[channel], channels[channel], channels[channel])
 	}
 
-	source := []byte(fmt.Sprintf(`%!PS-Adobe-3.0 EPSF-3.0
+	source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
 %s
 %d %d %d [1 0 0 -1 0 %d] { rChunks rIndex get /rIndex rIndex 1 add def } { gChunks gIndex get /gIndex gIndex 1 add def } { bChunks bIndex get /bIndex bIndex 1 add def } true 3 colorimage
