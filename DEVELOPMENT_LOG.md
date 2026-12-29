@@ -20792,3 +20792,12 @@ The initial inventory note overstated the object package production-file count. 
 - The outstanding DeviceN regression `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` is absent from the log and remains locally unverified.
 - Reviewed the continuation path: the DeviceN descriptor is retained in the image-source marker and the premature-EOF branch calls the partial-image draw path with that descriptor. This code inspection does not replace the missing end-to-end test.
 - No production code was changed. Next: `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5457 DeviceN partial-row EOF failure and correction
+
+- The supplied root `debug.log` now executes `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends`; PNG fails at `render/devicen_image_test.go:1009`. Actual pixel multiplicities are four transparent pixels, versus the expected two transparent pixels and two opaque DeviceN samples. Exit code 1.
+- Traced the ImageType 1 procedure path. The image marker captures its DeviceN descriptor at invocation, while the image decoder also consulted the live graphics state's `separationNoOutput` flag. That flag can be changed while a data-source procedure is being evaluated, so it is not authoritative for the already-captured image color space.
+- Updated `graphics/state.go` to decide DeviceN all-None suppression from the captured descriptor when one is supplied. Added `TestDrawPartialDeviceNImageUsesCapturedColorSpace` in `graphics/devicen_test.go` to cover a live all-None state with a captured non-None DeviceN image descriptor.
+- Code/test commits: `718336014403b4b72c63530d8d26f8e07a0fbd40` and `c7c462ec768214f233095d19aac064129b171227`.
+- **Validation pending:** the graphics regression and the original render regression have not been run against the fix. Next: `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
