@@ -1,3 +1,12 @@
+## Increment 5405 — planar colorimage cancellation after chunk consumption
+
+- [x] Inspect the image-source continuation: a non-empty short result is appended to the continuation buffer, then the procedure is scheduled again while the continuation retains the partial bytes.
+- [x] Add deterministic cancellation at the next procedure-object boundary after the first one-byte result is consumed and the continuation has scheduled the second source invocation.
+- [x] Assert cancellation, exact check boundary, operand/execution stack cleanup, context stack restoration, and absence of image/raster side effects.
+- [ ] Run the focused Increment 5403 budget, Increment 5404 cancellation, and Increment 5405 post-chunk cancellation regressions together with planar admission/failure cases.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.** The current root debug.log pulls 9b5c0976 but its test command omits all three interruption regressions.
+- **Next:** Run the focused interruption suite; then extend continuation coverage to multi-plane progression and cancellation between component sources.
+
 ## Increment 5404 — planar colorimage continuation cancellation cleanup
 
 - [x] Re-read the root debug.log: it pulled commit 69c3d80e, but its test command omitted `TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks`; therefore Increment 5403 remains unverified by that log despite the package test command passing for the older cases.

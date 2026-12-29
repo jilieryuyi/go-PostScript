@@ -1,3 +1,11 @@
+## Increment 5405 — planar colorimage cancellation after chunk consumption
+
+- Added a deterministic one-byte chunk regression for a three-byte planar source procedure. The continuation consumes and retains the first byte, schedules the source again, and cancellation occurs at the next procedure-object boundary before the second invocation.
+- Assertions cover context.Canceled at the exact boundary, operand and execution stack cleanup, restoration of the context execution-stack pointer, and no image operation or pixel mutation.
+- Current root debug.log pulls commit 9b5c0976 but runs only the older four planar admission/failure tests; Increment 5403, 5404, and 5405 remain unverified.
+- **Status: COMMITTED / LOCAL GO VALIDATION PENDING.**
+- **Next:** Run the focused interruption suite; then cover multi-plane progression and cancellation between component sources.
+
 ## Increment 5404 — planar colorimage continuation cancellation cleanup
 
 - Added a deterministic `context.Context` test double that cancels after the first object of the scheduled source procedure has executed, leaving a temporary operand above the image continuation's saved caller depth.
