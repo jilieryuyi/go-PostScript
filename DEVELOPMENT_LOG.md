@@ -20666,3 +20666,12 @@ The initial inventory note overstated the object package production-file count. 
 - Test commit sequence: `3e0b03f` (initial file), `a7e8afb`, `a9da02e`, `0dcfe50`, `547d93f` (fixture corrections).
 - Increment 5449 is committed but awaits local focused validation; no pass is claimed.
 - **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
+## Current continuation — Increment 5449 focused validation pending
+
+- Root `debug.log` confirms the checkout pulled `main` from `a0c5c1c75` to `568227bb8`, but the logged command reran the previous three VM tests only. It does **not** contain the requested Increment 5449 render test.
+- The logged VM command passed (`vm 0.405s`, exit code 0); this is a repeat confirmation for the prior VM coverage, not validation of Increment 5449.
+- Review of the new render regression found its expected alpha channel was set only for the retained first row. Corrected the fixture to expect opaque pixels for all rows, including the discarded/incomplete row, consistent with the existing render pixel helper and image initialization.
+- Correction commit: `bed3fda88bfcef5225801428becdb0e2f6b4689f`.
+- **Status: INCREMENT 5449 TEST COMMITTED / FOCUSED RENDER VALIDATION STILL PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s`; inspect the resulting root `debug*.log`.
