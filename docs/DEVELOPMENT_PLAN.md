@@ -14171,14 +14171,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Verify `/Interpolate true` survives the execution-stack continuation and is retained by the image operation.
 - [x] Diagnose the first focused run: it failed before image decoding because the fixture allocated an 8-entry dictionary but inserted 9 keys.
 - [x] Increase the fixture capacity to 12 entries; focused rerun remains pending.
-- [ ] Run the focused VM regression on the corrected revision.
-- **Status: FIXTURE CORRECTED / LOCAL VALIDATION PENDING.**
+- [x] Run the corrected Decode/Interpolate regression together with the independent-procedure regression (`vm 3.223s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
 
 ## Increment 5361 — independent procedure-backed component planes
 
 - [x] Add an ImageType 1 DeviceRGB regression with all three component sources supplied by separate procedures.
 - [x] Make each procedure return two one-byte chunks for a two-row image, exercising independent continuation and row assembly for every plane.
 - [x] Assert exact RGB pixels in both the painted surface and immutable image-operation snapshot, and verify operand-stack cleanup.
-- [ ] Run the focused VM regressions for Increments 5360 and 5361 on this exact revision.
-- **Status: REGRESSIONS ADDED / LOCAL VALIDATION PENDING.**
+- [x] Run the focused VM regressions for Increments 5360 and 5361 (`vm 3.223s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
 - **Next:** run both focused VM tests; investigate any continuation, sample-interleaving, Decode, or Interpolate failure before extending the boundary matrix.
