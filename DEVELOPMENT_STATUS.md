@@ -209,3 +209,21 @@
   ```bash
   go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
   ```
+
+
+## Completed continuation — Increment 5441
+
+- Latest root `debug.log` confirms both focused tests pass: render (0.343s) and VM (1.314s).
+- The VM test validates the complete RGB row at device-space y=1 and in the image-operation snapshot at image-space y=0, then confirms operand, interpreter execution, and context execution stack restoration.
+- **Status: INCREMENT 5441 VERIFIED.** No production rendering code changed.
+
+## Current continuation — Increment 5442
+
+- Added `TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends`.
+- The procedure supplies one complete 14-byte chunky 12-bit RGB scanline plus five bytes of the next scanline, then EOF. The regression asserts that only the complete row is retained in PNG/SVG, PDF DeviceRGB samples, and JPEG dimensions/decoding.
+- Commit: `3cdfb35b87e3d1e15a7b89b18bdccd1d5ef27e84`.
+- **Status: COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next test command:**
+  ```bash
+  go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s
+  ```
