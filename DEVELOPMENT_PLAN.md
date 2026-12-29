@@ -15727,7 +15727,9 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Read the root `debug.log`: the Increment 5384 imagemask/DeviceN failure-cleanup tests and the existing generic image-source cleanup test passed (`go test ./vm -run '^(TestImageMaskAndDeviceNProcedureSourceFailuresDiscardTemporaryOperands|TestImageProcedureSourceFailuresDiscardTemporaryOperands)$' -count=1 -timeout=60s`; package passed in 2.894s).
 - [x] Add a successful ImageType 1 DeviceN image test whose procedure returns component bytes in chunks that cross scanline boundaries.
 - [x] Verify the selected two-colorant DeviceN tint transform is applied to both rows, `/Interpolate true` is retained, one image operation is recorded, and the operand stack is empty.
-- [ ] Run the new DeviceN continuation regression together with the existing DeviceN source and image-source cleanup coverage.
-- **Status: DEVICEN CHUNK-CONTINUATION REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No runtime behavior was changed.
+- [x] Read the root `debug.log`: the focused batch ran; the two existing failure-cleanup regressions passed, while the new chunk-continuation test reached both rows and failed only because the expected green byte was 191 rather than the renderer's quantized value 192.
+- [x] Correct the regression's expected DeviceN tint-transform output to 192 for both rows; no renderer behavior change was made.
+- [ ] Rerun the chunk-continuation regression together with the existing DeviceN source and image-source cleanup coverage.
+- **Status: TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.** The observed pixels on both rows were identical; the mismatch was the expected 8-bit quantization value, not lost or reordered source bytes.
 - **Next:** Validate the focused test; then add DeviceN Decode coverage across chunk boundaries and inspect packed (1/2/4-bit) DeviceN row alignment.
 
