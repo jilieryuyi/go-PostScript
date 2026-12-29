@@ -6,19 +6,35 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   f134f97b3..7abb504cb  main       -> origin/main
-Updating f134f97b3..7abb504cb
+   20f6580e2..f274f1cd4  main       -> origin/main
+Updating 20f6580e2..f274f1cd4
 Fast-forward
- DEVELOPMENT_PLAN.md      |  9 +++++++++
- DEVELOPMENT_STATUS.md    | 10 ++++++++++
- docs/OPERATOR_SUPPORT.md |  2 +-
- graphics/state.go        |  4 ++--
- 4 files changed, 22 insertions(+), 3 deletions(-)
+ DEVELOPMENT_PLAN.md          | 10 +++++++++
+ DEVELOPMENT_STATUS.md        | 10 +++++++++
+ docs/OPERATOR_SUPPORT.md     |  2 +-
+ vm/graphics_operator.go      |  2 +-
+ vm/graphics_operator_test.go | 49 ++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 71 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm -run '12Bit|TwelveBit' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.075s
-ok  	github.com/jilieryuyi/go-PostScript/vm	1.370s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.101s
+--- FAIL: TestImageOperatorSupportsTwelveBitSamples (0.00s)
+    --- FAIL: TestImageOperatorSupportsTwelveBitSamples/procedure_source_drops_an_incomplete_trailing_12-bit_row (0.00s)
+        graphics_operator_test.go:3384: pixel (0,1) = {R:18 G:18 B:18 A:255}; want {R:0 G:0 B:0 A:0}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	1.966s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
+--- FAIL: TestImageOperatorSupportsTwelveBitSamples (0.00s)
+    --- FAIL: TestImageOperatorSupportsTwelveBitSamples/procedure_source_drops_an_incomplete_trailing_12-bit_row (0.00s)
+        graphics_operator_test.go:3384: pixel (0,1) = {R:18 G:18 B:18 A:255}; want {R:0 G:0 B:0 A:0}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	0.103s
+FAIL
+
+===== exit 1 =====
