@@ -2136,6 +2136,62 @@ func TestColorImageOperatorSupportsPlanarMultiSources(t *testing.T) {
 	if bad.OperandStack.Len() != 9 { t.Fatalf("failed planar colorimage consumed operands: %d", bad.OperandStack.Len()) }
 }
 
+func TestColorImageOperatorPlanarProcedureSourcesAccumulateAcrossRows(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	// Each component procedure returns chunks smaller than its complete
+	// byte-aligned plane. Different chunk sizes exercise continuation across
+	// both row boundaries and transitions between the three component sources.
+	source := "2 2 8 [1 0 0 1 0 0] { <ff00> } { <00> } { <00ff> } true 3 colorimage"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute planar colorimage with chunked sources: %v", err)
+	}
+
+	want := []color.RGBA{
+		{R: 255, A: 255}, {G: 255, B: 255, A: 255},
+		{R: 255, A: 255}, {G: 255, B: 255, A: 255},
+	}
+	for i, expected := range want {
+		x, y := i%2, i/2
+		if got := surface.RGBA().RGBAAt(x, y); got != expected {
+			t.Errorf("pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+		}
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
+	}
+	operations := state.Operations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+}
+
 func TestColorImageOperatorRendersRGBAndRejectsUnsupportedModesAtomically(t *testing.T) {
 	surface, err := raster.NewSurface(3, 1)
 	if err != nil {
