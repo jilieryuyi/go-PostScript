@@ -15753,3 +15753,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Rerun the Decode-across-chunks regression together with the existing DeviceN chunk-continuation and procedure-source cleanup tests.
 - **Status: TEST FIXTURE CAPACITY CORRECTED / LOCAL VALIDATION PENDING.** This is a PostScript test-program construction fix; renderer code is unchanged.
 - **Next:** Validate the focused DeviceN batch; then add successful packed DeviceN procedure-source coverage for 1/2/4-bit row alignment.
+
+
+## Increment 5387 — packed DeviceN procedure chunks across scanlines
+
+- [x] Read the root `debug.log`: after correcting the Decode test dictionary capacity, the Decode-across-chunks regression, successful DeviceN chunk-continuation regression, and both procedure-source cleanup regressions passed; the focused package test completed in 0.370s.
+- [x] Add successful two-row DeviceN ImageType 1 procedure-source cases at 1-, 2-, and 4-bit component depths.
+- [x] Choose widths whose two-colorant packed scanlines each occupy two bytes, so the procedure returns one byte, then a two-byte chunk spanning the scanline boundary, then the final byte.
+- [x] Assert alternating decoded tint values on every pixel, retained interpolation metadata, one image operation, and an empty operand stack.
+- [ ] Run the new packed DeviceN chunk regression together with Decode/chunk continuation and source-failure cleanup coverage.
+- **Status: PACKED DEVICEN CROSS-SCANLINE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** The test covers 1/2/4-bit byte packing and deliberately non-row-aligned procedure chunk boundaries; renderer behavior is unchanged.
+- **Next:** Validate this focused batch; then extend successful packed DeviceN coverage to Decode remapping and premature-end handling at sub-byte depths.
