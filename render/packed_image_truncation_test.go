@@ -351,23 +351,29 @@ func TestRenderEPSLevelOneTwelveBitImageAcrossBackends(t *testing.T) {
 				}
 			}
 			maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
-			if len(maskSamples) != 2 {
-				t.Fatalf("PDF soft-mask length = %d; want 2", len(maskSamples))
-			}
-			opaque, transparent = 0, 0
-			for _, alpha := range maskSamples {
-				switch alpha {
-				case 255:
-					opaque++
-				case 0:
-					transparent++
-				default:
-					t.Fatalf("PDF soft-mask alpha = %d; want 0 or 255", alpha)
+			if test.wantTransparent == 0 {
+				if len(maskSamples) != 0 {
+					t.Fatalf("PDF soft-mask length = %d; want no mask for an opaque image", len(maskSamples))
 				}
-			}
-			if opaque != len(test.wantOpaqueGray) || transparent != test.wantTransparent {
-				t.Fatalf("PDF soft-mask opaque/transparent counts = %d/%d; want %d/%d",
-					opaque, transparent, len(test.wantOpaqueGray), test.wantTransparent)
+			} else {
+				if len(maskSamples) != 2 {
+					t.Fatalf("PDF soft-mask length = %d; want 2", len(maskSamples))
+				}
+				opaque, transparent = 0, 0
+				for _, alpha := range maskSamples {
+					switch alpha {
+					case 255:
+						opaque++
+					case 0:
+						transparent++
+					default:
+						t.Fatalf("PDF soft-mask alpha = %d; want 0 or 255", alpha)
+					}
+				}
+				if opaque != len(test.wantOpaqueGray) || transparent != test.wantTransparent {
+					t.Fatalf("PDF soft-mask opaque/transparent counts = %d/%d; want %d/%d",
+						opaque, transparent, len(test.wantOpaqueGray), test.wantTransparent)
+				}
 			}
 		})
 	}
