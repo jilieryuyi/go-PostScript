@@ -1989,3 +1989,95 @@ true 3 colorimage
 		t.Fatalf("PDF soft-mask opaque/transparent counts = %d/%d; want 2/2", opaque, transparent)
 	}
 }
+
+
+// TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends verifies
+// that a plane ending before the first complete scanline prevents partial
+// per-plane data from being exposed as a partially assembled RGB row.
+func TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 1
+/rChunks [ <123456> <> ] def /rIndex 0 def
+/gChunks [ <789a> <> ] def /gIndex 0 def
+/bChunks [ <de> <> ] def /bIndex 0 def
+2 1 12 [1 0 0 -1 0 1]
+{ rChunks rIndex get /rIndex rIndex 1 add def }
+{ gChunks gIndex get /gIndex gIndex 1 add def }
+{ bChunks bIndex get /bIndex bIndex 1 add def }
+true 3 colorimage
+%%EOF
+`)
+	assertTransparent := func(backend string, img image.Image) {
+		t.Helper()
+		if got := img.Bounds().Size(); got != (image.Point{X: 2, Y: 1}) {
+			t.Fatalf("%s dimensions = %v; want 2x1", backend, got)
+		}
+		for x := 0; x < 2; x++ {
+			if got := color.RGBAModel.Convert(img.At(x, 0)).(color.RGBA); got.A != 0 {
+				t.Errorf("%s pixel (%d,0) = %+v; want transparent", backend, x, got)
+			}
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG planar 12-bit without a common complete row: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode planar 12-bit no-complete-row PNG: %v", err)
+	}
+	assertTransparent("PNG", pngImage)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG planar 12-bit without a common complete row: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode planar 12-bit no-complete-row JPEG: %v", err)
+	}
+	if got := color.RGBAModel.Convert(jpegImage.At(0, 0)).(color.RGBA); got.R < 245 || got.G < 245 || got.B < 245 {
+		t.Fatalf("JPEG composited pixel = %+v; want white background", got)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG planar 12-bit without a common complete row: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode planar 12-bit no-complete-row SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode planar no-complete-row SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode embedded planar no-complete-row PNG: %v", err)
+	}
+	assertTransparent("SVG", embeddedPNG)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF planar 12-bit without a common complete row: %v", err)
+	}
+	pdfBytes := pdfOutput.Bytes()
+	rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{0, 0, 0, 0, 0, 0}) {
+		t.Fatalf("PDF RGB samples = %v; want two zeroed RGB pixels", rgbStreams)
+	}
+	maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
+	if len(maskSamples) != 2 {
+		t.Fatalf("PDF soft-mask length = %d; want 2", len(maskSamples))
+	}
+	for _, alpha := range maskSamples {
+		if alpha != 0 {
+			t.Fatalf("PDF soft-mask alpha = %d; want transparent", alpha)
+		}
+	}
+}
