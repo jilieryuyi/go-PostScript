@@ -13907,3 +13907,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Rerun the focused regression and inspect the resulting root debug log before marking the case verified.
 - **Status: ASSERTION ADJUSTED / VALIDATION PENDING.**
 - **Next:** validate chunky RGB EOF, then implement planar RGB 12-bit procedure EOF coverage with independently ending component planes.
+
+
+### Increment 5319 — repair chunky RGB regression and cover planar RGB unequal EOF
+
+- [x] Inspect the failed build: the JPEG assertion comment contained literal backslash-n/tab sequences, producing a Go syntax error before tests could start.
+- [x] Repair the malformed comment without touching rendering logic.
+- [x] Add a planar 12-bit RGB EPS regression whose red, green, and blue procedures each end at a different position in the second scanline.
+- [x] Assert PNG/SVG pixel-alpha fidelity, JPEG composite averages, PDF RGB samples, and PDF soft-mask alpha counts.
+- [ ] Run the repaired chunky RGB case and new planar RGB case together; inspect the resulting root debug log.
+- **Status: CODE COMMITTED / VALIDATION PENDING.**
+- **Next:** resolve any fixture/assertion issues revealed by the focused run before expanding planar colorimage coverage.
