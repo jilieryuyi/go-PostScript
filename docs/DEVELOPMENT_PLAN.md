@@ -13937,3 +13937,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the new planar RGB 12-bit unequal procedure EOF test independently; the prior tester invocation only executed the chunky test.
 - **Status: CHUNKY RGB VERIFIED / PLANAR RGB VALIDATION PENDING.**
 - **Next:** validate the planar test with its own focused command before any further expansion.
+
+
+### Increment 5322 — distinguish repeated chunky pass from pending planar validation
+
+- [x] Inspect the latest root debug log: the tester repeated the chunky RGB EOF test and it passed in 0.162s.
+- [x] Do not treat this repeat pass as evidence for the separate planar RGB EOF regression.
+- [ ] Execute the exact planar 12-bit unequal-procedure EOF test independently.
+- **Status: CHUNKY VERIFIED / PLANAR TEST NOT YET RUN.**
+- **Next:** obtain a log containing `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`.
