@@ -1,3 +1,13 @@
+## 2026-12-30 — DeviceN partial-row EOF cross-layer verification and image bit-depth documentation correction
+
+- [x] Read every root `debug*.log`; the only matching file is `debug.log`.
+- [x] Confirm the exact cross-layer command passed on the pulled main checkout: graphics 0.126s, vm 0.184s, render 0.158s; exit code 0.
+- [x] The executed command covers DeviceN graphics partial-row decoding, VM complete-row EOF and uneven-chunk continuation, planar unequal-plane EOF, and EPS partial-row EOF across backends.
+- [x] Correct the stale graphics error text and DrawColorImageBits API comment: the shared decoder already accepts 12-bit samples.
+- [x] Clarify the operator matrix distinction: Level 1 operand-form `image` remains 1/2/4/8-bit; Level 2 ImageType 1 dictionaries additionally support 12-bit DeviceGray/RGB/CMYK/active DeviceN samples.
+- [ ] Run the focused graphics and VM image regressions after this documentation/error-message-only change.
+- **Next:** `go test ./graphics ./vm -run '^(TestImageDictionarySupportsTwelveBitSamples|TestImageDictionaryProcedureDataSourcePrematureEndAlignsTwelveBitMulticomponentRows|TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — chunked DeviceN partial-row regression passed; odd-component row case added
 
 - [x] Inspect the sole root `debug.log`. It reports `git pull: Already up to date`.
