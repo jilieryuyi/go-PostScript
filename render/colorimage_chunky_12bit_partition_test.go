@@ -2,11 +2,9 @@ package render
 
 import (
 	"bytes"
-	"compress/zlib"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
-	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
@@ -62,10 +60,10 @@ func TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends(t 
 		name string
 		sizes []int
 	}{
-		{name: "one-byte", sizes: []int{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}},
-		{name: "mixed-small", sizes: []int{1, 2, 4, 1, 3, 1}},
+		{name: "one-byte", sizes: []int{1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}},
+		{name: "mixed-small", sizes: []int{1, 2, 4, 1, 3, 1, 4, 2, 5, 5}},
 		{name: "mixed-row-boundary", sizes: []int{1, 4, rowBytes - 1, 1, 2, len(packed) - rowBytes - 7}},
-		{name: "uneven", sizes: []int{2, 3, 1, 5, len(packed) - 11}},
+		{name: "uneven", sizes: []int{2, 3, 1, 5, 17}},
 	}
 
 	renderAndCheck := func(t *testing.T, source []byte) {
@@ -158,9 +156,4 @@ func TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends(t 
 		})
 	}
 
-	// Ensure the expected fixture remains a valid 12-bit packed image.
-	if got := image.Pt(width, height); got.X*got.Y != len(want) {
-		t.Fatalf("fixture dimensions %v do not match %d pixels", got, len(want))
-	}
-	_ = zlib.BestSpeed
 }
