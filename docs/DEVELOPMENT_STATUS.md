@@ -11945,7 +11945,8 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - Component strings are length-checked and independently row-aligned; procedure sources use the existing execution-stack continuation, EOF handling, and interleaver.
 - The ImageType 1 Decode and Interpolate settings are carried through both the all-string and procedure-backed paths.
 - Added a 12-bit mixed string/procedure EPS regression that checks PNG/SVG pixels, JPEG channel averages, and PDF RGB samples.
-- **Status: IMPLEMENTED / EXACT-REVISION TEST PENDING.**
+- The focused cross-backend regression passed in the latest root `debug.log` (`render 2.598s`, exit 0) after the fixture correction in Increment 5355.
+- **Status: IMPLEMENTATION AND PRIMARY REGRESSION VERIFIED.**
 
 
 ## Increment 5355 — ImageType 1 regression fixture correction
@@ -11953,3 +11954,11 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 - The latest tester run failed at the VM dictionary type boundary, before image data was decoded. Existing ImageType 1 VM regressions construct dictionaries through `dict` and `put`; the new fixture used `<< >>`, which did not yield the dictionary object expected by the current operator implementation.
 - Rewrote the fixture to use the established `12 dict` / `put` construction while retaining the mixed string/procedure planar source.
 - **Status: FIXTURE CORRECTED / EXACT-REVISION TEST PENDING.**
+
+
+## Increment 5356 — ImageType 1 component-procedure EOF coverage
+
+- Added a cross-backend regression where two independent DeviceRGB component procedures each return one complete row and then EOF, while the third component is string-backed.
+- The regression checks PNG/SVG transparency, JPEG white-background compositing, and PDF RGB plus soft-mask samples for the common complete row.
+- The new test has not yet been executed locally on the exact current revision.
+- **Status: REGRESSION ADDED / VALIDATION PENDING.**
