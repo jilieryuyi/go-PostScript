@@ -853,3 +853,15 @@
 - [x] The earlier all-transparent failures are resolved by correcting the test image matrices; this validation does not establish a production-code defect or require a runtime change.
 - **Status: DEVICE N 12-BIT PARTIAL-ROW EOF VERIFIED IN VM AND ALL RENDER BACKENDS.**
 - **Next focused regression:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s` (the planar unequal-plane EOF case remains marked pending in the preceding development entry).
+
+
+## 2026-12-30 — DeviceN and planar 12-bit EOF validation update
+
+- [x] Read the latest root `debug.log`; it checks out the development-status verification commit `66b19c43`.
+- [x] Confirm the DeviceN direct-VM partial-row regression passed (`vm 0.090s`, exit code 0).
+- [x] Confirm the DeviceN EPS cross-backend partial-row regression passed (`render 0.137s`, exit code 0).
+- [x] Confirm the Planar unequal-plane-row-count EOF regression passed (`vm 0.084s`, exit code 0).
+- [x] These results resolve the corresponding pending validation items recorded in the earlier entries; those historical entries are retained as an audit trail.
+- [ ] Re-run the isolated graphics-layer DeviceN partial-row regression against the same current `main` and inspect the new root debug log.
+- **Status: DEVICE N VM/EPS AND PLANAR UNEQUAL-ROW EOF REGRESSIONS VERIFIED; GRAPHICS-LAYER CURRENT-HEAD RECHECK PENDING.**
+- **Next focused command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
