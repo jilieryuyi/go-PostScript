@@ -1,3 +1,12 @@
+## Current continuation — Increment 5461
+
+- Re-read the only root `debug*.log`, `debug.log`. The checkout fast-forwarded to `b4afbfc6f`, but the command run afterward was the original cross-backend render regression, not Increment 5460's VM isolation test.
+- The original render regression still fails: PNG contains four transparent pixels instead of the expected two transparent, one opaque black, and one opaque green. The render package exited 1 (0.122s).
+- The new VM-level test `TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow` was not run; its result is unknown. The graphics decoder isolation test also remains unexecuted.
+- Rechecked the exact EPS program and VM path. The ImageType 1 marker retains the captured DeviceN descriptor, accumulates the 9-byte procedure result, and calls the partial decoder after the empty chunk. The partial decoder computes a 6-byte row and should decode exactly one row. There is not yet test evidence to justify a production change.
+- **Next:** run the VM isolation regression to determine whether VM execution produces the expected decoded image before the backend conversion stage.
+- **Focused command:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5460
 
 - Re-read the only root `debug*.log`, `debug.log`. It ran the original cross-backend DeviceN partial-row test, which still fails: PNG contains four transparent pixels rather than two transparent pixels plus opaque black and green. The focused render test exited 1 (0.136s).

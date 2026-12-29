@@ -1,3 +1,12 @@
+## Increment 5461 — VM isolation test not executed
+
+- [x] Read root `debug.log`; verify the executed command was the old render regression, not the new VM test.
+- [x] Record that the render regression still fails with an all-transparent PNG (render exit 1, 0.122s).
+- [x] Recheck the exact EPS program, ImageType 1 continuation, captured DeviceN descriptor, 9-byte accumulation, and 6-byte complete-row calculation.
+- [ ] Run the focused VM regression; its result is still unknown.
+- **Status: FAILURE REPRODUCED / VM ISOLATION PENDING.**
+- **Next:** `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## Increment 5460 — VM-level DeviceN partial image isolation
 
 - [x] Inspect the new root `debug.log`: the cross-backend PNG assertion still fails with four transparent pixels; the graphics isolation test was not executed.

@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5461 DeviceN VM isolation pending
+
+- Root `debug.log` fast-forwarded the checkout to `b4afbfc6f`, then ran `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+- That render test failed again in the PNG pixel assertion: actual four transparent pixels; expected two transparent, one opaque black, and one opaque green. Render exited 1 after 0.122s.
+- The log did not run the VM-level regression added in Increment 5460, so no VM-level result is known. The graphics-level decoder isolation regression is also still unexecuted.
+- Rechecked the exact EPS source and implementation path. The procedure source should accumulate nine bytes; for two 12-bit channels and width two, each complete row is six bytes. The empty follow-up chunk triggers partial decoding with the captured DeviceN descriptor. No production fix is made without isolating the failing layer.
+- Next focused command: `go test ./vm -run '^TestDeviceNImageProcedurePartial12BitEOFRecordsDecodedCompleteRow$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5460 DeviceN VM isolation
 
 - The latest root `debug.log` ran `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` and failed in PNG pixel validation: actual four transparent pixels; expected two transparent, one opaque black, and one opaque green. Render exited 1 (0.136s).
