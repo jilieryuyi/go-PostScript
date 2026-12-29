@@ -669,3 +669,16 @@
   ```bash
   go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends$' -count=1 -timeout=60s
   ```
+
+ 
+## Increment 5449/5450 — planar partial-row render verified; VM alignment
+
+- [x] Read root `debug.log` after the checkout pulled `main` to `a4fb2d009`.
+- [x] The focused `TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends` passed (`render 0.422s`, exit code 0), covering PNG/SVG pixels, PDF DeviceRGB samples, and JPEG decoding/dimensions.
+- [x] Updated the older VM EOF regressions to match the new partial-image contract: EOF before a complete component row yields a transparent partial image rather than `ErrRangeCheck`; EOF after five of six component bytes retains the complete first row and discards the partial second row.
+- [ ] Run both updated VM regressions against current main and inspect root `debug*.log`.
+- **Status: RENDER REGRESSION VERIFIED; VM EOF SEMANTICS UPDATED / LOCAL VALIDATION PENDING.**
+- **Next focused command:**
+  ```bash
+  go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s
+  ```
