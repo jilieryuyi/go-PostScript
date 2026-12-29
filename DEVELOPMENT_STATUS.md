@@ -1,3 +1,10 @@
+## Current continuation — Increment 5437
+
+- Increment 5436 is verified by root `debug.log`: `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends` passed (render, 2.725s).
+- Added `TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends`, covering all six nontrivial direct-string/procedure combinations across three independent 12-bit planar components. Procedure-backed components yield one byte per call; PNG pixels and PDF DeviceRGB samples are checked exactly.
+- Test commit: `3889764bac7e0c66e9ca0fa419ce47588f6ec6b1`.
+- Focused validation is pending; do not treat the new regression as passed.
+
 ## Current continuation — Increment 5436 validation
 
 - Latest root `debug.log` confirms `TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 2.725s`.
