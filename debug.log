@@ -6,16 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   34417f647..ef7a86c1a  main       -> origin/main
-Updating 34417f647..ef7a86c1a
+   5eaf21dac..742f2324d  main       -> origin/main
+Updating 5eaf21dac..742f2324d
 Fast-forward
- DEVELOPMENT_LOG.md    | 8 ++++++++
- DEVELOPMENT_STATUS.md | 8 ++++++++
- 2 files changed, 16 insertions(+)
+ DEVELOPMENT_LOG.md           | 24 +++++++++++
+ DEVELOPMENT_STATUS.md        | 18 ++++++---
+ render/devicen_image_test.go | 96 ++++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 133 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.798s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.902s
 
 ===== exit 0 =====
