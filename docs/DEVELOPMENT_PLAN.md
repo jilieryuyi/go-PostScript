@@ -14004,3 +14004,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run the focused planar parent test to validate the new nested case.
 - **Status: EARLIER EOF BOUNDARIES VERIFIED / EMPTY-PLANE CASE PENDING.**
 - **Next:** execute the focused planar regression command.
+
+
+### Increment 5329 — mixed planar string and procedure source EOF
+
+- [x] Latest root debug log confirms the planar parent test passed (`render 2.361s`), including the immediate-empty-plane subtest.
+- [x] Review the continuation implementation's source ordering and common-complete-row truncation behavior.
+- [x] Add a mixed 12-bit planar source fixture: one complete string-backed plane and two procedure-backed planes with unequal chunking and partial-row EOF.
+- [x] Verify decoded raster output and PDF RGB/soft-mask samples across all render backends.
+- [ ] Run the existing focused planar parent test to validate the new mixed-source case.
+- **Status: EMPTY-PLANE CASE VERIFIED / MIXED SOURCE CASE PENDING.**
+- **Next:** execute the focused planar render regression.
