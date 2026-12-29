@@ -6,8 +6,8 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   331652ebd..ab85df9a1  main       -> origin/main
-Updating 331652ebd..ab85df9a1
+   e04be74d8..df4c8c373  main       -> origin/main
+Updating e04be74d8..df4c8c373
 Fast-forward
  DEVELOPMENT_PLAN.md          |  7 ++++++
  DEVELOPMENT_STATUS.md        |  9 +++++++
@@ -17,12 +17,12 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm -run '12Bit|TwelveBit' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.094s
-ok  	github.com/jilieryuyi/go-PostScript/vm	1.488s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.120s
+ok  	github.com/jilieryuyi/go-PostScript/vm	1.739s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.124s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.201s
 
 ===== exit 0 =====
