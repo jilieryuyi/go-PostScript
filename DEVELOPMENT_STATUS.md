@@ -1454,3 +1454,13 @@
 - [ ] Run the new three-position regression on the local Go 1.26 checkout.
 - **Status: GREEN-PLANE EOF CASE VERIFIED / RED-GREEN-BLUE PROCEDURE-POSITION MATRIX ADDED, VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — mixed planar 12-bit EOF coverage
+
+- [x] Read root `debug.log`: the ImageType 1 partial-row test passed (`render 3.434s`) and the red/green/blue procedure-position matrix passed (`render 0.498s`), both exit 0.
+- [x] Confirm the latest `main` commit after the preceding feature commit only updated the supplied debug log.
+- [x] Add all six non-empty mixtures of procedure-backed and string-backed 12-bit planar sources; procedure sources return one full row, a partial next row, then EOF.
+- [x] Assert PNG/SVG transparency, JPEG white compositing, and PDF RGB/soft-mask samples.
+- [ ] Run the new mixed-source EOF matrix and the existing mixed-source complete-image test.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends)$' -count=1 -timeout=60s`.

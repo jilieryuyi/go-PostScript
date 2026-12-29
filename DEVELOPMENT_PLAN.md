@@ -32830,3 +32830,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Assert retained PNG/SVG pixels, JPEG white-background compositing, PDF RGB samples, and the PDF soft mask for all three plane positions.
 - [ ] Run the focused three-position cross-backend regression on the user's local Go 1.26 checkout.
 - **Next:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## Increment — mixed string/procedure planar 12-bit EOF matrix
+
+- [x] Verify the prior ImageType 1 partial-row test (render 3.434s, exit 0) and red/green/blue procedure-position matrix (render 0.498s, exit 0) from root `debug.log`.
+- [x] Add six non-empty procedure-source masks for planar 12-bit `colorimage`, retaining complete string planes while procedure planes terminate after a complete row and a partial next row.
+- [x] Check PNG/SVG pixels and transparency, JPEG white compositing, and PDF RGB/soft-mask samples for all six combinations.
+- [ ] Run focused tests for the new EOF matrix and the existing mixed-source complete-image regression.
+- **Next:** `go test ./render -run '^(TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends)$' -count=1 -timeout=60s`.
