@@ -14231,3 +14231,12 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Correct raster PNG/JPEG row expectations and the distinct SVG embedded-raster row order using observed local test failures.
 - [x] Run `go test ./render -run '^TestRenderEPSLevelOneTwelveBitImageAcrossBackends$' -count=1 -timeout=60s` successfully (`render 2.642s`, exit 0; root `debug.log` at `531d3a3b4ba082860054c05b4aee5c2f0b1aa9ca`).
 - **Status: CROSS-BACKEND 12-BIT GRAYSCALE REGRESSION VERIFIED.**
+
+
+## Increment 5366 — chunked Level 1 12-bit image procedure samples
+
+- [x] Add a Level 1 operand-form `image` regression whose procedure yields a 12-bit grayscale row in four independent one-byte chunks.
+- [x] Assert both decoded pixels exactly, including the 12-bit samples split across byte/chunk boundaries.
+- [ ] Run the focused Level 1 12-bit image VM regression on the local Go 1.26 checkout.
+- **Next:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
+- **Status: CHUNKED PROCEDURE REGRESSION ADDED / LOCAL VALIDATION PENDING.**
