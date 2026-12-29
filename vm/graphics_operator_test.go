@@ -5360,3 +5360,59 @@ func TestImageProcedureDataSourcePrematureEndAlignsPackedCMYKRows(t *testing.T) 
 		})
 	}
 }
+
+
+// TestImageDictionaryDeviceCMYK12BitRowsRemainByteAligned verifies that each
+// 12-bit CMYK scanline starts at its own byte boundary and that the second
+// row is not decoded from residual bits of the first row.
+func TestImageDictionaryDeviceCMYK12BitRowsRemainByteAligned(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 2 0 0] put " +
+		"dup /ColorSpace /DeviceCMYK put " +
+		"dup /DataSource <000fff800000fff000000fff> put image"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute two-row 12-bit DeviceCMYK image: %v", err)
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operation count = %d; want 1", len(operations))
+	}
+	if got, want := operations[0].Pixels.RGBAAt(0, 0), (color.RGBA{R: 255, B: 127, A: 255}); got != want {
+		t.Errorf("first 12-bit CMYK row pixel = %+v; want %+v", got, want)
+	}
+	if got, want := operations[0].Pixels.RGBAAt(0, 1), (color.RGBA{A: 255}); got != want {
+		t.Errorf("second 12-bit CMYK row pixel = %+v; want %+v", got, want)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+}
