@@ -1,3 +1,11 @@
+## Current continuation — Increment 5457
+
+- Reviewed the latest root `debug.log`: Increment 5453's `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` finally ran and failed in the PNG pixel assertion. Actual pixels were four transparent pixels; expected two transparent plus one opaque black and one opaque green pixel. The command exited 1 after 0.138s.
+- Traced the procedure-backed DeviceN path through `operatorImageDictionary`, the image-source continuation, and `drawImageChannelsWithPartialData`. The image marker retains the DeviceN descriptor captured at invocation, but the renderer's early no-output decision consulted the mutable live graphics-state suppression flag.
+- Changed partial/full image decoding so a captured DeviceN descriptor controls all-None suppression for that image, rather than allowing a later live-state flag to suppress a non-None captured image. Added `TestDrawPartialDeviceNImageUsesCapturedColorSpace` to cover a data-source-time color-space change and verify that the captured DeviceN samples still paint.
+- **Validation pending:** neither the new graphics regression nor the original four-backend render regression has been run against this fix. Do not mark Increment 5453 as passed yet.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Current continuation — Increment 5456
 
 - Read the only repository-root debug log, `debug.log`. The checkout pulled `main` from `e0d1c280f` to `133359523`.
