@@ -20724,3 +20724,13 @@ The initial inventory note overstated the object package production-file count. 
 - Test correction commit: `7ec5e4a19a95e55f6c41941ea6dda07dedd1bb33`.
 - **Status: FIRST VM EOF REGRESSION PASSED; CORRECTED MULTI-CHUNK REGRESSION AWAITS RERUN.**
 - **Next:** run `go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF)$' -count=1 -timeout=60s` and inspect root `debug*.log`.
+
+
+## 2026-12-30 — Planar 12-bit EOF VM regressions verified; unequal-row case added
+
+- Read the only root debug log, debug.log. It pulled the corrected component-color fixture commit 7ec5e4a1 and ran both focused VM EOF regressions.
+- TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks and TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF both passed (vm 12.306s, exit code 0).
+- Added TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts: procedure-backed red, green, and blue planes supply 2, 1, and 3 complete rows respectively. The test requires the shared one-row prefix only, transparent remaining rows, and operand/interpreter/context execution-stack restoration.
+- Test commit: 4622b73ff9411c2b827bfdcf52ded75a09b6cbaa.
+- **Status: EXISTING VM EOF REGRESSIONS VERIFIED; UNEQUAL-ROW-COUNT TEST AWAITS FOCUSED LOCAL VALIDATION.**
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s`; inspect root debug*.log.
