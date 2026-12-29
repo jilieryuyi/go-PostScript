@@ -198,3 +198,14 @@
   ```bash
   go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
   ```
+
+
+## Increment 5441 validation update — separate snapshot orientation
+
+- Latest root `debug.log`: the render regression passed (0.144s). The VM raster-surface pixel assertions matched the expected RGB row at y=1; only image-operation snapshot assertions failed, showing RGB at y=0.
+- The raster surface and image-operation snapshot use opposite row orders. Updated the VM test to assert each representation against its own expected pixel layout; no production code changed.
+- The focused VM test and stack-restoration assertions await rerun.
+- **Next test command:**
+  ```bash
+  go test ./render ./vm -run '^(TestRenderEPSChunkyColorImage12BitProcedurePrematureEndAcrossBackends|TestColorImageOperatorChunky12BitProcedurePrematureEndPreservesCompleteRowsAndRestoresStacks)$' -count=1 -timeout=60s
+  ```
