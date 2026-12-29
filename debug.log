@@ -6,21 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   00996eed5..68ad5ae68  main       -> origin/main
-Updating 00996eed5..68ad5ae68
+   93eb3d6ca..fa4f3a2bd  main       -> origin/main
+Updating 93eb3d6ca..fa4f3a2bd
 Fast-forward
- DEVELOPMENT_STATUS.md    | 9 +++++++++
- docs/DEVELOPMENT_PLAN.md | 9 +++++++++
- 2 files changed, 18 insertions(+)
+ DEVELOPMENT_STATUS.md            | 11 +++++
+ docs/DEVELOPMENT_PLAN.md         | 10 +++++
+ render/colorimage_render_test.go | 92 ++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 113 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.170s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.371s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.214s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.154s
 
 ===== exit 0 =====
