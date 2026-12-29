@@ -1175,3 +1175,15 @@
 - [ ] Run the focused render regression on Go 1.26; no result is available yet.
 - **Status: VM REGRESSIONS VERIFIED; NEW CMYK EPS CROSS-BACKEND TEST COMMITTED / VALIDATION PENDING.**
 - **Next:** run `go test ./render -run '^TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`, inspect output and the next root `debug*.log`, and correct any fixture or implementation issue revealed.
+
+
+## 2026-12-30 — 12-bit CMYK procedure EOF verified across EPS backends
+
+- [x] Read the latest root `debug.log`; it checks out `main` at the prior CMYK regression commit and records the focused VM regressions passing (`vm 0.120s`, exit code 0).
+- [x] Confirm `TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends` passed (`render 2.272s`, exit code 0).
+- [x] The CMYK case passes decoded PNG/SVG pixel-alpha assertions, JPEG composite-average checks, PDF RGB sample checks, and PDF soft-mask distribution checks.
+- [x] Inspect the existing DeviceN partial-row backend regression: PNG and embedded SVG assert exact pixels; PDF checks RGB image bytes; JPEG previously checked only dimensions and PDF did not check soft-mask alpha.
+- [x] Strengthen DeviceN backend assertions to verify JPEG compositing averages and PDF soft-mask opaque/transparent counts.
+- [ ] Run the focused DeviceN regression after these assertion additions.
+- **Status: 12-BIT CMYK VERIFIED ACROSS PNG/JPEG/SVG/PDF; DEVICEN ASSERTIONS STRENGTHENED / VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
