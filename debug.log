@@ -6,17 +6,26 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   70e7447f4..a98884e49  main       -> origin/main
-Updating 70e7447f4..a98884e49
+   71f8c3f17..8649c3bb0  main       -> origin/main
+Updating 71f8c3f17..8649c3bb0
 Fast-forward
- DEVELOPMENT_STATUS.md        | 12 ++++++++++++
- docs/DEVELOPMENT_PLAN.md     | 11 +++++++++++
- render/devicen_image_test.go | 31 +++++++++++++++++++++++++++++++
- 3 files changed, 54 insertions(+)
+ DEVELOPMENT_STATUS.md            |  11 ++++
+ docs/DEVELOPMENT_PLAN.md         |  10 ++++
+ render/colorimage_render_test.go | 112 +++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 133 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.238s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.298s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends (0.01s)
+    colorimage_render_test.go:1797: JPEG channel averages = 138,204,225; want approximately 137,213,255
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.158s
+FAIL
+
+===== exit 1 =====
