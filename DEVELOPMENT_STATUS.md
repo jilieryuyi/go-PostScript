@@ -1135,3 +1135,12 @@
 - [ ] Re-run the focused VM regression against current `main`.
 - **Status: FIXTURE CORRECTED; TEST VALIDATION PENDING.**
 - **Next:** `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — chunky RGB colorimage 12-bit procedure EOF regression
+
+- [x] Read the only root `debug*.log` (`debug.log`): `TestImageOperatorSupportsTwelveBitSamples` passed (`vm 0.083s`, exit 0); broader `12Bit|TwelveBit` graphics/VM tests passed.
+- [x] Add `TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows` for interleaved 12-bit RGB `colorimage` procedure data. It supplies a complete five-byte scanline in one-byte chunks, then a two-byte partial next scanline, then explicit empty-string EOF; checks pixel output, transparent incomplete row, operation count, and operand-stack cleanup.
+- [ ] Run the new focused VM regression on the local Go 1.26 environment.
+- **Status: TEST ADDED; VALIDATION PENDING.**
+- **Next:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s`.
