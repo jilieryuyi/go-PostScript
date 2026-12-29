@@ -8617,3 +8617,133 @@ func TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows(t 
 		t.Fatalf("image operations = %d; want 1", len(operations))
 	}
 }
+
+
+// TestImageOperatorCMYK12BitProcedureEOFPreservesCompleteMultiPixelRows
+// verifies a four-component 12-bit ImageType 1 source paints complete rows
+// and leaves a truncated trailing row transparent.
+func TestImageOperatorCMYK12BitProcedureEOFPreservesCompleteMultiPixelRows(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	// Two 12-bit CMYK pixels occupy twelve bytes per row. Supply one full
+	// row, then only two bytes of the next row before signaling EOF.
+	source := []byte(`/chunks [ <000000000000000000000000> <ffff> <> ] def
+/index 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ColorSpace /DeviceCMYK put
+dup /ImageMatrix [1 0 0 1 0 0] put
+dup /DataSource { chunks index get /index index 1 add def } put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute partial 12-bit CMYK image: %v", err)
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+	}
+	for label, pixels := range map[string]*image.RGBA{
+		"surface": surface.RGBA(),
+		"snapshot": operations[0].Pixels,
+	} {
+		for x := 0; x < 2; x++ {
+			if got := pixels.RGBAAt(x, 0).A; got != 255 {
+				t.Errorf("%s complete-row pixel (%d,0) alpha = %d; want 255", label, x, got)
+			}
+			if got := pixels.RGBAAt(x, 1).A; got != 0 {
+				t.Errorf("%s incomplete-row pixel (%d,1) alpha = %d; want 0", label, x, got)
+			}
+		}
+	}
+}
+
+// TestDeviceNImageProcedurePartial12BitEOFPreservesCompleteMultiPixelRows
+// verifies packed DeviceN samples retain both pixels in a complete row while
+// discarding all pixels from a truncated second row.
+func TestDeviceNImageProcedurePartial12BitEOFPreservesCompleteMultiPixelRows(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+/chunks [ <000fff800000> <ffff> <> ] def
+/index 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource { chunks index get /index index 1 add def } put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute partial 12-bit DeviceN image: %v", err)
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+	}
+	for label, pixels := range map[string]*image.RGBA{
+		"surface": surface.RGBA(),
+		"snapshot": operations[0].Pixels,
+	} {
+		for x := 0; x < 2; x++ {
+			if got := pixels.RGBAAt(x, 0).A; got != 255 {
+				t.Errorf("%s complete-row pixel (%d,0) alpha = %d; want 255", label, x, got)
+			}
+			if got := pixels.RGBAAt(x, 1).A; got != 0 {
+				t.Errorf("%s incomplete-row pixel (%d,1) alpha = %d; want 0", label, x, got)
+			}
+		}
+	}
+}
