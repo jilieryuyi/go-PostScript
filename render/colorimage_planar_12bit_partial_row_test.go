@@ -60,7 +60,7 @@ func TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends(t 
 %%%%BoundingBox: 0 0 %d %d
 %d %d %d [1 0 0 -1 0 %d] %s %s %s true 3 colorimage
 %%%%EOF
-`, width, height, strings.Join(procedures, "\n"), width, height, bits, height,
+`, width, height, width, height, bits, height,
 		procedures[0], procedures[1], procedures[2]))
 
 	var pngOutput bytes.Buffer
