@@ -6,17 +6,44 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d50d9b334..ad6d04ef1  main       -> origin/main
-Updating d50d9b334..ad6d04ef1
+   6e4babc13..2a6aea40c  main       -> origin/main
+Updating 6e4babc13..2a6aea40c
 Fast-forward
- DEVELOPMENT_LOG.md               |  8 ++++++++
- DEVELOPMENT_STATUS.md            | 11 ++++++-----
- render/colorimage_render_test.go | 20 ++++++++++++--------
- 3 files changed, 26 insertions(+), 13 deletions(-)
+ DEVELOPMENT_LOG.md               |    10 +
+ DEVELOPMENT_PLAN.md              | 16109 ++++++++++++++++++++++++++++++++++++-
+ DEVELOPMENT_STATUS.md            |    16 +-
+ render/colorimage_render_test.go |   153 +
+ 4 files changed, 16272 insertions(+), 16 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.500s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.977s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends (0.03s)
+    --- FAIL: TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends/2-bit (0.01s)
+        colorimage_render_test.go:177: PNG pixel (0,0) = {R:170 G:255 B:0 A:255}; want {R:0 G:85 B:170 A:255}
+        colorimage_render_test.go:177: PNG pixel (1,0) = {R:255 G:0 B:85 A:255}; want {R:85 G:170 B:255 A:255}
+        colorimage_render_test.go:177: PNG pixel (2,0) = {R:0 G:85 B:170 A:255}; want {R:170 G:255 B:0 A:255}
+        colorimage_render_test.go:177: PNG pixel (3,0) = {R:85 G:170 B:255 A:255}; want {R:255 G:0 B:85 A:255}
+        colorimage_render_test.go:177: PNG pixel (4,0) = {R:170 G:255 B:0 A:255}; want {R:0 G:85 B:170 A:255}
+        colorimage_render_test.go:177: PNG pixel (0,1) = {R:0 G:85 B:170 A:255}; want {R:170 G:255 B:0 A:255}
+        colorimage_render_test.go:177: PNG pixel (1,1) = {R:85 G:170 B:255 A:255}; want {R:255 G:0 B:85 A:255}
+        colorimage_render_test.go:177: PNG pixel (2,1) = {R:170 G:255 B:0 A:255}; want {R:0 G:85 B:170 A:255}
+        colorimage_render_test.go:177: PNG pixel (3,1) = {R:255 G:0 B:85 A:255}; want {R:85 G:170 B:255 A:255}
+        colorimage_render_test.go:177: PNG pixel (4,1) = {R:0 G:85 B:170 A:255}; want {R:170 G:255 B:0 A:255}
+    --- FAIL: TestRenderEPSPlanarColorImageSubByteRowsAcrossBackends/4-bit (0.01s)
+        colorimage_render_test.go:177: PNG pixel (0,0) = {R:34 G:51 B:68 A:255}; want {R:0 G:17 B:34 A:255}
+        colorimage_render_test.go:177: PNG pixel (1,0) = {R:51 G:68 B:85 A:255}; want {R:17 G:34 B:51 A:255}
+        colorimage_render_test.go:177: PNG pixel (2,0) = {R:68 G:85 B:102 A:255}; want {R:34 G:51 B:68 A:255}
+        colorimage_render_test.go:177: PNG pixel (0,1) = {R:0 G:17 B:34 A:255}; want {R:34 G:51 B:68 A:255}
+        colorimage_render_test.go:177: PNG pixel (1,1) = {R:17 G:34 B:51 A:255}; want {R:51 G:68 B:85 A:255}
+        colorimage_render_test.go:177: PNG pixel (2,1) = {R:34 G:51 B:68 A:255}; want {R:68 G:85 B:102 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	1.227s
+FAIL
+
+===== exit 1 =====
