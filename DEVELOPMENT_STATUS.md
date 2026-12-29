@@ -1,3 +1,12 @@
+## 2026-12-30 — third audit: chunked partial-row EOF test still not selected
+
+- [x] Enumerate all root `debug*.log`; only `debug.log` exists.
+- [x] Inspect the latest log update: it checks out `bcd602c142e3e4cfaab6b07532c3ea90f2903286`.
+- [x] Confirm the sole Go test command is again `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends`; it passes (`render 0.166s`, exit code 0).
+- [ ] `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` was not run. Its four-uneven-chunk partial-row EOF behavior remains unverified.
+- **Required next command:** `go test ./render -run '^TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+- **Status: CMYK ALTERNATE PASS RECONFIRMED; CHUNKED EOF TEST STILL PENDING.** No production code change is justified by this log.
+
 ## 2026-12-30 — repeated test-command mismatch; chunked EOF remains unverified
 
 - [x] Read the only root `debug*.log` (`debug.log`) and inspect the latest log commit.
