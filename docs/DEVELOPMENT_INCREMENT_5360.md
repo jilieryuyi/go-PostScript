@@ -5,5 +5,5 @@
 - [x] Assert Interpolate remains true after procedure continuation completes.
 - [x] Diagnose the initial focused failure: the fixture inserted nine keys into an eight-entry dictionary and raised `dictfull` before image decoding.
 - [x] Increase dictionary capacity to 12 entries.
-- [ ] Re-run this regression on the corrected revision.
-- **Status: FIXTURE CORRECTED / LOCAL VALIDATION PENDING.**
+- [x] Re-run the corrected regression together with Increment 5361 (`vm 3.223s`, exit 0).
+- **Status: VERIFIED BY LOCAL TESTS.**
