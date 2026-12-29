@@ -1,9 +1,16 @@
+## Increment 5414 — multi-chunk sub-byte planar partial-plane EOF
+
+- [x] Add a 5×2, 2-bit green component procedure that returns two one-byte chunks, then an empty string before its four-byte plane is complete.
+- [x] Assert ErrRangeCheck, no image operation or painted pixels, and operand/interpreter/context execution-stack cleanup.
+- [ ] Run the focused planar procedure suite including the multi-chunk EOF regression.
+- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+
 ## Increment 5413 — sub-byte partial-plane EOF in later components
 
 - [x] Add 5×2, 2-bit planar RGB cases where the green or blue procedure returns one byte and then an empty string, after earlier component planes have completed.
 - [x] Assert ErrRangeCheck, no image operation or painted pixels, and operand/interpreter/context execution-stack cleanup.
-- [ ] Run the focused planar procedure suite including the new later-component cases.
-- **Status: REGRESSION COMMITTED / LOCAL GO VALIDATION PENDING.**
+- [x] Run the focused planar procedure suite; root debug.log reports ok for github.com/jilieryuyi/go-PostScript/vm (1.767s), including both later-component cases.
+- **Status: LOCAL FOCUSED PLANAR SUITE PASSED.**
 
 ## Increment 5412 — sub-byte planar partial-plane premature EOF
 
