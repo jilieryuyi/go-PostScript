@@ -20273,3 +20273,11 @@ The initial inventory note overstated the object package production-file count. 
 - The VM suite remains locally validated by root debug.log; the new render test is committed but awaits local execution.
 - **Status: RENDER-LAYER REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
 - **Next:** run the focused render test, correct any discovered output mismatch, then expand to packed low-bit-depth and multi-row planar images.
+
+
+## Increment 5421 — correct planar colorimage EPS fixture geometry
+
+- Read the root `debug.log`: the Increment 5420 cross-backend test failed because the fixture used `[2 0 0 1 0 0]`, which scaled the two-pixel image across twice its intended user-space width and left one pixel transparent; JPEG samples likewise did not represent the expected two source pixels.
+- Compared with the passing VM planar procedure fixtures, which use the unit-pixel matrix `[1 0 0 1 0 0]`, and corrected only the EPS test fixture.
+- No renderer implementation change is justified by this failure; the corrected fixture is committed but awaits local validation.
+- **Next:** run `go test ./render -run '^TestRenderEPSPlanarColorImageProcedureAcrossBackends$' -count=1` and inspect the next root `debug*.log` before proceeding.
