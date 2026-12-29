@@ -8,11 +8,10 @@
 
 ## Current continuation — Increment 5451
 
-- Latest root `debug.log` was read from the checkout pulled to `a091fd703`.
-- The log runs `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts$' -count=1 -timeout=60s`; it passes (`ok .../vm 30.360s`, exit code 0).
-- The log does not run the newly added cross-backend regression `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends`. Its PNG/JPEG/SVG/PDF validation remains pending; no cross-backend pass is claimed.
-- The VM regression confirms red/green/blue planes supplying 2/1/3 complete rows are reduced to their one shared complete row, with transparent remaining pixels and restored execution stacks.
-- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=60s`.
+- The VM regression `TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts` passed (vm, 30.360s, exit code 0).
+- The matching cross-backend regression `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends` subsequently passed (render, 2.798s, exit code 0).
+- The combined evidence verifies the 2/1/3 complete-row planar procedure EOF case, transparent remaining pixels, restored VM execution stacks, and PNG/JPEG/SVG/PDF output paths.
+- **Status: INCREMENT 5451 VERIFIED.**
 
 ## Current continuation — Increment 5450
 
