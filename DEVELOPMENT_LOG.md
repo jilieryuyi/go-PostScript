@@ -1,3 +1,10 @@
+## 2026-12-29 — Increment 5413: sub-byte partial-plane EOF in later components
+
+- Added table-driven green- and blue-component regressions for 5×2, 2-bit planar RGB. Each selected procedure returns one byte and then an empty string before its four-byte component plane is complete; preceding component planes are complete literal strings.
+- Both cases assert ErrRangeCheck, no image snapshot or pixel changes, empty operand/interpreter execution stacks, and restoration of the context execution-stack pointer.
+- The root debug.log validates the preceding Increment 5412 regression as part of the focused planar procedure suite (ok, 1.622s). Increment 5413 is newly committed and awaits local execution.
+- **Next:** Run the focused planar procedure suite including both later-component EOF cases.
+
 ## 2026-12-29 — Increment 5412: sub-byte planar partial-plane premature EOF
 
 - Added a 5×2, 2-bit planar RGB regression where the red procedure returns one byte and then an empty string. Since the plane requires four bytes, this exercises EOF after a partial component-plane chunk rather than immediate EOF.
