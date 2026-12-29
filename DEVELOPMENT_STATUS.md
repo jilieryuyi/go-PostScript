@@ -875,3 +875,13 @@
 - [ ] The log still does not contain `TestDrawPartialDeviceNImageDecodes12BitCompleteRows`; current-HEAD graphics-layer isolation remains unverified.
 - **Status: VM/EPS AND PLANAR EOF REGRESSIONS RECONFIRMED; GRAPHICS ISOLATION TEST NOT RUN IN THIS BATCH.**
 - **Next focused command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — repeated EOF validation log review
+
+- [x] Read the latest root `debug.log`; it pulls the documentation-only update `af32d980` and then runs the recorded VM/render regressions.
+- [x] Confirm the DeviceN VM and EPS cross-backend tests pass again (`vm 0.099s`, `render 0.141s`, exit code 0).
+- [x] Confirm the Planar unequal-plane-row-count EOF test passes again (`vm 0.136s`, exit code 0).
+- [ ] The requested graphics isolation test `TestDrawPartialDeviceNImageDecodes12BitCompleteRows` is absent from this log; no current-batch graphics result is available.
+- **Status: EXISTING EOF REGRESSIONS RECONFIRMED; GRAPHICS ISOLATION STILL NOT EXECUTED.**
+- **Next focused command:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`.
