@@ -1376,6 +1376,94 @@ func TestRenderEPSChunkyColorImage12BitChunkedProcedureAcrossBackends(t *testing
 }
 
 
+// TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends
+// verifies that direct strings and one-byte procedure chunks can be mixed
+// independently across all three 12-bit planar component sources.
+func TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends(t *testing.T) {
+	const width, height, bits = 3, 2, 12
+	const maxSample = (1 << bits) - 1
+	channels := [3]string{"r", "g", "b"}
+	planes := [3][]byte{}
+	want := make([]color.RGBA, width*height)
+
+	for channel := 0; channel < 3; channel++ {
+		samples := make([]int, width*height)
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				sample := (x*613 + y*947 + channel*1103 + 127) % (maxSample + 1)
+				samples[y*width+x] = sample
+				value := uint8((sample*255 + maxSample/2) / maxSample)
+				switch channel {
+				case 0:
+					want[y*width+x].R = value
+				case 1:
+					want[y*width+x].G = value
+				case 2:
+					want[y*width+x].B = value
+				}
+			}
+		}
+		planes[channel] = packPlanarColorImageSamples(samples, width, height, bits)
+	}
+	for i := range want {
+		want[i].A = 255
+	}
+
+	for mask := 1; mask < 7; mask++ {
+		t.Run(fmt.Sprintf("procedure-mask-%03b", mask), func(t *testing.T) {
+			sources := make([]string, 3)
+			definitions := make([]string, 0, 3)
+			for channel, plane := range planes {
+				if mask&(1<<channel) == 0 {
+					sources[channel] = fmt.Sprintf("<%x>", plane)
+					continue
+				}
+				chunks := make([]string, len(plane))
+				for i, value := range plane {
+					chunks[i] = fmt.Sprintf("<%02x>", value)
+				}
+				definitions = append(definitions, fmt.Sprintf("/%sChunks [ %s ] def /%sIndex 0 def",
+					channels[channel], strings.Join(chunks, " "), channels[channel]))
+				sources[channel] = fmt.Sprintf("{ %sChunks %sIndex get /%sIndex %sIndex 1 add def }",
+					channels[channel], channels[channel], channels[channel], channels[channel])
+			}
+			source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+%s
+%d %d %d [1 0 0 -1 0 %d] %s %s %s true 3 colorimage
+%%%%EOF
+`, width, height, strings.Join(definitions, "\n"), width, height, bits, height,
+				sources[0], sources[1], sources[2]))
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG: %v", err)
+			}
+			pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			assertPlanarRenderPixels(t, "PNG", pngImage, width, height, want)
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF: %v", err)
+			}
+			rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+			if len(rgbStreams) != 1 {
+				t.Fatalf("PDF RGB image stream count = %d; want 1", len(rgbStreams))
+			}
+			expectedRGB := make([]byte, 0, len(want)*3)
+			for _, pixel := range want {
+				expectedRGB = append(expectedRGB, pixel.R, pixel.G, pixel.B)
+			}
+			if !bytes.Equal(rgbStreams[0], expectedRGB) {
+				t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams[0], expectedRGB)
+			}
+		})
+	}
+}
+
 // TestRenderEPSPlanarColorImage12BitSingleByteProcedureSourcesAcrossBackends
 // verifies that each independently byte-aligned 12-bit plane can be delivered
 // one byte at a time without losing sample or scanline alignment.
