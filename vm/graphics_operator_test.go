@@ -6455,3 +6455,65 @@ func TestDeviceRGBProcedureDataSourceEmptyFirstChunkProducesTransparentImage(t *
 		t.Fatalf("operand stack depth = %d; want 0", got)
 	}
 }
+
+// TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows verifies
+// that a chunked 12-bit CMYK source keeps complete rows, leaves the missing
+// remainder transparent, and retains Decode and Interpolate metadata.
+func TestDeviceCMYKProcedureDataSourcePrematureEndPreservesCompleteRows(t *testing.T) {
+	source := "10 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceCMYK put dup /Decode [0 1 0 1 0 1 0 1] put " +
+		"dup /Interpolate true put dup /DataSource { <000ffffff000> () } put image"
+
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(64, 16, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute truncated 12-bit DeviceCMYK image: %v", err)
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("truncated DeviceCMYK image lost /Interpolate true")
+	}
+	pixels := operations[0].Pixels
+	if got := pixels.Bounds().Size(); got != (image.Point{X: 1, Y: 2}) {
+		t.Fatalf("image snapshot bounds = %v; want 1x2", got)
+	}
+	if got := pixels.RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
+		t.Errorf("complete CMYK row pixel = %+v; want opaque red", got)
+	}
+	if got := pixels.RGBAAt(0, 1).A; got != 0 {
+		t.Errorf("incomplete CMYK row alpha = %d; want transparent", got)
+	}
+	if got := ctx.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+}
