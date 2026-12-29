@@ -11999,8 +11999,9 @@ Lexer / Parser 100.0% 语句覆盖率未测量、未验收。
 
 - Added a VM regression using two string-backed planes and a procedure-backed middle plane with `/Decode [1 0 0 1 0 1]` and `/Interpolate true`.
 - The test checks decoded RGB pixels in both the surface and detached image-operation snapshot, and checks the retained Interpolate flag.
-- Focused local execution is pending.
-- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- The first focused run failed during fixture construction: `8 dict` was too small for the nine ImageType 1 keys, producing `dictfull` before image decoding.
+- Increased the fixture capacity to `12 dict`; the corrected fixture has not yet been rerun locally.
+- **Status: FIXTURE CORRECTED / LOCAL VALIDATION PENDING.**
 
 ## Increment 5361 — independent procedure-backed component planes
 
