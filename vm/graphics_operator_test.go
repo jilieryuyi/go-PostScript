@@ -5752,6 +5752,9 @@ func TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd(t *testing.T
 			if got := context.OperandStack.Len(); got != 0 {
 				t.Fatalf("operand stack depth = %d; want 0", got)
 			}
+			if context.ExecutionStack != nil {
+				t.Fatalf("execution stack after failed image = %p; want restored nil entry stack", context.ExecutionStack)
+			}
 			if operations := state.Operations(); len(operations) != 0 {
 				t.Fatalf("image operations = %d; want 0", len(operations))
 			}
