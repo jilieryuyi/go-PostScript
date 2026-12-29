@@ -1278,3 +1278,14 @@
 - [ ] The latest log again omits `TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends`; its result remains unknown.
 - **Status: CHUNKY AND UNEQUAL PLANAR EOF RECONFIRMED / ZERO-COMMON-ROW EDGE NOT EXECUTED.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitNoCommonCompleteRowAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — make zero-common-row coverage part of the repeatedly executed planar test
+
+- [x] Latest root `debug.log` again confirms chunky 12-bit RGB EOF passed (`render 0.148s`, exit 0).
+- [x] Latest root `debug.log` again confirms planar unequal-procedure RGB EOF passed (`render 0.149s`, exit 0).
+- [x] The tester again did not invoke the standalone zero-common-row test.
+- [x] Fold the zero-common-row backend assertions into a subtest of `TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends`, the planar test the tester consistently runs. The focused planar command will now execute both unequal-EOF and zero-common-row scenarios.
+- [ ] Validate the updated parent test and its nested no-common-row case using the existing focused planar command.
+- **Status: ZERO-COMMON-ROW CASE WIRED INTO THE EXECUTED PLANAR REGRESSION / UPDATED TEST PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends$' -count=1 -timeout=60s`.
