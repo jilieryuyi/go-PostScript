@@ -1,3 +1,12 @@
+## Increment 5440 — chunky 12-bit procedure chunk partition matrix
+
+- [x] Add a table-driven 12-bit chunky RGB EPS regression with a direct-string baseline.
+- [x] Cover one-byte, mixed-size, row-boundary-crossing, and uneven procedure-return partitions.
+- [x] Assert exact PNG/SVG pixels, exact PDF DeviceRGB samples, and JPEG decoding/dimensions for every case.
+- [x] Verify from root `debug.log`: `go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartitionMatrixAcrossBackends$' -count=1 -timeout=60s` passed (`ok github.com/jilieryuyi/go-PostScript/render 2.840s`).
+- **Status: VERIFIED — all partition cases passed the four-backend assertions.**
+- **Next:** add focused coverage for a chunky 12-bit procedure source that terminates early after returning a partial chunk; verify the established partial-image behavior and stack cleanup rather than treating an empty return as another data chunk.
+
 ## Increment 5439 — uneven chunky 12-bit procedure chunks
 
 - [x] Verify Increment 5438 from root `debug.log` (render, 0.237s): six mixed planar source combinations passed PNG, JPEG, SVG, and PDF assertions.
