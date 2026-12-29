@@ -958,3 +958,85 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 		}
 	}
 }
+
+// TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends verifies that
+// a DeviceN ImageType 1 procedure source retains complete rows but discards
+// packed samples from a trailing incomplete row after the source reaches EOF.
+func TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends(t *testing.T) {
+	const width, height = 2, 2
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 2
+[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 2 0 0] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource {
+  n 0 eq { /n 1 def <000fff800000ffffff> } { <> } ifelse
+} put image
+%%EOF
+`)
+	want := []color.RGBA{
+		{G: 128, A: 255},
+		{A: 255},
+		{},
+		{},
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG 12-bit DeviceN partial-row EOF: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 12-bit DeviceN PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "PNG DeviceN partial-row EOF", pngImage, width, height, want)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG 12-bit DeviceN partial-row EOF: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode 12-bit DeviceN JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG 12-bit DeviceN partial-row EOF: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode 12-bit DeviceN SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode 12-bit DeviceN SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode 12-bit DeviceN embedded PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "SVG DeviceN partial-row EOF", embeddedPNG, width, height, want)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF 12-bit DeviceN partial-row EOF: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	wantRGB := []byte{
+		0, 128, 0, 0, 0, 0,
+		0, 0, 0, 0, 0, 0,
+	}
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], wantRGB) {
+		t.Fatalf("PDF DeviceN RGB streams = %v; want one stream %v", rgbStreams, wantRGB)
+	}
+}
+
