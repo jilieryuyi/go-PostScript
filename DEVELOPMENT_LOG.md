@@ -20535,3 +20535,11 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected the VM test's expected pixel and snapshot row order in commit `eca3e9cb3b7061be239d220d51b38a9b7af65b7c`. No production code changed.
 - The corrected VM test, including stack restoration assertions, awaits rerun. Do not mark Increment 5441 fully verified yet.
 - **Next:** rerun the focused render + VM command recorded in `DEVELOPMENT_STATUS.md`.
+
+
+## 2026-12-30 — Increment 5441 follow-up: snapshot row orientation
+
+- The latest root `debug.log` confirms the render EOF regression passes (render, 0.144s).
+- In the VM regression, raster-surface pixel checks passed with the complete RGB row at device y=1. Only image-operation snapshot checks failed: the snapshot stores the same image-space row at y=0.
+- Updated the test to use distinct expected pixel layouts for the device-space raster surface and image-operation snapshot. Operand and execution-stack restoration assertions remain in place.
+- No production code changed; focused rerun is pending.
