@@ -1,3 +1,12 @@
+## Increment 5467 — correct 12-bit DeviceN expected quantization
+
+- [x] Confirm the only remaining failure among the three 2×2 12-bit backend fixtures is DeviceN; CMYK and RGB no longer fail.
+- [x] Verify the tint samples are normalized by the 12-bit maximum 4095, not 4096. Samples 3072 and 3584 therefore quantize to 191 and 223, not 192 and 224.
+- [x] Correct PNG/SVG/PDF expected samples and widen the 2×2 JPEG chroma-channel average tolerance to account for JPEG chroma subsampling.
+- [ ] Run the focused DeviceN cross-backend test and inspect the result.
+- **Status: EXPECTED VALUES CORRECTED / VALIDATION PENDING.**
+- **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5466 — correct 12-bit EPS multi-row test geometry
 
 - [x] Trace the remaining DeviceN/CMYK/RGB 12-bit multi-row backend failures to their shared EPS fixture geometry.
