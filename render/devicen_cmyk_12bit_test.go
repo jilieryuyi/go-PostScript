@@ -128,10 +128,3 @@ dup /Decode [0 1 0 0.5] put image
 		t.Fatalf("PDF DeviceN CMYK RGB samples = %v; want %v", gotPDFPixels, want)
 	}
 }
-
-func absInt(value int) int {
-	if value < 0 {
-		return -value
-	}
-	return value
-}
