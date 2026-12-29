@@ -5807,7 +5807,7 @@ func TestColorImageOperatorPlanarProcedureExecStackOverflowIsAtomic(t *testing.T
 	// The program has ten top-level objects, exactly filling the execution
 	// stack. The source procedure has ten children, so scheduling its marker
 	// and body must fail as one atomic operation without consuming operands.
-	source := "1 1 8 [1 0 0 1 0 0] { 0 0 0 0 0 0 0 0 0 } <00> <00> true 3 colorimage"
+	source := "1 1 8 [1 0 0 1 0 0] { 0 0 0 0 0 0 0 0 0 0 } <00> <00> true 3 colorimage"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil {
 		t.Fatal(err)
