@@ -60,3 +60,13 @@
 - Test commits: `9fa6d7775103a9a1799a721e18d32044d2537cc6` (initial test) and `448d897a50d74c5634c64975a5e3dd00ef2197d9` (packed-row fixture correction).
 - **Status: SUB-BYTE CHUNKED MIXED-SOURCE REGRESSION COMMITTED / LOCAL VALIDATION PENDING.** No local result for Increment 5427 is available yet.
 - **Next:** run the focused sub-byte chunked mixed-source regression. Diagnose any mismatch before changing production code.
+
+
+## Increment 5433 — chunked 12-bit planar colorimage
+
+- Added `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` in the existing VM graphics-operator test file.
+- The 2×2 fixture uses 12-bit planar RGB; each of the three procedure sources returns one byte per invocation. This forces continuation accumulation across packed 12-bit samples and independently byte-aligned three-byte scanlines.
+- The test asserts four exact output pixels, an empty operand stack after success, and exactly one recorded image operation.
+- Commit: `c24b5131b3fdfe26ca0521cc2d8d9ee8d1924e28`.
+- **Status: TEST COMMITTED / LOCAL VALIDATION PENDING.** No test pass is claimed for this commit.
+- **Next:** run the focused VM test; if it passes, add render-level 12-bit planar EPS coverage across PNG, JPEG, SVG, and PDF.
