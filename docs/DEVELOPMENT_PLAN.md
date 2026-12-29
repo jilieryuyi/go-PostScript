@@ -14257,6 +14257,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Extend the same Level 1 12-bit grayscale regression with a procedure-backed 3×2 image.
 - [x] Return each of the ten source bytes as an independent one-byte string, including the four row-padding bits after each row's 36 sample bits.
 - [x] Assert all six decoded pixels to cover row alignment and sample assembly across procedure chunk boundaries.
-- [ ] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+- [x] Run `go test ./vm -run '^TestImageOperatorSupportsTwelveBitSamples
+ -count=1 -timeout=60s` successfully (`vm` 2.845s, exit 0; root `debug.log` in commit `6ffcb7c4031e2792aa3e692291bf7be5b46fb34c`).
+- **Status: VERIFIED BY LOCAL TESTS.**
+
+## Increment 5369 — chunked procedure data for dictionary-form 12-bit images
+
+- [x] Extend `TestImageDictionarySupportsTwelveBitSamples` with a DeviceGray 3×2 dictionary image.
+- [x] Deliver the ten image bytes through a procedure returning one-byte strings, preserving each row's four alignment padding bits.
+- [x] Assert all six grayscale pixels to verify dictionary-form image decoding across procedure chunk and row boundaries.
+- [ ] Run `go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples
  -count=1 -timeout=60s` on the local Go 1.26 checkout.
-- **Status: CHUNKED ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Status: DICTIONARY CHUNKED ROW-ALIGNMENT REGRESSION ADDED / LOCAL VALIDATION PENDING.**
