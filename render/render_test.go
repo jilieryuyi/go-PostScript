@@ -10209,6 +10209,7 @@ func TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds(t *t
 		}
 	}
 
+}
 
 func TestRenderEPSReflectedShearedImageMaskPreservesClipAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: -10 -5 40 35\n" +
