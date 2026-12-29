@@ -1,11 +1,12 @@
-## 2026-12-30 — DeviceN multi-pixel 12-bit regression exact-head validation
+## 2026-12-30 — DeviceN multi-pixel 12-bit cross-backend regression verified
 
-- [x] Re-read the repository-root `debug.log` from `main`. Its focused DeviceN run still expects the pre-correction 8-bit values 192 and 224; its test checkout predates the expected-value correction.
-- [x] Inspect commit `c9a9673514125ddea1a63cea1db31acf66f14c4a`: the committed test expectation now uses 191 and 223, derived from 12-bit normalization by 4095, and the tiny JPEG fixture allows the documented chroma-subsampling tolerance.
-- [x] Confirm the corrected regression exercises exact PNG pixels, decoded JPEG dimensions/average channels, embedded SVG PNG pixels, and PDF DeviceRGB samples.
-- [ ] Validate the corrected test against the current `main`; the root log cannot validate this revision because it contains the old expectations.
-- **Status: STALE DEBUG LOG IDENTIFIED / CORRECTED CROSS-BACKEND REGRESSION AWAITS EXACT-HEAD LOCAL VALIDATION.** No pass is inferred from the stale log.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+- [x] Read the repository-root `debug.log`: it fast-forwarded the checkout to `8be9f2ab6048bda9133cc15e3b30731686511e84`, then ran the focused DeviceN cross-backend test.
+- [x] Confirmed `TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends` passed (`render 7.095s`, exit code 0).
+- [x] Confirmed the test exercises PNG pixels, JPEG decoding/dimensions and chroma averages, SVG embedded PNG pixels, and PDF DeviceRGB samples using the corrected 12-bit quantization expectations.
+- [x] Confirmed current `main` head `6e75b3b6222a1a42252394f62dce0aeedcaf787e` is a follow-up commit whose parent is the tested `8be9f2ab6048bda9133cc15e3b30731686511e84`; it changes only the root `debug.log`, so the tested source tree is unchanged.
+- **Status: DEVICE N 12-BIT MULTI-PIXEL CROSS-BACKEND REGRESSION VERIFIED ON THE CURRENT SOURCE TREE.**
+- **Next:** run the focused 12-bit DeviceN/CMYK/RGB multi-row cross-backend matrix; diagnose any per-backend sample or image-matrix discrepancy before extending more fixtures.
+
 
 ## 2026-12-30 — DeviceN 12-bit expected quantization corrected
 
