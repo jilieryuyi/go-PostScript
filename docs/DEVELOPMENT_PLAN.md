@@ -14182,3 +14182,13 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Run the focused VM regressions for Increments 5360 and 5361 (`vm 3.223s`, exit 0).
 - **Status: VERIFIED BY LOCAL TESTS.**
 - **Next:** run both focused VM tests; investigate any continuation, sample-interleaving, Decode, or Interpolate failure before extending the boundary matrix.
+
+
+## Increment 5362 — split 12-bit planar procedure chunks
+
+- [x] Add three independent DeviceRGB ImageType 1 procedure sources for a 2×1, 12-bit image.
+- [x] Split each plane into one-byte and two-byte procedure returns to exercise packed-sample accumulation across arbitrary chunk boundaries.
+- [x] Check exact RGB pixels in both the rendered surface and immutable image-operation snapshot, plus operand-stack cleanup.
+- [ ] Run the focused VM regression on the latest main revision.
+- **Status: REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** run the focused Increment 5362 VM test; extend coverage to asymmetric per-plane EOF boundaries after verifying the split-chunk path.
