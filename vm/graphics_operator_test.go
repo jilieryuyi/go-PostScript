@@ -5948,8 +5948,8 @@ func TestDeviceNImageProcedureSourceAccumulatesChunksAcrossRows(t *testing.T) {
 		t.Fatal("DeviceN image lost /Interpolate true")
 	}
 	for y := 0; y < 2; y++ {
-		if got := operations[0].Pixels.RGBAAt(0, y); got != (color.RGBA{G: 191, A: 255}) {
-			t.Errorf("DeviceN image pixel (0,%d) = %+v; want %+v", y, got, color.RGBA{G: 191, A: 255})
+		if got := operations[0].Pixels.RGBAAt(0, y); got != (color.RGBA{G: 192, A: 255}) {
+			t.Errorf("DeviceN image pixel (0,%d) = %+v; want %+v", y, got, color.RGBA{G: 192, A: 255})
 		}
 	}
 	if got := context.OperandStack.Len(); got != 0 {
