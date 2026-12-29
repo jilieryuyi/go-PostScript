@@ -2,6 +2,7 @@
 
 - Added a 5×2, 2-bit planar procedure regression that first yields one byte, then pushes beyond a 16-entry operand-stack limit before the next chunk can be returned.
 - Asserted ErrStackOverflow, empty operand/interpreter execution stacks, restored context execution-stack pointer, no image-operation snapshot, and unchanged transparent pixels.
+- Root debug.log validates the complete `^TestColorImageOperatorPlanarProcedure` suite (3.049s), including this regression; the exact overflow test also passes independently (0.458s).
 - Increment 5418's focused planar procedure suite is validated by root debug.log: `go test ./vm -run '^TestColorImageOperatorPlanarProcedure' -count=1 -timeout=60s` reports ok (2.457s).
 - **Next:** Run the focused planar procedure suite including the partial-plane operand-overflow regression.
 
