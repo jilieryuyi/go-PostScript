@@ -1144,3 +1144,12 @@
 - [ ] Run the new focused VM regression on the local Go 1.26 environment.
 - **Status: TEST ADDED; VALIDATION PENDING.**
 - **Next:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — planar 12-bit common-row EOF regression
+
+- [x] Read root `debug.log`: the chunky 12-bit RGB EOF regression is covered by the passing `go test ./graphics ./vm -run '12Bit|TwelveBit' -count=1 -timeout=60s` run (`vm 1.488s`, exit 0); the focused Level 1 12-bit image regression also passed (`vm 0.124s`).
+- [x] Add `TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows`: one component procedure provides a full row plus a fragment and EOF, while the other planes contain two full rows. It asserts only the common complete row is rendered.
+- [ ] Run the new focused VM regression locally.
+- **Status: TEST ADDED; VALIDATION PENDING.**
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows$' -count=1 -timeout=60s`.
