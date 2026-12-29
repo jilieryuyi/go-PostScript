@@ -6,21 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   094e0d1cd..3518a4105  main       -> origin/main
-Updating 094e0d1cd..3518a4105
+   34a1b5a17..90c657f9a  main       -> origin/main
+Updating 34a1b5a17..90c657f9a
 Fast-forward
- DEVELOPMENT_STATUS.md            |  11 ++++
- docs/DEVELOPMENT_PLAN.md         |  11 ++++
- render/colorimage_render_test.go | 135 ++++++++++++++++++++++++++++++++++++++-
- 3 files changed, 156 insertions(+), 1 deletion(-)
+ DEVELOPMENT_STATUS.md            | 11 +++++++++++
+ docs/DEVELOPMENT_PLAN.md         | 10 ++++++++++
+ render/colorimage_render_test.go | 12 +++++++++---
+ 3 files changed, 30 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSChunkyColorImage12BitProcedurePartialRowEOFAcrossBackends (0.02s)
-    colorimage_render_test.go:1834: PDF RGB samples = [[18 171 255 0 0 0]]; want the complete RGB pixel and optional transparent pixel
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.226s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.628s
 
-===== exit 1 =====
+===== exit 0 =====
