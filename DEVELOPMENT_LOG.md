@@ -1,3 +1,7 @@
+## Increment 5556 — reject conflicting Unicode maps from same-page font aliases
+
+The previous eight focused PDF font-sharing and Unicode normalization regressions passed according to the updated root `debug.log` (`render` 0.092s, exit 0). Review of `mergePDFPageFontUnicodeMappingsContext` confirmed that same-page aliases are included in the shared mapping aggregation, but the conflict boundary was only explicitly tested across pages. Added one table-driven regression covering conflicting scalar mappings, conflicting multi-rune sequences, and scalar/sequence disagreement between equivalent same-page aliases. Each case requires `ErrInvalidOptions`, nil output, and unchanged caller-owned maps. Execution is pending; no passing result is claimed for this increment.
+
 ## Increment 5555 — merge complementary Unicode maps from same-page aliases
 
 - [x] Read root `debug.log`: all seven focused tests passed, including the three sequence-only cases, distinct Encoding/CMap sharing, distinct ToUnicode resources, absent/present ToUnicode, and equivalent same-page aliases (`render` 2.254s, exit 0).
