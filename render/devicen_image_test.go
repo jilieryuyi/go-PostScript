@@ -426,8 +426,8 @@ func TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths(t *testing.T) 
 		bits           int
 		wantGreen      []byte
 	}{
-		{name: "1-bit", bits: 1, firstRow: "4140", wantGreen: []byte{128, 0, 128, 0, 128}},
-		{name: "2-bit", bits: 2, firstRow: "321003", wantGreen: []byte{128, 85, 43, 0, 128}},
+		{name: "1-bit", bits: 1, firstRow: "4440", wantGreen: []byte{128, 0, 128, 0, 128}},
+		{name: "2-bit", bits: 2, firstRow: "321030", wantGreen: []byte{128, 85, 43, 0, 128}},
 		{name: "4-bit", bits: 4, firstRow: "0f0804000f", wantGreen: []byte{128, 68, 34, 0, 128}},
 	}
 
