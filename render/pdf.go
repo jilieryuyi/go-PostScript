@@ -6542,7 +6542,10 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	// digest indexes stay compact object-number maps for the common path.
 	imageCollisions := make(map[[32]byte][]pdfImageResource)
 	imageObjects := make(map[int]pdfImageResource, imageIndexCapacity)
-	sharedSoftMasks := make(map[[32]byte]int)
+	// Soft-mask identities are bounded by the total image references just
+	// like color-image identities. Pre-size this index so documents with many
+	// distinct alpha planes do not repeatedly grow it during resource discovery.
+	sharedSoftMasks := make(map[[32]byte]int, imageIndexCapacity)
 	softMaskCollisions := make(map[[32]byte][]pdfImageResource)
 	sharedFonts := make(map[pdfFontResourceShareKey][]pdfSharedFontIndexEntry, indexCapacity)
 	toUnicodePayloads := make(map[int]*pdfToUnicodePayload, indexCapacity)
