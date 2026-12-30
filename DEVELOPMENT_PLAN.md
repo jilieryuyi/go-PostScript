@@ -1,3 +1,11 @@
+## Increment — repeated all-procedure planar EOF test selection audit
+
+- [x] Inspect root `debug.log`; local checkout reaches `2c0eb1a49c2fb4ebf7aaa766f5241dff3a19a25e`.
+- [x] Confirm the mixed-source VM regression passes again (`vm 2.885s`, exit 0).
+- [ ] The all-procedure independently chunked partial-row EOF regression was not selected again; its result remains unknown.
+- **Next:** run only the focused test:
+  `go test ./vm -run '^TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF$' -count=1 -timeout=60s`.
+
 ## Increment — audit all-procedure planar EOF test selection
 
 - [x] Inspect the only root `debug.log`; pull reaches `27fb0b2deac22a60b277e04b25826549ca5a97d5`.

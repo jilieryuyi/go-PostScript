@@ -1,3 +1,10 @@
+## 2026-12-30 — repeated audit: all-procedure planar EOF test still not selected
+
+- [x] Read the only root `debug.log`; checkout fast-forwarded to `2c0eb1a49c2fb4ebf7aaa766f5241dff3a19a25e`.
+- [x] Confirm the actual command reran `TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows`; it passed (`vm 2.885s`, exit 0).
+- [ ] `TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF` was not invoked. Its independently chunked all-procedure EOF case remains unvalidated.
+- **Next:** run exactly `go test ./vm -run '^TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — all-procedure planar 12-bit EOF test selection audit
 
 - [x] Read the only root `debug.log`; local checkout fast-forwarded to `27fb0b2deac22a60b277e04b25826549ca5a97d5`.
