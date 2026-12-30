@@ -4502,3 +4502,12 @@
 - Test correction committed as `586545161c016cbefb7aa7dbe7e7943a1b2224d2`.
 - The corrected test has not yet been run; do not claim it passes until a fresh local result is supplied.
 - **Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5566
+
+- Latest root `debug.log` confirms the 15-alias Liberation font PDF integration test passes after the separate lowercase content-stream and uppercase CMap assertion fix (`render 2.401s`, exit 0).
+- Added `TestPDFToUnicodeCMapSerializesTheFullByteDomain` to cover all 256 one-byte source codes, exact 100/100/56 `beginbfchar` chunking, NUL/`0xFF` boundaries, supplementary Unicode surrogate-pair serialization, and deterministic output.
+- Test commit: `f10602ed9f59ad2b16f1b9f2c2811c5da8353da9`. No production code changed.
+- The new test and the older identical sequence-only cross-page sharing regression remain pending local execution.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSerializesTheFullByteDomain|TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s`.
