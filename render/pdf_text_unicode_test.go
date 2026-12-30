@@ -156,8 +156,6 @@ func TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts(t *testin
 		[]byte("<42> Tj"),
 		[]byte("<43> Tj"),
 		[]byte("<44> Tj"),
-		[]byte("<43> Tj"),
-		[]byte("<44> Tj"),
 	} {
 		if !bytes.Contains(pdf, text) {
 			t.Errorf("PDF is missing PostScript text-show operation %q", text)
@@ -442,6 +440,8 @@ CustomFont 12 scalefont setfont
 	for _, operation := range [][]byte{
 		[]byte("<41> Tj"),
 		[]byte("<42> Tj"),
+		[]byte("<43> Tj"),
+		[]byte("<44> Tj"),
 	} {
 		if count := bytes.Count(pdf, operation); count != 1 {
 			t.Errorf("PDF page content contains original Encoding byte operation %q %d times; want 1", operation, count)
