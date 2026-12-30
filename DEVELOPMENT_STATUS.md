@@ -1,3 +1,9 @@
+## Increment 5561 — Liberation alias PS-to-PDF integration
+
+- [x] Added a RenderPDF integration regression covering Liberation Sans bold-italic, Serif italic, and Mono bold substitutions.
+- [x] Asserted canonical PDF BaseFont names, text operations, ToUnicode mappings, and independent font/CMap resource counts.
+- [ ] End-to-end render test pending local execution; current debug.log does not contain this test.
+
 ## Increment 5560 — Liberation alias Show-path coverage
 
 - [x] Added all 14 Liberation family/style spellings to the existing `Show` alias test, covering font selection, glyph painting path, retained original font name, and operation recording.
