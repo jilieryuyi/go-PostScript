@@ -6,19 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8dc4af953..97e1da603  main       -> origin/main
-Updating 8dc4af953..97e1da603
+   764d2a5fa..98c8545cc  main       -> origin/main
+Updating 764d2a5fa..98c8545cc
 Fast-forward
- DEVELOPMENT_INCREMENT_5658.md                 |  6 ++++++
  DEVELOPMENT_LOG.md                            | 10 ++++++++++
- DEVELOPMENT_PLAN.md                           | 10 ++++++++++
- DEVELOPMENT_STATUS.md                         | 10 ++++++++++
- render/devicen_image_local_lowbit_eof_test.go |  1 +
- 5 files changed, 37 insertions(+)
+ DEVELOPMENT_PLAN.md                           | 11 +++++++++++
+ DEVELOPMENT_STATUS.md                         |  9 +++++++++
+ render/devicen_image_local_lowbit_eof_test.go |  6 +++++-
+ 4 files changed, 35 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.496s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.376s
 
 ===== exit 0 =====
