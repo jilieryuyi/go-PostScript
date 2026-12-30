@@ -1,3 +1,11 @@
+## Increment 5525 — keep compressed PDF text assertions at the content boundary
+
+- [x] Re-read the latest root `debug.log`: it still runs only `TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages` (0.135s, exit 0); neither RenderPDF integration regression is recorded.
+- [x] Found a remaining invalid assertion in `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages`: it searched for `<41> Tj` in the final PDF even though page content streams are Flate-compressed.
+- [x] Remove that raw serialized-byte assertion; retain the end-to-end checks for page-specific ToUnicode mappings, separate font objects/CMaps, and Encoding Differences. The original byte-preservation check remains covered at the uncompressed content-generation boundary by the supplementary/ligature regression.
+- [ ] Run both focused RenderPDF regressions locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
 ## Increment 5524 — exercise custom/default font encoding isolation through PostScript
 
 - [x] Add a two-page `RenderPDF` integration regression: one page uses a custom Helvetica Encoding mapping byte 0x41 to glyph B; the other uses implicit StandardEncoding mapping the same byte to A.
