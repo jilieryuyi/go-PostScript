@@ -1,3 +1,12 @@
+## 2026-12-30 — chunky RGB 12-bit EOF test-name collision correction
+
+- [x] Root `debug.log` shows the selected planar VM command failed at package compilation (exit 1), before any test ran.
+- [x] Compiler identified a duplicate declaration: `TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows` already exists in `vm/graphics_operator_test.go`.
+- [x] Confirm the existing one-pixel/five-byte-row regression and new three-pixel/fourteen-byte-row regression exercise different useful chunking cases.
+- [x] Rename the new regression to `TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks`; no coverage was removed.
+- [ ] Validate the uniquely named new test locally; no pass is claimed.
+- **Focused command:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — byte-chunked chunky RGB 12-bit EOF
 
 - [x] Root `debug.log` confirms checkout fast-forwarded to `b0852b69`; the planar VM first-row EOF regression passed (`vm 0.039s`, exit 0).
