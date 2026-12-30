@@ -1,3 +1,10 @@
+## Increment 5536 — merge multi-scalar maps across equivalent StandardEncoding resources
+
+- [x] Read the latest root `debug.log`: the latest pull included Increment 5535, but the recorded test was still the earlier Increment 5533 scalar CMap regression (`render` 2.332s, exit 0); Increment 5535's focused test was not run.
+- [x] Extend the explicit-versus-default StandardEncoding multi-page regression with BMP-plus-supplementary ToUnicode sequences; verify both pages receive the full normalized sequence maps and the resulting CMap/font object is shared.
+- [ ] Run the focused equivalent-StandardEncoding multi-scalar merge regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding$' -count=1 -timeout=60s`.
+
 ## Increment 5535 — keep multi-scalar mappings isolated by font encoding
 
 - [x] Read the latest repository-root `debug.log`: the log pulled Increment 5534 but ran only Increment 5533's earlier scalar CMap regression (`render` 2.316s, exit 0); the new cross-page full-domain multi-scalar regression remains unverified.
