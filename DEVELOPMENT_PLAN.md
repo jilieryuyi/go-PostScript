@@ -34359,3 +34359,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Verify SVG preserves the conditional interpolation rendering hint and PDF preserves the conditional `/Interpolate true` image dictionary entry.
 - [ ] Run the focused render regression locally; implementation and documentation are committed, but no local execution result is available in this GitHub-only pass.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends$' -count=1 -timeout=120s`.
+
+
+
+## 2026-12-31 — Increment 5642: Separation ImageType 1 color-space arrays
+
+- [x] Read the latest root `debug.log`: both direct-string and procedure-backed Separation ImageType 1 interpolation tests fail at image dictionary parsing with `unsupported image color-space array`.
+- [x] Trace the failure to `operatorImageDictionary`: explicit four-element Separation arrays were not handled, although the active Separation descriptor and TintTransform were already supported by `setcolorspace`.
+- [x] Add explicit Separation-array validation against the active colorant, alternate device space, and restricted TintTransform program; adapt the validated single tint transform to the existing DeviceN image conversion pipeline.
+- [ ] Run the direct-string and procedure-backed Separation interpolation integration tests across PNG, JPEG, SVG, and PDF.
+- **Validation boundary:** production fix committed; post-fix local validation is pending.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
