@@ -17052,7 +17052,7 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 		"F1": {
 			BaseFont: "Helvetica", Encoding: encoding, EncodingSet: true,
 			ToUnicode: toUnicode,
-			ToUnicodeMap: map[byte]rune{65: 'Á', 66: 'ß'},
+			ToUnicodeMap: map[byte]rune{65: 'Á', 66: 's'},
 			ToUnicodeSequences: map[byte][]rune{65: {'Á'}, 66: {'s', 's'}},
 			ToUnicodeObjectNumber: 71,
 		},
