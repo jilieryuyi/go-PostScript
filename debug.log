@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1ef1df1a6..8e87fd439  main       -> origin/main
-Updating 1ef1df1a6..8e87fd439
+   d1ec2cff5..aac9e57af  main       -> origin/main
+Updating d1ec2cff5..aac9e57af
 Fast-forward
- DEVELOPMENT_LOG.md              |  9 ++++++++
- DEVELOPMENT_PLAN.md             |  9 ++++++++
- DEVELOPMENT_STATUS.md           |  9 ++++++++
- render/pdf_font_sharing_test.go | 46 +++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 73 insertions(+)
+ DEVELOPMENT_LOG.md              |  9 +++++++++
+ DEVELOPMENT_PLAN.md             |  9 +++++++++
+ DEVELOPMENT_STATUS.md           |  9 +++++++++
+ render/pdf_font_sharing_test.go | 34 ++++++++++++++++++++++++++++++++++
+ 4 files changed, 61 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.525s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.254s
 
 ===== exit 0 =====
