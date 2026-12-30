@@ -9906,10 +9906,11 @@ func TestImageDictionaryRejectsInaccessibleSeparationTintTransform(t *testing.T)
 	if err != nil { t.Fatal(err) }
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 	source := "/tint { dup dup } def /restrictedTint /tint load noaccess def " +
+		"/imageCS 4 array def imageCS 0 /Separation put imageCS 1 /Orange put " +
+		"imageCS 2 /DeviceRGB put imageCS 3 /restrictedTint load put " +
 		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
 		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
-		"dup /ColorSpace [/Separation /Orange /DeviceRGB restrictedTint] put " +
-		"dup /DataSource <80> put image"
+		"dup /ColorSpace imageCS put dup /DataSource <80> put image"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
@@ -9936,12 +9937,13 @@ func TestImageDictionaryRejectsInaccessibleDeviceNTintTransform(t *testing.T) {
 	context, err := NewExecutionContext(64, 16, 4096)
 	if err != nil { t.Fatal(err) }
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-	source := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+	"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
 		"/tint { exch pop 0 exch 0 } def /restrictedTint /tint load noaccess def " +
+		"/imageCS 4 array def imageCS 0 /DeviceN put imageCS 1 [/Orange /Blue] put " +
+		"imageCS 2 /DeviceRGB put imageCS 3 /restrictedTint load put " +
 		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
 		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
-		"dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB restrictedTint] put " +
-		"dup /DataSource <80c0> put image"
+		"dup /ColorSpace imageCS put dup /DataSource <80c0> put image"
 	parsed, err := parser.ParseSource([]byte(source))
 	if err != nil { t.Fatal(err) }
 	program, err := object.Convert(parsed)
@@ -9966,19 +9968,21 @@ func TestImageDictionaryAcceptsExecuteOnlyTintTransforms(t *testing.T) {
 		{
 			name: "Separation",
 			source: `/tint { dup dup } def /restrictedTint /tint load executeonly def
+				/imageCS 4 array def imageCS 0 /Separation put imageCS 1 /Orange put
+				imageCS 2 /DeviceRGB put imageCS 3 /restrictedTint load put
 				8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
 				dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
-				dup /ColorSpace [/Separation /Orange /DeviceRGB restrictedTint] put
-				dup /DataSource <80> put image`,
+				dup /ColorSpace imageCS put dup /DataSource <80> put image`,
 		},
 		{
 			name: "DeviceN",
 			source: `[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 				/tint { exch pop 0 exch 0 } def /restrictedTint /tint load executeonly def
+				/imageCS 4 array def imageCS 0 /DeviceN put imageCS 1 [/Orange /Blue] put
+				imageCS 2 /DeviceRGB put imageCS 3 /restrictedTint load put
 				8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
 				dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
-				dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB restrictedTint] put
-				dup /DataSource <80c0> put image`,
+				dup /ColorSpace imageCS put dup /DataSource <80c0> put image`,
 		},
 	}
 
