@@ -1,3 +1,13 @@
+## Increment 5657 — chunked low-bit DeviceN rows with bit padding
+
+- [x] Add procedure DataSource coverage for 1-bit and 2-bit DeviceN rows whose six component samples occupy 6 and 12 bits respectively, leaving row-local padding bits.
+- [x] Verify each scanline independently so padding bits cannot leak into the next row; exercise chunk transitions across row payloads.
+- [ ] Run the focused cross-backend regression locally.
+- **Validation:** pending local execution.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5656 — low-bit image-local DeviceN string sources
 
 - [x] Cover packed 1-, 2-, 4-, and 8-bit ImageType 1 samples using a direct string DataSource and an image-local DeviceN color-space descriptor.
