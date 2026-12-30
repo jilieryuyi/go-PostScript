@@ -1,3 +1,10 @@
+## Increment 5641 — Separation procedure-backed ImageType 1 interpolation
+
+Added a second Separation ImageType 1 interpolation regression using a PostScript `/DataSource` procedure instead of a direct string. The test checks actual decoded PNG/JPEG pixel differences between nearest-neighbor and bilinear modes, plus SVG and PDF interpolation metadata.
+
+- Implementation committed; local validation pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationProcedureSourceAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5640 — Separation ImageType 1 interpolation parity
 
 Added a Separation EPS regression with a one-component tint sample stream and a tint transform to DeviceRGB. The test checks decoded PNG/JPEG raster differences, SVG embedded PNG dimensions and sample variation, the SVG interpolation hint, and the PDF interpolation dictionary.
