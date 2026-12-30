@@ -1,3 +1,11 @@
+## Increment 5561 — verify Liberation font aliases through PS-to-PDF conversion
+
+- [x] Re-read all root debug*.log files: only debug.log exists. It still contains the previous ten-test render/PDF Unicode run (0.099s, exit 0), not the requested graphics alias tests.
+- [x] Trace the conversion path: RenderPDF serializes text fonts through graphics.Core14BaseFont, so alias substitutions directly determine emitted PDF /BaseFont names.
+- [x] Add an end-to-end RenderPDF regression using LiberationSans-BoldItalic, LiberationSerif-Italic, and LiberationMono-Bold; assert canonical Core 14 font dictionaries, text-show operators, ToUnicode mappings, and three font/CMap resources.
+- [ ] Run the end-to-end PDF alias test locally; no pass is claimed until debug*.log records this exact test.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
+
 ## Increment 5560 — exercise Liberation aliases through actual Show operations
 
 - [x] Re-read the only root debug*.log (`debug.log`) and verify it does not contain the requested graphics alias test command; its latest run is the prior ten-test render/PDF Unicode group (2.418s, exit 0).
