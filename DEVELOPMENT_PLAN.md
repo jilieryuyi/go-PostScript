@@ -33974,7 +33974,8 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Confirm `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings` and `TestPDFToUnicodeCMapSerializesTheFullByteDomain` both pass together (`render 2.355s`, exit 0).
 - [x] Confirm the test run followed a successful fast-forward pull of the preceding documentation commit; current branch then advanced with a separate user commit `c177ac6e64a7ea80dbe5da098bd4cf023d69b084` (`debug test`).
 - [x] Inspect the existing VM continuation implementation and existing consolidated EPS/backend regression coverage; do not duplicate already-present test cases or change production behavior without a reproducible failing assertion.
-- [ ] Re-run the existing ImageType 1 planar procedure-plane EOF regression across PNG, JPEG, SVG, and PDF to establish whether the previously reported row-loss issue still reproduces on current `main`.
-- [ ] If that regression passes, move to the remaining VM source-budget / premature-EOF / DeviceN setup failures from the earlier full-suite report; if it fails, fix the VM continuation or backend boundary and extend the same consolidated test.
-- **Validation:** only the two focused PDF CMap tests are confirmed passing by the supplied log. No claim is made for the full suite or EPS backends.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Re-run `TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends` on current `main`; the user-provided log confirms the consolidated PNG/JPEG/SVG/PDF regression passes (`render 0.126s`, exit 0).
+- [ ] Continue with the previously reported VM procedure-source execution-budget and planar procedure budget/stack-restoration regressions; then isolate DeviceN setup error ordering if still reproducible.
+- **Validation:** this increment confirms only the named EPS cross-backend test. It does not establish that the full suite or the remaining VM regressions pass.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryProcedureDataSourceHonorsExecutionBudget|TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands|TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks)
+ -count=1 -timeout=120s`.

@@ -4562,3 +4562,12 @@
 - Inspected `vm/graphics_operator.go`: procedure-backed image sources accumulate returned strings in a VM continuation; premature EOF routes through complete-row partial rendering, and planar sources interleave only rows complete in every plane. Existing VM and render tests already cover many related cases, so no speculative production change or duplicate test was made.
 - Next validation isolates the ImageType 1 multiple-data-source 12-bit procedure-plane EOF case across PNG/JPEG/SVG/PDF. The earlier full-suite failures remain unresolved until reproduced on this current head.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5573
+
+- Latest user-provided root `debug.log` runs `TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends` on current `main`; result is `ok github.com/jilieryuyi/go-PostScript/render 0.126s`, exit 0.
+- This verifies the targeted 12-bit ImageType 1 multiple-data-source planar premature-EOF regression across PNG, JPEG, SVG, and PDF. It does not establish a full-suite pass.
+- No production change was warranted: the focused regression passes, and static inspection did not identify a confirmed defect.
+- Next isolate the VM execution-budget and planar procedure budget/stack-restoration cases before investigating the older DeviceN setup error-order report.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryProcedureDataSourceHonorsExecutionBudget|TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands|TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks)$' -count=1 -timeout=120s`.
