@@ -1458,18 +1458,14 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			if len(entries) == 1 && (entries[0].Kind == psobject.NameKind || entries[0].Kind == psobject.LiteralNameKind) {
 				colorSpaceName, _ = entries[0].Value.(string)
 			} else if len(entries) == 4 && (entries[0].Kind == psobject.NameKind || entries[0].Kind == psobject.LiteralNameKind) && entries[0].Value == "Separation" {
-				state, stateErr := graphicsState(context, "image")
-				if stateErr != nil { return stateErr }
-				descriptor, selected := state.CurrentSeparationColorSpace()
-				if !selected { return postScriptLanguageError(ErrRangeCheck, "image /Separation requires an active Separation color space") }
 				if entries[1].Kind != psobject.NameKind && entries[1].Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image /Separation colorant must be a name") }
 				colorant, valid := entries[1].Value.(string)
-				if !valid || colorant != descriptor.Colorant { return postScriptLanguageError(ErrRangeCheck, "image /Separation colorant does not match the active color space") }
+				if !valid || colorant == "" || colorant == "All" { return postScriptLanguageError(ErrRangeCheck, "image /Separation colorant is invalid") }
 				if entries[2].Kind != psobject.NameKind && entries[2].Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image /Separation alternate space must be a name") }
 				alternateName, valid := entries[2].Value.(string)
 				if !valid { return postScriptLanguageError(ErrTypeCheck, "image /Separation alternate space is malformed") }
 				alternate := map[string]graphics.DeviceNAlternateSpace{"DeviceGray": graphics.DeviceNAlternateGray, "DeviceRGB": graphics.DeviceNAlternateRGB, "DeviceCMYK": graphics.DeviceNAlternateCMYK}[alternateName]
-				if alternate == 0 || alternate != descriptor.Alternate { return postScriptLanguageError(ErrRangeCheck, "image /Separation alternate space does not match the active color space") }
+				if alternate == 0 { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported Separation alternate space /%s", alternateName)) }
 				procedure := entries[3]
 				if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image /Separation TintTransform must be a procedure") }
 				if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
@@ -1486,17 +1482,12 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 					switch operator { case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt": default: return postScriptLanguageError(ErrRangeCheck, "image /Separation TintTransform contains an unsupported operator") }
 					program = append(program, graphics.SeparationTintInstruction{Operator: operator})
 				}
-				if !descriptor.TintProgramAvailable || len(program) != len(descriptor.TintProgram) { return postScriptLanguageError(ErrRangeCheck, "image /Separation TintTransform does not match the active color space") }
-				for index := range program {
-					if program[index] != descriptor.TintProgram[index] { return postScriptLanguageError(ErrRangeCheck, "image /Separation TintTransform does not match the active color space") }
-				}
-				separation := descriptor
 				imageDeviceN = &graphics.DeviceNColorSpace{
-					Colorants: []string{descriptor.Colorant},
-					Alternate: descriptor.Alternate,
+					Colorants: []string{colorant},
+					Alternate: alternate,
 					TintTransform: func(tints []float64) ([]float64, error) {
 						if len(tints) != 1 { return nil, graphics.ErrInvalidDeviceNTintTransform }
-						return separation.TintTransform(tints[0])
+						return evaluateSeparationTintProcedure(procedure, tints[0])
 					},
 					TintProgram: append([]graphics.SeparationTintInstruction(nil), program...),
 					TintProgramAvailable: true,
