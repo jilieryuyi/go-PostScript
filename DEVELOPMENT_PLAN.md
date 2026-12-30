@@ -34036,3 +34036,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Rerun the focused DeviceN validation-order, active-DeviceN image, and 12-bit image tests.
 - **Validation boundary:** failure diagnosed as an incorrect expected value; corrected test awaits local execution.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+## 2026-12-30 — Increment 5581: explicit DeviceN 12-bit cross-backend integration
+
+- [x] Confirm the latest root `debug.log` reports a pass for the Increment 5580 focused DeviceN VM test group (`go test ./vm ...`, exit 0).
+- [x] Inspect the existing render integration suite and identify the missing combination: an ImageType 1 dictionary with an explicit `/ColorSpace /DeviceN`, a direct packed 12-bit string DataSource, and assertions across all four public output backends.
+- [x] Add `TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends`, checking PNG and embedded SVG pixels, lossy-tolerant JPEG output, and exact PDF RGB image samples.
+- [ ] Run the new focused render integration test locally.
+- **Validation boundary:** the preceding VM test is confirmed passing; the new render integration test is awaiting local execution.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
