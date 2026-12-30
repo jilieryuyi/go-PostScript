@@ -4493,3 +4493,12 @@
 - [x] Retained assertions for one shared `fi` ToUnicode CMap entry and normalized scalar/sequence mappings on both pages.
 - [ ] Local execution pending; do not treat this regression as passed until the focused command succeeds.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5565
+
+- Latest root `debug.log` was produced after pulling `8a543a55f`; the 15-alias PDF integration test failed because the assertion reused lowercase content-stream hex for uppercase ToUnicode CMap source codes.
+- Corrected the test to keep the text operation expectation lowercase and the CMap source-code expectation uppercase. No production renderer change was required.
+- Test correction committed as `586545161c016cbefb7aa7dbe7e7943a1b2224d2`.
+- The corrected test has not yet been run; do not claim it passes until a fresh local result is supplied.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
