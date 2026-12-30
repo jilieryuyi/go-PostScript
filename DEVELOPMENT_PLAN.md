@@ -34097,5 +34097,15 @@ After every commit that adds or changes code, the developer must tell the user t
 ## Increment 5589 — ImageType 1 DataSource access validation
 
 - [x] Add negative cases for a string DataSource without read access and a procedure DataSource without execute access; both must report `invalidaccess`.
-- [ ] Run the focused ImageType 1 validation test, including operand-preservation assertions, and verify the new access checks.
-- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+- [x] Run the focused ImageType 1 validation test; the latest root `debug.log` reports success (`vm 8.349s`, exit 0), including both access-control cases and operand-preservation assertions.
+- **Validation boundary:** VM dictionary-validation coverage is confirmed; proceed to the existing cross-backend DeviceN 12-bit EPS integration regression.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends
+ -count=1 -timeout=120s`.
+
+
+## Increment 5590 — verify explicit DeviceN 12-bit EPS output across all backends
+
+- [x] Confirm Increment 5589 passes locally, including string read-access and procedure execute-access rejection with operand preservation (`vm 8.349s`, exit 0).
+- [x] Inspect the existing EPS integration test: it exercises an explicit ImageType 1 DeviceN color-space array and direct packed 12-bit string DataSource, checking PNG, JPEG, embedded SVG PNG, and PDF image samples.
+- [ ] Run the focused four-backend render integration test and inspect the resulting pixels/streams if it fails.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
