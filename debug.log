@@ -5,20 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   6c7b63aad..d8c761d66  main       -> origin/main
-Updating 6c7b63aad..d8c761d66
-Fast-forward
- DEVELOPMENT_LOG.md                 |  7 +++++++
- DEVELOPMENT_PLAN.md                | 16 +++++++++++-----
- DEVELOPMENT_STATUS.md              | 11 +++++++++++
- docs/DEVELOPMENT_INCREMENT_5583.md | 14 ++++++++++++++
- 4 files changed, 43 insertions(+), 5 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5583.md
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.102s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	1.577s
 
 ===== exit 0 =====
