@@ -1285,3 +1285,42 @@ func TestPDFVectorPageAliasesKeepDistinctCustomEncodings(t *testing.T) {
 		t.Fatal("PDF build mutated caller-owned alias Unicode mappings")
 	}
 }
+
+
+// TestPDFToUnicodeCMapSerializesTheFullByteDomain verifies deterministic
+// ordering and 100-entry bfchar chunking across the complete one-byte source
+// code domain, including NUL and a supplementary Unicode destination.
+func TestPDFToUnicodeCMapSerializesTheFullByteDomain(t *testing.T) {
+	mapping := make(map[byte][]rune, 256)
+	for code := 0; code < 256; code++ {
+		mapping[byte(code)] = []rune{rune('A' + code)}
+	}
+	mapping[0xFF] = []rune{0x1F642}
+
+	cmap := pdfToUnicodeCMapSequences(mapping)
+	if !bytes.Contains(cmap, []byte("1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")) {
+		t.Fatal("ToUnicode CMap is missing the complete one-byte code space")
+	}
+	if count := bytes.Count(cmap, []byte("beginbfchar")); count != 3 {
+		t.Fatalf("bfchar block count = %d; want 3 blocks for 256 mappings", count)
+	}
+	for _, header := range [][]byte{
+		[]byte("100 beginbfchar\n"),
+		[]byte("56 beginbfchar\n"),
+	} {
+		if !bytes.Contains(cmap, header) {
+			t.Errorf("ToUnicode CMap is missing block header %q", header)
+		}
+	}
+	for _, entry := range [][]byte{
+		[]byte("<00> <0041>"),
+		[]byte("<FF> <D83DDE42>"),
+	} {
+		if !bytes.Contains(cmap, entry) {
+			t.Errorf("ToUnicode CMap is missing boundary mapping %q", entry)
+		}
+	}
+	if !bytes.Equal(cmap, pdfToUnicodeCMapSequences(mapping)) {
+		t.Fatal("ToUnicode CMap serialization is not deterministic")
+	}
+}
