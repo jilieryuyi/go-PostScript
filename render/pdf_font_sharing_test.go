@@ -650,6 +650,7 @@ func TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages(t *testing.T) {
 				"F1": {
 					BaseFont: "Helvetica",
 					ToUnicodeMap: map[byte]rune{0x41: 'B'},
+					ToUnicodeSequences: map[byte][]rune{0x41: {'B', 0x1F600}},
 					Encoding: customEncoding,
 					EncodingSet: true,
 				},
@@ -661,6 +662,7 @@ func TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages(t *testing.T) {
 				"F1": {
 					BaseFont: "Helvetica",
 					ToUnicodeMap: map[byte]rune{0x41: 'A'},
+					ToUnicodeSequences: map[byte][]rune{0x41: {'A', 0x1F600}},
 				},
 			},
 		},
@@ -685,7 +687,7 @@ func TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages(t *testing.T) {
 	if bytes.Equal(references[0][1], references[1][1]) {
 		t.Fatalf("distinct font encodings unexpectedly share ToUnicode object %s", references[0][1])
 	}
-	for _, mapping := range [][]byte{[]byte("<41> <0042>"), []byte("<41> <0041>")} {
+	for _, mapping := range [][]byte{[]byte("<41> <0042D83DDE00>"), []byte("<41> <0041D83DDE00>")} {
 		if count := bytes.Count(pdf, mapping); count != 1 {
 			t.Errorf("ToUnicode mapping %q occurs %d times; want exactly one", mapping, count)
 		}
