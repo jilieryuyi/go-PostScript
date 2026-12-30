@@ -6,23 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ad0cd082d..a6a430ab2  main       -> origin/main
-Updating ad0cd082d..a6a430ab2
+   fed100e16..0914dafbd  main       -> origin/main
+Updating fed100e16..0914dafbd
 Fast-forward
- DEVELOPMENT_LOG.md              |  8 +++++++
- DEVELOPMENT_PLAN.md             |  8 +++++++
- DEVELOPMENT_STATUS.md           |  8 +++++++
- render/pdf_text_unicode_test.go | 47 +++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 71 insertions(+)
+ DEVELOPMENT_LOG.md    | 10 +++++++
+ DEVELOPMENT_PLAN.md   |  9 ++++++
+ DEVELOPMENT_STATUS.md |  9 ++++++
+ render/pdf.go         | 80 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 108 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s =====
---- FAIL: TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages (0.00s)
-    pdf_text_unicode_test.go:210: serialized font object count = 2; want one shared Helvetica font
-    pdf_text_unicode_test.go:213: serialized ToUnicode CMap count = 2; want one shared CMap
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.400s
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\pdf.go:6465:7: declared and not used: name
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
 FAIL
 
 ===== exit 1 =====
