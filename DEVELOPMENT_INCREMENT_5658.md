@@ -1,3 +1,10 @@
+## Latest root debug.log review (2026-12-31)
+
+- Checkout fast-forwarded from `a38396525` to `69428ec8e`.
+- The only focused test executed was Increment 5657's `TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends`; it passed in `0.112s`.
+- Increment 5658's `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends` was not executed. The per-scanline JPEG assertion is therefore still pending local verification.
+- **Next:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
 # Increment 5658 — image-local low-bit DeviceN partial-row EOF
 
 ## Latest local log review (2026-12-31)
