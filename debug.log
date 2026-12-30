@@ -6,27 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6ce1cfb43..389d37094  main       -> origin/main
-Updating 6ce1cfb43..389d37094
+   572a3ff94..6ecade143  main       -> origin/main
+Updating 572a3ff94..6ecade143
 Fast-forward
- DEVELOPMENT_LOG.md                                                | 4 ++--
- DEVELOPMENT_PLAN.md                                               | 6 ++++--
- DEVELOPMENT_STATUS.md                                             | 4 ++--
- render/colorimage_planar_8bit_short_string_each_component_test.go | 2 +-
- 4 files changed, 9 insertions(+), 7 deletions(-)
+ DEVELOPMENT_LOG.md                                 |   4 +-
+ DEVELOPMENT_PLAN.md                                |  19 ++-
+ DEVELOPMENT_STATUS.md                              |  10 +-
+ ...planar_8bit_short_string_each_component_test.go | 148 +++++----------------
+ 4 files changed, 50 insertions(+), 131 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends (0.01s)
-    --- FAIL: TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends/red-string-shortest (0.00s)
-        colorimage_planar_8bit_short_string_each_component_test.go:66: RenderPNG: render: execute PostScript: vm: runtime error at 8:156 (bytes 519:524): vm: operator image: image dictionary component string is shorter than its packed image data
-    --- FAIL: TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends/green-string-shortest (0.00s)
-        colorimage_planar_8bit_short_string_each_component_test.go:66: RenderPNG: render: execute PostScript: vm: runtime error at 8:148 (bytes 507:512): vm: operator image: image dictionary component string is shorter than its packed image data
-    --- FAIL: TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends/blue-string-shortest (0.00s)
-        colorimage_planar_8bit_short_string_each_component_test.go:66: RenderPNG: render: execute PostScript: vm: runtime error at 8:152 (bytes 513:518): vm: operator image: image dictionary component string is shorter than its packed image data
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	8.474s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	0.087s [no tests to run]
 
-===== exit 1 =====
+===== exit 0 =====
