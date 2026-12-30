@@ -1,12 +1,21 @@
+## Increment 5605 — each 8-bit ImageType 1 string component can be the shortest source
+
+- [x] Confirm Increment 5604's each-procedure-component-shortest regression passed (`render` 0.133s, exit 0; root `debug.log`).
+- [x] Add three cases where red, green, or blue is supplied as a direct string containing exactly one complete scanline.
+- [x] Supply the other two planes through procedures with irregular chunk boundaries.
+- [x] Assert PNG/SVG pixels and alpha, JPEG compositing, PDF RGB samples, and PDF soft-mask alpha.
+- [ ] Run the new focused test on the exact `main` revision.
+- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5604 — each 8-bit ImageType 1 component can be the shortest source
 
 - [x] Confirm Increment 5603's unequal-row-count cross-backend test passed (`render` 2.445s, exit 0; root `debug.log`).
 - [x] Add three cases where red, green, or blue independently provides only one complete row.
 - [x] Split the shortest source across two one-byte procedure chunks and split the full-length sources at irregular boundaries.
 - [x] Assert exact PNG/SVG pixels and alpha, JPEG compositing, PDF RGB samples, and PDF soft-mask alpha.
-- [ ] Run the new focused test on the exact `main` revision.
-- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Focused test passed (`render` 0.133s, exit 0; root `debug.log`).
+- **Status: COMPLETED / VERIFIED.**
 
 ## Increment 5603 — 8-bit ImageType 1 unequal complete-row EOF across planes
 
