@@ -15,7 +15,7 @@ import (
 // TestRenderEPSImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends
 // verifies that odd-width chunky 12-bit DeviceRGB ImageType 1 data ignores
 // the four unused low-order bits at the end of each independently aligned row.
-func TestRenderEPSImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends(t *testing.T) {
+func makeImageType1Chunky12BitPaddingFixture() ([]byte, []color.RGBA) {
 	const width, height, bits = 3, 2, 12
 	const maxSample = (1 << bits) - 1
 	const rowBytes = (width * 3 * bits + 7) / 8
@@ -49,6 +49,15 @@ func TestRenderEPSImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcros
 		packed[(y+1)*rowBytes-1] |= 0x0f
 	}
 
+	return packed, want
+}
+
+// TestRenderEPSImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends
+// verifies that odd-width chunky 12-bit DeviceRGB ImageType 1 data ignores
+// the four unused low-order bits at the end of each independently aligned row.
+func TestRenderEPSImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends(t *testing.T) {
+	const width, height = 3, 2
+	packed, want := makeImageType1Chunky12BitPaddingFixture()
 	eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
 12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
@@ -57,7 +66,43 @@ dup /ColorSpace /DeviceRGB put dup /MultipleDataSources false put
 dup /DataSource <%x> put image
 %%%%EOF
 `, width, height, width, height, height, packed))
+	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
+}
 
+// TestRenderEPSImageType1ChunkyColorImage12BitProcedureChunksPreserveScanlinePadding
+// verifies that procedure results split packed samples and row boundaries at
+// irregular byte offsets without making scanline padding bits sample data.
+func TestRenderEPSImageType1ChunkyColorImage12BitProcedureChunksPreserveScanlinePadding(t *testing.T) {
+	const width, height = 3, 2
+	packed, want := makeImageType1Chunky12BitPaddingFixture()
+	chunkSizes := []int{1, 4, 2, 5, 3, 1, 2}
+	chunks := make([]string, 0, len(chunkSizes))
+	for offset, index := 0, 0; offset < len(packed); index++ {
+		size := chunkSizes[index%len(chunkSizes)]
+		if size > len(packed)-offset {
+			size = len(packed)-offset
+		}
+		chunks = append(chunks, fmt.Sprintf("<%x>", packed[offset:offset+size]))
+		offset += size
+	}
+	eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+/chunks [ %s ] def /chunkIndex 0 def
+/nextChunk { chunks chunkIndex get /chunkIndex chunkIndex 1 add def } def
+12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources false put
+dup /DataSource { nextChunk } put image
+%%%%EOF
+`, width, height, strings.Join(chunks, " "), width, height, height))
+	if total := len(packed); total != 18 {
+		t.Fatalf("packed data length = %d; want 18", total)
+	}
+	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
+}
+
+func assertImageType1Chunky12BitPaddingAcrossBackends(t *testing.T, eps []byte, width, height int, want []color.RGBA) {
+	t.Helper()
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(eps, &pngOutput, Options{}); err != nil {
 		t.Fatalf("RenderPNG: %v", err)
