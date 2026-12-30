@@ -6,19 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   67b1d723d..52b70af1e  main       -> origin/main
-Updating 67b1d723d..52b70af1e
+   a9c9028d3..c5a545da2  main       -> origin/main
+Updating a9c9028d3..c5a545da2
 Fast-forward
- DEVELOPMENT_LOG.md               |  8 +++++++
- DEVELOPMENT_PLAN.md              |  8 +++++++
- DEVELOPMENT_STATUS.md            |  8 +++++++
- render/pdf_image_sharing_test.go | 48 ++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 72 insertions(+)
- create mode 100644 render/pdf_image_sharing_test.go
+ DEVELOPMENT_LOG.md               |  8 ++++++++
+ DEVELOPMENT_PLAN.md              |  8 ++++++++
+ DEVELOPMENT_STATUS.md            |  8 ++++++++
+ render/pdf_image_sharing_test.go | 20 ++++++++++++++++++++
+ 4 files changed, 44 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.396s
+ok  	github.com/jilieryuyi/go-PostScript/render	5.224s
 
 ===== exit 0 =====
