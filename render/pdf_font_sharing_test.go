@@ -596,7 +596,7 @@ func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t 
 	pages := make([]pdfVectorPage, 2)
 	for pageIndex := range pages {
 		mappings := map[byte]rune{byte(0x41 + pageIndex): rune('A' + pageIndex)}
-		font := pdfFontResource{BaseFont: "Helvetica", ToUnicodeMap: mappings}
+		font := pdfFontResource{BaseFont: "Helvetica", ToUnicodeMap: mappings, ToUnicodeSequences: map[byte][]rune{byte(0x41 + pageIndex): {rune('A' + pageIndex), 0x1F600}}}
 		if pageIndex == 0 {
 			font.Encoding = standardEncoding
 			font.EncodingSet = true
@@ -621,8 +621,17 @@ func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t 
 				t.Errorf("page %d mapping %02X = %U (present %t); want %U", pageIndex+1, code, got, ok, want)
 			}
 		}
+		for code, want := range map[byte][]rune{
+			0x41: {'A', 0x1F600},
+			0x42: {'B', 0x1F600},
+		} {
+			got := font.ToUnicodeSequences[code]
+			if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
+				t.Errorf("page %d sequence mapping %02X = %v; want %v", pageIndex+1, code, got, want)
+			}
+		}
 	}
-	for _, expected := range [][]byte{[]byte("<41> <0041>"), []byte("<42> <0042>")} {
+	for _, expected := range [][]byte{[]byte("<41> <0041D83DDE00>"), []byte("<42> <0042D83DDE00>")} {
 		if count := bytes.Count(pdf, expected); count != 1 {
 			t.Errorf("PDF ToUnicode mapping %q occurs %d times; want one shared CMap entry", expected, count)
 		}
