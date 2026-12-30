@@ -1,3 +1,11 @@
+## Increment 5539 — align scalar and sequence fixture for resource-isolation regression
+
+- [x] Read the latest root `debug.log`: Increment 5538's focused regression executed but failed before immutability assertions; code `0x42` had scalar `ß` while its sequence was `ss`, whose first scalar is `s`.
+- [x] Trace the failure to an internally inconsistent test fixture, not a production merge defect: the PDF invariant requires the legacy scalar map to equal the first rune of its sequence.
+- [x] Correct the fixture's scalar mapping for code `0x42` to `s`, preserving the two-rune `ss` sequence and all backing-storage/immutability checks.
+- [ ] Re-run the focused caller-resource immutability regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestBuildVectorPagesPDFDoesNotMutateCallerFontResources$' -count=1 -timeout=60s`.
+
 ## Increment 5538 — resolve duplicate regression and cover cross-page mutation
 
 - [x] Read the latest root `debug.log`: compilation failed before test execution because `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources` already existed in `render/render_test.go`; the newly added duplicate in `render/pdf_font_sharing_test.go` caused the redeclaration.
