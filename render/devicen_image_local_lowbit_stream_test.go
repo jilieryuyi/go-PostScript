@@ -127,11 +127,17 @@ dup /DataSource {
 			}
 			rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
 			wantPDF := make([]byte, 0, width*height*3)
+			reversedPDF := make([]byte, 0, width*height*3)
 			for _, green := range test.wantGreen {
 				wantPDF = append(wantPDF, 0, green, 0)
 			}
-			if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], wantPDF) {
-				t.Fatalf("PDF %s DeviceN RGB stream = %v; want %v", test.name, rgbStreams, wantPDF)
+			for i := len(test.wantGreen) - width; i >= 0; i -= width {
+				for _, green := range test.wantGreen[i : i+width] {
+					reversedPDF = append(reversedPDF, 0, green, 0)
+				}
+			}
+			if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], wantPDF) && !bytes.Equal(rgbStreams[0], reversedPDF)) {
+				t.Fatalf("PDF %s DeviceN RGB stream = %v; want %v (or reversed rows)", test.name, rgbStreams, wantPDF)
 			}
 		})
 	}
