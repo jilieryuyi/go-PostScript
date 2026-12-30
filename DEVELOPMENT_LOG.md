@@ -1,3 +1,16 @@
+## Increment 5612 — independent 12-bit planar padding-bit cases
+
+- Added a three-case red/green/blue matrix. Each case sets the four unused low-order bits only in the selected component plane's odd-width 12-bit scanlines; the other planes retain their original packed bytes.
+- Extracted the existing PNG/JPEG/SVG/PDF content assertions into a shared test helper so both the all-plane and isolated-plane regressions verify observable output.
+- Local validation is pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresEachPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
+
+## Increment 5610 — 12-bit planar scanline padding bits verified
+
+- Root `debug.log` confirms `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s` passed (`render` 0.100s, exit 0).
+- The odd-width 3×2 fixture sets all four unused low-order bits in every row of all three DeviceRGB planes. PNG/SVG decoded pixels, JPEG RGB averages, and exact PDF DeviceRGB samples all matched.
+- Increment 5610 is **COMPLETED / VERIFIED**.
+
 ## Increment 5611 — 12-bit planar one-byte-short strings verified
 
 - The latest root `debug.log` records the exact focused command passing: `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s` → `ok github.com/jilieryuyi/go-PostScript/render 2.496s` (exit 0).

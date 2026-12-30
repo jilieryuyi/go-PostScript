@@ -1,3 +1,16 @@
+## 2026-12-31 — Increment 5612
+
+- Added isolated red-, green-, and blue-component cases for the four unused low-order bits in odd-width 12-bit planar scanlines.
+- Shared cross-backend assertions verify PNG/SVG pixels, JPEG channel averages, and exact PDF DeviceRGB samples for each isolated component.
+- **Local validation pending.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresEachPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5610 verified
+
+- The root `debug.log` confirms the odd-width 12-bit planar scanline-padding-bit regression passes locally (`render 0.100s`, exit 0).
+- All three DeviceRGB component planes had their four unused low-order bits set; PNG, JPEG, SVG, and PDF observable-content assertions passed.
+- **Status: COMPLETED / VERIFIED.**
+
 ## 2026-12-31 — Increment 5611 verified
 
 - The root `debug.log` confirms the focused one-byte-short 12-bit planar ImageType 1 regression passes locally (`render 2.496s`, exit 0).

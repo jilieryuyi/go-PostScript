@@ -189,6 +189,11 @@ dup /DataSource [ %s ] put image
 %%%%EOF
 `, width, height, width, height, height, strings.Join(sources[:], " ")))
 
+	assertRenderEPSImageType1TwelveBitPlanarPaddingAcrossBackends(t, eps, width, height, want)
+}
+
+func assertRenderEPSImageType1TwelveBitPlanarPaddingAcrossBackends(t *testing.T, eps []byte, width, height int, want []color.RGBA) {
+	t.Helper()
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(eps, &pngOutput, Options{}); err != nil {
 		t.Fatalf("RenderPNG: %v", err)
@@ -261,9 +266,51 @@ dup /DataSource [ %s ] put image
 	}
 }
 
+// TestRenderEPSImageType1TwelveBitIgnoresEachPlanarScanlinePaddingBitsAcrossBackends
+// verifies that each component's unused low-order scanline bits are ignored independently.
+func TestRenderEPSImageType1TwelveBitIgnoresEachPlanarScanlinePaddingBitsAcrossBackends(t *testing.T) {
+	const width, height, bits = 3, 2, 12
+	const maxSample = (1 << bits) - 1
+	const rowBytes = (width*bits + 7) / 8
+	names := [3]string{"red", "green", "blue"}
+	planes := [3][]byte{}
+	want := make([]color.RGBA, width*height)
+	for channel := 0; channel < 3; channel++ {
+		samples := make([]int, width*height)
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				sample := (x*431 + y*887 + channel*1297 + 211) % (maxSample + 1)
+				samples[y*width+x] = sample
+				value := uint8((sample*255 + maxSample/2) / maxSample)
+				switch channel {
+				case 0: want[y*width+x].R = value
+				case 1: want[y*width+x].G = value
+				case 2: want[y*width+x].B = value
+				}
+			}
+		}
+		planes[channel] = packPlanarColorImageSamples(samples, width, height, bits)
+	}
+	for i := range want { want[i].A = 255 }
+	for paddedChannel, name := range names {
+		t.Run(name+"-padding-bits", func(t *testing.T) {
+			paddedPlanes := planes
+			paddedPlanes[paddedChannel] = append([]byte(nil), planes[paddedChannel]...)
+			for y := 0; y < height; y++ { paddedPlanes[paddedChannel][(y+1)*rowBytes-1] |= 0x0f }
+			sources := [3]string{fmt.Sprintf("<%x>", paddedPlanes[0]), fmt.Sprintf("<%x>", paddedPlanes[1]), fmt.Sprintf("<%x>", paddedPlanes[2])}
+			eps := []byte(fmt.Sprintf(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 %d %d
+12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [ %s ] put image
+%%EOF
+`, width, height, width, height, height, strings.Join(sources[:], " ")))
+			assertRenderEPSImageType1TwelveBitPlanarPaddingAcrossBackends(t, eps, width, height, want)
+		})
+	}
+}
 
-// TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends
-// verifies that each direct 12-bit planar string must contain every packed row.
 func TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends(t *testing.T) {
 	const width, height = 3, 2
 	names := [3]string{"red", "green", "blue"}

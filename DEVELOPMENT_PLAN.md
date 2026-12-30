@@ -1,3 +1,12 @@
+## Increment 5612 — isolate 12-bit planar scanline padding by component
+
+- [x] Reuse one cross-backend assertion helper for PNG, JPEG, SVG, and PDF output content.
+- [x] Add independent red-, green-, and blue-plane cases that set only that component's four unused low-order bits in each odd-width 12-bit scanline.
+- [x] Keep the other two planes byte-for-byte unchanged to isolate component handling.
+- [ ] Run the focused three-component cross-backend regression on the exact main revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresEachPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5611 — reject short 12-bit planar string sources
 
 - [x] Add red-, green-, and blue-short direct-string cases for 12-bit ImageType 1 DeviceRGB data.
@@ -13,9 +22,9 @@
 - [x] Add an odd-width 3×2 ImageType 1 DeviceRGB fixture whose 12-bit scanlines contain four unused low-order bits per component row.
 - [x] Set all unused padding bits to one in every red, green, and blue scanline without changing the encoded samples.
 - [x] Assert decoded PNG/SVG pixels, JPEG RGB averages, and exact PDF DeviceRGB samples.
-- [ ] Run the focused padding-bit regression on this exact `main` revision. The latest root debug.log instead ran Increment 5609's trailing-string test; that pass does not validate this increment.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Run the focused padding-bit regression on the exact tested revision (`render` 0.100s, exit 0; root `debug.log`).
+- **Status: COMPLETED / VERIFIED.**
+- **Next focused task:** independently exercise the unused scanline padding bits in red, green, and blue component planes.
 
 ## Increment 5609 — independently padded 12-bit planar string sources
 
