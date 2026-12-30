@@ -1,3 +1,13 @@
+## Increment 5638 — DeviceCMYK ImageType 1 interpolation parity
+
+- [x] Add a 2x2 DeviceCMYK EPS fixture with distinct process-color samples and both /Interpolate values.
+- [x] Assert decoded PNG/JPEG raster pixels differ when interpolation is enabled.
+- [x] Decode SVG's embedded PNG and check source dimensions and sample variation.
+- [x] Check SVG interpolation hint and conditional PDF /Interpolate dictionary output.
+- [ ] Run the focused DeviceCMYK cross-backend regression locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1CMYKInterpolateAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5637 — grayscale ImageType 1 interpolation parity
 
 - [x] Add a DeviceGray EPS fixture with /Interpolate false and true.
