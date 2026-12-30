@@ -1,3 +1,13 @@
+## 2026-12-30 — mixed-source planar 12-bit early EOF matrix
+
+- [x] Root `debug.log` confirms the checkout reached `d617dee9` and the VM early-EOF regression passed (`vm 0.043s`, exit 0).
+- [x] Confirm no render regression was executed in that log; Increment 5450 remains locally unverified.
+- [x] Add `TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends`.
+- [x] Cover all seven non-empty procedure-source masks and every procedure plane as the independently shortest source (12 scenarios total).
+- [x] Assert PNG/SVG transparency, JPEG white compositing, PDF DeviceRGB samples, and PDF soft-mask samples.
+- [ ] Both early-EOF render regressions await local execution; no pass is claimed.
+- **Focused command:** `go test ./render -run '^(TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends|TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — cross-backend planar 12-bit EOF before the first complete row
 
 - [x] Confirm root `debug.log` records the VM regression passing for red-, green-, and blue-shortest planes (vm 1.602s, exit 0).
