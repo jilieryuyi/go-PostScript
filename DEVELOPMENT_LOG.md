@@ -1,6 +1,6 @@
 ## Increment 5599 — verify multi-row 8-bit mixed procedure plane chunking
 
-The latest root `debug.log` confirms Increment 5598 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 1.494s. The mixed 2-bit and 4-bit table-driven cases therefore passed their six exact pixel assertions, snapshots, and operand-stack cleanup. Added a 2×2 8-bit DeviceRGB case with red and blue string planes and a green procedure plane returned in three chunks, with chunk boundaries inside scanlines and across the row boundary. The test verifies all four decoded pixels, the recorded snapshot, and stack cleanup. The new case has not been run locally.
+The latest root `debug.log` reports that the focused MultipleDataSources VM command failed only in the new 2×2 test's pixel assertions. Execution itself completed and operand-stack cleanup passed, but the fixture's positive-Y image matrix `[2 0 0 2 0 0]` placed most of the image outside the intended surface; the one visible pixel corresponded to the final source sample. Corrected the fixture to the conventional top-down matrix `[2 0 0 -2 0 2]`. This is a test-fixture correction, not evidence of a production-code defect. The corrected regression still requires local execution.
 
 ## Increment 5598 — cover mixed 2-bit and 4-bit planar packing
 
