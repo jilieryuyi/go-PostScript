@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5609
+
+- Added a new 12-bit ImageType 1 DeviceRGB direct-string regression with separate red, green, and blue trailing-byte cases.
+- Each case checks decoded PNG/SVG pixels, JPEG decoded RGB averages, and exact PDF DeviceRGB samples.
+- **Validation pending.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5608 verified
 
 - Root debug.log confirms the updated checkout was tested with both the combined 8-bit short-string/trailing-byte regression and the focused trailing-byte test. Both commands exited 0; the focused three-position test completed in 0.171s.
