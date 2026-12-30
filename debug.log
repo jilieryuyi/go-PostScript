@@ -6,18 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   0334189f5..2b21d9218  main       -> origin/main
-Updating 0334189f5..2b21d9218
+   9d40f3f2a..277aa3e72  main       -> origin/main
+Updating 9d40f3f2a..277aa3e72
 Fast-forward
- DEVELOPMENT_LOG.md                                 | 12 ++-
- DEVELOPMENT_PLAN.md                                | 21 ++++-
- DEVELOPMENT_STATUS.md                              | 15 ++--
- ...planar_8bit_short_string_each_component_test.go | 95 ++++++++++++++++++++++
- 4 files changed, 133 insertions(+), 10 deletions(-)
+ DEVELOPMENT_LOG.md                                 |  15 ++
+ DEVELOPMENT_PLAN.md                                |  17 ++-
+ DEVELOPMENT_STATUS.md                              |  14 ++
+ ...planar_8bit_short_string_each_component_test.go | 155 +++++++++++----------
+ 4 files changed, 124 insertions(+), 77 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.174s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.569s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.171s
 
 ===== exit 0 =====
