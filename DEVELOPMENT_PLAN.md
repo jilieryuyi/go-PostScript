@@ -1,3 +1,10 @@
+## Increment 5564 — correct PDF text-hex assertion
+
+- [x] Inspect the failing 15-alias regression and confirm the renderer emits PDF text strings using Go `encoding/hex` lowercase hexadecimal.
+- [x] Correct the test expectation to lowercase hex for text-show operands; keep ToUnicode mapping assertions uppercase where the CMap serializer uses uppercase formatting.
+- [ ] Re-run the focused end-to-end regression locally; await the exact test result before marking validation complete.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
+
 ## Increment 5563 — verify every Liberation alias through PDF serialization
 
 - [x] Read the latest root debug.log and confirm the focused VM and RenderPDF tests pass against the Liberation findfont fix (exit 0).
