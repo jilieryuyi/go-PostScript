@@ -6,35 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   978f2a0a6..a796aac48  main       -> origin/main
-Updating 978f2a0a6..a796aac48
+   bfab179ea..fe8bc50ff  main       -> origin/main
+Updating bfab179ea..fe8bc50ff
 Fast-forward
- DEVELOPMENT_LOG.md           |  9 +++++++++
- DEVELOPMENT_PLAN.md          | 13 +++++++++++--
- DEVELOPMENT_STATUS.md        | 13 ++++++++++++-
- vm/graphics_operator_test.go |  9 ++++++---
- 4 files changed, 38 insertions(+), 6 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	1.464s
+ DEVELOPMENT_LOG.md           | 9 +++++++++
+ DEVELOPMENT_PLAN.md          | 8 ++++++++
+ DEVELOPMENT_STATUS.md        | 7 +++++++
+ vm/graphics_operator_test.go | 8 ++++----
+ 4 files changed, 28 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s =====
 --- FAIL: TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling (0.00s)
     --- FAIL: TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling/component_string_is_not_readable (0.00s)
-        graphics_operator_test.go:9442: image with component string is not readable error = vm: runtime error at 1:268 (bytes 267:272): vm: operator image: image dictionary component sources must be strings or procedures; want vm: invalidaccess
+        graphics_operator_test.go:9442: image with component string is not readable error = vm: runtime error at 1:279 (bytes 278:283): vm: operator image: image dictionary /DataSource must contain three component sources; want vm: invalidaccess
     --- FAIL: TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling/component_procedure_is_not_executable (0.00s)
-        graphics_operator_test.go:9442: image with component procedure is not executable error = vm: runtime error at 1:270 (bytes 269:274): vm: operator image: image dictionary component sources must be strings or procedures; want vm: invalidaccess
+        graphics_operator_test.go:9442: image with component procedure is not executable error = vm: runtime error at 1:281 (bytes 280:285): vm: operator image: image dictionary /DataSource must contain three component sources; want vm: invalidaccess
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	0.053s
+FAIL	github.com/jilieryuyi/go-PostScript/vm	1.651s
 FAIL
 
 ===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.100s
-
-===== exit 0 =====
