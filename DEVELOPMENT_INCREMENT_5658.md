@@ -3,6 +3,7 @@
 ## Status
 
 - Added `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`.
+- Extended its matrix with an immediate-empty DataSource case: the first returned string is empty even though a later chunk contains bytes. The expected image remains fully transparent, checking that EOF is terminal rather than allowing later bytes to revive the stream.
 - Covers 1-, 2-, 4-, 8-, and 12-bit image-local DeviceN procedure DataSources.
 - Each case supplies two complete scanlines followed by one byte of an incomplete third scanline.
 - Verifies complete rows remain opaque and the incomplete row remains transparent in PNG and SVG-embedded PNG.
@@ -25,4 +26,4 @@ go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossB
 
 ## Next
 
-Next, rerun Increment 5657 and 5658 together to confirm non-byte-aligned row padding and partial-row EOF behavior against the current main branch.
+Next, validate the immediate-empty DataSource case together with the existing non-byte-aligned scanline and partial-row EOF regressions on the current main branch.
