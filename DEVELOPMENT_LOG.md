@@ -1,3 +1,9 @@
+## Increment 5601 — cross-backend 8-bit ImageType 1 planar EOF
+
+Added TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends to the existing render/colorimage_render_test.go suite. The EPS fixture uses 8-bit DeviceRGB ImageType 1 with /MultipleDataSources true: red and blue are complete string planes, while the green procedure returns a one-byte chunk, a two-byte chunk, then an empty string. Since each component scanline is two bytes, only the first row is complete across all planes; the partial second row must remain transparent.
+
+The regression checks exact PNG pixels and alpha, the SVG embedded PNG, JPEG dimensions and white-background channel averages, PDF RGB image samples, and the PDF soft-mask alpha samples. Production code is unchanged. The exact-revision focused render test has not been run in this GitHub editing session.
+
 ## Increment 5600 — verify 8-bit planar EOF at a partial scanline
 
 The repository root `debug.log` has not changed since the previous turn and still contains the Increment 5599 failure from the version with raster-surface assertions. It does not establish the result of the subsequently committed snapshot-only regression. Added a separate 8-bit 2×2 mixed DeviceRGB EOF test: the green procedure returns chunks of one and two bytes, then EOF, while red and blue string planes contain complete data. The expected behavior is to retain the one complete scanline shared by all three planes and discard the partial second scanline. The test checks surface and snapshot pixels, preserved 2×2 snapshot bounds, and operand-stack cleanup. The new test has not been run locally.
