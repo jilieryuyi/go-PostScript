@@ -388,6 +388,6 @@ showpage
 		t.Errorf("serialized ToUnicode CMap count = %d; want two page-specific mappings", count)
 	}
 	if count := bytes.Count(pdf, []byte("/Differences")); count != 2 {
-		t.Errorf("custom Encoding Differences count = %d; want 2")
+		t.Errorf("custom Encoding Differences count = %d; want 2", count)
 	}
 }
