@@ -4519,3 +4519,11 @@
 - Strengthened `TestPDFToUnicodeCMapSerializesTheFullByteDomain`: it now compares output from maps populated in ascending and descending source-code insertion order, rather than only serializing the same map twice.
 - Test commit: `a5666dd084764ea3645f9215c43a20a23937d3d4`. The insertion-order assertion awaits local execution.
 - **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSerializesTheFullByteDomain$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5568
+
+- Latest root `debug.log` confirms the strengthened full-domain CMap test passed after syncing `1fe312992` (`render 2.292s`, exit 0), including byte-identical output for ascending and descending map insertion order.
+- Added `TestPDFToUnicodeCMapHandlesEmptyMappings` to verify nil and empty maps produce the same complete codespace CMap, omit empty `bfchar` blocks, and retain the closing operators.
+- Test commit: `38011d88ab777718093d33b596ee25252553df15`. The new regression awaits local execution.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
