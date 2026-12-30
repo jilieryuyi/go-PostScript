@@ -1,3 +1,12 @@
+## Increment — planar 12-bit procedure EOF before the first complete row
+
+- [x] Read the latest root `debug.log`: the checkout fast-forwarded to `6f2b6f51`; the focused VM and render regressions from Increment 5447/5448 both passed (vm 1.511s, render 0.119s; exit 0).
+- [x] Close the local-validation items for `TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent` and `TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent`.
+- [x] Add VM coverage for red, green, and blue independently returning fewer than one complete 12-bit scanline before EOF.
+- [x] Assert no partial pixels are painted and all image snapshots and execution stacks are clean.
+- [ ] Run the new focused regression on the local Go 1.26 checkout.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent$' -count=1 -timeout=60s`.
+
 ## Increment — cross-backend planar 12-bit EOF with uneven chunks per component
 
 - [x] Add an EPS render regression where red, green, or blue independently becomes the shortest all-procedure planar source.
