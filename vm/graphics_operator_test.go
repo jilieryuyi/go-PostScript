@@ -9974,7 +9974,7 @@ func TestImageDictionaryAcceptsExecuteOnlyTintTransforms(t *testing.T) {
 		{
 			name: "DeviceN",
 			source: `[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
-				/tint { exch pop 0 exch 0 } def /restrictedTint tint executeonly def
+				/tint { exch pop 0 exch 0 } def /restrictedTint /tint load executeonly def
 				8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
 				dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
 				dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB restrictedTint] put
