@@ -3,10 +3,10 @@ package render
 import (
 	"bytes"
 	"fmt"
+	"image/color"
 	"strings"
 	"testing"
 
-	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 // TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends
@@ -51,7 +51,7 @@ dup /DataSource [ %s %s %s ] put image
 			assertShortStringError("PNG", err)
 
 			var jpegOutput bytes.Buffer
-			_, err = RenderJPEG(eps, &jpegOutput, 100, nil, Options{})
+			_, err = RenderJPEG(eps, &jpegOutput, 100, color.White, Options{})
 			assertShortStringError("JPEG", err)
 
 			var svgOutput bytes.Buffer
@@ -62,7 +62,6 @@ dup /DataSource [ %s %s %s ] put image
 			_, err = RenderPDF(eps, &pdfOutput, Options{})
 			assertShortStringError("PDF", err)
 
-			_ = graphics.ErrRangeCheck
 		})
 	}
 }
