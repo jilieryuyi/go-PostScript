@@ -22169,3 +22169,11 @@ Reworked the four Separation/DeviceN noaccess/executeonly fixtures to create the
 The test-only correction is committed; local validation against this commit is pending.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5647: repair DeviceN fixture compilation
+
+The latest root `debug.log` pulled commit `b47c637` and attempted the focused VM access group. Go compilation failed before tests ran: the DeviceN noaccess fixture's source-string concatenation had lost its `source :=` declaration, leaving an unused string constant and an undefined `source` at the parser call.
+
+Restored `source :=` in that fixture. This is a test-only compile repair; production behavior was not changed. Local validation against the repair is pending.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
