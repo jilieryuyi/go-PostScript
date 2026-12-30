@@ -132,6 +132,56 @@ func TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects(t *testin
 	}
 }
 
+// TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants verifies
+// that interpolation separates color image XObjects without duplicating an
+// otherwise identical soft-mask XObject.
+func TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants(t *testing.T) {
+	newPage := func(interpolate bool) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/Im0 Do"),
+			images: []pdfImageResource{{
+				Name: "Im0", Width: 2, Height: 1,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: []byte{24, 80, 144, 192, 160, 112},
+				Alpha: []byte{64, 224},
+				Interpolate: interpolate,
+			}},
+		}
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		newPage(false),
+		newPage(true),
+	}, 2, 1)
+	if err != nil {
+		t.Fatalf("build multi-page PDF: %v", err)
+	}
+
+	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 3 {
+		t.Fatalf("image XObject count = %d, want 3 (two interpolation variants and one shared soft mask)", count)
+	}
+	if count := bytes.Count(pdf, []byte("/Interpolate true")); count != 1 {
+		t.Fatalf("true interpolation entries = %d, want 1", count)
+	}
+
+	pageReferences := regexp.MustCompile("/XObject << /Im0 ([0-9]+) 0 R >>").FindAllSubmatch(pdf, -1)
+	if len(pageReferences) != 2 {
+		t.Fatalf("page image references = %d, want 2", len(pageReferences))
+	}
+	if bytes.Equal(pageReferences[0][1], pageReferences[1][1]) {
+		t.Fatalf("different interpolation modes share image object %s", pageReferences[0][1])
+	}
+
+	softMaskReferences := regexp.MustCompile("/SMask ([0-9]+) 0 R").FindAllSubmatch(pdf, -1)
+	if len(softMaskReferences) != 2 {
+		t.Fatalf("soft-mask references = %d, want 2", len(softMaskReferences))
+	}
+	if !bytes.Equal(softMaskReferences[0][1], softMaskReferences[1][1]) {
+		t.Fatalf("equal alpha planes use different soft-mask objects %s and %s",
+			softMaskReferences[0][1], softMaskReferences[1][1])
+	}
+}
+
 // TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples verifies that
 // identical alpha planes share one PDF soft-mask object even when their RGB
 // image samples differ and therefore require separate image XObjects.
