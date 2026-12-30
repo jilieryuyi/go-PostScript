@@ -3956,3 +3956,11 @@
 - **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
 
 - Follow-up: corrected and ordered the new test imports; the final test-file commit is `d9eb11959ecd9759c6b81d75909d8086cf679678`.
+
+
+## Increment 5492 — PostScript-driven PDF text resource integration
+
+- Re-read the root `debug.log`: the two prior ToUnicode regressions pass, but the newly added interpreter-level `TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows` is not present in the log and remains unverified.
+- Added `TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts` to exercise a real PostScript `setfont` transition from Helvetica to Times-Roman. It asserts that both font resources, both text-show operations, and two separate ToUnicode CMaps survive PDF serialization.
+- Test-only coverage; no production rendering behavior changed. Neither new interpreter integration test is claimed as passing.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.

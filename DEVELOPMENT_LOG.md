@@ -21233,3 +21233,11 @@ The initial inventory note overstated the object package production-file count. 
 - **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
 
 - Follow-up correction: the initial test addition omitted its `context` and `errors` imports. Added both and ordered standard-library imports; final test-file commit is `d9eb11959ecd9759c6b81d75909d8086cf679678` (blob `55b1edb86261c99b1022d97f76db41b41f897f92`).
+
+
+## 2026-12-30 — Increment 5492 PDF text font-switch integration coverage
+
+- Read the latest root `debug.log`: `TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs` passed (2.458s) and `TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings` passed (0.101s). The previous interpreter-level accumulation test was not run.
+- Added `TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts`, which runs a PostScript program that switches from Helvetica to Times-Roman between text-show operations and checks for two serialized Type 1 fonts, two ToUnicode CMaps, and both text operations.
+- Test-only change. Both interpreter-level tests await local execution; no runtime pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.

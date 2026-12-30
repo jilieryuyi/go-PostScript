@@ -33355,3 +33355,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
 
 - [x] Follow-up: corrected the new test's standard-library imports and ordering; final test-file commit is `d9eb11959ecd9759c6b81d75909d8086cf679678`.
+
+
+## Increment 5492 — validate interpreter-level PDF font resources
+
+- [x] Re-read the latest root `debug.log`; the earlier unit-level ToUnicode tests pass, while the interpreter-level accumulation test is still absent.
+- [x] Add a focused `RenderPDF` regression for changing PostScript fonts between `show` operations, asserting distinct Type 1 font objects and distinct ToUnicode CMaps.
+- [ ] Run both interpreter-level ToUnicode integration tests locally; runtime validation is pending.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
