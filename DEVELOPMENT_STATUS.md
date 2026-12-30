@@ -1,7 +1,7 @@
 ## Increment 5563 — full Liberation alias PDF coverage
 
 - [x] Expanded the end-to-end PS-to-PDF regression to cover all 15 supported Liberation Sans/Serif/Mono aliases, including regular, bold, italic, and bold-italic spellings.
-- [x] Asserted canonical Core 14 font resources, text operations, ToUnicode mappings, and independent font/CMap resource counts.
+- [x] Asserted canonical Core 14 font resources, text operations, ToUnicode mappings, and deduplicated font/CMap resource counts.
 - [ ] Focused local RenderPDF validation pending.
 
 ## Increment 5562 — Liberation aliases accepted by PostScript findfont
