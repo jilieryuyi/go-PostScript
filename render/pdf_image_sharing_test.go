@@ -77,6 +77,23 @@ func TestPDFImageRenderingDigestSeparatesInterpolationModes(t *testing.T) {
 }
 
 
+// TestPDFImageRenderingDigestDoesNotAllocate guards the allocation-free
+// fixed-size hashing path used for interpolated PDF image resources.
+func TestPDFImageRenderingDigestDoesNotAllocate(t *testing.T) {
+	base := [32]byte{1, 2, 3, 5, 8, 13}
+	var result [32]byte
+	allocations := testing.AllocsPerRun(1000, func() {
+		result = pdfImageRenderingDigest(base, true)
+	})
+	if allocations != 0 {
+		t.Fatalf("interpolated image digest allocations = %g, want 0", allocations)
+	}
+	if result == base {
+		t.Fatal("interpolated image digest unexpectedly equals the base digest")
+	}
+}
+
+
 // TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects verifies
 // interpolation-aware deduplication through the multi-page PDF serializer.
 // Equal samples with equal interpolation settings share one XObject, while
