@@ -1229,3 +1229,79 @@ dup /DataSource {
 		})
 	}
 }
+
+// TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends verifies that an
+// ImageType 1 image can carry its own DeviceN descriptor without selecting
+// that color space in the surrounding graphics state.
+func TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 1
+8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put
+dup /DataSource <40c0> put dup /Decode [0 1 0 1] put image
+%%EOF
+`)
+	want := color.RGBA{G: 192, A: 255}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG image-local DeviceN: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode image-local DeviceN PNG: %v", err)
+	}
+	if got := color.RGBAModel.Convert(pngImage.At(0, 0)).(color.RGBA); got != want {
+		t.Fatalf("PNG image-local DeviceN pixel = %+v; want %+v", got, want)
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG image-local DeviceN: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode image-local DeviceN JPEG: %v", err)
+	}
+	jpegPixel := color.RGBAModel.Convert(jpegImage.At(0, 0)).(color.RGBA)
+	if jpegPixel.G < 150 || jpegPixel.G > 230 || jpegPixel.R > 45 || jpegPixel.B > 45 {
+		t.Fatalf("JPEG image-local DeviceN pixel = %+v; want lossy approximation of %+v", jpegPixel, want)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG image-local DeviceN: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode image-local DeviceN SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG image-local DeviceN images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embeddedBytes, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode image-local DeviceN SVG data URI: %v", err)
+	}
+	embeddedImage, err := png.Decode(bytes.NewReader(embeddedBytes))
+	if err != nil {
+		t.Fatalf("decode image-local DeviceN embedded PNG: %v", err)
+	}
+	if got := color.RGBAModel.Convert(embeddedImage.At(0, 0)).(color.RGBA); got != want {
+		t.Fatalf("SVG image-local DeviceN pixel = %+v; want %+v", got, want)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF image-local DeviceN: %v", err)
+	}
+	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+		t.Fatalf("image-local DeviceN PDF has invalid header")
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], []byte{0, 192, 0}) {
+		t.Fatalf("PDF image-local DeviceN RGB streams = %v; want one exact [0 192 0] stream", rgbStreams)
+	}
+}
+
