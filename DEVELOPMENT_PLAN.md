@@ -1,3 +1,11 @@
+## Increment — all-procedure planar 12-bit uneven-chunk partial-row EOF
+
+- [x] Verify the six mixed string/procedure masks at VM level (focused test passes, 3.508s).
+- [x] Add the all-procedure case with distinct per-plane chunk partitions and EOF after one complete row plus a partial next row.
+- [x] Assert raster and image-snapshot pixels, transparent incomplete row, and full VM stack restoration.
+- [ ] Run the focused all-procedure regression against current `main`.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF$' -count=1 -timeout=60s`.
+
 ## Increment — audit mixed planar EOF validation command selection
 
 - [x] Inspect root `debug.log`: pull reaches `73cc2cc06`; the ImageType 1 procedure-plane render regression passes (0.507s).

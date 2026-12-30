@@ -1,3 +1,12 @@
+## 2026-12-30 — mixed planar 12-bit VM EOF matrix verified
+
+- [x] Read the only root `debug.log`; local checkout fast-forwarded from `5e7b3a383` to `3fff3d5d5`.
+- [x] Confirm `TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows` passed across all six non-empty mixed string/procedure masks (vm 3.508s, exit 0).
+- [x] Verify the regression checks common complete-row pixels, transparent partial rows, image-operation snapshots, and operand/interpreter/context execution-stack cleanup.
+- [x] Extend all-procedure coverage with independently partitioned component chunks: red (1+1+2 bytes), green (2+2 bytes), blue (4 bytes), then explicit EOF.
+- [ ] Run the new all-procedure uneven-chunk partial-row VM regression.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — audit: render regressions pass; VM regression not selected
 
 - [x] Read the only root `debug*.log` (`debug.log`); local checkout successfully fast-forwarded from `839dbcf7a` to `73cc2cc06`.
