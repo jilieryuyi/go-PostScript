@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5498 pre-sized PDF soft-mask resource index
+
+- [x] Read `debug.log`: the Increment 5496–5497 digest tests passed (`render 2.254s`, exit 0).
+- [x] Confirmed `debug1.log` through `debug4.log` are absent.
+- [x] Audited PDF image resource discovery and aligned soft-mask index capacity with the already pre-sized image index.
+- [ ] Run the focused cross-page soft-mask sharing/separation tests; no pass is claimed yet.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5497 allocation regression for PDF interpolation digest
 
 - [x] Read the latest root `debug.log`; it shows a fast-forward to Increment 5496 followed by an `exit 1` marker, without a recorded Go test command or output.
