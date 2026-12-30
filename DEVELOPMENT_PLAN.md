@@ -33241,3 +33241,5 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Added focused coverage for both soft-mask candidate lookup paths: equal alpha bytes with transposed dimensions resolve to their respective objects, alpha mismatches do not match, and canceled contexts are returned without lookup.
 - [ ] Run the new lookup regression together with the Increment 5490 geometry test and the two pending interpolation regressions.
 - **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+- [x] Follow-up: corrected the new test's standard-library imports and ordering; final test-file commit is `d9eb11959ecd9759c6b81d75909d8086cf679678`.
