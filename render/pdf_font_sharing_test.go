@@ -623,7 +623,7 @@ func TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages(t *testing.T) {
 	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 2 {
 		t.Fatalf("serialized Helvetica font dictionaries = %d; want 2 distinct encodings", count)
 	}
-	if !bytes.Contains(pdf, []byte("/Differences [65 /B]")) {
+	if !bytes.Contains(pdf, []byte("/Differences [ 65 /B ]")) {
 		t.Fatal("custom Helvetica Encoding Differences are missing from the PDF")
 	}
 
