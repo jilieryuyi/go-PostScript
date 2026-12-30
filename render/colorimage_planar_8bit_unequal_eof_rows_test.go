@@ -30,10 +30,7 @@ func TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends(t
 	definitions := make([]string, 0, len(planes))
 	sources := make([]string, 0, len(planes))
 	for _, plane := range planes {
-		definitions = append(definitions, fmt.Sprintf(
-			"/%sSent false def { %sSent { <> } { /%sSent true def <%x> } ifelse }",
-			plane.name, plane.name, plane.name, plane.data,
-		))
+		definitions = append(definitions, fmt.Sprintf("/%sSent false def", plane.name))
 		sources = append(sources, fmt.Sprintf("{ %sSent { <> } { /%sSent true def <%x> } ifelse }",
 			plane.name, plane.name, plane.data))
 	}
