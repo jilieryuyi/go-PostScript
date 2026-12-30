@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c1406878e..8899e8754  main       -> origin/main
-Updating c1406878e..8899e8754
+   72c612165..ffdd5951f  main       -> origin/main
+Updating 72c612165..ffdd5951f
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5633.md |  7 ++++++
- graphics/state_test.go             | 47 +++++++++++++++++++++++++++++++++++++-
- 2 files changed, 53 insertions(+), 1 deletion(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5633.md
+ docs/DEVELOPMENT_INCREMENT_5634.md |  9 +++++++++
+ graphics/state_test.go             | 37 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 46 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5634.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^Test(DrawImageInterpolation(PreservesNestedClipSnapshotsAcrossRestore|HonorsClipPath|TracksSavedAndRestoredGraphicsState)|InterpolatedImageOperationSnapshotsAreFullyDetached)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.965s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.953s
 
 ===== exit 0 =====
