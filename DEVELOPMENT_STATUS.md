@@ -1693,3 +1693,11 @@
 - [x] The multi-row DeviceN fixture geometry correction is verified; no production code change was required.
 - [ ] Mixed `/None` packed decoding and PDF soft-mask object/sharing regressions remain to be run.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5473 `/None` and PDF soft-mask test corrections
+
+- [x] Root debug.log confirms the previous four-test batch failed in both `/None` image fixtures and two PDF test harnesses.
+- [x] Corrected full-image transforms, simplified the multi-page procedure source, and made xref parsing whitespace-tolerant in commits `fa5329eb`, `3cc45caf`, and `bdd73ca0`.
+- [ ] Re-run the four focused tests before drawing conclusions about production behavior.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
