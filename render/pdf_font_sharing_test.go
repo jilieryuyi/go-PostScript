@@ -1288,9 +1288,9 @@ func TestPDFVectorPageAliasesKeepDistinctCustomEncodings(t *testing.T) {
 
 
 
-// TestPDFToUnicodeCMapHandlesEmptyMappings verifies that an empty mapping set
+// TestPDFToUnicodeCMapSequencesHandlesEmptyMappings verifies that an empty mapping set
 // still produces a complete CMap codespace without emitting empty bfchar blocks.
-func TestPDFToUnicodeCMapHandlesEmptyMappings(t *testing.T) {
+func TestPDFToUnicodeCMapSequencesHandlesEmptyMappings(t *testing.T) {
 	empty := pdfToUnicodeCMapSequences(map[byte][]rune{})
 	nilMapping := pdfToUnicodeCMapSequences(nil)
 
