@@ -6,27 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8c3d25f6f..a15390a3b  main       -> origin/main
-Updating 8c3d25f6f..a15390a3b
+   eadc49f8f..e64ca940f  main       -> origin/main
+Updating eadc49f8f..e64ca940f
 Fast-forward
- DEVELOPMENT_LOG.md              |  8 +++++++
- DEVELOPMENT_PLAN.md             |  8 +++++++
- DEVELOPMENT_STATUS.md           |  8 +++++++
- render/pdf_text_unicode_test.go | 48 +++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 72 insertions(+)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeRejectsInvalidUnicodeMappings$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.225s
+ DEVELOPMENT_LOG.md              |  9 +++++++++
+ DEVELOPMENT_PLAN.md             |  9 +++++++++
+ DEVELOPMENT_STATUS.md           |  9 +++++++++
+ render/pdf_text_unicode_test.go | 25 +++++++++++++++++++++++--
+ 4 files changed, 50 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode$' -count=1 -timeout=60s =====
---- FAIL: TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode (0.00s)
-    pdf_text_unicode_test.go:433: PDF output is missing the original encoded PostScript text bytes
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	4.864s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.464s
 
-===== exit 1 =====
+===== exit 0 =====
