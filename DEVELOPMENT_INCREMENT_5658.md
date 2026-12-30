@@ -2,6 +2,12 @@
 
 ## Latest local log review (2026-12-31)
 
+- The newest root `debug.log` fast-forwards from `cf6a9329e` to `029becf29` and reruns Increment 5657 only; it passes in `2.265s` (exit 0).
+- It still does not execute `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`. The per-scanline JPEG assertion change remains unverified locally; run the focused command below before closing Increment 5658.
+
+### Previous log review (superseded)
+
+
 - The supplied root `debug.log` fast-forwards the user's checkout to `26a8b3f26`.
 - Increment 5657 is verified by the exact focused command:
   `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`
