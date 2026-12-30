@@ -22087,3 +22087,17 @@ Updated `operatorImageDictionary` to recognize an explicit Separation array only
 This is a production VM fix. The two existing focused render regressions now cover direct-string and procedure-backed Separation interpolation through PNG, JPEG, SVG, and PDF, but the post-fix local run has not yet been supplied.
 
 **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
+
+
+
+## 2026-12-31 — Increment 5643: parse self-contained Separation image color spaces
+
+The latest root `debug.log` confirms Increment 5642's active-state assumption was wrong for the existing EPS fixtures: ImageType 1 carries its own explicit `/ColorSpace [/Separation ...]` array and does not first execute `setcolorspace`. Both render tests therefore failed with `image /Separation requires an active Separation color space`.
+
+Removed that dependency. The image operator now validates the explicit colorant and alternate device-space names, validates the bounded TintTransform procedure using the existing restricted arithmetic subset, and builds the one-channel image conversion descriptor directly from the image dictionary. The image's explicit color-space definition is therefore self-contained and does not mutate or depend on the current graphics-state color space.
+
+The prior test fixture used `roll`, which is outside the VM's deliberately restricted TintTransform operator subset. Updated both direct-string and procedure-backed fixtures to use the supported equivalent grayscale-to-RGB transform `{ dup dup }`, retaining varying sample values so interpolation remains observable.
+
+Post-fix local validation has not yet been supplied.
+
+**Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
