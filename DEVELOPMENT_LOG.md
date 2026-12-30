@@ -22244,3 +22244,13 @@ Commit: `3e25756e8b5e0f942a6348201add1a85163a89e2`.
 **Validation pending:** the supplied debug log predates this new render test. No local result is claimed.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5655: chunked image-local DeviceN 12-bit decoding
+
+Added `TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends` as a follow-up to the passing single-pixel image-local DeviceN integration test. The new EPS fixture keeps its complete DeviceN descriptor inside the ImageType 1 dictionary and deliberately omits graphics-state `setcolorspace`. Its procedure DataSource returns irregular byte chunks that split a packed 12-bit sample row and cross the row boundary. The second tint component uses a non-default Decode interval.
+
+The test checks exact decoded pixel multiplicities in PNG and SVG's embedded PNG, a green-biased decoded JPEG result, and the exact DeviceRGB image stream in PDF (allowing either row order). This is a cross-backend compatibility regression; no production decoder change is made without a failing local result.
+
+**Validation pending.** The newly added test has not been run locally.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
