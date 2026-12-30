@@ -1,3 +1,12 @@
+## Increment 5554 — share equivalent font aliases within one page
+
+- [x] Read root `debug.log`: the latest pull reached `8e87fd439`; the three sequence-only regressions passed (`render` 2.525s, exit 0), while the three focused font-sharing regressions were not run.
+- [x] Review font interning across page resources and identify the same-page alias case as a distinct coverage gap.
+- [x] Add a one-page regression where `/F1` and `/F2` have identical BaseFont, default Encoding, and ToUnicode payloads.
+- [x] Assert both aliases remain in the page resource dictionary, both reference the same indirect font object, and the font dictionary and CMap stream are each serialized once.
+- [ ] Run this regression with the three Increment 5553 font-sharing tests and the three sequence-only tests; no pass is claimed for Increment 5554.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource)$' -count=1 -timeout=60s`.
+
 ## Increment 5553 — distinguish absent and present ToUnicode resources
 
 - [x] Read root `debug.log`: the latest run passed the three sequence-only regressions (`render` 2.220s, exit 0), but its pull stopped at `0f662733`; it did not include either newer font-sharing regression.
