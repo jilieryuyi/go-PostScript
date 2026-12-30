@@ -275,14 +275,14 @@ func TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends(t *testing.T) 
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 %d 0 0] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n %d lt { /n n 1 add def <%s> }
   { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, width, height, completeRows, firstRow, completeRows))
+`, width, height, width, height, completeRows, firstRow, completeRows))
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -438,14 +438,14 @@ func TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths(t *testing.T) 
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent %d put dup /ImageMatrix [%d 0 0 %d 0 0] put
+dup /BitsPerComponent %d put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n 0 eq { /n 1 def <%s> }
   { n 1 eq { /n 2 def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, test.bits, width, height, test.firstRow))
+`, width, height, width, height, test.bits, height, test.firstRow))
 
 			wantPixels := make(map[color.NRGBA]int, len(test.wantGreen))
 			for _, green := range test.wantGreen {
@@ -597,14 +597,14 @@ func TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph(t *testing.T) {
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 %d 0 0] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n %d lt { /n n 1 add def <%s> }
   { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, width, height, completeRows, firstRow, completeRows))
+`, width, height, width, height, completeRows, firstRow, completeRows))
 
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
@@ -642,7 +642,7 @@ dup /DataSource {
 		}
 		var offset, generation int
 		var status byte
-		if _, err := fmt.Sscanf(string(pdfBytes[entryAt:entryAt+20]), "%d %d %c", &offset, &generation, &status); err != nil {
+		if _, err := fmt.Sscanf(strings.TrimSpace(string(pdfBytes[entryAt:entryAt+20])), "%d %d %c", &offset, &generation, &status); err != nil {
 			t.Fatalf("parse xref entry %d: %v", number, err)
 		}
 		entryAt += 20
@@ -743,28 +743,18 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 	const width, height = 2, 3
 	drawImage := func(x int, rows []string, partial string) string {
 		var source strings.Builder
-		fmt.Fprintf(&source, "gsave %d 0 translate\n/n 0 def\n", x)
-		fmt.Fprintf(&source,
-			"8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put "+
-				"dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 %d 0 0] put "+
-				"dup /Decode [0 1 0 1] put dup /DataSource {\n",
-			width, height, width, height)
-		source.WriteString("n 0 eq { /n 1 def <")
-		source.WriteString(rows[0])
-		source.WriteString("> }\n")
-		for rowIndex := 1; rowIndex < len(rows); rowIndex++ {
-			fmt.Fprintf(&source, "{ n %d eq { /n %d def <", rowIndex, rowIndex+1)
-			source.WriteString(rows[rowIndex])
-			source.WriteString("> }\n")
+		fmt.Fprintf(&source, "gsave %d 0 translate\\n", x)
+		source.WriteString("/chunks [")
+		for _, row := range rows {
+			source.WriteString("<" + row + "> ")
 		}
-		fmt.Fprintf(&source, "{ n %d eq { /n %d def <%s> } { <> } ifelse } ", len(rows), len(rows)+1, partial)
-		for range rows {
-			source.WriteString("ifelse ")
-		}
-		source.WriteString("} put image\ngrestore\n")
+		source.WriteString("<" + partial + ">] def\\n/n 0 def\\n")
+		source.WriteString("8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 3 put ")
+		source.WriteString("dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 3] put ")
+		source.WriteString("dup /Decode [0 1 0 1] put ")
+		source.WriteString("dup /DataSource { n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse } put image\\ngrestore\\n")
 		return source.String()
 	}
-
 	// The first two images have different RGB samples but identical alpha:
 	// one complete row followed by a partial row and EOF. The third image has
 	// two complete rows, so its mask must be distinct from the first pair.
@@ -822,7 +812,7 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 		}
 		var offset, generation int
 		var status byte
-		if _, err := fmt.Sscanf(string(pdfBytes[entryAt:entryAt+20]), "%d %d %c", &offset, &generation, &status); err != nil {
+		if _, err := fmt.Sscanf(strings.TrimSpace(string(pdfBytes[entryAt:entryAt+20])), "%d %d %c", &offset, &generation, &status); err != nil {
 			t.Fatalf("parse xref entry %d: %v", number, err)
 		}
 		entryAt += 20
