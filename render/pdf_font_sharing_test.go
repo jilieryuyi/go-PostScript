@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"errors"
 	"regexp"
 	"testing"
 )
@@ -119,3 +120,39 @@ func TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings(t *testing.T) {
 	}
 }
 
+
+// TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings
+// verifies that a scalar mapping cannot silently disagree with the first
+// rune of a multi-rune mapping for the same font code on another page.
+func TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings(t *testing.T) {
+	pages := []pdfVectorPage{
+		{
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeMap: map[byte]rune{0x42: 'g'},
+				},
+			},
+		},
+		{
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeMap: map[byte]rune{0x42: 'f'},
+					ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'i'}},
+				},
+			},
+		},
+	}
+
+	_, err := buildVectorPagesPDF(pages, 100, 100)
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("build PDF with conflicting scalar and sequence mappings error = %v; want ErrInvalidOptions", err)
+	}
+	if pages[0].fonts["F1"].ToUnicodeMap[0x42] != 'g' {
+		t.Fatal("failed PDF build mutated the caller's scalar mapping")
+	}
+	if got := string(pages[1].fonts["F1"].ToUnicodeSequences[0x42]); got != "fi" {
+		t.Fatalf("failed PDF build mutated the caller's sequence mapping to %q", got)
+	}
+}
