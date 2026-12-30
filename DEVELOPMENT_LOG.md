@@ -19,14 +19,21 @@
 - [x] Confirmed failed PDF construction leaves caller-owned scalar and sequence mappings unchanged.
 - **Next:** cover conflicting scalar-to-scalar and sequence-to-sequence mappings across pages.
 
-## 2026-12-30 — Increment 5510 cover conflicting cross-page scalar and sequence mappings
+## 2026-12-30 — Increment 5510 verify conflicting cross-page scalar and sequence mappings
 
-- [x] Added table-driven regressions for different scalar values assigned to one font byte and different multi-rune sequences sharing one font byte.
-- [x] Assert that both conflicts return `ErrInvalidOptions`.
-- [x] Assert that failed builds preserve each page's caller-owned scalar and sequence mappings.
-- [ ] Run the focused conflict regression locally; no pass is claimed.
-- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesRejectConflictingUnicodeMappings$' -count=1 -timeout=60s`.
-- **Scope:** regression-only; existing conflict detection is unchanged.
+- [x] Read the latest root `debug.log`: `TestPDFVectorPagesRejectConflictingUnicodeMappings` passed (`render 0.080s`, exit 0).
+- [x] Confirmed conflicting scalar-to-scalar and sequence-to-sequence mappings both return `ErrInvalidOptions`.
+- [x] Confirmed rejected builds preserve caller-owned scalar and sequence maps.
+- **Next:** verify sequence-only font mappings are normalized into the scalar-plus-sequence representation required by PDF validation.
+
+## 2026-12-30 — Increment 5511 normalize sequence-only page mappings
+
+- [x] Added a multi-page regression where one page supplies only a multi-rune ToUnicode sequence and another supplies only a scalar mapping.
+- [x] Assert that the shared CMap retains both the scalar-only and multi-rune destinations.
+- [x] Assert that every page resource receives matching scalar and sequence maps after normalization.
+- [ ] Run the focused sequence-only regression locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+- **Scope:** regression-only; production normalization is unchanged.
 
 
 ## 2026-12-30 — Increment 5507 preserve distinct custom encodings across PDF pages
