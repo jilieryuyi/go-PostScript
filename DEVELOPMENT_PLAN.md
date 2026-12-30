@@ -1,8 +1,13 @@
+## Increment 5585 — validate ImageType 1 Decode and Interpolate fields
+
+- [x] Added focused VM negative cases for wrong Decode type, wrong component count, non-numeric Decode values, and wrong Interpolate type.
+- [ ] Run the focused Decode/Interpolate test group locally.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
 ## Increment 5584 — reject malformed explicit DeviceN descriptors
 
 - [x] Extended ImageType 1 VM negative coverage to reject non-name colorants, non-name alternate spaces, non-procedure TintTransform values, and incorrect DeviceN descriptor arity.
-- [ ] Run the focused descriptor-validation regression locally.
-- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+- [x] Focused descriptor-validation regression passed locally in 5.176s (exit 0).
 
 ## Increment 5583 — bound and validate explicit DeviceN image descriptors
 
