@@ -22121,3 +22121,13 @@ The latest root `debug.log` contains only the two Increment 5643 Separation inte
 Added a parallel DeviceN ImageType 1 regression. It selects a valid two-colorant DeviceN space, supplies a matching but `noaccess` TintTransform in the image dictionary, and asserts `invalidaccess`, preservation of the original dictionary operand, and no recorded image operation. The existing Separation test checks the same invariants.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5646: execute-only TintTransform coverage
+
+The current root debug.log was checked before this change. It confirms only the Increment 5643 Separation interpolation render tests passed (render 0.142s, exit 0); it does not contain the pending Increment 5644/5645 VM access-control tests.
+
+Added a table-driven VM regression for ImageType 1 explicit Separation and DeviceN color-space arrays using TintTransform procedures with executeonly access. These procedures must remain usable because they are executable even though they are not readable. The tests assert successful image execution, an empty operand stack, and exactly one recorded image operation. The existing noaccess tests continue to assert invalidaccess, operand preservation, and no drawing side effects.
+
+**Local validation is pending.**
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
