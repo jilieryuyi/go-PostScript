@@ -6,18 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6c162885a..674d29fb0  main       -> origin/main
-Updating 6c162885a..674d29fb0
+   4947e5c00..aa1e08aa5  main       -> origin/main
+Updating 4947e5c00..aa1e08aa5
 Fast-forward
- DEVELOPMENT_LOG.md              |  7 +++++++
- DEVELOPMENT_PLAN.md             |  7 +++++++
- DEVELOPMENT_STATUS.md           |  7 +++++++
- render/pdf_font_sharing_test.go | 13 +++++++++++--
- 4 files changed, 32 insertions(+), 2 deletions(-)
+ DEVELOPMENT_LOG.md              |  8 ++++++++
+ DEVELOPMENT_PLAN.md             |  8 ++++++++
+ DEVELOPMENT_STATUS.md           |  8 ++++++++
+ render/pdf.go                   | 12 +++++++++++
+ render/pdf_font_sharing_test.go | 44 +++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 80 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapSequencesSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.347s
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\render_test.go:17044:6: TestBuildVectorPagesPDFDoesNotMutateCallerFontResources redeclared in this block
+	render\pdf_font_sharing_test.go:717:6: other declaration of TestBuildVectorPagesPDFDoesNotMutateCallerFontResources
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
