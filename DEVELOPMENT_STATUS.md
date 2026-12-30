@@ -1831,3 +1831,10 @@
 - [x] Strengthened the multi-page PDF test to assert exact page-local image-object reuse: pages with identical interpolation semantics share the same XObject reference; the different interpolation mode does not.
 - [ ] Run the digest and multi-page serializer regressions locally; no pass is claimed.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5487
+
+- Latest root `debug.log` confirms only the older RGB/alpha plane-sharing regression ran and passed; both interpolation regressions remain unexecuted.
+- Added an end-to-end multi-page PDF regression proving distinct RGB image resources can reference one shared soft-mask object when dimensions and alpha samples match.
+- Test-only change; no production serializer behavior was changed. The new regression has not yet been run locally.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
