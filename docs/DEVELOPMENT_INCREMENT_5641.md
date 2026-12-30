@@ -5,4 +5,4 @@
 - Verify SVG interpolation hints and PDF image dictionary interpolation metadata remain conditional on `/Interpolate`.
 - The existing direct-string Separation regression remains unchanged.
 - **Implementation committed; local validation pending.**
-- **Focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationProcedureSourceAcrossBackends$' -count=1 -timeout=120s`.
+- **Focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends$' -count=1 -timeout=120s`.
