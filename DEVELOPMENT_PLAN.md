@@ -1,3 +1,12 @@
+## Increment 5636 — cross-backend ImageType 1 interpolation parity
+
+- [x] Decode JPEG output and verify bilinear interpolation changes observable raster pixels.
+- [x] Decode the PNG embedded by SVG and compare its pixels with standalone PNG output.
+- [x] Retain PDF /Interpolate dictionary checks for enabled and disabled cases.
+- [ ] Run the focused cross-backend regression locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5635 — premultiplied-alpha image interpolation
 
 - [x] Add a non-zero-origin RGBA source regression to the existing graphics interpolation test suite.
