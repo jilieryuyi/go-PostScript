@@ -21842,3 +21842,10 @@ The supplied root `debug.log` shows the focused Decode/Interpolate test did not 
 The latest supplied root `debug.log` confirms Increment 5585 passes: `TestImageDictionaryValidatesDecodeAndInterpolate` completed in 0.043s with exit 0. Added two further cases to the same focused test: a numeric `/DataSource` must produce `ErrTypeCheck`, and a packed string shorter than the two bytes required for a 1×1, two-channel, 8-bit DeviceN image must produce `ErrRangeCheck`. No production code changed; the implementation already validates source type and maps invalid image payload length to the PostScript rangecheck category.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5587: repair optional ImageType 1 test-field construction
+
+The latest root `debug.log` shows both Increment 5586 DataSource negative cases fail with `operator put: stack underflow` rather than the expected `typecheck` and `rangecheck`. The cause is isolated to the shared test fixture: DataSource-only cases have an empty optional `entry`, but the fixture still appends `dup put`. Changed the fixture to add that dictionary insertion only when `entry` is non-empty. Production code and expected validation categories are unchanged. The focused VM test must be rerun on this revision.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
