@@ -1,3 +1,11 @@
+## Increment — byte-chunked chunky RGB 12-bit VM regression validation
+
+- [x] Read root `debug.log`: `TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks` passed (`vm 8.182s`, exit 0).
+- [x] Confirm the corrected raster surface orientation and source-order operation snapshot assertions pass together.
+- [x] Confirm operand, interpreter execution, and context execution stacks are restored after EOF.
+- [ ] Extend the byte-at-a-time chunky 12-bit EOF scenario to PNG, JPEG, SVG, and PDF render backends.
+- **Next:** add a cross-backend regression using the same 3-pixel complete first row, two-byte partial second row, and explicit procedure EOF.
+
 ## Increment — chunky RGB 12-bit raster-orientation assertion correction
 
 - [x] Read root `debug.log`: the uniquely named multi-pixel VM regression compiled and executed but failed pixel assertions (exit 1).
