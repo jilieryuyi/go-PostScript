@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/xml"
 	"image"
 	"image/color"
@@ -16,6 +17,7 @@ import (
 // backend, while the raster and SVG backends continue to produce valid output.
 func TestRenderEPSImageType1InterpolateAcrossBackends(t *testing.T) {
 	var rasterPixels [2][]color.RGBA
+	var jpegPixels [2][]color.RGBA
 	for mode, interpolate := range []bool{false, true} {
 		name := "nearest"
 		flag := "false"
@@ -54,8 +56,14 @@ dup /DataSource <ff000000ff00000000ffffffff> put image
 			if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
 				t.Fatalf("RenderJPEG: %v", err)
 			}
-			if _, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes())); err != nil {
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
 				t.Fatalf("decode JPEG: %v", err)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					jpegPixels[mode] = append(jpegPixels[mode], color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA))
+				}
 			}
 
 			var svgOutput bytes.Buffer
@@ -68,6 +76,23 @@ dup /DataSource <ff000000ff00000000ffffffff> put image
 			}
 			if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
 				t.Fatalf("SVG embedded images = %d; want one PNG data URI", len(svgDocument.Images))
+			}
+			embeddedPNG, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			embeddedImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG: %v", err)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					got := color.RGBAModel.Convert(embeddedImage.At(x, y)).(color.RGBA)
+					want := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
+					if got != want {
+						t.Fatalf("SVG embedded PNG pixel (%d,%d) = %+v; want PNG backend pixel %+v", x, y, got, want)
+					}
+				}
 			}
 
 			var pdfOutput bytes.Buffer
@@ -92,5 +117,14 @@ dup /DataSource <ff000000ff00000000ffffffff> put image
 	}
 	if differentPixels == 0 {
 		t.Fatal("PNG raster output is identical with /Interpolate false and true; expected bilinear interpolation to affect scaled pixels")
+	}
+	jpegDifferentPixels := 0
+	for index := range jpegPixels[0] {
+		if jpegPixels[0][index] != jpegPixels[1][index] {
+			jpegDifferentPixels++
+		}
+	}
+	if jpegDifferentPixels == 0 {
+		t.Fatal("JPEG raster output is identical with /Interpolate false and true; expected bilinear interpolation to affect scaled pixels")
 	}
 }
