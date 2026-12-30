@@ -1,3 +1,14 @@
+## Increment 5648 — ImageType 1 DeviceN TintTransform access validation verified
+
+- [x] Confirmed the focused VM group covers Separation and DeviceN `noaccess` rejection plus `executeonly` acceptance.
+- [x] Read the latest root `debug.log`: `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s` passed (`vm 1.540s`, exit 0).
+- [x] Marked the earlier Increment 5647 access-control regression as verified; no additional production change was needed.
+- [ ] Implement self-contained ImageType 1 DeviceN ColorSpace descriptors (currently the explicit image descriptor is incorrectly required to match a previously selected active DeviceN space).
+- **Status: ACCESS-CONTROL REGRESSION VERIFIED; SELF-CONTAINED DEVICEN IMAGE COLOR SPACE TODO.**
+- **Next focused command after implementation:** `go test ./vm -run '^(TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestImageDictionaryDeviceNColorSpaceIsSelfContained)$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5640 — Separation ImageType 1 interpolation parity
 
 - [x] Add a 2x2 Separation EPS fixture with one tint component and a tint transform to DeviceRGB.
