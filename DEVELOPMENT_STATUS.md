@@ -3,7 +3,7 @@
 - [x] Read the latest root `debug.log`: both Increment 5530 PDF regressions passed after pulling commit `08a5021` (`render` 0.103s, exit 0); exact-once source-byte assertions are verified.
 - [x] Extend the real PostScript custom-Encoding to PDF integration case with a decomposed accented sequence (`uni00410301`) and an emoji variation-selector sequence (`uni2764FE0F`), alongside the existing supplementary scalar and ligature cases.
 - [x] Require each new mapping to serialize as its complete UTF-16BE destination and each original source-byte text operation to occur exactly once in the final PDF.
-- [ ] Run the focused supplementary/ligature/combining/variation-selector PDF integration regression against this change; no pass is claimed.
+- [x] Read root `debug.log`: after pulling `main` through commit `67324ff`, both focused RenderPDF regressions passed (`render` 14.611s, exit 0). The extended integration case verified supplementary scalar, ligature, combining-mark, and variation-selector ToUnicode mappings, plus exact-once emission of all four source-byte operations.
 - **Next focused command:** `go test ./render -run '^TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode$' -count=1 -timeout=60s`.
 
 ## Increment 5530 — require exact-once PDF source-byte operations
