@@ -1,3 +1,7 @@
+## Increment 5599 — verify multi-row 8-bit mixed procedure plane chunking
+
+The latest root `debug.log` confirms Increment 5598 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 1.494s. The mixed 2-bit and 4-bit table-driven cases therefore passed their six exact pixel assertions, snapshots, and operand-stack cleanup. Added a 2×2 8-bit DeviceRGB case with red and blue string planes and a green procedure plane returned in three chunks, with chunk boundaries inside scanlines and across the row boundary. The test verifies all four decoded pixels, the recorded snapshot, and stack cleanup. The new case has not been run locally.
+
 ## Increment 5598 — cover mixed 2-bit and 4-bit planar packing
 
 The latest root `debug.log` confirms Increment 5597 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 1.419s. The mixed 1-bit regression therefore passed its three exact RGB pixel assertions, image snapshot checks, and operand-stack cleanup across the nine-bit interleaved row. Added table-driven 2-bit and 4-bit DeviceRGB cases with string red/blue planes and a procedure-backed green plane. Both use three pixels so the packed interleaved row ends mid-byte; the tests assert exact sample scaling, surface pixels, snapshots, and stack cleanup. New cases await local execution.
