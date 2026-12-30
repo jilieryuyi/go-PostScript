@@ -20916,3 +20916,12 @@ The initial inventory note overstated the object package production-file count. 
 - The prior planned test name TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends does not exist in the current render test sources. Corrected the target to the existing TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends, which covers four procedure chunk-boundary patterns across PNG/JPEG/SVG/PDF, and retain TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends as the separate partial-row EOF regression.
 - No production-code change is justified by this unchanged log. Neither DeviceN regression is claimed as locally passing.
 - Next focused command: go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — Increment 5470 DeviceN uneven-chunk and partial-row validation
+
+- Read the new root debug.log (blob SHA b1d9a1c51018d90a02715347e1a5e6883ba31542). It pulled main through 54d393314 and ran both requested render regressions: TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends and TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends.
+- Both passed together: render 0.148s, exit code 0. This validates the four uneven procedure partitions and the truncated partial-row EOF case across PNG/JPEG/SVG/PDF.
+- Current main HEAD is 785dca522051464bde22b1a72a39d914154f19d7; that commit updates the supplied debug.log. No production change was needed for these passing regressions.
+- Next validation expands to the existing multi-row DeviceN, odd-colorant row-padding, DeviceN CMYK alternate, and CMYK procedure partial-row tests.
+- **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
