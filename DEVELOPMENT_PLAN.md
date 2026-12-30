@@ -1,3 +1,11 @@
+## Increment 5541 — preserve caller font resources when PDF validation fails after cross-page Unicode merge
+
+- [x] Read the latest root `debug.log`: Increment 5540's focused caller-resource immutability regression passed (`render` 2.314s, exit 0), including exact-once merged scalar/sequence mappings and shared Helvetica serialization.
+- [x] Trace the PDF builder order: page font maps are cloned, cross-page ToUnicode mappings are merged into those local maps, and font-reference validation runs afterward.
+- [x] Add a regression that deliberately triggers a missing-font reference only after a valid cross-page Unicode merge, then verifies the failed build leaves caller page/font maps, shared CMap bytes, and sequence backing storage unchanged.
+- [ ] Run the focused success-and-failure caller-resource immutability regressions; no pass is claimed for Increment 5541.
+- **Next focused command:** `go test ./render -run '^TestBuildVectorPagesPDF(FailedSerialization)?DoesNotMutateCallerFontResources$' -count=1 -timeout=60s`.
+
 ## Increment 5540 — assert merged CMap output in caller-resource isolation regression
 
 - [x] Read root `debug.log`: Increment 5539's focused caller-resource immutability test passed (`render` 0.090s, exit 0).
