@@ -4679,3 +4679,10 @@
 - **PARTIAL:** negative cases cover invalid DataSource types and undersized packed strings, alongside Decode/Interpolate validation.
 - Corrected the optional-field test fixture after the latest run exposed fixture-level stack underflow; the focused rerun is pending.
 - **Next:** validate the focused VM regression before expanding ImageType 1 input-boundary coverage.
+
+
+### ImageType 1 dictionary validation — Increment 5587/5588
+
+- [x] Increment 5587 focused validation passes locally (`vm 1.485s`, exit 0), including Decode/Interpolate types and arity, DataSource type, and minimum packed payload length.
+- [ ] Increment 5588 adds a regression assertion that rejected dictionaries preserve the original operand-stack entry and do not record an image operation; focused rerun pending.
+- **Next:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
