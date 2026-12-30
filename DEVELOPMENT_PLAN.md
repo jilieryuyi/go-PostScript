@@ -34358,4 +34358,4 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Verify PNG and JPEG decoded pixels differ between nearest-neighbor and interpolated rendering.
 - [x] Verify SVG preserves the conditional interpolation rendering hint and PDF preserves the conditional `/Interpolate true` image dictionary entry.
 - [ ] Run the focused render regression locally; implementation and documentation are committed, but no local execution result is available in this GitHub-only pass.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationProcedureSourceAcrossBackends$' -count=1 -timeout=120s`.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends$' -count=1 -timeout=120s`.
