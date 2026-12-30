@@ -3394,6 +3394,11 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 		operations:=state.ImageOperations()
 		if len(operations)!=1{t.Fatalf("image operation count=%d; want 1",len(operations))}
 		if operations[0].ColorSpace!=graphics.ImageColorSpaceRGB{t.Fatalf("DeviceN image snapshot color space=%v; want converted RGB",operations[0].ColorSpace)}
+		if test.name == "self-contained explicit DeviceN color space without setcolorspace" {
+			if _, selected := state.CurrentDeviceNColorSpace(); selected {
+				t.Fatal("image-local DeviceN descriptor changed the active graphics-state color space")
+			}
+		}
 	})}
 }
 
