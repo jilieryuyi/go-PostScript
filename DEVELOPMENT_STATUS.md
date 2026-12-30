@@ -1669,3 +1669,11 @@
 - [x] Corrected the non-existent planned test identifier after checking current source. The existing targets are TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends and TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends.
 - [ ] Both DeviceN procedure regressions remain locally unverified; no pass claimed.
 - Next focused command: go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — DeviceN 12-bit procedure regression validation
+
+- [x] Root debug.log confirms `TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends` and `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` both passed (`render 0.148s`, exit 0).
+- [x] The result covers uneven procedure chunk boundaries and partial-row EOF across PNG/JPEG/SVG/PDF.
+- [ ] Multi-row DeviceN, odd-colorant row alignment, DeviceN CMYK alternate conversion, and CMYK procedure partial-row EOF remain to be validated.
+- **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
