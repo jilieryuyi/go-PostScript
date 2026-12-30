@@ -1,10 +1,16 @@
+## Increment 5583 — bound and validate explicit DeviceN image descriptors
+
+- [x] Confirmed Increment 5582's cross-backend EPS regression passes again (`render` 3.382s, exit 0).
+- [x] Added a 256-instruction limit for explicit ImageType 1 DeviceN TintTransform descriptors.
+- [x] Added negative VM cases for colorant-order, alternate-space, TintTransform, unsupported-operator, and oversized-procedure validation.
+- [ ] Run the focused VM negative-test group; latest debug.log did not execute it.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+
 ## Increment 5582 — accept explicit ImageType 1 color-space arrays
 
-- [x] Read the latest root debug.log; the requested cross-backend render regression is still absent, while the focused DeviceN VM tests pass.
-- [x] Trace the explicit /ColorSpace dictionary handling and identify that it rejected array-form color-space descriptors before image decoding.
-- [x] Accept one-name DeviceGray/DeviceRGB/DeviceCMYK arrays and full DeviceN descriptors that exactly match the active DeviceN colorants, alternate space, and restricted TintTransform program.
-- [ ] Run the focused four-backend EPS integration regression locally; no pass is claimed yet.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Implemented one-name device arrays and full DeviceN descriptors matching the active color space.
+- [x] Verified ordered colorants, alternate space, and restricted TintTransform equality without changing graphics state.
+- [x] Four-backend EPS integration regression passed twice; latest run completed in 3.382s.
 
 ## Increment 5564 — correct PDF text-hex assertion
 
