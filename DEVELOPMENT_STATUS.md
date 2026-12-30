@@ -38860,3 +38860,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added a Separation regression asserting access-error classification, operand preservation, and no image-operation side effects.
 - Focused VM validation is pending.
 - **Next:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
+
+
+### Increment 5644/5645 — TintTransform access-control validation
+
+- Latest root `debug.log` contains a rerun of the two Increment 5643 cross-backend Separation interpolation tests only (`render 2.054s`, exit 0). It does not contain either new VM access-control test.
+- Added explicit DeviceN `noaccess` TintTransform regression alongside the existing Separation case. Both assert `invalidaccess`, operand preservation, and no image-operation side effects.
+- **Pending:** focused local execution of both VM tests.
+- **Next:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform)$' -count=1 -timeout=120s`.
