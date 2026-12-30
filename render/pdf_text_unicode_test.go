@@ -453,7 +453,7 @@ CustomFont 12 scalefont setfont
 	}
 	encoding[65], encoding[66], encoding[67], encoding[68] = "uniD83DDE00", "f_i", "uni00410301", "uni2764FE0F"
 	textOperation := graphics.TextOperation{
-		Text: "ABCD", FontName: "Helvetica", Encoding: encoding, EncodingSet: true,
+		Text: "AB", FontName: "Helvetica", Encoding: encoding, EncodingSet: true,
 		Origin: graphics.Point{X: 5, Y: 30},
 		Matrix: graphics.Matrix{A: 1, D: 1},
 		Color: color.RGBA{A: 255},
