@@ -1,3 +1,11 @@
+## Increment 5547 — preserve order in mixed-plane Unicode sequences
+
+- [x] Read the latest root `debug.log`: Increment 5546's UTF-16BE boundary regression passed (`render` 0.532s, exit 0); Increment 5545's malformed-mapping regression also passed (`render` 0.107s, exit 0).
+- [x] Review the serializer's per-rune UTF-16BE emission and identify a useful combined case spanning BMP and supplementary planes.
+- [x] Add a regression asserting a single destination string preserves exact order across BMP characters, U+1F600, U+10FFFF, U+FFFF, and a trailing BMP character.
+- [ ] Run the focused mixed-sequence serialization regression; no pass is claimed for Increment 5547.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapPreservesMixedUnicodeSequenceOrder$' -count=1 -timeout=60s`.
+
 ## Increment 5546 — verify UTF-16BE Unicode scalar boundary encoding
 
 - [x] Read the latest root `debug.log`: Increment 5545's focused malformed-Unicode regression passed (`render` 2.246s, exit 0).

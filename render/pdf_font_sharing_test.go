@@ -478,6 +478,24 @@ func TestPDFToUnicodeCMapEncodesUnicodeScalarBoundaries(t *testing.T) {
 	}
 }
 
+// TestPDFToUnicodeCMapPreservesMixedUnicodeSequenceOrder verifies that
+// adjacent BMP and supplementary scalars are serialized as one ordered UTF-16BE
+// destination string without splitting or reordering surrogate pairs.
+func TestPDFToUnicodeCMapPreservesMixedUnicodeSequenceOrder(t *testing.T) {
+	mapping := map[byte][]rune{
+		0x7F: {'A', 0x1F600, 0x10FFFF, 0xFFFF, 'Z'},
+	}
+
+	cmap := pdfToUnicodeCMapSequences(mapping)
+	expected := []byte("<7F> <0041D83DDE00DBFFDFFFFFFF005A>")
+	if !bytes.Contains(cmap, expected) {
+		t.Fatalf("ToUnicode CMap is missing ordered mixed-scalar destination %q", expected)
+	}
+	if got := bytes.Count(cmap, []byte("<7F> <")); got != 1 {
+		t.Fatalf("ToUnicode CMap contains %d mappings for source code 7F; want 1", got)
+	}
+}
+
 // TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks verifies that
 // the one-byte source-code domain is serialized completely and that each
 // beginbfchar section stays within PDF's 100-entry limit.
