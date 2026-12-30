@@ -98,6 +98,32 @@ dup /DataSource { nextChunk } put image
 	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
 }
 
+// TestRenderEPSImageType1ChunkyColorImage12BitReverseDecodeAcrossBackends
+// verifies that per-component reversed Decode intervals are applied to
+// packed 12-bit chunky samples before all four output backends encode pixels.
+func TestRenderEPSImageType1ChunkyColorImage12BitReverseDecodeAcrossBackends(t *testing.T) {
+	const width, height = 3, 2
+	packed, sourcePixels := makeImageType1Chunky12BitPaddingFixture()
+	want := make([]color.RGBA, len(sourcePixels))
+	for i, pixel := range sourcePixels {
+		want[i] = color.RGBA{
+			R: 255 - pixel.R,
+			G: 255 - pixel.G,
+			B: 255 - pixel.B,
+			A: 255,
+		}
+	}
+	eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources false put
+dup /Decode [1 0 1 0 1 0] put dup /DataSource <%x> put image
+%%%%EOF
+`, width, height, width, height, height, packed))
+	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
+}
+
 func assertImageType1Chunky12BitPaddingAcrossBackends(t *testing.T, eps []byte, width, height int, want []color.RGBA) {
 	t.Helper()
 	var pngOutput bytes.Buffer
