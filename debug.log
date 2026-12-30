@@ -5,11 +5,19 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   e3b2b841e..e70b8703e  main       -> origin/main
+Updating e3b2b841e..e70b8703e
+Fast-forward
+ DEVELOPMENT_LOG.md              |  4 ++
+ DEVELOPMENT_PLAN.md             |  8 ++++
+ DEVELOPMENT_STATUS.md           |  8 ++++
+ render/pdf_font_sharing_test.go | 88 +++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 108 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.092s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.340s
 
 ===== exit 0 =====
