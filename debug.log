@@ -12,3 +12,10 @@ Already up to date.
 ===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test -timeout=60s =====
+# .
+no Go files in D:\github\go-PostScript
+FAIL	. [setup failed]
+
+===== exit 1 =====
