@@ -8,6 +8,7 @@ import (
 	"image/color"
 	"math"
 	"reflect"
+	"strings"
 	"testing"
 	"time"
 
@@ -9272,5 +9273,49 @@ dup /DataSource [
 		if got := operations[0].Pixels.RGBAAt(0, y); got != expected {
 			t.Errorf("snapshot pixel (0,%d) = %+v; want %+v", y, got, expected)
 		}
+	}
+}
+
+
+func TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor(t *testing.T) {
+	validPrefix := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace "
+	dictionary := func(descriptor string) string {
+		return "7 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace " + descriptor + " put dup /DataSource <40c0> put image"
+	}
+	tests := []struct {
+		name string
+		descriptor string
+		want error
+	}{
+		{name: "reversed colorants", descriptor: "[/DeviceN [/Blue /Orange] /DeviceRGB { exch pop 0 exch 0 }]", want: ErrRangeCheck},
+		{name: "different alternate space", descriptor: "[/DeviceN [/Orange /Blue] /DeviceGray { exch pop 0 }]", want: ErrRangeCheck},
+		{name: "different tint transform", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0.5 }]", want: ErrRangeCheck},
+		{name: "unsupported tint operator", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch foo }]", want: ErrRangeCheck},
+		{name: "oversized tint program", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB { " + strings.Repeat("1 ", separationTintProcedureStepLimit+1) + " }]", want: ErrExecutionLimit},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			source := validPrefix + dictionary(test.descriptor)
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 512)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(program)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("image with %s error = %v; want %v", test.name, err, test.want)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("invalid descriptor recorded %d image operations; want 0", got)
+			}
+		})
 	}
 }
