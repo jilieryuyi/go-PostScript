@@ -1,8 +1,13 @@
+## Increment 5584 — malformed explicit DeviceN descriptor coverage
+
+- [x] Expanded the VM regression with wrong-typed colorants, wrong-typed alternate space, non-procedure TintTransform, and incorrect descriptor arity.
+- [ ] Focused VM descriptor validation test pending local execution.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+
 ## Increment 5583 — explicit DeviceN image descriptor validation
 
 - [x] Added a 256-instruction TintTransform bound for explicit ImageType 1 DeviceN descriptors.
-- [x] Added VM negative cases for mismatched colorant order, alternate space, TintTransform program, unsupported operators, and oversized procedures.
-- [ ] Focused VM negative tests pending; latest debug.log ran the cross-backend render regression, not this VM test.
+- [x] Validated the five original negative cases locally; the focused VM test passed in 1.577s (exit 0).
 
 ## Increment 5582 — explicit ImageType 1 color-space arrays
 
