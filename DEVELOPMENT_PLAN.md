@@ -33167,3 +33167,11 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - Skip the mandatory free object 0 xref entry in both DeviceN PDF test parsers before iterating indirect objects from 1.
 - Re-run the focused packed-truncation and PDF soft-mask tests. Only investigate production serialization if failures persist after object numbers and xref offsets are aligned.
+
+
+## Increment 5483 — PDF image-plane sharing regression
+
+- Record the passing four-test DeviceN `/None` and PDF soft-mask batch from the latest root `debug.log`.
+- Add direct coverage that identical RGB sample planes can be shared even when alpha planes differ, that alpha planes deduplicate independently, and that image dimensions remain part of the sharing identity.
+- Production PDF serialization is unchanged; the new test awaits local execution.
+- **Next:** `go test ./render -run '^TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks$' -count=1 -timeout=60s`.
