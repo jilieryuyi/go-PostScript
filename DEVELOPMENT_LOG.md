@@ -21035,3 +21035,13 @@ The initial inventory note overstated the object package production-file count. 
 - Updated both parsing sites in `render/devicen_image_test.go` to locate the newline after the subsection header, starting after `xref\\n`. No production rendering or PDF serialization code was changed.
 - Fix committed to `main` as `335266eaa39ad91d8e0b73283f44d5a380510ec7`.
 - **Validation pending:** rerun the same four focused regressions. No PDF soft-mask pass is claimed until the corrected test readers execute successfully.
+
+
+## 2026-12-30 — Increment 5481 DeviceN PDF test stream parsing
+
+- [x] Read the latest root debug.log: both packed /None truncation tests no longer report failures after the xref subsection-offset correction.
+- [x] The multi-page soft-mask test exposed a test-harness assumption: it attempted zlib decoding for every stream, including intentionally uncompressed page-content streams. The parser now applies Flate decoding only when the object dictionary declares /Filter /FlateDecode; unfiltered streams remain raw.
+- [x] Added stream-object dictionary details to the single-image-count failure so the next run identifies which indirect objects were classified as streams/images.
+- [x] Committed the test-only correction as a9a691e122e90c94174c823e61b28320e0e9657d.
+- [ ] The single-image-count failure remains unresolved pending the new diagnostic output; no PDF soft-mask behavior is claimed as passing.
+- **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
