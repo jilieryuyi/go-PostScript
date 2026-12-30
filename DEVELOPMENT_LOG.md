@@ -1,3 +1,7 @@
+## Increment 5560 — cover Liberation aliases through Show
+
+The current root `debug.log` was inspected and contains only the preceding ten-test PDF font-sharing/Unicode run (2.418s, exit 0); it does not execute the two focused graphics alias tests requested for Increment 5559. Rather than repeat the prior width-only coverage, the existing `TestShowSupportsCore14MetricAliases` table now includes the 14 Liberation Sans/Serif/Mono regular, bold, italic, and bold-italic spellings. Each entry goes through `SetFont` and `Show`, and checks that the recorded text operation retains the original alias. Local graphics validation remains pending.
+
 ## Increment 5559 — add Liberation metric-compatible font aliases
 
 The latest root debug.log contains the complete ten-test PDF font-sharing/Unicode command and reports ok github.com/jilieryuyi/go-PostScript/render 2.462s, exit 0. This validates Increments 5556–5558, including the corrected scalar/sequence fixture and distinct custom-Encoding resource isolation. The next production improvement targets common real-world font naming: Core14BaseFont now recognizes Liberation Sans, Serif, and Mono regular/bold/italic/bold-italic names (including -Regular) and maps them to the metrically compatible Helvetica, Times, and Courier Core 14 faces. The existing grouped alias test table now checks the corresponding substitutions and width equivalence. Local graphics validation is pending.
