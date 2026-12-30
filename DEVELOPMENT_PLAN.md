@@ -33161,3 +33161,9 @@ After every commit that adds or changes code, the developer must tell the user t
 - Correct the PDF test parser to respect stream filters: only FlateDecode streams are zlib-decoded; unfiltered page content streams are retained as raw bytes.
 - Improve diagnostics for the remaining /None soft-mask object-count mismatch by including indirect stream dictionaries in the assertion.
 - Re-run the four focused DeviceN /None and PDF soft-mask tests before assessing the remaining object-graph failure.
+
+
+## Increment 5482 — DeviceN PDF xref indexing
+
+- Skip the mandatory free object 0 xref entry in both DeviceN PDF test parsers before iterating indirect objects from 1.
+- Re-run the focused packed-truncation and PDF soft-mask tests. Only investigate production serialization if failures persist after object numbers and xref offsets are aligned.
