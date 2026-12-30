@@ -1,3 +1,8 @@
+## Increment 5560 — Liberation alias Show-path coverage
+
+- [x] Added all 14 Liberation family/style spellings to the existing `Show` alias test, covering font selection, glyph painting path, retained original font name, and operation recording.
+- [ ] Focused local graphics tests pending; current debug.log does not contain their execution.
+
 ## Increment 5559 — Liberation Core 14 metric aliases
 
 - [x] Added explicit Liberation Sans/Serif/Mono regular, bold, italic, and bold-italic metric substitutions.
