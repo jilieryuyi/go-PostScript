@@ -9346,7 +9346,7 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 			ctx, err := NewExecutionContext(64, 16, 4096)
 			if err != nil { t.Fatal(err) }
 			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-			source := validPrefix + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource <40c0> put " + test.entry + " put image"
+			source := validPrefix + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource <40c0> put " + "dup " + test.entry + " put image"
 			parsed, err := parser.ParseSource([]byte(source))
 			if err != nil { t.Fatal(err) }
 			program, err := object.Convert(parsed)
