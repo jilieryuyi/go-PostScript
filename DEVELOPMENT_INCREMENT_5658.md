@@ -3,7 +3,7 @@
 ## Status
 
 - Added `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`.
-- Covers 1-, 2-, 4-, and 8-bit image-local DeviceN procedure DataSources.
+- Covers 1-, 2-, 4-, 8-, and 12-bit image-local DeviceN procedure DataSources.
 - Each case supplies two complete scanlines followed by one byte of an incomplete third scanline.
 - Verifies complete rows remain opaque and the incomplete row remains transparent in PNG and SVG-embedded PNG.
 - Checks JPEG white compositing and PDF DeviceRGB samples plus soft-mask alpha counts.
@@ -22,7 +22,7 @@ Increment 5656's direct-string low-bit test is still absent from the supplied lo
 
 ## Latest log review
 
-The newest root `debug.log` contains only the Increment 5657 command and its successful rerun (`2.173s`, exit 0). It does not contain the Increment 5658 command; Increment 5658 remains pending and must be run explicitly.
+The newest root `debug.log` contains only the Increment 5657 command and its successful rerun (`2.173s`, exit 0). It does not contain the Increment 5658 command; Increment 5658 remains pending and must be run explicitly. The test matrix has since been extended to include 12-bit packed samples.
 
 ## Focused validation
 
