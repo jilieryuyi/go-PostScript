@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5472 packed DeviceN low-bit PDF soft-mask validation
+
+- Read the repository-root `debug.log`: the focused `TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths` command ran after the soft-mask-aware assertion correction and passed (`render 2.379s`, exit code 0).
+- This confirms the 1-bit, 2-bit, and 4-bit packed DeviceN cases now count only fully opaque RGB samples while separately validating the PDF soft mask. It closes the test-only correction from Increment 5469; no production renderer defect was indicated.
+- The next planned render matrix follows Increment 5471's multi-row fixture geometry correction and covers multi-row DeviceN, odd-component row padding, DeviceN CMYK alternate decoding, and CMYK procedure partial-row EOF.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5469 PDF DeviceN assertions honor soft masks
 
 - Read root `debug.log`: the corrected packed DeviceN low-bit regression executed, but all 1-, 2-, and 4-bit subtests failed at the PDF green-sample count. Each RGB stream included 76–77 zero-valued samples from transparent pixels, while the assertion counted them as visible image colors.
