@@ -175,7 +175,7 @@ func TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends(t *testing.T) {
 %%BoundingBox: 0 0 1 2
 [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
-dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 2 0 0] put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /DataSource <800fff000000> put dup /Decode [0 1 0 0.5] put image
 %%EOF
 `)
