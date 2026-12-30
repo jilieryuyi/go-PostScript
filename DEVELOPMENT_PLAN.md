@@ -33903,3 +33903,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Strengthen `TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings` to require one serialized Helvetica font object and verify that both page-local `/F1` resources reference that same indirect object, in addition to the existing shared ToUnicode CMap and normalized-map assertions.
 - [ ] Run the focused regression locally; the new object-sharing assertions are not yet verified.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## Increment 5565 — separate PDF text-stream and ToUnicode hex casing
+
+- [x] Read the latest root `debug.log`: the focused Liberation alias test ran against commit `8a543a55f` and failed only for six ToUnicode source-code assertions (`<4a>`–`<4f>`).
+- [x] Confirmed the formats intentionally differ: PDF text-stream strings are emitted by `encoding/hex.EncodeToString` in lowercase, while ToUnicode CMap source codes are formatted in uppercase.
+- [x] Correct the test to use separate lowercase text-operation and uppercase CMap source-code expectations; production serialization is unchanged.
+- [ ] Re-run the focused alias integration test; validation of commit `586545161` is pending.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
