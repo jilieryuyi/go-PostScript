@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5502 balance PDF font test text objects
+
+- Read the latest root `debug.log`. The focused Increment 5501 command ran but failed during PDF content-stream validation: the synthetic page content contained `/F1 12 Tf` or `/F2 12 Tf` without a surrounding text object. The failure occurred before font object count, shared CMap identity, or caller-input preservation assertions.
+- Corrected the two test page streams to `BT /F1 12 Tf ET` and `BT /F2 12 Tf ET`, satisfying PDF text-object grammar while preserving the intended two-font/shared-ToUnicode scenario.
+- Test-fixture-only correction; no production defect is established by this failure.
+- **Commit:** `b796db0084f83e18796821d1d2b9db4d8527c08c`.
+- The corrected regression remains unverified.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5501 release page-local PDF font maps
 
 - Re-read root `debug.log`: both the four PDF image/soft-mask collision regressions and `TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects` passed locally (exit 0).
