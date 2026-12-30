@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5662: clip DeviceN image Decode tint values
+
+- [x] Read the latest root `debug.log`; Increment 5661 packed row-boundary EOF matrix passed (`render 2.376s`, exit 0).
+- [x] Align ImageType 1 DeviceN Decode handling with DeviceGray/RGB/CMYK: reject non-finite arithmetic results and clamp finite tint values to [0,1].
+- [x] Add a focused image-local DeviceN EPS regression with Decode endpoints outside the tint range; assert PNG, SVG embedded PNG, PDF samples, and JPEG color direction.
+- [ ] Run the focused cross-backend regression locally.
+- **Status:** CODE + TEST ADDED / LOCAL VALIDATION PENDING.
+- **Next:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5660 verified; Increment 5661 added
 
 - [x] Read the latest root `debug.log`; Increment 5660 focused cross-backend EOF test passed (`render 2.496s`, exit 0).
