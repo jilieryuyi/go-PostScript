@@ -6,17 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7343f72e1..f2498a66d  main       -> origin/main
-Updating 7343f72e1..f2498a66d
+   fea03a54d..6a141b067  main       -> origin/main
+Updating fea03a54d..6a141b067
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5631.md |  9 +++++++
- graphics/state_test.go             | 52 ++++++++++++++++++++++++++++++++++++++
- 2 files changed, 61 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5631.md
+ docs/DEVELOPMENT_INCREMENT_5632.md |  8 +++++++
+ graphics/state_test.go             | 44 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 52 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5632.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^Test(DrawImageInterpolationRespects(Rotated|Reflected|Translated)CTM|DrawImageInterpolationBlendsBothAxesAcrossScaledImage)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.121s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^Test(DrawImageInterpolation(PreservesNestedClipSnapshotsAcrossRestore|HonorsClipPath|TracksSavedAndRestoredGraphicsState)|InterpolatedImageOperationSnapshotsAreFullyDetached)$' -count=1 -timeout=60s =====
+--- FAIL: TestInterpolatedImageOperationSnapshotsAreFullyDetached (0.00s)
+    state_test.go:8979: stored image matrix = {A:2 B:-0 C:-0 D:1 TX:-0.5 TY:0}, want {A:0.5 B:0 C:0 D:1 TX:0.25 TY:0}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	2.834s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
