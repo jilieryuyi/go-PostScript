@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5518 verify full-domain ToUnicode merging across pages
+
+- [x] Read the root `debug.log`: both the supplementary/ligature integration regression (2.473s) and the 256-entry CMap block-boundary regression (0.908s) passed.
+- [x] Add a two-page regression where each page contributes half of the one-byte glyph domain, verifying the merged shared CMap splits into 100/100/56 entries and is emitted once.
+- [ ] Run the focused cross-page merge regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages$' -count=1 -timeout=60s`.
+- **Next:** inspect PDF font resource identity and text extraction consistency when identical glyph encodings appear on separate pages.
+
 ## 2026-12-30 — Increment 5517 correct bfchar block-count matcher
 
 - [x] Correct the raw regular-expression escape so the regression captures decimal block counts rather than a literal backslash sequence.

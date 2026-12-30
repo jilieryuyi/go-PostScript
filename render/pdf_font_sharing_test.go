@@ -475,3 +475,57 @@ func TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks(t *testing.T) {
 		t.Errorf("ToUnicode CMap endbfchar count = %d; want 3", count)
 	}
 }
+
+
+// TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages verifies that
+// disjoint page-local glyph subsets are merged before the shared CMap is
+// divided into PDF-compliant 100-entry bfchar sections.
+func TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages(t *testing.T) {
+	pages := make([]pdfVectorPage, 2)
+	for pageIndex := range pages {
+		mappings := make(map[byte]rune, 128)
+		for code := pageIndex * 128; code < (pageIndex+1)*128; code++ {
+			mappings[byte(code)] = rune(code)
+		}
+		pages[pageIndex] = pdfVectorPage{
+			content: []byte("BT /F1 12 Tf <00> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeMap: mappings,
+				},
+			},
+		}
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build multi-page PDF with disjoint byte-domain mappings: %v", err)
+	}
+	blocks := regexp.MustCompile(`(?m)^(\d+) beginbfchar$`).FindAllSubmatch(pdf, -1)
+	if len(blocks) != 3 {
+		t.Fatalf("merged ToUnicode bfchar block count = %d; want 3", len(blocks))
+	}
+	wantCounts := []string{"100", "100", "56"}
+	for index, block := range blocks {
+		if got := string(block[1]); got != wantCounts[index] {
+			t.Errorf("merged bfchar block %d declares %s entries; want %s", index+1, got, wantCounts[index])
+		}
+	}
+	for _, expected := range [][]byte{
+		[]byte("<00> <0000>"),
+		[]byte("<7F> <007F>"),
+		[]byte("<80> <0080>"),
+		[]byte("<FF> <00FF>"),
+	} {
+		if count := bytes.Count(pdf, expected); count != 1 {
+			t.Errorf("merged PDF mapping %q occurs %d times; want one shared entry", expected, count)
+		}
+	}
+	for pageIndex, page := range pages {
+		font := page.fonts["F1"]
+		if len(font.ToUnicodeMap) != 256 {
+			t.Errorf("page %d merged scalar mapping count = %d; want 256", pageIndex+1, len(font.ToUnicodeMap))
+		}
+	}
+}
