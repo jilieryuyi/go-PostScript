@@ -1,3 +1,11 @@
+## Increment 5558 — isolate scalar/sequence conflict coverage
+
+- [x] Re-read root `debug*.log`: only `debug.log` exists; the latest run executed the same eight Increment 5555 tests and passed (`render 0.497s`, exit 0). It did not execute either newer same-page alias regression.
+- [x] Inspect the Increment 5556 table fixture and find that its “scalar and sequence” case also supplied a conflicting scalar in the second alias, so it could fail during scalar-map merging before exercising scalar-versus-sequence validation.
+- [x] Correct the fixture so one alias contributes only scalar `g` and the other contributes only sequence `fi` for the same byte. This isolates the intended cross-representation conflict check.
+- [ ] Execute the two new alias regressions with the eight existing focused tests; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings|TestPDFVectorPageAliasesRejectConflictingUnicodeMappings|TestPDFVectorPageAliasesKeepDistinctCustomEncodings)$' -count=1 -timeout=60s`.
+
 ## Increment 5557 — preserve Unicode separation for same-page aliases with distinct encodings
 
 - [x] Inspect root `debug*.log`: the repository contains only `debug.log`; it records eight earlier Increment 5555 tests passing, but the command omits the new Increment 5556 conflict regression. Increment 5556 therefore remains unverified.
