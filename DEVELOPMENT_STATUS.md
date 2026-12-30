@@ -1,10 +1,17 @@
+## Increment 5543 — assert nil output for conflicting cross-page ToUnicode mappings
+
+- [x] Read the latest root `debug.log`: Increment 5542's focused success/failure caller-resource immutability regressions passed (`render` 0.107s, exit 0).
+- [x] Review existing cross-page conflict regressions for scalar-versus-sequence, scalar-versus-scalar, and sequence-versus-sequence collisions.
+- [x] Extend both conflict test paths to require the PDF builder to return a nil output buffer whenever it rejects inconsistent ToUnicode mappings.
+- [ ] Run the focused cross-page Unicode conflict regressions; no pass is claimed for Increment 5543.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesRejectConflicting(ScalarAndSequence)?UnicodeMappings$' -count=1 -timeout=60s`.
+
 ## Increment 5542 — assert the precise PDF validation failure contract
 
-- [x] Read the latest root `debug.log`: Increment 5541's paired successful/failed caller-resource immutability tests passed (`render` 0.094s, exit 0).
-- [x] Review the failed-serialization regression and tighten its oracle: require the missing-font reference to return `ErrInvalidOptions`, rather than accepting any unrelated error.
-- [x] Require failed PDF construction to return a nil output buffer, in addition to preserving caller-owned page/font maps and backing storage.
-- [ ] Run the focused success-and-failure caller-resource immutability regressions; no pass is claimed for Increment 5542.
-- **Next focused command:** `go test ./render -run '^TestBuildVectorPagesPDF(FailedSerialization)?DoesNotMutateCallerFontResources$' -count=1 -timeout=60s`.
+- [x] Read the latest root `debug.log`: Increment 5541's paired successful/failed caller-resource immutability tests passed (`render` 0.107s, exit 0).
+- [x] Require the missing-font reference to return `ErrInvalidOptions`, rather than accepting any unrelated error.
+- [x] Require failed PDF construction to return a nil output buffer, while preserving caller-owned page/font maps and backing storage.
+- [x] Run the focused success-and-failure caller-resource immutability regressions; `render` passed (0.107s, exit 0).
 
 ## Increment 5541 — preserve caller font resources when PDF validation fails after cross-page Unicode merge
 

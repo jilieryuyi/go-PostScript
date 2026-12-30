@@ -149,9 +149,12 @@ func TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings(t *test
 		},
 	}
 
-	_, err := buildVectorPagesPDF(pages, 100, 100)
+	output, err := buildVectorPagesPDF(pages, 100, 100)
 	if !errors.Is(err, ErrInvalidOptions) {
 		t.Fatalf("build PDF with conflicting scalar and sequence mappings error = %v; want ErrInvalidOptions", err)
+	}
+	if output != nil {
+		t.Fatalf("failed build returned %d bytes; want nil output", len(output))
 	}
 	if pages[0].fonts["F1"].ToUnicodeMap[0x42] != 'g' {
 		t.Fatal("failed PDF build mutated the caller's scalar mapping")
@@ -203,9 +206,12 @@ func TestPDFVectorPagesRejectConflictingUnicodeMappings(t *testing.T) {
 				{fonts: map[string]pdfFontResource{"F1": test.first}},
 				{fonts: map[string]pdfFontResource{"F1": test.second}},
 			}
-			_, err := buildVectorPagesPDF(pages, 100, 100)
+			output, err := buildVectorPagesPDF(pages, 100, 100)
 			if !errors.Is(err, ErrInvalidOptions) {
 				t.Fatalf("build PDF with conflicting %s mappings error = %v; want ErrInvalidOptions", test.name, err)
+			}
+			if output != nil {
+				t.Fatalf("failed build returned %d bytes; want nil output", len(output))
 			}
 			if pages[0].fonts["F1"].ToUnicodeMap == nil {
 				t.Fatal("failed PDF build changed the first caller-owned mapping")
