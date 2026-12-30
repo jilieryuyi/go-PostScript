@@ -4058,3 +4058,11 @@
 - [x] Added `TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages`: a real PostScript-defined Helvetica font uses a copied StandardEncoding vector with custom B/C glyph assignments on separate pages; the test requires correct byte-to-Unicode mappings, emitted Differences, and one shared font/CMap.
 - [ ] Execute the custom-Encoding regression locally; no result is available yet.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5511 sequence-only Unicode mapping normalization
+
+- Read the latest root `debug.log`: `TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings` passed (`render 0.096s`, exit 0).
+- Verified cross-page normalization adds scalar prefix `f` for sequence `fi`, preserves scalar `A`, and writes both mappings into the shared CMap and both page resources.
+- Added a separate single-page sequence-only regression to cover the case where no peer page supplies scalar mappings. This new test is pending local execution.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
