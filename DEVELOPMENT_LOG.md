@@ -1,3 +1,7 @@
+## Increment 5558 — isolate scalar/sequence conflict coverage
+
+The latest root `debug.log` contains only the eight older Increment 5555 tests (`render 0.497s`, exit 0); it omits both newer alias regressions. Code review found the Increment 5556 scalar/sequence fixture also supplied a conflicting scalar mapping in the second alias, meaning the merge could reject it before reaching the cross-representation check. The fixture now contributes scalar `g` from one alias and sequence `fi` from the other for the same source byte. Focused execution remains pending.
+
 ## Increment 5557 — preserve Unicode separation for same-page aliases with distinct encodings
 
 The current repository root contains one `debug*.log`, `debug.log`. Its recorded command runs the eight prior Increment 5555 tests and exits successfully, but does not include `TestPDFVectorPageAliasesRejectConflictingUnicodeMappings`; therefore Increment 5556 is not yet validated by that log. Inspection of `pdfFontResourceSerializationKey` confirmed that custom Encoding vectors participate in font identity. Added a complementary same-page alias regression to guard against over-merging: custom- and default-Encoding Helvetica resources use the same source byte but distinct Unicode destinations, and must retain separate font dictionaries and ToUnicode CMaps. Execution remains pending.
