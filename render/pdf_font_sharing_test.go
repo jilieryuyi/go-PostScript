@@ -421,3 +421,56 @@ func TestPDFToUnicodeRejectsInvalidUnicodeMappings(t *testing.T) {
 		})
 	}
 }
+
+
+// TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks verifies that
+// the one-byte source-code domain is serialized completely and that each
+// beginbfchar section stays within PDF's 100-entry limit.
+func TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks(t *testing.T) {
+	mapping := make(map[byte][]rune, 256)
+	for code := 0; code < 256; code++ {
+		mapping[byte(code)] = []rune{rune(code)}
+	}
+	mapping[0x41] = []rune{'f', 'i'}
+	mapping[0x42] = []rune{0x1F600}
+
+	cmap := pdfToUnicodeCMapSequences(mapping)
+	if !bytes.Contains(cmap, []byte("1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")) {
+		t.Fatal("ToUnicode CMap is missing the complete one-byte codespace")
+	}
+	blocks := regexp.MustCompile(`(?m)^(\\d+) beginbfchar$`).FindAllSubmatch(cmap, -1)
+	if len(blocks) != 3 {
+		t.Fatalf("ToUnicode bfchar block count = %d; want 3 (100, 100, 56)", len(blocks))
+	}
+	wantCounts := []string{"100", "100", "56"}
+	total := 0
+	for index, block := range blocks {
+		if got := string(block[1]); got != wantCounts[index] {
+			t.Errorf("bfchar block %d declares %s entries; want %s", index+1, got, wantCounts[index])
+		}
+		count, err := strconv.Atoi(string(block[1]))
+		if err != nil {
+			t.Fatalf("parse bfchar block count %q: %v", block[1], err)
+		}
+		total += count
+	}
+	if total != 256 {
+		t.Fatalf("ToUnicode CMap declares %d mappings; want 256", total)
+	}
+	for _, expected := range [][]byte{
+		[]byte("<00> <0000>"),
+		[]byte("<41> <00660069>"),
+		[]byte("<42> <D83DDE00>"),
+		[]byte("<FF> <00FF>"),
+	} {
+		if !bytes.Contains(cmap, expected) {
+			t.Errorf("ToUnicode CMap is missing mapping %q", expected)
+		}
+	}
+	if count := bytes.Count(cmap, []byte("beginbfchar")); count != 3 {
+		t.Errorf("ToUnicode CMap beginbfchar count = %d; want 3", count)
+	}
+	if count := bytes.Count(cmap, []byte("endbfchar")); count != 3 {
+		t.Errorf("ToUnicode CMap endbfchar count = %d; want 3", count)
+	}
+}

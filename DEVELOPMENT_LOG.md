@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5515 validate complete ToUnicode CMap block boundaries
+
+- [x] Read the root `debug.log`: the corrected supplementary/ligature integration regression passed locally (`render`, 2.464s).
+- [x] Add full 256-code-domain coverage for deterministic ToUnicode serialization and the PDF 100-entry `beginbfchar` block limit.
+- [x] Include ASCII ligature, supplementary-plane surrogate-pair, NUL, and highest-byte mapping assertions across the block boundaries.
+- [ ] Run the focused CMap serialization regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s`.
+- **Next:** continue with real-document text extraction behavior and font resource sharing across page boundaries.
+
 ## 2026-12-30 — Increment 5514 verify compressed PDF text content correctly
 
 - [x] Read the supplied root `debug.log`: the supplementary/ligature ToUnicode assertions passed, but a raw search of the complete PDF failed to find page text because page content streams are Flate-compressed.
