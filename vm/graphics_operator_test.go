@@ -9558,6 +9558,94 @@ dup /DataSource [<a0> { greenChunks greenIndex get /greenIndex greenIndex 1 add 
 	}
 }
 
+
+func TestImageDictionaryMultipleDataSourcesInterleavesMixedTwoAndFourBitPlanes(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+		want   []color.RGBA
+	}{
+		{
+			name: "two-bit samples",
+			source: `/greenChunks [<e4>] def /greenIndex 0 def
+8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 1 put
+dup /BitsPerComponent 2 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [<18> { greenChunks greenIndex get /greenIndex greenIndex 1 add def } <4c>] put image`,
+			want: []color.RGBA{
+				{R: 0, G: 255, B: 85, A: 255},
+				{R: 85, G: 170, B: 0, A: 255},
+				{R: 170, G: 85, B: 255, A: 255},
+			},
+		},
+		{
+			name: "four-bit samples",
+			source: `/greenChunks [<4560>] def /greenIndex 0 def
+8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 1 put
+dup /BitsPerComponent 4 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [<1230> { greenChunks greenIndex get /greenIndex greenIndex 1 add def } <7890>] put image`,
+			want: []color.RGBA{
+				{R: 17, G: 68, B: 119, A: 255},
+				{R: 34, G: 85, B: 136, A: 255},
+				{R: 51, G: 102, B: 153, A: 255},
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(3, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(64, 16, 512)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil {
+				t.Fatalf("ParseSource: %v", err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatalf("Convert: %v", err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("Execute mixed low-bit-depth planar image: %v", err)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", got)
+			}
+			for x, expected := range test.want {
+				if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+					t.Errorf("surface pixel (%d,0) = %+v; want %+v", x, got, expected)
+				}
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 || operations[0].Pixels == nil {
+				t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+			}
+			for x, expected := range test.want {
+				if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
+					t.Errorf("snapshot pixel (%d,0) = %+v; want %+v", x, got, expected)
+				}
+			}
+		})
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling(t *testing.T) {
 	tests := []struct {
 		name       string
