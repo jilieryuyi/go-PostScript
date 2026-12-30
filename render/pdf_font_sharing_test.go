@@ -546,6 +546,14 @@ func TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks(t *testing.T) {
 	if count := bytes.Count(cmap, []byte("endbfchar")); count != 3 {
 		t.Errorf("ToUnicode CMap endbfchar count = %d; want 3", count)
 	}
+	for _, boundary := range [][]byte{
+		[]byte("<63> <0063>\nendbfchar\n100 beginbfchar\n<64> <0064>"),
+		[]byte("<C7> <00C7>\nendbfchar\n56 beginbfchar\n<C8> <00C8>"),
+	} {
+		if !bytes.Contains(cmap, boundary) {
+			t.Errorf("ToUnicode CMap is missing expected adjacent block boundary %q", boundary)
+		}
+	}
 }
 
 

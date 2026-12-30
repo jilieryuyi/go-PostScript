@@ -1,3 +1,11 @@
+## Increment 5548 — assert exact ToUnicode bfchar block transitions
+
+- [x] Read the latest root `debug.log`: Increment 5547's mixed-plane sequence regression passed (`render` 0.083s, exit 0); Increment 5546's scalar-boundary regression passed (`render` 2.589s, exit 0).
+- [x] Inspect the existing 256-entry CMap test: it checks block sizes (100, 100, 56) and total mappings, but not the exact source-code transition between adjacent blocks.
+- [x] Add assertions for the 0x63→0x64 and 0xC7→0xC8 transitions, including each block's declared count and neighboring mapping entries.
+- [ ] Run the focused full-byte-domain block-splitting regression; no pass is claimed for Increment 5548.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s`.
+
 ## Increment 5547 — preserve order in mixed-plane Unicode sequences
 
 - [x] Read the latest root `debug.log`: Increment 5546's UTF-16BE boundary regression passed (`render` 0.532s, exit 0); Increment 5545's malformed-mapping regression also passed (`render` 0.107s, exit 0).
