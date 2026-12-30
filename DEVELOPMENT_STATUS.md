@@ -4672,3 +4672,10 @@
 
 - [x] Focused ImageType 1 Decode/Interpolate validation tests pass locally (`vm 0.043s`, exit 0), confirmed by the latest root `debug.log`.
 - [ ] Increment 5586 adds DataSource type and minimum packed-length negative cases; local validation pending.
+
+
+### ImageType 1 DataSource validation — Increment 5587
+
+- **PARTIAL:** negative cases cover invalid DataSource types and undersized packed strings, alongside Decode/Interpolate validation.
+- Corrected the optional-field test fixture after the latest run exposed fixture-level stack underflow; the focused rerun is pending.
+- **Next:** validate the focused VM regression before expanding ImageType 1 input-boundary coverage.
