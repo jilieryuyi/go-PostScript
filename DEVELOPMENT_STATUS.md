@@ -4527,3 +4527,11 @@
 - Added `TestPDFToUnicodeCMapHandlesEmptyMappings` to verify nil and empty maps produce the same complete codespace CMap, omit empty `bfchar` blocks, and retain the closing operators.
 - Test commit: `38011d88ab777718093d33b596ee25252553df15`. The new regression awaits local execution.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5569
+
+- Latest root `debug.log` shows the previous focused command failed during package compilation: the empty-map test name was already declared in `render/render_test.go`. No tests ran.
+- The existing test exercises `pdfToUnicodeCMap(nil)`; the new test exercises `pdfToUnicodeCMapSequences` and additionally checks the complete codespace, absent bfchar sections, closing operators, and nil/empty equivalence.
+- Renamed the new test to `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings`. Test-only fix commit: `e91ea743beb9824161429887f32bb8a8230c9e5c`.
+- Runtime validation remains pending.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
