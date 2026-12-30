@@ -6,18 +6,13 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6b03c1b2b..37c1b27bb  main       -> origin/main
-Updating 6b03c1b2b..37c1b27bb
+   e911fcdc7..7067b6bcf  main       -> origin/main
+Updating e911fcdc7..7067b6bcf
 Fast-forward
- DEVELOPMENT_LOG.md               |  7 ++++++
- DEVELOPMENT_PLAN.md              |  7 ++++++
- DEVELOPMENT_STATUS.md            |  7 ++++++
- render/pdf_image_sharing_test.go | 47 ++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 68 insertions(+)
+ DEVELOPMENT_LOG.md    |  8 ++++++++
+ DEVELOPMENT_PLAN.md   |  9 +++++++++
+ DEVELOPMENT_STATUS.md |  9 +++++++++
+ render/pdf.go         | 12 ++++++------
+ 4 files changed, 32 insertions(+), 6 deletions(-)
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.384s
-
-===== exit 0 =====
+===== exit 1 =====
