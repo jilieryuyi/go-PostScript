@@ -4,8 +4,10 @@
 - [x] Add three cases where red, green, or blue is supplied as a direct string containing exactly one complete scanline.
 - [x] Supply the other two planes through procedures with irregular chunk boundaries.
 - [x] Assert PNG/SVG pixels and alpha, JPEG compositing, PDF RGB samples, and PDF soft-mask alpha.
-- [ ] Run the new focused test on the exact `main` revision.
-- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- [x] Read the first focused run: compilation failed because a fixture `fmt.Sprintf` call supplied three arguments for four `%s` verbs.
+- [x] Correct the missing format argument in commit `88d7395f`.
+- [ ] Re-run the focused test against the corrected `main` revision.
+- **Status: FIX APPLIED / LOCAL VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
 
 ## Increment 5604 — each 8-bit ImageType 1 component can be the shortest source
