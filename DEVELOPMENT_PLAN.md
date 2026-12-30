@@ -1,3 +1,11 @@
+## Increment 5608 — independently padded 8-bit planar string sources
+
+- [x] Expand the EPS regression into red-, green-, and blue-padding subtests; each case pads exactly one direct string plane while the other two contain only the required payload.
+- [x] Retain decoded PNG/SVG pixels, JPEG RGB-content tolerance, and exact PDF DeviceRGB sample assertions for every component position.
+- [ ] Run the focused cross-backend regression on this exact `main` revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5607 — verify JPEG samples for padded planar strings
 
 - [x] Strengthen the 8-bit ImageType 1 trailing-byte cross-backend regression with decoded JPEG channel-average assertions, in addition to its existing dimensions check.
