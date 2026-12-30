@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5499 compact PDF resource collision chains
+
+- [x] Reconcile the supplied root `debug.log`; Increment 5496–5497 digest tests passed (2.065s, exit 0), while the Increment 5498 soft-mask validation group remains absent.
+- [x] Audit digest collision fallback ownership and identify duplicate image-payload slice headers retained by both collision maps.
+- [x] Store canonical image object numbers in image and soft-mask collision chains; resolve and compare through the canonical object table.
+- [ ] Run focused image/soft-mask collision and cross-page sharing regressions.
+- **Implementation:** `render/pdf.go`, multi-page PDF resource discovery and existing context-aware collision lookup helpers.
+- **Next:** validate collision fallback and cross-page sharing; continue production PDF serialization audit.
+
 ## 2026-12-30 — Increment 5498 pre-sized PDF soft-mask resource index
 
 - [x] Reconcile the latest root `debug.log`; Increment 5496–5497 digest tests passed (2.254s, exit 0).
