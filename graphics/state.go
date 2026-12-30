@@ -908,6 +908,16 @@ func readPackedImageSample(data []byte, bitOffset int64, bitsPerComponent int) (
 	return sample, true
 }
 
+// interpolateImageDecode evaluates a normalized sample between finite Decode
+// endpoints without overflowing their difference when the endpoints have
+// opposite signs. The caller clips the result to the image component range.
+func interpolateImageDecode(low, high, sample float64) float64 {
+	if math.Signbit(low) != math.Signbit(high) {
+		return low*(1-sample) + high*sample
+	}
+	return low + sample*(high-low)
+}
+
 func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
 	return s.drawImageChannelsWithPartialData(width, height, bitsPerComponent, imageMatrix, data, channels, decode, interpolate, deviceN, false)
 }
@@ -1008,7 +1018,7 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 					return uint8((sample*255 + maxSample/2) / maxSample), nil
 				}
 				low, high := decode[channel*2], decode[channel*2+1]
-				decoded := low + float64(sample)/float64(maxSample)*(high-low)
+				decoded := interpolateImageDecode(low, high, float64(sample)/float64(maxSample))
 				decoded = math.Max(0, math.Min(1, decoded))
 				// A mathematically exact half-step can land one ULP below the tie
 				// after evaluating fractional Decode endpoints in binary floating
@@ -1022,7 +1032,7 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 					sampleValue, ok := readPackedImageSample(data, rowBitOffset+bitOffset+int64(channel*bitsPerComponent), bitsPerComponent)
 					if !ok { return ErrInvalidImageData }
 					sample := float64(sampleValue) / float64(maxSample)
-					if decode != nil { sample = decode[channel*2] + sample*(decode[channel*2+1]-decode[channel*2]) }
+					if decode != nil { sample = interpolateImageDecode(decode[channel*2], decode[channel*2+1], sample) }
 					if !finite(sample) { return ErrInvalidDeviceNTintValues }
 					// Decode maps packed samples into the tint domain. As with the
 					// device gray/RGB/CMYK paths, values outside the component
