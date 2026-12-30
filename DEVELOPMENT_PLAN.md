@@ -34129,3 +34129,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Move `noaccess` application into setup statements and reference the restricted objects from the three-element DataSource array.
 - [ ] Rerun the focused VM tests to verify the corrected fixtures and all operand/side-effect assertions.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
+
+## Increment 5593 — apply component access restrictions through array aliases
+
+- [x] Re-read the failed Increment 5592 log: the named-object setup did not preserve the expected string/procedure source; the component type validator rejected it before permission checks.
+- [x] Align the fixture with the established Increment 5359 pattern: create the three-element DataSource array first, fetch its first component by index, apply `noaccess` to that aliased composite object, then pass the original array.
+- [ ] Run the focused VM test group and verify both access errors, the short-string range error, operand preservation, and no image-operation side effects.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
