@@ -21096,3 +21096,10 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples`, which serializes two pages with different RGB samples and identical alpha planes, then verifies the two image XObjects remain distinct while both reference the same soft-mask object.
 - Test-only coverage; no production code changes. Local execution is pending and no pass is claimed.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5488 PDF soft-mask fixture correction
+
+- Read the latest root `debug.log`: `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples` failed immediately because synthetic image resources omitted the mandatory RGB color-space metadata (`ColorSpace` defaulted to unsupported zero value).
+- Fixed the fixture by importing the graphics package and setting `ColorSpace: graphics.ImageColorSpaceRGB` on each generated image. This is a test-fixture correction only; production behavior is unchanged.
+- The corrected test has not yet been run. No pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
