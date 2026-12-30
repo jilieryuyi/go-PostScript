@@ -1,3 +1,10 @@
+## Increment 5529 — assert exact per-glyph source-byte emission in PDF output
+
+- [x] Re-read the current `main` source and root `debug.log`; confirmed the log still records the pre-5528 combined-`Tj` assertion failure and does not execute the corrected per-glyph assertion.
+- [x] Strengthen the final-PDF regression to require each original Encoding operation (`<41> Tj` and `<42> Tj`) exactly once, detecting both omission and duplicate emission.
+- [ ] Re-run the two focused RenderPDF regressions against this exact revision; no runtime pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode)$' -count=1 -timeout=60s`.
+
 ## Increment 5528 — verify per-glyph original bytes in supplementary PDF output
 
 - [x] Read the latest root `debug.log`: the distinct-custom-encoding integration test passed, but the supplementary/ligature test failed only because the final-PDF assertion expected a combined `<4142> Tj` operation.
