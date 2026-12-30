@@ -21835,3 +21835,10 @@ The supplied root `debug.log` confirms `go test ./vm -run '^TestImageDictionaryV
 The supplied root `debug.log` shows the focused Decode/Interpolate test did not reach the implementation: all four subtests failed with PostScript stackunderflow while inserting the optional field, because the fixture omitted `dup` before `/Decode ... put` or `/Interpolate ... put`. Corrected the fixture to duplicate the retained image dictionary before inserting each optional field (test commit `56dfbc3`). The production validation already checks Decode array type, exactly two numeric values per channel, and boolean Interpolate. The focused test must be rerun.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5586: ImageType 1 DataSource negative coverage
+
+The latest supplied root `debug.log` confirms Increment 5585 passes: `TestImageDictionaryValidatesDecodeAndInterpolate` completed in 0.043s with exit 0. Added two further cases to the same focused test: a numeric `/DataSource` must produce `ErrTypeCheck`, and a packed string shorter than the two bytes required for a 1×1, two-channel, 8-bit DeviceN image must produce `ErrRangeCheck`. No production code changed; the implementation already validates source type and maps invalid image payload length to the PostScript rangecheck category.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
