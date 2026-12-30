@@ -1,3 +1,10 @@
+## Increment 5453 — planar format-check compile blocker correction
+
+- [x] Read root `debug.log`: the focused render command did not execute because package vet checks reported two `fmt.Sprintf` calls with four `%s` verbs but only three arguments in `render/colorimage_planar_12bit_partial_row_test.go` (lines 366 and 474).
+- [x] Correct both format calls by supplying the missing fourth `name` argument; this fixes the generated procedure bodies without changing test intent.
+- [ ] Re-run the focused byte-chunked chunky render regression; it has not yet executed.
+- **Next:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment 5453 — byte-chunked chunky RGB 12-bit EOF across render backends
 
 - [x] Confirm Increment 5452's multi-pixel VM regression passes locally (`vm 8.182s`, exit 0).
