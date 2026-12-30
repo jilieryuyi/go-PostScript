@@ -1823,3 +1823,11 @@
 - [x] Added a three-page serializer regression proving same-mode interpolated images share an XObject while the nearest-neighbor variant remains separate.
 - [ ] Run both interpolation regressions locally; no runtime pass is claimed for the new integration test.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5486 page-level interpolation resource assertions
+
+- [x] Latest root `debug.log` confirms the RGB/alpha sample-plane test passed (`render 2.357s`, exit 0), but does not contain either interpolation test.
+- [x] Strengthened the multi-page PDF test to assert exact page-local image-object reuse: pages with identical interpolation semantics share the same XObject reference; the different interpolation mode does not.
+- [ ] Run the digest and multi-page serializer regressions locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
