@@ -5,17 +5,25 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   ed273a18e..023155719  main       -> origin/main
+Updating ed273a18e..023155719
+Fast-forward
+ DEVELOPMENT_LOG.md           |  9 +++++++++
+ DEVELOPMENT_PLAN.md          |  8 ++++++++
+ DEVELOPMENT_STATUS.md        |  9 +++++++++
+ render/devicen_image_test.go | 10 ++++++----
+ 4 files changed, 32 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s =====
 --- FAIL: TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph (0.00s)
-    devicen_image_test.go:671: parse xref entry 1: invalid xref entry "0 7\n0000000000 65535"
---- FAIL: TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages (0.00s)
-    devicen_image_test.go:841: parse xref entry 1: invalid xref entry "0 12\n0000000000 6553"
+    devicen_image_test.go:696: PDF image XObject count = 1; want one RGB image plus one soft mask
+--- FAIL: TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages (0.01s)
+    devicen_image_test.go:868: open object 5 Flate stream: zlib: invalid header
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.158s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.479s
 FAIL
 
 ===== exit 1 =====
