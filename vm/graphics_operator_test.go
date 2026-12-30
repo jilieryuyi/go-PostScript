@@ -3372,9 +3372,11 @@ func TestGraphicsRectStrokeOperandErrorsPreserveStack(t *testing.T) {
 
 
 func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
-	tests := []struct { name, source string; want color.RGBA }{
+	tests := []struct { name, source string; want color.RGBA; selfContained bool }{
 		{name:"two component DeviceN with Decode",source:"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /DataSource <40c0> put dup /Decode [0 1 0 1] put image",want:color.RGBA{G:192,A:255}},
-		{name:"self-contained explicit DeviceN color space without setcolorspace",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource <40c0> put image",want:color.RGBA{G:192,A:255}},
+		{name:"self-contained explicit DeviceN color space without setcolorspace",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource <40c0> put image",want:color.RGBA{G:192,A:255},selfContained:true},
+		{name:"self-contained DeviceN with DeviceGray alternate",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/GrayInk] /DeviceGray { pop 0 }] put dup /DataSource <80> put image",want:color.RGBA{A:255},selfContained:true},
+		{name:"self-contained DeviceN with DeviceCMYK alternate",source:"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Cyan /Magenta /Yellow /Black] /DeviceCMYK { pop pop pop pop 0 0 0 0 }] put dup /DataSource <20406080> put image",want:color.RGBA{R:255,G:255,B:255,A:255},selfContained:true},
 		{name:"explicit DeviceN color space with string source",source:"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceN put dup /DataSource <40c0> put image",want:color.RGBA{G:192,A:255}},
 		{name:"explicit DeviceN color space with string source and Decode",source:"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceN put dup /Decode [0 1 0 1] put dup /DataSource <40c0> put image",want:color.RGBA{G:192,A:255}},
 		{name:"explicit DeviceN color space with 12-bit string source",source:"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceN put dup /DataSource <400c00> put image",want:color.RGBA{G:191,A:255}},
@@ -3394,7 +3396,7 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 		operations:=state.ImageOperations()
 		if len(operations)!=1{t.Fatalf("image operation count=%d; want 1",len(operations))}
 		if operations[0].ColorSpace!=graphics.ImageColorSpaceRGB{t.Fatalf("DeviceN image snapshot color space=%v; want converted RGB",operations[0].ColorSpace)}
-		if test.name == "self-contained explicit DeviceN color space without setcolorspace" {
+		if test.selfContained {
 			if _, selected := state.CurrentDeviceNColorSpace(); selected {
 				t.Fatal("image-local DeviceN descriptor changed the active graphics-state color space")
 			}
