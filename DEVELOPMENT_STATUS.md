@@ -1,3 +1,11 @@
+## Increment 5528 — verify per-glyph original bytes in supplementary PDF output
+
+- [x] Read the latest root `debug.log`: the distinct-custom-encoding integration test passed, but the supplementary/ligature test failed only because the final-PDF assertion expected a combined `<4142> Tj` operation.
+- [x] Trace PDF text serialization: each captured graphics text operation is emitted as its own `Tj`; glyphs with supplementary/ligature mappings can arrive as separate operations, so requiring one combined string was too strict.
+- [x] Refine the end-to-end assertion to require both original source-byte operations, `<41> Tj` and `<42> Tj`, in the final uncompressed PDF page stream. Keep the ToUnicode surrogate-pair and ligature assertions unchanged.
+- [ ] Re-run both focused RenderPDF regressions after the assertion refinement; no pass is claimed for this revision.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode)$' -count=1 -timeout=60s`.
+
 ## Increment 5527 — assert original text bytes in final PDF output
 
 - [x] Read the latest root `debug.log`: `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages` passed with the restored final-PDF byte assertion (`render` 2.600s, exit 0).
