@@ -1,3 +1,11 @@
+## Increment 5611 — reject short 12-bit planar string sources
+
+Added a cross-backend negative regression for 12-bit ImageType 1 direct planar strings. Red, green, and blue are each independently shortened by one complete scanline while the other two sources are complete procedures. PNG, JPEG, SVG, and PDF must all reject the short string with the expected range-check diagnostic. Local validation is pending.
+
+## Increment 5610 validation clarification
+
+The latest root debug.log executed Increment 5609's trailing-string regression, not the Increment 5610 scanline-padding-bit test. The 5609 command passed in 2.216s; Increment 5610 remains unverified pending its exact focused command.
+
 ## Increment 5610 — 12-bit planar scanline padding bits
 
 Added an odd-width 3×2 ImageType 1 DeviceRGB fixture. Each 12-bit component row occupies five bytes, leaving four unused low-order bits; the regression deliberately sets those bits in every row of all three planes. PNG/SVG pixels, JPEG decoded RGB averages, and PDF RGB image samples are checked against the original samples. Local validation is pending.
