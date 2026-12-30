@@ -9377,3 +9377,73 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 		})
 	}
 }
+
+
+func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling(t *testing.T) {
+	tests := []struct {
+		name       string
+		components string
+		want       error
+	}{
+		{
+			name:       "component string is not readable",
+			components: "<10> noaccess <20> <30>",
+			want:       ErrInvalidAccess,
+		},
+		{
+			name:       "component string is too short",
+			components: "<> <20> <30>",
+			want:       ErrRangeCheck,
+		},
+		{
+			name:       "component procedure is not executable",
+			components: "{ 16 } noaccess <20> <30>",
+			want:       ErrInvalidAccess,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := ctx.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put " +
+				"dup /DataSource [" + test.components + "] put image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 512)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = interpreter.Execute(program)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("image with %s error = %v; want %v", test.name, err, test.want)
+			}
+			if got := ctx.OperandStack.Len(); got != 1 {
+				t.Fatalf("operand stack depth after rejected multiple-source image = %d; want original dictionary preserved (1)", got)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("invalid component sources recorded %d image operations; want 0", got)
+			}
+		})
+	}
+}
