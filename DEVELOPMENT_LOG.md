@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5492 interpolation fixture color-space correction
+
+- Read the latest root `debug.log`: the four focused PDF sharing regressions ran, and only `TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects` failed.
+- The failure occurred during PDF fixture validation: the synthetic `pdfImageResource` omitted `ColorSpace`, leaving its zero value, which is not a supported PDF image color space. The test already imports `graphics` and other fixtures explicitly use `graphics.ImageColorSpaceRGB`.
+- Corrected the interpolation fixture to declare `ColorSpace: graphics.ImageColorSpaceRGB`. This is a test-fixture correction; no production renderer change was indicated.
+- Commit: `39434189735040d091bb4b550a94d82399517513`.
+- The corrected regression has not yet been rerun; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5479 recheck of the newly committed debug log
 
 - Re-read the only root-level `debug*.log`, `debug.log`, now committed at main HEAD `0476fc6b6420085f4b659a79da051847080248c4` (commit message: `debug test`).
