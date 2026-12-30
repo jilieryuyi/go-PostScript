@@ -1,6 +1,14 @@
+## Increment 5605 — each 8-bit ImageType 1 string component as the shortest source
+
+Added three cross-backend EPS ImageType 1 DeviceRGB subtests. Red, green, and blue each take a turn as the shortest direct string source, containing exactly one complete scanline. The other two component planes are procedure-backed and deliver the full image in irregularly sized chunks, including boundaries inside scanlines. The test checks exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB samples, and PDF soft-mask alpha. Local validation is pending.
+
+## Increment 5604 — validation result
+
+The latest root `debug.log` confirms `TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends` passed (`render` 2.148s, exit 0), and `TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends` passed (`render` 0.133s, exit 0). The checkout successfully pulled the tested revision. Increment 5604 is verified.
+
 ## Increment 5604 — each 8-bit ImageType 1 component as the shortest source
 
-Added a cross-backend EPS ImageType 1 DeviceRGB regression with three subtests. Red, green, and blue each take a turn as the shortest procedure-backed plane, returning two one-byte chunks (one complete scanline) followed by EOF. The other component procedures return the complete image in irregularly sized chunks, including boundaries inside scanlines. The test checks exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB samples, and PDF soft-mask alpha. Local validation is pending.
+Added a cross-backend EPS ImageType 1 DeviceRGB regression with three subtests. Red, green, and blue each take a turn as the shortest procedure-backed plane, returning two one-byte chunks (one complete scanline) followed by EOF. The other component procedures return the complete image in irregularly sized chunks, including boundaries inside scanlines. The test checks exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB samples, and PDF soft-mask alpha. The focused test passed (`render` 0.133s, exit 0; root `debug.log`).
 
 ## Increment 5603 — validation result
 
