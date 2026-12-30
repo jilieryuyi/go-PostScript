@@ -33380,3 +33380,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Keep different base fonts/Encoding vectors isolated and fail closed on conflicting Unicode mappings for one encoded byte.
 - [ ] Run the three focused PostScript-to-PDF text integration regressions after the production change.
 - **Next:** validate cross-page sharing and distinct-font isolation, then extend the same document-wide mapping behavior to custom Encoding vectors.
+
+
+## Increment 5506 — clear PDF ToUnicode merge build blocker
+
+- [x] Correct the unused range variable reported by the latest focused build attempt.
+- [ ] Re-run all three interpreter-level PDF text integration regressions to validate cross-page mapping union and font isolation.
+- **Next:** once the regression group passes, add real PostScript custom-encoding coverage for document-wide ToUnicode merging.
