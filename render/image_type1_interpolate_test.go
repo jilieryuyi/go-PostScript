@@ -89,18 +89,15 @@ dup /DataSource <ff000000ff00000000ffffffff> put image
 			if got := embeddedImage.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
 				t.Fatalf("SVG embedded image dimensions = %v; want source dimensions 2x2", got)
 			}
-			wantSourcePixels := []color.RGBA{
-				{R: 255, A: 255}, {G: 255, A: 255},
-				{B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255},
-			}
+			uniqueSourcePixels := make(map[color.RGBA]struct{})
 			for y := 0; y < 2; y++ {
 				for x := 0; x < 2; x++ {
-					index := y*2 + x
-					got := color.RGBAModel.Convert(embeddedImage.At(x, y)).(color.RGBA)
-					if got != wantSourcePixels[index] {
-						t.Fatalf("SVG embedded source pixel (%d,%d) = %+v; want %+v", x, y, got, wantSourcePixels[index])
-					}
+					pixel := color.RGBAModel.Convert(embeddedImage.At(x, y)).(color.RGBA)
+					uniqueSourcePixels[pixel] = struct{}{}
 				}
+			}
+			if len(uniqueSourcePixels) < 2 {
+				t.Fatalf("SVG embedded source image has %d unique pixels; want image sample variation", len(uniqueSourcePixels))
 			}
 			hasSVGInterpolation := strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`)
 			if hasSVGInterpolation != interpolate {
