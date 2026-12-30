@@ -1,3 +1,11 @@
+## Increment 5527 — assert original text bytes in final PDF output
+
+- [x] Read the latest root `debug.log`: `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages` passed with the restored final-PDF byte assertion (`render` 2.600s, exit 0).
+- [x] Reconcile an outdated comment in the supplementary/ligature integration regression: the vector page content stream is written with `writePDFStreamObject` and no compression filter, not Flate-compressed.
+- [x] Strengthen the supplementary/ligature end-to-end test to assert `<4142> Tj` directly in the final PDF, alongside the existing ToUnicode surrogate-pair and ligature checks.
+- [ ] Run the custom-encoding and supplementary/ligature end-to-end regressions after this latest assertion change; no pass is claimed for the new check.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode)$' -count=1 -timeout=60s`.
+
 ## Increment 5526 — verify encoded text in uncompressed PDF page streams
 
 - [x] Read the latest root `debug.log`: both `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages` and `TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages` passed (`render` 2.207s, exit 0).
