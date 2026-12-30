@@ -6,33 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2070686e5..9d8ebc615  main       -> origin/main
-Updating 2070686e5..9d8ebc615
+   e2ec83260..b17220a13  main       -> origin/main
+Updating e2ec83260..b17220a13
 Fast-forward
  DEVELOPMENT_LOG.md           | 10 ++++++++++
- DEVELOPMENT_PLAN.md          | 10 ++++++++++
+ DEVELOPMENT_PLAN.md          |  9 +++++++++
  DEVELOPMENT_STATUS.md        |  8 ++++++++
- render/devicen_image_test.go | 44 +++++++++++++++++---------------------------
- 4 files changed, 45 insertions(+), 27 deletions(-)
+ render/devicen_image_test.go | 36 +++++++++++++++++++++++++++---------
+ 4 files changed, 54 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends (0.01s)
-    devicen_image_test.go:311: PNG pixels = map[{0 0 0 0}:256]; want map[{0 0 0 0}:192 {0 96 0 255}:32 {0 128 0 255}:32]
---- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths (0.01s)
-    --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths/1-bit (0.00s)
-        devicen_image_test.go:487: opaque pixels = map[]; want map[{0 0 0 255}:2 {0 128 0 255}:3]
-    --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths/2-bit (0.00s)
-        devicen_image_test.go:487: opaque pixels = map[]; want map[{0 0 0 255}:1 {0 43 0 255}:1 {0 85 0 255}:1 {0 128 0 255}:2]
-    --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths/4-bit (0.00s)
-        devicen_image_test.go:487: opaque pixels = map[]; want map[{0 0 0 255}:1 {0 34 0 255}:1 {0 68 0 255}:1 {0 128 0 255}:2]
---- FAIL: TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph (0.00s)
-    devicen_image_test.go:646: parse xref entry 1: newline in input does not match format
---- FAIL: TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages (0.00s)
-    devicen_image_test.go:816: parse xref entry 1: newline in input does not match format
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.194s
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\devicen_image_test.go:663:16: assignment mismatch: 2 variables but parsePDFXRefEntry returns 1 value
+render\devicen_image_test.go:833:16: assignment mismatch: 2 variables but parsePDFXRefEntry returns 1 value
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
 FAIL
 
 ===== exit 1 =====
