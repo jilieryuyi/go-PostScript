@@ -18,7 +18,7 @@ The log does not execute either pending cross-backend render regression from Inc
 
 Added `TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows` in `vm/colorimage_chunky_12bit_eof_test.go`.
 
-The test exercises interleaved 12-bit RGB (`false 3 colorimage`) with a procedure returning exactly one byte per call. It supplies one complete 36-bit RGB scanline, then two bytes of the next scanline, and finally an empty string to signal EOF.
+The test exercises interleaved 12-bit RGB (`false 3 colorimage`) with a procedure returning exactly one byte per call. It supplies one complete 108-bit RGB scanline (three pixels, 14 bytes), then two bytes of the next scanline, and finally an empty string to signal EOF.
 
 It verifies the retained red, green, and blue pixels, transparent incomplete row, image-operation snapshot, and restoration of operand, interpreter execution, and context execution stacks.
 
