@@ -164,7 +164,9 @@ func TestRenderPDFMapsLiberationAliasesToCore14BaseFonts(t *testing.T) {
 		t.Fatalf("PDF page count = %d; want 1", info.Pages)
 	}
 	pdf := output.Bytes()
+	uniqueBaseFonts := make(map[string]struct{}, len(aliases))
 	for i, alias := range aliases {
+		uniqueBaseFonts[alias.base] = struct{}{}
 		font := []byte("/BaseFont /" + alias.base)
 		if !bytes.Contains(pdf, font) {
 			t.Errorf("PDF is missing metric-compatible font resource %q for %q", font, alias.name)
@@ -179,11 +181,11 @@ func TestRenderPDFMapsLiberationAliasesToCore14BaseFonts(t *testing.T) {
 			t.Errorf("PDF ToUnicode CMap is missing mapping %q for %q", mapping, alias.name)
 		}
 	}
-	if count := bytes.Count(pdf, []byte("/Type /Font")); count != len(aliases) {
-		t.Errorf("serialized font object count = %d; want %d", count, len(aliases))
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != len(uniqueBaseFonts) {
+		t.Errorf("serialized font object count = %d; want %d unique Core 14 faces", count, len(uniqueBaseFonts))
 	}
-	if count := bytes.Count(pdf, []byte("begincmap")); count != len(aliases) {
-		t.Errorf("serialized ToUnicode CMap count = %d; want %d", count, len(aliases))
+	if count := bytes.Count(pdf, []byte("begincmap")); count != len(uniqueBaseFonts) {
+		t.Errorf("serialized ToUnicode CMap count = %d; want %d unique Core 14 faces", count, len(uniqueBaseFonts))
 	}
 }
 
