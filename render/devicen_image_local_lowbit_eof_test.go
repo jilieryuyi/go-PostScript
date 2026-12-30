@@ -34,7 +34,8 @@ func TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends(t *testing.
 		{name: "4-bit-near-complete-row", bits: 4, rowBytes: 5, completeRows: 2, partialBytes: 4},
 		{name: "8-bit-near-complete-row", bits: 8, rowBytes: 10, completeRows: 2, partialBytes: 9},
 		{name: "12-bit-near-complete-row", bits: 12, rowBytes: 15, completeRows: 2, partialBytes: 14},
-		{name: "empty-first-chunk", bits: 8, rowBytes: 10, completeRows: 0, partialBytes: 1},	}
+		{name: "empty-first-chunk", bits: 8, rowBytes: 10, completeRows: 0, partialBytes: 1},
+	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
