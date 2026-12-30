@@ -21757,3 +21757,11 @@ Strengthened the existing repeated sequence-only Unicode mapping regression. In 
 The latest root `debug.log` was checked against the pulled revision `8a543a55f`. The 15-alias PDF integration test failed for six CMap source-code assertions because the prior test correction had applied lowercase hex formatting to both the PDF content stream and the ToUnicode CMap. The renderer intentionally emits lowercase content-stream text bytes through `encoding/hex.EncodeToString`, while CMap source codes are uppercase. Updated the test to assert these two representations independently; production code is unchanged. Committed as `586545161c016cbefb7aa7dbe7e7943a1b2224d2`. The focused test remains pending local execution.
 
 **Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5566 full-byte-domain ToUnicode CMap coverage
+
+The latest root `debug.log` confirms the 15-alias Liberation PDF integration test passed after pulling `078aa9367` (`render 2.401s`, exit 0). Reviewed the CMap serializer's one-byte source-code scan and its 100-entry `beginbfchar` chunking. Added a test covering all 256 byte values, exact 100/100/56 block sizes, source-code boundaries `00` and `FF`, supplementary-plane UTF-16 surrogate-pair output, and deterministic serialization. The change is test-only; no production code was changed.
+
+- Test commit: `f10602ed9f59ad2b16f1b9f2c2811c5da8353da9`.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSerializesTheFullByteDomain|TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s`.
