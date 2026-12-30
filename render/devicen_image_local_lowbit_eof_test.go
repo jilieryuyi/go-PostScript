@@ -23,14 +23,19 @@ func TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends(t *testing.
 		bits int
 		rowBytes int
 		completeRows int
+		partialBytes int
 	}{
-		{name: "1-bit", bits: 1, rowBytes: 2, completeRows: 2},
-		{name: "2-bit", bits: 2, rowBytes: 3, completeRows: 2},
-		{name: "4-bit", bits: 4, rowBytes: 5, completeRows: 2},
-		{name: "8-bit", bits: 8, rowBytes: 10, completeRows: 2},
-		{name: "12-bit", bits: 12, rowBytes: 15, completeRows: 2},
-		{name: "empty-first-chunk", bits: 8, rowBytes: 10, completeRows: 0},
-	}
+		{name: "1-bit", bits: 1, rowBytes: 2, completeRows: 2, partialBytes: 1},
+		{name: "2-bit", bits: 2, rowBytes: 3, completeRows: 2, partialBytes: 1},
+		{name: "4-bit", bits: 4, rowBytes: 5, completeRows: 2, partialBytes: 1},
+		{name: "8-bit", bits: 8, rowBytes: 10, completeRows: 2, partialBytes: 1},
+		{name: "12-bit", bits: 12, rowBytes: 15, completeRows: 2, partialBytes: 1},
+		{name: "1-bit-near-complete-row", bits: 1, rowBytes: 2, completeRows: 2, partialBytes: 1},
+		{name: "2-bit-near-complete-row", bits: 2, rowBytes: 3, completeRows: 2, partialBytes: 2},
+		{name: "4-bit-near-complete-row", bits: 4, rowBytes: 5, completeRows: 2, partialBytes: 4},
+		{name: "8-bit-near-complete-row", bits: 8, rowBytes: 10, completeRows: 2, partialBytes: 9},
+		{name: "12-bit-near-complete-row", bits: 12, rowBytes: 15, completeRows: 2, partialBytes: 14},
+		{name: "empty-first-chunk", bits: 8, rowBytes: 10, completeRows: 0, partialBytes: 1},	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -38,7 +43,7 @@ func TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends(t *testing.
 			complete := strings.Repeat("00", test.rowBytes*test.completeRows)
 			source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
-/chunks [ <%s> <ff> ] def
+/chunks [ <%s> <%s> ] def
 /n 0 def
 12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
 dup /BitsPerComponent %d put dup /ImageMatrix [1 0 0 -1 0 %d] put
@@ -48,7 +53,7 @@ dup /DataSource {
   n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
 } put image
 %%%%EOF
-`, width, height, complete, width, height, test.bits, height))
+`, width, height, complete, strings.Repeat("ff", test.partialBytes), width, height, test.bits, height))
 
 			wantPixels := make(map[color.RGBA]int)
 			if opaquePixels := width * test.completeRows; opaquePixels > 0 {
