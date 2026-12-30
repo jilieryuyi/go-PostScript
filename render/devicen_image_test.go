@@ -651,11 +651,12 @@ dup /DataSource {
 	if _, err := fmt.Sscanf(string(pdfBytes[xrefAt:]), "xref\n0 %d", &objectCount); err != nil {
 		t.Fatalf("parse xref object count: %v", err)
 	}
-	headerEndRelative := bytes.IndexByte(pdfBytes[xrefAt:], '\n')
+	subsectionStart := xrefAt + len("xref\n")
+	headerEndRelative := bytes.IndexByte(pdfBytes[subsectionStart:], '\n')
 	if headerEndRelative < 0 {
 		t.Fatal("PDF xref subsection header is truncated")
 	}
-	entryAt := xrefAt + headerEndRelative + 1
+	entryAt := subsectionStart + headerEndRelative + 1
 	type imageObject struct {
 		number int
 		dict   []byte
@@ -825,11 +826,12 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 	if _, err := fmt.Sscanf(string(pdfBytes[xrefAt:]), "xref\n0 %d", &objectCount); err != nil {
 		t.Fatalf("parse xref object count: %v", err)
 	}
-	headerEnd := bytes.IndexByte(pdfBytes[xrefAt:], '\n')
+	subsectionStart := xrefAt + len("xref\n")
+	headerEnd := bytes.IndexByte(pdfBytes[subsectionStart:], '\n')
 	if headerEnd < 0 {
 		t.Fatal("PDF xref subsection header is truncated")
 	}
-	entryAt := xrefAt + headerEnd + 1
+	entryAt := subsectionStart + headerEnd + 1
 	objects := make(map[int]parsedObject, objectCount)
 	for number := 1; number < objectCount; number++ {
 		if entryAt+20 > len(pdfBytes) {
