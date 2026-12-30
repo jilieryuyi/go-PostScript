@@ -9958,3 +9958,54 @@ func TestImageDictionaryRejectsInaccessibleDeviceNTintTransform(t *testing.T) {
 		t.Fatalf("image operations = %d; want 0 for inaccessible TintTransform", got)
 	}
 }
+
+func TestImageDictionaryAcceptsExecuteOnlyTintTransforms(t *testing.T) {
+	tests := []struct {
+		name, source string
+	}{
+		{
+			name: "Separation",
+			source: `/tint { dup dup } def /restrictedTint tint executeonly def
+				8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+				dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
+				dup /ColorSpace [/Separation /Orange /DeviceRGB restrictedTint] put
+				dup /DataSource <80> put image`,
+		},
+		{
+			name: "DeviceN",
+			source: `[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+				/tint { exch pop 0 exch 0 } def /restrictedTint tint executeonly def
+				8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+				dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
+				dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB restrictedTint] put
+				dup /DataSource <80c0> put image`,
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute image with execute-only TintTransform: %v", err)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack depth = %d; want 0", got)
+			}
+			if got := len(state.ImageOperations()); got != 1 {
+				t.Fatalf("image operations = %d; want 1", got)
+			}
+		})
+	}
+}
