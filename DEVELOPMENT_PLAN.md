@@ -1,3 +1,11 @@
+## Increment — verify planar 12-bit EOF truncation for every component position
+
+- [x] Confirm the preceding `debug.log` records successful Increment 5443–5445 VM/render validations on `main`.
+- [x] Add a table-driven VM regression where red, green, or blue independently becomes the shortest procedure-backed 12-bit plane.
+- [x] Assert only the common first row is painted, per-channel sample mapping is retained, and operand/interpreter/context execution stacks are restored.
+- [ ] Run the focused regression on the local Go 1.26 checkout.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent$' -count=1 -timeout=60s`.
+
 ## Increment — verify nested all-procedure planar EOF through the established test selector
 
 - [x] Inspect root `debug.log`; checkout fast-forwarded to `6777106db99d0be30df287ebc17c00a574c8b3f6`.
@@ -32911,10 +32919,5 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Validate the strengthened regression locally.
 - **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment$' -count=1 -timeout=60s`.
 
-## Increment — verify planar 12-bit EOF truncation for every component position
 
-- [x] Confirm the preceding `debug.log` records successful Increment 5443–5445 VM/render validations on `main`.
-- [x] Add a table-driven VM regression where red, green, or blue independently becomes the shortest procedure-backed 12-bit plane.
-- [x] Assert only the common first row is painted, per-channel sample mapping is retained, and operand/interpreter/context execution stacks are restored.
-- [ ] Run the focused regression on the local Go 1.26 checkout.
-- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent$' -count=1 -timeout=60s`.
+
