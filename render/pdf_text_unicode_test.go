@@ -435,8 +435,8 @@ CustomFont 12 scalefont setfont
 		[]byte("<41> Tj"),
 		[]byte("<42> Tj"),
 	} {
-		if !bytes.Contains(pdf, operation) {
-			t.Errorf("PDF page content is missing original Encoding byte operation %q", operation)
+		if count := bytes.Count(pdf, operation); count != 1 {
+			t.Errorf("PDF page content contains original Encoding byte operation %q %d times; want 1", operation, count)
 		}
 	}
 	var encoding [256]string

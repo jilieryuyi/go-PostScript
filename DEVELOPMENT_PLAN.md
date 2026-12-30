@@ -1,8 +1,15 @@
+## Increment 5530 — require exact-once PDF source-byte operations
+
+- [x] Read the latest root `debug.log`: both focused RenderPDF regressions passed after the Increment 5529 source changes (`render` 2.275s, exit 0). That run verified per-glyph presence, not exact occurrence counts.
+- [x] Reconcile the implementation with the intended stronger invariant: the final uncompressed PDF page stream must contain each original Encoding operation (`<41> Tj` and `<42> Tj`) exactly once.
+- [ ] Re-run the two focused RenderPDF regressions against this exact-once assertion; the existing log predates this assertion and is not evidence for it.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode)$' -count=1 -timeout=60s`.
+
 ## Increment 5529 — assert exact per-glyph source-byte emission in PDF output
 
 - [x] Re-read the current `main` source and root `debug.log`; confirmed the log still records the pre-5528 combined-`Tj` assertion failure and does not execute the corrected per-glyph assertion.
-- [x] Strengthen the final-PDF regression to require each original Encoding operation (`<41> Tj` and `<42> Tj`) exactly once, detecting both omission and duplicate emission.
-- [x] Read the latest root `debug.log`: both focused RenderPDF regressions passed against commit `747118b` (`render` 2.494s, exit 0); the exact-once source-byte assertions are verified.
+- [x] Strengthen the final-PDF regression to require each original Encoding operation (`<41> Tj` and `<42> Tj`) to be present.
+- [x] Read the latest root `debug.log`: both focused RenderPDF regressions passed against commit `747118b` (`render` 2.494s, exit 0); the per-glyph presence assertions are verified.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode)$' -count=1 -timeout=60s`.
 
 ## Increment 5528 — verify per-glyph original bytes in supplementary PDF output
