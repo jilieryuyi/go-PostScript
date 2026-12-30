@@ -21750,3 +21750,10 @@ The sequence-only normalization coverage is now verified for mixed multi-page in
 Strengthened the existing repeated sequence-only Unicode mapping regression. In addition to checking that the shared CMap contains the `fi` mapping once and both page resources receive normalized mappings, the test now checks that only one Helvetica font object is serialized and both page-local `/F1` references resolve to that same indirect object. This closes an object-identity gap in the earlier CMap-only assertion. The change is committed as `dcbff2230c423c09af31c0d6decfa66b404fb012`; runtime validation is pending.
 
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## Increment 5565 — separate PDF text-stream and ToUnicode hex casing
+
+The latest root `debug.log` was checked against the pulled revision `8a543a55f`. The 15-alias PDF integration test failed for six CMap source-code assertions because the prior test correction had applied lowercase hex formatting to both the PDF content stream and the ToUnicode CMap. The renderer intentionally emits lowercase content-stream text bytes through `encoding/hex.EncodeToString`, while CMap source codes are uppercase. Updated the test to assert these two representations independently; production code is unchanged. Committed as `586545161c016cbefb7aa7dbe7e7943a1b2224d2`. The focused test remains pending local execution.
+
+**Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
