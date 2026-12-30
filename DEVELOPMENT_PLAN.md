@@ -34415,3 +34415,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Load the TintTransform procedure object with `/tint load` before applying executeonly/noaccess; do not invoke the procedure while creating its restricted alias.
 - [ ] Rerun both noaccess rejection cases and both executeonly acceptance subtests.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5647 — executable-array TintTransform handling
+
+- [x] Read the latest root debug.log and confirm the fixture repair exposed a runtime object representation mismatch rather than a PostScript setup error.
+- [x] Normalize inline procedures and executable runtime arrays for explicit ImageType 1 Separation/DeviceN TintTransforms.
+- [x] Preserve execute-only access by reading array instructions through the execute-authorized snapshot API; reject noaccess before reading.
+- [ ] Rerun the focused Separation/DeviceN access regression group.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
