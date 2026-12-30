@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9a9e736e3..a3d9ba5a7  main       -> origin/main
-Updating 9a9e736e3..a3d9ba5a7
+   b2f9dd2cf..58d5c8df0  main       -> origin/main
+Updating b2f9dd2cf..58d5c8df0
 Fast-forward
- DEVELOPMENT_LOG.md              |  8 +++++++
- DEVELOPMENT_PLAN.md             |  7 ++++++
- DEVELOPMENT_STATUS.md           |  8 +++++++
- render/pdf_text_unicode_test.go | 47 +++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 70 insertions(+)
+ DEVELOPMENT_LOG.md              |  8 ++++++++
+ DEVELOPMENT_PLAN.md             |  8 ++++++++
+ DEVELOPMENT_STATUS.md           |  8 ++++++++
+ render/pdf_text_unicode_test.go | 45 +++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 69 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.458s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.387s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.101s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.087s
 
 ===== exit 0 =====
