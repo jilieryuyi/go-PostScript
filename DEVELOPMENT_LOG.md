@@ -21796,3 +21796,14 @@ The supplied root `debug.log` shows the renamed empty-sequence-map test compiled
 ## 2026-12-30 — Increment 5581
 
 Added a render-level EPS integration regression for an ImageType 1 image that explicitly declares a DeviceN color space and uses a direct packed 12-bit string DataSource. The test verifies the normalized/quantized green component across PNG and embedded SVG PNG, tolerates JPEG loss, and inspects the exact PDF RGB image stream. This is test-only coverage; no production code changed. The focused local render test is pending.
+
+
+## 2026-12-30 — Increment 5582 explicit ImageType 1 color-space arrays
+
+The latest root `debug.log` still contained only the focused DeviceN VM test group; the four-backend Increment 5581 render regression had not been run. Code inspection found that `operatorImageDictionary` accepted only a single name for `/ColorSpace`, despite PostScript color-space descriptors also being representable as arrays. This rejected the explicit DeviceN array used by the new EPS integration fixture before image decoding.
+
+Updated ImageType 1 dictionary parsing to accept one-name arrays for DeviceGray, DeviceRGB, and DeviceCMYK, plus a full DeviceN descriptor when its ordered colorants, alternate device space, and restricted TintTransform program match the currently selected DeviceN color space. The implementation validates the descriptor without changing the active graphics state. Production fix committed as `1223df337046758240d2529fa4d06526bee47f67`.
+
+The focused cross-backend render regression has not yet been run against this fix; runtime validation remains pending.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
