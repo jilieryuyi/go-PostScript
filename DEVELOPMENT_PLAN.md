@@ -33057,3 +33057,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Correct the fixture to `[1 0 0 -1 0 2]`, matching the established full-page 12-bit multi-row test geometry. No production decoder change made.
 - [ ] Re-run the multi-row DeviceN test and adjacent odd-component/CMYK cases.
 - **Next:** `go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## Increment 5472 — multi-row DeviceN validation complete; extend /None and PDF mask coverage
+
+- [x] Read the latest root `debug.log` and verify all four Increment 5471 follow-up tests passed (`render 2.144s`, exit 0).
+- [x] Confirm multi-row DeviceN output, odd-component 12-bit row EOF, CMYK alternate conversion, and CMYK procedure partial-row EOF are green on the corrected fixture.
+- [ ] Validate mixed `/None` packed DeviceN decoding at 8-bit and 1/2/4-bit depths, PDF soft-mask object graph generation, and soft-mask sharing across pages.
+- **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
