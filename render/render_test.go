@@ -17064,10 +17064,25 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 			ToUnicodeObjectNumber: 72,
 		},
 	}
-	pages := []pdfVectorPage{{
-		content: []byte("BT /F1 12 Tf <41> Tj /F2 10 Tf <41> Tj ET\n"),
-		fonts: fonts,
-	}}
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <41> Tj /F2 10 Tf <41> Tj ET\n"),
+			fonts: fonts,
+		},
+		{
+			// The same Helvetica resource on a second page contributes a
+			// disjoint mapping. Cross-page normalization must not write the
+			// merged mapping back into either caller-owned page map.
+			content: []byte("BT /F1 12 Tf <43> Tj ET\n"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica", Encoding: encoding, EncodingSet: true,
+					ToUnicodeMap: map[byte]rune{67: 'C'},
+					ToUnicodeSequences: map[byte][]rune{67: {'C'}},
+				},
+			},
+		},
+	}
 
 	cloneFontMap := func(source map[string]pdfFontResource) map[string]pdfFontResource {
 		cloned := make(map[string]pdfFontResource, len(source))
@@ -17091,8 +17106,10 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 	}
 	beforeFonts := cloneFontMap(fonts)
 	beforePages := append([]pdfVectorPage(nil), pages...)
-	beforePages[0].content = append([]byte(nil), pages[0].content...)
-	beforePages[0].fonts = cloneFontMap(pages[0].fonts)
+	for pageIndex := range beforePages {
+		beforePages[pageIndex].content = append([]byte(nil), pages[pageIndex].content...)
+		beforePages[pageIndex].fonts = cloneFontMap(pages[pageIndex].fonts)
+	}
 
 	toUnicodeData := &toUnicode[0]
 	sequenceData := &fonts["F1"].ToUnicodeSequences[66][0]
