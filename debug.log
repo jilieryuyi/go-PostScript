@@ -6,18 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8ebac9dc3..8a5564ad0  main       -> origin/main
-Updating 8ebac9dc3..8a5564ad0
+   22a9aa983..143659afb  main       -> origin/main
+Updating 22a9aa983..143659afb
 Fast-forward
- DEVELOPMENT_LOG.md           | 11 +++++++
- DEVELOPMENT_PLAN.md          |  7 ++++
- DEVELOPMENT_STATUS.md        |  9 ++++++
- render/devicen_image_test.go | 76 ++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 103 insertions(+)
+ DEVELOPMENT_LOG.md                        |  10 +++
+ DEVELOPMENT_PLAN.md                       |  11 +++
+ DEVELOPMENT_STATUS.md                     |  11 +++
+ render/devicen_image_local_stream_test.go | 125 ++++++++++++++++++++++++++++++
+ 4 files changed, 157 insertions(+)
+ create mode 100644 render/devicen_image_local_stream_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.253s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s =====
+--- FAIL: TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends (0.01s)
+    devicen_image_local_stream_test.go:64: PNG DeviceN pixels = map[{0 0 0 0}:3 {0 0 0 255}:1]; want map[{0 0 0 255}:2 {0 64 0 255}:1 {0 128 0 255}:1]
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.127s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
