@@ -620,3 +620,95 @@ dup /DataSource <0055aaff> put image
 		t.Fatal("Separation JPEG raster output is identical with /Interpolate false and true")
 	}
 }
+
+
+// TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends
+// verifies that interpolation is preserved when the image bytes are delivered
+// by a PostScript data-source procedure rather than a direct string.
+func TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends(t *testing.T) {
+	var pngPixels [2][]color.RGBA
+	var jpegPixels [2][]color.RGBA
+	for mode, interpolate := range []bool{false, true} {
+		name, flag := "nearest", "false"
+		if interpolate {
+			name, flag = "interpolated", "true"
+		}
+		t.Run(name, func(t *testing.T) {
+			source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 4 4
+12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 4] put
+dup /ColorSpace [/Separation /Orange /DeviceRGB { dup 0 0 3 -1 roll }] put
+dup /Decode [0 1] put dup /Interpolate ` + flag + ` put
+dup /DataSource { <0055aaff> } put image
+%%EOF
+`)
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG procedure-backed Separation: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			if got := decodedPNG.Bounds().Size(); got != (image.Point{X: 4, Y: 4}) {
+				t.Fatalf("PNG dimensions = %v; want 4x4", got)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					pngPixels[mode] = append(pngPixels[mode], color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA))
+				}
+			}
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+				t.Fatalf("RenderJPEG procedure-backed Separation: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					jpegPixels[mode] = append(jpegPixels[mode], color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA))
+				}
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG procedure-backed Separation: %v", err)
+			}
+			if got := strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`); got != interpolate {
+				t.Fatalf("SVG interpolation hint present = %v; want %v", got, interpolate)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF procedure-backed Separation: %v", err)
+			}
+			if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+				t.Fatal("PDF has invalid header")
+			}
+			if got := bytes.Contains(pdfOutput.Bytes(), []byte("/Interpolate true")); got != interpolate {
+				t.Fatalf("PDF /Interpolate true present = %v; want %v", got, interpolate)
+			}
+		})
+	}
+
+	countDifferent := func(left, right []color.RGBA) int {
+		different := 0
+		for index := range left {
+			if left[index] != right[index] {
+				different++
+			}
+		}
+		return different
+	}
+	if different := countDifferent(pngPixels[0], pngPixels[1]); different == 0 {
+		t.Fatal("procedure-backed Separation PNG output is identical with /Interpolate false and true")
+	}
+	if different := countDifferent(jpegPixels[0], jpegPixels[1]); different == 0 {
+		t.Fatal("procedure-backed Separation JPEG output is identical with /Interpolate false and true")
+	}
+}
