@@ -4632,3 +4632,10 @@
 - Corrected the test expectation to 191. Production decoding was not changed because the observed value follows the implemented normalization and 8-bit quantization path.
 - The focused test group awaits rerun.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+## 2026-12-30 — Increment 5581
+
+- Added cross-backend integration coverage for explicit ImageType 1 `/ColorSpace /DeviceN` with a direct packed 12-bit string DataSource.
+- The regression asserts green=191 in PNG and embedded SVG PNG, checks a lossy-tolerant JPEG result, and checks exact `[0 191 0]` PDF RGB samples.
+- Test-only increment; production code unchanged. Focused local validation is pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
