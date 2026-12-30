@@ -1,3 +1,14 @@
+## Increment 5655 — chunked image-local DeviceN 12-bit decoding
+
+- [x] Add a self-contained ImageType 1 DeviceN EPS fixture without a preceding graphics-state `setcolorspace`.
+- [x] Exercise a procedure DataSource that returns irregular byte chunks, including a chunk boundary inside a packed 12-bit sample row and across the scanline boundary.
+- [x] Use a non-default per-colorant Decode interval and verify PNG pixels, JPEG color output, SVG's embedded PNG pixels, and the PDF DeviceRGB image stream.
+- [ ] Run the focused render regression locally.
+- **Status: TEST ADDED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5653 — image-local DeviceN None semantics
 
 The latest root `debug.log` confirms the previous focused VM group passed (`vm 1.493s`, exit 0). Fixed image-local all-`/None` descriptors being coupled to the active graphics-state suppression flag. Added VM cases for all-`/None`, repeated `/None`, and mixed `/None` tint-position behavior; corrected the three-component test fixture to supply the full sample row. Validation of the current fix is pending.
