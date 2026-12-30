@@ -1,10 +1,15 @@
+## 2026-12-31 — Increment 5606
+
+- Added an EPS ImageType 1 DeviceRGB regression with all three direct string planes containing one trailing byte beyond the packed image payload.
+- The test checks exact PNG/SVG pixels and PDF RGB samples, plus successful JPEG encoding and dimensions.
+- **Validation pending.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5605
 
-- The root `debug.log` confirms the original shortest-string rendering assumption was invalid: ImageType 1 `/MultipleDataSources true` rejects any direct component string shorter than the complete packed plane with `rangecheck`.
-- Reworked the regression to verify that red, green, and blue each independently trigger this validation error across PNG, JPEG, SVG, and PDF entry points.
-- The previous run's three failures all occurred at the intended VM validation boundary; no partial image should be rendered from an undersized direct string.
-- **Validation pending** for the corrected rejection regression.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
+- The latest root `debug.log` ran the obsolete test name `TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends`; Go reported `[no tests to run]` and exit 0. This does not validate the corrected test.
+- Corrected regression now asserts that red, green, or blue short direct string planes are rejected by PNG, JPEG, SVG, and PDF entry points.
+- **Validation pending; do not treat the no-tests-run result as a pass.**
 
 ## 2026-12-31 — Increment 5604
 
