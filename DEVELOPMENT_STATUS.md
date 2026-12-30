@@ -1853,3 +1853,11 @@
 - [x] The test verifies distinct color-image object references and one shared soft-mask reference across pages.
 - [ ] Interpolation digest and multi-page interpolation tests remain pending; no pass is inferred.
 - **Next:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+## Increment 5490 — soft-mask geometry isolation coverage
+
+- [x] Latest `debug.log` confirms the equal-dimension soft-mask reuse regression passes (`render 0.096s`, exit 0); interpolation tests remain absent.
+- [x] Added a multi-page serializer regression proving equal alpha bytes do not cause soft-mask reuse across different image dimensions.
+- [ ] Run the geometry test and both interpolation regressions; runtime validation is pending.
+- **Next:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
