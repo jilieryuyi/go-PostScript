@@ -1,10 +1,18 @@
+## 2026-12-31 — Increment 5604
+
+- Added a cross-backend ImageType 1 DeviceRGB regression with three subtests, making red, green, and blue each the shortest procedure-backed plane in turn.
+- The shortest plane is delivered as two one-byte chunks, ending after exactly one complete scanline; the other planes provide the full image using irregular chunk boundaries.
+- Assert exact PNG/SVG pixels and transparency, JPEG white-background compositing, PDF RGB samples, and PDF soft-mask alpha.
+- **Validation pending** on the exact `main` revision.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5603
 
 - Added a DeviceRGB ImageType 1 `/MultipleDataSources true` regression with independent procedure sources returning two, one, and three complete 8-bit scanlines.
 - The renderer must retain only the single row available from all three planes; the remaining rows must be transparent in raster/SVG and zero-filled with zero soft-mask alpha in PDF.
 - The test checks exact PNG/SVG pixels, JPEG white-background compositing, PDF RGB samples, and PDF SMask.
-- **Validation pending** on the exact `main` revision.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s`.
+- The latest root `debug.log` confirms the focused test passed (`render` 2.445s, exit 0).
+- **Status: COMPLETED / VERIFIED.**
 
 ## 2026-12-31 — Increment 5602
 
