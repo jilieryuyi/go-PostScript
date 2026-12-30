@@ -13,7 +13,7 @@ import (
 )
 
 // TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows
-// verifies byte-at-a-time chunky RGB samples retain a complete row and discard
+// verifies byte-at-a-time chunky RGB samples retain a complete 108-bit RGB row and discard
 // a partial following row when the procedure explicitly signals EOF.
 func TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows(t *testing.T) {
 	const width, height = 3, 2
