@@ -1,3 +1,13 @@
+## Increment 5550 — separate font Encoding identity from reusable ToUnicode CMaps
+
+- [x] Re-read the repository-root `debug.log`: it still contains the pre-fix failure from commit `aac060d`; it does not contain results for Increment 5549's corrected regressions.
+- [x] Confirm the root directory currently exposes only `debug.log`; no newer `debug*.log` result is available in the repository.
+- [x] Review font serialization and CMap interning: the complete font dictionary key includes the Encoding vector, while ToUnicode streams are independently deduplicated by payload.
+- [x] Add a regression with two Helvetica resources whose custom Encoding vectors differ only at an unused code, while their actual glyph and ToUnicode mappings are identical.
+- [x] Assert that the font dictionaries and page references remain distinct, both Encoding Differences arrays are preserved, and the identical ToUnicode CMap object and mapping are shared once.
+- [ ] Run the three corrected sequence-only immutability regressions together with the new Encoding/CMap independence regression; no pass is claimed for Increments 5549–5550.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode)$' -count=1 -timeout=60s`.
+
 ## Increment 5549 — align sequence-only PDF regressions with caller-resource immutability
 
 - [x] Read the latest root `debug.log`: the identical sequence-only mapping regression failed because it expected PDF normalization to write a synthesized scalar map back into the caller's page font resources.
