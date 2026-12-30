@@ -20942,3 +20942,13 @@ The initial inventory note overstated the object package production-file count. 
 - Read root `debug.log` (blob SHA `c65024256b23944e4a7409ae4dc1d71d2f3fd212`). The four focused tests selected after Increment 5471 all passed on the corrected checkout (`render 2.144s`, exit 0): multi-row DeviceN decode, odd-component row EOF, DeviceN CMYK alternate decode, and CMYK procedure partial-row EOF.
 - The corrected DeviceN fixture matrix `[1 0 0 -1 0 2]` is therefore locally verified across the selected PNG/JPEG/SVG/PDF assertions. No production decoder change was necessary for this failure.
 - **Next:** exercise mixed `/None` DeviceN packed decoding at 8-bit and low bit depths, PDF soft-mask object graph construction, and cross-page soft-mask sharing with `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5473 repair /None fixture geometry and PDF regression harness
+
+- Read root `debug.log` (blob SHA `919e117cc803aa4cd9205c8075004501cdffba50`). All four selected regressions failed: both `/None` pixel tests rendered no opaque pixels; the PDF object-graph test's xref parser rejected a fixed-width entry; the cross-page sharing fixture failed PostScript parsing with an unterminated composite.
+- The two 16x16 `/None` fixtures used an image matrix with unit scale instead of mapping the complete 16x16 sample grid to the 16x16 page. The 5x16 low-bit fixture had the same geometry defect. Corrected their matrices to `[width 0 0 -height 0 height]`.
+- Rebuilt the cross-page sharing fixture's data source using a PostScript array of complete-row chunks plus the partial chunk, followed by explicit empty-string EOF. This removes the fragile nested conditional construction. Its image matrix now maps the 2x3 image over its full page-local bounds.
+- Updated both PDF xref test parsers to trim fixed-width line padding before scanning fields. These are test-harness/fixture corrections; no production code changed.
+- Commits: `fa5329eb` (initial fixture/test parser correction), `3cc45caf` (full image-grid transforms), `bdd73ca0` (sharing procedure and line endings).
+- **Validation pending:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`. Do not infer `/None` decoder or PDF mask correctness until the corrected tests execute.
