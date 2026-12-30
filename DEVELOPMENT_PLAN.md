@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5469 PDF DeviceN assertions honor soft masks
+
+- Read root `debug.log`: the corrected packed DeviceN low-bit regression executed, but all 1-, 2-, and 4-bit subtests failed at the PDF green-sample count. Each RGB stream included 76–77 zero-valued samples from transparent pixels, while the assertion counted them as visible image colors.
+- Updated the PDF assertion to require one RGB image stream of exactly width × height × 3 samples, decode the soft mask first, and count RGB colors only at fully opaque pixel positions. The existing mask assertions still verify exactly one opaque row and transparent remaining rows.
+- This is a test assertion correction; the log does not establish a PDF renderer defect or a successful rerun.
+- Test-only commit: `22a83dfc7c02cdb6234eb320eb26241cd3368980`.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5468 packed DeviceN low-bit fixture correction
 
 - Read the current root `debug.log`: it contains only a passing chunky RGB 12-bit cross-backend test; it does not execute either packed DeviceN low-bit regression.
