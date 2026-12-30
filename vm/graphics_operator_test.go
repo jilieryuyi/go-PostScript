@@ -9369,6 +9369,9 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 			if got := len(state.ImageOperations()); got != 0 {
 				t.Fatalf("invalid image dictionary recorded %d image operations; want 0", got)
 			}
+			if got := ctx.OperandStack.Len(); got != 1 {
+				t.Fatalf("operand stack depth after rejected image dictionary = %d; want original dictionary preserved (1)", got)
+			}
 		})
 	}
 }
