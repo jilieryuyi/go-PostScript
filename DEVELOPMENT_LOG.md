@@ -20935,3 +20935,10 @@ The initial inventory note overstated the object package production-file count. 
 - Test fixture commit: `291df57f5aa54ed453aa7f3e1c880500895cbf02`.
 - **Validation pending:** rerun the four focused DeviceN/CMYK cases against the corrected fixture. No pass is claimed for the corrected multi-row test.
 - **Next:** `go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5472 validate DeviceN row and CMYK regressions
+
+- Read root `debug.log` (blob SHA `c65024256b23944e4a7409ae4dc1d71d2f3fd212`). The four focused tests selected after Increment 5471 all passed on the corrected checkout (`render 2.144s`, exit 0): multi-row DeviceN decode, odd-component row EOF, DeviceN CMYK alternate decode, and CMYK procedure partial-row EOF.
+- The corrected DeviceN fixture matrix `[1 0 0 -1 0 2]` is therefore locally verified across the selected PNG/JPEG/SVG/PDF assertions. No production decoder change was necessary for this failure.
+- **Next:** exercise mixed `/None` DeviceN packed decoding at 8-bit and low bit depths, PDF soft-mask object graph construction, and cross-page soft-mask sharing with `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
