@@ -1,3 +1,11 @@
+## 2026-12-30 — planar 12-bit EOF coverage extended to every component position
+
+- [x] Reviewed root `debug.log`: `main` advanced to `e17ecfd7779be4b8c72831ef7db0ee0ffd03d3e9`; the mixed-source partial-row and procedure row-alignment VM regressions passed (0.459s and 1.156s).
+- [x] Added `TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent` for red-, green-, and blue-shortest procedure-backed planes.
+- [x] The regression checks component-specific pixel values, transparent rows beyond the common complete-row count, image snapshots, and execution-stack cleanup.
+- [ ] Local Go 1.26 execution is pending; no test pass is claimed for this new regression.
+- **Focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — planar 12-bit all-procedure EOF subtest verified
 
 - [x] Read the only root `debug.log`; local checkout fast-forwarded to `6777106db99d0be30df287ebc17c00a574c8b3f6`.
@@ -1538,10 +1546,5 @@
 - [ ] Run the strengthened focused VM regression on the local checkout.
 - **Next focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment$' -count=1 -timeout=60s`.
 
-## 2026-12-30 — planar 12-bit EOF coverage extended to every component position
 
-- [x] Reviewed root `debug.log`: `main` advanced to `e17ecfd7779be4b8c72831ef7db0ee0ffd03d3e9`; the mixed-source partial-row and procedure row-alignment VM regressions passed (0.459s and 1.156s).
-- [x] Added `TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent` for red-, green-, and blue-shortest procedure-backed planes.
-- [x] The regression checks component-specific pixel values, transparent rows beyond the common complete-row count, image snapshots, and execution-stack cleanup.
-- [ ] Local Go 1.26 execution is pending; no test pass is claimed for this new regression.
-- **Focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent$' -count=1 -timeout=60s`.
+
