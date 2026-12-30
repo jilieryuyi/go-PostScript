@@ -1,10 +1,15 @@
+## Increment 5584 — reject malformed explicit DeviceN descriptors
+
+- [x] Extended ImageType 1 VM negative coverage to reject non-name colorants, non-name alternate spaces, non-procedure TintTransform values, and incorrect DeviceN descriptor arity.
+- [ ] Run the focused descriptor-validation regression locally.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+
 ## Increment 5583 — bound and validate explicit DeviceN image descriptors
 
 - [x] Confirmed Increment 5582's cross-backend EPS regression passes again (`render` 3.382s, exit 0).
 - [x] Added a 256-instruction limit for explicit ImageType 1 DeviceN TintTransform descriptors.
 - [x] Added negative VM cases for colorant-order, alternate-space, TintTransform, unsupported-operator, and oversized-procedure validation.
-- [ ] Run the focused VM negative-test group; latest debug.log did not execute it.
-- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+- [x] Focused VM negative-test group passed locally in 1.577s (exit 0).
 
 ## Increment 5582 — accept explicit ImageType 1 color-space arrays
 
