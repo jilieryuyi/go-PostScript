@@ -460,3 +460,60 @@ CustomFont 12 scalefont setfont
 		t.Errorf("serialized ToUnicode CMap count = %d; want 1", count)
 	}
 }
+
+
+// TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages
+// verifies that a page-local custom Encoding does not collide with the
+// implicit StandardEncoding resource for the same base font on another page.
+func TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 100 50
+/CustomEncoding StandardEncoding 256 array copy def
+CustomEncoding 65 /B put
+/CustomFont /Helvetica findfont dup length dict begin
+{1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding CustomEncoding def
+currentdict end def
+CustomFont 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+/Helvetica findfont 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF custom and default Encoding pages: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+
+	pdf := output.Bytes()
+	for _, mapping := range [][]byte{
+		[]byte("<41> <0042>"),
+		[]byte("<41> <0041>"),
+	} {
+		if count := bytes.Count(pdf, mapping); count != 1 {
+			t.Errorf("page-specific ToUnicode mapping %q occurs %d times; want exactly one", mapping, count)
+		}
+	}
+	if count := bytes.Count(pdf, []byte("<41> Tj")); count != 2 {
+		t.Errorf("PDF text operation count for source byte 0x41 = %d; want 2", count)
+	}
+	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 2 {
+		t.Errorf("serialized Helvetica font dictionaries = %d; want separate custom/default resources", count)
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 2 {
+		t.Errorf("serialized font object count = %d; want 2", count)
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 2 {
+		t.Errorf("serialized ToUnicode CMap count = %d; want 2", count)
+	}
+	if count := bytes.Count(pdf, []byte("/Differences")); count != 1 {
+		t.Errorf("custom Encoding Differences count = %d; want 1", count)
+	}
+}
