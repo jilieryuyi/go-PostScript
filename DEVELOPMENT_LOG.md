@@ -22139,3 +22139,13 @@ The latest root `debug.log` reports failures in both noaccess regressions and bo
 Corrected the fixtures to use `/tint load` before applying `noaccess` or `executeonly`, so the alias refers to the procedure object itself and the access restriction is applied without executing its body. This is a test-only correction; no production code changed. The focused VM test group has not yet been rerun.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5647: accept executable-array TintTransforms
+
+The latest root `debug.log` records the Increment 5646 focused VM group after the fixture correction. All four test paths fail with `TintTransform must be a procedure`: both noaccess cases fail to classify the restricted object as `invalidaccess`, and both executeonly cases are rejected as the wrong type. The runtime object stored/retrieved from the dictionary is an executable `ArrayKind`, not an inline `ProcedureKind`.
+
+Added `imageTintTransformProcedure` and routed both explicit Separation and DeviceN ImageType 1 parsing through it. It accepts inline procedures and executable runtime arrays, checks `NoAccess` before reading, and uses `ExecutableValues` for execute-only arrays. Non-executable arrays remain rejected. No arbitrary array acceptance was added.
+
+The implementation is committed, but the focused local VM group has not yet been rerun against this fix.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
