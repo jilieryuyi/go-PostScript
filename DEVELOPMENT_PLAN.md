@@ -1,11 +1,10 @@
-## 2026-12-31 — Increment 5662: clip DeviceN image Decode tint values
+## 2026-12-31 — Increment 5662 verified; next numerical edge under review
 
-- [x] Read the latest root `debug.log`; Increment 5661 packed row-boundary EOF matrix passed (`render 2.376s`, exit 0).
-- [x] Align ImageType 1 DeviceN Decode handling with DeviceGray/RGB/CMYK: reject non-finite arithmetic results and clamp finite tint values to [0,1].
-- [x] Add a focused image-local DeviceN EPS regression with Decode endpoints outside the tint range; assert PNG, SVG embedded PNG, PDF samples, and JPEG color direction.
-- [ ] Run the focused cross-backend regression locally.
-- **Status:** CODE + TEST ADDED / LOCAL VALIDATION PENDING.
-- **Next:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Read root `debug.log`; `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed (`render 2.161s`, exit 0).
+- [x] Verify finite out-of-range DeviceN Decode values are clipped before TintTransform evaluation across PNG, JPEG, SVG, and PDF.
+- [x] Mark Increment 5662 verified.
+- [ ] Investigate stable interpolation for finite Decode endpoints whose subtraction overflows (especially opposite-sign extreme values) in the shared image sample decoder.
+- **Next review target:** `graphics/state.go` image Decode interpolation and its focused graphics/render regression.
 
 ---
 
