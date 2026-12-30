@@ -124,6 +124,39 @@ dup /Decode [1 0 1 0 1 0] put dup /DataSource <%x> put image
 	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
 }
 
+// TestRenderEPSImageType1ChunkyColorImage12BitProcedureChunksReverseDecodeAcrossBackends
+// verifies that a reversed per-component Decode array survives asynchronous
+// procedure-source continuation and irregular packed-data chunk boundaries.
+func TestRenderEPSImageType1ChunkyColorImage12BitProcedureChunksReverseDecodeAcrossBackends(t *testing.T) {
+	const width, height = 3, 2
+	packed, sourcePixels := makeImageType1Chunky12BitPaddingFixture()
+	want := make([]color.RGBA, len(sourcePixels))
+	for i, pixel := range sourcePixels {
+		want[i] = color.RGBA{R: 255 - pixel.R, G: 255 - pixel.G, B: 255 - pixel.B, A: 255}
+	}
+	chunkSizes := []int{1, 4, 2, 5, 3, 1, 2}
+	chunks := make([]string, 0, len(chunkSizes)+2)
+	for offset, index := 0, 0; offset < len(packed); index++ {
+		size := chunkSizes[index%len(chunkSizes)]
+		if size > len(packed)-offset {
+			size = len(packed) - offset
+		}
+		chunks = append(chunks, fmt.Sprintf("<%x>", packed[offset:offset+size]))
+		offset += size
+	}
+	eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+/chunks [ %s ] def /chunkIndex 0 def
+/nextChunk { chunks chunkIndex get /chunkIndex chunkIndex 1 add def } def
+12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources false put
+dup /Decode [1 0 1 0 1 0] put dup /DataSource { nextChunk } put image
+%%%%EOF
+`, width, height, strings.Join(chunks, " "), width, height, height))
+	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
+}
+
 func assertImageType1Chunky12BitPaddingAcrossBackends(t *testing.T, eps []byte, width, height int, want []color.RGBA) {
 	t.Helper()
 	var pngOutput bytes.Buffer
