@@ -1789,3 +1789,12 @@
 - [x] Added object-dictionary diagnostics to the remaining image-XObject count assertion.
 - [ ] Re-run all four focused tests. The object-graph test still reports only one image XObject; the new diagnostic output is needed to determine whether the missing mask is a parser-classification issue or a production serialization defect.
 - **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — Increment 5482
+
+- [x] Latest debug.log confirms the unfiltered-stream zlib assumption has been corrected; two soft-mask object-count assertions remain.
+- [x] Identified the shared root cause: both test xref readers started object numbering at 1 while their entry cursor still pointed to free object 0. All parsed offsets were shifted by one, as confirmed by object-header bytes disagreeing with the reported number.
+- [x] Updated both readers to skip the free xref entry. This is test-only; production PDF serialization is unchanged.
+- [ ] Re-run the four focused DeviceN `/None` tests; do not mark soft-mask coverage passing until the updated log confirms it.
+- **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
