@@ -8,7 +8,7 @@ The latest root `debug.log` confirms both focused render tests passed after pull
 
 ## Increment 5602 — 8-bit ImageType 1 per-component partial-row EOF
 
-Added a table-driven cross-backend EPS regression for ImageType 1 DeviceRGB `/MultipleDataSources true`. All seven non-empty masks of procedure-backed component planes are covered; each selected procedure returns the first complete 3-byte scanline plus one byte of the second scanline, then EOF. Remaining component planes are direct strings. The test verifies exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB image samples, and PDF soft-mask alpha. Local validation is pending.
+Added a table-driven cross-backend EPS regression for ImageType 1 DeviceRGB `/MultipleDataSources true`. All seven non-empty masks of procedure-backed component planes are covered; each selected procedure returns the first complete 3-byte scanline plus one byte of the second scanline, then EOF. Remaining component planes are direct strings. The test verifies exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB image samples, and PDF soft-mask alpha. The focused test passed (`render` 0.164s, exit 0; root `debug.log`).
 
 ## Increment 5601 — validation result
 
