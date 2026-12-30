@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ab23926c4..b0a862b6c  main       -> origin/main
-Updating ab23926c4..b0a862b6c
+   a9d7ef7cc..f67a2b131  main       -> origin/main
+Updating a9d7ef7cc..f67a2b131
 Fast-forward
- DEVELOPMENT_LOG.md                                 |   4 +
- DEVELOPMENT_PLAN.md                                |  15 ++-
- DEVELOPMENT_STATUS.md                              |   7 ++
- ...ge_planar_12bit_trailing_string_padding_test.go | 121 +++++++++++++++++++++
- 4 files changed, 144 insertions(+), 3 deletions(-)
+ DEVELOPMENT_LOG.md                                 | 16 +++++++
+ DEVELOPMENT_PLAN.md                                | 12 ++++-
+ DEVELOPMENT_STATUS.md                              | 19 ++++++++
+ ...ge_planar_12bit_trailing_string_padding_test.go | 56 ++++++++++++++++++++++
+ 4 files changed, 102 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.216s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.496s
 
 ===== exit 0 =====
