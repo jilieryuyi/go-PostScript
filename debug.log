@@ -6,20 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   75c8d00e2..26a8b3f26  main       -> origin/main
-Updating 75c8d00e2..26a8b3f26
+   cf6a9329e..029becf29  main       -> origin/main
+Updating cf6a9329e..029becf29
 Fast-forward
- DEVELOPMENT_INCREMENT_5656.md                 |  2 +-
- DEVELOPMENT_INCREMENT_5658.md                 |  3 ++-
- DEVELOPMENT_LOG.md                            | 12 ++++++++++
- DEVELOPMENT_PLAN.md                           |  9 ++++++++
- DEVELOPMENT_STATUS.md                         |  6 +++++
- render/devicen_image_local_lowbit_eof_test.go | 33 +++++++++++++++------------
- 6 files changed, 48 insertions(+), 17 deletions(-)
+ DEVELOPMENT_INCREMENT_5658.md                 | 31 ++++++++++++---------------
+ render/devicen_image_local_lowbit_eof_test.go | 25 +++++++++++----------
+ 2 files changed, 28 insertions(+), 28 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.226s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.265s
 
 ===== exit 0 =====
