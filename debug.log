@@ -6,20 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d71d5d791..697b7a7f2  main       -> origin/main
-Updating d71d5d791..697b7a7f2
+   af7898d85..ee8bd7edd  main       -> origin/main
+Updating af7898d85..ee8bd7edd
 Fast-forward
- DEVELOPMENT_LOG.md                 |  9 +++++++++
- DEVELOPMENT_PLAN.md                |  8 ++++++++
- DEVELOPMENT_STATUS.md              |  7 +++++++
- docs/DEVELOPMENT_INCREMENT_5635.md |  8 ++++++++
- graphics/state_test.go             | 12 ++++++++++++
- 5 files changed, 44 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5635.md
+ DEVELOPMENT_LOG.md                     |  8 ++++++++
+ DEVELOPMENT_PLAN.md                    |  9 +++++++++
+ DEVELOPMENT_STATUS.md                  |  4 ++++
+ docs/DEVELOPMENT_INCREMENT_5636.md     |  7 +++++++
+ render/image_type1_interpolate_test.go | 36 +++++++++++++++++++++++++++++++++-
+ 5 files changed, 63 insertions(+), 1 deletion(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5636.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.019s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.052s
 
 ===== exit 0 =====
