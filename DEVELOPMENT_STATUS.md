@@ -1,3 +1,13 @@
+## 2026-12-30 — planar 12-bit EOF before the first complete row
+
+- [x] Read root `debug.log`: local checkout advanced from `f7525f49` to `6f2b6f51`; the VM and render each-component uneven-chunk partial-row regressions both passed (vm 1.511s, render 0.119s, exit 0).
+- [x] Mark both Increment 5447/5448 focused regressions locally verified.
+- [x] Add `TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent` for red-, green-, and blue-shortest procedure planes.
+- [x] Each shortest plane returns one byte (less than the three-byte 12-bit scanline) and then EOF; the other planes supply complete data.
+- [x] Verify transparent surface/snapshot pixels and operand/interpreter/context execution-stack restoration.
+- [ ] New VM regression awaits local execution.
+- **Focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — cross-backend planar 12-bit uneven-chunk EOF matrix
 
 - [x] Add `TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent` for red-, green-, and blue-shortest all-procedure inputs.
