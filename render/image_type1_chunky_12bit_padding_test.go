@@ -12,9 +12,6 @@ import (
 	"testing"
 )
 
-// TestRenderEPSImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends
-// verifies that odd-width chunky 12-bit DeviceRGB ImageType 1 data ignores
-// the four unused low-order bits at the end of each independently aligned row.
 func makeImageType1Chunky12BitPaddingFixture() ([]byte, []color.RGBA) {
 	const width, height, bits = 3, 2, 12
 	const maxSample = (1 << bits) - 1
@@ -95,8 +92,8 @@ dup /ColorSpace /DeviceRGB put dup /MultipleDataSources false put
 dup /DataSource { nextChunk } put image
 %%%%EOF
 `, width, height, strings.Join(chunks, " "), width, height, height))
-	if total := len(packed); total != 18 {
-		t.Fatalf("packed data length = %d; want 18", total)
+	if total := len(packed); total != 28 {
+		t.Fatalf("packed data length = %d; want 28", total)
 	}
 	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
 }
