@@ -6,18 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   eadc49f8f..e64ca940f  main       -> origin/main
-Updating eadc49f8f..e64ca940f
+   6de453549..ccfda336f  main       -> origin/main
+Updating 6de453549..ccfda336f
 Fast-forward
- DEVELOPMENT_LOG.md              |  9 +++++++++
- DEVELOPMENT_PLAN.md             |  9 +++++++++
- DEVELOPMENT_STATUS.md           |  9 +++++++++
- render/pdf_text_unicode_test.go | 25 +++++++++++++++++++++++--
- 4 files changed, 50 insertions(+), 2 deletions(-)
+ DEVELOPMENT_LOG.md              | 21 ++++++++++++++++
+ DEVELOPMENT_PLAN.md             | 21 ++++++++++++++++
+ DEVELOPMENT_STATUS.md           | 21 ++++++++++++++++
+ render/pdf_font_sharing_test.go | 54 +++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 117 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.464s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.473s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.908s
 
 ===== exit 0 =====
