@@ -9394,7 +9394,7 @@ func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeSchedu
 		},
 		{
 			name:       "component string is too short",
-			components: "<> <20> <30>",
+			components: "[<> <20> <30>]",
 			want:       ErrRangeCheck,
 		},
 		{
@@ -9424,7 +9424,7 @@ func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeSchedu
 			source := test.setup + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
 				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
 				"dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put " +
-				"dup /DataSource [" + test.components + "] put image"
+				"dup /DataSource " + test.components + " put image"
 			parsed, err := parser.ParseSource([]byte(source))
 			if err != nil {
 				t.Fatal(err)
