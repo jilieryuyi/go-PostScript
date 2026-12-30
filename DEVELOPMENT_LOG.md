@@ -20908,3 +20908,11 @@ The initial inventory note overstated the object package production-file count. 
 - This verifies the corrected JPEG incomplete-row white-background expectation alongside the cross-backend regression selected by that command; it does not validate the separate DeviceN 12-bit multi-pixel procedure test.
 - DeviceN test `TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends` remains pending.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5469 supplied log recheck and DeviceN test-target correction
+
+- Re-read every root debug*.log; only debug.log exists and its blob SHA is unchanged from the prior review (5295b625df5ef22f1af19277066534c683817968). It still contains only the chunky RGB 12-bit EOF test, passing in render (2.251s, exit 0); it is not a new test result.
+- The prior planned test name TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends does not exist in the current render test sources. Corrected the target to the existing TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends, which covers four procedure chunk-boundary patterns across PNG/JPEG/SVG/PDF, and retain TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends as the separate partial-row EOF regression.
+- No production-code change is justified by this unchanged log. Neither DeviceN regression is claimed as locally passing.
+- Next focused command: go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
