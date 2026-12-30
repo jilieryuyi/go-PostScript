@@ -9288,8 +9288,12 @@ func TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor(t *testing.
 		want error
 	}{
 		{name: "reversed colorants", descriptor: "[/DeviceN [/Blue /Orange] /DeviceRGB { exch pop 0 exch 0 }]", want: ErrRangeCheck},
+		{name: "non-name colorant", descriptor: "[/DeviceN [1 /Blue] /DeviceRGB { exch pop 0 exch 0 }]", want: ErrTypeCheck},
 		{name: "different alternate space", descriptor: "[/DeviceN [/Orange /Blue] /DeviceGray { exch pop 0 }]", want: ErrRangeCheck},
+		{name: "non-name alternate space", descriptor: "[/DeviceN [/Orange /Blue] 42 { exch pop 0 exch 0 }]", want: ErrTypeCheck},
 		{name: "different tint transform", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0.5 }]", want: ErrRangeCheck},
+		{name: "non-procedure tint transform", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB 42]", want: ErrTypeCheck},
+		{name: "wrong descriptor arity", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB]", want: ErrRangeCheck},
 		{name: "unsupported tint operator", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch foo }]", want: ErrRangeCheck},
 		{name: "oversized tint program", descriptor: "[/DeviceN [/Orange /Blue] /DeviceRGB { " + strings.Repeat("1 ", separationTintProcedureStepLimit+1) + " }]", want: ErrExecutionLimit},
 	}
