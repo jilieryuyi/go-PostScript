@@ -3964,3 +3964,11 @@
 - Added `TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts` to exercise a real PostScript `setfont` transition from Helvetica to Times-Roman. It asserts that both font resources, both text-show operations, and two separate ToUnicode CMaps survive PDF serialization.
 - Test-only coverage; no production rendering behavior changed. Neither new interpreter integration test is claimed as passing.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
+
+
+## Increment 5493 — multi-page PostScript PDF font reuse coverage
+
+- [x] Read the latest root `debug.log`: the cross-font ToUnicode sharing test passed (2.387s) and the text-operation mapping accumulation test passed (0.087s); neither prior interpreter-level test was executed.
+- [x] Add `TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages`, exercising one Helvetica font across two real PostScript pages and asserting both page text strings and A/B mappings survive one shared font object and one ToUnicode CMap.
+- [ ] Run all three interpreter-level text integration tests locally; runtime validation is pending.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.

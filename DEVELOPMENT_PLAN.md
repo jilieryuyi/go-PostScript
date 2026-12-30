@@ -33363,3 +33363,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add a focused `RenderPDF` regression for changing PostScript fonts between `show` operations, asserting distinct Type 1 font objects and distinct ToUnicode CMaps.
 - [ ] Run both interpreter-level ToUnicode integration tests locally; runtime validation is pending.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
+
+
+## Increment 5493 — validate PDF text font resources across pages
+
+- [x] Re-read the supplied root `debug.log`; the two lower-level ToUnicode regressions pass, but neither previous `RenderPDF` integration test appears in its test output.
+- [x] Add a two-page PostScript-to-PDF integration test using Helvetica on both pages; require two page text operations, accumulated A/B Unicode mappings, and one shared font/CMap resource.
+- [ ] Run all three interpreter-level tests covering same-font accumulation, distinct fonts, and cross-page reuse.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.

@@ -21241,3 +21241,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts`, which runs a PostScript program that switches from Helvetica to Times-Roman between text-show operations and checks for two serialized Type 1 fonts, two ToUnicode CMaps, and both text operations.
 - Test-only change. Both interpreter-level tests await local execution; no runtime pass is claimed.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5493 multi-page PostScript PDF text font reuse
+
+- Re-read the only root `debug*.log` file, `debug.log`. The latest local checkout fast-forwarded to `58d5c8df0`; the two recorded lower-level ToUnicode tests passed (`render 2.387s` and `render 0.087s`). Neither previous interpreter-level `RenderPDF` integration test was run.
+- Added `TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages`: a real two-page PostScript document uses Helvetica on both pages, and the test checks both emitted text operations, both ToUnicode mappings, exactly one PDF font object, and exactly one CMap stream.
+- Test-only coverage; no production behavior change and no local pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
