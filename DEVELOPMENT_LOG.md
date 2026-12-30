@@ -1,3 +1,19 @@
+## 2026-12-31 — Increment 5640 — Separation ImageType 1 interpolation
+
+Added `TestRenderEPSImageType1SeparationInterpolateAcrossBackends` with a 2x2 Separation ImageType 1 fixture and tint transform to DeviceRGB. The regression checks decoded PNG/JPEG raster differences between interpolation modes, SVG's decoded 2x2 embedded PNG and sample variation, the SVG interpolation hint, and PDF /Interpolate output.
+
+Implementation is committed; local validation is pending.
+
+**Focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationInterpolateAcrossBackends$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5639 verified
+
+The root `debug.log` confirms `go test ./render -run '^TestRenderEPSImageType1DeviceNInterpolateAcrossBackends$' -count=1 -timeout=120s` passed (`render 0.118s`, exit 0). DeviceN PNG/JPEG raster differences, SVG's decoded 2x2 embedded image and sample variation, SVG interpolation hint, and PDF /Interpolate checks all passed.
+
+## 2026-12-31 — Increment 5638 revalidated
+
+The root `debug.log` confirms `go test ./render -run '^TestRenderEPSImageType1CMYKInterpolateAcrossBackends$' -count=1 -timeout=120s` passed again (`render 2.190s`, exit 0).
+
 ## 2026-12-31 — Increment 5636
 
 - Extended the ImageType 1 interpolation integration test to decode JPEG and require /Interpolate true to affect raster pixels.
