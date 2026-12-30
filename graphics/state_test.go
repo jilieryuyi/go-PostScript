@@ -9031,6 +9031,43 @@ func TestResetPaintOperationsPreservesInterpolatedImageGraphicsState(t *testing.
 	if len(after[0].ClipPaths) != 1 { t.Fatalf("redrawn image clip count = %d, want 1", len(after[0].ClipPaths)) }
 }
 
+func TestResetPaintOperationsKeepsPreviouslyReturnedImageSnapshotStable(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	draw := func(samples []byte) {
+		t.Helper()
+		if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, Matrix{A: 0.5, D: 1}, samples, nil, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	draw([]byte{0x20, 0xe0})
+	held := state.ImageOperations()
+	if len(held) != 1 || held[0].Pixels == nil { t.Fatalf("held snapshots = %#v; want one pixel-backed operation", held) }
+	heldPixels := append([]byte(nil), held[0].Pixels.Pix...)
+	heldMatrix := held[0].Matrix
+	heldSequence := held[0].Sequence
+	if !held[0].Interpolate { t.Fatal("held snapshot lost Interpolate=true") }
+
+	state.ResetPaintOperations()
+	draw([]byte{0x90, 0x40})
+	current := state.ImageOperations()
+	if len(current) != 1 || current[0].Pixels == nil { t.Fatalf("current snapshots = %#v; want one pixel-backed operation", current) }
+	if current[0].Sequence != heldSequence+1 {
+		t.Fatalf("new operation sequence = %d, want %d", current[0].Sequence, heldSequence+1)
+	}
+	if !bytes.Equal(held[0].Pixels.Pix, heldPixels) {
+		t.Fatalf("held pixel snapshot changed after reset and redraw: got %v, want %v", held[0].Pixels.Pix, heldPixels)
+	}
+	if held[0].Matrix != heldMatrix || !held[0].Interpolate {
+		t.Fatalf("held image metadata changed after reset and redraw: matrix=%+v interpolate=%t", held[0].Matrix, held[0].Interpolate)
+	}
+	if bytes.Equal(current[0].Pixels.Pix, heldPixels) {
+		t.Fatal("new image operation unexpectedly reused the previous image pixel snapshot")
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
