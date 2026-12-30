@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5608
+
+- Expanded the trailing-byte EPS regression into three subtests. Each independently adds padding to red, green, or blue while the other two string planes have exact payload lengths.
+- Every case checks decoded PNG/SVG pixels, JPEG RGB averages with lossy tolerance, and exact PDF RGB samples.
+- **Validation pending.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5607
 
 - Strengthened the padded 8-bit ImageType 1 planar string regression to decode JPEG output and compare average RGB channels with the expected source pixels using a lossy-compression tolerance.
