@@ -1,10 +1,17 @@
+## Increment 5524 — exercise custom/default font encoding isolation through PostScript
+
+- [x] Add a two-page `RenderPDF` integration regression: one page uses a custom Helvetica Encoding mapping byte 0x41 to glyph B; the other uses implicit StandardEncoding mapping the same byte to A.
+- [x] Assert distinct page-specific ToUnicode mappings, separate Helvetica font objects/CMaps, and one custom Differences array.
+- [x] Remove an invalid assertion that searched for uncompressed text operators in the final compressed PDF byte stream.
+- [ ] Run the focused integration regression locally; no pass is claimed. The current `debug.log` predates this test and does not contain its result.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages$' -count=1 -timeout=60s`.
+
 ## Increment 5523 — correct PDF Encoding Differences regression assertion
 
-- [x] Read the latest root `debug.log`: Increment 5522's focused test failed at the custom Helvetica Differences assertion; all preceding PDF build and font-resource assertions completed.
-- [x] Trace the failure to the test's overly strict whitespace expectation: the serializer intentionally emits the Differences array as `[ 65 /B ]`, including spaces after the opening bracket and before the closing bracket.
-- [x] Correct the assertion to match the serializer's canonical formatting; production PDF serialization is unchanged.
-- [ ] Re-run the focused cross-page custom-Encoding regression on this revision; no pass is claimed.
-- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages$' -count=1 -timeout=60s`.
+- [x] Read the root `debug.log`: the initial Increment 5522 run failed because the expected Differences-array whitespace did not match the serializer output.
+- [x] Correct the assertion to match the canonical serialized form `[ 65 /B ]`; production serialization remains unchanged.
+- [x] The latest available root `debug.log` records the focused regression passing (`render` 2.138s, exit 0) after pulling the test correction.
+- **Status: VERIFIED BY USER-REPORTED LOCAL TEST.**
 
 ## Increment 5522 — keep distinct custom PDF font encodings isolated across pages
 
