@@ -1537,3 +1537,11 @@
 - [x] Strengthen the same focused test to compare image-operation snapshot pixels against the raster surface expectations and verify operand, interpreter-execution, and context-execution stack restoration.
 - [ ] Run the strengthened focused VM regression on the local checkout.
 - **Next focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — planar 12-bit EOF coverage extended to every component position
+
+- [x] Reviewed root `debug.log`: `main` advanced to `e17ecfd7779be4b8c72831ef7db0ee0ffd03d3e9`; the mixed-source partial-row and procedure row-alignment VM regressions passed (0.459s and 1.156s).
+- [x] Added `TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent` for red-, green-, and blue-shortest procedure-backed planes.
+- [x] The regression checks component-specific pixel values, transparent rows beyond the common complete-row count, image snapshots, and execution-stack cleanup.
+- [ ] Local Go 1.26 execution is pending; no test pass is claimed for this new regression.
+- **Focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent$' -count=1 -timeout=60s`.
