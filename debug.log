@@ -6,24 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   819d8390a..2043a4a3e  main       -> origin/main
-Updating 819d8390a..2043a4a3e
+   4b39bacca..cd8d1e668  main       -> origin/main
+Updating 4b39bacca..cd8d1e668
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5615.md              | 12 ++++
- docs/DEVELOPMENT_INCREMENT_5616.md              | 12 ++++
- render/image_type1_chunky_12bit_padding_test.go | 76 +++++++++++++++++++++++--
- 3 files changed, 96 insertions(+), 4 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5615.md
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5616.md
+ docs/DEVELOPMENT_INCREMENT_5617.md              | 13 ++++++++++
+ render/image_type1_chunky_12bit_padding_test.go | 33 +++++++++++++++++++++++++
+ 2 files changed, 46 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5617.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPS(ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends|ImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.279s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.359s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1ChunkyColorImage12Bit(ProcedureChunksPreserveScanlinePadding|IgnoresScanlinePaddingBitsAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.107s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.117s
 
 ===== exit 0 =====
