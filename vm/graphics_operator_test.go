@@ -3428,6 +3428,26 @@ func TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace(t *testing.T) {
 			colorSpace: "[/DeviceN [/Orange /Blue] /DeviceRGB 1]",
 			want: ErrTypeCheck,
 		},
+		{
+			name: "empty colorant array",
+			colorSpace: "[/DeviceN [] /DeviceRGB { 0 0 0 }]",
+			want: ErrRangeCheck,
+		},
+		{
+			name: "too many colorants",
+			colorSpace: "[/DeviceN [/C1 /C2 /C3 /C4 /C5 /C6 /C7 /C8 /C9 /C10 /C11 /C12 /C13 /C14 /C15 /C16 /C17] /DeviceRGB { pop pop pop 0 0 0 }]",
+			want: ErrRangeCheck,
+		},
+		{
+			name: "non-name colorant",
+			colorSpace: "[/DeviceN [/Orange 2] /DeviceRGB { exch pop 0 exch 0 }]",
+			want: ErrTypeCheck,
+		},
+		{
+			name: "All colorant is reserved",
+			colorSpace: "[/DeviceN [/Orange /All] /DeviceRGB { exch pop 0 exch 0 }]",
+			want: ErrRangeCheck,
+		},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
