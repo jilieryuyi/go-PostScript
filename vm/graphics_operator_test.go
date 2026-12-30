@@ -9646,6 +9646,72 @@ dup /DataSource [<1230> { greenChunks greenIndex get /greenIndex greenIndex 1 ad
 	}
 }
 
+
+func TestImageDictionaryMultipleDataSourcesSplitsEightBitProcedurePlaneAcrossRows(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`/greenChunks [<10> <2030> <40>] def /greenIndex 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 2 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [<10203040> { greenChunks greenIndex get /greenIndex greenIndex 1 add def } <50607080>] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute multi-row mixed 8-bit planar image: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+
+	want := [][]color.RGBA{
+		{{R: 16, G: 16, B: 80, A: 255}, {R: 32, G: 32, B: 96, A: 255}},
+		{{R: 48, G: 48, B: 112, A: 255}, {R: 64, G: 64, B: 128, A: 255}},
+	}
+	for y := range want {
+		for x, expected := range want[y] {
+			if got := surface.RGBA().RGBAAt(x, y); got != expected {
+				t.Errorf("surface pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+	}
+	for y := range want {
+		for x, expected := range want[y] {
+			if got := operations[0].Pixels.RGBAAt(x, y); got != expected {
+				t.Errorf("snapshot pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
+		}
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling(t *testing.T) {
 	tests := []struct {
 		name       string
