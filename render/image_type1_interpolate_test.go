@@ -12,9 +12,10 @@ import (
 	"testing"
 )
 
-// TestRenderEPSImageType1InterpolateAcrossBackends verifies that the ImageType 1
-// /Interpolate flag survives the EPS image pipeline and is emitted by the PDF
-// backend, while the raster and SVG backends continue to produce valid output.
+// TestRenderEPSImageType1InterpolateAcrossBackends verifies that ImageType 1
+// interpolation changes raster output and is retained as a rendering hint by
+// SVG and PDF. SVG embeds the original image samples rather than a page-sized
+// raster, so its resource pixels are checked against the source samples.
 func TestRenderEPSImageType1InterpolateAcrossBackends(t *testing.T) {
 	var rasterPixels [2][]color.RGBA
 	var jpegPixels [2][]color.RGBA
@@ -85,14 +86,25 @@ dup /DataSource <ff000000ff00000000ffffffff> put image
 			if err != nil {
 				t.Fatalf("decode SVG embedded PNG: %v", err)
 			}
-			for y := 0; y < 4; y++ {
-				for x := 0; x < 4; x++ {
+			if got := embeddedImage.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+				t.Fatalf("SVG embedded image dimensions = %v; want source dimensions 2x2", got)
+			}
+			wantSourcePixels := []color.RGBA{
+				{R: 255, A: 255}, {G: 255, A: 255},
+				{B: 255, A: 255}, {R: 255, G: 255, B: 255, A: 255},
+			}
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					index := y*2 + x
 					got := color.RGBAModel.Convert(embeddedImage.At(x, y)).(color.RGBA)
-					want := color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA)
-					if got != want {
-						t.Fatalf("SVG embedded PNG pixel (%d,%d) = %+v; want PNG backend pixel %+v", x, y, got, want)
+					if got != wantSourcePixels[index] {
+						t.Fatalf("SVG embedded source pixel (%d,%d) = %+v; want %+v", x, y, got, wantSourcePixels[index])
 					}
 				}
+			}
+			hasSVGInterpolation := strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`)
+			if hasSVGInterpolation != interpolate {
+				t.Fatalf("SVG image-rendering interpolation hint present = %v; want %v", hasSVGInterpolation, interpolate)
 			}
 
 			var pdfOutput bytes.Buffer
