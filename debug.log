@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   640262750..c2caec264  main       -> origin/main
-Updating 640262750..c2caec264
+   a598db71b..d7ad6680c  main       -> origin/main
+Updating a598db71b..d7ad6680c
 Fast-forward
- DEVELOPMENT_LOG.md           |  4 +++
- DEVELOPMENT_PLAN.md          |  9 ++++++-
- DEVELOPMENT_STATUS.md        |  7 +++++
- vm/graphics_operator_test.go | 63 ++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 82 insertions(+), 1 deletion(-)
+ DEVELOPMENT_LOG.md           |  4 ++
+ DEVELOPMENT_PLAN.md          |  9 ++++-
+ DEVELOPMENT_STATUS.md        |  7 ++++
+ vm/graphics_operator_test.go | 88 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 107 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	1.419s
+ok  	github.com/jilieryuyi/go-PostScript/vm	1.494s
 
 ===== exit 0 =====
