@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5660 verified; Increment 5661 added
+
+- Reviewed the latest root `debug.log` on `main`: `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s` passed (`render 2.496s`, exit 0).
+- This verifies Increment 5660's row-boundary EOF case: two complete DeviceN rows followed by an empty DataSource chunk, with completed rows opaque and the remaining row transparent.
+- Increment 5661 expands this exact row-boundary EOF condition from 8-bit samples to 1-, 2-, 4-, 8-, and 12-bit packed samples. The new four cases are committed but have not yet been run locally.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5659 verified; Increment 5660 added
 
 - Latest root `debug.log` confirms both focused tests passed: Increment 5657 chunked rows (`2.110s`) and the expanded Increment 5659 partial-row EOF matrix (`0.204s`), exit 0.
