@@ -22273,3 +22273,14 @@ Added `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` for direct
 **Increment 5656 validation pending.**
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5656 log review; Increment 5657 added
+
+The latest root `debug.log` was read in full. It contains the prior Increment 5655 12-bit chunked DeviceN regression passing (`render 2.222s`, exit 0), but it does not contain the Increment 5656 low-bit direct-string test command. Therefore Increment 5656 remains unvalidated; no pass is inferred from the older log.
+
+Added `TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends` for 1-bit and 2-bit image-local DeviceN procedure DataSources. The 3-pixel scanlines contain six component samples (6 and 12 packed bits), forcing row-local trailing padding bits. The procedure returns separate byte chunks, and assertions check exact PNG/SVG raster values, JPEG color direction, and PDF DeviceRGB samples. Expected values explicitly exclude row padding bits from the next scanline.
+
+**Increment 5657 validation pending.**
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
