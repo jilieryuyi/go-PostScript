@@ -517,7 +517,7 @@ func TestRenderEPSImageType1SeparationInterpolateAcrossBackends(t *testing.T) {
 %%BoundingBox: 0 0 4 4
 12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 4] put
-dup /ColorSpace [/Separation /Orange /DeviceRGB { dup 0 0 3 -1 roll }] put
+dup /ColorSpace [/Separation /Orange /DeviceRGB { dup dup }] put
 dup /Decode [0 1] put dup /Interpolate ` + flag + ` put
 dup /DataSource <0055aaff> put image
 %%EOF
@@ -638,7 +638,7 @@ func TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends(t
 %%BoundingBox: 0 0 4 4
 12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 4] put
-dup /ColorSpace [/Separation /Orange /DeviceRGB { dup 0 0 3 -1 roll }] put
+dup /ColorSpace [/Separation /Orange /DeviceRGB { dup dup }] put
 dup /Decode [0 1] put dup /Interpolate ` + flag + ` put
 dup /DataSource { <0055aaff> } put image
 %%EOF
