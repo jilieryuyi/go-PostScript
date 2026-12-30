@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5505 isolate custom encodings on a shared PDF base font
+
+- [x] Read the latest root `debug.log`: the three Increment 5504 interpreter-level PDF ToUnicode tests passed (`render 2.378s`, exit 0).
+- [x] Added a regression for two Helvetica-derived PostScript fonts with distinct custom Encoding vectors, both painting byte 65 but mapping it to different glyph names.
+- [x] Require separate font objects and CMaps, independent U+0042/U+0043 mappings, preserved encoded text bytes, and two Differences arrays.
+- [ ] Run the new focused regression locally; it is not covered by the latest supplied `debug.log`.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsOnSharedBaseFont$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5504 PostScript text to PDF ToUnicode integration
 
 - [x] Read the newest root `debug.log`: the cross-font ToUnicode sharing regression passed (`render 2.271s`, exit 0).

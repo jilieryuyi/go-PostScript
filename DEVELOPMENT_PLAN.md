@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5505 isolate custom encodings on a shared PDF base font
+
+- [x] Add an interpreter-level EPS-to-PDF regression with two separately defined Helvetica-derived fonts whose byte 65 maps to different glyph names.
+- [x] Assert that the original encoded byte is preserved in both text operations while the two ToUnicode CMaps map it independently to U+0042 and U+0043.
+- [x] Assert separate PDF font objects, CMap streams, and Encoding Differences arrays; this guards resource identity against accidental sharing by base-font name alone.
+- [ ] Run the focused regression locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsOnSharedBaseFont$' -count=1 -timeout=60s`.
+- **Scope:** regression-only; no production serializer behavior is changed.
+
 ## 2026-12-30 — Increment 5504 PostScript text to PDF ToUnicode integration
 
 - [x] Verify from the supplied root `debug.log` that the cross-font CMap-sharing and successive text-operation accumulation tests both pass.
