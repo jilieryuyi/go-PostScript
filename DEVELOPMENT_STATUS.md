@@ -1661,3 +1661,11 @@
 - [x] The pass validates the corrected JPEG incomplete-row white-background expectation for this test.
 - [ ] DeviceN 12-bit multi-pixel procedure regression remains unverified.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — DeviceN 12-bit procedure test target corrected
+
+- [x] Confirmed the sole root debug.log is unchanged and contains no DeviceN procedure test execution.
+- [x] Corrected the non-existent planned test identifier after checking current source. The existing targets are TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends and TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends.
+- [ ] Both DeviceN procedure regressions remain locally unverified; no pass claimed.
+- Next focused command: go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
