@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
+	"math"
 	"image/color"
 	"image/jpeg"
 	"image/png"
@@ -119,6 +120,43 @@ func TestRenderEPSImageType1ChunkyColorImage12BitReverseDecodeAcrossBackends(t *
 dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /ColorSpace /DeviceRGB put dup /MultipleDataSources false put
 dup /Decode [1 0 1 0 1 0] put dup /DataSource <%x> put image
+%%%%EOF
+`, width, height, width, height, height, packed))
+	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
+}
+
+// TestRenderEPSImageType1ChunkyColorImage12BitFractionalDecodeAcrossBackends
+// verifies fractional, non-symmetric Decode intervals on packed 12-bit samples.
+func TestRenderEPSImageType1ChunkyColorImage12BitFractionalDecodeAcrossBackends(t *testing.T) {
+	const width, height = 3, 2
+	const maxSample = (1 << 12) - 1
+	packed, _ := makeImageType1Chunky12BitPaddingFixture()
+	decode := [6]float64{0.125, 0.875, 0.2, 0.7, 0.05, 0.95}
+	want := make([]color.RGBA, width*height)
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			var channels [3]uint8
+			for channel := 0; channel < 3; channel++ {
+				sampleIndex := x*3 + channel
+				var sample int
+				for bit := 0; bit < 12; bit++ {
+					bitOffset := sampleIndex*12 + bit
+					if packed[y*14+bitOffset/8]&(1<<uint(7-bitOffset%8)) != 0 {
+						sample |= 1 << uint(11-bit)
+					}
+				}
+				mapped := decode[channel*2] + float64(sample)/float64(maxSample)*(decode[channel*2+1]-decode[channel*2])
+				channels[channel] = uint8(math.Round(math.Nextafter(mapped*255, math.Inf(1))))
+			}
+			want[y*width+x] = color.RGBA{R: channels[0], G: channels[1], B: channels[2], A: 255}
+		}
+	}
+	eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources false put
+dup /Decode [0.125 0.875 0.2 0.7 0.05 0.95] put dup /DataSource <%x> put image
 %%%%EOF
 `, width, height, width, height, height, packed))
 	assertImageType1Chunky12BitPaddingAcrossBackends(t, eps, width, height, want)
