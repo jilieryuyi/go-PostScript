@@ -1,3 +1,16 @@
+## Increment 5649 — self-contained ImageType 1 DeviceN descriptor
+
+- [x] Read the latest root `debug.log`; the Increment 5648 focused TintTransform access group passed on the preceding checkout (`vm 0.052s`, exit 0).
+- [x] Parse the four-element ImageType 1 `[/DeviceN ...]` ColorSpace descriptor independently of the active graphics-state color space.
+- [x] Validate ordered colorants (1–16), duplicate/invalid names, alternate device space, TintTransform access, restricted operators, and bounded procedure size.
+- [x] Keep the descriptor local to the image operation; do not mutate the surrounding graphics state.
+- [x] Add a VM regression using a self-contained DeviceN image descriptor without a preceding `setcolorspace`.
+- [ ] Run the focused VM DeviceN image tests against this exact commit.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryDeviceNColorSpaceIsSelfContained|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5648 — ImageType 1 DeviceN TintTransform access validation verified
 
 - [x] Confirmed the focused VM group covers Separation and DeviceN `noaccess` rejection plus `executeonly` acceptance.
