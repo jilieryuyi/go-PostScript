@@ -34423,3 +34423,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Preserve execute-only access by reading array instructions through the execute-authorized snapshot API; reject noaccess before reading.
 - [ ] Rerun the focused Separation/DeviceN access regression group.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5647 follow-up — array-backed ProcedureKind
+
+- [x] Read the new root debug.log and distinguish its test checkout (`27db750`) from the current main HEAD.
+- [x] Support `ProcedureKind` values whose body is stored in a runtime `*object.Array` rather than inline `Children`.
+- [x] Preserve access semantics by checking procedure identity before snapshotting the array body through `ExecutableValues`.
+- [ ] Rerun the focused Separation/DeviceN access group against latest main.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
