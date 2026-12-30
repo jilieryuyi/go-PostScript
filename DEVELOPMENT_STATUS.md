@@ -10,7 +10,6 @@
 - Added `render/colorimage_chunky_12bit_scanline_padding_test.go`: an odd-width 3×2 chunky RGB regression that sets the four unused low-order bits at the end of each packed scanline.
 - The test checks PNG/SVG decoded pixels, JPEG RGB channel averages, and exact PDF DeviceRGB samples.
 - **Implementation committed; local validation pending.**
-- **Local validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends
 
 ## 2026-12-31 — Increment 5610 verified
