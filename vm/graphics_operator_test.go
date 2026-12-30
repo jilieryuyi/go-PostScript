@@ -9382,12 +9382,14 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling(t *testing.T) {
 	tests := []struct {
 		name       string
+		setup      string
 		components string
 		want       error
 	}{
 		{
 			name:       "component string is not readable",
-			components: "<10> noaccess <20> <30>",
+			setup:      "<10> noaccess /redSource exch def ",
+			components: "redSource <20> <30>",
 			want:       ErrInvalidAccess,
 		},
 		{
@@ -9397,7 +9399,8 @@ func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeSchedu
 		},
 		{
 			name:       "component procedure is not executable",
-			components: "{ 16 } noaccess <20> <30>",
+			setup:      "{ 16 } noaccess /redSource exch def ",
+			components: "redSource <20> <30>",
 			want:       ErrInvalidAccess,
 		},
 	}
@@ -9418,7 +9421,7 @@ func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeSchedu
 			if err := ctx.AttachGraphicsState(state); err != nil {
 				t.Fatal(err)
 			}
-			source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+			source := test.setup + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
 				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
 				"dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put " +
 				"dup /DataSource [" + test.components + "] put image"
