@@ -4511,3 +4511,11 @@
 - Test commit: `f10602ed9f59ad2b16f1b9f2c2811c5da8353da9`. No production code changed.
 - The new test and the older identical sequence-only cross-page sharing regression remain pending local execution.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSerializesTheFullByteDomain|TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5567
+
+- Latest root `debug.log` confirms both the full-byte-domain CMap serialization test and the identical sequence-only cross-page font-sharing test passed (`render 2.670s`, exit 0) after syncing `ce18b171a`.
+- Strengthened `TestPDFToUnicodeCMapSerializesTheFullByteDomain`: it now compares output from maps populated in ascending and descending source-code insertion order, rather than only serializing the same map twice.
+- Test commit: `a5666dd084764ea3645f9215c43a20a23937d3d4`. The insertion-order assertion awaits local execution.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSerializesTheFullByteDomain$' -count=1 -timeout=60s`.
