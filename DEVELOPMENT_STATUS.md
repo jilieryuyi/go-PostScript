@@ -38880,3 +38880,9 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **PARTIAL / VALIDATION PENDING:** root debug.log showed the initial tests failed before reaching ImageType 1 access checks. The fixture referenced `tint` as an executable name, causing it to execute immediately; `executeonly`/`noaccess` then received the wrong object, and the DeviceN transform underflowed.
 - Corrected the Separation and DeviceN positive/negative fixtures to use `/tint load` before changing access. Production code remains unchanged.
 - **Next:** rerun `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+### Increment 5647 — executable-array TintTransform handling
+
+- **IMPLEMENTED / VALIDATION PENDING:** the latest root debug.log shows the four Increment 5646 access cases reached ImageType 1 parsing but failed because restricted TintTransforms are represented as executable runtime arrays in the dictionary, not inline ProcedureKind objects.
+- Added shared normalization for inline procedures and executable runtime arrays. Execute-only arrays are read using execute permission; noaccess arrays return invalidaccess before reading; non-executable or malformed arrays remain rejected.
+- **Next:** run the focused VM access group: `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
