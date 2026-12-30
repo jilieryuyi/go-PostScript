@@ -74,3 +74,50 @@ func TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings(t *testing
 		t.Errorf("serialized ToUnicode CMap count = %d, want 1", count)
 	}
 }
+
+
+// TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows exercises
+// the interpreter, graphics text snapshots, PDF page collection, and font
+// serialization together. Distinct show operations must contribute to one
+// font resource without dropping mappings used by earlier text paints.
+func TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont 12 scalefont setfont
+5 30 moveto (AB) show
+5 15 moveto (C) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF PostScript text: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	for _, mapping := range [][]byte{
+		[]byte("<41> <0041>"),
+		[]byte("<42> <0042>"),
+		[]byte("<43> <0043>"),
+	} {
+		if !bytes.Contains(pdf, mapping) {
+			t.Errorf("PDF ToUnicode CMap is missing mapping %q", mapping)
+		}
+	}
+	for _, text := range [][]byte{
+		[]byte("<4142> Tj"),
+		[]byte("<43> Tj"),
+	} {
+		if !bytes.Contains(pdf, text) {
+			t.Errorf("PDF output is missing PostScript text-show operation %q", text)
+		}
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 1 {
+		t.Errorf("serialized font object count = %d; want 1", count)
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 1 {
+		t.Errorf("serialized ToUnicode CMap count = %d; want 1", count)
+	}
+}
