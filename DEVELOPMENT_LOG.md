@@ -1,3 +1,7 @@
+## Increment 5564 — fix case-sensitive PDF text operand assertion
+
+The new all-15-alias integration test ran and failed only for the final six aliases' text-show assertions. Inspection of the PDF writer showed that text operands are serialized with `hex.EncodeToString`, which uses lowercase hexadecimal letters. The test built uppercase operands, so source characters J through O (whose byte encodings contain the hexadecimal nibble A-F) were falsely reported missing; digits-only operands for A through I passed. This was a test expectation defect, not dropped text or a renderer regression. Updated the expected text operands to lowercase while retaining the CMap checks in the serializer's uppercase representation. The corrected focused test still requires local execution.
+
 ## Increment 5563 — exercise all Liberation aliases through PDF output
 
 The latest root debug.log now records successful execution of the focused VM and RenderPDF tests for Increment 5562 (both packages passed; exit 0). The previous RenderPDF regression exercised only three representative Liberation aliases, leaving the remaining supported family/style spellings covered at VM level but not through PDF serialization. Expanded the existing integration test into a 15-case end-to-end sequence covering every supported Liberation Sans, Serif, and Mono alias. It checks the corresponding Core 14 BaseFont names, unique text-show operations and ToUnicode mappings, and one shared font dictionary/CMap per distinct canonical Core 14 face. The expanded regression is awaiting local execution.
