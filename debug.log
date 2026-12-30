@@ -6,19 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   0219139f6..b9599526a  main       -> origin/main
-Updating 0219139f6..b9599526a
+   3c7c36b4b..edcb443a8  main       -> origin/main
+Updating 3c7c36b4b..edcb443a8
 Fast-forward
- DEVELOPMENT_LOG.md                        |  10 +++
- DEVELOPMENT_PLAN.md                       |  14 ++-
- DEVELOPMENT_STATUS.md                     |  15 +++-
- render/devicen_image_local_lowbit_test.go | 136 ++++++++++++++++++++++++++++++
- 4 files changed, 171 insertions(+), 4 deletions(-)
- create mode 100644 render/devicen_image_local_lowbit_test.go
+ DEVELOPMENT_LOG.md                               |  11 ++
+ DEVELOPMENT_PLAN.md                              |  10 ++
+ DEVELOPMENT_STATUS.md                            |  12 ++
+ render/devicen_image_local_lowbit_stream_test.go | 144 +++++++++++++++++++++++
+ 4 files changed, 177 insertions(+)
+ create mode 100644 render/devicen_image_local_lowbit_stream_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.222s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.317s
 
 ===== exit 0 =====
