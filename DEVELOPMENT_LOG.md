@@ -1,3 +1,13 @@
+## 2026-12-31 — latest root debug.log review
+
+- The checkout fast-forwarded from `a38396525` to `69428ec8e`.
+- The only test command in the supplied log is `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`; it passed (`render 0.112s`, exit 0).
+- This is a repeat verification of Increment 5657, not the requested Increment 5658 partial-row EOF regression.
+- `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends` and its per-scanline JPEG assertion remain unverified by this log.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5657 verified from latest root debug.log
 
 The latest supplied root `debug.log` shows the checkout fast-forwarded from `cf6a9329e` to `029becf29` and then ran:
