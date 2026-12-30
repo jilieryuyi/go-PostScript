@@ -1,3 +1,9 @@
+## Increment 5564 — PDF text hex assertion correction
+
+- [x] Root cause of the Increment 5563 failures: test expected uppercase hex for PDF text strings, while the serializer's `hex.EncodeToString` emits lowercase letters. The emitted text operations were present; the assertion was case-mismatched for bytes containing A-F nibbles.
+- [x] Updated the test to match lowercase PDF string serialization.
+- [ ] Focused local regression pending.
+
 ## Increment 5563 — full Liberation alias PDF coverage
 
 - [x] Expanded the end-to-end PS-to-PDF regression to cover all 15 supported Liberation Sans/Serif/Mono aliases, including regular, bold, italic, and bold-italic spellings.
