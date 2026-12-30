@@ -1,10 +1,10 @@
-## 2026-12-31 — Increment 5611 boundary refinement
+## 2026-12-31 — Increment 5611 verified
 
-- Refined the pending 12-bit planar direct-string regression from a full-scanline truncation to an exact one-byte-short payload for each independently tested component.
-- Existing production validation in `vm/graphics_operator.go` compares each readable string plane against the byte-aligned packed payload before scheduling procedure sources; no production change was justified by inspection.
-- Four-backend local execution remains pending on this exact revision.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
-
+- The root `debug.log` confirms the focused one-byte-short 12-bit planar ImageType 1 regression passes locally (`render 2.496s`, exit 0).
+- Red, green, and blue direct-string sources are independently tested; the other two component sources remain complete procedures in each case.
+- PNG, JPEG, SVG, and PDF all reject each short component string with the expected packed-image-data diagnostic.
+- Increment 5611 is **COMPLETED**. Increment 5610 scanline-padding-bit validation remains pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 ## 2026-12-31 — Increment 5611
 
 - Added independent red/green/blue short direct-string cases for 12-bit planar ImageType 1 data; the other two sources are complete procedures.

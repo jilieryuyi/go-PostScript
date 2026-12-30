@@ -4,8 +4,8 @@
 - [x] Keep the other two component sources procedure-backed with complete packed payloads to isolate each direct string's length validation.
 - [x] Tighten the boundary fixture to be exactly one byte shorter than the required packed payload (rather than an entire scanline short).
 - [x] Require PNG, JPEG, SVG, and PDF rendering to reject each undersized direct component string with the expected range-check message.
-- [ ] Run the focused regression on this exact main revision.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- [x] Run the focused regression on the exact tested main revision (render 2.496s, exit 0).
+- **Status: COMPLETED (focused four-backend regression passed).**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
 
 ## Increment 5610 — 12-bit planar scanline padding bits

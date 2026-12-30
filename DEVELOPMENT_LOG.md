@@ -1,11 +1,10 @@
-## Increment 5611 — tighten 12-bit planar short-string boundary
+## Increment 5611 — 12-bit planar one-byte-short strings verified
 
-- Tightened each red/green/blue direct-string fixture to provide exactly one byte less than the required 10-byte packed payload for a 3×2, 12-bit component plane.
-- The other two planes remain complete procedure sources, isolating direct-string length validation at the exact minimum-length boundary.
-- PNG, JPEG, SVG, and PDF rejection assertions remain in place.
-- Local validation is pending; the repository root `debug.log` predates this revision and does not validate this test.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
-
+- The latest root `debug.log` records the exact focused command passing: `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s` → `ok github.com/jilieryuyi/go-PostScript/render 2.496s` (exit 0).
+- This verifies each independently truncated red, green, and blue direct-string source is rejected by PNG, JPEG, SVG, and PDF with the expected packed-image-data diagnostic.
+- The fixture is exactly one byte shorter than the required 10-byte packed payload; the other two component planes are complete procedure sources.
+- Increment 5611 is **COMPLETED**. Increment 5610's odd-width scanline-padding-bit regression remains the next validation target.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 ## Increment 5611 — reject short 12-bit planar string sources
 
 Added a cross-backend negative regression for 12-bit ImageType 1 direct planar strings. Red, green, and blue are each independently shortened by one complete scanline while the other two sources are complete procedures. PNG, JPEG, SVG, and PDF must all reject the short string with the expected range-check diagnostic. Local validation is pending.
