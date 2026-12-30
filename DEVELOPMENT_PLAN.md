@@ -1,3 +1,12 @@
+## Increment — byte-chunked chunky RGB 12-bit procedure EOF
+
+- [x] Read root `debug.log`: checkout fast-forwarded to `b0852b69`; the planar VM first-row EOF regression passed (`vm 0.039s`, exit 0).
+- [x] Confirm neither pending cross-backend render test from Increments 5450/5451 was executed; retain both as unverified.
+- [x] Add a VM regression for interleaved (`false 3 colorimage`) 12-bit RGB delivered one byte per procedure call.
+- [x] Supply a complete 36-bit RGB scanline, then a two-byte partial next scanline and explicit empty-string EOF; assert RGB pixels, transparent remainder, image snapshot, and VM stack cleanup.
+- [ ] Run the focused chunky VM regression locally.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s`.
+
 ## Increment — mixed-source planar 12-bit EOF before the first complete row
 
 - [x] Read the latest root `debug.log`: local checkout fast-forwarded to `d617dee9`; the focused VM regression passed (`vm 0.043s`, exit 0).
