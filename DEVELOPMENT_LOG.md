@@ -21080,3 +21080,11 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects`: two identical interpolated images across pages must share one XObject, while an otherwise identical nearest-neighbor image remains separate. The test also checks the serialized image-object and `/Interpolate true` counts.
 - Test and documentation changes are committed to `main`; local runtime validation remains pending.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5486 page-level interpolation resource assertions
+
+- Read root `debug.log` after the local pull to `57bc6a620372b497c6b78c337bddd480084983dc`. The only test run was `TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks`, passing in `render` (2.357s, exit 0); the two interpolation tests remain unexecuted.
+- Strengthened `TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects`: in addition to checking two serialized image XObjects and one `/Interpolate true` dictionary entry, it now parses the three page-local `/XObject` resource references and asserts the two interpolated pages share the same indirect object while the nearest-neighbor page references another object.
+- This is test-only coverage; production PDF serialization is unchanged. Runtime validation remains pending.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
