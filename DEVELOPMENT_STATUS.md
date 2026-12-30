@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5502 balance PDF font test text objects
+
+- [x] Read the newest root `debug.log`: the Increment 5501 regression reached PDF validation but failed because its synthetic content stream used `Tf` outside a `BT`/`ET` text object; no font-sharing assertions ran.
+- [x] Correct both page fixtures to use balanced `BT /F1 12 Tf ET` and `BT /F2 12 Tf ET` content streams. This is a test-fixture syntax correction, not evidence of a production font-sharing defect.
+- [ ] Re-run the focused PDF font-sharing regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5501 release page-local PDF font maps
 
 - [x] Re-read root `debug.log`: the four image/soft-mask collision regressions and the real PostScript-to-PDF interpolation/XObject sharing regression both passed (exit 0).
