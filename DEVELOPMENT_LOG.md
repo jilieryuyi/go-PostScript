@@ -1,3 +1,12 @@
+## Increment 5552 — keep equivalent fonts distinct when ToUnicode payloads differ
+
+- [x] Read the updated root `debug.log`: the three sequence-only caller-immutability regressions passed (`render` 2.469s, exit 0); the log's command did not include Increment 5551's corrected Encoding/CMap test.
+- [x] Review PDF font sharing: the share key combines canonical BaseFont/Encoding serialization with the ToUnicode digest, and exact payload comparison confirms digest buckets.
+- [x] Identify a missing isolated regression: equivalent BaseFont and Encoding resources with different ToUnicode payloads must not share either their font dictionaries or their CMap streams.
+- [x] Add a two-page regression using the same Helvetica/default Encoding but different valid generated ToUnicode CMaps; assert distinct page font references, distinct CMap object references, and exact-once serialization of both mappings and payloads.
+- [ ] Run the new distinct-ToUnicode regression together with the previous Encoding/CMap independence test and the three sequence-only regressions; no pass is claimed for Increment 5552.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts)$' -count=1 -timeout=60s`.
+
 ## Increment 5551 — make the independent Encoding/CMap regression self-consistent
 
 - [x] Read the updated root `debug.log`: the three sequence-only caller-immutability regressions passed (`render` 2.367s, exit 0).
