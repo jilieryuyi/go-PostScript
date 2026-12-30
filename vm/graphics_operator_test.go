@@ -9905,7 +9905,7 @@ func TestImageDictionaryRejectsInaccessibleSeparationTintTransform(t *testing.T)
 	context, err := NewExecutionContext(64, 16, 4096)
 	if err != nil { t.Fatal(err) }
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-	source := "/tint { dup dup } def /restrictedTint tint noaccess def " +
+	source := "/tint { dup dup } def /restrictedTint /tint load noaccess def " +
 		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
 		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
 		"dup /ColorSpace [/Separation /Orange /DeviceRGB restrictedTint] put " +
@@ -9937,7 +9937,7 @@ func TestImageDictionaryRejectsInaccessibleDeviceNTintTransform(t *testing.T) {
 	if err != nil { t.Fatal(err) }
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 	source := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
-		"/tint { exch pop 0 exch 0 } def /restrictedTint tint noaccess def " +
+		"/tint { exch pop 0 exch 0 } def /restrictedTint /tint load noaccess def " +
 		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
 		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
 		"dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB restrictedTint] put " +
@@ -9965,7 +9965,7 @@ func TestImageDictionaryAcceptsExecuteOnlyTintTransforms(t *testing.T) {
 	}{
 		{
 			name: "Separation",
-			source: `/tint { dup dup } def /restrictedTint tint executeonly def
+			source: `/tint { dup dup } def /restrictedTint /tint load executeonly def
 				8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
 				dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
 				dup /ColorSpace [/Separation /Orange /DeviceRGB restrictedTint] put
