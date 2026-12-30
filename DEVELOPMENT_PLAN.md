@@ -12,14 +12,21 @@
 - [x] The preceding cross-page distinct custom-Encoding regression also passed (`render 2.623s`, exit 0).
 - **Next:** verify conflicting scalar and sequence mappings are rejected without mutating caller-owned page resources.
 
-## 2026-12-30 — Increment 5509 reject conflicting cross-page PDF Unicode mappings
+## 2026-12-30 — Increment 5509 verify conflicting scalar and sequence Unicode mappings
 
-- [x] Added a regression where one page maps byte `0x42` to `g` while another maps it to the sequence `fi`.
-- [x] Assert that the PDF builder returns `ErrInvalidOptions` rather than silently selecting one interpretation.
-- [x] Assert that the failed build leaves both caller-owned page mappings unchanged.
+- [x] Read the latest root `debug.log`: `TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings` passed (`render 0.089s`, exit 0).
+- [x] Confirmed the builder returns `ErrInvalidOptions` when one page maps a byte to a scalar that disagrees with another page's sequence prefix.
+- [x] Confirmed failed PDF construction leaves caller-owned scalar and sequence mappings unchanged.
+- **Next:** cover conflicting scalar-to-scalar and sequence-to-sequence mappings across pages.
+
+## 2026-12-30 — Increment 5510 cover conflicting cross-page scalar and sequence mappings
+
+- [x] Added table-driven regressions for different scalar values assigned to one font byte and different multi-rune sequences sharing one font byte.
+- [x] Assert that both conflicts return `ErrInvalidOptions`.
+- [x] Assert that failed builds preserve each page's caller-owned scalar and sequence mappings.
 - [ ] Run the focused conflict regression locally; no pass is claimed.
-- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s`.
-- **Scope:** regression-only; production merge validation is unchanged.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesRejectConflictingUnicodeMappings$' -count=1 -timeout=60s`.
+- **Scope:** regression-only; existing conflict detection is unchanged.
 
 
 ## 2026-12-30 — Increment 5507 preserve distinct custom encodings across PDF pages
