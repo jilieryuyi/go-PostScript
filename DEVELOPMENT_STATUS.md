@@ -1,3 +1,10 @@
+## 2026-12-30 — byte-chunked chunky RGB 12-bit VM regression validation
+
+- [x] Root `debug.log` confirms the corrected focused test passed: `ok github.com/jilieryuyi/go-PostScript/vm 8.182s` (exit 0).
+- [x] Full RGB first row, transparent incomplete row, image snapshot, and all three stack-restoration assertions passed.
+- [x] This is the first recorded local pass for the new multi-pixel byte-at-a-time chunky VM case.
+- [ ] Cross-backend render coverage for the same byte-at-a-time procedure EOF scenario remains to be added and tested.
+
 ## 2026-12-30 — chunky RGB 12-bit raster-orientation assertion correction
 
 - [x] Root `debug.log` reports the renamed multi-pixel VM test ran but failed six surface pixel assertions; package compiled successfully.
