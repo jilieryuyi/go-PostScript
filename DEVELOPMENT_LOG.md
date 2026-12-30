@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5659 verified; Increment 5660 added
+
+- Latest root `debug.log` confirms both focused tests passed: Increment 5657 chunked rows (`2.110s`) and the expanded Increment 5659 partial-row EOF matrix (`0.204s`), exit 0.
+- Increment 5659 near-complete truncation cases for 2-, 4-, 8-, and 12-bit samples passed through PNG, JPEG, SVG, and PDF assertions.
+- Increment 5660 adds a distinct row-boundary EOF case: two complete rows followed by an empty DataSource chunk. It verifies completed rows remain opaque and the remaining row transparent when EOF lands exactly between rows.
+- Increment 5660 is committed in `94df6ffc848af815d1d6f096f930e7a2c52766d7`; local validation is pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5658 verified; Increment 5659 added
 
 - Latest root `debug.log` confirms both Increment 5657 and Increment 5658 focused render tests passed on the pulled revision. The partial-row EOF test passed in `0.188s` (exit 0), including 1-, 2-, 4-, 8-, and 12-bit cases and the immediate-empty DataSource case, across PNG, JPEG, SVG, and PDF assertions.
