@@ -657,6 +657,9 @@ dup /DataSource {
 		t.Fatal("PDF xref subsection header is truncated")
 	}
 	entryAt := subsectionStart + headerEndRelative + 1
+	// The first xref entry describes free object 0; object-number iteration
+	// below starts at 1, so skip that entry before reading object offsets.
+	entryAt += 20
 	type imageObject struct {
 		number int
 		dict   []byte
@@ -835,6 +838,9 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 		t.Fatal("PDF xref subsection header is truncated")
 	}
 	entryAt := subsectionStart + headerEnd + 1
+	// The first xref entry describes free object 0; object-number iteration
+	// below starts at 1, so skip that entry before reading object offsets.
+	entryAt += 20
 	objects := make(map[int]parsedObject, objectCount)
 	for number := 1; number < objectCount; number++ {
 		if entryAt+20 > len(pdfBytes) {
