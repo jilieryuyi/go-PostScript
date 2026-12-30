@@ -21879,3 +21879,12 @@ The next focused task is to close the pending integration check for explicit Ima
 The latest root `debug.log` was checked against the current main revision. It shows a successful pull through `b383bd6ebb3230d5d9a5467392db65f22376cad3`, followed by `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s` passing in 0.053s. This reconfirms the ImageType 1 VM validation regression, but it is not the pending four-backend DeviceN render test. No render integration pass is claimed.
 
 **Required next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5590 log mismatch; Increment 5591 MultipleDataSources checks
+
+The latest root `debug.log` again runs only the VM ImageType 1 dictionary test (`vm 0.054s`, exit 0), not the requested render integration test. Increment 5590 remains unverified.
+
+To continue useful VM-side coverage without misclassifying that result, Increment 5591 adds negative tests for MultipleDataSources component sources: a string without read access, an undersized packed string plane, and a procedure without execute access. Every case asserts the original image dictionary remains on the operand stack and no image operation is recorded.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
