@@ -166,3 +166,50 @@ func TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts(t *testin
 		t.Errorf("serialized ToUnicode CMap count = %d; want 2", count)
 	}
 }
+
+// TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages verifies that the
+// same PostScript font used on separate pages is serialized as one reusable
+// PDF font resource with one ToUnicode CMap and intact page text.
+func TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+5 30 moveto (B) show
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF multi-page PostScript text: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	for _, text := range [][]byte{
+		[]byte("<41> Tj"),
+		[]byte("<42> Tj"),
+	} {
+		if !bytes.Contains(pdf, text) {
+			t.Errorf("PDF output is missing page text operation %q", text)
+		}
+	}
+	for _, mapping := range [][]byte{
+		[]byte("<41> <0041>"),
+		[]byte("<42> <0042>"),
+	} {
+		if !bytes.Contains(pdf, mapping) {
+			t.Errorf("PDF ToUnicode CMap is missing mapping %q", mapping)
+		}
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 1 {
+		t.Errorf("serialized font object count = %d; want one shared Helvetica font", count)
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 1 {
+		t.Errorf("serialized ToUnicode CMap count = %d; want one shared CMap", count)
+	}
+}
