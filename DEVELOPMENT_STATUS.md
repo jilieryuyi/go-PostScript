@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5599
+
+- Increment 5598 focused MultipleDataSources VM regression group passed locally (exit 0, 1.494s), including mixed 2-bit and 4-bit packed-plane cases.
+- Added a 2×2 8-bit mixed planar regression whose procedure-backed component is split within and between scanlines.
+- New multi-row chunking regression awaits local execution; production code unchanged.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
