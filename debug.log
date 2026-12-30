@@ -5,21 +5,18 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   af7898d85..ee8bd7edd  main       -> origin/main
-Updating af7898d85..ee8bd7edd
-Fast-forward
- DEVELOPMENT_LOG.md                     |  8 ++++++++
- DEVELOPMENT_PLAN.md                    |  9 +++++++++
- DEVELOPMENT_STATUS.md                  |  4 ++++
- docs/DEVELOPMENT_INCREMENT_5636.md     |  7 +++++++
- render/image_type1_interpolate_test.go | 36 +++++++++++++++++++++++++++++++++-
- 5 files changed, 63 insertions(+), 1 deletion(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5636.md
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.052s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s =====
+--- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends (0.02s)
+    --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends/nearest (0.01s)
+        image_type1_interpolate_test.go:93: SVG embedded PNG pixel (0,0) = {R:255 G:0 B:0 A:255}; want PNG backend pixel {R:0 G:0 B:0 A:0}
+    --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends/interpolated (0.01s)
+        image_type1_interpolate_test.go:93: SVG embedded PNG pixel (0,0) = {R:255 G:0 B:0 A:255}; want PNG backend pixel {R:0 G:0 B:0 A:0}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.247s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
