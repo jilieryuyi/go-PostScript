@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5520 clarify StandardEncoding key equivalence
+
+- [x] Re-read root `debug.log`: supplementary/ligature ToUnicode integration passed (2.360s); full-byte-domain CMap block test passed (0.087s). No execution record for the previous round's explicit-StandardEncoding test is present.
+- [x] Re-audit `pdfFontResourceSerializationKey`: it already treats explicit StandardEncoding and the omitted PDF default as equivalent, so the extra per-pass `EncodingSet = false` mutations from Increment 5519 were redundant rather than a demonstrated defect. Retained canonicalization at the actual serialization boundary.
+- [x] Remove redundant mapping-pass mutations and strengthen the regression to combine an explicitly specified StandardEncoding font on one page with an implicit default-encoding font on another, verifying the mappings merge into one shared CMap.
+- [ ] Run the focused mixed explicit/default StandardEncoding regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5519 fix canonical StandardEncoding key during cross-page propagation
 
 - [x] Read root `debug.log`: the supplementary/ligature regression passed (2.273s) and the full 256-code CMap block regression passed (0.089s). The requested cross-page test result is not present in this log.

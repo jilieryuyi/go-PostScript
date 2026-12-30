@@ -536,32 +536,28 @@ func TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages(t *testing.T) {
 // TestPDFVectorPagesMergeToUnicodeWhenStandardEncodingIsExplicit verifies
 // that explicit StandardEncoding and the implicit PDF default share the
 // same canonical font key during both collection and mapping propagation.
-func TestPDFVectorPagesMergeToUnicodeWhenStandardEncodingIsExplicit(t *testing.T) {
+func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t *testing.T) {
 	var standardEncoding [256]string
 	for code := range standardEncoding {
 		standardEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
 	}
 	pages := make([]pdfVectorPage, 2)
 	for pageIndex := range pages {
-		mappings := make(map[byte]rune, 1)
-		code := byte(0x41 + pageIndex)
-		mappings[code] = rune('A' + pageIndex)
+		mappings := map[byte]rune{byte(0x41 + pageIndex): rune('A' + pageIndex)}
+		font := pdfFontResource{BaseFont: "Helvetica", ToUnicodeMap: mappings}
+		if pageIndex == 0 {
+			font.Encoding = standardEncoding
+			font.EncodingSet = true
+		}
 		pages[pageIndex] = pdfVectorPage{
 			content: []byte("BT /F1 12 Tf <41> Tj ET"),
-			fonts: map[string]pdfFontResource{
-				"F1": {
-					BaseFont: "Helvetica",
-					Encoding: standardEncoding,
-					EncodingSet: true,
-					ToUnicodeMap: mappings,
-				},
-			},
+			fonts: map[string]pdfFontResource{"F1": font},
 		}
 	}
 
 	pdf, err := buildVectorPagesPDF(pages, 100, 100)
 	if err != nil {
-		t.Fatalf("build PDF with explicit StandardEncoding on separate pages: %v", err)
+		t.Fatalf("build PDF with explicit and default StandardEncoding fonts: %v", err)
 	}
 	for pageIndex, page := range pages {
 		font := page.fonts["F1"]
