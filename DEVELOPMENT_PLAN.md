@@ -1,3 +1,12 @@
+## Increment 5609 — independently padded 12-bit planar string sources
+
+- [x] Add a 3×2 ImageType 1 DeviceRGB fixture using 12-bit byte-aligned planar string data.
+- [x] Exercise red, green, and blue independently with one extra trailing byte while the other two strings contain exactly the required packed payload.
+- [x] Assert decoded PNG/SVG pixels, JPEG RGB averages with lossy tolerance, and exact PDF DeviceRGB samples.
+- [ ] Run the focused 12-bit cross-backend regression on this exact `main` revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5608 — independently padded 8-bit planar string sources
 
 - [x] Expand the EPS regression into red-, green-, and blue-padding subtests; each case pads exactly one direct string plane while the other two contain only the required payload.
