@@ -1,3 +1,15 @@
+## 2026-12-31 — Increment 5611
+
+- Added independent red/green/blue short direct-string cases for 12-bit planar ImageType 1 data; the other two sources are complete procedures.
+- All four renderers are expected to reject each short component string with the packed-image-data range-check message.
+- **Validation pending.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
+
+## Increment 5610 validation clarification
+
+- The latest root debug.log ran the Increment 5609 trailing-string test (passed, 2.216s); it did not run the Increment 5610 scanline-padding-bit test. Increment 5610 remains **IMPLEMENTED / LOCAL VALIDATION PENDING**.
+- **Required focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5610
 
 - Added a 12-bit odd-width planar ImageType 1 regression that sets all four unused low-order bits in every scanline of all three component planes.
