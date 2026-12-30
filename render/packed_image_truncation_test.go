@@ -32,6 +32,7 @@ func TestRenderEPSPackedProcedureImageTruncationAcrossBackends(t *testing.T) {
 		{name: "DeviceRGB 2-bit", colorSpace: "/DeviceRGB", width: 2, bits: 2, firstRow: "c300", want: color.NRGBA{R: 255, A: 255}},
 		{name: "DeviceRGB 4-bit", colorSpace: "/DeviceRGB", width: 1, bits: 4, firstRow: "f000", want: color.NRGBA{R: 255, A: 255}},
 		{name: "DeviceRGB 8-bit", colorSpace: "/DeviceRGB", width: 1, bits: 8, firstRow: "ff0000", want: color.NRGBA{R: 255, A: 255}},
+		{name: "DeviceRGB 12-bit", colorSpace: "/DeviceRGB", width: 1, bits: 12, firstRow: "fff0000000", want: color.NRGBA{R: 255, A: 255}},
 		{name: "DeviceCMYK 1-bit", colorSpace: "/DeviceCMYK", width: 3, bits: 1, firstRow: "1110", want: color.NRGBA{A: 255}},
 		{name: "DeviceCMYK 2-bit", colorSpace: "/DeviceCMYK", width: 2, bits: 2, firstRow: "0303", want: color.NRGBA{A: 255}},
 		{name: "DeviceCMYK 4-bit", colorSpace: "/DeviceCMYK", width: 1, bits: 4, firstRow: "000f", want: color.NRGBA{A: 255}},
