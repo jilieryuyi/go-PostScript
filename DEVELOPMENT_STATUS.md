@@ -1,3 +1,11 @@
+## Increment 5549 — align sequence-only PDF regressions with caller-resource immutability
+
+- [x] Read the latest root `debug.log`: the identical sequence-only mapping regression failed because it expected PDF normalization to write a synthesized scalar map back into the caller's page font resources.
+- [x] Trace `buildVectorPagesPDFWithOutputLimitContext`: it deliberately clones each page's font map before cross-page ToUnicode normalization, preserving caller-owned resources.
+- [x] Correct the identical-sequence, single-page sequence-only, and cross-page sequence-only regressions to assert serialized CMap normalization while also asserting that the original caller maps remain unchanged.
+- [ ] Run the three focused sequence-only PDF regressions; no pass is claimed for Increment 5549.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s`.
+
 ## Increment 5548 — assert exact ToUnicode bfchar block transitions
 
 - [x] Read the latest root `debug.log`: Increment 5547's mixed-plane sequence regression passed (`render` 0.083s, exit 0); Increment 5546's scalar-boundary regression passed (`render` 2.589s, exit 0).
