@@ -50,9 +50,12 @@ dup /DataSource {
 %%%%EOF
 `, width, height, complete, width, height, test.bits, height))
 
-			wantPixels := map[color.RGBA]int{
-				{A: 255}: width * test.completeRows,
-				{}: width * (height - test.completeRows),
+			wantPixels := make(map[color.RGBA]int)
+			if opaquePixels := width * test.completeRows; opaquePixels > 0 {
+				wantPixels[color.RGBA{A: 255}] = opaquePixels
+			}
+			if transparentPixels := width * (height - test.completeRows); transparentPixels > 0 {
+				wantPixels[color.RGBA{}] = transparentPixels
 			}
 			assertPixels := func(t *testing.T, backend string, decoded image.Image) {
 				t.Helper()
