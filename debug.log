@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b2f9dd2cf..58d5c8df0  main       -> origin/main
-Updating b2f9dd2cf..58d5c8df0
+   ad0cd082d..a6a430ab2  main       -> origin/main
+Updating ad0cd082d..a6a430ab2
 Fast-forward
- DEVELOPMENT_LOG.md              |  8 ++++++++
- DEVELOPMENT_PLAN.md             |  8 ++++++++
- DEVELOPMENT_STATUS.md           |  8 ++++++++
- render/pdf_text_unicode_test.go | 45 +++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 69 insertions(+)
+ DEVELOPMENT_LOG.md              |  8 +++++++
+ DEVELOPMENT_PLAN.md             |  8 +++++++
+ DEVELOPMENT_STATUS.md           |  8 +++++++
+ render/pdf_text_unicode_test.go | 47 +++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 71 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.387s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages (0.00s)
+    pdf_text_unicode_test.go:210: serialized font object count = 2; want one shared Helvetica font
+    pdf_text_unicode_test.go:213: serialized ToUnicode CMap count = 2; want one shared CMap
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.400s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.087s
-
-===== exit 0 =====
+===== exit 1 =====
