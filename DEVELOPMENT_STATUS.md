@@ -1,3 +1,13 @@
+## 2026-12-30 — Increment 5453 byte-chunked chunky RGB 12-bit render coverage
+
+- [x] Previous focused VM regression passed according to root `debug.log` (`vm 8.182s`, exit 0).
+- [x] Add cross-backend regression for the same byte-at-a-time chunky RGB 12-bit procedure EOF case.
+- [x] PNG and SVG assert the complete RGB row and transparent incomplete row.
+- [x] JPEG asserts output dimensions and white composition of the incomplete row.
+- [x] PDF asserts the exact DeviceRGB sample stream.
+- [ ] New render regression is committed but not locally verified; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — byte-chunked chunky RGB 12-bit VM regression validation
 
 - [x] Root `debug.log` confirms the corrected focused test passed: `ok github.com/jilieryuyi/go-PostScript/vm 8.182s` (exit 0).
