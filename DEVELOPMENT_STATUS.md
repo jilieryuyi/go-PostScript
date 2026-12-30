@@ -3989,3 +3989,12 @@
 - [x] Remove the unused range variable in the first mapping-collection pass; the second pass retains the page-local name where it is required for map assignment.
 - [ ] Re-run the same focused integration test group; runtime validation remains pending.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
+
+## Increment 5507 — custom Encoding cross-page ToUnicode integration
+
+- [x] Read the latest root `debug.log`: all three StandardEncoding interpreter-level PDF text regressions passed (`render 2.378s`, exit 0), including same-font sharing across two pages.
+- [x] Confirmed the latest test run checked out the corrected build-fix commit `054ac5306`.
+- [x] Added `TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages`: a real PostScript-defined Helvetica font uses a copied StandardEncoding vector with custom B/C glyph assignments on separate pages; the test requires correct byte-to-Unicode mappings, emitted Differences, and one shared font/CMap.
+- [ ] Execute the custom-Encoding regression locally; no result is available yet.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
