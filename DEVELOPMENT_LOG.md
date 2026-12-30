@@ -1,3 +1,7 @@
+## Increment 5609 — 12-bit planar direct-string padding
+
+Added a cross-backend ImageType 1 DeviceRGB regression for 12-bit planar direct strings. The 3×2 fixture exercises one trailing byte independently in each component plane; other planes are exact-length. Assertions inspect PNG and SVG decoded pixels, JPEG RGB channel averages, and PDF RGB image samples. Local validation is pending.
+
 ## Increment 5608 — local validation
 
 The root debug.log reports successful execution of the focused 8-bit ImageType 1 planar trailing-byte regression:
