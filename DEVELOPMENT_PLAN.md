@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5513 PDF supplementary and ligature ToUnicode integration
+
+- [x] Add a real PostScript-to-PDF regression using a custom Encoding with a supplementary-plane `uniD83DDE00` glyph and an underscore ligature `f_i`.
+- [x] Assert that the ToUnicode CMap emits the supplementary scalar as a UTF-16 surrogate pair and preserves the full `fi` ligature sequence while PDF text retains the original encoded bytes.
+- [ ] Run the focused interpreter-to-PDF regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode$' -count=1 -timeout=60s`.
+- **Next:** reconcile the local result, then continue testing real PS/EPS text extraction with custom glyph names and page-level font resources.
+
 ## 2026-12-30 — Increment 5512 reject invalid PDF ToUnicode mappings
 
 - [x] Audited cross-page ToUnicode merging and found malformed Unicode values could reach the CMap serializer, which silently omits invalid scalars/sequences.
