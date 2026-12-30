@@ -1,3 +1,19 @@
+## 2026-12-30 — Increment 5507 verify distinct custom encodings across PDF pages
+
+- [x] Read the supplied root `debug.log`: `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages` passed (`render 2.556s`, exit 0).
+- [x] Confirmed two page-local custom encodings preserve independent ToUnicode mappings, font objects, CMaps, and Differences arrays.
+- **Next:** verify mixed scalar and multi-rune ToUnicode mappings accumulated into one font resource across pages.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5508 preserve mixed scalar and sequence ToUnicode mappings
+
+- [x] Identified a merge edge case: when the same font resource accumulates scalar mappings on one page and multi-rune mappings on another, choosing sequence-CMap serialization can omit scalar-only codes and leave the scalar/sequence maps with inconsistent key sets.
+- [x] Normalize merged mappings so every scalar entry becomes a one-rune sequence whenever any multi-rune sequence exists; validate scalar prefixes agree.
+- [x] Add a focused multi-page PDF regression requiring both the scalar A mapping and the multi-rune fi mapping to survive in the shared CMap and page resources.
+- [ ] Run the focused regression locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s`.
+- **Scope:** production merge normalization and a focused regression.
+
 ## 2026-12-30 — Increment 5507 preserve distinct custom encodings across PDF pages
 
 - [x] Confirmed the Increment 5506 focused regression passes from the supplied root `debug.log` (`render 2.327s`, exit 0).
