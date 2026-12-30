@@ -1,7 +1,7 @@
 ## Increment 5585 — ImageType 1 Decode and Interpolate validation
 
 - [x] Added VM negative cases for non-array Decode, incorrect Decode component count, non-numeric Decode entries, and non-boolean Interpolate.
-- [ ] Focused Decode/Interpolate validation tests pending local execution.
+- [ ] Focused Decode/Interpolate validation tests pending local execution. The first run exposed a test-fixture stack-underflow (missing `dup` before adding the optional dictionary entry); the fixture has been corrected.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
 
 ## Increment 5584 — malformed explicit DeviceN descriptor coverage
