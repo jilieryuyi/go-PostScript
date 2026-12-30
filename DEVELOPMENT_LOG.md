@@ -1,3 +1,17 @@
+## 2026-12-31 — Increment 5657 verified from latest root debug.log
+
+The latest supplied root `debug.log` shows the checkout fast-forwarded from `cf6a9329e` to `029becf29` and then ran:
+
+```sh
+go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s
+```
+
+Result: `ok github.com/jilieryuyi/go-PostScript/render 2.265s` (exit 0). This verifies the 1-bit and 2-bit image-local DeviceN chunked-row regression, including non-byte-aligned row payloads. The log does not run Increment 5658's partial-row EOF regression.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5656 verified from latest root debug.log
 
 The latest supplied root `debug.log` shows the checkout fast-forwarded to `d83fe26dc` and then ran:
