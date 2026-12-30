@@ -6,23 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   fded345a8..aac060d99  main       -> origin/main
-Updating fded345a8..aac060d99
+   e2c6f6191..66e118ce1  main       -> origin/main
+Updating e2c6f6191..66e118ce1
 Fast-forward
- DEVELOPMENT_LOG.md              |  7 +++++++
- DEVELOPMENT_PLAN.md             |  8 ++++++++
- DEVELOPMENT_STATUS.md           |  8 ++++++++
- render/pdf_font_sharing_test.go | 13 +++++++++++++
- 4 files changed, 36 insertions(+)
+ DEVELOPMENT_LOG.md              |  18 +++++++
+ DEVELOPMENT_PLAN.md             |  18 +++++++
+ DEVELOPMENT_STATUS.md           |  18 +++++++
+ render/pdf_font_sharing_test.go | 109 +++++++++++++++++++++++++++++++++-------
+ 4 files changed, 146 insertions(+), 17 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s =====
---- FAIL: TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings (0.00s)
-    pdf_font_sharing_test.go:300: page 1 scalar ToUnicode map = map[uint8]int32(nil); want code 42 mapped to f
-    pdf_font_sharing_test.go:300: page 2 scalar ToUnicode map = map[uint8]int32(nil); want code 42 mapped to f
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.224s
-FAIL
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.367s
 
-===== exit 1 =====
+===== exit 0 =====
