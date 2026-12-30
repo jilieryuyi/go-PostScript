@@ -171,7 +171,9 @@ func TestRenderPDFMapsLiberationAliasesToCore14BaseFonts(t *testing.T) {
 		if !bytes.Contains(pdf, font) {
 			t.Errorf("PDF is missing metric-compatible font resource %q for %q", font, alias.name)
 		}
-		code := fmt.Sprintf("<%02X>", 'A'+i)
+		// PDF hexadecimal strings are serialized with encoding/hex's
+		// lowercase alphabet; use the same representation for A-F nibbles.
+		code := fmt.Sprintf("<%02x>", 'A'+i)
 		text := []byte(code + " Tj")
 		if !bytes.Contains(pdf, text) {
 			t.Errorf("PDF is missing PostScript text operation %q for %q", text, alias.name)
