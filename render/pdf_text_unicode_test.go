@@ -121,3 +121,48 @@ func TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows(t *testin
 		t.Errorf("serialized ToUnicode CMap count = %d; want 1", count)
 	}
 }
+
+// TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts verifies
+// that interpreter-driven font changes create independent PDF font resources
+// and ToUnicode CMaps while preserving text painted with each font.
+func TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 50
+/Helvetica findfont 12 scalefont setfont
+5 30 moveto (A) show
+/Times-Roman findfont 12 scalefont setfont
+5 15 moveto (B) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF PostScript with font switch: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	for _, font := range [][]byte{
+		[]byte("/BaseFont /Helvetica"),
+		[]byte("/BaseFont /Times-Roman"),
+	} {
+		if !bytes.Contains(pdf, font) {
+			t.Errorf("PDF is missing font resource %q", font)
+		}
+	}
+	for _, text := range [][]byte{
+		[]byte("<41> Tj"),
+		[]byte("<42> Tj"),
+	} {
+		if !bytes.Contains(pdf, text) {
+			t.Errorf("PDF is missing PostScript text-show operation %q", text)
+		}
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 2 {
+		t.Errorf("serialized font object count = %d; want 2", count)
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 2 {
+		t.Errorf("serialized ToUnicode CMap count = %d; want 2", count)
+	}
+}
