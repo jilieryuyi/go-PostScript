@@ -6,21 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   fed100e16..0914dafbd  main       -> origin/main
-Updating fed100e16..0914dafbd
+   7577c8935..054ac5306  main       -> origin/main
+Updating 7577c8935..054ac5306
 Fast-forward
- DEVELOPMENT_LOG.md    | 10 +++++++
- DEVELOPMENT_PLAN.md   |  9 ++++++
- DEVELOPMENT_STATUS.md |  9 ++++++
- render/pdf.go         | 80 +++++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 108 insertions(+)
+ DEVELOPMENT_LOG.md    | 9 +++++++++
+ DEVELOPMENT_PLAN.md   | 7 +++++++
+ DEVELOPMENT_STATUS.md | 8 ++++++++
+ render/pdf.go         | 2 +-
+ 4 files changed, 25 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\pdf.go:6465:7: declared and not used: name
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.378s
 
-===== exit 1 =====
+===== exit 0 =====
