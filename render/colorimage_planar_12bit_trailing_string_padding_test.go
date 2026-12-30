@@ -298,13 +298,13 @@ func TestRenderEPSImageType1TwelveBitIgnoresEachPlanarScanlinePaddingBitsAcrossB
 			paddedPlanes[paddedChannel] = append([]byte(nil), planes[paddedChannel]...)
 			for y := 0; y < height; y++ { paddedPlanes[paddedChannel][(y+1)*rowBytes-1] |= 0x0f }
 			sources := [3]string{fmt.Sprintf("<%x>", paddedPlanes[0]), fmt.Sprintf("<%x>", paddedPlanes[1]), fmt.Sprintf("<%x>", paddedPlanes[2])}
-			eps := []byte(fmt.Sprintf(`%!PS-Adobe-3.0 EPSF-3.0
-%%BoundingBox: 0 0 %d %d
+			eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
 12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
 dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
 dup /DataSource [ %s ] put image
-%%EOF
+%%%%EOF
 `, width, height, width, height, height, strings.Join(sources[:], " ")))
 			assertRenderEPSImageType1TwelveBitPlanarPaddingAcrossBackends(t, eps, width, height, want)
 		})
