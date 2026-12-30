@@ -1,11 +1,18 @@
+## Increment 5606 — ignore bytes beyond the packed planar string payload
+
+- [x] Add a 2×1 ImageType 1 DeviceRGB fixture whose three direct string planes each contain one trailing byte.
+- [x] Assert the required packed image bytes determine the PNG/SVG pixels and PDF RGB samples; confirm JPEG encodes the image at the expected dimensions.
+- [ ] Run the focused trailing-byte regression together with the corrected short-string rejection regression.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5605 — validate short ImageType 1 planar string rejection
 
-- [x] Add a three-row DeviceRGB ImageType 1 fixture where red, green, or blue independently supplies a one-row direct string.
-- [x] Read the first execution: all three variants correctly fail with `rangecheck` because direct string component planes must contain the complete packed plane.
+- [x] Read the latest root `debug.log`: it used the previous test name and reported `[no tests to run]`; exit 0 is not a test pass.
+- [x] Add a three-row DeviceRGB fixture where red, green, or blue independently supplies a one-row direct string.
 - [x] Replace the invalid partial-string rendering expectation with an explicit rejection regression across PNG, JPEG, SVG, and PDF.
 - [ ] Run the corrected focused regression on the latest `main` revision.
 - **Status: REGRESSION CORRECTED / LOCAL VALIDATION PENDING.**
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
 
 ## Increment 5604 — each 8-bit ImageType 1 component can be the shortest source
 
