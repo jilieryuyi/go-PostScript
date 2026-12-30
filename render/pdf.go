@@ -6537,6 +6537,12 @@ func mergePDFPageFontUnicodeMappingsContext(ctx context.Context, pages []pdfVect
 			if err := ctx.Err(); err != nil { return err }
 		}
 		for name, font := range pages[pageIndex].fonts {
+			// Match the canonical key used during collection above. Range values
+			// are copies, so canonicalization in the first pass does not update
+			// the font stored in the caller's page map.
+			if font.EncodingSet && graphics.IsStandardEncoding(font.Encoding) {
+				font.EncodingSet = false
+			}
 			key := pdfFontResourceSerializationKey(font)
 			entry := merged[key]
 			if entry == nil {

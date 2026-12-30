@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5519 fix canonical StandardEncoding key during cross-page propagation
+
+- [x] Read root `debug.log`: the supplementary/ligature regression passed (2.273s) and the full 256-code CMap block regression passed (0.089s). The requested cross-page test result is not present in this log.
+- [x] Trace a cross-page mapping propagation defect: collection canonicalized explicit StandardEncoding on a range-copy, but propagation recomputed the key from the uncanonicalized stored font, so the lookup could miss.
+- [x] Canonicalize explicit StandardEncoding again in the propagation pass and add a two-page regression proving disjoint glyph mappings are merged for explicit StandardEncoding fonts.
+- [ ] Run the focused explicit-StandardEncoding cross-page regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeToUnicodeWhenStandardEncodingIsExplicit$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5518 verify full-domain ToUnicode merging across pages
 
 - [x] Read the root `debug.log`: both the supplementary/ligature integration regression (2.473s) and the 256-entry CMap block-boundary regression (0.908s) passed.

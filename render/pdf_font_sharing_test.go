@@ -6,6 +6,8 @@ import (
 	"regexp"
 	"strconv"
 	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 // TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs
@@ -526,6 +528,55 @@ func TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages(t *testing.T) {
 		font := page.fonts["F1"]
 		if len(font.ToUnicodeMap) != 256 {
 			t.Errorf("page %d merged scalar mapping count = %d; want 256", pageIndex+1, len(font.ToUnicodeMap))
+		}
+	}
+}
+
+
+// TestPDFVectorPagesMergeToUnicodeWhenStandardEncodingIsExplicit verifies
+// that explicit StandardEncoding and the implicit PDF default share the
+// same canonical font key during both collection and mapping propagation.
+func TestPDFVectorPagesMergeToUnicodeWhenStandardEncodingIsExplicit(t *testing.T) {
+	var standardEncoding [256]string
+	for code := range standardEncoding {
+		standardEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	pages := make([]pdfVectorPage, 2)
+	for pageIndex := range pages {
+		mappings := make(map[byte]rune, 1)
+		code := byte(0x41 + pageIndex)
+		mappings[code] = rune('A' + pageIndex)
+		pages[pageIndex] = pdfVectorPage{
+			content: []byte("BT /F1 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					Encoding: standardEncoding,
+					EncodingSet: true,
+					ToUnicodeMap: mappings,
+				},
+			},
+		}
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with explicit StandardEncoding on separate pages: %v", err)
+	}
+	for pageIndex, page := range pages {
+		font := page.fonts["F1"]
+		if len(font.ToUnicodeMap) != 2 {
+			t.Errorf("page %d merged ToUnicode mappings = %d; want 2", pageIndex+1, len(font.ToUnicodeMap))
+		}
+		for code, want := range map[byte]rune{0x41: 'A', 0x42: 'B'} {
+			if got, ok := font.ToUnicodeMap[code]; !ok || got != want {
+				t.Errorf("page %d mapping %02X = %U (present %t); want %U", pageIndex+1, code, got, ok, want)
+			}
+		}
+	}
+	for _, expected := range [][]byte{[]byte("<41> <0041>"), []byte("<42> <0042>")} {
+		if count := bytes.Count(pdf, expected); count != 1 {
+			t.Errorf("PDF ToUnicode mapping %q occurs %d times; want one shared CMap entry", expected, count)
 		}
 	}
 }
