@@ -1304,13 +1304,11 @@ func TestPDFToUnicodeCMapSerializesTheFullByteDomain(t *testing.T) {
 	if count := bytes.Count(cmap, []byte("beginbfchar")); count != 3 {
 		t.Fatalf("bfchar block count = %d; want 3 blocks for 256 mappings", count)
 	}
-	for _, header := range [][]byte{
-		[]byte("100 beginbfchar\n"),
-		[]byte("56 beginbfchar\n"),
-	} {
-		if !bytes.Contains(cmap, header) {
-			t.Errorf("ToUnicode CMap is missing block header %q", header)
-		}
+	if count := bytes.Count(cmap, []byte("100 beginbfchar\n")); count != 2 {
+		t.Errorf("100-entry bfchar blocks = %d; want 2", count)
+	}
+	if count := bytes.Count(cmap, []byte("56 beginbfchar\n")); count != 1 {
+		t.Errorf("final bfchar block count = %d; want one 56-entry block", count)
 	}
 	for _, entry := range [][]byte{
 		[]byte("<00> <0041>"),
