@@ -22,7 +22,7 @@ func TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends(t *testing.T
 /chunks [<000f> <ff0000000008> <00000000>] def
 /n 0 def
 12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 12 put dup /ImageMatrix [2 0 0 -2 0 2] put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
