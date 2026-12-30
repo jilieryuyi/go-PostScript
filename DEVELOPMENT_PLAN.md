@@ -1,3 +1,10 @@
+## Increment — verify nested all-procedure planar EOF through the established test selector
+
+- [x] Inspect root `debug.log`; checkout fast-forwarded to `6777106db99d0be30df287ebc17c00a574c8b3f6`.
+- [x] Run result recorded for `TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows`: `vm 2.805s`, exit 0.
+- [x] Confirm the selected parent executes all six mixed-source subtests and the nested all-procedure uneven-chunk partial-row EOF subtest.
+- [x] Close the previously unvalidated all-procedure planar 12-bit VM EOF coverage item.
+
 ## Increment — make the established VM test cover all-procedure planar EOF
 
 - [x] Inspect root `debug.log`: the checkout reaches `f3994bc5364681dc15868042d8e3166b1b65207f`; the mixed-source parent passed (`vm 0.314s`, exit 0).

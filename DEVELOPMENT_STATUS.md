@@ -1,3 +1,11 @@
+## 2026-12-30 — planar 12-bit all-procedure EOF subtest verified
+
+- [x] Read the only root `debug.log`; local checkout fast-forwarded to `6777106db99d0be30df287ebc17c00a574c8b3f6`.
+- [x] Confirm the established parent test command passed (`vm 2.805s`, exit 0).
+- [x] The parent test invokes the nested `all-procedure-uneven-chunks-partial-row-eof` subtest after the six mixed-source masks; Go's parent `-run` selection includes its subtests.
+- [x] The all-procedure fixture therefore ran under the actual command, covering distinct per-plane chunk boundaries, complete-row retention, transparent partial row, image snapshot/raster pixels, and stack restoration.
+- **Status: ALL-PROCEDURE PLANAR 12-BIT UNEVEN-CHUNK PARTIAL-ROW EOF VM REGRESSION VERIFIED.**
+
 ## 2026-12-30 — fold all-procedure planar EOF into the repeatedly executed VM test
 
 - [x] Read the only root `debug.log`; checkout fast-forwarded to `f3994bc5364681dc15868042d8e3166b1b65207f`.
