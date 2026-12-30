@@ -742,8 +742,8 @@ func TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode(t *testing.T) {
 		firstEncoding[code] = name
 		secondEncoding[code] = name
 	}
-	firstEncoding[0x42] = "B"
-	secondEncoding[0x42] = "C"
+	firstEncoding[0x42] = "X"
+	secondEncoding[0x42] = "Y"
 
 	pages := []pdfVectorPage{
 		{
@@ -780,8 +780,8 @@ func TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode(t *testing.T) {
 		t.Fatalf("serialized Helvetica font dictionaries = %d; want 2 distinct encodings", count)
 	}
 	for _, differences := range [][]byte{
-		[]byte("/Differences [ 66 /B ]"),
-		[]byte("/Differences [ 66 /C ]"),
+		[]byte("/Differences [ 66 /X ]"),
+		[]byte("/Differences [ 66 /Y ]"),
 	} {
 		if !bytes.Contains(pdf, differences) {
 			t.Errorf("PDF is missing distinct custom encoding entry %q", differences)
