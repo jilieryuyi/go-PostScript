@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5635
+
+Added `TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds` to `graphics/state_test.go`. The test uses an RGBA image with a non-zero rectangle origin, interpolates between transparent and opaque blue pixels, and checks the premultiplied midpoint result. The existing sampler already satisfies the behavior, so no production code change was necessary.
+
+Implementation and documentation are committed. Local validation remains pending.
+
+**Focused command:** `go test ./graphics -run '^TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds$' -count=1`.
+
+
 ## Increment 5612 — independent 12-bit planar padding-bit cases
 
 - Added a three-case red/green/blue matrix. Each case sets the four unused low-order bits only in the selected component plane's odd-width 12-bit scanlines; the other planes retain their original packed bytes.
