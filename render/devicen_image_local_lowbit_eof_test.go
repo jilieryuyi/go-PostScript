@@ -101,9 +101,8 @@ dup /DataSource {
 					channelTotals[2] += int(b >> 8)
 				}
 			}
-			wantJPEGTotal := width * height * 255
+			wantJPEGTotal := width * (height-test.completeRows) * 255
 			for channel := range channelTotals {
-				wantJPEGTotal -= width * test.completeRows * 255
 				if channelTotals[channel] < wantJPEGTotal-250 || channelTotals[channel] > wantJPEGTotal+250 {
 					t.Fatalf("JPEG channel total[%d] = %d; want approximately %d after white compositing", channel, channelTotals[channel], wantJPEGTotal)
 				}
