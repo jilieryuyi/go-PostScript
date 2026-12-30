@@ -1232,3 +1232,57 @@ func TestPDFVectorPageAliasesRejectConflictingUnicodeMappings(t *testing.T) {
 		})
 	}
 }
+
+// TestPDFVectorPageAliasesKeepDistinctCustomEncodings verifies that same-page
+// aliases with different Encoding vectors remain separate font resources and
+// may legitimately map the same source byte to different Unicode values.
+func TestPDFVectorPageAliasesKeepDistinctCustomEncodings(t *testing.T) {
+	var customEncoding [256]string
+	for code := range customEncoding {
+		customEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	customEncoding[0x41] = "B"
+
+	pages := []pdfVectorPage{{
+		content: []byte("BT /F1 12 Tf <41> Tj ET BT /F2 12 Tf <41> Tj ET"),
+		fonts: map[string]pdfFontResource{
+			"F1": {
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x41: 'B'},
+				Encoding: customEncoding,
+				EncodingSet: true,
+			},
+			"F2": {
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x41: 'A'},
+			},
+		},
+	}}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with distinct same-page font encodings: %v", err)
+	}
+	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 2 {
+		t.Fatalf("serialized Helvetica font dictionaries = %d; want 2 distinct encodings", count)
+	}
+	if !bytes.Contains(pdf, []byte("/Differences [ 65 /B ]")) {
+		t.Fatal("custom Helvetica Encoding Differences are missing from the PDF")
+	}
+	for _, mapping := range [][]byte{[]byte("<41> <0042>"), []byte("<41> <0041>")} {
+		if count := bytes.Count(pdf, mapping); count != 1 {
+			t.Errorf("ToUnicode mapping %q occurs %d times; want exactly one", mapping, count)
+		}
+	}
+	references := regexp.MustCompile(`/ToUnicode ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(references) != 2 {
+		t.Fatalf("ToUnicode references = %d; want one per distinct font", len(references))
+	}
+	if bytes.Equal(references[0][1], references[1][1]) {
+		t.Fatalf("distinct font encodings unexpectedly share ToUnicode object %s", references[0][1])
+	}
+	if pages[0].fonts["F1"].ToUnicodeMap[0x41] != 'B' ||
+		pages[0].fonts["F2"].ToUnicodeMap[0x41] != 'A' {
+		t.Fatal("PDF build mutated caller-owned alias Unicode mappings")
+	}
+}
