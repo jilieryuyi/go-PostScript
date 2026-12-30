@@ -20925,3 +20925,13 @@ The initial inventory note overstated the object package production-file count. 
 - Current main HEAD is 785dca522051464bde22b1a72a39d914154f19d7; that commit updates the supplied debug.log. No production change was needed for these passing regressions.
 - Next validation expands to the existing multi-row DeviceN, odd-colorant row-padding, DeviceN CMYK alternate, and CMYK procedure partial-row tests.
 - **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — Increment 5471 correct multi-row DeviceN fixture geometry
+
+- Read the latest root debug.log (blob SHA 01a3bad1be921682e3d2eb09586b8a21a473e709). The preceding uneven-chunk and partial-row DeviceN procedure regressions both passed (`render 7.886s`, exit 0).
+- The four-test follow-up command reported one failure in `TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends`: PNG pixels contained transparent plus opaque black instead of half-green plus black. No failures were reported for the other three selected tests.
+- Compared this EPS fixture with the established 12-bit multi-row fixture correction from Increment 5466. Its 1x2 page/image used `[1 0 0 2 0 0]`, which scales and orients the image inconsistently with the page bounds. Corrected only this test fixture to `[1 0 0 -1 0 2]`, matching the full-page image matrix already used by the corrected CMYK/RGB/DeviceN fixtures. No decoder production code changed.
+- Test fixture commit: `291df57f5aa54ed453aa7f3e1c880500895cbf02`.
+- **Validation pending:** rerun the four focused DeviceN/CMYK cases against the corrected fixture. No pass is claimed for the corrected multi-row test.
+- **Next:** `go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
