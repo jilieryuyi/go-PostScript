@@ -4615,3 +4615,11 @@
 - Added an explicit `/ColorSpace /DeviceN` ImageType 1 string-source case with a per-component `/Decode [0 1 0 1]` array. The test asserts the transformed RGB pixel, complementing existing inherited DeviceN Decode and explicit DeviceN procedure-source coverage.
 - Test-only change; production behavior unchanged. Focused DeviceN execution remains pending.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5579
+
+- Latest root `debug.log` confirms the Increment 5578 DeviceN validation-order, active-DeviceN image, and 12-bit image test group passes (`vm 1.566s`, exit 0).
+- Added a direct string DataSource case for explicit `/ColorSpace /DeviceN` at 12 bits per component, using a packed two-component sample and asserting its converted RGB pixel.
+- Test-only increment; no production behavior changed. The newly added case awaits local execution.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.

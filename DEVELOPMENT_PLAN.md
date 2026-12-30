@@ -34017,3 +34017,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused DeviceN validation-order, active-DeviceN image, and 12-bit image tests.
 - **Validation boundary:** test coverage added; local execution is pending.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5579: explicit DeviceN 12-bit string samples
+
+- [x] Read the latest root `debug.log`: Increment 5578 was pulled and the requested DeviceN validation-order, active-DeviceN image, and 12-bit image tests all pass together (`vm 1.566s`, exit 0).
+- [x] Extend the explicit `/ColorSpace /DeviceN` string-source cases with a 12-bit, two-component packed sample (`<400c00>`). Assert the expected transformed RGB pixel, covering immediate DeviceN decoding at 12 bits rather than relying only on procedure-source EOF coverage.
+- [ ] Run the focused DeviceN validation-order, active-DeviceN image, and 12-bit image tests with the new case.
+- **Validation boundary:** the preceding test group passes; the newly added 12-bit explicit-string case awaits local execution.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
