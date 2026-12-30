@@ -446,7 +446,7 @@ dup /DataSource {
   { n 1 eq { /n 2 def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, test.bits, height, test.firstRow))
+`, width, height, width, height, test.bits, height, test.firstRow))
 
 			wantPixels := make(map[color.NRGBA]int, len(test.wantGreen))
 			for _, green := range test.wantGreen {
