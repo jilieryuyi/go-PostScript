@@ -6,16 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   18da43936..d304ec94d  main       -> origin/main
-Updating 18da43936..d304ec94d
+   78981c3f5..23d97474c  main       -> origin/main
+Updating 78981c3f5..23d97474c
 Fast-forward
- DEVELOPMENT_PLAN.md   | 13 ++++++-------
- DEVELOPMENT_STATUS.md | 15 +++++++--------
- 2 files changed, 13 insertions(+), 15 deletions(-)
+ DEVELOPMENT_LOG.md     | 15 +++++++++++++++
+ DEVELOPMENT_PLAN.md    | 12 ++++++++++++
+ DEVELOPMENT_STATUS.md  | 11 +++++++++++
+ graphics/state.go      | 14 ++++++++++++--
+ graphics/state_test.go | 26 ++++++++++++++++++++++++++
+ 5 files changed, 76 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.099s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.187s
 
 ===== exit 0 =====
