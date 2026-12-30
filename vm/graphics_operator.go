@@ -1480,6 +1480,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 				if alternate == 0 || alternate != descriptor.Alternate { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN alternate space does not match the active color space") }
 				procedure := entries[3]
 				if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform must be a procedure") }
+				if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
 				program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
 				for _, instruction := range procedure.Children {
 					if instruction.Kind == psobject.IntegerKind || instruction.Kind == psobject.RealKind {
