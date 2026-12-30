@@ -33456,3 +33456,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add a two-page PostScript integration case with an explicitly defined custom Encoding vector and different glyphs painted on each page.
 - [ ] Verify PDF Differences, custom byte-to-Unicode mappings, and single font/CMap sharing with a focused local test run.
 - **Next:** use the result to address any custom Encoding interpreter or PDF serialization gaps, then test distinct custom vectors remain separate.
+
+
+## 2026-12-30 — Increment 5511 verify sequence-only Unicode mapping normalization
+
+- [x] Read the latest root `debug.log`: `TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings` passed (`render 0.096s`, exit 0).
+- [x] Confirmed a sequence-only page and a scalar-only page sharing Helvetica are normalized to matching scalar/sequence maps on both pages and retain both mappings in the emitted CMap.
+- **Next:** verify sequence-only mappings normalize correctly when the document contains only one page and no other page contributes scalar mappings.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
