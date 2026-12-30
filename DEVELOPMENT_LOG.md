@@ -21249,3 +21249,13 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages`: a real two-page PostScript document uses Helvetica on both pages, and the test checks both emitted text operations, both ToUnicode mappings, exactly one PDF font object, and exactly one CMap stream.
 - Test-only coverage; no production behavior change and no local pass is claimed.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5505 document-wide PDF ToUnicode mapping merge
+
+- The latest supplied root `debug.log` records the three interpreter-level integration tests. The successive-show and distinct-font cases did not fail; the two-page same-font case failed because PDF serialization emitted two font objects and two CMaps.
+- Traced the split to page-local ToUnicode extraction: page 1 had only the A mapping and page 2 only B, so exact payload equality correctly refused to share the font.
+- Updated `render/pdf.go` to merge scalar and multi-scalar Unicode mappings across pages for the same serialized font identity before font and CMap resource discovery. Conflicting mappings for one byte are rejected; distinct base fonts and custom Encoding vectors remain separate.
+- Production fix committed as `0f2c54b9b5530b10d87c96e53e5e687838d18851`.
+- Runtime validation of the fix is pending; no passing test is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
