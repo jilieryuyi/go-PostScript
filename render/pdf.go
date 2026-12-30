@@ -6757,6 +6757,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 						imageShared = true
 					}
 				}
+			}
 			if imageShared {
 				image.ObjectNumber = existingImage.ObjectNumber
 				image.SoftMaskObjectNumber = existingImage.SoftMaskObjectNumber
