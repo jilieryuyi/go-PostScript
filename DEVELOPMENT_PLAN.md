@@ -1,8 +1,15 @@
+## Increment 5596 — mixed 12-bit planar sources with split procedure chunks
+
+- [x] Confirmed Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s).
+- [x] Added a 12-bit DeviceRGB regression with red/blue string planes and a green procedure plane delivered across two chunks.
+- [ ] Run the focused MultipleDataSources VM regression group; verify both decoded pixels, the recorded snapshot, and operand-stack cleanup.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## Increment 5595 — cover mixed MultipleDataSources planes
 
 - [x] Confirmed Increment 5594 focused VM tests pass locally in `debug.log` (exit 0, 1.461s).
 - [x] Added a behavioral VM regression combining a byte string, a procedure-backed plane, and a byte string in one ImageType 1 DeviceRGB `MultipleDataSources` array.
-- [ ] Run the focused MultipleDataSources VM regression group and verify both rendered pixel and recorded image snapshot.
+- [x] Focused MultipleDataSources VM regression group passed locally in `debug.log` (exit 0, 0.062s); the mixed string/procedure/string pixel and snapshot assertions passed.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
 ## Increment 5594 — correct MultipleDataSources access-test array shape
