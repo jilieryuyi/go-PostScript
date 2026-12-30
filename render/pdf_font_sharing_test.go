@@ -698,3 +698,92 @@ func TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages(t *testing.T) {
 		t.Errorf("default-encoding page mapping = %U; want A", got)
 	}
 }
+
+
+// TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap verifies
+// that page-local subsets of a one-byte multi-scalar ToUnicode map are
+// unioned before serialization, and that the completed CMap is shared by
+// otherwise distinct font dictionaries with identical Unicode payloads.
+func TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap(t *testing.T) {
+	fullMapping := make(map[byte][]rune, 256)
+	for code := 0; code < 256; code++ {
+		fullMapping[byte(code)] = []rune{rune('A' + code%26), 0x1F600}
+	}
+
+	firstHalf := make(map[byte][]rune, 128)
+	secondHalf := make(map[byte][]rune, 128)
+	for code, sequence := range fullMapping {
+		if code < 0x80 {
+			firstHalf[code] = sequence
+		} else {
+			secondHalf[code] = sequence
+		}
+	}
+
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <00> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeSequences: firstHalf,
+				},
+			},
+		},
+		{
+			content: []byte("BT /F1 12 Tf <80> Tj ET BT /F2 12 Tf <00> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeSequences: secondHalf,
+				},
+				"F2": {
+					BaseFont: "Courier",
+					ToUnicodeSequences: clonePDFUnicodeSequences(fullMapping),
+				},
+			},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with split full-domain multi-scalar mappings: %v", err)
+	}
+
+	cmap := pdfToUnicodeCMapSequences(fullMapping)
+	if count := bytes.Count(pdf, cmap); count != 1 {
+		t.Fatalf("serialized full-domain ToUnicode CMap payload count = %d; want one shared stream", count)
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 2 {
+		t.Fatalf("serialized font dictionary count = %d; want two distinct fonts", count)
+	}
+	references := regexp.MustCompile(`/ToUnicode ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(references) != 2 {
+		t.Fatalf("ToUnicode references = %d; want one per font dictionary", len(references))
+	}
+	if !bytes.Equal(references[0][1], references[1][1]) {
+		t.Fatalf("identical full-domain CMaps use different objects %s and %s", references[0][1], references[1][1])
+	}
+
+	for code, sequence := range fullMapping {
+		first := sequence[0]
+		expected := []byte(fmt.Sprintf("<%02X> <%04XD83DDE00>", code, first))
+		if count := bytes.Count(pdf, expected); count != 1 {
+			t.Errorf("merged mapping %q occurs %d times; want exactly once", expected, count)
+		}
+	}
+	for pageIndex, page := range pages {
+		font := page.fonts["F1"]
+		if len(font.ToUnicodeMap) != 256 || len(font.ToUnicodeSequences) != 256 {
+			t.Errorf("page %d merged F1 maps have %d scalars and %d sequences; want 256 each",
+				pageIndex+1, len(font.ToUnicodeMap), len(font.ToUnicodeSequences))
+		}
+		for code, want := range fullMapping {
+			if got := font.ToUnicodeSequences[code]; len(got) != len(want) ||
+				len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+				t.Errorf("page %d merged F1 sequence for %02X = %U; want %U",
+					pageIndex+1, code, got, want)
+			}
+		}
+	}
+}
