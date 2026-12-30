@@ -137,24 +137,29 @@ func TestRenderEPSPackedProcedureImageTruncationAcrossBackends(t *testing.T) {
 			if !bytes.HasPrefix(pdfBytes, []byte("%PDF-")) {
 				t.Fatal("PDF has invalid header")
 			}
-			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
-			wantRGB := []byte{test.want.R, test.want.G, test.want.B}
-			wantRGBRow := bytes.Repeat(wantRGB, test.width)
-			foundRGBRow := false
-			for _, samples := range rgbStreams {
+			pdfColorSpace := "/DeviceRGB"
+			wantPDFSample := []byte{test.want.R, test.want.G, test.want.B}
+			if test.colorSpace == "/DeviceGray" {
+				pdfColorSpace = "/DeviceGray"
+				wantPDFSample = []byte{test.want.R}
+			}
+			pdfImageStreams := decodePDFFlateImageStreams(t, pdfBytes, pdfColorSpace)
+			foundCompleteRow := false
+			for _, samples := range pdfImageStreams {
 				matches := 0
-				for offset := 0; offset+2 < len(samples); offset += 3 {
-					if bytes.Equal(samples[offset:offset+3], wantRGB) {
+				sampleWidth := len(wantPDFSample)
+				for offset := 0; offset+sampleWidth <= len(samples); offset += sampleWidth {
+					if bytes.Equal(samples[offset:offset+sampleWidth], wantPDFSample) {
 						matches++
 					}
 				}
 				if matches >= test.width {
-					foundRGBRow = true
+					foundCompleteRow = true
 					break
 				}
 			}
-			if !foundRGBRow {
-				t.Fatalf("PDF RGB image streams %v do not contain at least %d complete-row samples %v", rgbStreams, test.width, wantRGBRow)
+			if !foundCompleteRow {
+				t.Fatalf("PDF %s image streams %v do not contain at least %d complete-row samples %v", pdfColorSpace, pdfImageStreams, test.width, wantPDFSample)
 			}
 			maskSamples := decodePDFSoftMaskSamples(t, pdfBytes)
 			if len(maskSamples) != test.width*2 {
