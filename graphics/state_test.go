@@ -3331,6 +3331,21 @@ func TestShowSupportsCore14MetricAliases(t *testing.T) {
 		{"CourierNewPS-BoldMT", "Courier-Bold"},
 		{"CourierNewPS-ItalicMT", "Courier-Oblique"},
 		{"CourierNewPS-BoldItalicMT", "Courier-BoldOblique"},
+		{"LiberationSans", "Helvetica"},
+		{"LiberationSans-Regular", "Helvetica"},
+		{"LiberationSans-Bold", "Helvetica-Bold"},
+		{"LiberationSans-Italic", "Helvetica-Oblique"},
+		{"LiberationSans-BoldItalic", "Helvetica-BoldOblique"},
+		{"LiberationSerif", "Times-Roman"},
+		{"LiberationSerif-Regular", "Times-Roman"},
+		{"LiberationSerif-Bold", "Times-Bold"},
+		{"LiberationSerif-Italic", "Times-Italic"},
+		{"LiberationSerif-BoldItalic", "Times-BoldItalic"},
+		{"LiberationMono", "Courier"},
+		{"LiberationMono-Regular", "Courier"},
+		{"LiberationMono-Bold", "Courier-Bold"},
+		{"LiberationMono-Italic", "Courier-Oblique"},
+		{"LiberationMono-BoldItalic", "Courier-BoldOblique"},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
