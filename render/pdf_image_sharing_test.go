@@ -289,3 +289,71 @@ func TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates(t *testing.T) {
 		t.Fatalf("canceled object-backed lookup error = %v, want context.Canceled", err)
 	}
 }
+
+
+// TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects exercises
+// ImageType 1 interpolation through the PostScript interpreter and PDF page
+// collector, rather than constructing serializer resources directly.
+func TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 2 1
+%%Page: nearest 1
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /Interpolate false put
+dup /DataSource <4080> put image
+showpage
+%%Page: interpolated-a 2
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /Interpolate true put
+dup /DataSource <4080> put image
+showpage
+%%Page: interpolated-b 3
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -1 0 1] put
+dup /ColorSpace /DeviceGray put dup /Interpolate true put
+dup /DataSource <4080> put image
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "1,2,3")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection: %v", err)
+	}
+	if info.Pages != 3 {
+		t.Fatalf("rendered pages = %d; want 3", info.Pages)
+	}
+	pdf := output.Bytes()
+	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 2 {
+		t.Fatalf("image XObject count = %d; want 2 (nearest and interpolated)", count)
+	}
+	if count := bytes.Count(pdf, []byte("/Interpolate true")); count != 1 {
+		t.Fatalf("true interpolation entries = %d; want 1 shared interpolated XObject", count)
+	}
+	references := regexp.MustCompile("/XObject << /Im[0-9]+ ([0-9]+) 0 R >>").FindAllSubmatch(pdf, -1)
+	if len(references) != 3 {
+		t.Fatalf("page image references = %d; want 3", len(references))
+	}
+	objects := make([]string, len(references))
+	for index, match := range references {
+		objects[index] = string(match[1])
+	}
+	if objects[1] != objects[2] {
+		t.Fatalf("equal interpolated pages reference objects %s and %s; want shared object", objects[1], objects[2])
+	}
+	if objects[0] == objects[1] {
+		t.Fatalf("nearest and interpolated pages share image object %s", objects[0])
+	}
+	streams := decodePDFFlateImageStreams(t, pdf, "/DeviceGray")
+	if len(streams) != 2 {
+		t.Fatalf("grayscale image streams = %d; want 2", len(streams))
+	}
+	for index, samples := range streams {
+		if !bytes.Equal(samples, []byte{0x40, 0x80}) {
+			t.Fatalf("grayscale stream %d = %v; want [64 128]", index, samples)
+		}
+	}
+}
