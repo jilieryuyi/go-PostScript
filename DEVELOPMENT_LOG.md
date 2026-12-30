@@ -1,3 +1,15 @@
+## 2026-12-31 — Increment 5656 verified from latest root debug.log
+
+The latest supplied root `debug.log` shows the checkout fast-forwarded to `d83fe26dc` and then ran:
+
+```sh
+go test ./render -run '^(TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends|TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends)$' -count=1 -timeout=120s
+```
+
+Result: `ok github.com/jilieryuyi/go-PostScript/render 3.774s` (exit 0). This verifies the low-bit image-local DeviceN direct-string and split packed procedure-source regression group. It does not verify Increment 5657 or 5658; those remain separate focused validation targets.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5640 — Separation ImageType 1 interpolation
 
 Added `TestRenderEPSImageType1SeparationInterpolateAcrossBackends` with a 2x2 Separation ImageType 1 fixture and tint transform to DeviceRGB. The regression checks decoded PNG/JPEG raster differences between interpolation modes, SVG's decoded 2x2 embedded PNG and sample variation, the SVG interpolation hint, and PDF /Interpolate output.
