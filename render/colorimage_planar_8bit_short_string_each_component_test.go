@@ -106,7 +106,7 @@ dup /DataSource [ %s %s %s ] put image
 				t.Fatalf("decode PNG: %v", err)
 			}
 			assertPlanarRenderPixels(t, "PNG", pngImage, width, height, want)
-		
+
 			var jpegOutput bytes.Buffer
 			if _, err := RenderJPEG(eps, &jpegOutput, 100, color.White, Options{}); err != nil {
 				t.Fatalf("RenderJPEG: %v", err)
@@ -134,7 +134,7 @@ dup /DataSource [ %s %s %s ] put image
 						channel, actualRGB[channel]/width, expectedRGB[channel]/width, delta)
 				}
 			}
-		
+
 			var svgOutput bytes.Buffer
 			if _, err := RenderSVG(eps, &svgOutput, Options{}); err != nil {
 				t.Fatalf("RenderSVG: %v", err)
@@ -156,7 +156,7 @@ dup /DataSource [ %s %s %s ] put image
 				t.Fatalf("decode embedded SVG PNG: %v", err)
 			}
 			assertPlanarRenderPixels(t, "SVG", embeddedPNG, width, height, want)
-		
+
 			var pdfOutput bytes.Buffer
 			if _, err := RenderPDF(eps, &pdfOutput, Options{}); err != nil {
 				t.Fatalf("RenderPDF: %v", err)
