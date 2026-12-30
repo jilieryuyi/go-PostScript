@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5496 allocation-free PDF interpolation digest
+
+- Re-read the latest root `debug.log`: the four Increment 5492 render regressions passed (`render 2.384s`, exit 0). The log does not run the Increment 5493, 5494, or 5495 tests; those remain unverified. No other root `debug*.log` files were present.
+- Optimized `pdfImageRenderingDigest`: encode the interpolation marker and 32-byte sample digest into a fixed 33-byte stack value and hash it with `sha256.Sum256`, avoiding the streaming hasher and its writes on the per-image deduplication path.
+- The digest contract is unchanged: non-interpolated resources retain the original digest; interpolated resources hash the same byte sequence (`0x01 || digest`). Existing `TestPDFImageRenderingDigestSeparatesInterpolationModes` covers separation and determinism.
+- This is a production-path allocation reduction; no local Go test was run in this environment and no new test pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFImageRenderingDigestSeparatesInterpolationModes$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5495 alpha identity across interpolation variants
 
 - Re-read the root `debug.log`: the checkout advanced to Increment 5494, but the recorded test output still runs only the four Increment 5492 regressions. It does not execute either the Increment 5493 end-to-end interpolation test or the Increment 5494 soft-mask/interpolation test; both remain unverified.
