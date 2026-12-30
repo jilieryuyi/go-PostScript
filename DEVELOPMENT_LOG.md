@@ -1,3 +1,7 @@
+## Increment 5562 — repair Liberation alias lookup in the PostScript VM
+
+The root debug.log reports that Increment 5561 failed before PDF generation: VM `findfont` returned undefined for `LiberationSans-BoldItalic`. The graphics package already mapped Liberation aliases to Core 14 metrics, but the VM maintained a separate `standardFontNames` whitelist and omitted those names. Added all 15 supported Liberation Sans/Serif/Mono aliases to that whitelist and added a grouped interpreter regression executing `selectfont` and `show` for each alias while checking that the original font name is retained in the selected state and text operation. README now documents the additional compatible family names. Focused local verification is pending.
+
 ## Increment 5561 — exercise Liberation aliases through PDF conversion
 
 The latest root debug.log contains only the ten focused PDF font-sharing/Unicode regressions (render 0.099s, exit 0); it still does not execute the requested graphics alias tests. Code tracing confirmed that RenderPDF resolves text font names through graphics.Core14BaseFont before writing PDF BaseFont dictionaries. Added an end-to-end PostScript-to-PDF regression using LiberationSans-BoldItalic, LiberationSerif-Italic, and LiberationMono-Bold, checking canonical Helvetica-BoldOblique, Times-Italic, and Courier-Bold resources, text-show operators, ToUnicode mappings, and resource counts. This new test is not yet locally verified.
