@@ -357,3 +357,67 @@ func TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings(t *testing.T) {
 		}
 	}
 }
+
+
+// TestPDFToUnicodeRejectsInvalidUnicodeMappings verifies that malformed
+// Unicode scalars and sequences are rejected instead of being silently
+// omitted from the generated PDF ToUnicode CMap.
+func TestPDFToUnicodeRejectsInvalidUnicodeMappings(t *testing.T) {
+	tests := []struct {
+		name     string
+		scalars  map[byte]rune
+		sequences map[byte][]rune
+	}{
+		{
+			name:    "surrogate scalar",
+			scalars: map[byte]rune{0x41: rune(0xD800)},
+		},
+		{
+			name:     "surrogate in sequence",
+			scalars:  map[byte]rune{0x42: 'f'},
+			sequences: map[byte][]rune{0x42: {'f', rune(0xD800)}},
+		},
+		{
+			name:      "empty sequence",
+			sequences: map[byte][]rune{0x43: {}},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pages := []pdfVectorPage{{
+				content: []byte("BT /F1 12 Tf <41> Tj ET"),
+				fonts: map[string]pdfFontResource{
+					"F1": {
+						BaseFont: "Helvetica",
+						ToUnicodeMap: clonePDFUnicodeMap(test.scalars),
+						ToUnicodeSequences: clonePDFUnicodeSequences(test.sequences),
+					},
+				},
+			}}
+
+			_, err := buildVectorPagesPDF(pages, 100, 100)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("build PDF with invalid Unicode mapping error = %v; want ErrInvalidOptions", err)
+			}
+
+			font := pages[0].fonts["F1"]
+			if len(font.ToUnicodeMap) != len(test.scalars) {
+				t.Fatalf("failed PDF build changed caller scalar map: got %#v, want %#v", font.ToUnicodeMap, test.scalars)
+			}
+			for code, value := range test.scalars {
+				if font.ToUnicodeMap[code] != value {
+					t.Fatalf("failed PDF build changed scalar mapping for code %02X", code)
+				}
+			}
+			if len(font.ToUnicodeSequences) != len(test.sequences) {
+				t.Fatalf("failed PDF build changed caller sequence map: got %#v, want %#v", font.ToUnicodeSequences, test.sequences)
+			}
+			for code, value := range test.sequences {
+				if got := string(font.ToUnicodeSequences[code]); got != string(value) {
+					t.Fatalf("failed PDF build changed sequence mapping for code %02X to %q", code, got)
+				}
+			}
+		})
+	}
+}

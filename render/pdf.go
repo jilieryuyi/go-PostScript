@@ -6479,12 +6479,18 @@ func mergePDFPageFontUnicodeMappingsContext(ctx context.Context, pages []pdfVect
 				merged[key] = entry
 			}
 			for code, value := range font.ToUnicodeMap {
+				if !utf8.ValidRune(value) {
+					return fmt.Errorf("render: invalid ToUnicode scalar for font %s code %02X: %w", font.BaseFont, code, ErrInvalidOptions)
+				}
 				if existing, ok := entry.unicode[code]; ok && existing != value {
 					return fmt.Errorf("render: conflicting ToUnicode mapping for font %s code %02X: %w", font.BaseFont, code, ErrInvalidOptions)
 				}
 				entry.unicode[code] = value
 			}
 			for code, value := range font.ToUnicodeSequences {
+				if !validPDFUnicodeSequence(value) {
+					return fmt.Errorf("render: invalid ToUnicode sequence for font %s code %02X: %w", font.BaseFont, code, ErrInvalidOptions)
+				}
 				if existing, ok := entry.sequences[code]; ok {
 					if len(existing) != len(value) {
 						return fmt.Errorf("render: conflicting ToUnicode sequence for font %s code %02X: %w", font.BaseFont, code, ErrInvalidOptions)

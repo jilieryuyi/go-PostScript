@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5512 reject invalid PDF ToUnicode mappings
+
+- [x] Audited cross-page ToUnicode merging and found malformed Unicode values could reach the CMap serializer, which silently omits invalid scalars/sequences.
+- [x] Reject invalid scalar values (including surrogate code points) and invalid/empty sequences with `ErrInvalidOptions` during the merge validation pass.
+- [x] Add a focused table-driven regression covering invalid scalar, invalid sequence, and empty sequence inputs; verify failed construction leaves caller-owned mappings unchanged.
+- [ ] Run the focused regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFToUnicodeRejectsInvalidUnicodeMappings$' -count=1 -timeout=60s`.
+- **Next:** validate the new rejection behavior, then continue PDF/PS text output compatibility work. Keep unsupported glyph-name extraction distinct from malformed Unicode input.
+
 ## 2026-12-30 — Increment 5507 verify distinct custom encodings across PDF pages
 
 - [x] Read the supplied root `debug.log`: `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages` passed (`render 2.556s`, exit 0).
