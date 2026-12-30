@@ -22197,3 +22197,14 @@ Implemented an image-local parser for the four-element `[/DeviceN colorants alte
 **Validation pending:** the available debug.log predates this code change. No local execution is available through the connected GitHub interface; do not treat the prior 0.052s result as validation of Increment 5649.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryDeviceNColorSpaceIsSelfContained|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5651: restore active DeviceN image-name references
+
+The latest root `debug.log` showed that the TintTransform access group passed, but four existing cases in `TestImageDictionaryUsesActiveDeviceNColorSpace` failed with `unsupported image color space /DeviceN`. The failure affected dictionary `/ColorSpace /DeviceN` references that intentionally reuse a DeviceN color space selected earlier with `setcolorspace`; the new self-contained array-descriptor branch had not preserved that name-form compatibility.
+
+Restored name-form `/DeviceN` handling by retrieving the active DeviceN descriptor from the graphics state and deriving the image component count from its colorants. Four-element image-local descriptors remain parsed independently and do not mutate graphics state.
+
+Fix commit: `324355a301147b8f7d75ce14c8d54f5e338ecc34`. Local validation of the fix is pending.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.

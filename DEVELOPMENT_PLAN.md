@@ -1,3 +1,14 @@
+## Increment 5651 — restore active DeviceN image-name references
+
+- [x] Read the latest root `debug.log`; TintTransform access checks passed, while four DeviceN image cases failed with `unsupported image color space /DeviceN`.
+- [x] Restore ImageType 1 dictionary `/ColorSpace /DeviceN` resolution through the currently selected graphics-state DeviceN descriptor.
+- [x] Preserve the independent four-element image-local DeviceN descriptor path.
+- [ ] Run the focused DeviceN image regression group against the fix.
+- **Status: FIX COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5649 — self-contained ImageType 1 DeviceN descriptor
 
 - [x] Read the latest root `debug.log`; the Increment 5648 focused TintTransform access group passed on the preceding checkout (`vm 0.052s`, exit 0).

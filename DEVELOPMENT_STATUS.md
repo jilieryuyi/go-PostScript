@@ -1,3 +1,9 @@
+## Increment 5651 — active DeviceN image-name compatibility fix
+
+The latest root `debug.log` exposed four failures in `TestImageDictionaryUsesActiveDeviceNColorSpace`: dictionary `/ColorSpace /DeviceN` was rejected after the self-contained array-descriptor path was added. Restored name-form `/DeviceN` lookup from the selected graphics-state DeviceN descriptor, while retaining image-local four-element descriptor parsing. Fix committed; focused local validation is pending.
+
+**Next:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
 ## Increment 5641 — Separation procedure-backed ImageType 1 interpolation
 
 Added a second Separation ImageType 1 interpolation regression using a PostScript `/DataSource` procedure instead of a direct string. The test checks actual decoded PNG/JPEG pixel differences between nearest-neighbor and bilinear modes, plus SVG and PDF interpolation metadata.
