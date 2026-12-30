@@ -1023,8 +1023,11 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 					if !ok { return ErrInvalidImageData }
 					sample := float64(sampleValue) / float64(maxSample)
 					if decode != nil { sample = decode[channel*2] + sample*(decode[channel*2+1]-decode[channel*2]) }
-					if !finite(sample) || sample < 0 || sample > 1 { return ErrInvalidDeviceNTintValues }
-					tints[channel] = sample
+					if !finite(sample) { return ErrInvalidDeviceNTintValues }
+					// Decode maps packed samples into the tint domain. As with the
+					// device gray/RGB/CMYK paths, values outside the component
+					// range are clipped before the color transform is evaluated.
+					tints[channel] = math.Max(0, math.Min(1, sample))
 				}
 				converted := State{}
 				if err := converted.SetDeviceNColor(deviceN.Colorants, tints, deviceN.Alternate, deviceN.TintTransform); err != nil { return err }
