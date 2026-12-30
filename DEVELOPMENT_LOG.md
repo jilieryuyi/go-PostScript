@@ -1,6 +1,14 @@
+## Increment 5604 — each 8-bit ImageType 1 component as the shortest source
+
+Added a cross-backend EPS ImageType 1 DeviceRGB regression with three subtests. Red, green, and blue each take a turn as the shortest procedure-backed plane, returning two one-byte chunks (one complete scanline) followed by EOF. The other component procedures return the complete image in irregularly sized chunks, including boundaries inside scanlines. The test checks exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB samples, and PDF soft-mask alpha. Local validation is pending.
+
+## Increment 5603 — validation result
+
+The latest root `debug.log` confirms `TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends` passed (`render` 2.445s, exit 0). The checkout successfully pulled the tested revision. Increment 5603 is verified.
+
 ## Increment 5603 — unequal 8-bit ImageType 1 planar EOF row counts
 
-Added a cross-backend EPS ImageType 1 DeviceRGB `/MultipleDataSources true` regression. Its independent procedure-backed red, green, and blue planes return two, one, and three complete 8-bit scanlines respectively, then EOF. Only the first common row should be painted; the remaining rows should be transparent in PNG/SVG, composited over white in JPEG, and represented by zero RGB samples plus zero PDF soft-mask alpha. Exact-revision local validation is pending.
+Added a cross-backend EPS ImageType 1 DeviceRGB `/MultipleDataSources true` regression. Its independent procedure-backed red, green, and blue planes return two, one, and three complete 8-bit scanlines respectively, then EOF. Only the first common row should be painted; the remaining rows should be transparent in PNG/SVG, composited over white in JPEG, and represented by zero RGB samples plus zero PDF soft-mask alpha. The focused test passed (`render` 2.445s, exit 0; root `debug.log`).
 
 ## Increment 5602 — validation result
 
