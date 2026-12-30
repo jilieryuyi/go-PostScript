@@ -1468,6 +1468,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 				if alternate == 0 { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported Separation alternate space /%s", alternateName)) }
 				procedure := entries[3]
 				if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image /Separation TintTransform must be a procedure") }
+				if procedureAccess(procedure) == psobject.NoAccess { return postScriptLanguageError(ErrInvalidAccess, "image /Separation TintTransform is not executable") }
 				if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
 				program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
 				for _, instruction := range procedure.Children {
@@ -1516,6 +1517,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 				if alternate == 0 || alternate != descriptor.Alternate { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN alternate space does not match the active color space") }
 				procedure := entries[3]
 				if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform must be a procedure") }
+				if procedureAccess(procedure) == psobject.NoAccess { return postScriptLanguageError(ErrInvalidAccess, "image /DeviceN TintTransform is not executable") }
 				if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
 				program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
 				for _, instruction := range procedure.Children {
