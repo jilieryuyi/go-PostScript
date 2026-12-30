@@ -1,3 +1,11 @@
+## Increment 5557 — preserve Unicode separation for same-page aliases with distinct encodings
+
+- [x] Inspect root `debug*.log`: the repository contains only `debug.log`; it records eight earlier Increment 5555 tests passing, but the command omits the new Increment 5556 conflict regression. Increment 5556 therefore remains unverified.
+- [x] Confirm `pdfFontResourceSerializationKey` includes custom Encoding vectors, so aliases with distinct encodings must remain separate even when their BaseFont and source byte are identical.
+- [x] Add a regression with same-page Helvetica aliases using custom and default Encoding, mapping byte `0x41` to different Unicode values; assert separate font/CMap objects, correct Differences, and unchanged inputs.
+- [ ] Run this regression, the same-page conflict regression, and the eight existing focused tests together.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings|TestPDFVectorPageAliasesRejectConflictingUnicodeMappings|TestPDFVectorPageAliasesKeepDistinctCustomEncodings)$' -count=1 -timeout=60s`.
+
 ## Increment 5556 — reject conflicting Unicode maps from same-page font aliases
 
 - [x] Read the latest root `debug.log`: all eight Increment 5555 focused regressions passed (`render` 0.092s, exit 0).
