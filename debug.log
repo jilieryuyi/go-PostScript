@@ -6,26 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   dff0f4bf4..d4c956de1  main       -> origin/main
-Updating dff0f4bf4..d4c956de1
+   a908dae52..396d0cba2  main       -> origin/main
+Updating a908dae52..396d0cba2
 Fast-forward
  DEVELOPMENT_LOG.md           | 10 ++++++++++
- DEVELOPMENT_PLAN.md          |  7 +++++++
+ DEVELOPMENT_PLAN.md          |  6 ++++++
  DEVELOPMENT_STATUS.md        |  9 +++++++++
- render/devicen_image_test.go | 34 ++++++++++++++++++++++------------
- 4 files changed, 48 insertions(+), 12 deletions(-)
+ render/devicen_image_test.go |  6 ++++++
+ 4 files changed, 31 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph (0.00s)
-    devicen_image_test.go:698: PDF image XObject count = 1; want one RGB image plus one soft mask (image objects=[{6 [53 32 48 32 111 98 106 10 60 60 32 47 84 121 112 101 32 47 88 79 98 106 101 99 116 32 47 83 117 98 116 121 112 101 32 47 73 109 97 103 101 32 47 87 105 100 116 104 32 49 54 32 47 72 101 105 103 104 116 32 49 54 32 47 67 111 108 111 114 83 112 97 99 101 32 47 68 101 118 105 99 101 82 71 66 32 47 66 105 116 115 80 101 114 67 111 109 112 111 110 101 110 116 32 56 32 47 70 105 108 116 101 114 32 47 70 108 97 116 101 68 101 99 111 100 101 32 47 76 101 110 103 116 104 32 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 48 50 54 32 47 83 77 97 115 107 32 54 32 48 32 82 32 62 62]}]; stream dictionaries=5: 4 0 obj
-        << /Length 81 >> | 6: 5 0 obj
-        << /Type /XObject /Subtype /Image /Width 16 /Height 16 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 00000000000000000026 /SMask 6 0 R >>)
---- FAIL: TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages (0.01s)
-    devicen_image_test.go:922: PDF Image XObject counts: RGB=3 DeviceGray=1; want 3 RGB and 2 shared masks
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.545s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.465s
 
-===== exit 1 =====
+===== exit 0 =====
