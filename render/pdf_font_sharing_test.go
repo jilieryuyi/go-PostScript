@@ -1319,6 +1319,14 @@ func TestPDFToUnicodeCMapSerializesTheFullByteDomain(t *testing.T) {
 		}
 	}
 	if !bytes.Equal(cmap, pdfToUnicodeCMapSequences(mapping)) {
-		t.Fatal("ToUnicode CMap serialization is not deterministic")
+		t.Fatal("repeated ToUnicode CMap serialization is not deterministic")
+	}
+
+	reversed := make(map[byte][]rune, len(mapping))
+	for code := 255; code >= 0; code-- {
+		reversed[byte(code)] = append([]rune(nil), mapping[byte(code)]...)
+	}
+	if !bytes.Equal(cmap, pdfToUnicodeCMapSequences(reversed)) {
+		t.Fatal("ToUnicode CMap output depends on mapping insertion order")
 	}
 }
