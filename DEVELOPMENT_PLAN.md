@@ -2,7 +2,7 @@
 
 - [x] Read the latest root `debug.log`: both focused RenderPDF regressions passed after the Increment 5529 source changes (`render` 2.275s, exit 0). That run verified per-glyph presence, not exact occurrence counts.
 - [x] Reconcile the implementation with the intended stronger invariant: the final uncompressed PDF page stream must contain each original Encoding operation (`<41> Tj` and `<42> Tj`) exactly once.
-- [ ] Re-run the two focused RenderPDF regressions against this exact-once assertion; the existing log predates this assertion and is not evidence for it.
+- [x] Read the latest root `debug.log`: both focused RenderPDF regressions passed after pulling commit `08a5021` (`render` 0.103s, exit 0); the exact-once `<41> Tj` and `<42> Tj` assertions are verified.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode)$' -count=1 -timeout=60s`.
 
 ## Increment 5529 — assert exact per-glyph source-byte emission in PDF output
