@@ -120,6 +120,12 @@ var standardFontNames = map[string]struct{}{
 	"TimesNewRomanPS-ItalicMT": {}, "TimesNewRomanPS-BoldItalicMT": {},
 	"CourierNew": {}, "CourierNewPSMT": {}, "CourierNewPS-BoldMT": {},
 	"CourierNewPS-ItalicMT": {}, "CourierNewPS-BoldItalicMT": {},
+	"LiberationSans": {}, "LiberationSans-Regular": {}, "LiberationSans-Bold": {},
+	"LiberationSans-Italic": {}, "LiberationSans-BoldItalic": {},
+	"LiberationSerif": {}, "LiberationSerif-Regular": {}, "LiberationSerif-Bold": {},
+	"LiberationSerif-Italic": {}, "LiberationSerif-BoldItalic": {},
+	"LiberationMono": {}, "LiberationMono-Regular": {}, "LiberationMono-Bold": {},
+	"LiberationMono-Italic": {}, "LiberationMono-BoldItalic": {},
 }
 
 func fontMatrixObject(matrix graphics.Matrix) psobject.Object {
