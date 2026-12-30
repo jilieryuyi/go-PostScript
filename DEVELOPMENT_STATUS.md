@@ -38851,3 +38851,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Updated both fixtures to use the VM-supported `{ dup dup }` tint procedure.
 - Post-fix cross-backend render validation remains pending.
 - **Next:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
+
+
+### Increment 5644 — ImageType 1 TintTransform access control
+
+- The latest root `debug.log` confirms both Increment 5643 Separation interpolation integration tests pass across all four output backends (`render 2.326s`, exit 0).
+- Hardened explicit Separation and DeviceN image color-space parsing to reject non-executable TintTransform procedures with `invalidaccess`.
+- Added a Separation regression asserting access-error classification, operand preservation, and no image-operation side effects.
+- Focused VM validation is pending.
+- **Next:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
