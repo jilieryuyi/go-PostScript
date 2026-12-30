@@ -9339,6 +9339,8 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 		{name: "interpolate is not a boolean", entry: "/Interpolate 1", want: ErrTypeCheck},
 		{name: "data source is not a string or procedure", dataSource: "42", want: ErrTypeCheck},
 		{name: "data source string is too short", dataSource: "<40>", want: ErrRangeCheck},
+		{name: "data source string is not readable", dataSource: "<40c0> noaccess", want: ErrInvalidAccess},
+		{name: "data source procedure is not executable", dataSource: "{} noaccess", want: ErrInvalidAccess},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
