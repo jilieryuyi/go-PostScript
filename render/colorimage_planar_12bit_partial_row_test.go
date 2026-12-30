@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
+	"image"
 	"image/color"
 	"image/jpeg"
 	"image/png"
@@ -246,7 +247,7 @@ func TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent(t *
 %s
 %d %d 12 [1 0 0 -1 0 %d] %s %s %s true 3 colorimage
 %%%%EOF
-`, width, height, strings.Join(definitions, "\\n"), width, height, height,
+`, width, height, strings.Join(definitions, "\n"), width, height, height,
 				sources[0], sources[1], sources[2]))
 
 			want := make([]color.RGBA, width*height)
