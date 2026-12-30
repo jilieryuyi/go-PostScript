@@ -111,6 +111,22 @@ dup /DataSource [ <1020ff> <3040ee> <5060dd> ] put image
 	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
 		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
 	}
+	var actualRGB, expectedRGB [3]int
+	for x, expected := range want {
+		actual := color.RGBAModel.Convert(jpegImage.At(x, 0)).(color.RGBA)
+		actualRGB[0] += int(actual.R)
+		actualRGB[1] += int(actual.G)
+		actualRGB[2] += int(actual.B)
+		expectedRGB[0] += int(expected.R)
+		expectedRGB[1] += int(expected.G)
+		expectedRGB[2] += int(expected.B)
+	}
+	for channel := range actualRGB {
+		if delta := absInt(actualRGB[channel]/width - expectedRGB[channel]/width); delta > 55 {
+			t.Fatalf("JPEG channel %d average = %d; want approximately %d (delta %d)",
+				channel, actualRGB[channel]/width, expectedRGB[channel]/width, delta)
+		}
+	}
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(eps, &svgOutput, Options{}); err != nil {
