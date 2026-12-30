@@ -33091,3 +33091,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Read latest debug.log and identify the compile-time assignment mismatch at both PDF xref parser call sites.
 - [x] Correct both call sites to match the helper's single `error` return value.
 - [ ] Re-run the four focused DeviceN `/None` and PDF soft-mask tests; behavior remains unverified until local results arrive.
+
+
+## Increment 5476 — low-bit fixture format argument correction
+
+- [x] Read latest debug.log; focused tests stopped at compile time because `%d` received `test.firstRow`.
+- [x] Restore the missing width/height arguments in the low-bit `fmt.Sprintf` fixture.
+- [ ] Rerun the four focused DeviceN `/None` and PDF soft-mask tests; runtime results remain pending.
