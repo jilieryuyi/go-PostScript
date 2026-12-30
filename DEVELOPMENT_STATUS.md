@@ -1,3 +1,9 @@
+## Increment 5656 — VERIFIED
+
+- Latest root `debug.log` confirms both `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` and `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` passed on the updated checkout: `ok github.com/jilieryuyi/go-PostScript/render 3.774s` (exit 0).
+- Validated image-local DeviceN direct-string and split procedure-source paths for 1-, 2-, 4-, 8-, and 12-bit packed samples.
+- Increment 5657 remains pending fresh local verification; its focused command is recorded in `DEVELOPMENT_PLAN.md`.
+
 ## Increment 5657 — chunked low-bit DeviceN rows with bit padding
 
 - [x] Add 1-bit and 2-bit image-local DeviceN fixtures with three pixels per row and two tint components, producing non-byte-aligned scanlines.
