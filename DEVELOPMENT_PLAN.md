@@ -1,3 +1,12 @@
+## Increment 5559 — broaden metric-compatible font aliases for real PS/EPS files
+
+- [x] Read the latest root debug*.log: only debug.log exists; all ten focused PDF font-sharing/Unicode tests passed (render 2.462s, exit 0), including the same-page conflict and distinct-custom-Encoding cases.
+- [x] Close Increments 5556–5558 as validated; the scalar/sequence conflict fixture now independently reaches the cross-representation conflict check.
+- [x] Extend explicit Core 14 metric substitutions to Liberation Sans, Serif, and Mono regular/bold/italic/bold-italic names, including the common -Regular spellings.
+- [x] Extend the existing grouped font-alias regression table to verify each alias resolves to its intended Helvetica/Times/Courier face and preserves matching string-width metrics.
+- [ ] Run the focused graphics font alias and metric tests locally.
+- **Next focused command:** `go test ./graphics -run '^(TestCore14FontAliasesUseExplicitMetricSubstitutions|TestShowSupportsCore14MetricAliases)$' -count=1 -timeout=60s`.
+
 ## Increment 5558 — isolate scalar/sequence conflict coverage
 
 - [x] Re-read root `debug*.log`: only `debug.log` exists; the latest run executed the same eight Increment 5555 tests and passed (`render 0.497s`, exit 0). It did not execute either newer same-page alias regression.
