@@ -1,3 +1,10 @@
+## Increment 5600 — verify 8-bit planar EOF at a partial scanline
+
+- [x] Rechecked the latest repository root `debug.log`; it still contains the prior Increment 5599 failure from before the snapshot-only assertion cleanup was committed, so it does not validate that cleanup.
+- [x] Added an 8-bit 2×2 mixed DeviceRGB EOF regression: the procedure-backed green plane returns one byte, then two bytes, then EOF. This leaves one complete scanline and one partial scanline.
+- [ ] Run the focused MultipleDataSources VM regression group; verify the complete first row, transparent second row, snapshot dimensions, and operand-stack cleanup, including the Increment 5599 snapshot-only test.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## Increment 5599 — verify multi-row 8-bit mixed procedure plane chunking
 
 - [x] Confirmed Increment 5598 focused MultipleDataSources VM tests passed locally (exit 0, 1.494s).
