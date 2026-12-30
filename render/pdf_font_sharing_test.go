@@ -156,3 +156,76 @@ func TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings(t *test
 		t.Fatalf("failed PDF build mutated the caller's sequence mapping to %q", got)
 	}
 }
+
+
+// TestPDFVectorPagesRejectConflictingUnicodeMappings verifies that pages
+// cannot assign different scalar values or different sequences to one font
+// resource and source byte.
+func TestPDFVectorPagesRejectConflictingUnicodeMappings(t *testing.T) {
+	tests := []struct {
+		name string
+		first pdfFontResource
+		second pdfFontResource
+	}{
+		{
+			name: "scalar",
+			first: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x41: 'A'},
+			},
+			second: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x41: 'B'},
+			},
+		},
+		{
+			name: "sequence",
+			first: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x42: 'f'},
+				ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'i'}},
+			},
+			second: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x42: 'f'},
+				ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'l'}},
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pages := []pdfVectorPage{
+				{fonts: map[string]pdfFontResource{"F1": test.first}},
+				{fonts: map[string]pdfFontResource{"F1": test.second}},
+			}
+			_, err := buildVectorPagesPDF(pages, 100, 100)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("build PDF with conflicting %s mappings error = %v; want ErrInvalidOptions", test.name, err)
+			}
+			if pages[0].fonts["F1"].ToUnicodeMap == nil {
+				t.Fatal("failed PDF build changed the first caller-owned mapping")
+			}
+			for code, value := range test.first.ToUnicodeMap {
+				if pages[0].fonts["F1"].ToUnicodeMap[code] != value {
+					t.Fatalf("failed PDF build changed first scalar mapping for code %02X", code)
+				}
+			}
+			for code, value := range test.second.ToUnicodeMap {
+				if pages[1].fonts["F1"].ToUnicodeMap[code] != value {
+					t.Fatalf("failed PDF build changed second scalar mapping for code %02X", code)
+				}
+			}
+			for code, value := range test.first.ToUnicodeSequences {
+				if got := string(pages[0].fonts["F1"].ToUnicodeSequences[code]); got != string(value) {
+					t.Fatalf("failed PDF build changed first sequence for code %02X to %q", code, got)
+				}
+			}
+			for code, value := range test.second.ToUnicodeSequences {
+				if got := string(pages[1].fonts["F1"].ToUnicodeSequences[code]); got != string(value) {
+					t.Fatalf("failed PDF build changed second sequence for code %02X to %q", code, got)
+				}
+			}
+		})
+	}
+}
