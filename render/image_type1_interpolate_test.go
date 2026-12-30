@@ -377,3 +377,125 @@ dup /DataSource <ff00000000ff00000000ffff000000ff> put image
 		t.Fatal("DeviceCMYK JPEG raster output is identical with /Interpolate false and true")
 	}
 }
+
+
+// TestRenderEPSImageType1DeviceNInterpolateAcrossBackends verifies that a
+// DeviceN ImageType 1 image honors /Interpolate in raster output while SVG and
+// PDF retain the interpolation hint for the original image resource.
+func TestRenderEPSImageType1DeviceNInterpolateAcrossBackends(t *testing.T) {
+	var pngPixels [2][]color.RGBA
+	var jpegPixels [2][]color.RGBA
+	for mode, interpolate := range []bool{false, true} {
+		name, flag := "nearest", "false"
+		if interpolate {
+			name, flag = "interpolated", "true"
+		}
+		t.Run(name, func(t *testing.T) {
+			source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 4 4
+[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
+12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 4] put
+dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put
+dup /Decode [0 1 0 1] put dup /Interpolate ` + flag + ` put
+dup /DataSource <0000ff00ff00ffff> put image
+%%EOF
+`)
+
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("RenderPNG DeviceN: %v", err)
+			}
+			decodedPNG, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode PNG: %v", err)
+			}
+			if got := decodedPNG.Bounds().Size(); got != (image.Point{X: 4, Y: 4}) {
+				t.Fatalf("PNG dimensions = %v; want 4x4", got)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					pngPixels[mode] = append(pngPixels[mode], color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA))
+				}
+			}
+
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+				t.Fatalf("RenderJPEG DeviceN: %v", err)
+			}
+			decodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode JPEG: %v", err)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					jpegPixels[mode] = append(jpegPixels[mode], color.RGBAModel.Convert(decodedJPEG.At(x, y)).(color.RGBA))
+				}
+			}
+
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("RenderSVG DeviceN: %v", err)
+			}
+			var svgDocument svgTestImageDocument
+			if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+				t.Fatalf("decode SVG: %v", err)
+			}
+			if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+				t.Fatalf("SVG embedded images = %d; want one PNG data URI", len(svgDocument.Images))
+			}
+			embeddedPNG, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			embeddedImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG: %v", err)
+			}
+			if got := embeddedImage.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+				t.Fatalf("SVG embedded image dimensions = %v; want source dimensions 2x2", got)
+			}
+			uniqueSourcePixels := make(map[color.RGBA]struct{})
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					uniqueSourcePixels[color.RGBAModel.Convert(embeddedImage.At(x, y)).(color.RGBA)] = struct{}{}
+				}
+			}
+			if len(uniqueSourcePixels) < 2 {
+				t.Fatalf("SVG embedded DeviceN source image has %d unique pixels; want sample variation", len(uniqueSourcePixels))
+			}
+			hasSVGInterpolation := strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`)
+			if hasSVGInterpolation != interpolate {
+				t.Fatalf("SVG image-rendering interpolation hint present = %v; want %v", hasSVGInterpolation, interpolate)
+			}
+
+			var pdfOutput bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+				t.Fatalf("RenderPDF DeviceN: %v", err)
+			}
+			if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+				t.Fatal("PDF has invalid header")
+			}
+			hasPDFInterpolation := bytes.Contains(pdfOutput.Bytes(), []byte("/Interpolate true"))
+			if hasPDFInterpolation != interpolate {
+				t.Fatalf("PDF /Interpolate true present = %v; want %v", hasPDFInterpolation, interpolate)
+			}
+		})
+	}
+
+	countDifferent := func(left, right []color.RGBA) int {
+		different := 0
+		for index := range left {
+			if left[index] != right[index] {
+				different++
+			}
+		}
+		return different
+	}
+	if different := countDifferent(pngPixels[0], pngPixels[1]); different == 0 {
+		t.Fatal("DeviceN PNG raster output is identical with /Interpolate false and true")
+	}
+	if different := countDifferent(jpegPixels[0], jpegPixels[1]); different == 0 {
+		t.Fatal("DeviceN JPEG raster output is identical with /Interpolate false and true")
+	}
+}
