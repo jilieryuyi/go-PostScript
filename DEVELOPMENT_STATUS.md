@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5504 PostScript text to PDF ToUnicode integration
+
+- [x] Read the newest root `debug.log`: the cross-font ToUnicode sharing regression passed (`render 2.271s`, exit 0).
+- [x] Read the newest root `debug.log`: the successive text-operation mapping regression passed (`render 0.085s`, exit 0).
+- [x] Added an interpreter-to-PDF integration regression using real PostScript `/Helvetica`, `show`, and EPS page delivery; it requires A/B/C mappings from separate text-show operations to accumulate in one font and one ToUnicode CMap.
+- [ ] Run the new interpreter-level integration regression locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5503 accumulate PDF text Unicode mappings
 
 - [x] Confirmed the Increment 5502 cross-font ToUnicode-sharing regression passes from the supplied root `debug.log`.
