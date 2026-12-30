@@ -1,6 +1,6 @@
 ## Increment 5602 — 8-bit ImageType 1 EOF across every component position
 
-- [x] Confirm Increment 5601's cross-backend regression passed (`render` 2.212s, exit 0).
+- [x] Confirm Increment 5601's cross-backend regression passed (`render` 2.212s, exit 0; root `debug.log`).
 - [x] Cover all seven non-empty combinations of procedure-backed red/green/blue component planes, with remaining planes supplied as strings.
 - [x] Force each procedure plane to end after one complete row plus a partial next row.
 - [x] Assert PNG/SVG pixels and transparency, JPEG background compositing, PDF RGB samples, and PDF soft-mask alpha.
@@ -10,13 +10,12 @@
 
 ## Increment 5601 — cross-backend 8-bit ImageType 1 planar EOF
 
-- [x] Add a real EPS fixture using ImageType 1 DeviceRGB /MultipleDataSources true with independent string/procedure component planes.
+- [x] Add a real EPS fixture using ImageType 1 DeviceRGB `/MultipleDataSources true` with independent string/procedure component planes.
 - [x] Exercise procedure EOF after one complete 8-bit row and one byte of the next row.
 - [x] Assert PNG and SVG retain the first row and transparent second row; assert JPEG composites transparency to white.
 - [x] Assert PDF DeviceRGB samples and the four-pixel soft-mask alpha plane.
-- [ ] Run the focused cross-backend regression on the exact main revision.
-- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Focused cross-backend regression passed (`render` 2.212s, exit 0; root `debug.log`).
+- **Status: COMPLETED / VERIFIED.**
 
 ## Increment 5600 — verify 8-bit planar EOF at a partial scanline
 
