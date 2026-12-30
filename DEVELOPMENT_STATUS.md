@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5601
+
+- Added an EPS-level ImageType 1 DeviceRGB /MultipleDataSources true regression with 8-bit string red/blue planes and a procedure-backed green plane.
+- The green procedure returns one byte, then two bytes, then EOF: one complete 2-pixel row is retained and the partial second row is discarded.
+- The test checks PNG/SVG transparency and exact pixels, JPEG white-background compositing, PDF RGB samples, and PDF soft-mask alpha.
+- Production code unchanged; exact-revision local execution remains pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
