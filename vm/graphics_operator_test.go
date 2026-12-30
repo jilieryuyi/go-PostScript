@@ -9666,7 +9666,7 @@ func TestImageDictionaryMultipleDataSourcesSplitsEightBitProcedurePlaneAcrossRow
 
 	source := []byte(`/greenChunks [<10> <2030> <40>] def /greenIndex 0 def
 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 2 0 0] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 2] put
 dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
 dup /DataSource [<10203040> { greenChunks greenIndex get /greenIndex greenIndex 1 add def } <50607080>] put image`)
 	parsed, err := parser.ParseSource(source)
