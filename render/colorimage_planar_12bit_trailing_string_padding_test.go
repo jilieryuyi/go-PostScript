@@ -277,8 +277,8 @@ func TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBacken
 			sources := make([]string, 3)
 			for channel := range names {
 				if channel == shortest {
-					// A direct source with one complete row is one row short.
-					sources[channel] = "<" + planes[channel][:10] + ">"
+					// Leave the source one byte short of the exact packed payload.
+					sources[channel] = "<" + planes[channel][:len(planes[channel])-2] + ">"
 				} else {
 					sources[channel] = "{<" + planes[channel] + ">}"
 				}

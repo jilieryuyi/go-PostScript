@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5611 boundary refinement
+
+- Refined the pending 12-bit planar direct-string regression from a full-scanline truncation to an exact one-byte-short payload for each independently tested component.
+- Existing production validation in `vm/graphics_operator.go` compares each readable string plane against the byte-aligned packed payload before scheduling procedure sources; no production change was justified by inspection.
+- Four-backend local execution remains pending on this exact revision.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5611
 
 - Added independent red/green/blue short direct-string cases for 12-bit planar ImageType 1 data; the other two sources are complete procedures.
