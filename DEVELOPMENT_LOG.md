@@ -1,3 +1,7 @@
+## Increment 5598 — cover mixed 2-bit and 4-bit planar packing
+
+The latest root `debug.log` confirms Increment 5597 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 1.419s. The mixed 1-bit regression therefore passed its three exact RGB pixel assertions, image snapshot checks, and operand-stack cleanup across the nine-bit interleaved row. Added table-driven 2-bit and 4-bit DeviceRGB cases with string red/blue planes and a procedure-backed green plane. Both use three pixels so the packed interleaved row ends mid-byte; the tests assert exact sample scaling, surface pixels, snapshots, and stack cleanup. New cases await local execution.
+
 ## Increment 5597 — verify mixed one-bit plane interleaving at packed-byte boundaries
 
 The latest root `debug.log` confirms Increment 5596 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 1.418s. The new 12-bit mixed string/procedure test therefore passed its two decoded-pixel assertions, image snapshot checks, and operand-stack cleanup. Added a further 1-bit DeviceRGB regression with red and blue string planes and a green procedure plane. Three pixels require nine interleaved component bits, crossing the output byte boundary; the test checks exact RGB values, the recorded snapshot, and stack cleanup. This new regression has not yet been run locally.
