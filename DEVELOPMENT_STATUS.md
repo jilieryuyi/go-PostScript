@@ -38832,3 +38832,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The second local run still failed before permission checks: the named-object setup did not preserve a string/procedure source as intended.
 - Reworked both access fixtures to follow the repository's proven composite-alias pattern: construct the DataSource array, retrieve element zero, apply `noaccess` to that alias, discard the returned alias, and pass the original array.
 - The production implementation remains unchanged; corrected tests await execution.
+
+
+
+### Increment 5642 — Separation ImageType 1 color-space arrays
+
+- Latest root `debug.log` confirms both Separation interpolation integration tests fail during ImageType 1 parsing because explicit Separation color-space arrays are not accepted.
+- Fixed the VM parser to validate the explicit Separation descriptor against the active color space and route the one-component tint through the existing image conversion path.
+- The fix is committed; the focused direct-string and procedure-source cross-backend tests await a post-fix local run.
+- **Next:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
