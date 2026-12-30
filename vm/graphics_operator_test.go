@@ -4658,6 +4658,7 @@ func TestImageDictionaryPreservesInterpolateForStringAndProcedureSources(t *test
 		{name: "true string source", source: "9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource <80> put dup /Interpolate true put image", want: true},
 		{name: "true procedure source", source: "9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource { <80> } put dup /Interpolate true put image", want: true},
 		{name: "false source", source: "9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource <80> put dup /Interpolate false put image", want: false},
+		{name: "omitted defaults to false", source: "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource <80> put image", want: false},
 		{name: "reject non-boolean", source: "9 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace /DeviceGray put dup /DataSource <80> put dup /Interpolate 1 put image", wantErr: ErrTypeCheck},
 	}
 	for _, test := range tests {
