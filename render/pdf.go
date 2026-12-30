@@ -6696,6 +6696,11 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 			})
 			resources[pageIndex].fonts = append(resources[pageIndex].fonts, fontRef)
 		}
+		// Font maps have been reduced to page-local references and canonical
+		// font/ToUnicode objects. Drop the copied page map now so its encoding
+		// vectors and interpreter-side ToUnicode maps do not remain live while
+		// image discovery and PDF serialization continue.
+		pages[pageIndex].fonts = nil
 		resources[pageIndex].alphas, tokenErr = appendPDFAlphaReferencesContext(
 			ctx, contentTokens, resources[pageIndex].alphas, sharedAlphas, &nextObject,
 		)
