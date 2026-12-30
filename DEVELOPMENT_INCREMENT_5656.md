@@ -9,7 +9,7 @@
 
 ## Latest log review
 
-The latest root `debug.log` records the combined focused run. The split-chunk test did not report a failure, but the direct-string test failed for every bit depth because its PostScript image dictionary was declared as `4 dict` while it stores eight entries (`ImageType`, `Width`, `Height`, `BitsPerComponent`, `ImageMatrix`, `ColorSpace`, `Decode`, `DataSource`). Increased its capacity to `12 dict` in commit `d42297b`. Both focused tests must be rerun before being marked verified.
+The latest root `debug.log` records the combined focused run after the dictionary-capacity fix. Both `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` and `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` passed: `ok github.com/jilieryuyi/go-PostScript/render 2.326s` (exit 0). The prior `4 dict` fixture failure is resolved by increasing the image dictionary capacity to `12 dict` in commit `d42297b`.
 
 The 12-bit direct-string case has been added to the test matrix. The split-chunk test covers 1-, 2-, 4-, 8-, and 12-bit streams, with one-byte procedure chunks.
 
@@ -17,14 +17,9 @@ The 12-bit direct-string case has been added to the test matrix. The split-chunk
 
 ```sh
 go test ./render -run '^(TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends|TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends)
-```
-
-## Next
-
-The split-chunk Procedure DataSource regression is now tracked by `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` in `render/devicen_image_local_lowbit_stream_test.go`; validate it together with the direct-string regression using the focused command above.
  -count=1 -timeout=120s
 ```
 
 ## Next
 
-The split-chunk Procedure DataSource regression is now tracked by `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` in `render/devicen_image_local_lowbit_stream_test.go`; validate it after the direct-string test.
+Extend image-local DeviceN Procedure DataSource coverage to malformed packed rows and verify deterministic handling of incomplete sample data across the PNG, JPEG, SVG, and PDF backends.
