@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5502 balance PDF font test text objects
+
+- [x] Inspect the new local failure: PDF validation correctly rejected the test's `Tf` operator outside a text object, before font-sharing assertions executed.
+- [x] Wrap each synthetic font-selection command in a balanced `BT`/`ET` pair; no production PDF serializer behavior was changed.
+- [ ] Re-run the focused font-sharing regression after the fixture correction.
+- **Next:** verify the focused regression, then continue auditing ToUnicode/font object identity and real PS/EPS-to-PDF text output.
+
 ## 2026-12-30 — Increment 5501 release page-local PDF font maps
 
 - [x] Reconcile the newest root `debug.log`: image/soft-mask collision and real PostScript-to-PDF interpolation/XObject sharing tests both pass.
