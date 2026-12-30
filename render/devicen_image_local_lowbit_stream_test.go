@@ -142,3 +142,105 @@ dup /DataSource {
 		})
 	}
 }
+
+ 
+// TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends verifies
+// that one-byte procedure chunks may split multi-byte packed samples and
+// cross scanline boundaries without resetting or shifting the bit stream.
+func TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends(t *testing.T) {
+	tests := []struct {
+		name, packed string
+		bits int
+		wantGreen []byte
+	}{
+		{name: "1-bit", bits: 1, packed: "44", wantGreen: []byte{128, 0, 128, 0}},
+		{name: "2-bit", bits: 2, packed: "3210", wantGreen: []byte{128, 85, 43, 0}},
+		{name: "4-bit", bits: 4, packed: "0f080400", wantGreen: []byte{128, 68, 34, 0}},
+		{name: "8-bit", bits: 8, packed: "00ff008000400000", wantGreen: []byte{128, 64, 32, 0}},
+		{name: "12-bit", bits: 12, packed: "000fff000800000400000000", wantGreen: []byte{128, 64, 32, 0}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			const width, height = 4, 2
+			row := strings.ToLower(test.packed)
+			chunkList := make([]string, 0, len(row)/2*2)
+			for i := 0; i < len(row); i += 2 {
+				chunkList = append(chunkList, "<"+row[i:i+2]+">")
+			}
+			chunks := strings.Join(chunkList, " ")
+			source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 4 2
+/chunks [` + chunks + " " + chunks + `] def
+/n 0 def
+12 dict dup /ImageType 1 put dup /Width 4 put dup /Height 2 put
+dup /BitsPerComponent ` + fmt.Sprint(test.bits) + ` put
+dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put
+dup /Decode [0 1 0 0.5] put
+dup /DataSource { n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse } put image
+%%EOF
+`)
+			want := make([]byte, 0, len(test.wantGreen)*2)
+			want = append(want, test.wantGreen...)
+			want = append(want, test.wantGreen...)
+			wantPixels := make(map[color.RGBA]int, len(want))
+			for _, green := range want {
+				wantPixels[color.RGBA{G: green, A: 255}]++
+			}
+			assertPixels := func(t *testing.T, backend string, decoded image.Image) {
+				t.Helper()
+				if got := decoded.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+					t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
+				}
+				gotPixels := make(map[color.RGBA]int)
+				for y := 0; y < height; y++ {
+					for x := 0; x < width; x++ {
+						p := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+						gotPixels[p]++
+					}
+				}
+				if !reflect.DeepEqual(gotPixels, wantPixels) {
+					t.Fatalf("%s pixels = %v; want %v", backend, gotPixels, wantPixels)
+				}
+			}
+			var pngOut bytes.Buffer
+			if _, err := RenderPNG(source, &pngOut, Options{}); err != nil { t.Fatalf("RenderPNG: %v", err) }
+			pngImage, err := png.Decode(bytes.NewReader(pngOut.Bytes()))
+			if err != nil { t.Fatalf("decode PNG: %v", err) }
+			assertPixels(t, "PNG", pngImage)
+
+			var svgOut bytes.Buffer
+			if _, err := RenderSVG(source, &svgOut, Options{}); err != nil { t.Fatalf("RenderSVG: %v", err) }
+			var svgDoc svgTestImageDocument
+			if err := xml.Unmarshal(svgOut.Bytes(), &svgDoc); err != nil { t.Fatalf("decode SVG: %v", err) }
+			const prefix = "data:image/png;base64,"
+			if len(svgDoc.Images) != 1 || !strings.HasPrefix(svgDoc.Images[0].Href, prefix) { t.Fatalf("SVG image = %+v", svgDoc.Images) }
+			embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDoc.Images[0].Href, prefix))
+			if err != nil { t.Fatalf("decode SVG data URI: %v", err) }
+			embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+			if err != nil { t.Fatalf("decode embedded PNG: %v", err) }
+			assertPixels(t, "SVG embedded PNG", embeddedPNG)
+
+			var jpegOut bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOut, 100, color.White, Options{}); err != nil { t.Fatalf("RenderJPEG: %v", err) }
+			jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOut.Bytes()))
+			if err != nil { t.Fatalf("decode JPEG: %v", err) }
+			if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) { t.Fatalf("JPEG dimensions = %v", got) }
+			var red, green, blue int
+			for y := 0; y < height; y++ { for x := 0; x < width; x++ {
+				r, g, b, _ := jpegImage.At(x,y).RGBA()
+				red += int(r>>8); green += int(g>>8); blue += int(b>>8)
+			} }
+			if green <= red+160 || green <= blue+160 { t.Fatalf("JPEG RGB totals = %d,%d,%d; want green-biased output", red,green,blue) }
+
+			var pdfOut bytes.Buffer
+			if _, err := RenderPDF(source, &pdfOut, Options{}); err != nil { t.Fatalf("RenderPDF: %v", err) }
+			streams := decodePDFFlateImageStreams(t, pdfOut.Bytes(), "/DeviceRGB")
+			wantPDF := make([]byte, 0, width*height*3)
+			reversePDF := make([]byte, 0, width*height*3)
+			for _, g := range want { wantPDF = append(wantPDF, 0,g,0) }
+			for y := height-1; y >= 0; y-- { for x := 0; x < width; x++ { g:=want[y*width+x]; reversePDF=append(reversePDF,0,g,0) } }
+			if len(streams)!=1 || (!bytes.Equal(streams[0],wantPDF) && !bytes.Equal(streams[0],reversePDF)) { t.Fatalf("PDF RGB streams = %v; want %v (or reversed rows)",streams,wantPDF) }
+		})
+	}
+}
