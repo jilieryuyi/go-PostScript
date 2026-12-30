@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5594
+
+- Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
+- Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
+- Production code unchanged. Focused local verification is pending.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
 ## Increment 5585 — ImageType 1 Decode and Interpolate validation
 
 - [x] Added VM negative cases for non-array Decode, incorrect Decode component count, non-numeric Decode entries, and non-boolean Interpolate.
