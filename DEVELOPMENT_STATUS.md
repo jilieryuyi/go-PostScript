@@ -4711,3 +4711,11 @@
 - The latest root `debug.log` was read from the current main revision and confirms checkout/update through `b383bd6ebb3230d5d9a5467392db65f22376cad3`.
 - Its only test command is the VM ImageType 1 dictionary-validation test (`vm 0.053s`, exit 0). This is a successful repeat of Increment 5589 coverage, not the planned render integration test.
 - The four-backend DeviceN 12-bit render integration remains unverified; rerun its focused render command next.
+
+
+### Increment 5591 — MultipleDataSources component-source validation
+
+- Added negative coverage for inaccessible string/procedure component sources and undersized packed string planes.
+- Each failure asserts the image dictionary remains on the operand stack and no image operation is recorded.
+- Focused VM validation pending.
+- Increment 5590 four-backend render integration remains pending separately.
