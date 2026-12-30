@@ -9849,3 +9849,48 @@ func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeSchedu
 		})
 	}
 }
+
+
+func TestImageDictionaryProcedureInterpolateChangesRasterSamples(t *testing.T) {
+	tests := []struct {
+		name string
+		interpolate bool
+		want []uint8
+	}{
+		{name: "nearest neighbor", interpolate: false, want: []uint8{0, 0, 255, 255}},
+		{name: "bilinear", interpolate: true, want: []uint8{0, 64, 191, 255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(4, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(32, 8, 256)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			interpolate := "false"
+			if test.interpolate { interpolate = "true" }
+			source := "9 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put " +
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [0.5 0 0 1 0 0] put " +
+				"dup /ColorSpace /DeviceGray put dup /Interpolate " + interpolate +
+				" put dup /DataSource { <00ff> } put image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatalf("Execute: %v", err) }
+			for x, want := range test.want {
+				if got := surface.RGBA().RGBAAt(x, 0); got.R != want || got.A != 255 {
+					t.Errorf("pixel %d = %+v; want gray=%d alpha=255", x, got, want)
+				}
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 || operations[0].Interpolate != test.interpolate {
+				t.Fatalf("image operation snapshots = %#v; want Interpolate=%t", operations, test.interpolate)
+			}
+		})
+	}
+}
