@@ -6,19 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   f512bc098..9627b9cc4  main       -> origin/main
-Updating f512bc098..9627b9cc4
+   765c16f61..aa26549e9  main       -> origin/main
+Updating 765c16f61..aa26549e9
 Fast-forward
  DEVELOPMENT_LOG.md                                 |  10 +-
- DEVELOPMENT_PLAN.md                                |  16 ++-
- DEVELOPMENT_STATUS.md                              |  16 ++-
- ...colorimage_planar_8bit_unequal_eof_rows_test.go | 134 +++++++++++++++++++++
- 4 files changed, 167 insertions(+), 9 deletions(-)
- create mode 100644 render/colorimage_planar_8bit_unequal_eof_rows_test.go
+ DEVELOPMENT_PLAN.md                                |  15 ++-
+ DEVELOPMENT_STATUS.md                              |  12 +-
+ ...age_planar_8bit_each_component_shortest_test.go | 150 +++++++++++++++++++++
+ 4 files changed, 181 insertions(+), 6 deletions(-)
+ create mode 100644 render/colorimage_planar_8bit_each_component_shortest_test.go
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.445s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.148s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.133s
 
 ===== exit 0 =====
