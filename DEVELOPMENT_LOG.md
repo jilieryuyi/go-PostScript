@@ -20962,3 +20962,11 @@ The initial inventory note overstated the object package production-file count. 
 - Test harness commit: `c5b3ed3a4f6ecb76cfab312044c12796884f1575`.
 - **Validation pending:** rerun the four focused regressions with the command below. No production code changes or behavioral pass claims in this increment.
 - **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5475 fix xref parser call sites
+
+- Read root `debug.log` (blob SHA `6e54a772329454ad8642d6de4de886b9ad825e9f`). The focused test command did not compile: two call sites assigned two values from `parsePDFXRefEntry`, whose signature returns only `error`.
+- Corrected both call sites to use `if err := parsePDFXRefEntry(...); err != nil`.
+- Test-only commit: `5ce3cbfaa2083cebca881005f33a8a6adfe23d18`.
+- **Validation pending:** rerun the same four focused DeviceN `/None` and PDF soft-mask tests; no runtime pass is claimed.
