@@ -14,9 +14,11 @@ exit 0
 
 The log does not execute either pending cross-backend render regression from Increments 5450/5451. Neither is marked verified.
 
+The next log attempted the prior planar VM test but package compilation failed before tests ran: the new chunky test duplicated an existing function name in `vm/graphics_operator_test.go`. The new three-pixel case was renamed uniquely; the existing one-pixel regression was retained.
+
 ## Change
 
-Added `TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows` in `vm/colorimage_chunky_12bit_eof_test.go`.
+Added `TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks` in `vm/colorimage_chunky_12bit_eof_test.go`.
 
 The test exercises interleaved 12-bit RGB (`false 3 colorimage`) with a procedure returning exactly one byte per call. It supplies one complete 108-bit RGB scanline (three pixels, 14 bytes), then two bytes of the next scanline, and finally an empty string to signal EOF.
 
@@ -29,6 +31,9 @@ No production code changed.
 Pending local execution:
 
 ```sh
-go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s
+go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks
+```
+
+ -count=1 -timeout=60s
 ```
 
