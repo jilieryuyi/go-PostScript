@@ -1677,3 +1677,11 @@
 - [x] The result covers uneven procedure chunk boundaries and partial-row EOF across PNG/JPEG/SVG/PDF.
 - [ ] Multi-row DeviceN, odd-colorant row alignment, DeviceN CMYK alternate conversion, and CMYK procedure partial-row EOF remain to be validated.
 - **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — DeviceN multi-row fixture correction pending validation
+
+- [x] Root debug.log confirms the two DeviceN procedure regressions passed (`render 7.886s`, exit 0).
+- [x] Diagnosed the multi-row DeviceN pixel mismatch as a fixture ImageMatrix geometry inconsistency and corrected it to `[1 0 0 -1 0 2]` in commit `291df57f5aa54ed453aa7f3e1c880500895cbf02`.
+- [ ] The corrected multi-row test and its three adjacent 12-bit render cases still require local execution; no pass is claimed yet.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
