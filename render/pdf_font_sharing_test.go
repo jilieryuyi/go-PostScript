@@ -3,6 +3,7 @@ package render
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"regexp"
 	"strconv"
 	"testing"
@@ -550,7 +551,7 @@ func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t 
 			font.EncodingSet = true
 		}
 		pages[pageIndex] = pdfVectorPage{
-			content: []byte("BT /F1 12 Tf <41> Tj ET"),
+			content: []byte(fmt.Sprintf("BT /F1 12 Tf <%02X> Tj ET", byte(0x41+pageIndex))),
 			fonts: map[string]pdfFontResource{"F1": font},
 		}
 	}
@@ -574,5 +575,8 @@ func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t 
 		if count := bytes.Count(pdf, expected); count != 1 {
 			t.Errorf("PDF ToUnicode mapping %q occurs %d times; want one shared CMap entry", expected, count)
 		}
+	}
+	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 1 {
+		t.Errorf("serialized Helvetica font dictionaries = %d; want one shared font object", count)
 	}
 }

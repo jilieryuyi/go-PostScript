@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5521 strengthen cross-page default-font sharing regression
+
+- [x] Read root `debug.log`: supplementary/ligature integration passed (2.189s); full-byte-domain CMap block test passed (0.086s). No run for the mixed explicit/default StandardEncoding regression is recorded.
+- [x] Tighten the mixed-encoding regression so each page's content actually references the byte code whose ToUnicode mapping that page contributes.
+- [x] Assert the generated PDF contains exactly one Helvetica font dictionary, in addition to one merged ToUnicode entry per source code; this directly verifies font-object sharing rather than only mapping union.
+- [ ] Run the focused mixed explicit/default StandardEncoding font-sharing regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5520 clarify StandardEncoding key equivalence
 
 - [x] Re-read root `debug.log`: supplementary/ligature ToUnicode integration passed (2.360s); full-byte-domain CMap block test passed (0.087s). No execution record for the previous round's explicit-StandardEncoding test is present.
