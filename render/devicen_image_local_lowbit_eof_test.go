@@ -92,19 +92,22 @@ dup /DataSource {
 			if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
 				t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
 			}
-			var channelTotals [3]int
-			for y := jpegImage.Bounds().Min.Y; y < jpegImage.Bounds().Max.Y; y++ {
-				for x := jpegImage.Bounds().Min.X; x < jpegImage.Bounds().Max.X; x++ {
+			for y := 0; y < height; y++ {
+				var rowChannelTotals [3]int
+				for x := 0; x < width; x++ {
 					r, g, b, _ := jpegImage.At(x, y).RGBA()
-					channelTotals[0] += int(r >> 8)
-					channelTotals[1] += int(g >> 8)
-					channelTotals[2] += int(b >> 8)
+					rowChannelTotals[0] += int(r >> 8)
+					rowChannelTotals[1] += int(g >> 8)
+					rowChannelTotals[2] += int(b >> 8)
 				}
-			}
-			wantJPEGTotal := width * (height-test.completeRows) * 255
-			for channel := range channelTotals {
-				if channelTotals[channel] < wantJPEGTotal-250 || channelTotals[channel] > wantJPEGTotal+250 {
-					t.Fatalf("JPEG channel total[%d] = %d; want approximately %d after white compositing", channel, channelTotals[channel], wantJPEGTotal)
+				wantRowTotal := 0
+				if y >= test.completeRows {
+					wantRowTotal = width * 255
+				}
+				for channel, total := range rowChannelTotals {
+					if total < wantRowTotal-80 || total > wantRowTotal+80 {
+						t.Fatalf("JPEG row %d channel total[%d] = %d; want approximately %d after white compositing", y, channel, total, wantRowTotal)
+					}
 				}
 			}
 
