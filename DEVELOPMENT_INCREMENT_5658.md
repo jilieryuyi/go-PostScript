@@ -1,3 +1,12 @@
+## Increment 5658 — VERIFIED (2026-12-31)
+
+- Latest root `debug.log` reports the focused `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends` passed in `0.188s` (exit 0).
+- Verified 1-, 2-, 4-, 8-, and 12-bit partial-row EOF handling, immediate-empty DataSource behavior, PNG/SVG transparency, JPEG white compositing per row, and PDF image/soft-mask output.
+- The earlier empty-first-chunk failure was an expected-pixel-map fixture issue: zero-count map entries were removed in commit `a78ae853`, after which the focused test passed.
+- Increment 5659 now adds near-complete truncated rows for 2-, 4-, 8-, and 12-bit samples; its local validation is pending.
+
+---
+
 ## 2026-12-31 — Increment 5658 focused run: test-fixture correction
 
 - The latest root `debug.log` finally executes `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`. The 1-, 2-, 4-, 8-, and 12-bit subtests pass; the `empty-first-chunk` subtest fails at the PNG pixel-map comparison.
