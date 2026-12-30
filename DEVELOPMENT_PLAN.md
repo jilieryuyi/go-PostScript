@@ -1,3 +1,11 @@
+## Increment — make the established VM test cover all-procedure planar EOF
+
+- [x] Inspect root `debug.log`: the checkout reaches `f3994bc5364681dc15868042d8e3166b1b65207f`; the mixed-source parent passed (`vm 0.314s`, exit 0).
+- [x] Confirm the standalone all-procedure test was omitted from the actual command again.
+- [x] Integrate the uneven-chunk all-procedure scenario as a named subtest of the repeatedly executed mixed-source parent; preserve the complete pixel, snapshot, and stack-restoration assertions.
+- [ ] Validate the restructured parent test, including its nested all-procedure case.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## Increment — repeated all-procedure planar EOF test selection audit
 
 - [x] Inspect root `debug.log`; local checkout reaches `2c0eb1a49c2fb4ebf7aaa766f5241dff3a19a25e`.

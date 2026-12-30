@@ -90,4 +90,6 @@ func TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRo
 			}
 		})
 	}
+
+	t.Run("all-procedure-uneven-chunks-partial-row-eof", testColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF)
 }

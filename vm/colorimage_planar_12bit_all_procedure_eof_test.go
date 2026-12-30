@@ -13,7 +13,7 @@ import (
 // TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF
 // verifies independently chunked procedure-backed planes retain their shared
 // complete row and discard a partial trailing row when all sources reach EOF.
-func TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF(t *testing.T) {
+func testColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF(t *testing.T) {
 	procedure := func(name, chunks string) string {
 		return "/" + name + "Chunks [ " + chunks + " ] def /" + name +
 			"Index 0 def { " + name + "Chunks " + name + "Index get /" +

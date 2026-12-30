@@ -1,3 +1,11 @@
+## 2026-12-30 — fold all-procedure planar EOF into the repeatedly executed VM test
+
+- [x] Read the only root `debug.log`; checkout fast-forwarded to `f3994bc5364681dc15868042d8e3166b1b65207f`.
+- [x] Confirm the executed mixed-source VM test passed (`vm 0.314s`, exit 0); the standalone all-procedure test was again not selected.
+- [x] Move the all-procedure uneven-chunk partial-row EOF scenario under the mixed-source parent as a named subtest, retaining all pixel, snapshot, and stack-cleanup assertions.
+- [ ] Validate the parent and nested all-procedure subtest together.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — repeated audit: all-procedure planar EOF test still not selected
 
 - [x] Read the only root `debug.log`; checkout fast-forwarded to `2c0eb1a49c2fb4ebf7aaa766f5241dff3a19a25e`.
