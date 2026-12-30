@@ -1,3 +1,10 @@
+## Increment 5562 — Liberation aliases accepted by PostScript findfont
+
+- [x] Fixed the VM `findfont` whitelist so all 15 Liberation aliases accepted by Core14BaseFont are also selectable in PostScript programs.
+- [x] Added actual `selectfont` → `show` coverage for every Liberation Sans/Serif/Mono family/style alias.
+- [x] Documented the supported metric-compatible substitution in README.
+- [ ] Focused VM and PS-to-PDF integration tests pending local execution.
+
 ## Increment 5561 — Liberation alias PS-to-PDF integration
 
 - [x] Added a RenderPDF integration regression covering Liberation Sans bold-italic, Serif italic, and Mono bold substitutions.
