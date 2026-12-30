@@ -1,3 +1,14 @@
+## Increment 5657 — chunked low-bit DeviceN rows with bit padding
+
+- [x] Add 1-bit and 2-bit image-local DeviceN fixtures with three pixels per row and two tint components, producing non-byte-aligned scanlines.
+- [x] Exercise procedure DataSource chunks that divide the packed row stream at byte boundaries, including between row payloads.
+- [x] Assert exact raster pixels, JPEG green bias, SVG embedded PNG pixels, and PDF DeviceRGB samples.
+- [ ] Run the focused render regression locally.
+- **Status: TEST ADDED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5656 — low-bit image-local DeviceN string sources
 
 - [x] Add direct-string ImageType 1 DeviceN fixtures at 1-, 2-, 4-, and 8-bit component depths without graphics-state `setcolorspace`.
@@ -5,6 +16,7 @@
 - [x] Verify exact PNG pixels, JPEG color direction, SVG embedded PNG pixels, and exact PDF DeviceRGB samples.
 - [ ] Run the focused render regression locally.
 - **Status: TEST ADDED / LOCAL VALIDATION PENDING.**
+- **Log review:** latest root `debug.log` contains only the preceding 12-bit regression; it does not yet contain the Increment 5656 low-bit string test result.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends$' -count=1 -timeout=120s`.
 
 ---
