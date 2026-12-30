@@ -5,19 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   a2e5cb747..20f4628d8  main       -> origin/main
-Updating a2e5cb747..20f4628d8
-Fast-forward
- DEVELOPMENT_LOG.md              |  8 ++++++++
- DEVELOPMENT_PLAN.md             |  8 ++++++++
- DEVELOPMENT_STATUS.md           |  8 ++++++++
- render/pdf_font_sharing_test.go | 26 ++++++++++++++++++++++++++
- 4 files changed, 50 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeRejectsInvalidUnicodeMappings$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.222s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.107s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapEncodesUnicodeScalarBoundaries$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.532s
 
 ===== exit 0 =====
