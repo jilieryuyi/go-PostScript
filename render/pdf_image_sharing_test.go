@@ -5,6 +5,8 @@ import (
 	"regexp"
 	"strconv"
 	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/graphics"
 )
 
 // TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks verifies
@@ -136,7 +138,7 @@ func TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples(t *testing.T) {
 		return pdfVectorPage{
 			content: []byte("/" + name + " Do"),
 			images: []pdfImageResource{{
-				Name: name, Width: 1, Height: 1,
+				Name: name, Width: 1, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
 				RGB: append([]byte(nil), rgb...), Alpha: []byte{127},
 			}},
 		}
