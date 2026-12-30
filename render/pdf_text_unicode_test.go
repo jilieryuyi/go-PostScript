@@ -330,3 +330,64 @@ FontC 12 scalefont setfont
 		t.Errorf("custom Encoding Differences count = %d; want 2", count)
 	}
 }
+
+
+// TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages verifies
+// page-level ToUnicode accumulation does not merge distinct encodings merely
+// because their font dictionaries share the same base font.
+func TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 100 50
+/EncodingB StandardEncoding 256 array copy def
+EncodingB 65 /B put
+/FontB /Helvetica findfont dup length dict begin
+{1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding EncodingB def
+currentdict end
+/FontB exch def
+/EncodingC StandardEncoding 256 array copy def
+EncodingC 65 /C put
+/FontC /Helvetica findfont dup length dict begin
+{1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding EncodingC def
+currentdict end
+/FontC exch def
+FontB 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+FontC 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF multi-page PostScript fonts with distinct custom encodings: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	for _, mapping := range [][]byte{
+		[]byte("<41> <0042>"),
+		[]byte("<41> <0043>"),
+	} {
+		if !bytes.Contains(pdf, mapping) {
+			t.Errorf("PDF ToUnicode CMaps are missing page-specific custom mapping %q", mapping)
+		}
+	}
+	if count := bytes.Count(pdf, []byte("<41> Tj")); count != 2 {
+		t.Errorf("PDF text operation count for original encoded byte = %d; want 2", count)
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 2 {
+		t.Errorf("serialized font object count = %d; want two page-specific custom-encoding fonts", count)
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 2 {
+		t.Errorf("serialized ToUnicode CMap count = %d; want two page-specific mappings", count)
+	}
+	if count := bytes.Count(pdf, []byte("/Differences")); count != 2 {
+		t.Errorf("custom Encoding Differences count = %d; want 2")
+	}
+}

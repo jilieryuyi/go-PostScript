@@ -1,9 +1,18 @@
+## 2026-12-30 — Increment 5507 preserve distinct custom encodings across PDF pages
+
+- [x] Confirmed the Increment 5506 focused regression passes from the supplied root `debug.log` (`render 2.327s`, exit 0).
+- [x] Add a two-page PostScript-to-PDF regression where Helvetica-derived font dictionaries map the same encoded byte to different glyph names on different pages.
+- [x] Assert page count, original text bytes, both independent ToUnicode mappings, two font objects, two CMaps, and two Encoding Differences arrays.
+- [ ] Run the focused multi-page regression locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages$' -count=1 -timeout=60s`.
+- **Scope:** integration regression only; production serializer is unchanged.
+
 ## 2026-12-30 — Increment 5506 use directly bound custom font dictionaries in PDF fixture
 
 - [x] Read the supplied root `debug.log`: the Increment 5505 focused test failed before PDF assertions because the interpreter reports `undefined name: definefont`.
 - [x] Confirmed the fixture's goal is custom Encoding identity, not testing font registration; bind each copied Helvetica-derived dictionary directly and pass it to `scalefont`/`setfont`, avoiding the unsupported operator.
-- [ ] Re-run the focused regression; no PDF font-resource behavior is considered verified until it passes.
-- **Next focused command:** `go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsOnSharedBaseFont$' -count=1 -timeout=60s`.
+- [x] Read the supplied root `debug.log`: the corrected focused regression passed (`render 2.327s`, exit 0).
+- **Next:** exercise distinct custom Encoding vectors across separate PostScript pages, ensuring page-level ToUnicode merging preserves font identity.
 - **Scope:** test-fixture correction only; production interpreter and PDF serialization are unchanged.
 
 ## 2026-12-30 — Increment 5505 isolate custom encodings on a shared PDF base font
