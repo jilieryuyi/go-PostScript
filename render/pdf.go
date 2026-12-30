@@ -6701,6 +6701,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 		// vectors and interpreter-side ToUnicode maps do not remain live while
 		// image discovery and PDF serialization continue.
 		pages[pageIndex].fonts = nil
+		page.fonts = nil
 		resources[pageIndex].alphas, tokenErr = appendPDFAlphaReferencesContext(
 			ctx, contentTokens, resources[pageIndex].alphas, sharedAlphas, &nextObject,
 		)
