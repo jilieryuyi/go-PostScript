@@ -22149,3 +22149,13 @@ Added `imageTintTransformProcedure` and routed both explicit Separation and Devi
 The implementation is committed, but the focused local VM group has not yet been rerun against this fix.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5647 follow-up: array-backed procedure bodies
+
+The latest root `debug.log` still records the original four failures on checkout `27db750`; that checkout includes the first Increment 5647 patch but predates this follow-up. The failure message was still `TintTransform must be a procedure`.
+
+Inspection of the VM object model showed the missing representation: a dictionary-loaded object can retain `ProcedureKind` and its access identity while storing the procedure body in a runtime `*object.Array`, leaving `Children` nil. Updated `imageTintTransformProcedure` to recognize this case, check `procedureAccess` before touching the body, and snapshot the body through `ExecutableValues`. This keeps executeonly executable and rejects noaccess with invalidaccess.
+
+The follow-up is committed; the focused VM tests have not yet been run against it.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
