@@ -1,3 +1,13 @@
+## Increment 5656 — low-bit image-local DeviceN string sources
+
+- [x] Cover packed 1-, 2-, 4-, and 8-bit ImageType 1 samples using a direct string DataSource and an image-local DeviceN color-space descriptor.
+- [x] Assert per-component Decode mapping for representative tint levels through PNG, JPEG, SVG, and PDF.
+- [ ] Run the focused regression locally and address only observed failures.
+- **Validation:** pending local execution.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5655 — chunked image-local DeviceN 12-bit decoding
 
 - [x] Add an ImageType 1 EPS integration case with an image-local four-element DeviceN descriptor and no active graphics-state DeviceN selection.
@@ -5,8 +15,8 @@
 - [x] Apply a non-default Decode interval to the second tint component and assert the converted sample values in PNG, JPEG, SVG, and PDF.
 - [x] Review the first focused run: its three transparent pixels were caused by the fixture's 2x2 ImageMatrix scaling the image to a 1x1 user-space area, not by a demonstrated chunk-decoder failure.
 - [x] Correct the fixture to use unit pixel scale.
-- [ ] Rerun the focused render regression after the fixture correction.
-- **Validation:** pending post-fix local execution.
+- [x] Rerun the focused render regression after the fixture correction; root `debug.log` reports success (render 0.102s, exit 0).
+- **Validation:** passed.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
 
 ---
