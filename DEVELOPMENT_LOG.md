@@ -1,3 +1,14 @@
+## Increment 5608 — local validation
+
+The root debug.log reports successful execution of the focused 8-bit ImageType 1 planar trailing-byte regression:
+
+```text
+go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s
+ok github.com/jilieryuyi/go-PostScript/render 0.171s
+```
+
+The combined short-string and trailing-byte test also passed (render 2.569s). All three independent padding positions were exercised across PNG, JPEG, SVG, and PDF. Increment 5608 is verified.
+
 ## Increment 5608 — independently padded component regression
 
 Changed the trailing-byte EPS integration test from a single fixture with all three planes padded to a three-case matrix. Each case adds one extra byte to exactly one of the red, green, or blue direct string planes, leaving the other planes at their exact required lengths. All four backends retain observable-content checks: PNG/SVG decoded pixels, JPEG decoded channel averages with a lossy tolerance, and exact PDF RGB image samples. Local validation is pending.
