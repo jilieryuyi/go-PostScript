@@ -20970,3 +20970,11 @@ The initial inventory note overstated the object package production-file count. 
 - Corrected both call sites to use `if err := parsePDFXRefEntry(...); err != nil`.
 - Test-only commit: `5ce3cbfaa2083cebca881005f33a8a6adfe23d18`.
 - **Validation pending:** rerun the same four focused DeviceN `/None` and PDF soft-mask tests; no runtime pass is claimed.
+
+
+## 2026-12-30 — Increment 5476 correct low-bit fixture formatting arguments
+
+- Read root `debug.log` (blob SHA `0eeb5f241592cb6069c68523e4c257ef2bd6aa90`). The focused tests again stopped at compile time: `fmt.Sprintf` in the 1/2/4-bit fixture had too few integer arguments, causing `%d` to receive `test.firstRow`.
+- Restored the missing width and height arguments for the image dictionary; the ImageMatrix height and packed-row string now align with their respective `%d` and `%s` placeholders.
+- Test-only fix committed as `cfb4944075c928c60f2cb59a4ac04c603e187e44`.
+- **Validation pending:** rerun the same four focused tests. No runtime behavior has been verified in this increment.
