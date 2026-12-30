@@ -38899,3 +38899,9 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Updated all four Separation/DeviceN noaccess/executeonly fixtures to construct the ColorSpace array explicitly and store `/restrictedTint load` in its TintTransform slot.
 - No further production parser change was made from this fixture failure. Rerun the focused VM group against latest main.
 - **Next:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+### Increment 5647 — DeviceN fixture compile repair
+
+- **FIXED / VALIDATION PENDING:** root `debug.log` shows the latest focused test invocation failed at Go compilation: the DeviceN noaccess test's concatenated source string was missing its `source :=` declaration, producing an unused string constant and `undefined: source`.
+- Restored the declaration in `vm/graphics_operator_test.go`; no production code changed.
+- **Next:** rerun the focused VM access group against current main.
