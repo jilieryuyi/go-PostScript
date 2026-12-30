@@ -1,3 +1,14 @@
+## Increment 5655 — chunked image-local DeviceN 12-bit decoding
+
+- [x] Add an ImageType 1 EPS integration case with an image-local four-element DeviceN descriptor and no active graphics-state DeviceN selection.
+- [x] Split a two-row packed 12-bit sample stream across irregular procedure DataSource chunks, including a chunk that crosses the scanline boundary.
+- [x] Apply a non-default Decode interval to the second tint component and assert the converted sample values in PNG, JPEG, SVG, and PDF.
+- [ ] Run the focused render regression locally; adjust fixtures or implementation only from observed failures.
+- **Validation:** pending local execution.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5653 — image-local DeviceN None semantics
 
 - [x] Read the latest root `debug.log`: Increment 5652's focused VM group passed (`vm 1.493s`, exit 0).
