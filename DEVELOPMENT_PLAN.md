@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5504 PostScript text to PDF ToUnicode integration
+
+- [x] Verify from the supplied root `debug.log` that the cross-font CMap-sharing and successive text-operation accumulation tests both pass.
+- [x] Add an interpreter-level EPS-to-PDF regression with two `show` operations (`AB`, then `C`) using one Helvetica font; assert all three ToUnicode mappings, both emitted PDF text strings, one font object, and one CMap stream.
+- [ ] Execute the new integration regression locally; do not infer interpreter-level correctness from the lower-level test.
+- **Next:** run `TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows`, then expand the real-input test to cover custom encodings and multiple font resources if needed.
+
 ## 2026-12-30 — Increment 5503 accumulate PDF text Unicode mappings
 
 - [x] Add coverage at the text-operation-to-PDF-content boundary for multiple text paints using the same StandardEncoding font.
