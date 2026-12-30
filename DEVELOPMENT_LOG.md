@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5497 allocation regression for PDF interpolation digest
+
+- Re-read root `debug.log`: it records the fast-forward to Increment 5496 and then an `exit 1` marker, with no subsequent command or Go test output. The failing operation cannot be identified from the captured log; no test result is inferred. `debug1.log` through `debug4.log` are absent.
+- Added `TestPDFImageRenderingDigestDoesNotAllocate` alongside the existing interpolation digest regression. It measures 1,000 calls to the interpolated digest path with `testing.AllocsPerRun` and requires zero allocations, while also checking that the digest remains distinct from the base digest.
+- This test directly guards the allocation reduction introduced in Increment 5496. It has not been executed locally in this environment.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFImageRenderingDigestDoesNotAllocate)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5496 allocation-free PDF interpolation digest
 
 - Re-read the latest root `debug.log`: the four Increment 5492 render regressions passed (`render 2.384s`, exit 0). The log does not run the Increment 5493, 5494, or 5495 tests; those remain unverified. No other root `debug*.log` files were present.
