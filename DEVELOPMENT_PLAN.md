@@ -34077,3 +34077,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add negative cases for a non-string/non-procedure DataSource and a packed string shorter than the required image payload.
 - [ ] Run the focused DataSource validation test group locally.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+## Increment 5587 — correct optional ImageType 1 validation fixture fields
+
+- [x] Read the latest root `debug.log`: the two Increment 5586 DataSource negative cases fail before image validation because the fixture appends an unconditional `dup put` when its optional field entry is empty.
+- [x] Correct the shared table-driven fixture to append the optional dictionary-field insertion only when an entry is supplied; keep the DataSource type and payload assertions unchanged.
+- [ ] Re-run `TestImageDictionaryValidatesDecodeAndInterpolate` and confirm all Decode, Interpolate, DataSource-type, and short-payload cases reach the intended validation paths.
+- **Validation boundary:** fixture correction committed; local execution is pending.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
