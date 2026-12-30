@@ -412,3 +412,97 @@ func TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComp
 		})
 	}
 }
+
+// TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent
+// verifies that EOF before the first complete planar row leaves the image
+// entirely transparent regardless of which procedure-backed plane ends first.
+func TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent(t *testing.T) {
+	procedure := func(counter, data string) string {
+		return "/" + counter + " 0 def {" +
+			counter + " 0 eq { /" + counter + " 1 def <" + data + "> } { () } ifelse }"
+	}
+	cases := []struct {
+		name   string
+		source string
+	}{
+		{
+			name: "red plane",
+			source: "2 3 12 [1 0 0 1 0 0] " +
+				procedure("redEOF", "00") + " " +
+				procedure("greenFull", "ffffffffffffffffff") + " " +
+				procedure("blueFull", "ffffffffffffffffff") + " true 3 colorimage",
+		},
+		{
+			name: "green plane",
+			source: "2 3 12 [1 0 0 1 0 0] " +
+				procedure("redFull", "ffffffffffffffffff") + " " +
+				procedure("greenEOF", "00") + " " +
+				procedure("blueFull", "ffffffffffffffffff") + " true 3 colorimage",
+		},
+		{
+			name: "blue plane",
+			source: "2 3 12 [1 0 0 1 0 0] " +
+				procedure("redFull", "ffffffffffffffffff") + " " +
+				procedure("greenFull", "ffffffffffffffffff") + " " +
+				procedure("blueEOF", "00") + " true 3 colorimage",
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			surface, err := raster.NewSurface(2, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(32, 16, 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute planar 12-bit image with %s EOF before a complete row: %v", tc.name, err)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack after %s EOF = %d; want 0", tc.name, got)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("interpreter execution stack after %s EOF = %d; want 0", tc.name, got)
+			}
+			if context.ExecutionStack != nil {
+				t.Fatalf("context execution stack after %s EOF = %p; want restored nil entry stack", tc.name, context.ExecutionStack)
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations after %s EOF = %d; want 1", tc.name, len(operations))
+			}
+			for y := 0; y < 3; y++ {
+				for x := 0; x < 2; x++ {
+					if got := operations[0].Pixels.RGBAAt(x, y); got != (color.RGBA{}) {
+						t.Errorf("snapshot pixel (%d,%d) after %s EOF = %+v; want transparent", x, y, tc.name, got)
+					}
+					if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+						t.Errorf("surface pixel (%d,%d) after %s EOF = %+v; want transparent", x, y, tc.name, got)
+					}
+				}
+			}
+		})
+	}
+}
