@@ -21863,3 +21863,12 @@ The latest root `debug.log` confirms the corrected ImageType 1 validation fixtur
 The latest root `debug.log` confirms Increment 5588 passes: `TestImageDictionaryValidatesDecodeAndInterpolate` completed in 1.397s with exit 0. The malformed dictionary cases preserve the original dictionary operand and do not record image operations. Increment 5589 extends the DataSource negative cases to access-control failures: a string lacking read access and a procedure lacking execute access must both return `invalidaccess`. Each case also inherits the operand-preservation assertion. Test-only change; local execution is pending.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5589 verified; Increment 5590 cross-backend DeviceN integration
+
+The latest root `debug.log` confirms Increment 5589 passes: `TestImageDictionaryValidatesDecodeAndInterpolate` completed in 8.349s with exit 0. This includes the non-readable string and non-executable procedure DataSource cases, with the expected `invalidaccess` classification and the shared operand-preservation invariant. No production changes were needed.
+
+The next focused task is to close the pending integration check for explicit ImageType 1 DeviceN color space with packed 12-bit string input across PNG, JPEG, embedded SVG PNG, and PDF. The existing regression asserts exact PNG/SVG pixels and PDF RGB bytes, plus a lossy-tolerant JPEG pixel.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
