@@ -9351,7 +9351,11 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 			sourceData := test.dataSource
 			if sourceData == "" { sourceData = "<40c0>" }
-			source := validPrefix + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource " + sourceData + " put " + "dup " + test.entry + " put image"
+			source := validPrefix + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource " + sourceData + " put "
+			if test.entry != "" {
+				source += "dup " + test.entry + " put "
+			}
+			source += "image"
 			parsed, err := parser.ParseSource([]byte(source))
 			if err != nil { t.Fatal(err) }
 			program, err := object.Convert(parsed)
