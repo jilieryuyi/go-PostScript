@@ -6,23 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   11dbbab38..c0046ad27  main       -> origin/main
-Updating 11dbbab38..c0046ad27
+   f512bc098..9627b9cc4  main       -> origin/main
+Updating f512bc098..9627b9cc4
 Fast-forward
- DEVELOPMENT_LOG.md               |    8 +
- DEVELOPMENT_PLAN.md              |   17 +-
- DEVELOPMENT_STATUS.md            | 4805 +++++++++++++++++++++++++++++++++++++-
- render/colorimage_render_test.go |  128 +
- 4 files changed, 4951 insertions(+), 7 deletions(-)
+ DEVELOPMENT_LOG.md                                 |  10 +-
+ DEVELOPMENT_PLAN.md                                |  16 ++-
+ DEVELOPMENT_STATUS.md                              |  16 ++-
+ ...colorimage_planar_8bit_unequal_eof_rows_test.go | 134 +++++++++++++++++++++
+ 4 files changed, 167 insertions(+), 9 deletions(-)
+ create mode 100644 render/colorimage_planar_8bit_unequal_eof_rows_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.139s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.164s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.445s
 
 ===== exit 0 =====
