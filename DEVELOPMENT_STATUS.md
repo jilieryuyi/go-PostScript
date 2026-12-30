@@ -1,3 +1,13 @@
+## 2026-12-30 — byte-chunked chunky RGB 12-bit EOF
+
+- [x] Root `debug.log` confirms checkout fast-forwarded to `b0852b69`; the planar VM first-row EOF regression passed (`vm 0.039s`, exit 0).
+- [x] The log does not execute either pending Increment 5450/5451 render regression; both remain unverified.
+- [x] Add `TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows` in `vm/colorimage_chunky_12bit_eof_test.go`.
+- [x] Feed the 12-bit interleaved RGB source one byte per procedure call: one complete 5-byte scanline, a two-byte partial next scanline, then explicit empty-string EOF.
+- [x] Assert retained red/green/blue pixels, transparent incomplete row, image-operation snapshot, and operand/interpreter/context execution-stack restoration.
+- [ ] New chunky VM regression awaits local execution; no pass is claimed.
+- **Focused command:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — mixed-source planar 12-bit early EOF matrix
 
 - [x] Root `debug.log` confirms the checkout reached `d617dee9` and the VM early-EOF regression passed (`vm 0.043s`, exit 0).
