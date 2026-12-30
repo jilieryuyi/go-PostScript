@@ -1,3 +1,7 @@
+## Increment 5594 — correct MultipleDataSources access-test array shape
+
+The latest root `debug.log` shows that both new access-control subtests fail with the three-component arity error. Inspection of the PostScript fixture shows that `components: "sources"` was interpolated inside an additional `[ ... ]`, nesting the existing three-element array. The production validator correctly rejects that one-element outer array before checking source permissions. Updated the fixture builder to insert the DataSource object directly and made the undersized-string case explicitly provide its own three-element array. No production code changed. The focused VM rerun is pending; no pass is claimed.
+
 ## Increment 5564 — fix case-sensitive PDF text operand assertion
 
 The new all-15-alias integration test ran and failed only for the final six aliases' text-show assertions. Inspection of the PDF writer showed that text operands are serialized with `hex.EncodeToString`, which uses lowercase hexadecimal letters. The test built uppercase operands, so source characters J through O (whose byte encodings contain the hexadecimal nibble A-F) were falsely reported missing; digits-only operands for A through I passed. This was a test expectation defect, not dropped text or a renderer regression. Updated the expected text operands to lowercase while retaining the CMap checks in the serializer's uppercase representation. The corrected focused test still requires local execution.
