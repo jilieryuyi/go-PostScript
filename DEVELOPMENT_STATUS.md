@@ -1861,3 +1861,12 @@
 - [x] Added a multi-page serializer regression proving equal alpha bytes do not cause soft-mask reuse across different image dimensions.
 - [ ] Run the geometry test and both interpolation regressions; runtime validation is pending.
 - **Next:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+
+## 2026-12-30 — Increment 5491
+
+- Latest root `debug.log` confirms `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples` passed (`render 2.248s`, exit 0). It does not contain execution results for the geometry-isolation or interpolation tests.
+- Added `TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates` for the direct and object-backed soft-mask lookup paths. It checks geometry-sensitive candidate selection, alpha mismatch rejection, and context cancellation.
+- Test-only change; no production PDF serialization behavior was changed. The new test is committed but awaits local execution.
+- **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
