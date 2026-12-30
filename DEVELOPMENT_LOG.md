@@ -22112,3 +22112,12 @@ A follow-up validation review found that ImageType 1 accepted a Separation or De
 The new focused VM regression has not yet been run locally.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5645: cover DeviceN TintTransform execute access
+
+The latest root `debug.log` contains only the two Increment 5643 Separation interpolation render tests, which pass across PNG, JPEG, SVG, and PDF (`render 2.054s`, exit 0). It does not run the Increment 5644 VM regression, so execute-access validation remains pending.
+
+Added a parallel DeviceN ImageType 1 regression. It selects a valid two-colorant DeviceN space, supplies a matching but `noaccess` TintTransform in the image dictionary, and asserts `invalidaccess`, preservation of the original dictionary operand, and no recorded image operation. The existing Separation test checks the same invariants.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform)$' -count=1 -timeout=120s`.
