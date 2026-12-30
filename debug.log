@@ -6,26 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   48651febc..d3e5411f3  main       -> origin/main
-Updating 48651febc..d3e5411f3
+   26c661030..a6550e790  main       -> origin/main
+Updating 26c661030..a6550e790
 Fast-forward
- render/packed_image_truncation_test.go | 2 +-
- 1 file changed, 1 insertion(+), 1 deletion(-)
+ docs/DEVELOPMENT_INCREMENT_5618_PDF_ASSERTION.md | 13 ++++++++++++
+ render/packed_image_truncation_test.go           | 25 ++++++++++++++----------
+ 2 files changed, 28 insertions(+), 10 deletions(-)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5618_PDF_ASSERTION.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPS(PackedProcedureImageTruncationAcrossBackends|ImageType1ChunkyColorImage12Bit(ProcedureChunksPreserveScanlinePadding|IgnoresScanlinePaddingBitsAcrossBackends|ReverseDecodeAcrossBackends|ProcedureChunksReverseDecodeAcrossBackends|FractionalDecodeAcrossBackends))$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends (0.17s)
-    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_1-bit (0.02s)
-        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 9 complete-row samples [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
-    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_2-bit (0.01s)
-        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 5 complete-row samples [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
-    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_4-bit (0.01s)
-        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 3 complete-row samples [0 0 0 0 0 0 0 0 0]
-    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_8-bit (0.02s)
-        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 2 complete-row samples [0 0 0 0 0 0]
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.548s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	7.243s
 
-===== exit 1 =====
+===== exit 0 =====
