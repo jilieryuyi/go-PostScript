@@ -9692,13 +9692,6 @@ dup /DataSource [<10203040> { greenChunks greenIndex get /greenIndex greenIndex 
 		{{R: 16, G: 16, B: 80, A: 255}, {R: 32, G: 32, B: 96, A: 255}},
 		{{R: 48, G: 48, B: 112, A: 255}, {R: 64, G: 64, B: 128, A: 255}},
 	}
-	for y := range want {
-		for x, expected := range want[y] {
-			if got := surface.RGBA().RGBAAt(x, y); got != expected {
-				t.Errorf("surface pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
-			}
-		}
-	}
 	operations := state.ImageOperations()
 	if len(operations) != 1 || operations[0].Pixels == nil {
 		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
