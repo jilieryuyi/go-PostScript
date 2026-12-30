@@ -38868,3 +38868,9 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added explicit DeviceN `noaccess` TintTransform regression alongside the existing Separation case. Both assert `invalidaccess`, operand preservation, and no image-operation side effects.
 - **Pending:** focused local execution of both VM tests.
 - **Next:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform)$' -count=1 -timeout=120s`.
+
+### ImageType 1 TintTransform access semantics — Increment 5646
+
+- **PARTIAL:** explicit Separation and DeviceN image color-space parsing rejects noaccess TintTransform procedures; new paired positive cases now cover executeonly procedures, which must remain executable.
+- The Increment 5645 root debug.log did not run either noaccess VM regression. Increment 5646's positive and negative VM group is also awaiting local execution.
+- **Next:** run `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
