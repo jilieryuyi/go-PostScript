@@ -1,9 +1,15 @@
+## 2026-12-30 — Increment 5503 accumulate PDF text Unicode mappings
+
+- [x] Add coverage at the text-operation-to-PDF-content boundary for multiple text paints using the same StandardEncoding font.
+- [ ] Verify that mappings from later text operations are merged into one font resource and one ToUnicode CMap without losing earlier glyph mappings.
+- **Next:** run the focused `TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings` regression, then add an interpreter-level PostScript text fixture.
+
 ## 2026-12-30 — Increment 5502 balance PDF font test text objects
 
 - [x] Inspect the new local failure: PDF validation correctly rejected the test's `Tf` operator outside a text object, before font-sharing assertions executed.
 - [x] Wrap each synthetic font-selection command in a balanced `BT`/`ET` pair; no production PDF serializer behavior was changed.
-- [ ] Re-run the focused font-sharing regression after the fixture correction.
-- **Next:** verify the focused regression, then continue auditing ToUnicode/font object identity and real PS/EPS-to-PDF text output.
+- [x] Re-ran the focused font-sharing regression after the fixture correction; the supplied `debug.log` reports a pass.
+- **Next:** validate accumulated ToUnicode mappings across multiple real text operations sharing one font, then continue auditing end-to-end PS/EPS text output.
 
 ## 2026-12-30 — Increment 5501 release page-local PDF font maps
 
