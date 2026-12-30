@@ -33208,3 +33208,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Added an end-to-end regression with distinct RGB images and identical alpha planes; it asserts two distinct color-image XObjects reference one shared soft-mask XObject.
 - [ ] Run this regression locally; runtime validation is pending.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
+
+## Increment 5488 — correct soft-mask integration fixture metadata
+
+- [x] Read the latest root `debug.log`: Increment 5487's integration test failed before serialization because its synthetic RGB resources omitted the required `ImageColorSpaceRGB` metadata.
+- [x] Corrected the fixture to declare DeviceRGB explicitly, matching valid production image resources; no production code changed.
+- [ ] Re-run the focused soft-mask integration test before treating the sharing assertion as verified.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
