@@ -2,9 +2,10 @@
 
 - [x] Expand the EPS regression into red-, green-, and blue-padding subtests; each case pads exactly one direct string plane while the other two contain only the required payload.
 - [x] Retain decoded PNG/SVG pixels, JPEG RGB-content tolerance, and exact PDF DeviceRGB sample assertions for every component position.
-- [ ] Run the focused cross-backend regression on this exact `main` revision.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Run the focused regression on the exact tested checkout; all three component-position subtests passed (render 0.171s, exit 0; root debug.log).
+- **Status: COMPLETED / VERIFIED.**
+- **Next focused task:** apply independent trailing-byte coverage to 12-bit ImageType 1 planar string sources.
+
 
 ## Increment 5607 — verify JPEG samples for padded planar strings
 
