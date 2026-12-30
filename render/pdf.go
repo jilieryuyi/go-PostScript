@@ -6462,7 +6462,7 @@ func mergePDFPageFontUnicodeMappingsContext(ctx context.Context, pages []pdfVect
 		if ctx != nil {
 			if err := ctx.Err(); err != nil { return err }
 		}
-		for name, font := range pages[pageIndex].fonts {
+		for _, font := range pages[pageIndex].fonts {
 			if font.EncodingSet && graphics.IsStandardEncoding(font.Encoding) {
 				font.EncodingSet = false
 			}
