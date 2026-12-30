@@ -21055,3 +21055,11 @@ The initial inventory note overstated the object package production-file count. 
 - [x] Test-only correction committed as 72a8235ddba1eb2794a4f9d53d2d23a7aa89b6bc; no production PDF code changed.
 - [ ] Re-run the four focused tests to verify the corrected xref indexing and the RGB/DeviceGray soft-mask object graph.
 - **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — Increment 5483 PDF image-plane sharing regression coverage
+
+- Read the latest root `debug.log` at main HEAD `67b1d723d67d045f3616f31562243aadbbd07574`; the four focused DeviceN `/None` packed-truncation and PDF soft-mask object-graph/sharing tests all passed (`render 2.465s`, exit 0).
+- Added `render/pdf_image_sharing_test.go` with a focused regression proving equal RGB planes are shared across images with different alpha masks, equal alpha planes are independently shared, and equal sample bytes with different dimensions are not canonicalized together.
+- This adds test coverage only; PDF serialization behavior is unchanged. The new test has not yet been run locally.
+- **Next focused command:** `go test ./render -run '^TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks$' -count=1 -timeout=60s`.
