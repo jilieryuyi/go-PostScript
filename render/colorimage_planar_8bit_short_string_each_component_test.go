@@ -2,8 +2,12 @@ package render
 
 import (
 	"bytes"
+	"encoding/base64"
+	"encoding/xml"
 	"fmt"
 	"image/color"
+	"image/jpeg"
+	"image/png"
 	"strings"
 	"testing"
 
@@ -63,5 +67,79 @@ dup /DataSource [ %s %s %s ] put image
 			assertShortStringError("PDF", err)
 
 		})
+	}
+}
+
+
+// TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends
+// verifies that direct planar strings may contain padding after the packed
+// image payload and that only the required bytes are consumed.
+func TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends(t *testing.T) {
+	const width, height = 2, 1
+	eps := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 1
+12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 1] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [ <1020ff> <3040ee> <5060dd> ] put image
+%%EOF
+`)
+	want := []color.RGBA{
+		{R: 0x10, G: 0x30, B: 0x50, A: 255},
+		{R: 0x20, G: 0x40, B: 0x60, A: 255},
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(eps, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "PNG", pngImage, width, height, want)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(eps, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(eps, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	const prefix = "data:image/png;base64,"
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, prefix) {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, prefix))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode embedded SVG PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "SVG", embeddedPNG, width, height, want)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(eps, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	wantRGB := []byte{0x10, 0x30, 0x50, 0x20, 0x40, 0x60}
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], wantRGB) {
+		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, wantRGB)
 	}
 }
