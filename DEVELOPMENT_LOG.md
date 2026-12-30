@@ -21268,3 +21268,11 @@ The initial inventory note overstated the object package production-file count. 
 - Fix committed as `58cd7db52152599cda3c408c50e7a327f6644f10`.
 - Runtime validation is pending; no test pass is claimed.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5507 custom Encoding ToUnicode integration
+
+- The latest root `debug.log` records the focused three-test command passing: `ok github.com/jilieryuyi/go-PostScript/render 2.378s`, exit 0. This validates successive StandardEncoding text shows, distinct-font isolation, and same-font cross-page sharing after the merge fix.
+- Added `TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages`. The PostScript fixture copies StandardEncoding, changes byte 65 to glyph B and byte 66 to glyph C, defines a Helvetica-derived font with that Encoding, and paints A/B on separate pages. Assertions cover the remapped ToUnicode pairs, PDF Encoding Differences, both page text operations, and one shared font/CMap.
+- Test committed as `89e79a63c6f34dd13eccafd130a0ad2c25da9f9e`. The new custom-Encoding test has not yet been run; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
