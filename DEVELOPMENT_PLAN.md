@@ -33232,3 +33232,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Added an integration regression with identical alpha bytes but transposed image dimensions; it requires separate soft-mask XObjects.
 - [ ] Run the new geometry regression and the still-pending interpolation regressions locally.
 - **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+
+## Increment 5491 — soft-mask lookup collision and cancellation coverage
+
+- [x] Read the latest root `debug.log`: only the cross-page equal-alpha reuse integration test ran and passed (`render 2.248s)); the geometry-isolation and interpolation tests remain unexecuted.
+- [x] Added focused coverage for both soft-mask candidate lookup paths: equal alpha bytes with transposed dimensions resolve to their respective objects, alpha mismatches do not match, and canceled contexts are returned without lookup.
+- [ ] Run the new lookup regression together with the Increment 5490 geometry test and the two pending interpolation regressions.
+- **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
