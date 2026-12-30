@@ -145,8 +145,12 @@ func TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends
 	}
 	for x := 0; x < width; x++ {
 		got := color.RGBAModel.Convert(jpegImage.At(x, 1)).(color.RGBA)
-		if got.R < 245 || got.G < 245 || got.B < 245 {
-			t.Errorf("JPEG incomplete-row pixel (%d,1) = %+v; want white composite", x, got)
+		// JPEG's 4:2:0 chroma subsampling can blend chroma from the
+		// adjacent colored row into this white row. Check luminance rather
+		// than demanding per-channel white from the lossy decoded pixels.
+		luminance := (299*int(got.R) + 587*int(got.G) + 114*int(got.B)) / 1000
+		if luminance < 235 {
+			t.Errorf("JPEG incomplete-row pixel (%d,1) = %+v (luminance %d); want near-white composite", x, got, luminance)
 		}
 	}
 
