@@ -253,6 +253,12 @@ func TestPDFVectorPageAliasesMergeDistinctUnicodeMappings(t *testing.T) {
 	if count := bytes.Count(pdf, []byte("begincmap")); count != 1 {
 		t.Fatalf("serialized ToUnicode CMaps = %d; want one merged CMap", count)
 	}
+	if got := pages[0].fonts["F1"].ToUnicodeMap; len(got) != 1 || got[0x41] != 'A' {
+		t.Errorf("caller F1 mappings changed: %#v; want only 41 => A", got)
+	}
+	if got := pages[0].fonts["F2"].ToUnicodeMap; len(got) != 1 || got[0x42] != 'B' {
+		t.Errorf("caller F2 mappings changed: %#v; want only 42 => B", got)
+	}
 }
 
 // TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings verifies that
@@ -293,15 +299,13 @@ func TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings(t *testing.T) {
 			t.Errorf("merged ToUnicode CMap is missing mapping %q", mapping)
 		}
 	}
-	for pageIndex, page := range pages {
-		font := page.fonts["F1"]
-		if font.ToUnicodeMap[0x41] != 'A' || font.ToUnicodeMap[0x42] != 'f' {
-			t.Errorf("page %d scalar ToUnicode map = %#v; want both scalar prefixes", pageIndex+1, font.ToUnicodeMap)
-		}
-		if !bytes.Equal([]byte(string(font.ToUnicodeSequences[0x41])), []byte("A")) ||
-			!bytes.Equal([]byte(string(font.ToUnicodeSequences[0x42])), []byte("fi")) {
-			t.Errorf("page %d sequence ToUnicode map = %#v; want A and fi", pageIndex+1, font.ToUnicodeSequences)
-		}
+	first := pages[0].fonts["F1"]
+	if len(first.ToUnicodeMap) != 1 || first.ToUnicodeMap[0x41] != 'A' || len(first.ToUnicodeSequences) != 0 {
+		t.Errorf("first caller font mappings changed: scalars=%#v sequences=%#v", first.ToUnicodeMap, first.ToUnicodeSequences)
+	}
+	second := pages[1].fonts["F1"]
+	if len(second.ToUnicodeMap) != 1 || second.ToUnicodeMap[0x42] != 'f' || len(second.ToUnicodeSequences) != 1 || string(second.ToUnicodeSequences[0x42]) != "fi" {
+		t.Errorf("second caller font mappings changed: scalars=%#v sequences=%#v", second.ToUnicodeMap, second.ToUnicodeSequences)
 	}
 }
 
@@ -849,8 +853,15 @@ func TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages(t *testing.T) {
 	}
 	for pageIndex, page := range pages {
 		font := page.fonts["F1"]
-		if len(font.ToUnicodeMap) != 256 {
-			t.Errorf("page %d merged scalar mapping count = %d; want 256", pageIndex+1, len(font.ToUnicodeMap))
+		if len(font.ToUnicodeMap) != 128 {
+			t.Errorf("page %d caller scalar mapping count = %d; want its original 128-entry subset", pageIndex+1, len(font.ToUnicodeMap))
+		}
+		for code := 0; code < 256; code++ {
+			_, exists := font.ToUnicodeMap[byte(code)]
+			want := code >= pageIndex*128 && code < (pageIndex+1)*128
+			if exists != want {
+				t.Errorf("page %d caller mapping for code %02X present = %t; want %t", pageIndex+1, code, exists, want)
+			}
 		}
 	}
 }
@@ -884,22 +895,19 @@ func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t 
 	}
 	for pageIndex, page := range pages {
 		font := page.fonts["F1"]
-		if len(font.ToUnicodeMap) != 2 {
-			t.Errorf("page %d merged ToUnicode mappings = %d; want 2", pageIndex+1, len(font.ToUnicodeMap))
+		code := byte(0x41 + pageIndex)
+		scalar := rune('A' + pageIndex)
+		if len(font.ToUnicodeMap) != 1 || font.ToUnicodeMap[code] != scalar {
+			t.Errorf("page %d caller scalar mappings changed: %#v", pageIndex+1, font.ToUnicodeMap)
 		}
-		for code, want := range map[byte]rune{0x41: 'A', 0x42: 'B'} {
-			if got, ok := font.ToUnicodeMap[code]; !ok || got != want {
-				t.Errorf("page %d mapping %02X = %U (present %t); want %U", pageIndex+1, code, got, ok, want)
-			}
+		if len(font.ToUnicodeSequences) != 1 {
+			t.Errorf("page %d caller sequence mapping count = %d; want 1", pageIndex+1, len(font.ToUnicodeSequences))
+		} else if got := font.ToUnicodeSequences[code]; len(got) != 2 || got[0] != scalar || got[1] != 0x1F600 {
+			t.Errorf("page %d caller sequence mapping = %v; want [%U %U]", pageIndex+1, got, scalar, rune(0x1F600))
 		}
-		for code, want := range map[byte][]rune{
-			0x41: {'A', 0x1F600},
-			0x42: {'B', 0x1F600},
-		} {
-			got := font.ToUnicodeSequences[code]
-			if len(got) != len(want) || got[0] != want[0] || got[1] != want[1] {
-				t.Errorf("page %d sequence mapping %02X = %v; want %v", pageIndex+1, code, got, want)
-			}
+		wantEncodingSet := pageIndex == 0
+		if font.EncodingSet != wantEncodingSet {
+			t.Errorf("page %d caller EncodingSet = %t; want %t", pageIndex+1, font.EncodingSet, wantEncodingSet)
 		}
 	}
 	for _, expected := range [][]byte{[]byte("<41> <0041D83DDE00>"), []byte("<42> <0042D83DDE00>")} {
@@ -1131,15 +1139,22 @@ func TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap(t *testing
 	}
 	for pageIndex, page := range pages {
 		font := page.fonts["F1"]
-		if len(font.ToUnicodeMap) != 256 || len(font.ToUnicodeSequences) != 256 {
-			t.Errorf("page %d merged F1 maps have %d scalars and %d sequences; want 256 each",
+		if len(font.ToUnicodeMap) != 0 || len(font.ToUnicodeSequences) != 128 {
+			t.Errorf("page %d caller F1 maps changed: %d scalars and %d sequences; want 0 scalars and its original 128-sequence subset",
 				pageIndex+1, len(font.ToUnicodeMap), len(font.ToUnicodeSequences))
 		}
 		for code, want := range fullMapping {
-			if got := font.ToUnicodeSequences[code]; len(got) != len(want) ||
-				len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
-				t.Errorf("page %d merged F1 sequence for %02X = %v; want %v",
-					pageIndex+1, code, got, want)
+			_, exists := font.ToUnicodeSequences[code]
+			wantPresent := int(code) >= pageIndex*128 && int(code) < (pageIndex+1)*128
+			if exists != wantPresent {
+				t.Errorf("page %d caller sequence for %02X present = %t; want %t", pageIndex+1, code, exists, wantPresent)
+				continue
+			}
+			if wantPresent {
+				got := font.ToUnicodeSequences[code]
+				if len(got) != len(want) || len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
+					t.Errorf("page %d caller sequence for %02X = %v; want %v", pageIndex+1, code, got, want)
+				}
 			}
 		}
 	}
