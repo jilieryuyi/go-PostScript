@@ -122,6 +122,65 @@ func TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows(t *testin
 	}
 }
 
+// TestRenderPDFMapsLiberationAliasesToCore14BaseFonts exercises the full
+// PostScript text-to-PDF path for Liberation family/style aliases. The PDF
+// writer must serialize the metric-compatible Core 14 face, not an unsupported
+// source font name, while retaining text and Unicode extraction mappings.
+func TestRenderPDFMapsLiberationAliasesToCore14BaseFonts(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 100 70
+/LiberationSans-BoldItalic findfont 12 scalefont setfont
+5 55 moveto (A) show
+/LiberationSerif-Italic findfont 12 scalefont setfont
+5 35 moveto (B) show
+/LiberationMono-Bold findfont 12 scalefont setfont
+5 15 moveto (C) show
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF with Liberation font aliases: %v", err)
+	}
+	if info.Pages != 1 {
+		t.Fatalf("PDF page count = %d; want 1", info.Pages)
+	}
+	pdf := output.Bytes()
+	for _, font := range [][]byte{
+		[]byte("/BaseFont /Helvetica-BoldOblique"),
+		[]byte("/BaseFont /Times-Italic"),
+		[]byte("/BaseFont /Courier-Bold"),
+	} {
+		if !bytes.Contains(pdf, font) {
+			t.Errorf("PDF is missing metric-compatible font resource %q", font)
+		}
+	}
+	for _, text := range [][]byte{
+		[]byte("<41> Tj"),
+		[]byte("<42> Tj"),
+		[]byte("<43> Tj"),
+	} {
+		if !bytes.Contains(pdf, text) {
+			t.Errorf("PDF is missing PostScript text operation %q", text)
+		}
+	}
+	for _, mapping := range [][]byte{
+		[]byte("<41> <0041>"),
+		[]byte("<42> <0042>"),
+		[]byte("<43> <0043>"),
+	} {
+		if !bytes.Contains(pdf, mapping) {
+			t.Errorf("PDF ToUnicode CMap is missing mapping %q", mapping)
+		}
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 3 {
+		t.Errorf("serialized font object count = %d; want 3", count)
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 3 {
+		t.Errorf("serialized ToUnicode CMap count = %d; want 3", count)
+	}
+}
+
 // TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts verifies
 // that interpreter-driven font changes create independent PDF font resources
 // and ToUnicode CMaps while preserving text painted with each font.
