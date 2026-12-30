@@ -33760,3 +33760,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Confirmed a one-page Helvetica resource with only the multi-rune `fi` mapping emits the sequence in its CMap and receives the matching scalar-prefix map.
 - **Next:** cover identical sequence-only mappings repeated across pages, ensuring shared-font normalization is idempotent and does not alter the original sequence.
 - **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5513 strengthen repeated sequence-only PDF font sharing
+
+- [x] Re-read the latest root `debug.log`: the prior single-page and mixed-page sequence-only normalization tests passed; the repeated-identical-sequence test was still pending.
+- [x] Strengthen `TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings` to require one serialized Helvetica font object and verify that both page-local `/F1` resources reference that same indirect object, in addition to the existing shared ToUnicode CMap and normalized-map assertions.
+- [ ] Run the focused regression locally; the new object-sharing assertions are not yet verified.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
