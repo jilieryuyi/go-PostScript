@@ -34408,3 +34408,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Retain the paired noaccess rejection regressions, including invalidaccess, operand preservation, and no image-operation side effects.
 - [ ] Run the focused VM access-control group locally; test execution is not yet confirmed by repository-root debug*.log.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5646 — ImageType 1 TintTransform access semantics (fixture repair)
+
+- [x] Read root debug.log and identify failures occurring during fixture construction, before image access validation.
+- [x] Load the TintTransform procedure object with `/tint load` before applying executeonly/noaccess; do not invoke the procedure while creating its restricted alias.
+- [ ] Rerun both noaccess rejection cases and both executeonly acceptance subtests.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
