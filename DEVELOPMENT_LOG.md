@@ -1,3 +1,18 @@
+## 2026-12-31 — Increment 5663: stable image Decode interpolation
+
+The latest root `debug.log` was checked first. Increment 5662's cross-backend DeviceN Decode clipping regression passed again on checkout `d304ec94d` (`ok github.com/jilieryuyi/go-PostScript/render 0.099s`, exit 0).
+
+Code review then focused on finite Decode endpoints with opposite extreme signs. The expression `low + sample*(high-low)` can overflow while computing `high-low`, even though the mathematically interpolated value is finite. Added `interpolateImageDecode`, using a weighted convex sum for opposite-sign endpoints and the existing difference-based form for same-sign endpoints. Both ordinary image component decoding and DeviceN tint decoding use this helper; their established clipping and error handling remain in place.
+
+Added `TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow` for 2-bit Gray samples between `-math.MaxFloat64` and `math.MaxFloat64`.
+
+Implementation commit: `1e8b21cc09a9213596bc28e0b79b319d8c09aba2`.
+Regression commit: `23c2b30e41450db5cb1d181c1eb97487aabea52d`.
+
+**Validation pending:** `go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5662: DeviceN image Decode tint clipping
 
 The latest root `debug.log` was checked first. Increment 5661 passed its expanded row-boundary EOF matrix across all supported packed depths (1, 2, 4, 8, and 12 bits), with `ok github.com/jilieryuyi/go-PostScript/render 2.376s` and exit 0.
