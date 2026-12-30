@@ -4718,4 +4718,15 @@
 - Added negative coverage for inaccessible string/procedure component sources and undersized packed string planes.
 - Each failure asserts the image dictionary remains on the operand stack and no image operation is recorded.
 - Focused VM validation pending.
-- Increment 5590 four-backend render integration remains pending separately.
+- Increment 5590 four-backend render integration now passes locally (`render 0.099s`, exit 0).
+
+
+### Increment 5590 — validation complete
+
+- [x] Focused DeviceN 12-bit EPS integration passes across PNG, JPEG, embedded SVG PNG, and PDF (`render 0.099s`, exit 0).
+
+### Increment 5591 fixture correction
+
+- The first focused VM run exposed a test-construction issue: `noaccess` was parsed as an additional literal array member, yielding four DataSource entries and an earlier `rangecheck`.
+- Updated fixtures to apply `noaccess` before constructing the three-entry array, then reference the restricted object from the array.
+- Corrected VM tests await local rerun.
