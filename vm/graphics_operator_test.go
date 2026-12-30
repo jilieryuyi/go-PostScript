@@ -3408,24 +3408,28 @@ func TestImageDictionaryDeviceNNoneColorants(t *testing.T) {
 	tests := []struct {
 		name string
 		colorSpace string
+		data string
 		want color.RGBA
 		wantOperations int
 	}{
 		{
 			name: "all None suppresses image without selected graphics-state DeviceN",
 			colorSpace: "[/DeviceN [/None /None] /DeviceRGB { pop pop 0 1 0 }]",
+			data: "<40c0>",
 			want: color.RGBA{R: 255, A: 255},
 			wantOperations: 0,
 		},
 		{
 			name: "mixed None preserves tint component position",
 			colorSpace: "[/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }]",
+			data: "<40c0>",
 			want: color.RGBA{G: 192, A: 255},
 			wantOperations: 1,
 		},
 		{
 			name: "repeated None colorants remain non-output when all are None",
 			colorSpace: "[/DeviceN [/None /None /None] /DeviceGray { pop pop pop 0.5 }]",
+			data: "<4080c0>",
 			want: color.RGBA{R: 255, A: 255},
 			wantOperations: 0,
 		},
@@ -3443,7 +3447,7 @@ func TestImageDictionaryDeviceNNoneColorants(t *testing.T) {
 			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
 			source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
 				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
-				"dup /ColorSpace " + test.colorSpace + " put dup /DataSource <40c0> put image"
+				"dup /ColorSpace " + test.colorSpace + " put dup /DataSource " + test.data + " put image"
 			parsed, err := parser.ParseSource([]byte(source))
 			if err != nil { t.Fatal(err) }
 			program, err := object.Convert(parsed)
