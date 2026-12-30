@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5478 audit of the latest supplied test log
+
+- Inspected the repository-root `debug.log` at main HEAD `0ff1d7f8760751b7c45eded3cc0f3daeaed8fd17`; it is the only root-level `debug*.log` file.
+- The log's test output still contains only the previously completed low-bit packed DeviceN regression and the four DeviceN 12-bit/CMYK regressions. Both recorded commands exited 0.
+- The log does not contain execution output for the four pending tests: `TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends`, `TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths`, `TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph`, or `TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages`. Their status remains unverified; do not infer a pass from the older low-bit test result.
+- Reviewed the current fixtures and assertions in `render/devicen_image_test.go`; they exercise mixed-/None component alignment, transparent partial rows, PDF RGB/soft-mask samples, XObject linkage, and cross-page mask reuse. The supplied log provides no new failure evidence, so no production-code change is justified.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5477 DeviceN row-layout and CMYK alternate regression validation
 
 - Read the current repository-root `debug.log`; only `debug.log` is present among root `debug*.log` files.
