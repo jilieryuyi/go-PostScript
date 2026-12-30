@@ -15,7 +15,8 @@ import (
 // /Interpolate flag survives the EPS image pipeline and is emitted by the PDF
 // backend, while the raster and SVG backends continue to produce valid output.
 func TestRenderEPSImageType1InterpolateAcrossBackends(t *testing.T) {
-	for _, interpolate := range []bool{false, true} {
+	var rasterPixels [2][]color.RGBA
+	for mode, interpolate := range []bool{false, true} {
 		name := "nearest"
 		flag := "false"
 		if interpolate {
@@ -42,6 +43,11 @@ dup /DataSource <ff000000ff00000000ffffffff> put image
 			}
 			if got := decodedPNG.Bounds().Size(); got != (image.Point{X: 4, Y: 4}) {
 				t.Fatalf("PNG dimensions = %v; want 4x4", got)
+			}
+			for y := 0; y < 4; y++ {
+				for x := 0; x < 4; x++ {
+					rasterPixels[mode] = append(rasterPixels[mode], color.RGBAModel.Convert(decodedPNG.At(x, y)).(color.RGBA))
+				}
 			}
 
 			var jpegOutput bytes.Buffer
@@ -76,5 +82,15 @@ dup /DataSource <ff000000ff00000000ffffffff> put image
 				t.Fatalf("PDF /Interpolate true present = %v; want %v", hasInterpolation, interpolate)
 			}
 		})
+	}
+
+	differentPixels := 0
+	for index := range rasterPixels[0] {
+		if rasterPixels[0][index] != rasterPixels[1][index] {
+			differentPixels++
+		}
+	}
+	if differentPixels == 0 {
+		t.Fatal("PNG raster output is identical with /Interpolate false and true; expected bilinear interpolation to affect scaled pixels")
 	}
 }
