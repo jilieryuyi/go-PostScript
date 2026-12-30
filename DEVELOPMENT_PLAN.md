@@ -1,3 +1,11 @@
+## Increment 5523 — correct PDF Encoding Differences regression assertion
+
+- [x] Read the latest root `debug.log`: Increment 5522's focused test failed at the custom Helvetica Differences assertion; all preceding PDF build and font-resource assertions completed.
+- [x] Trace the failure to the test's overly strict whitespace expectation: the serializer intentionally emits the Differences array as `[ 65 /B ]`, including spaces after the opening bracket and before the closing bracket.
+- [x] Correct the assertion to match the serializer's canonical formatting; production PDF serialization is unchanged.
+- [ ] Re-run the focused cross-page custom-Encoding regression on this revision; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages$' -count=1 -timeout=60s`.
+
 ## Increment 5522 — keep distinct custom PDF font encodings isolated across pages
 
 - [x] Re-read the current `main` head and the latest PDF font-sharing implementation/tests; confirmed explicit StandardEncoding is canonicalized to the PDF default before font-resource identity is computed.
