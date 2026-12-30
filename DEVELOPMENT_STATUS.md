@@ -4686,3 +4686,10 @@
 - [x] Increment 5587 focused validation passes locally (`vm 1.485s`, exit 0), including Decode/Interpolate types and arity, DataSource type, and minimum packed payload length.
 - [ ] Increment 5588 adds a regression assertion that rejected dictionaries preserve the original operand-stack entry and do not record an image operation; focused rerun pending.
 - **Next:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+### ImageType 1 DataSource access validation — Increment 5588/5589
+
+- [x] Increment 5588 focused VM test passes locally (`vm 1.397s`, exit 0); rejected dictionaries preserve the original operand and produce no image operation.
+- [ ] Increment 5589 adds read-access validation for string sources and execute-access validation for procedure sources; focused rerun pending.
+- **Next:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
