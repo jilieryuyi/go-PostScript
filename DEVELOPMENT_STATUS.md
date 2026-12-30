@@ -4362,3 +4362,11 @@
 - Verified that the single-page `fi` mapping is serialized as `<42> <00660069>` and normalized to scalar prefix `f` without requiring another page.
 - **Next:** add coverage for identical sequence-only mappings repeated across pages, checking merged CMap stability and page-resource consistency.
 - **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5513 repeated sequence-only PDF font sharing
+
+- [x] Added assertions that identical sequence-only mappings on two pages serialize one Helvetica font object and that both page resource dictionaries point to that same object.
+- [x] Retained assertions for one shared `fi` ToUnicode CMap entry and normalized scalar/sequence mappings on both pages.
+- [ ] Local execution pending; do not treat this regression as passed until the focused command succeeds.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
