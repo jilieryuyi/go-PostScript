@@ -2,8 +2,8 @@
 
 - Added three cross-backend ImageType 1 DeviceRGB cases, with the red, green, or blue direct string plane independently ending after one complete scanline.
 - The other two planes are procedure-backed and provide the full image through irregularly sized chunks.
-- Assert exact PNG/SVG pixels and transparency, JPEG white-background compositing, PDF RGB samples, and PDF soft-mask alpha.
-- **Validation pending** on the exact `main` revision.
+- Initial focused execution exposed a Go format-string vet/build error: one procedure fixture omitted its fourth `%s` argument. Corrected the fixture in commit `88d7395f`.
+- **Validation pending:** the corrected test has not yet been rerun locally.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
 
 ## 2026-12-31 — Increment 5604
