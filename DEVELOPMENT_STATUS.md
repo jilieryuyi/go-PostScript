@@ -1,3 +1,11 @@
+## Increment 5556 — reject conflicting Unicode maps from same-page font aliases
+
+- [x] Latest root `debug.log` confirms all eight Increment 5555 focused regressions passed (`render` 0.092s, exit 0).
+- [x] Added table-driven same-page alias coverage for scalar conflicts, sequence conflicts, and scalar/sequence disagreement.
+- [x] The new regression also verifies nil output on failure and immutability of caller-owned font mappings.
+- [ ] Focused execution is pending; this increment is not yet marked complete.
+- **Next:** run the nine focused PDF font-sharing/Unicode tests listed in `DEVELOPMENT_PLAN.md`.
+
 ## Increment 5555 — merge complementary Unicode maps from same-page aliases
 
 - [x] Read root `debug.log`: all seven focused tests passed, including the three sequence-only cases, distinct Encoding/CMap sharing, distinct ToUnicode resources, absent/present ToUnicode, and equivalent same-page aliases (`render` 2.254s, exit 0).
