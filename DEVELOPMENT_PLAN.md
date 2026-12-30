@@ -33387,3 +33387,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Correct the unused range variable reported by the latest focused build attempt.
 - [ ] Re-run all three interpreter-level PDF text integration regressions to validate cross-page mapping union and font isolation.
 - **Next:** once the regression group passes, add real PostScript custom-encoding coverage for document-wide ToUnicode merging.
+
+
+## Increment 5507 — validate custom PostScript Encoding in shared PDF fonts
+
+- [x] Confirm document-wide ToUnicode merge and font sharing pass for StandardEncoding across the three interpreter-level regression cases.
+- [x] Add a two-page PostScript integration case with an explicitly defined custom Encoding vector and different glyphs painted on each page.
+- [ ] Verify PDF Differences, custom byte-to-Unicode mappings, and single font/CMap sharing with a focused local test run.
+- **Next:** use the result to address any custom Encoding interpreter or PDF serialization gaps, then test distinct custom vectors remain separate.
