@@ -22,18 +22,20 @@ func TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends(t *testing.
 		name string
 		bits int
 		rowBytes int
+		completeRows int
 	}{
-		{name: "1-bit", bits: 1, rowBytes: 2},
-		{name: "2-bit", bits: 2, rowBytes: 3},
-		{name: "4-bit", bits: 4, rowBytes: 5},
-		{name: "8-bit", bits: 8, rowBytes: 10},
-		{name: "12-bit", bits: 12, rowBytes: 15},
+		{name: "1-bit", bits: 1, rowBytes: 2, completeRows: 2},
+		{name: "2-bit", bits: 2, rowBytes: 3, completeRows: 2},
+		{name: "4-bit", bits: 4, rowBytes: 5, completeRows: 2},
+		{name: "8-bit", bits: 8, rowBytes: 10, completeRows: 2},
+		{name: "12-bit", bits: 12, rowBytes: 15, completeRows: 2},
+		{name: "empty-first-chunk", bits: 8, rowBytes: 10, completeRows: 0},
 	}
 
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
-			const width, height, completeRows = 5, 3, 2
-			complete := strings.Repeat("00", test.rowBytes*completeRows)
+			const width, height = 5, 3
+			complete := strings.Repeat("00", test.rowBytes*test.completeRows)
 			source := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
 /chunks [ <%s> <ff> ] def
@@ -49,8 +51,8 @@ dup /DataSource {
 `, width, height, complete, width, height, test.bits, height))
 
 			wantPixels := map[color.RGBA]int{
-				{A: 255}: width * completeRows,
-				{}: width * (height - completeRows),
+				{A: 255}: width * test.completeRows,
+				{}: width * (height - test.completeRows),
 			}
 			assertPixels := func(t *testing.T, backend string, decoded image.Image) {
 				t.Helper()
@@ -99,10 +101,12 @@ dup /DataSource {
 					channelTotals[2] += int(b >> 8)
 				}
 			}
-			if channelTotals[0] < 1000 || channelTotals[0] > 1800 ||
-				channelTotals[1] < 1000 || channelTotals[1] > 1800 ||
-				channelTotals[2] < 1000 || channelTotals[2] > 1800 {
-				t.Fatalf("JPEG channel totals = %v; want partial-row white compositing over two black rows", channelTotals)
+			wantJPEGTotal := width * height * 255
+			for channel := range channelTotals {
+				wantJPEGTotal -= width * test.completeRows * 255
+				if channelTotals[channel] < wantJPEGTotal-250 || channelTotals[channel] > wantJPEGTotal+250 {
+					t.Fatalf("JPEG channel total[%d] = %d; want approximately %d after white compositing", channel, channelTotals[channel], wantJPEGTotal)
+				}
 			}
 
 			var svgOutput bytes.Buffer
@@ -151,8 +155,8 @@ dup /DataSource {
 					t.Fatalf("PDF soft mask alpha = %d; want 0 or 255", alpha)
 				}
 			}
-			if opaque != width*completeRows || transparent != width*(height-completeRows) {
-				t.Fatalf("PDF opaque/transparent samples = %d/%d; want %d/%d", opaque, transparent, width*completeRows, width*(height-completeRows))
+			if opaque != width*test.completeRows || transparent != width*(height-test.completeRows) {
+				t.Fatalf("PDF opaque/transparent samples = %d/%d; want %d/%d", opaque, transparent, width*test.completeRows, width*(height-test.completeRows))
 			}
 		})
 	}
