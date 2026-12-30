@@ -2890,3 +2890,104 @@ func TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBacke
 		})
 	}
 }
+
+// TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends
+// verifies that a mixed string/procedure planar image keeps only complete rows
+// when its procedure-backed component reaches EOF partway through the final row.
+func TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends(t *testing.T) {
+	const width, height = 2, 2
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 2 2
+/greenChunks [ <10> <2030> <> ] def /greenIndex 0 def
+12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [ <10203040>
+  { greenChunks greenIndex get /greenIndex greenIndex 1 add def }
+  <50607080>
+] put image
+%%EOF
+`)
+	want := []color.RGBA{
+		{R: 0x10, G: 0x10, B: 0x50, A: 255},
+		{R: 0x20, G: 0x20, B: 0x60, A: 255},
+		{A: 0},
+		{A: 0},
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "PNG", pngImage, width, height, want)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+	var actualRGB, expectedRGB [3]int
+	for index, expected := range want {
+		x, y := index%width, index/width
+		actual := color.RGBAModel.Convert(jpegImage.At(x, y)).(color.RGBA)
+		actualRGB[0] += int(actual.R)
+		actualRGB[1] += int(actual.G)
+		actualRGB[2] += int(actual.B)
+		if expected.A == 0 {
+			expected = color.RGBA{R: 255, G: 255, B: 255, A: 255}
+		}
+		expectedRGB[0] += int(expected.R)
+		expectedRGB[1] += int(expected.G)
+		expectedRGB[2] += int(expected.B)
+	}
+	for channel := range actualRGB {
+		if delta := absInt(actualRGB[channel]/len(want) - expectedRGB[channel]/len(want)); delta > 55 {
+			t.Fatalf("JPEG channel %d average = %d; want approximately %d (delta %d)", channel, actualRGB[channel]/len(want), expectedRGB[channel]/len(want), delta)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	assertPlanarRenderPixels(t, "SVG", embeddedPNG, width, height, want)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	wantRGB := []byte{0x10, 0x10, 0x50, 0x20, 0x20, 0x60, 0, 0, 0, 0, 0, 0}
+	if len(rgbStreams) != 1 || !bytes.Equal(rgbStreams[0], wantRGB) {
+		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, wantRGB)
+	}
+	maskSamples := decodePDFSoftMaskSamples(t, pdfOutput.Bytes())
+	if !bytes.Equal(maskSamples, []byte{255, 255, 0, 0}) {
+		t.Fatalf("PDF soft-mask samples = %v; want [255 255 0 0]", maskSamples)
+	}
+}
