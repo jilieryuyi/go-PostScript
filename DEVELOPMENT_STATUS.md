@@ -4066,3 +4066,11 @@
 - Verified cross-page normalization adds scalar prefix `f` for sequence `fi`, preserves scalar `A`, and writes both mappings into the shared CMap and both page resources.
 - Added a separate single-page sequence-only regression to cover the case where no peer page supplies scalar mappings. This new test is pending local execution.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5512 single-page sequence-only Unicode mapping validation
+
+- Read the latest root `debug.log`: the cross-page normalization regression passed (`render 2.414s`) and the new single-page regression passed (`render 0.093s`), both exit 0.
+- Verified that the single-page `fi` mapping is serialized as `<42> <00660069>` and normalized to scalar prefix `f` without requiring another page.
+- **Next:** add coverage for identical sequence-only mappings repeated across pages, checking merged CMap stability and page-resource consistency.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
