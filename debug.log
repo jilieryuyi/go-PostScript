@@ -6,36 +6,34 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   4087b84c9..0c18cfc99  main       -> origin/main
-Updating 4087b84c9..0c18cfc99
+   63e761b19..31897fa6c  main       -> origin/main
+Updating 63e761b19..31897fa6c
 Fast-forward
- DEVELOPMENT_LOG.md                     |  16 +++
- DEVELOPMENT_PLAN.md                    |  23 +++-
- DEVELOPMENT_STATUS.md                  |  20 +++-
- docs/DEVELOPMENT_INCREMENT_5640.md     |   8 ++
- docs/DEVELOPMENT_INCREMENT_5641.md     |   8 ++
- render/image_type1_interpolate_test.go | 213 +++++++++++++++++++++++++++++++++
- 6 files changed, 284 insertions(+), 4 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5640.md
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5641.md
+ DEVELOPMENT_LOG.md                 | 12 ++++++++++
+ DEVELOPMENT_PLAN.md                | 11 ++++++++++
+ DEVELOPMENT_STATUS.md              |  9 ++++++++
+ docs/DEVELOPMENT_INCREMENT_5642.md | 15 +++++++++++++
+ vm/graphics_operator.go            | 45 ++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 92 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5642.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s =====
 --- FAIL: TestRenderEPSImageType1SeparationInterpolateAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSImageType1SeparationInterpolateAcrossBackends/nearest (0.00s)
-        image_type1_interpolate_test.go:528: RenderPNG Separation: render: execute PostScript: vm: runtime error at 7:32 (bytes 330:335): vm: operator image: unsupported image color-space array
+        image_type1_interpolate_test.go:528: RenderPNG Separation: render: execute PostScript: vm: runtime error at 7:32 (bytes 330:335): vm: operator image: image /Separation requires an active Separation color space
     --- FAIL: TestRenderEPSImageType1SeparationInterpolateAcrossBackends/interpolated (0.00s)
-        image_type1_interpolate_test.go:528: RenderPNG Separation: render: execute PostScript: vm: runtime error at 7:32 (bytes 329:334): vm: operator image: unsupported image color-space array
+        image_type1_interpolate_test.go:528: RenderPNG Separation: render: execute PostScript: vm: runtime error at 7:32 (bytes 329:334): vm: operator image: image /Separation requires an active Separation color space
     image_type1_interpolate_test.go:617: Separation PNG raster output is identical with /Interpolate false and true
 --- FAIL: TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends/nearest (0.00s)
-        image_type1_interpolate_test.go:649: RenderPNG procedure-backed Separation: render: execute PostScript: vm: runtime error at 7:36 (bytes 334:339): vm: operator image: unsupported image color-space array
+        image_type1_interpolate_test.go:649: RenderPNG procedure-backed Separation: render: execute PostScript: vm: runtime error at 7:36 (bytes 334:339): vm: operator image: image /Separation requires an active Separation color space
     --- FAIL: TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends/interpolated (0.00s)
-        image_type1_interpolate_test.go:649: RenderPNG procedure-backed Separation: render: execute PostScript: vm: runtime error at 7:36 (bytes 333:338): vm: operator image: unsupported image color-space array
+        image_type1_interpolate_test.go:649: RenderPNG procedure-backed Separation: render: execute PostScript: vm: runtime error at 7:36 (bytes 333:338): vm: operator image: image /Separation requires an active Separation color space
     image_type1_interpolate_test.go:709: procedure-backed Separation PNG output is identical with /Interpolate false and true
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.210s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.266s
 FAIL
 
 ===== exit 1 =====
