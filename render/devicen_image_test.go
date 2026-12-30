@@ -660,7 +660,7 @@ dup /DataSource {
 		}
 		var offset, generation int
 		var status byte
-		if _, err := parsePDFXRefEntry(pdfBytes[entryAt : entryAt+20], &offset, &generation, &status); err != nil {
+		if err := parsePDFXRefEntry(pdfBytes[entryAt : entryAt+20], &offset, &generation, &status); err != nil {
 			t.Fatalf("parse xref entry %d: %v", number, err)
 		}
 		entryAt += 20
@@ -830,7 +830,7 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 		}
 		var offset, generation int
 		var status byte
-		if _, err := parsePDFXRefEntry(pdfBytes[entryAt : entryAt+20], &offset, &generation, &status); err != nil {
+		if err := parsePDFXRefEntry(pdfBytes[entryAt : entryAt+20], &offset, &generation, &status); err != nil {
 			t.Fatalf("parse xref entry %d: %v", number, err)
 		}
 		entryAt += 20
