@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5497 allocation regression for PDF interpolation digest
+
+- [x] Add a focused allocation regression for the fixed-size interpolated image digest path.
+- [x] Require zero allocations across repeated calls and retain a digest-separation assertion.
+- [ ] Execute the new allocation regression and the existing digest semantics test locally.
+- **Test:** `render/pdf_image_sharing_test.go`, `TestPDFImageRenderingDigestDoesNotAllocate`.
+- **Validation evidence:** the supplied root `debug.log` ends with an `exit 1` marker after the Increment 5496 fast-forward and contains no Go test output; the failing operation is not identified.
+- **Next:** verify Increment 5496–5497 focused tests, then continue auditing production PDF image/soft-mask serialization.
+
 ## 2026-12-30 — Increment 5496 allocation-free PDF interpolation digest
 
 - [x] Preserve the exact interpolation-aware digest encoding while replacing streaming SHA-256 construction with a fixed-size 33-byte payload and `sha256.Sum256`.
