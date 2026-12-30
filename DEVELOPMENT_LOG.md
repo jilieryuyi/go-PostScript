@@ -1,6 +1,10 @@
-## Increment 5605 — correct short-string source expectation
+## Increment 5606 — trailing bytes in direct planar string sources
 
-The latest root `debug.log` shows the corrected fixture-format run reached the VM, but all three subtests failed at `RenderPNG` with `image dictionary component string is shorter than its packed image data`. Inspection of `vm/graphics_operator.go` confirms this is intentional validation: a direct string plane must contain the full packed image data, while procedure sources can terminate early and leave incomplete rows transparent. Replaced the invalid expectation that a short direct string behaves like procedure EOF with a regression asserting the required rangecheck for each of red, green, and blue across all four backend entry points. The corrected test is pending local validation.
+Added a 2×1 EPS ImageType 1 DeviceRGB regression with one extra byte after the required two-byte payload in each direct string plane. The test checks exact PNG/SVG pixels and PDF DeviceRGB samples, and confirms JPEG output dimensions. Production code already slices each validated string to the packed plane length; this test protects that behavior. Local validation is pending.
+
+## Increment 5605 — latest log inspection and test-name mismatch
+
+The latest root `debug.log` pulled only through commit `6ecade143` and executed the obsolete test name `TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends`. The command exited 0 but reported `[no tests to run]`; therefore it provides no evidence for the corrected short-string rejection regression. The test now checks that each of red, green, and blue short direct string planes is rejected across PNG, JPEG, SVG, and PDF. Validation remains pending.
 
 ## Increment 5604 — validation result
 
