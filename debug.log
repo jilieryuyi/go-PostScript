@@ -5,23 +5,17 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   0476fc6b6..675344d83  main       -> origin/main
-Updating 0476fc6b6..675344d83
-Fast-forward
- DEVELOPMENT_LOG.md    | 8 ++++++++
- DEVELOPMENT_PLAN.md   | 8 ++++++++
- DEVELOPMENT_STATUS.md | 8 ++++++++
- 3 files changed, 24 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.137s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph (0.00s)
+    devicen_image_test.go:671: parse xref entry 1: invalid xref entry "0 7\n0000000000 65535"
+--- FAIL: TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages (0.00s)
+    devicen_image_test.go:841: parse xref entry 1: invalid xref entry "0 12\n0000000000 6553"
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.158s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.146s
-
-===== exit 0 =====
+===== exit 1 =====
