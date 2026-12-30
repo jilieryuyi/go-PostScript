@@ -1,11 +1,20 @@
-## Increment 5636 — cross-backend ImageType 1 interpolation parity
+## Increment 5637 — grayscale ImageType 1 interpolation parity
+
+- [x] Add a DeviceGray EPS fixture with /Interpolate false and true.
+- [x] Decode PNG and JPEG output and require observable raster differences between interpolation modes.
+- [x] Decode the SVG embedded PNG and verify its 2x2 source dimensions and grayscale sample variation.
+- [x] Verify SVG interpolation hint and conditional PDF /Interpolate dictionary output.
+- [x] Run the focused grayscale regression locally (render 0.955s, exit 0; root debug.log).
+- **Status: COMPLETED / VERIFIED.**
+- **Next focused task:** inspect DeviceCMYK ImageType 1 handling and extend cross-backend interpolation parity.
+
+## Increment 5636 — RGB ImageType 1 interpolation parity
 
 - [x] Decode JPEG output and verify bilinear interpolation changes observable raster pixels.
-- [x] Decode the PNG embedded by SVG and compare its pixels with standalone PNG output.
-- [x] Retain PDF /Interpolate dictionary checks for enabled and disabled cases.
-- [ ] Run the focused cross-backend regression locally.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Verify SVG's source-sized embedded PNG is decodable, 2x2, and non-uniform; avoid assumptions about decoded source-row orientation.
+- [x] Retain SVG interpolation-hint and PDF /Interpolate dictionary checks for both flag values.
+- [x] Run the focused cross-backend regression locally (render 1.724s, exit 0; root debug.log).
+- **Status: COMPLETED / VERIFIED.**
 
 ## Increment 5635 — premultiplied-alpha image interpolation
 
