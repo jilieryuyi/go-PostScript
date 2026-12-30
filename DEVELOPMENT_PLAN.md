@@ -33945,3 +33945,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Rename the new regression to `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings` to make its scope explicit and avoid the package-level name collision.
 - [ ] Run the renamed empty-sequence-map regression and the full-byte-domain determinism regression.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+
+## Increment 5570 — correct empty-CMap newline expectations
+
+- [x] Read the latest root `debug.log`: the renamed empty-sequence-map test compiled but failed because its codespace expectation contained literal backslash-`n` sequences instead of newline characters.
+- [x] Inspect the committed test source and confirm the same over-escaping affected its CMap suffix expectation.
+- [x] Correct both expected byte strings to use Go newline escapes, matching the serializer's actual multiline output. Production code is unchanged.
+- [ ] Re-run the empty-sequence-map and full-byte-domain CMap tests.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
