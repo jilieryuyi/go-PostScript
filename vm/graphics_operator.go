@@ -1494,46 +1494,8 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 				}
 				channels = 1
 			} else if len(entries) == 4 && (entries[0].Kind == psobject.NameKind || entries[0].Kind == psobject.LiteralNameKind) && entries[0].Value == "DeviceN" {
-				state, stateErr := graphicsState(context, "image")
-				if stateErr != nil { return stateErr }
-				descriptor, selected := state.CurrentDeviceNColorSpace()
-				if !selected { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN requires an active DeviceN color space") }
-				if entries[1].Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorants must be an array") }
-				namesArray, valid := entries[1].Value.(*psobject.Array)
-				if !valid || namesArray == nil { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorant array is malformed") }
-				names, readErr := namesArray.Values()
-				if readErr != nil { return postScriptLanguageError(ErrInvalidAccess, readErr.Error()) }
-				if len(names) != len(descriptor.Colorants) { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN colorants do not match the active color space") }
-				for index, item := range names {
-					if item.Kind != psobject.NameKind && item.Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorants must be names") }
-					name, valid := item.Value.(string)
-					if !valid || name != descriptor.Colorants[index] { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN colorants do not match the active color space") }
-				}
-				if entries[2].Kind != psobject.NameKind && entries[2].Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN alternate space must be a name") }
-				alternateName, valid := entries[2].Value.(string)
-				if !valid { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN alternate space is malformed") }
-				alternate := map[string]graphics.DeviceNAlternateSpace{"DeviceGray": graphics.DeviceNAlternateGray, "DeviceRGB": graphics.DeviceNAlternateRGB, "DeviceCMYK": graphics.DeviceNAlternateCMYK}[alternateName]
-				if alternate == 0 || alternate != descriptor.Alternate { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN alternate space does not match the active color space") }
-				procedure, procedureErr := imageTintTransformProcedure(entries[3], "DeviceN")
-				if procedureErr != nil { return procedureErr }
-				if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
-				program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
-				for _, instruction := range procedure.Children {
-					if instruction.Kind == psobject.IntegerKind || instruction.Kind == psobject.RealKind {
-						number, valid := numeric(instruction)
-						if !valid || math.IsNaN(number) || math.IsInf(number, 0) { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform contains an invalid number") }
-						program = append(program, graphics.SeparationTintInstruction{Number: number, IsNumber: true})
-						continue
-					}
-					operator, valid := instruction.Value.(string)
-					if instruction.Kind != psobject.NameKind || !instruction.Executable || !valid { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform contains an unsupported object") }
-					switch operator { case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt": default: return postScriptLanguageError(ErrRangeCheck, "image /DeviceN TintTransform contains an unsupported operator") }
-					program = append(program, graphics.SeparationTintInstruction{Operator: operator})
-				}
-				if !descriptor.TintProgramAvailable || len(program) != len(descriptor.TintProgram) { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN TintTransform does not match the active color space") }
-				for index := range program {
-					if program[index] != descriptor.TintProgram[index] { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN TintTransform does not match the active color space") }
-				}
+				descriptor, descriptorErr := imageDeviceNColorSpace(entries)
+				if descriptorErr != nil { return descriptorErr }
 				imageDeviceN = &descriptor
 				channels = len(descriptor.Colorants)
 			} else {
@@ -2310,6 +2272,103 @@ const separationTintProcedureStackLimit = 32
 
 // evaluateSeparationTintProcedure intentionally implements a small, pure
 // arithmetic subset. It never dispatches through systemdict or the host VM.
+// imageDeviceNColorSpace builds an image-local DeviceN descriptor. ImageType 1
+// dictionaries carry their own ordered colorants, alternate space, and
+// TintTransform; they must not depend on a matching colorspace selected in the
+// surrounding graphics state.
+func imageDeviceNColorSpace(entries []psobject.Object) (graphics.DeviceNColorSpace, error) {
+	if len(entries) != 4 {
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrRangeCheck, "image /DeviceN color-space array must contain four elements")
+	}
+	if entries[1].Kind != psobject.ArrayKind {
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorants must be an array")
+	}
+	namesArray, ok := entries[1].Value.(*psobject.Array)
+	if !ok || namesArray == nil {
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorant array is malformed")
+	}
+	names, err := namesArray.Values()
+	if err != nil {
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrInvalidAccess, err.Error())
+	}
+	if len(names) == 0 || len(names) > 16 {
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrRangeCheck, "image /DeviceN requires between 1 and 16 colorants")
+	}
+	colorants := make([]string, len(names))
+	seen := make(map[string]struct{}, len(names))
+	for index, item := range names {
+		if item.Kind != psobject.NameKind && item.Kind != psobject.LiteralNameKind {
+			return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorants must be names")
+		}
+		name, valid := item.Value.(string)
+		if !valid || name == "" || name == "All" {
+			return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrRangeCheck, "image /DeviceN colorant name is invalid")
+		}
+		if name != "None" {
+			if _, exists := seen[name]; exists {
+				return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrRangeCheck, "image /DeviceN colorants contain duplicates")
+			}
+			seen[name] = struct{}{}
+		}
+		colorants[index] = name
+	}
+	if entries[2].Kind != psobject.NameKind && entries[2].Kind != psobject.LiteralNameKind {
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrTypeCheck, "image /DeviceN alternate space must be a name")
+	}
+	alternateName, ok := entries[2].Value.(string)
+	if !ok {
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrTypeCheck, "image /DeviceN alternate space is malformed")
+	}
+	var alternate graphics.DeviceNAlternateSpace
+	switch alternateName {
+	case "DeviceGray":
+		alternate = graphics.DeviceNAlternateGray
+	case "DeviceRGB":
+		alternate = graphics.DeviceNAlternateRGB
+	case "DeviceCMYK":
+		alternate = graphics.DeviceNAlternateCMYK
+	default:
+		return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported image /DeviceN alternate space /%s", alternateName))
+	}
+	procedure, err := imageTintTransformProcedure(entries[3], "DeviceN")
+	if err != nil {
+		return graphics.DeviceNColorSpace{}, err
+	}
+	if len(procedure.Children) > separationTintProcedureStepLimit {
+		return graphics.DeviceNColorSpace{}, ErrExecutionLimit
+	}
+	program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
+	for _, instruction := range procedure.Children {
+		if instruction.Kind == psobject.IntegerKind || instruction.Kind == psobject.RealKind {
+			number, valid := numeric(instruction)
+			if !valid || math.IsNaN(number) || math.IsInf(number, 0) {
+				return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform contains an invalid number")
+			}
+			program = append(program, graphics.SeparationTintInstruction{Number: number, IsNumber: true})
+			continue
+		}
+		operator, valid := instruction.Value.(string)
+		if instruction.Kind != psobject.NameKind || !instruction.Executable || !valid {
+			return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform contains an unsupported object")
+		}
+		switch operator {
+		case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt":
+		default:
+			return graphics.DeviceNColorSpace{}, postScriptLanguageError(ErrRangeCheck, "image /DeviceN TintTransform contains an unsupported operator")
+		}
+		program = append(program, graphics.SeparationTintInstruction{Operator: operator})
+	}
+	return graphics.DeviceNColorSpace{
+		Colorants: colorants,
+		Alternate: alternate,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return evaluateDeviceNTintProcedure(procedure, tints)
+		},
+		TintProgram: program,
+		TintProgramAvailable: true,
+	}, nil
+}
+
 // imageTintTransformProcedure accepts both inline procedure objects and
 // executable runtime-array representations. executeonly arrays remain
 // executable, so inspect their elements through ExecutableValues rather than
