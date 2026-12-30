@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ceb2fa5c6..078aa9367  main       -> origin/main
-Updating ceb2fa5c6..078aa9367
+   29a0e15e9..ce18b171a  main       -> origin/main
+Updating 29a0e15e9..ce18b171a
 Fast-forward
- DEVELOPMENT_LOG.md              |  7 +++++++
+ DEVELOPMENT_LOG.md              |  8 ++++++++
  DEVELOPMENT_PLAN.md             |  9 +++++++++
  DEVELOPMENT_STATUS.md           |  9 +++++++++
- render/pdf_text_unicode_test.go | 11 ++++++-----
- 4 files changed, 31 insertions(+), 5 deletions(-)
+ render/pdf_font_sharing_test.go | 37 +++++++++++++++++++++++++++++++++++++
+ 4 files changed, 63 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.401s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFToUnicodeCMapSerializesTheFullByteDomain|TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.670s
 
 ===== exit 0 =====
