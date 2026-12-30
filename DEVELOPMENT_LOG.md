@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5498 pre-sized PDF soft-mask resource index
+
+- Re-read the repository-root `debug.log`: the Increment 5496–5497 focused digest command passed (`render 2.254s`, exit 0). The log still does not execute the Increment 5493–5495 end-to-end and serializer soft-mask tests; those remain unverified.
+- Audited multi-page PDF image resource discovery. The color-image digest index was already pre-sized to the total page image-reference count, but the parallel soft-mask digest index used an un-sized map despite having the same upper bound. Documents with many distinct alpha planes could therefore trigger avoidable map growth and rehashing.
+- Pre-sized `sharedSoftMasks` with the existing `imageIndexCapacity` upper bound. This changes allocation behavior only; digest keys, collision-safe byte comparisons, object numbering, and emitted PDF semantics are unchanged.
+- No local Go test was run in this environment; no test pass is claimed for this code change.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5497 allocation regression for PDF interpolation digest
 
 - Re-read root `debug.log`: it records the fast-forward to Increment 5496 and then an `exit 1` marker, with no subsequent command or Go test output. The failing operation cannot be identified from the captured log; no test result is inferred. `debug1.log` through `debug4.log` are absent.
