@@ -22131,3 +22131,11 @@ Added a table-driven VM regression for ImageType 1 explicit Separation and Devic
 **Local validation is pending.**
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5646 fixture repair
+
+The latest root `debug.log` reports failures in both noaccess regressions and both executeonly acceptance subtests. The errors occur while constructing the test objects, before `operatorImageDictionary` validates TintTransform access: the executable name `tint` was invoked instead of loading the procedure object. In the DeviceN fixtures this executed the transform at setup time and produced an `exch` stack underflow; in the Separation fixtures the access operator received the wrong operand type.
+
+Corrected the fixtures to use `/tint load` before applying `noaccess` or `executeonly`, so the alias refers to the procedure object itself and the access restriction is applied without executing its body. This is a test-only correction; no production code changed. The focused VM test group has not yet been rerun.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
