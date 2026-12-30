@@ -239,6 +239,49 @@ func TestPDFVectorPagesRejectConflictingUnicodeMappings(t *testing.T) {
 // TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings verifies
 // that a sequence-only font resource is normalized even when no other page
 // contributes scalar mappings for the same font.
+// TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings verifies
+// that identical multi-rune mappings from multiple pages remain shareable.
+func TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings(t *testing.T) {
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <42> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'i'}},
+				},
+			},
+		},
+		{
+			content: []byte("BT /F1 12 Tf <42> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'i'}},
+				},
+			},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build multi-page PDF with identical sequence-only mappings: %v", err)
+	}
+	mapping := []byte("<42> <00660069>")
+	if count := bytes.Count(pdf, mapping); count != 1 {
+		t.Fatalf("serialized fi ToUnicode mapping count = %d; want one shared CMap entry", count)
+	}
+	for pageIndex, page := range pages {
+		font := page.fonts["F1"]
+		if font.ToUnicodeMap[0x42] != 'f' {
+			t.Errorf("page %d scalar ToUnicode map = %#v; want code 42 mapped to f", pageIndex+1, font.ToUnicodeMap)
+		}
+		if got := string(font.ToUnicodeSequences[0x42]); got != "fi" {
+			t.Errorf("page %d sequence ToUnicode mapping = %q; want fi", pageIndex+1, got)
+		}
+	}
+}
+
 func TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
