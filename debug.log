@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   725c79d18..d10b61b6f  main       -> origin/main
-Updating 725c79d18..d10b61b6f
+   e63d1e53a..3cbb7ca90  main       -> origin/main
+Updating e63d1e53a..3cbb7ca90
 Fast-forward
  DEVELOPMENT_LOG.md    | 8 ++++++++
  DEVELOPMENT_PLAN.md   | 8 ++++++++
  DEVELOPMENT_STATUS.md | 8 ++++++++
- render/render_test.go | 2 +-
- 4 files changed, 25 insertions(+), 1 deletion(-)
+ render/render_test.go | 9 +++++++++
+ 4 files changed, 33 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestBuildVectorPagesPDFDoesNotMutateCallerFontResources$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.090s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.314s
 
 ===== exit 0 =====
