@@ -6,13 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e911fcdc7..7067b6bcf  main       -> origin/main
-Updating e911fcdc7..7067b6bcf
+   40f39f98f..72c238d58  main       -> origin/main
+Updating 40f39f98f..72c238d58
 Fast-forward
- DEVELOPMENT_LOG.md    |  8 ++++++++
- DEVELOPMENT_PLAN.md   |  9 +++++++++
- DEVELOPMENT_STATUS.md |  9 +++++++++
- render/pdf.go         | 12 ++++++------
- 4 files changed, 32 insertions(+), 6 deletions(-)
+ DEVELOPMENT_LOG.md               |  7 +++++++
+ DEVELOPMENT_PLAN.md              |  9 +++++++++
+ DEVELOPMENT_STATUS.md            |  8 ++++++++
+ render/pdf_image_sharing_test.go | 17 +++++++++++++++++
+ 4 files changed, 41 insertions(+)
 
-===== exit 1 =====
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFImageRenderingDigestDoesNotAllocate)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.254s
+
+===== exit 0 =====
