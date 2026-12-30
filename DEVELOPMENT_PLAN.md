@@ -33223,3 +33223,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Confirmed the integration assertion exercises two distinct RGB image XObjects whose `/SMask` references resolve to one shared soft-mask object.
 - [ ] Run the two outstanding interpolation regressions; they remain unverified.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+## Increment 5490 — preserve soft-mask geometry identity
+
+- [x] Read the latest root `debug.log`: the cross-page equal-alpha soft-mask reuse test passed (`render 0.096s`, exit 0); the two interpolation regressions were not run.
+- [x] Reviewed the multi-page PDF resource collector and confirmed soft-mask lookup includes width and height in its digest and collision-safe equality.
+- [x] Added an integration regression with identical alpha bytes but transposed image dimensions; it requires separate soft-mask XObjects.
+- [ ] Run the new geometry regression and the still-pending interpolation regressions locally.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
