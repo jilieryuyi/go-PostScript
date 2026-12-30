@@ -1,3 +1,7 @@
+## Increment 5595 — cover mixed MultipleDataSources planes
+
+The root `debug.log` confirms the Increment 5594 focused validation passed locally (`go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`, exit 0, 1.461s). Added a focused behavioral regression for an ImageType 1 DeviceRGB `MultipleDataSources` array whose red and blue planes are strings and whose green plane is a procedure. The test checks the final surface pixel, recorded image snapshot, and operand-stack cleanup. This extends coverage beyond all-string and all-procedure cases. The new test has not yet been run locally.
+
 ## Increment 5594 — correct MultipleDataSources access-test array shape
 
 The latest root `debug.log` shows that both new access-control subtests fail with the three-component arity error. Inspection of the PostScript fixture shows that `components: "sources"` was interpolated inside an additional `[ ... ]`, nesting the existing three-element array. The production validator correctly rejects that one-element outer array before checking source permissions. Updated the fixture builder to insert the DataSource object directly and made the undersized-string case explicitly provide its own three-element array. No production code changed. The focused VM rerun is pending; no pass is claimed.
