@@ -21888,3 +21888,12 @@ The latest root `debug.log` again runs only the VM ImageType 1 dictionary test (
 To continue useful VM-side coverage without misclassifying that result, Increment 5591 adds negative tests for MultipleDataSources component sources: a string without read access, an undersized packed string plane, and a procedure without execute access. Every case asserts the original image dictionary remains on the operand stack and no image operation is recorded.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5590 passes; Increment 5591 fixture corrected
+
+The latest root `debug.log` confirms the requested four-backend integration test passed: `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s` → `ok github.com/jilieryuyi/go-PostScript/render 0.099s` (exit 0). This closes Increment 5590.
+
+The first Increment 5591 VM run failed in two access cases because the test source placed the executable name `noaccess` inside the literal DataSource array. It therefore became a fourth array element; the production code correctly rejected the array arity before inspecting access permissions. The fixtures now apply `noaccess` to a named object before constructing the three-component array. No production change was indicated by this failure.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
