@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5610
+
+- Added a 12-bit odd-width planar ImageType 1 regression that sets all four unused low-order bits in every scanline of all three component planes.
+- The test verifies that only the 12-bit samples affect PNG/SVG pixels, JPEG channel averages, and PDF DeviceRGB image data.
+- **Validation pending.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5609
 
 - Added a new 12-bit ImageType 1 DeviceRGB direct-string regression with separate red, green, and blue trailing-byte cases.
