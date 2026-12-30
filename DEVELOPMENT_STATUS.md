@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5603
+
+- Added a DeviceRGB ImageType 1 `/MultipleDataSources true` regression with independent procedure sources returning two, one, and three complete 8-bit scanlines.
+- The renderer must retain only the single row available from all three planes; the remaining rows must be transparent in raster/SVG and zero-filled with zero soft-mask alpha in PDF.
+- The test checks exact PNG/SVG pixels, JPEG white-background compositing, PDF RGB samples, and PDF SMask.
+- **Validation pending** on the exact `main` revision.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5602
 
 - Added an ImageType 1 DeviceRGB `/MultipleDataSources true` regression covering all seven non-empty procedure-source masks across red, green, and blue planes.
