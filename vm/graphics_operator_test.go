@@ -9895,3 +9895,33 @@ func TestImageDictionaryProcedureInterpolateChangesRasterSamples(t *testing.T) {
 		})
 	}
 }
+
+
+func TestImageDictionaryRejectsInaccessibleSeparationTintTransform(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(64, 16, 4096)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace [/Separation /Orange /DeviceRGB { dup dup } noaccess] put " +
+		"dup /DataSource <80> put image"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); !errors.Is(err, ErrInvalidAccess) {
+		t.Fatalf("Execute() error = %v; want %v", err, ErrInvalidAccess)
+	}
+	if got := context.OperandStack.Len(); got != 1 {
+		t.Fatalf("operand stack depth = %d; want original image dictionary preserved", got)
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Fatalf("image operations = %d; want 0 for inaccessible TintTransform", got)
+	}
+}
