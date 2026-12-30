@@ -5,22 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   6352b7957..ee215397a  main       -> origin/main
-Updating 6352b7957..ee215397a
-Fast-forward
- DEVELOPMENT_LOG.md                             |  4 ++
- DEVELOPMENT_PLAN.md                            |  9 +++
- DEVELOPMENT_STATUS.md                          |  7 +++
- docs/DEVELOPMENT_INCREMENT_5581.md             | 14 +++++
- render/devicen_explicit_12bit_backends_test.go | 86 ++++++++++++++++++++++++++
- 5 files changed, 120 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5581.md
- create mode 100644 render/devicen_explicit_12bit_backends_test.go
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.061s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.053s
 
 ===== exit 0 =====
