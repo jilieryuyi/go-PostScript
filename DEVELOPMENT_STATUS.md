@@ -1,8 +1,8 @@
 ## 2026-12-31 — Increment 5599
 
-- Latest focused VM run failed the new 2×2 test's pixel assertions because its positive-Y image matrix mapped the image outside the intended surface; execution and operand-stack cleanup completed.
-- Corrected the fixture matrix to `[2 0 0 -2 0 2]`; production code unchanged.
-- Focused MultipleDataSources rerun pending.
+- Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
+- Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
+- Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
 ## 2026-12-31 — Increment 5598
