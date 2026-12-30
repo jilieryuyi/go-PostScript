@@ -33183,3 +33183,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Added `TestPDFImageRenderingDigestSeparatesInterpolationModes` to verify the non-interpolated digest remains unchanged, the interpolated digest differs, and the result is deterministic.
 - [ ] Run the new focused regression locally; this test has not yet been executed.
 - **Next focused command:** `go test ./render -run '^TestPDFImageRenderingDigestSeparatesInterpolationModes$' -count=1 -timeout=60s`.
+
+
+## Increment 5485 — multi-page PDF interpolation object-sharing integration
+
+- [x] Read the latest root `debug.log`: it still runs only the Increment 5483 RGB/alpha sample-plane test (passed, `render 0.088s`); the Increment 5484 digest test remains unexecuted.
+- [x] Inspect the multi-page PDF image-object collector and confirm interpolation is included in both the digest bucket and collision-safe resource equality.
+- [x] Add an end-to-end serializer regression with three pages: two identical interpolated images must share one image XObject, while the same samples with nearest-neighbor interpolation must remain a separate XObject.
+- [ ] Run the new serializer regression and the focused digest test locally; runtime validation is pending.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
