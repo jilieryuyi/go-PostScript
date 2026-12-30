@@ -9,7 +9,7 @@
 
 ## Latest log review
 
-The latest root `debug.log` records the combined focused run after the dictionary-capacity fix. The supplied latest log confirms both `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` and `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` passed again: `ok github.com/jilieryuyi/go-PostScript/render 0.194s` (exit 0). The prior `4 dict` fixture failure is resolved by increasing the image dictionary capacity to `12 dict` in commit `d42297b`.
+The latest root `debug.log` records the combined focused run after the dictionary-capacity fix. The latest supplied root `debug.log` confirms both `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` and `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` passed again: `ok github.com/jilieryuyi/go-PostScript/render 3.774s` (exit 0). The prior `4 dict` fixture failure is resolved by increasing the image dictionary capacity to `12 dict` in commit `d42297b`.
 
 The 12-bit direct-string case has been added to the test matrix. The split-chunk test covers 1-, 2-, 4-, 8-, and 12-bit streams, with one-byte procedure chunks.
 
