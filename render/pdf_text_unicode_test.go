@@ -286,17 +286,17 @@ EncodingB 65 /B put
 {1 index /FID ne {def} {pop pop} ifelse} forall
 /Encoding EncodingB def
 currentdict end
-/FontB exch definefont pop
+/FontB exch def
 /EncodingC StandardEncoding 256 array copy def
 EncodingC 65 /C put
 /FontC /Helvetica findfont dup length dict begin
 {1 index /FID ne {def} {pop pop} ifelse} forall
 /Encoding EncodingC def
 currentdict end
-/FontC exch definefont pop
-/FontB findfont 12 scalefont setfont
+/FontC exch def
+FontB 12 scalefont setfont
 5 30 moveto (A) show
-/FontC findfont 12 scalefont setfont
+FontC 12 scalefont setfont
 5 15 moveto (A) show
 %%EOF
 `)
