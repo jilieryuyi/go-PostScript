@@ -22177,3 +22177,12 @@ The latest root `debug.log` pulled commit `b47c637` and attempted the focused VM
 Restored `source :=` in that fixture. This is a test-only compile repair; production behavior was not changed. Local validation against the repair is pending.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5648: verify ImageType 1 TintTransform access semantics
+
+The latest root `debug.log` confirms the focused command passed: `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s` → `ok github.com/jilieryuyi/go-PostScript/vm 1.540s` (exit 0). Both Separation and DeviceN noaccess cases and both executeonly acceptance cases are covered. This verifies the Increment 5647 implementation and fixture repair; no further production change was necessary.
+
+The next implementation task is to make an explicit ImageType 1 DeviceN ColorSpace descriptor self-contained instead of requiring an identical DeviceN color space to have been selected earlier in the graphics state. Preserve ordered colorants, alternate-space validation, bounded TintTransform validation, access semantics, and the existing image decoding pipeline.
+
+**Next focused command after implementation:** `go test ./vm -run '^(TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestImageDictionaryDeviceNColorSpaceIsSelfContained)$' -count=1 -timeout=120s`.
