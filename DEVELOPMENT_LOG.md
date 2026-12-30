@@ -22263,3 +22263,13 @@ The repository-root `debug.log` contains the focused command for `TestRenderEPSI
 Corrected the fixture matrix to `[1 0 0 -1 0 2]`, preserving the two-row 12-bit sample bytes, irregular DataSource chunk boundaries, image-local DeviceN descriptor, and non-default Decode mapping. The post-correction test has not yet been run, so validation remains pending.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5655 verified; Increment 5656 added
+
+The root `debug.log` confirms the corrected `TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends` passed (`render 0.102s`, exit 0). The irregular procedure DataSource chunks, packed 12-bit sample alignment, non-default Decode interval, and PNG/JPEG/SVG/PDF checks all completed successfully.
+
+Added `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` for direct string DataSources at 1-, 2-, 4-, and 8-bit component depths. Each fixture keeps the DeviceN descriptor inside the image dictionary and does not establish a graphics-state color space. Packed component pairs exercise multiple tint levels and the non-default Decode mapping. The test checks exact PNG and SVG-embedded pixels, JPEG's green-biased output, and the PDF DeviceRGB samples.
+
+**Increment 5656 validation pending.**
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends$' -count=1 -timeout=120s`.
