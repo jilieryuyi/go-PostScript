@@ -33200,3 +33200,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Strengthen the multi-page interpolation integration test to parse all three page `/XObject` references and assert that the two interpolated pages reference the same indirect object while the nearest-neighbor page references a different object.
 - [ ] Run both interpolation regressions locally; runtime validation remains pending.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+## Increment 5487 — cross-page PDF soft-mask sharing with distinct color images
+
+- [x] Read the latest root `debug.log`: the RGB/alpha plane-sharing regression passed, but both interpolation regressions remained unexecuted.
+- [x] Inspected the multi-page PDF collector: soft-mask identity is independent of RGB samples and is keyed by dimensions plus alpha samples.
+- [x] Added an end-to-end regression with distinct RGB images and identical alpha planes; it asserts two distinct color-image XObjects reference one shared soft-mask XObject.
+- [ ] Run this regression locally; runtime validation is pending.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
