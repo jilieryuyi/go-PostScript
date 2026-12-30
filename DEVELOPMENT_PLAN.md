@@ -1,3 +1,11 @@
+## Increment 5635 — premultiplied-alpha image interpolation
+
+- [x] Add a non-zero-origin RGBA source regression to the existing graphics interpolation test suite.
+- [x] Verify transparent-to-opaque interpolation returns the correctly premultiplied midpoint sample.
+- [ ] Run the focused graphics regression locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./graphics -run '^TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds$' -count=1`.
+
 ## Increment 5612 — isolate 12-bit planar scanline padding by component
 
 - [x] Reuse one cross-backend assertion helper for PNG, JPEG, SVG, and PDF output content.
