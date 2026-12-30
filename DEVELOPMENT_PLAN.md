@@ -34083,6 +34083,12 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - [x] Read the latest root `debug.log`: the two Increment 5586 DataSource negative cases fail before image validation because the fixture appends an unconditional `dup put` when its optional field entry is empty.
 - [x] Correct the shared table-driven fixture to append the optional dictionary-field insertion only when an entry is supplied; keep the DataSource type and payload assertions unchanged.
-- [ ] Re-run `TestImageDictionaryValidatesDecodeAndInterpolate` and confirm all Decode, Interpolate, DataSource-type, and short-payload cases reach the intended validation paths.
-- **Validation boundary:** fixture correction committed; local execution is pending.
-- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+- [x] Re-run `TestImageDictionaryValidatesDecodeAndInterpolate`; the latest root `debug.log` confirms all Decode, Interpolate, DataSource-type, and short-payload cases pass.
+- **Validation boundary:** focused VM validation passed; this does not establish full-suite status.
+
+## Increment 5588 — preserve operands on rejected ImageType 1 dictionaries
+
+- [x] Add an assertion to every malformed ImageType 1 dictionary subtest that the original dictionary remains on the operand stack after the expected validation error.
+- [ ] Run the focused VM test and confirm validation failures do not consume the caller's dictionary operand or record image operations.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate
+ -count=1 -timeout=120s`.
