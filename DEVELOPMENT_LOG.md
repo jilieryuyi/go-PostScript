@@ -21645,3 +21645,10 @@ The newest root `debug.log` confirms both relevant tests passed: `TestPDFVectorP
 The sequence-only normalization coverage is now verified for mixed multi-page inputs and single-page documents. The next focused increment will exercise the same encoded byte and identical multi-rune sequence on multiple pages, checking stable shared-resource normalization.
 
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5513 repeated sequence-only PDF font sharing
+
+Strengthened the existing repeated sequence-only Unicode mapping regression. In addition to checking that the shared CMap contains the `fi` mapping once and both page resources receive normalized mappings, the test now checks that only one Helvetica font object is serialized and both page-local `/F1` references resolve to that same indirect object. This closes an object-identity gap in the earlier CMap-only assertion. The change is committed as `dcbff2230c423c09af31c0d6decfa66b404fb012`; runtime validation is pending.
+
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
