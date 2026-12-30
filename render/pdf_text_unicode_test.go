@@ -171,14 +171,15 @@ func TestRenderPDFMapsLiberationAliasesToCore14BaseFonts(t *testing.T) {
 		if !bytes.Contains(pdf, font) {
 			t.Errorf("PDF is missing metric-compatible font resource %q for %q", font, alias.name)
 		}
-		// PDF hexadecimal strings are serialized with encoding/hex's
-		// lowercase alphabet; use the same representation for A-F nibbles.
-		code := fmt.Sprintf("<%02x>", 'A'+i)
-		text := []byte(code + " Tj")
+		// PDF content-stream text strings use encoding/hex's lowercase
+		// alphabet, while ToUnicode CMap source codes use uppercase hex.
+		textCode := fmt.Sprintf("<%02x>", 'A'+i)
+		text := []byte(textCode + " Tj")
 		if !bytes.Contains(pdf, text) {
 			t.Errorf("PDF is missing PostScript text operation %q for %q", text, alias.name)
 		}
-		mapping := []byte(fmt.Sprintf("%s <%04X>", code, 'A'+i))
+		cmapCode := fmt.Sprintf("<%02X>", 'A'+i)
+		mapping := []byte(fmt.Sprintf("%s <%04X>", cmapCode, 'A'+i))
 		if !bytes.Contains(pdf, mapping) {
 			t.Errorf("PDF ToUnicode CMap is missing mapping %q for %q", mapping, alias.name)
 		}
