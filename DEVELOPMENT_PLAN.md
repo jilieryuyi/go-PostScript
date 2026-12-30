@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5501 release page-local PDF font maps
+
+- [x] Reconcile the newest root `debug.log`: image/soft-mask collision and real PostScript-to-PDF interpolation/XObject sharing tests both pass.
+- [x] Release per-page font maps immediately after canonical font objects and page-local font references are collected; also clear the loop-local page copy so encoding vectors and interpreter-side ToUnicode maps are not retained during image discovery.
+- [x] Add a regression for distinct font dictionaries sharing one identical ToUnicode stream while preserving caller-owned page maps.
+- [ ] Run the focused font-sharing regression locally; no pass is claimed.
+- **Implementation:** `render/pdf.go`, PDF vector-page resource discovery; `render/pdf_font_sharing_test.go`.
+- **Next:** verify the focused font-sharing test, then continue auditing ToUnicode/font object identity and real PS/EPS-to-PDF text output.
+
 ## 2026-12-30 — Increment 5500 follow-up scope correction
 
 - [x] Re-inspected the committed brace repair and identified the remaining unclosed candidate-index scope.
