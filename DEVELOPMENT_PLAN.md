@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5468 packed DeviceN low-bit fixture correction
+
+- Read the current root `debug.log`: it contains only a passing chunky RGB 12-bit cross-backend test; it does not execute either packed DeviceN low-bit regression.
+- Audited the 1-bit and 2-bit MSB-first interleaved sample streams against the expected five green values. The old fixtures encoded different final/component bits than their expected values.
+- Corrected the 1-bit row from `4140` to `4440` and the 2-bit row from `321003` to `321030`; retained the expected Decode-mapped values. The 4-bit fixture already matches its expected samples.
+- Test-only commit: `8bcd7a3eef380eb44e0d453dac3a8b3bd8ee71f9`.
+- The packed low-bit cross-backend regression is still unverified; no pass is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths$' -count=1 -timeout=60s`.
+
 ## Increment 5454 — JPEG 4:2:0 chroma-subsampling-aware incomplete-row assertion
 
 - [x] Read root `debug.log`: the byte-chunked chunky RGB 12-bit cross-backend test executes; PNG checks pass; JPEG reports three incomplete-row per-channel white assertion failures, while the test continues through SVG and PDF without additional reported failures.
