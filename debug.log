@@ -6,24 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   df380bfe3..38ae8531f  main       -> origin/main
-Updating df380bfe3..38ae8531f
+   2dea991ac..24facb648  main       -> origin/main
+Updating 2dea991ac..24facb648
 Fast-forward
- DEVELOPMENT_LOG.md    |  8 +++++++
- DEVELOPMENT_PLAN.md   |  9 ++++++++
- DEVELOPMENT_STATUS.md |  8 +++++++
- render/pdf.go         | 62 +++++++++++++++++++++------------------------------
- 4 files changed, 50 insertions(+), 37 deletions(-)
+ DEVELOPMENT_LOG.md    | 14 ++++++++++++++
+ DEVELOPMENT_PLAN.md   | 16 ++++++++++++++++
+ DEVELOPMENT_STATUS.md | 14 ++++++++++++++
+ render/pdf.go         |  5 ++---
+ 4 files changed, 46 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFImageRenderingDigestDoesNotAllocate)$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\pdf.go:6829:2: syntax error: non-declaration statement outside function body
-render\pdf.go:6848:2: syntax error: non-declaration statement outside function body
-render\pdf.go:6864:3: syntax error: non-declaration statement outside function body
-render\pdf.go:6932:2: syntax error: non-declaration statement outside function body
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
-FAIL
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.522s
 
-===== exit 1 =====
+===== exit 0 =====
