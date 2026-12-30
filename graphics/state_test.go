@@ -9097,3 +9097,15 @@ func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 		})
 	}
 }
+
+func TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(7, 11, 9, 12))
+	pixels.SetRGBA(7, 11, color.RGBA{A: 0})
+	pixels.SetRGBA(8, 11, color.RGBA{B: 255, A: 255})
+
+	got := interpolateImageSample(pixels, 1, 0.5)
+	want := color.RGBA{B: 128, A: 128}
+	if got != want {
+		t.Fatalf("interpolated transparent-to-blue sample = %+v, want premultiplied %+v", got, want)
+	}
+}
