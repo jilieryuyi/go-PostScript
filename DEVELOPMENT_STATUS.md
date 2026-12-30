@@ -1,3 +1,9 @@
+## 2026-12-30 — Increment 5517 correct bfchar block-count matcher
+
+- [x] Correct the raw regular-expression escape so the regression captures decimal block counts rather than a literal backslash sequence.
+- [ ] Run the focused CMap serialization regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5516 fix focused test import
 
 - [x] Include the standard-library integer parser required by the new CMap block-count assertions.

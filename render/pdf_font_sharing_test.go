@@ -439,7 +439,7 @@ func TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks(t *testing.T) {
 	if !bytes.Contains(cmap, []byte("1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")) {
 		t.Fatal("ToUnicode CMap is missing the complete one-byte codespace")
 	}
-	blocks := regexp.MustCompile(`(?m)^(\\d+) beginbfchar$`).FindAllSubmatch(cmap, -1)
+	blocks := regexp.MustCompile(`(?m)^(\d+) beginbfchar$`).FindAllSubmatch(cmap, -1)
 	if len(blocks) != 3 {
 		t.Fatalf("ToUnicode bfchar block count = %d; want 3 (100, 100, 56)", len(blocks))
 	}
