@@ -216,6 +216,32 @@ func Core14BaseFont(name string) (string, bool) {
 		return "Courier-Oblique", true
 	case "CourierNewPS-BoldItalicMT":
 		return "Courier-BoldOblique", true
+	// Liberation fonts are metrically compatible substitutes for the
+	// corresponding Arial, Times New Roman, and Courier families.
+	case "LiberationSans", "LiberationSans-Regular":
+		return "Helvetica", true
+	case "LiberationSans-Bold":
+		return "Helvetica-Bold", true
+	case "LiberationSans-Italic":
+		return "Helvetica-Oblique", true
+	case "LiberationSans-BoldItalic":
+		return "Helvetica-BoldOblique", true
+	case "LiberationSerif", "LiberationSerif-Regular":
+		return "Times-Roman", true
+	case "LiberationSerif-Bold":
+		return "Times-Bold", true
+	case "LiberationSerif-Italic":
+		return "Times-Italic", true
+	case "LiberationSerif-BoldItalic":
+		return "Times-BoldItalic", true
+	case "LiberationMono", "LiberationMono-Regular":
+		return "Courier", true
+	case "LiberationMono-Bold":
+		return "Courier-Bold", true
+	case "LiberationMono-Italic":
+		return "Courier-Oblique", true
+	case "LiberationMono-BoldItalic":
+		return "Courier-BoldOblique", true
 	default:
 		return "", false
 	}
