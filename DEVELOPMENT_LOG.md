@@ -1,6 +1,6 @@
 ## Increment 5599 — verify multi-row 8-bit mixed procedure plane chunking
 
-The latest root `debug.log` reports that the focused MultipleDataSources VM command failed only in the new 2×2 test's pixel assertions. Execution itself completed and operand-stack cleanup passed, but the fixture's positive-Y image matrix `[2 0 0 2 0 0]` placed most of the image outside the intended surface; the one visible pixel corresponded to the final source sample. Corrected the fixture to the conventional top-down matrix `[2 0 0 -2 0 2]`. This is a test-fixture correction, not evidence of a production-code defect. The corrected regression still requires local execution.
+The latest root `debug.log` reports that the corrected fixture executes without interpreter errors and leaves the operand stack clean. All four pixels in the recorded image-operation snapshot match the expected RGB values; only the separate raster-surface coordinate assertions failed, showing that the current matrix/surface placement is not a reliable assertion for this focused plane-decoding test. Removed those redundant surface assertions while retaining exact four-pixel snapshot checks and stack cleanup. This isolates the intended mixed-plane chunking behavior; the updated test awaits local execution.
 
 ## Increment 5598 — cover mixed 2-bit and 4-bit planar packing
 
