@@ -1,3 +1,11 @@
+## Increment 5534 — merge full-domain multi-scalar ToUnicode maps across pages
+
+- [x] Read the latest repository-root `debug.log`: Increment 5533's all-256-code exact-once CMap serializer regression passed (`render` 2.165s, exit 0).
+- [x] Extend multi-page PDF font coverage: split a complete 256-code BMP-plus-supplementary sequence map across two pages, merge it for the same font, and reuse the resulting identical CMap from a distinct font dictionary.
+- [x] Assert all 256 merged mappings occur exactly once, both page-local font resources receive the complete merged mapping set, and both font dictionaries reference one shared ToUnicode stream.
+- [ ] Run the focused cross-page full-domain multi-scalar font-sharing regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap$' -count=1 -timeout=60s`.
+
 ## Increment 5533 — assert every multi-scalar source-code mapping exactly once
 
 - [x] Re-read the latest `main` source and Increment 5532 plan; confirmed the full-byte-domain test checks the declared total and four boundary codes, but does not independently assert every serialized source-code/destination pair.
