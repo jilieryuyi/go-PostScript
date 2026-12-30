@@ -30,7 +30,6 @@ func TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends(t *testing.
 		{name: "4-bit", bits: 4, rowBytes: 5, completeRows: 2, partialBytes: 1},
 		{name: "8-bit", bits: 8, rowBytes: 10, completeRows: 2, partialBytes: 1},
 		{name: "12-bit", bits: 12, rowBytes: 15, completeRows: 2, partialBytes: 1},
-		{name: "1-bit-near-complete-row", bits: 1, rowBytes: 2, completeRows: 2, partialBytes: 1},
 		{name: "2-bit-near-complete-row", bits: 2, rowBytes: 3, completeRows: 2, partialBytes: 2},
 		{name: "4-bit-near-complete-row", bits: 4, rowBytes: 5, completeRows: 2, partialBytes: 4},
 		{name: "8-bit-near-complete-row", bits: 8, rowBytes: 10, completeRows: 2, partialBytes: 9},
