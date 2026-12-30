@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   262fb64ca..e85bee24d  main       -> origin/main
-Updating 262fb64ca..e85bee24d
+   fded345a8..aac060d99  main       -> origin/main
+Updating fded345a8..aac060d99
 Fast-forward
- DEVELOPMENT_LOG.md              | 8 ++++++++
- DEVELOPMENT_PLAN.md             | 8 ++++++++
- DEVELOPMENT_STATUS.md           | 8 ++++++++
- render/pdf_font_sharing_test.go | 8 ++++++++
- 4 files changed, 32 insertions(+)
+ DEVELOPMENT_LOG.md              |  7 +++++++
+ DEVELOPMENT_PLAN.md             |  8 ++++++++
+ DEVELOPMENT_STATUS.md           |  8 ++++++++
+ render/pdf_font_sharing_test.go | 13 +++++++++++++
+ 4 files changed, 36 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapEncodesUnicodeScalarBoundaries$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.361s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s =====
+--- FAIL: TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings (0.00s)
+    pdf_font_sharing_test.go:300: page 1 scalar ToUnicode map = map[uint8]int32(nil); want code 42 mapped to f
+    pdf_font_sharing_test.go:300: page 2 scalar ToUnicode map = map[uint8]int32(nil); want code 42 mapped to f
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.224s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapPreservesMixedUnicodeSequenceOrder$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.093s
-
-===== exit 0 =====
+===== exit 1 =====
