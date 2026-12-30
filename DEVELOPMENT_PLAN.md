@@ -33912,3 +33912,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Correct the test to use separate lowercase text-operation and uppercase CMap source-code expectations; production serialization is unchanged.
 - [ ] Re-run the focused alias integration test; validation of commit `586545161` is pending.
 - **Next focused command:** `go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s`.
+
+
+## Increment 5566 — full-byte-domain ToUnicode CMap serialization
+
+- [x] Read the latest root `debug.log`: the 15-alias Liberation PDF integration test passed on commit `078aa9367` (`render 2.401s`, exit 0).
+- [x] Reviewed `pdfToUnicodeCMapSequences`: it serializes a one-byte source domain in ascending order and splits `beginbfchar` entries into blocks of at most 100.
+- [x] Add a regression covering all 256 source bytes, exact 100/100/56 block sizes, NUL and 0xFF boundaries, supplementary-plane UTF-16 surrogate output, and deterministic serialization.
+- [ ] Run the new CMap boundary test and the pending identical sequence-only cross-page sharing regression.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSerializesTheFullByteDomain|TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s`.
