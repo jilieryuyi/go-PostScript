@@ -1,3 +1,11 @@
+## Increment 5537 — isolate PDF font-map normalization from caller resources
+
+- [x] Read the latest root `debug.log`: the pull reached `674d29f`, but it ran only Increment 5533's full-byte-domain CMap serializer test (`render` 2.347s, exit 0); Increment 5536's explicit/default StandardEncoding sequence merge test was not run.
+- [x] Trace the multi-page PDF builder and find that its shallow page-record copy still shares each caller-owned `fonts` map; cross-page ToUnicode normalization then writes merged font values back through that shared map.
+- [x] Clone page-local font maps before normalization and add a regression proving successful PDF construction leaves each caller page's scalar/sequence/CMap fields and resource object number unchanged.
+- [ ] Run the focused caller-resource immutability regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestBuildVectorPagesPDFDoesNotMutateCallerFontResources$' -count=1 -timeout=60s`.
+
 ## Increment 5536 — merge multi-scalar maps across equivalent StandardEncoding resources
 
 - [x] Read the latest root `debug.log`: the latest pull included Increment 5535, but the recorded test was still the earlier Increment 5533 scalar CMap regression (`render` 2.332s, exit 0); Increment 5535's focused test was not run.
