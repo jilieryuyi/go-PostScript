@@ -1,3 +1,11 @@
+## Increment 5582 — accept explicit ImageType 1 color-space arrays
+
+- [x] Read the latest root debug.log; the requested cross-backend render regression is still absent, while the focused DeviceN VM tests pass.
+- [x] Trace the explicit /ColorSpace dictionary handling and identify that it rejected array-form color-space descriptors before image decoding.
+- [x] Accept one-name DeviceGray/DeviceRGB/DeviceCMYK arrays and full DeviceN descriptors that exactly match the active DeviceN colorants, alternate space, and restricted TintTransform program.
+- [ ] Run the focused four-backend EPS integration regression locally; no pass is claimed yet.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5564 — correct PDF text-hex assertion
 
 - [x] Inspect the failing 15-alias regression and confirm the renderer emits PDF text strings using Go `encoding/hex` lowercase hexadecimal.
