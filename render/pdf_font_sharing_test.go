@@ -296,11 +296,11 @@ func TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings(t *testing.T) {
 	}
 	for pageIndex, page := range pages {
 		font := page.fonts["F1"]
-		if font.ToUnicodeMap[0x42] != 'f' {
-			t.Errorf("page %d scalar ToUnicode map = %#v; want code 42 mapped to f", pageIndex+1, font.ToUnicodeMap)
+		if len(font.ToUnicodeMap) != 0 {
+			t.Errorf("page %d caller scalar ToUnicode map = %#v; want unchanged empty map", pageIndex+1, font.ToUnicodeMap)
 		}
 		if got := string(font.ToUnicodeSequences[0x42]); got != "fi" {
-			t.Errorf("page %d sequence ToUnicode mapping = %q; want fi", pageIndex+1, got)
+			t.Errorf("page %d caller sequence mapping = %q; want unchanged fi", pageIndex+1, got)
 		}
 	}
 }
@@ -326,11 +326,11 @@ func TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings(t *testing
 		t.Fatal("single-page ToUnicode CMap is missing the fi sequence mapping")
 	}
 	font := pages[0].fonts["F1"]
-	if font.ToUnicodeMap[0x42] != 'f' {
-		t.Fatalf("normalized scalar ToUnicode mapping = %#v; want code 42 mapped to f", font.ToUnicodeMap)
+	if len(font.ToUnicodeMap) != 0 {
+		t.Fatalf("PDF construction mutated caller scalar ToUnicode map = %#v; want unchanged empty map", font.ToUnicodeMap)
 	}
 	if got := string(font.ToUnicodeSequences[0x42]); got != "fi" {
-		t.Fatalf("sequence ToUnicode mapping = %q; want fi", got)
+		t.Fatalf("PDF construction changed caller sequence mapping to %q; want fi", got)
 	}
 }
 func TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings(t *testing.T) {
@@ -367,17 +367,17 @@ func TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings(t *testing.T) {
 			t.Errorf("merged ToUnicode CMap is missing mapping %q", mapping)
 		}
 	}
-	for pageIndex, page := range pages {
-		font := page.fonts["F1"]
-		if font.ToUnicodeMap[0x41] != 'A' || font.ToUnicodeMap[0x42] != 'f' {
-			t.Errorf("page %d scalar ToUnicode map = %#v; want A and f", pageIndex+1, font.ToUnicodeMap)
-		}
-		if got := string(font.ToUnicodeSequences[0x41]); got != "A" {
-			t.Errorf("page %d scalar sequence mapping = %q; want A", pageIndex+1, got)
-		}
-		if got := string(font.ToUnicodeSequences[0x42]); got != "fi" {
-			t.Errorf("page %d multi-rune sequence mapping = %q; want fi", pageIndex+1, got)
-		}
+	if got := pages[0].fonts["F1"].ToUnicodeMap; len(got) != 0 {
+		t.Errorf("sequence-only caller scalar map was mutated to %#v; want unchanged empty map", got)
+	}
+	if got := pages[0].fonts["F1"].ToUnicodeSequences; len(got) != 1 || string(got[0x42]) != "fi" {
+		t.Errorf("sequence-only caller mappings were mutated: %#v; want only code 42 => fi", got)
+	}
+	if got := pages[1].fonts["F1"].ToUnicodeMap; len(got) != 1 || got[0x41] != 'A' {
+		t.Errorf("scalar-only caller mappings were mutated: %#v; want only code 41 => A", got)
+	}
+	if got := pages[1].fonts["F1"].ToUnicodeSequences; len(got) != 0 {
+		t.Errorf("scalar-only caller sequence map was mutated to %#v; want unchanged empty map", got)
 	}
 }
 
