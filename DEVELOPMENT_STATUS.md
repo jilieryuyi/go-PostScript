@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5500 repair collision-index build break
+
+- [x] Read `debug.log`: the Increment 5499 checkout succeeded, but Go compilation failed with syntax errors at `render/pdf.go:6829,6848,6864,6932`; no tests executed.
+- [x] Confirmed `debug1.log` through `debug4.log` are absent.
+- [x] Removed the extra brace that prematurely ended PDF resource discovery and normalized the page image-reference append block.
+- [ ] Re-run focused image/soft-mask collision and cross-page sharing tests; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5499 compact PDF resource collision chains
 
 - [x] Read `debug.log`: Increment 5496–5497 digest tests passed (`render 2.065s`, exit 0).
