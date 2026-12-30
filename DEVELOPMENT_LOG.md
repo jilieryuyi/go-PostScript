@@ -1,3 +1,11 @@
+## Increment 5603 — unequal 8-bit ImageType 1 planar EOF row counts
+
+Added a cross-backend EPS ImageType 1 DeviceRGB `/MultipleDataSources true` regression. Its independent procedure-backed red, green, and blue planes return two, one, and three complete 8-bit scanlines respectively, then EOF. Only the first common row should be painted; the remaining rows should be transparent in PNG/SVG, composited over white in JPEG, and represented by zero RGB samples plus zero PDF soft-mask alpha. Exact-revision local validation is pending.
+
+## Increment 5602 — validation result
+
+The latest root `debug.log` confirms both focused render tests passed after pulling the tested source revision: the Increment 5601 test passed in 2.139s and the Increment 5602 all-seven-procedure-mask test passed in 0.164s; both exited 0. The checkout pull itself also exited 0. Increment 5602 is verified.
+
 ## Increment 5602 — 8-bit ImageType 1 per-component partial-row EOF
 
 Added a table-driven cross-backend EPS regression for ImageType 1 DeviceRGB `/MultipleDataSources true`. All seven non-empty masks of procedure-backed component planes are covered; each selected procedure returns the first complete 3-byte scanline plus one byte of the second scanline, then EOF. Remaining component planes are direct strings. The test verifies exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB image samples, and PDF soft-mask alpha. Local validation is pending.
