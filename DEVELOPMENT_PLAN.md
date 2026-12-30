@@ -34350,3 +34350,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Align the fixture with the established Increment 5359 pattern: create the three-element DataSource array first, fetch its first component by index, apply `noaccess` to that aliased composite object, then pass the original array.
 - [ ] Run the focused VM test group and verify both access errors, the short-string range error, operand preservation, and no image-operation side effects.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5641: Separation procedure-backed ImageType 1 interpolation
+
+- [x] Extend the existing Separation ImageType 1 interpolation integration coverage to use a PostScript procedure as `/DataSource`, returning the complete 2x2 sample payload.
+- [x] Verify PNG and JPEG decoded pixels differ between nearest-neighbor and interpolated rendering.
+- [x] Verify SVG preserves the conditional interpolation rendering hint and PDF preserves the conditional `/Interpolate true` image dictionary entry.
+- [ ] Run the focused render regression locally; implementation and documentation are committed, but no local execution result is available in this GitHub-only pass.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationProcedureSourceAcrossBackends$' -count=1 -timeout=120s`.
