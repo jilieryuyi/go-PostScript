@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   4947e5c00..aa1e08aa5  main       -> origin/main
-Updating 4947e5c00..aa1e08aa5
+   f52137834..020903fb9  main       -> origin/main
+Updating f52137834..020903fb9
 Fast-forward
  DEVELOPMENT_LOG.md              |  8 ++++++++
  DEVELOPMENT_PLAN.md             |  8 ++++++++
  DEVELOPMENT_STATUS.md           |  8 ++++++++
- render/pdf.go                   | 12 +++++++++++
- render/pdf_font_sharing_test.go | 44 +++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 80 insertions(+)
+ render/pdf_font_sharing_test.go | 44 -----------------------------------------
+ render/render_test.go           | 29 +++++++++++++++++++++------
+ 5 files changed, 47 insertions(+), 50 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapSequencesSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\render_test.go:17044:6: TestBuildVectorPagesPDFDoesNotMutateCallerFontResources redeclared in this block
-	render\pdf_font_sharing_test.go:717:6: other declaration of TestBuildVectorPagesPDFDoesNotMutateCallerFontResources
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestBuildVectorPagesPDFDoesNotMutateCallerFontResources$' -count=1 -timeout=60s =====
+--- FAIL: TestBuildVectorPagesPDFDoesNotMutateCallerFontResources (0.00s)
+    render_test.go:17134: first PDF build: render: merge PDF font ToUnicode mappings across pages: render: conflicting ToUnicode scalar and sequence for font code 42: render: invalid rendering options
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	11.237s
 FAIL
 
 ===== exit 1 =====
