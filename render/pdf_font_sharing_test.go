@@ -515,14 +515,11 @@ func TestPDFToUnicodeCMapSequencesSplitsFullByteDomainIntoSpecSizedBlocks(t *tes
 	if total != 256 {
 		t.Fatalf("ToUnicode CMap declares %d mappings; want 256", total)
 	}
-	for _, expected := range [][]byte{
-		[]byte("<00> <0041D83DDE00>"),
-		[]byte("<01> <0042D83DDE00>"),
-		[]byte("<FE> <0055D83DDE00>"),
-		[]byte("<FF> <0056D83DDE00>"),
-	} {
+	for code := 0; code < 256; code++ {
+		first := rune('A' + code%26)
+		expected := []byte(fmt.Sprintf("<%02X> <%04XD83DDE00>", code, first))
 		if count := bytes.Count(cmap, expected); count != 1 {
-			t.Errorf("ToUnicode CMap mapping %q occurs %d times; want exactly once", expected, count)
+			t.Errorf("ToUnicode CMap mapping for source code %02X occurs %d times; want exactly once (mapping %q)", code, count, expected)
 		}
 	}
 	if count := bytes.Count(cmap, []byte("beginbfchar")); count != 3 {
