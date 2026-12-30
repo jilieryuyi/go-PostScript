@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5607
+
+- Strengthened the padded 8-bit ImageType 1 planar string regression to decode JPEG output and compare average RGB channels with the expected source pixels using a lossy-compression tolerance.
+- The latest root `debug.log` confirms both focused tests pass on the updated checkout: `TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends` and `TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends` (`render` 2.174s, exit 0).
+- **Status: COMPLETED / VERIFIED.**
+- **Next task:** test trailing padding independently in each planar component.
+
 ## 2026-12-31 — Increment 5606
 
 - Added an EPS ImageType 1 DeviceRGB regression with all three direct string planes containing one trailing byte beyond the packed image payload.
