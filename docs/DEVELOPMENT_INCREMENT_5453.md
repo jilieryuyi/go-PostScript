@@ -26,3 +26,7 @@ Focused command:
 ```bash
 go test ./render -run '^TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends$' -count=1 -timeout=60s
 ```
+
+## Compile blocker discovered during validation
+
+The latest root `debug.log` shows the focused render command failed before executing any test. Go's format checking found two pre-existing malformed `fmt.Sprintf` calls in `render/colorimage_planar_12bit_partial_row_test.go`: each procedure format string has four `%s` directives but only three arguments. Commit `17bc3bc1` supplies the missing fourth `name` argument in both calls. The focused chunky render test must be rerun; no pass is claimed.
