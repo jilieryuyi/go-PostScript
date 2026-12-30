@@ -1294,13 +1294,13 @@ func TestPDFToUnicodeCMapSequencesHandlesEmptyMappings(t *testing.T) {
 	empty := pdfToUnicodeCMapSequences(map[byte][]rune{})
 	nilMapping := pdfToUnicodeCMapSequences(nil)
 
-	if !bytes.Contains(empty, []byte("1 begincodespacerange\\n<00> <FF>\\nendcodespacerange\\n")) {
+	if !bytes.Contains(empty, []byte("1 begincodespacerange\n<00> <FF>\nendcodespacerange\n")) {
 		t.Fatal("empty ToUnicode CMap is missing the complete one-byte codespace")
 	}
 	if bytes.Contains(empty, []byte("beginbfchar")) || bytes.Contains(empty, []byte("endbfchar")) {
 		t.Fatal("empty ToUnicode CMap contains a bfchar block")
 	}
-	if !bytes.HasSuffix(empty, []byte("endcmap\\nCMapName currentdict /CMap defineresource pop\\nend\\nend")) {
+	if !bytes.HasSuffix(empty, []byte("endcmap\nCMapName currentdict /CMap defineresource pop\nend\nend")) {
 		t.Fatal("empty ToUnicode CMap is missing its closing operators")
 	}
 	if !bytes.Equal(empty, nilMapping) {
