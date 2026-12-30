@@ -9705,6 +9705,79 @@ dup /DataSource [<10203040> { greenChunks greenIndex get /greenIndex greenIndex 
 	}
 }
 
+
+func TestImageDictionaryMultipleDataSourcesEightBitEOFDiscardsPartialSecondRow(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`/greenChunks [<10> <2030>] def /greenIndex 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [<10203040> { greenIndex 2 lt { greenChunks greenIndex get /greenIndex greenIndex 1 add def } { <> } ifelse } <50607080>] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute 8-bit planar image with partial second row: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+
+	want := []color.RGBA{
+		{R: 0x10, G: 0x10, B: 0x50, A: 255},
+		{R: 0x20, G: 0x20, B: 0x60, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("surface pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+		for y := 1; y < 2; y++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+				t.Errorf("surface pixel (%d,%d) = %+v; want transparent", x, y, got)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one partial decoded snapshot", operations)
+	}
+	if got := operations[0].Pixels.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+		t.Fatalf("snapshot size = %v; want 2x2", got)
+	}
+	for x, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
+			t.Errorf("snapshot pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+		if got := operations[0].Pixels.RGBAAt(x, 1); got != (color.RGBA{}) {
+			t.Errorf("snapshot pixel (%d,1) = %+v; want transparent", x, got)
+		}
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling(t *testing.T) {
 	tests := []struct {
 		name       string
