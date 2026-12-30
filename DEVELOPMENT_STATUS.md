@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5453 compile blocker correction
+
+- [x] Root `debug.log` shows the focused render test was blocked before execution by Go's format checking: two existing planar test `fmt.Sprintf` calls supplied three arguments for four `%s` directives.
+- [x] Fix both calls in `render/colorimage_planar_12bit_partial_row_test.go` by adding the missing fourth `name` argument.
+- [ ] Re-run the focused render regression after the correction. The new chunky cross-backend test has not yet run; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5453 byte-chunked chunky RGB 12-bit render coverage
 
 - [x] Previous focused VM regression passed according to root `debug.log` (`vm 8.182s`, exit 0).
