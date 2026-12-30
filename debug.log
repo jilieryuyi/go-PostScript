@@ -6,17 +6,35 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   cedc9a1e7..6c2b38104  main       -> origin/main
-Updating cedc9a1e7..6c2b38104
+   591205401..9f90acf7a  main       -> origin/main
+Updating 591205401..9f90acf7a
 Fast-forward
- DEVELOPMENT_LOG.md    | 7 +++++++
- DEVELOPMENT_PLAN.md   | 1 +
- DEVELOPMENT_STATUS.md | 7 +++++++
- 3 files changed, 15 insertions(+)
+ DEVELOPMENT_LOG.md           |  9 ++++++
+ DEVELOPMENT_PLAN.md          | 10 +++++++
+ DEVELOPMENT_STATUS.md        |  8 +++++
+ vm/graphics_operator_test.go | 70 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 97 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.054s
+ok  	github.com/jilieryuyi/go-PostScript/vm	1.570s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s =====
+--- FAIL: TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling (0.00s)
+    --- FAIL: TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling/component_string_is_not_readable (0.00s)
+        graphics_operator_test.go:9439: image with component string is not readable error = vm: runtime error at 1:238 (bytes 237:242): vm: operator image: image dictionary /DataSource must contain three component sources; want vm: invalidaccess
+    --- FAIL: TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling/component_procedure_is_not_executable (0.00s)
+        graphics_operator_test.go:9439: image with component procedure is not executable error = vm: runtime error at 1:240 (bytes 239:244): vm: operator image: image dictionary /DataSource must contain three component sources; want vm: invalidaccess
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	0.055s
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.099s
 
 ===== exit 0 =====
