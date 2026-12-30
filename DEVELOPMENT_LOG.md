@@ -21071,3 +21071,12 @@ The initial inventory note overstated the object package production-file count. 
 - [x] Added `TestPDFImageRenderingDigestSeparatesInterpolationModes` to verify the non-interpolated digest remains unchanged, the interpolated digest differs, and the result is deterministic.
 - [ ] Run the new focused regression locally; this test has not yet been executed.
 - **Next focused command:** `go test ./render -run '^TestPDFImageRenderingDigestSeparatesInterpolationModes$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5485 multi-page PDF interpolation integration coverage
+
+- Read the latest root `debug.log` at main HEAD `2c09ce0b982a24cc74864663e06d1c2fd5678855`. It contains only `TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks`, which passed (`render 0.088s`, exit 0); it does not contain the requested interpolation digest test.
+- Inspected the multi-page PDF image-object collector: `Interpolate` is included in the image digest bucket and in collision-safe resource equality.
+- Added `TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects`: two identical interpolated images across pages must share one XObject, while an otherwise identical nearest-neighbor image remains separate. The test also checks the serialized image-object and `/Interpolate true` counts.
+- Test and documentation changes are committed to `main`; local runtime validation remains pending.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
