@@ -8671,3 +8671,34 @@ func TestMixedPaintOperationSequenceSurvivesResetAndAccessorReads(t *testing.T) 
 	assertSequence("after reset", []uint64{4}, []uint64{5}, []uint64{6})
 }
 
+
+
+func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
+	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
+	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
+	pixels.SetRGBA(1, 0, color.RGBA{G: 255, A: 255})
+	pixels.SetRGBA(0, 1, color.RGBA{B: 255, A: 255})
+	pixels.SetRGBA(1, 1, color.RGBA{R: 255, G: 255, B: 255, A: 255})
+
+	tests := []struct {
+		name string
+		x, y float64
+		want color.RGBA
+	}{
+		{name: "top-left edge clamp", x: 0, y: 0, want: color.RGBA{R: 255, A: 255}},
+		{name: "top-right edge clamp", x: 2, y: 0, want: color.RGBA{G: 255, A: 255}},
+		{name: "bottom-left edge clamp", x: 0, y: 2, want: color.RGBA{B: 255, A: 255}},
+		{name: "bottom-right edge clamp", x: 2, y: 2, want: color.RGBA{R: 255, G: 255, B: 255, A: 255}},
+		{name: "top edge midpoint", x: 1, y: 0.5, want: color.RGBA{R: 128, G: 128, A: 255}},
+		{name: "left edge midpoint", x: 0.5, y: 1, want: color.RGBA{R: 128, B: 128, A: 255}},
+		{name: "four sample center", x: 1, y: 1, want: color.RGBA{R: 128, G: 128, B: 128, A: 255}},
+		{name: "bottom edge midpoint", x: 1, y: 1.5, want: color.RGBA{R: 128, G: 128, B: 255, A: 255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := interpolateImageSample(pixels, test.x, test.y); got != test.want {
+				t.Fatalf("interpolateImageSample(%v, %v) = %+v, want %+v", test.x, test.y, got, test.want)
+			}
+		})
+	}
+}
