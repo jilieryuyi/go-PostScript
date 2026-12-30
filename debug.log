@@ -6,25 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   80881512e..2fa7d00d9  main       -> origin/main
-Updating 80881512e..2fa7d00d9
+   8ebac9dc3..8a5564ad0  main       -> origin/main
+Updating 8ebac9dc3..8a5564ad0
 Fast-forward
- DEVELOPMENT_LOG.md           | 14 ++++++++++
- DEVELOPMENT_PLAN.md          | 32 ++++++++++++++++++++++
- DEVELOPMENT_STATUS.md        | 12 +++++++++
- graphics/state.go            | 10 +++----
- vm/graphics_operator_test.go | 64 ++++++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 127 insertions(+), 5 deletions(-)
+ DEVELOPMENT_LOG.md           | 11 +++++++
+ DEVELOPMENT_PLAN.md          |  7 ++++
+ DEVELOPMENT_STATUS.md        |  9 ++++++
+ render/devicen_image_test.go | 76 ++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 103 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	1.420s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.064s
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.891s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.253s
 
 ===== exit 0 =====
