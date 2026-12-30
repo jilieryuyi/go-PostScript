@@ -21120,3 +21120,12 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions`, an end-to-end serializer regression using identical alpha bytes with transposed image dimensions. It asserts two color-image objects plus two distinct soft-mask objects.
 - Test-only change committed as `7bd291c45f75d4b5f44142cdf68fd4903593d522`; runtime validation is pending.
 - **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+
+## Increment 5491 — direct soft-mask lookup regression coverage
+
+- Re-read root `debug.log`: the cross-page equal-alpha reuse test passed (`render 2.248s`, exit 0); the new geometry-isolation and interpolation regressions were not run.
+- Added direct tests for both soft-mask lookup implementations, asserting that equal alpha bytes are only reused when width and height also match, that changed alpha bytes are rejected, and that canceled contexts abort lookup.
+- Committed test-only coverage as `5fba33921edc47e7ac67e148498dcaef43bec9ff`; no production code changed. Local runtime validation remains pending.
+- **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
