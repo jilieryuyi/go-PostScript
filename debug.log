@@ -6,22 +6,27 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   68802d81a..bfada210b  main       -> origin/main
-Updating 68802d81a..bfada210b
+   931da1168..e3b8ad613  main       -> origin/main
+Updating 931da1168..e3b8ad613
 Fast-forward
- DEVELOPMENT_INCREMENT_5656.md             | 24 ++++++++++++++++++++++++
- render/devicen_image_local_lowbit_test.go |  3 ++-
- 2 files changed, 26 insertions(+), 1 deletion(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5656.md
+ DEVELOPMENT_INCREMENT_5656.md                    |   4 +-
+ render/devicen_image_local_lowbit_stream_test.go | 102 +++++++++++++++++++++++
+ 2 files changed, 104 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.194s
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\devicen_image_local_lowbit_stream_test.go:176:27: undefined: fmt
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.185s
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\devicen_image_local_lowbit_stream_test.go:176:27: undefined: fmt
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
