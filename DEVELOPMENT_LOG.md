@@ -21856,3 +21856,10 @@ The latest root `debug.log` shows both Increment 5586 DataSource negative cases 
 The latest root `debug.log` confirms the corrected ImageType 1 validation fixture passes: `TestImageDictionaryValidatesDecodeAndInterpolate` completed successfully (`vm 1.485s`, exit 0). This verifies the Decode, Interpolate, invalid DataSource type, and undersized string cases on the corrected revision. Increment 5588 adds a stack-invariant assertion to each negative case: after the expected validation error, the original image dictionary must remain as the sole operand, and no image operation may have been recorded. This is test-only coverage; local execution is pending.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5588 verified; Increment 5589 DataSource access checks
+
+The latest root `debug.log` confirms Increment 5588 passes: `TestImageDictionaryValidatesDecodeAndInterpolate` completed in 1.397s with exit 0. The malformed dictionary cases preserve the original dictionary operand and do not record image operations. Increment 5589 extends the DataSource negative cases to access-control failures: a string lacking read access and a procedure lacking execute access must both return `invalidaccess`. Each case also inherits the operand-preservation assertion. Test-only change; local execution is pending.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
