@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5595
+
+- Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
+- Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
+- New regression is committed below but awaits local execution.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
