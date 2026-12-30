@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d6b999092..2c0eb1a49  main       -> origin/main
-Updating d6b999092..2c0eb1a49
+   8deaacbf2..f3994bc53  main       -> origin/main
+Updating 8deaacbf2..f3994bc53
 Fast-forward
  DEVELOPMENT_PLAN.md                |  8 ++++++++
  DEVELOPMENT_STATUS.md              |  7 +++++++
- docs/DEVELOPMENT_INCREMENT_5378.md | 19 +++++++++++++++++++
- 3 files changed, 34 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5378.md
+ docs/DEVELOPMENT_INCREMENT_5379.md | 15 +++++++++++++++
+ 3 files changed, 30 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5379.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.885s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.314s
 
 ===== exit 0 =====
