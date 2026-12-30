@@ -22101,3 +22101,14 @@ The prior test fixture used `roll`, which is outside the VM's deliberately restr
 Post-fix local validation has not yet been supplied.
 
 **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5644: enforce TintTransform execute access
+
+The latest root `debug.log` confirms the Increment 5643 fix: both direct-string and procedure-backed Separation ImageType 1 interpolation tests pass across PNG, JPEG, SVG, and PDF (`render 2.326s`, exit 0).
+
+A follow-up validation review found that ImageType 1 accepted a Separation or DeviceN TintTransform procedure without checking its execute access, unlike the DataSource procedure path. Added execute-access checks for both explicit color-space forms and return the PostScript `invalidaccess` category before scheduling or drawing. Added a VM regression for a `noaccess` Separation TintTransform; it also checks preservation of the original image dictionary operand and absence of image-operation side effects.
+
+The new focused VM regression has not yet been run locally.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
