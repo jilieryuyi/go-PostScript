@@ -8704,6 +8704,37 @@ func TestDrawImageInterpolationRespectsTranslatedCTM(t *testing.T) {
 	}
 }
 
+func TestDrawImageInterpolationRespectsReflectedCTM(t *testing.T) {
+	surface, err := raster.NewSurface(5, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Reflect the user-space x axis while translating the image into the
+	// visible surface. Image samples must be interpolated in source space,
+	// not in the reflected device-space direction.
+	if err := state.SetCTM(Matrix{A: -1, D: 1, TX: 4}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, Matrix{A: 0.5, D: 1}, []byte{0, 255}, nil, true); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []uint8{255, 191, 64, 0}
+	for x, expected := range want {
+		got := surface.RGBA().RGBAAt(x, 0)
+		if got.R != expected || got.A != 255 {
+			t.Errorf("reflected interpolated pixel %d = %+v, want gray=%d alpha=255", x, got, expected)
+		}
+	}
+	if got := surface.RGBA().RGBAAt(4, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel outside reflected image = %+v, want transparent", got)
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
