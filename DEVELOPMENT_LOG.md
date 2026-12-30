@@ -22159,3 +22159,13 @@ Inspection of the VM object model showed the missing representation: a dictionar
 The follow-up is committed; the focused VM tests have not yet been run against it.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5647: explicitly load TintTransform fixture values
+
+The latest root `debug.log` executed the four focused TintTransform access cases against checkout `b4b4fde`; all four failed with `TintTransform must be a procedure`. Source tracing identified a test fixture issue: the explicit ColorSpace array contained the executable name `restrictedTint` instead of the actual restricted procedure object. The VM's literal array construction path did not resolve that name into the expected procedure value.
+
+Reworked the four Separation/DeviceN noaccess/executeonly fixtures to create the ColorSpace array with `4 array` and `put`, storing `/restrictedTint load` in slot 3. This isolates the permission behavior under test and avoids changing production parsing based on an invalid fixture.
+
+The test-only correction is committed; local validation against this commit is pending.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
