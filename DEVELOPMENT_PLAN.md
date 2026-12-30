@@ -5,14 +5,22 @@
 - **Next:** verify mixed scalar and multi-rune ToUnicode mappings accumulated into one font resource across pages.
 - **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s`.
 
-## 2026-12-30 — Increment 5508 preserve mixed scalar and sequence ToUnicode mappings
+## 2026-12-30 — Increment 5508 verify mixed scalar and sequence ToUnicode mappings
 
-- [x] Identified a merge edge case: when the same font resource accumulates scalar mappings on one page and multi-rune mappings on another, choosing sequence-CMap serialization can omit scalar-only codes and leave the scalar/sequence maps with inconsistent key sets.
-- [x] Normalize merged mappings so every scalar entry becomes a one-rune sequence whenever any multi-rune sequence exists; validate scalar prefixes agree.
-- [x] Add a focused multi-page PDF regression requiring both the scalar A mapping and the multi-rune fi mapping to survive in the shared CMap and page resources.
-- [ ] Run the focused regression locally; no pass is claimed.
-- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s`.
-- **Scope:** production merge normalization and a focused regression.
+- [x] Read the latest root `debug.log`: `TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings` passed (`render 0.091s`, exit 0).
+- [x] Confirmed both scalar `A` and multi-rune `fi` mappings survive in the merged CMap and in each page's font resource.
+- [x] The preceding cross-page distinct custom-Encoding regression also passed (`render 2.623s`, exit 0).
+- **Next:** verify conflicting scalar and sequence mappings are rejected without mutating caller-owned page resources.
+
+## 2026-12-30 — Increment 5509 reject conflicting cross-page PDF Unicode mappings
+
+- [x] Added a regression where one page maps byte `0x42` to `g` while another maps it to the sequence `fi`.
+- [x] Assert that the PDF builder returns `ErrInvalidOptions` rather than silently selecting one interpretation.
+- [x] Assert that the failed build leaves both caller-owned page mappings unchanged.
+- [ ] Run the focused conflict regression locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s`.
+- **Scope:** regression-only; production merge validation is unchanged.
+
 
 ## 2026-12-30 — Increment 5507 preserve distinct custom encodings across PDF pages
 
