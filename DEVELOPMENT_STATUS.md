@@ -1,3 +1,10 @@
+## Increment 5535 — keep multi-scalar mappings isolated by font encoding
+
+- [x] Read the latest repository-root `debug.log`: the log pulled Increment 5534 but ran only Increment 5533's earlier scalar CMap regression (`render` 2.316s, exit 0); the new cross-page full-domain multi-scalar regression remains unverified.
+- [x] Extend the distinct-custom-encoding regression to use BMP-plus-supplementary ToUnicode sequences, proving same-base-font resources with different serialized encodings retain distinct CMap objects and distinct source-byte destinations.
+- [ ] Run the focused distinct-encoding multi-scalar regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages$' -count=1 -timeout=60s`.
+
 ## Increment 5534 — merge full-domain multi-scalar ToUnicode maps across pages
 
 - [x] Read the latest repository-root `debug.log`: Increment 5533's all-256-code exact-once CMap serializer regression passed (`render` 2.165s, exit 0).
