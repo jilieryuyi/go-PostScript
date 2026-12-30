@@ -32902,3 +32902,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Check PNG/SVG pixels and transparency, JPEG white compositing, and PDF RGB/soft-mask samples for all six combinations.
 - [ ] Run focused tests for the new EOF matrix and the existing mixed-source complete-image regression.
 - **Next:** `go test ./render -run '^(TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## Increment — strengthen planar 12-bit procedure row-alignment assertions
+
+- [x] Verify the user's focused procedure-source row-alignment regression passed on the pulled checkout (vm 1.156s, exit 0).
+- [x] Extend its assertions to cover image-operation snapshot pixels and complete operand/interpreter/context execution-stack restoration, in addition to raster pixels.
+- [ ] Validate the strengthened regression locally.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment$' -count=1 -timeout=60s`.

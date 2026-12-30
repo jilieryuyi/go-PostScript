@@ -1528,3 +1528,12 @@
 - [x] Assert PNG/SVG transparency, JPEG white compositing, and PDF RGB/soft-mask samples.
 - [ ] Run the new mixed-source EOF matrix and the existing mixed-source complete-image test.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends|TestRenderEPSPlanarColorImage12BitMixedStringAndProcedureSourcesAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — planar 12-bit procedure row-alignment VM regression strengthened
+
+- [x] Read the root `debug.log`: the local checkout pulled through `e17ecfd7779be4b8c72831ef7db0ee0ffd03d3e9`; the focused `TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment` command passed (`vm 1.156s`, exit 0).
+- [x] Confirm the existing regression splits every 12-bit component plane into one-byte procedure chunks, independently crossing packed-sample and row boundaries.
+- [x] Strengthen the same focused test to compare image-operation snapshot pixels against the raster surface expectations and verify operand, interpreter-execution, and context-execution stack restoration.
+- [ ] Run the strengthened focused VM regression on the local checkout.
+- **Next focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment$' -count=1 -timeout=60s`.

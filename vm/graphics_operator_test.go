@@ -2222,8 +2222,21 @@ func TestColorImageOperatorPlanar12BitProcedureSourcesPreserveRowAlignment(t *te
 	if context.OperandStack.Len() != 0 {
 		t.Fatalf("operand stack depth = %d; want 0", context.OperandStack.Len())
 	}
-	if operations := state.ImageOperations(); len(operations) != 1 {
+	if got := interpreter.ExecutionStack.Len(); got != 0 {
+		t.Fatalf("interpreter execution stack depth = %d; want 0", got)
+	}
+	if context.ExecutionStack != nil {
+		t.Fatalf("context execution stack = %p; want restored nil entry stack", context.ExecutionStack)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
 		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	for i, expected := range want {
+		x, y := i%2, i/2
+		if got := operations[0].Pixels.RGBAAt(x, y); got != expected {
+			t.Errorf("image snapshot pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+		}
 	}
 }
 
