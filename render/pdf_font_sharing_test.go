@@ -13,7 +13,7 @@ func TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs(t *tes
 	cmap := []byte("begincmap\n/CIDInit /ProcSet findresource begin\nendcmap\n")
 	pages := []pdfVectorPage{
 		{
-			content: []byte("/F1 12 Tf"),
+			content: []byte("BT /F1 12 Tf ET"),
 			fonts: map[string]pdfFontResource{
 				"F1": {
 					BaseFont: "Helvetica",
@@ -24,7 +24,7 @@ func TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs(t *tes
 			},
 		},
 		{
-			content: []byte("/F2 12 Tf"),
+			content: []byte("BT /F2 12 Tf ET"),
 			fonts: map[string]pdfFontResource{
 				"F2": {
 					BaseFont: "Courier",
