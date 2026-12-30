@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5660 verified; Increment 5661 added
+
+- [x] Read the latest root `debug.log`; Increment 5660 focused cross-backend EOF test passed (`render 2.496s`, exit 0).
+- [x] Confirmed row-boundary EOF preserves the two completed rows and leaves the final row transparent.
+- [x] Extend row-boundary EOF coverage to 1-, 2-, 4-, 8-, and 12-bit DeviceN packed samples; tests remain colocated in `render/devicen_image_local_lowbit_eof_test.go`.
+- [ ] Run the expanded focused test on the current `main` revision.
+- **Status:** Increment 5660 VERIFIED; Increment 5661 TEST ADDED / LOCAL VALIDATION PENDING.
+- **Next:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5659 verified; Increment 5660 added
 
 - Latest root `debug.log` confirms both focused tests passed: Increment 5657 chunked rows (`2.110s`) and the expanded Increment 5659 partial-row EOF matrix (`0.204s`), exit 0.
