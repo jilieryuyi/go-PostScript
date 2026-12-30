@@ -22075,3 +22075,15 @@ The latest `debug.log` shows the corrected Increment 5591 test group still fails
 Repository history contains a proven fixture pattern (Increment 5359): build the complete three-entry DataSource array first, retrieve the target composite with `get`, apply `noaccess` to that alias, and then pass the original array. Updated both access cases to use that pattern. The VM regression remains pending local verification.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
+
+
+## 2026-12-31 — Increment 5642: accept active Separation color-space arrays in ImageType 1
+
+The latest root `debug.log` was read before this change. Both Separation interpolation integration tests failed because ImageType 1 rejected the explicit four-element `/ColorSpace [/Separation ...]` array as an unsupported color-space array. The same unsupported-array error occurred before raster decoding for both direct string and procedure-backed sources.
+
+Updated `operatorImageDictionary` to recognize an explicit Separation array only when its colorant, alternate device space, and restricted TintTransform instruction sequence match the currently selected Separation descriptor. The descriptor's tint callback is adapted to the existing one-component DeviceN image conversion path, allowing the established Decode, interpolation, data-source continuation, and four-backend image handling to be reused without changing active graphics state. A mismatched or unselected Separation descriptor is rejected.
+
+This is a production VM fix. The two existing focused render regressions now cover direct-string and procedure-backed Separation interpolation through PNG, JPEG, SVG, and PDF, but the post-fix local run has not yet been supplied.
+
+**Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
