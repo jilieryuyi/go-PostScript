@@ -200,3 +200,105 @@ func TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts(t *testi
 		t.Errorf("painted pixels after unequal plane EOF = %d; want exactly one common complete row (2 pixels)", painted)
 	}
 }
+
+// TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent
+// verifies that each independently supplied color plane can be the shortest
+// source and that only rows common to all three planes are painted.
+func TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent(t *testing.T) {
+	procedure := func(counter, data string) string {
+		return "/" + counter + " 0 def {" +
+			counter + " 0 eq { /" + counter + " 1 def <" + data + "> } { () } ifelse }"
+	}
+	cases := []struct {
+		name string
+		source string
+		want color.RGBA
+	}{
+		{
+			name: "red plane ends first",
+			source: "2 3 12 [1 0 0 1 0 0] " +
+				procedure("redRows", "000000") + " " +
+				procedure("greenRows", "ffffffffffffffffff") + " " +
+				procedure("blueRows", "ffffffffffffffffff") + " true 3 colorimage",
+			want: color.RGBA{G: 255, B: 255, A: 255},
+		},
+		{
+			name: "green plane ends first",
+			source: "2 3 12 [1 0 0 1 0 0] " +
+				procedure("redRows", "ffffffffffffffffff") + " " +
+				procedure("greenRows", "000000") + " " +
+				procedure("blueRows", "ffffffffffffffffff") + " true 3 colorimage",
+			want: color.RGBA{R: 255, B: 255, A: 255},
+		},
+		{
+			name: "blue plane ends first",
+			source: "2 3 12 [1 0 0 1 0 0] " +
+				procedure("redRows", "ffffffffffffffffff") + " " +
+				procedure("greenRows", "ffffffffffffffffff") + " " +
+				procedure("blueRows", "000000") + " true 3 colorimage",
+			want: color.RGBA{R: 255, G: 255, A: 255},
+		},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			parsed, err := parser.ParseSource([]byte(tc.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			surface, err := raster.NewSurface(2, 3)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := graphics.NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(32, 16, 256)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.AttachGraphicsState(state); err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := interpreter.Execute(program); err != nil {
+				t.Fatalf("execute planar 12-bit image with %s: %v", tc.name, err)
+			}
+			if got := context.OperandStack.Len(); got != 0 {
+				t.Fatalf("operand stack after %s = %d; want 0", tc.name, got)
+			}
+			if got := interpreter.ExecutionStack.Len(); got != 0 {
+				t.Fatalf("interpreter execution stack after %s = %d; want 0", tc.name, got)
+			}
+			if context.ExecutionStack != nil {
+				t.Fatalf("context execution stack after %s = %p; want restored nil entry stack", tc.name, context.ExecutionStack)
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations after %s = %d; want 1", tc.name, len(operations))
+			}
+			for y := 0; y < 3; y++ {
+				for x := 0; x < 2; x++ {
+					want := color.RGBA{}
+					if y == 0 {
+						want = tc.want
+					}
+					if got := operations[0].Pixels.RGBAAt(x, y); got != want {
+						t.Errorf("snapshot pixel (%d,%d) after %s = %+v; want %+v", x, y, tc.name, got, want)
+					}
+					if got := surface.RGBA().RGBAAt(x, y); got != want {
+						t.Errorf("surface pixel (%d,%d) after %s = %+v; want %+v", x, y, tc.name, got, want)
+					}
+				}
+			}
+		})
+	}
+}
