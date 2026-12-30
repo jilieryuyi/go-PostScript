@@ -975,13 +975,13 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 	}
 	// A procedure-backed ImageType 1 source may change the current color
 	// space while it is being consumed. The image's DeviceN descriptor was
-	// captured when the image operator was invoked, so it—not the mutable
-	// current graphics-state suppression flag—determines whether these
-	// samples represent an all-None image.
-	if s.separationNoOutput {
-		if deviceN == nil {
+	// captured when the image operator was invoked, so determine suppression
+	// from that descriptor rather than the mutable graphics-state flag.
+	if deviceN == nil {
+		if s.separationNoOutput {
 			return nil
 		}
+	} else {
 		allNone := true
 		for _, colorant := range deviceN.Colorants {
 			if colorant != "None" {
