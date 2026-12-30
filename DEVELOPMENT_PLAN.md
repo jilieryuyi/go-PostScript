@@ -34431,3 +34431,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Preserve access semantics by checking procedure identity before snapshotting the array body through `ExecutableValues`.
 - [ ] Rerun the focused Separation/DeviceN access group against latest main.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5647 fixture correction
+
+- [x] Read debug.log for the latest checkout (`b4b4fde`); the four TintTransform tests still fail before a meaningful access-control assertion.
+- [x] Trace fixture values and find that the explicit ColorSpace array stored the executable name `restrictedTint`, not its loaded procedure object.
+- [x] Rebuild Separation and DeviceN ColorSpace arrays with `4 array`/`put` and store `/restrictedTint load` at the TintTransform slot.
+- [ ] Rerun the focused VM access group against latest main before further production changes.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
