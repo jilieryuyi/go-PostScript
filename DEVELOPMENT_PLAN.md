@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5496 allocation-free PDF interpolation digest
+
+- [x] Preserve the exact interpolation-aware digest encoding while replacing streaming SHA-256 construction with a fixed-size 33-byte payload and `sha256.Sum256`.
+- [x] Keep nearest-neighbor resources on the unchanged base-digest path.
+- [ ] Run the focused digest regression locally; it has not been executed in this environment.
+- **Implementation:** `render/pdf.go`, `pdfImageRenderingDigest`.
+- **Validation evidence:** the latest supplied `debug.log` passes the four Increment 5492 regressions (2.384s, exit 0), but does not cover the Increment 5493–5495 additions or this implementation change.
+- **Next:** verify the focused digest test, then return to PDF image/soft-mask object identity across real PostScript page collection and serialization.
+
 ## 2026-12-30 — Increment 5495 alpha identity across interpolation variants
 
 - Re-read the root `debug.log`: the checkout advanced to Increment 5494, but the recorded test output still runs only the four Increment 5492 regressions. It does not execute either the Increment 5493 end-to-end interpolation test or the Increment 5494 soft-mask/interpolation test; both remain unverified.
