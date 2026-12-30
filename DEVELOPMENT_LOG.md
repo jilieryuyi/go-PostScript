@@ -21872,3 +21872,10 @@ The latest root `debug.log` confirms Increment 5589 passes: `TestImageDictionary
 The next focused task is to close the pending integration check for explicit ImageType 1 DeviceN color space with packed 12-bit string input across PNG, JPEG, embedded SVG PNG, and PDF. The existing regression asserts exact PNG/SVG pixels and PDF RGB bytes, plus a lossy-tolerant JPEG pixel.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5590 validation log review
+
+The latest root `debug.log` was checked against the current main revision. It shows a successful pull through `b383bd6ebb3230d5d9a5467392db65f22376cad3`, followed by `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s` passing in 0.053s. This reconfirms the ImageType 1 VM validation regression, but it is not the pending four-backend DeviceN render test. No render integration pass is claimed.
+
+**Required next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
