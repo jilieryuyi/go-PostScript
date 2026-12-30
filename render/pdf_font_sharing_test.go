@@ -1144,3 +1144,91 @@ func TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap(t *testing
 		}
 	}
 }
+
+// TestPDFVectorPageAliasesRejectConflictingUnicodeMappings verifies that
+// equivalent same-page font aliases cannot silently assign different Unicode
+// destinations to the same source byte.
+func TestPDFVectorPageAliasesRejectConflictingUnicodeMappings(t *testing.T) {
+	tests := []struct {
+		name  string
+		first pdfFontResource
+		second pdfFontResource
+	}{
+		{
+			name: "scalar",
+			first: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x41: 'A'},
+			},
+			second: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x41: 'B'},
+			},
+		},
+		{
+			name: "sequence",
+			first: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x42: 'f'},
+				ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'i'}},
+			},
+			second: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x42: 'f'},
+				ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'l'}},
+			},
+		},
+		{
+			name: "scalar and sequence",
+			first: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x43: 'g'},
+			},
+			second: pdfFontResource{
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x43: 'f'},
+				ToUnicodeSequences: map[byte][]rune{0x43: {'f', 'i'}},
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			pages := []pdfVectorPage{{
+				fonts: map[string]pdfFontResource{
+					"F1": test.first,
+					"F2": test.second,
+				},
+			}}
+
+			output, err := buildVectorPagesPDF(pages, 100, 100)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("build PDF with conflicting same-page aliases error = %v; want ErrInvalidOptions", err)
+			}
+			if output != nil {
+				t.Fatalf("failed build returned %d bytes; want nil output", len(output))
+			}
+			for name, want := range map[string]pdfFontResource{"F1": test.first, "F2": test.second} {
+				got := pages[0].fonts[name]
+				for code, value := range want.ToUnicodeMap {
+					if got.ToUnicodeMap[code] != value {
+						t.Errorf("%s scalar mapping %02X = %U; want %U", name, code, got.ToUnicodeMap[code], value)
+					}
+				}
+				for code, value := range want.ToUnicodeSequences {
+					sequence := got.ToUnicodeSequences[code]
+					if len(sequence) != len(value) {
+						t.Errorf("%s sequence mapping %02X = %v; want %v", name, code, sequence, value)
+						continue
+					}
+					for index := range value {
+						if sequence[index] != value[index] {
+							t.Errorf("%s sequence mapping %02X = %v; want %v", name, code, sequence, value)
+							break
+						}
+					}
+				}
+			}
+		})
+	}
+}
