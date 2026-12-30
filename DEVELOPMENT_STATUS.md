@@ -1771,3 +1771,12 @@
 - Latest local log reports a `fmt.Sprintf` format/type mismatch in the low-bit DeviceN test fixture, before tests execute.
 - Corrected the missing image width/height format arguments in commit `cfb4944075c928c60f2cb59a4ac04c603e187e44`.
 - Await a fresh run of the four focused tests; no `/None` decode or PDF soft-mask pass is claimed.
+
+
+## 2026-12-30 — Increment 5480
+
+- [x] Read the latest `debug.log`: both packed DeviceN `/None` truncation tests completed without reported failures; both PDF soft-mask tests exposed the same test-only xref offset bug.
+- [x] Corrected both xref readers to skip the `xref\\n` keyword and subsection header before reading fixed-width entries. Production code unchanged.
+- [x] Committed as `335266eaa39ad91d8e0b73283f44d5a380510ec7`.
+- [ ] Await rerun of the four focused tests; PDF object-graph and cross-page soft-mask behavior remain unverified.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
