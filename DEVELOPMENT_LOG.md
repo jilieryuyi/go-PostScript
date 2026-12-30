@@ -1,6 +1,6 @@
-## Increment 5605 — each 8-bit ImageType 1 string component as the shortest source
+## Increment 5605 — initial validation failure and fixture correction
 
-Added three cross-backend EPS ImageType 1 DeviceRGB subtests. Red, green, and blue each take a turn as the shortest direct string source, containing exactly one complete scanline. The other two component planes are procedure-backed and deliver the full image in irregularly sized chunks, including boundaries inside scanlines. The test checks exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB samples, and PDF soft-mask alpha. Local validation is pending.
+The latest root `debug.log` pulled the Increment 5605 test file and ran its focused command, but compilation failed before tests ran. The Go format checker reported that the procedure-source `fmt.Sprintf` call had four `%s` verbs but only three arguments. Added the missing fourth component name in commit `88d7395f`. The corrected test still requires a fresh local run; the failed run is not treated as validation.
 
 ## Increment 5604 — validation result
 
