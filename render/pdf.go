@@ -6447,6 +6447,83 @@ func writePDFStreamObject(output pdfOutputWriter, offsets []int, number int, dic
 	return pdfOutputWriteError(output)
 }
 
+// mergePDFPageFontUnicodeMappingsContext unions glyph mappings for the same
+// serialized font across pages before font/CMap object identity is decided.
+// Each page records only the glyphs painted on that page; serializing those
+// partial maps independently would prevent an otherwise identical font from
+// being shared by the document.
+func mergePDFPageFontUnicodeMappingsContext(ctx context.Context, pages []pdfVectorPage) error {
+	type mappings struct {
+		unicode map[byte]rune
+		sequences map[byte][]rune
+	}
+	merged := make(map[string]*mappings)
+	for pageIndex := range pages {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil { return err }
+		}
+		for name, font := range pages[pageIndex].fonts {
+			if font.EncodingSet && graphics.IsStandardEncoding(font.Encoding) {
+				font.EncodingSet = false
+			}
+			key := pdfFontResourceSerializationKey(font)
+			if len(font.ToUnicodeMap) == 0 && len(font.ToUnicodeSequences) == 0 {
+				continue
+			}
+			entry := merged[key]
+			if entry == nil {
+				entry = &mappings{
+					unicode: make(map[byte]rune, len(font.ToUnicodeMap)),
+					sequences: make(map[byte][]rune, len(font.ToUnicodeSequences)),
+				}
+				merged[key] = entry
+			}
+			for code, value := range font.ToUnicodeMap {
+				if existing, ok := entry.unicode[code]; ok && existing != value {
+					return fmt.Errorf("render: conflicting ToUnicode mapping for font %s code %02X: %w", font.BaseFont, code, ErrInvalidOptions)
+				}
+				entry.unicode[code] = value
+			}
+			for code, value := range font.ToUnicodeSequences {
+				if existing, ok := entry.sequences[code]; ok {
+					if len(existing) != len(value) {
+						return fmt.Errorf("render: conflicting ToUnicode sequence for font %s code %02X: %w", font.BaseFont, code, ErrInvalidOptions)
+					}
+					for index := range existing {
+						if existing[index] != value[index] {
+							return fmt.Errorf("render: conflicting ToUnicode sequence for font %s code %02X: %w", font.BaseFont, code, ErrInvalidOptions)
+						}
+					}
+				}
+				entry.sequences[code] = append([]rune(nil), value...)
+			}
+		}
+	}
+	for pageIndex := range pages {
+		if ctx != nil {
+			if err := ctx.Err(); err != nil { return err }
+		}
+		for name, font := range pages[pageIndex].fonts {
+			key := pdfFontResourceSerializationKey(font)
+			entry := merged[key]
+			if entry == nil {
+				continue
+			}
+			font.ToUnicodeMap = make(map[byte]rune, len(entry.unicode))
+			for code, value := range entry.unicode { font.ToUnicodeMap[code] = value }
+			font.ToUnicodeSequences = make(map[byte][]rune, len(entry.sequences))
+			for code, value := range entry.sequences { font.ToUnicodeSequences[code] = append([]rune(nil), value...) }
+			if len(entry.sequences) > 0 {
+				font.ToUnicode = pdfToUnicodeCMapSequences(font.ToUnicodeSequences)
+			} else if len(entry.unicode) > 0 {
+				font.ToUnicode = pdfToUnicodeCMap(font.ToUnicodeMap)
+			}
+			pages[pageIndex].fonts[name] = font
+		}
+	}
+	return nil
+}
+
 func buildVectorPagesPDF(pages []pdfVectorPage, width, height float64) ([]byte, error) {
 	return buildVectorPagesPDFContext(nil, pages, width, height)
 }
@@ -6527,6 +6604,9 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 		}
 		imageResourceCount += pageImageCount
 		fontReferenceCount += pageFontCount
+	}
+	if err := mergePDFPageFontUnicodeMappingsContext(ctx, pages); err != nil {
+		return nil, fmt.Errorf("render: merge PDF font ToUnicode mappings across pages: %w", err)
 	}
 	resources := make([]pdfVectorPageResources, len(pages))
 	nextObject := 3 + 2*len(pages)
