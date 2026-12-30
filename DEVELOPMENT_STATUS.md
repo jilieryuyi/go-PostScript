@@ -3981,3 +3981,11 @@
 - [x] Merge glyph-name-derived Unicode mappings by serialized font identity before PDF font/CMap object discovery. Preserve page-local resource names and reject conflicting mappings for the same encoded byte.
 - [ ] Run the focused interpreter-level regression group after this production fix; no pass is claimed.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
+
+## Increment 5506 — fix focused build failure in page mapping merge
+
+- [x] Read the latest root `debug.log`: the focused three-test command did not reach test execution because `render/pdf.go:6465` declared an unused page-font name.
+- [x] Remove the unused range variable in the first mapping-collection pass; the second pass retains the page-local name where it is required for map assignment.
+- [ ] Re-run the same focused integration test group; runtime validation remains pending.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
