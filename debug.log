@@ -5,15 +5,19 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   b400687fc..15056831e  main       -> origin/main
+Updating b400687fc..15056831e
+Fast-forward
+ DEVELOPMENT_LOG.md              | 9 +++++++++
+ DEVELOPMENT_PLAN.md             | 7 +++++++
+ DEVELOPMENT_STATUS.md           | 7 +++++++
+ render/pdf_font_sharing_test.go | 4 ++--
+ 4 files changed, 25 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs$' -count=1 -timeout=60s =====
---- FAIL: TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs (0.00s)
-    pdf_font_sharing_test.go:41: build multi-page PDF: render: invalid PDF resource object type: PDF resource validation stage "page 3 content stream validation": page 3 content stream has unbalanced graphics-state or text-object operators: render: invalid rendering options
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.094s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.519s
 
-===== exit 1 =====
+===== exit 0 =====
