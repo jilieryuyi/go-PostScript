@@ -1,3 +1,7 @@
+## Increment 5610 — 12-bit planar scanline padding bits
+
+Added an odd-width 3×2 ImageType 1 DeviceRGB fixture. Each 12-bit component row occupies five bytes, leaving four unused low-order bits; the regression deliberately sets those bits in every row of all three planes. PNG/SVG pixels, JPEG decoded RGB averages, and PDF RGB image samples are checked against the original samples. Local validation is pending.
+
 ## Increment 5609 — 12-bit planar direct-string padding
 
 Added a cross-backend ImageType 1 DeviceRGB regression for 12-bit planar direct strings. The 3×2 fixture exercises one trailing byte independently in each component plane; other planes are exact-length. Assertions inspect PNG and SVG decoded pixels, JPEG RGB channel averages, and PDF RGB image samples. Local validation is pending.
