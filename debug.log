@@ -6,8 +6,8 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   37e0e77c0..04e01e757  main       -> origin/main
-Updating 37e0e77c0..04e01e757
+   0ff1d7f87..321c4cb57  main       -> origin/main
+Updating 0ff1d7f87..321c4cb57
 Fast-forward
  DEVELOPMENT_LOG.md    | 8 ++++++++
  DEVELOPMENT_PLAN.md   | 8 ++++++++
@@ -17,11 +17,11 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.135s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.155s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.170s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.169s
 
 ===== exit 0 =====
