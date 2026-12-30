@@ -1,3 +1,9 @@
+## Increment 5582 — explicit ImageType 1 color-space arrays
+
+- [x] Fixed ImageType 1 dictionary parsing to accept explicit one-name device color-space arrays and full DeviceN descriptors matching the active DeviceN color space.
+- [x] DeviceN descriptor validation checks ordered colorants, alternate device space, and the complete restricted TintTransform instruction program without mutating graphics state.
+- [ ] Focused four-backend EPS integration test pending local execution.
+
 ## Increment 5564 — PDF text hex assertion correction
 
 - [x] Root cause of the Increment 5563 failures: test expected uppercase hex for PDF text strings, while the serializer's `hex.EncodeToString` emits lowercase letters. The emitted text operations were present; the assertion was case-mismatched for bytes containing A-F nibbles.
