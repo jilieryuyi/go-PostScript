@@ -7783,12 +7783,12 @@ func boolPDFKeyCount(value bool) int {
 // when their PDF interpolation semantics differ.
 func pdfImageRenderingDigest(digest [32]byte, interpolate bool) [32]byte {
 	if !interpolate { return digest }
-	hash := sha256.New()
-	_, _ = hash.Write([]byte{1})
-	_, _ = hash.Write(digest[:])
-	var result [32]byte
-	copy(result[:], hash.Sum(nil))
-	return result
+	// The interpolation marker and sample digest have a fixed-size encoding;
+	// hash it directly to avoid allocating a streaming hasher on every image.
+	var payload [33]byte
+	payload[0] = 1
+	copy(payload[1:], digest[:])
+	return sha256.Sum256(payload[:])
 }
 
 func pdfImageResourceDigest(width, height int, rgb, alpha []byte) [32]byte {
