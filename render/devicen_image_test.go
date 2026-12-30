@@ -275,14 +275,14 @@ func TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends(t *testing.T) 
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 -%d 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n %d lt { /n n 1 add def <%s> }
   { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, completeRows, firstRow, completeRows))
+`, width, height, width, height, width, height, height, completeRows, firstRow, completeRows))
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -438,14 +438,14 @@ func TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths(t *testing.T) 
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent %d put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /BitsPerComponent %d put dup /ImageMatrix [%d 0 0 -%d 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n 0 eq { /n 1 def <%s> }
   { n 1 eq { /n 2 def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, test.bits, height, test.firstRow))
+`, width, height, width, height, test.bits, width, height, height, test.firstRow))
 
 			wantPixels := make(map[color.NRGBA]int, len(test.wantGreen))
 			for _, green := range test.wantGreen {
@@ -597,14 +597,14 @@ func TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph(t *testing.T) {
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 -%d 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n %d lt { /n n 1 add def <%s> }
   { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, completeRows, firstRow, completeRows))
+`, width, height, width, height, width, height, height, completeRows, firstRow, completeRows))
 
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
