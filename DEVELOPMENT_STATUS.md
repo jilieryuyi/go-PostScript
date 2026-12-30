@@ -1,3 +1,14 @@
+## Increment 5656 — low-bit image-local DeviceN string sources
+
+- [x] Add direct-string ImageType 1 DeviceN fixtures at 1-, 2-, 4-, and 8-bit component depths without graphics-state `setcolorspace`.
+- [x] Use packed two-component rows with distinct sample levels and a non-default Decode interval for the second tint component.
+- [x] Verify exact PNG pixels, JPEG color direction, SVG embedded PNG pixels, and exact PDF DeviceRGB samples.
+- [ ] Run the focused render regression locally.
+- **Status: TEST ADDED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5655 — chunked image-local DeviceN 12-bit decoding
 
 - [x] Add a self-contained ImageType 1 DeviceN EPS fixture without a preceding graphics-state `setcolorspace`.
@@ -5,8 +16,8 @@
 - [x] Use a non-default per-colorant Decode interval and verify PNG pixels, JPEG color output, SVG's embedded PNG pixels, and the PDF DeviceRGB image stream.
 - [x] Read the latest root `debug.log`: the first focused run exposed an incorrect 2x2 fixture ImageMatrix scale (only one pixel was covered; three remained transparent).
 - [x] Correct the fixture matrix to unit pixel scale while retaining the 12-bit irregular chunk boundaries and Decode interval.
-- [ ] Rerun the focused render regression; no post-fix result is available yet.
-- **Status: TEST FIXED / LOCAL VALIDATION PENDING.**
+- [x] Rerun the focused render regression after the fixture correction; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/render 0.102s` (exit 0).
+- **Status: VERIFIED.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
 
 ---
