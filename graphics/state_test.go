@@ -8890,6 +8890,58 @@ func TestDrawImageInterpolationTracksSavedAndRestoredGraphicsState(t *testing.T)
 	}
 }
 
+func TestDrawImageInterpolationPreservesNestedClipSnapshotsAcrossRestore(t *testing.T) {
+	surface, err := raster.NewSurface(6, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	addClip := func(left, right float64) {
+		t.Helper()
+		if err := state.MoveTo(left, 0); err != nil { t.Fatal(err) }
+		if err := state.LineTo(right, 0); err != nil { t.Fatal(err) }
+		if err := state.LineTo(right, 1); err != nil { t.Fatal(err) }
+		if err := state.LineTo(left, 1); err != nil { t.Fatal(err) }
+		if err := state.ClosePath(); err != nil { t.Fatal(err) }
+		if err := state.Clip(); err != nil { t.Fatal(err) }
+		state.NewPath()
+	}
+	draw := func() {
+		t.Helper()
+		if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, Matrix{A: 0.5, D: 1}, []byte{0, 255}, nil, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	if err := state.Save(); err != nil { t.Fatal(err) }
+	addClip(0, 5)
+	if err := state.Save(); err != nil { t.Fatal(err) }
+	addClip(1, 4)
+	draw()
+	if err := state.Restore(); err != nil { t.Fatalf("restore inner clip: %v", err) }
+	draw()
+	if err := state.Restore(); err != nil { t.Fatalf("restore outer clip: %v", err) }
+	draw()
+
+	operations := state.ImageOperations()
+	if len(operations) != 3 { t.Fatalf("image operation count = %d, want 3", len(operations)) }
+	wantClipCounts := []int{2, 1, 0}
+	for i, want := range wantClipCounts {
+		if got := len(operations[i].ClipPaths); got != want {
+			t.Errorf("image operation %d clip count = %d, want %d", i, got, want)
+		}
+		if !operations[i].Interpolate {
+			t.Errorf("image operation %d lost Interpolate=true", i)
+		}
+	}
+	if got := state.GraphicsStateDepth(); got != 0 {
+		t.Fatalf("graphics-state depth after nested restores = %d, want 0", got)
+	}
+	if got := len(state.clipPaths); got != 0 {
+		t.Fatalf("live clip count after outer restore = %d, want 0", got)
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
