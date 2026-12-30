@@ -30,3 +30,11 @@
 - Extended the shared TintTransform normalizer to handle this representation. It checks the procedure identity's execute access first, then snapshots the backing array with `ExecutableValues`; `noaccess` is rejected as `invalidaccess` before reading.
 - The code is committed; the focused VM group must be rerun against the latest main.
 - **Next command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5647 fixture correction — store procedure objects explicitly
+
+- The latest root `debug.log` reran the focused VM group against `b4b4fde` and all four cases still failed with `TintTransform must be a procedure`.
+- Tracing the actual test source found the fixture issue: the ColorSpace array contained the executable name `restrictedTint`, not the procedure object returned by dictionary lookup. A literal array payload does not perform the intended `/restrictedTint load` for that element in this VM construction path.
+- Rebuilt the explicit Separation and DeviceN ColorSpace arrays with `4 array` and `put`, using `/restrictedTint load` as the value stored at index 3. This ensures the image parser receives the restricted procedure object itself.
+- Test fixture correction committed; rerun the focused VM group against current main before changing production parsing again.
+- **Next command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
