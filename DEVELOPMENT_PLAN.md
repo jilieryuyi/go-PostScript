@@ -1,3 +1,11 @@
+## Increment — cross-backend planar 12-bit EOF with uneven chunks per component
+
+- [x] Add an EPS render regression where red, green, or blue independently becomes the shortest all-procedure planar source.
+- [x] Split the shortest plane into four one-byte chunks (one complete 3-byte row plus a one-byte incomplete tail); split each other plane into three 3-byte chunks.
+- [x] Verify PNG/SVG pixels and transparency, JPEG white-background compositing, PDF DeviceRGB samples, and PDF soft-mask samples for all three shortest-plane positions.
+- [ ] Run the focused render regression on the local Go 1.26 checkout; no pass is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent$' -count=1 -timeout=60s`.
+
 ## Increment — planar 12-bit EOF after uneven procedure chunks in every component
 
 - [x] Review the latest root `debug.log`; it contains two passing pre-existing VM regressions but no execution result for the prior each-component EOF test or the reported Git process failures.
