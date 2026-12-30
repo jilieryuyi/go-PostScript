@@ -1,3 +1,11 @@
+## Increment 5545 — cover out-of-range Unicode scalar and sequence values
+
+- [x] Read the latest root `debug.log`: Increment 5544's malformed-Unicode regression passed (`render` 2.284s, exit 0).
+- [x] Expand invalid ToUnicode inputs beyond surrogate code points to include negative runes and values above Unicode's maximum scalar value, both as scalar mappings and inside sequences.
+- [x] Reuse the established contract assertions: `ErrInvalidOptions`, nil output, and unchanged caller mappings.
+- [ ] Run the focused malformed-Unicode regression; no pass is claimed for Increment 5545.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeRejectsInvalidUnicodeMappings$' -count=1 -timeout=60s`.
+
 ## Increment 5544 — assert nil output for malformed ToUnicode mappings
 
 - [x] Read the latest root `debug.log`: Increment 5543's focused cross-page conflict regressions passed (`render` 2.170s, exit 0).

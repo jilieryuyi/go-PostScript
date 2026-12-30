@@ -379,8 +379,24 @@ func TestPDFToUnicodeRejectsInvalidUnicodeMappings(t *testing.T) {
 		sequences map[byte][]rune
 	}{
 		{
+			name:    "negative scalar",
+			scalars: map[byte]rune{0x41: rune(-1)},
+		},
+		{
+			name:    "scalar above Unicode maximum",
+			scalars: map[byte]rune{0x41: rune(0x110000)},
+		},
+		{
 			name:    "surrogate scalar",
 			scalars: map[byte]rune{0x41: rune(0xD800)},
+		},
+		{
+			name:      "negative rune in sequence",
+			sequences: map[byte][]rune{0x41: {'A', rune(-1)}},
+		},
+		{
+			name:      "rune above Unicode maximum in sequence",
+			sequences: map[byte][]rune{0x41: {'A', rune(0x110000)}},
 		},
 		{
 			name:     "surrogate in sequence",
