@@ -1,3 +1,24 @@
+## Increment 5652 — self-contained DeviceN alternate-space coverage
+
+- [x] Read the latest root `debug.log`: Increment 5651's focused DeviceN image regression group passed (`vm 1.486s`, exit 0).
+- [x] Extend self-contained ImageType 1 DeviceN coverage to DeviceGray and DeviceCMYK alternates, in addition to DeviceRGB.
+- [x] Assert image-local descriptors do not select or replace the active graphics-state DeviceN color space for all three alternate spaces.
+- [ ] Run the focused VM DeviceN group against the new alternate-space tests.
+- **Status: TESTS ADDED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+---
+
+## Increment 5651 — restore active DeviceN image-name references
+
+- [x] The debug log exposed four regressions: name-form `/ColorSpace /DeviceN` was rejected.
+- [x] Restore lookup of the active graphics-state DeviceN descriptor for name-form `/DeviceN`.
+- [x] Keep four-element image-local descriptors self-contained.
+- [x] Focused regression group passed on the fix (`vm 1.486s`, exit 0).
+- **Status: FIXED / VERIFIED.**
+
+---
+
 ## Increment 5651 — restore active DeviceN image-name references
 
 - [x] Read the latest root `debug.log`; TintTransform access checks passed, while four DeviceN image cases failed with `unsupported image color space /DeviceN`.

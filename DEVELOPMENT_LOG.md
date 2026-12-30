@@ -22208,3 +22208,14 @@ Restored name-form `/DeviceN` handling by retrieving the active DeviceN descript
 Fix commit: `324355a301147b8f7d75ce14c8d54f5e338ecc34`. Local validation of the fix is pending.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5652: self-contained DeviceN alternate-space coverage
+
+The latest root `debug.log` confirms the active DeviceN name-reference compatibility fix passed the focused VM group: `ok github.com/jilieryuyi/go-PostScript/vm 1.486s` (exit 0). The run included the DeviceN active-state cases, invalid explicit descriptor cases, and TintTransform access regressions.
+
+Added two self-contained ImageType 1 DeviceN cases: one using DeviceGray as the alternate and one using DeviceCMYK. Together with the existing DeviceRGB self-contained case, these exercise all three supported alternate spaces without a preceding `setcolorspace`. Generalized the assertion that image-local descriptors do not alter the active graphics-state DeviceN selection.
+
+Test commit: `d07b27520b542d9176dbf8422a4fbb3e794bcabb`. Validation of the newly added DeviceGray and DeviceCMYK cases is pending.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.

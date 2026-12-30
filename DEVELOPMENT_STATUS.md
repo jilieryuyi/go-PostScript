@@ -1,3 +1,9 @@
+## Increment 5652 — self-contained DeviceN alternate-space tests
+
+The Increment 5651 fix passed the focused VM regression group in the latest root `debug.log` (`vm 1.486s`, exit 0). Added self-contained image-local DeviceN cases for DeviceGray and DeviceCMYK alternate spaces, supplementing DeviceRGB, and generalized the state-isolation assertion across all self-contained cases. New tests are committed; validation is pending.
+
+**Next:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
 ## Increment 5651 — active DeviceN image-name compatibility fix
 
 The latest root `debug.log` exposed four failures in `TestImageDictionaryUsesActiveDeviceNColorSpace`: dictionary `/ColorSpace /DeviceN` was rejected after the self-contained array-descriptor path was added. Restored name-form `/DeviceN` lookup from the selected graphics-state DeviceN descriptor, while retaining image-local four-element descriptor parsing. Fix committed; focused local validation is pending.
