@@ -1,3 +1,20 @@
+## 2026-12-31 — Increment 5662: DeviceN image Decode tint clipping
+
+The latest root `debug.log` was checked first. Increment 5661 passed its expanded row-boundary EOF matrix across all supported packed depths (1, 2, 4, 8, and 12 bits), with `ok github.com/jilieryuyi/go-PostScript/render 2.376s` and exit 0.
+
+Reviewing the shared image sample decoder exposed a behavioral inconsistency: DeviceGray/RGB/CMYK Decode results are clipped to the normalized component interval, but DeviceN tint values were rejected whenever the Decode mapping produced a finite value below zero or above one. This prevented valid finite Decode mappings from reaching the DeviceN TintTransform with the clipped tint value.
+
+Updated `graphics/state.go` so DeviceN image decoding rejects non-finite results but clips finite decoded tint values to [0,1], matching the other image color-space paths. Added `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` in the existing low-bit DeviceN render test file. The fixture maps the second tint through Decode [-1,2] and checks black/green endpoints in PNG, SVG's embedded PNG, and PDF, plus green-biased JPEG output.
+
+Implementation commit: `7440b4e709bcd35fa6395bed3af4f22b384a0554`.
+Regression commit: `9a1d5122242f67ab423ea6f49a713280d694c1e1`.
+
+**Validation pending:** the new regression has not yet been run locally.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5660 verified; Increment 5661 added
 
 - The latest root `debug.log` reports the focused partial-row EOF regression passed (`render 2.496s`, exit 0).
