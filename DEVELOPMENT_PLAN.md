@@ -1,3 +1,11 @@
+## Latest root debug.log review — 2026-12-31
+
+- Increment 5657 was rerun and passed (`render 0.112s`, exit 0) on checkout `69428ec8e`.
+- The supplied log does not run Increment 5658; its partial-row EOF and per-scanline JPEG assertions remain pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5657 — VERIFIED (2026-12-31)
 
 - Latest root `debug.log` confirms the checkout fast-forwarded from `cf6a9329e` to `029becf29`.
