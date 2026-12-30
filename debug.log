@@ -6,22 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   bbce186e6..1767b3cd1  main       -> origin/main
-Updating bbce186e6..1767b3cd1
+   b733a8f32..747118bca  main       -> origin/main
+Updating b733a8f32..747118bca
 Fast-forward
- DEVELOPMENT_LOG.md              | 8 ++++++++
- DEVELOPMENT_PLAN.md             | 8 ++++++++
- DEVELOPMENT_STATUS.md           | 8 ++++++++
- render/pdf_text_unicode_test.go | 8 +++++---
- 4 files changed, 29 insertions(+), 3 deletions(-)
+ DEVELOPMENT_LOG.md              | 15 +++++++++++++++
+ DEVELOPMENT_PLAN.md             | 15 +++++++++++++++
+ DEVELOPMENT_STATUS.md           | 15 +++++++++++++++
+ render/pdf_text_unicode_test.go | 14 ++++++++++----
+ 4 files changed, 55 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode)$' -count=1 -timeout=60s =====
---- FAIL: TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode (0.00s)
-    pdf_text_unicode_test.go:434: PDF page content is missing original Encoding bytes <4142> Tj
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.735s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.494s
 
-===== exit 1 =====
+===== exit 0 =====
