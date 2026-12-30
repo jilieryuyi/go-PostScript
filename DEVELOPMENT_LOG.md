@@ -1,3 +1,12 @@
+## Increment 5551 — make the independent Encoding/CMap regression self-consistent
+
+- [x] Read the updated root `debug.log`: the three sequence-only caller-immutability regressions passed (`render` 2.367s, exit 0).
+- [x] Confirm that this run did not execute `TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode`.
+- [x] Inspect the new regression and identify an invalid expectation: `/B` at StandardEncoding code 0x42 is redundant and correctly omitted from a Differences array.
+- [x] Change the two otherwise identical encodings at the unused code 0x42 to distinct non-standard glyph names `/X` and `/Y`; assert both Differences entries while preserving the separate-font/shared-ToUnicode checks.
+- [ ] Run the three passing sequence-only regressions together with the corrected Encoding/CMap independence regression; no pass is claimed for Increment 5551.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode)$' -count=1 -timeout=60s`.
+
 ## Increment 5550 — separate font Encoding identity from reusable ToUnicode CMaps
 
 - [x] Re-read the repository-root `debug.log`: it still contains the pre-fix failure from commit `aac060d`; it does not contain results for Increment 5549's corrected regressions.
