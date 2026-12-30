@@ -363,7 +363,7 @@ func TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossB
 				}
 				definitions = append(definitions,
 					fmt.Sprintf("/%sChunks [ %s ] def /%sIndex 0 def", name, chunks, name))
-				sources[plane] = fmt.Sprintf("{ %sChunks %sIndex get /%sIndex %sIndex 1 add def }", name, name, name)
+				sources[plane] = fmt.Sprintf("{ %sChunks %sIndex get /%sIndex %sIndex 1 add def }", name, name, name, name)
 			}
 			eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
@@ -471,7 +471,7 @@ func TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcro
 					}
 					definitions = append(definitions,
 						fmt.Sprintf("/%sChunks [ %s ] def /%sIndex 0 def", name, chunks, name))
-					sources[plane] = fmt.Sprintf("{ %sChunks %sIndex get /%sIndex %sIndex 1 add def }", name, name, name)
+					sources[plane] = fmt.Sprintf("{ %sChunks %sIndex get /%sIndex %sIndex 1 add def }", name, name, name, name)
 				}
 				eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
 %%%%BoundingBox: 0 0 %d %d
