@@ -34092,3 +34092,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused VM test and confirm validation failures do not consume the caller's dictionary operand or record image operations.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate
  -count=1 -timeout=120s`.
+
+
+## Increment 5589 — ImageType 1 DataSource access validation
+
+- [x] Add negative cases for a string DataSource without read access and a procedure DataSource without execute access; both must report `invalidaccess`.
+- [ ] Run the focused ImageType 1 validation test, including operand-preservation assertions, and verify the new access checks.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
