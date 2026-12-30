@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5663 added; Increment 5662 verified
+
+- Latest root `debug.log` confirms `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed again on checkout `d304ec94d` (`render 0.099s`, exit 0).
+- Increment 5662 is verified across PNG, JPEG, SVG, and PDF.
+- Increment 5663 replaces overflow-prone `low + sample*(high-low)` interpolation with a sign-aware convex interpolation for opposite-sign finite Decode endpoints. The same helper is used by DeviceN tint decoding and ordinary image components; clipping remains at the existing call sites.
+- Added `TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow` for 2-bit Gray samples interpolated between `-MaxFloat64` and `+MaxFloat64`.
+- **Status:** implementation and regression committed; local validation pending.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5662 verified
 
 - Reviewed the latest root `debug.log`: `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed (`render 2.161s`, exit 0) after the checkout fast-forwarded to `20b227728`.
