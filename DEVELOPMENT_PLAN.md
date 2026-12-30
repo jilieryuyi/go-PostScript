@@ -33030,3 +33030,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Record that this result validates the selected chunky RGB 12-bit EOF regression only; it does not establish DeviceN multi-row correctness.
 - [ ] Run the pending DeviceN 12-bit multi-pixel cross-backend regression.
 - **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
+
+
+## Increment 5469 — correct DeviceN procedure regression target
+
+- [x] Re-read all root debug*.log; only unchanged debug.log is present and it still reports only the prior chunky RGB 12-bit EOF test passing (2.251s, exit 0).
+- [x] Inspect current render tests and confirm the previously listed TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends does not exist.
+- [x] Identify the actual existing coverage: TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends (four chunk-boundary patterns across PNG/JPEG/SVG/PDF) and TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends (partial-row EOF across backends).
+- [ ] Run both existing DeviceN procedure regressions against the current checkout; no pass is inferred from the stale log.
+- Next: go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
