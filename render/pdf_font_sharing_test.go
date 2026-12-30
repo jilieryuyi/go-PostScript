@@ -1287,6 +1287,28 @@ func TestPDFVectorPageAliasesKeepDistinctCustomEncodings(t *testing.T) {
 }
 
 
+
+// TestPDFToUnicodeCMapHandlesEmptyMappings verifies that an empty mapping set
+// still produces a complete CMap codespace without emitting empty bfchar blocks.
+func TestPDFToUnicodeCMapHandlesEmptyMappings(t *testing.T) {
+	empty := pdfToUnicodeCMapSequences(map[byte][]rune{})
+	nilMapping := pdfToUnicodeCMapSequences(nil)
+
+	if !bytes.Contains(empty, []byte("1 begincodespacerange\\n<00> <FF>\\nendcodespacerange\\n")) {
+		t.Fatal("empty ToUnicode CMap is missing the complete one-byte codespace")
+	}
+	if bytes.Contains(empty, []byte("beginbfchar")) || bytes.Contains(empty, []byte("endbfchar")) {
+		t.Fatal("empty ToUnicode CMap contains a bfchar block")
+	}
+	if !bytes.HasSuffix(empty, []byte("endcmap\\nCMapName currentdict /CMap defineresource pop\\nend\\nend")) {
+		t.Fatal("empty ToUnicode CMap is missing its closing operators")
+	}
+	if !bytes.Equal(empty, nilMapping) {
+		t.Fatal("nil and empty Unicode maps serialize differently")
+	}
+}
+
+
 // TestPDFToUnicodeCMapSerializesTheFullByteDomain verifies deterministic
 // ordering and 100-entry bfchar chunking across the complete one-byte source
 // code domain, including NUL and a supplementary Unicode destination.
