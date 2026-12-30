@@ -1,3 +1,9 @@
+## Increment 5557 — preserve Unicode separation for same-page aliases with distinct encodings
+
+- [x] Added same-page custom/default Encoding regression for identical BaseFont and overlapping source bytes with different Unicode destinations.
+- [x] Asserted separate font and ToUnicode objects, correct custom Differences, and caller-input immutability.
+- [ ] Focused tests pending. The currently checked-in `debug.log` does not contain execution of the Increment 5556 conflict regression or this new test.
+
 ## Increment 5556 — reject conflicting Unicode maps from same-page font aliases
 
 - [x] Latest root `debug.log` confirms all eight Increment 5555 focused regressions passed (`render` 0.092s, exit 0).
