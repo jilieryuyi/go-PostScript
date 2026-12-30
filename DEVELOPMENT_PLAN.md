@@ -1,3 +1,15 @@
+## 2026-12-31 — Increment 5663: stable image Decode interpolation
+
+- [x] Confirm the Increment 5662 cross-backend DeviceN Decode clipping test passed again (`render 0.099s`, exit 0).
+- [x] Avoid overflow in Decode interpolation for opposite-sign finite endpoints by using a convex weighted sum; retain the existing component clipping.
+- [x] Apply the helper to both ordinary image channels and DeviceN tint channels.
+- [x] Add a focused 2-bit Gray regression using `-MaxFloat64` and `+MaxFloat64` endpoints.
+- [ ] Run the focused graphics regression locally.
+- **Status:** CODE + TEST ADDED / LOCAL VALIDATION PENDING.
+- **Next:** `go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5662 verified; next numerical edge under review
 
 - [x] Read root `debug.log`; `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed (`render 2.161s`, exit 0).
