@@ -1,3 +1,10 @@
+## Increment 5594 — correct MultipleDataSources access-test array shape
+
+- [x] Read the latest root `debug.log`: the Increment 5593 focused VM run fails both access-control cases before permission validation because the test wraps the named three-element DataSource array in another array, producing a one-element nested array.
+- [x] Correct the shared test fixture to pass the named array directly; keep an explicit three-element array literal for the undersized-string case.
+- [ ] Run the focused VM validation group and confirm string read-access, procedure execute-access, undersized payload, operand preservation, and no image-operation side effects.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
 ## Increment 5585 — validate ImageType 1 Decode and Interpolate fields
 
 - [x] Added focused VM negative cases for wrong Decode type, wrong component count, non-numeric Decode values, and wrong Interpolate type.
