@@ -33021,3 +33021,12 @@ After every commit that adds or changes code, the developer must tell the user t
 
 
 
+
+
+## Increment 5468 — record chunky 12-bit cross-backend validation
+
+- [x] Read root `debug.log` from main commit `5301ae99252b217833ea0b768559019f2068e6ab`.
+- [x] Verify `TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends` passed (`render 2.251s`, exit 0) after fetching code through `47238790a`.
+- [x] Record that this result validates the selected chunky RGB 12-bit EOF regression only; it does not establish DeviceN multi-row correctness.
+- [ ] Run the pending DeviceN 12-bit multi-pixel cross-backend regression.
+- **Next:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
