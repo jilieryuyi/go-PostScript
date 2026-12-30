@@ -38886,3 +38886,9 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **IMPLEMENTED / VALIDATION PENDING:** the latest root debug.log shows the four Increment 5646 access cases reached ImageType 1 parsing but failed because restricted TintTransforms are represented as executable runtime arrays in the dictionary, not inline ProcedureKind objects.
 - Added shared normalization for inline procedures and executable runtime arrays. Execute-only arrays are read using execute permission; noaccess arrays return invalidaccess before reading; non-executable or malformed arrays remain rejected.
 - **Next:** run the focused VM access group: `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+### Increment 5647 follow-up — array-backed ProcedureKind
+
+- **IMPLEMENTED / VALIDATION PENDING:** root `debug.log` test output was run against `27db750` and predates the latest fix. Source inspection found TintTransform may be `ProcedureKind` with nil inline `Children` and a runtime `*object.Array` body.
+- `imageTintTransformProcedure` now handles this form, checks `procedureAccess` before reading, and snapshots the backing body using `ExecutableValues`. Existing ArrayKind normalization remains in place.
+- **Next:** run `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
