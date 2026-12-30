@@ -34110,3 +34110,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused four-backend render integration test and inspect the resulting pixels/streams if it fails.
 - [ ] Latest root `debug.log` contains only the VM ImageType 1 validation command; it reconfirms Increment 5589 but does not execute or validate this render integration test.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## Increment 5591 — MultipleDataSources component-source validation
+
+- [x] Review the existing MultipleDataSources implementation: all three component sources are type/access checked, and string planes are read and length-checked before scheduling or drawing.
+- [x] Add focused negative cases for a non-readable component string, an undersized component string, and a non-executable component procedure.
+- [ ] Run the focused VM validation group and confirm the expected PostScript errors, original dictionary operand preservation, and absence of image-operation side effects.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
+- **Validation note:** the prior Increment 5590 render command is still pending; the latest root `debug.log` ran the VM test instead. This new VM regression does not substitute for the cross-backend render validation.
