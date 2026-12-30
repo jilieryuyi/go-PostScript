@@ -6,24 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   cbd2b9a56..a010cac9e  main       -> origin/main
-Updating cbd2b9a56..a010cac9e
+   f76b517fa..6c4b4beb2  main       -> origin/main
+Updating f76b517fa..6c4b4beb2
 Fast-forward
- DEVELOPMENT_LOG.md                                 |  8 ++
- DEVELOPMENT_PLAN.md                                |  8 ++
- DEVELOPMENT_STATUS.md                              |  8 ++
- .../pdf_font_resource_error_immutability_test.go   | 88 ++++++++++++++++++++++
- 4 files changed, 112 insertions(+)
- create mode 100644 render/pdf_font_resource_error_immutability_test.go
+ DEVELOPMENT_LOG.md                                  | 8 ++++++++
+ DEVELOPMENT_PLAN.md                                 | 8 ++++++++
+ DEVELOPMENT_STATUS.md                               | 8 ++++++++
+ render/pdf_font_resource_error_immutability_test.go | 9 +++++++--
+ 4 files changed, 31 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestBuildVectorPagesPDFDoesNotMutateCallerFontResources$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.331s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.328s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestBuildVectorPagesPDF(FailedSerialization)?DoesNotMutateCallerFontResources$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.094s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.107s
 
 ===== exit 0 =====
