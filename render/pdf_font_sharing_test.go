@@ -74,6 +74,66 @@ func TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs(t *tes
 	}
 }
 
+// TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts verifies
+// that otherwise identical BaseFont and Encoding resources remain separate
+// when their ToUnicode CMap payloads differ.
+func TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts(t *testing.T) {
+	firstCMap := pdfToUnicodeCMapSequences(map[byte][]rune{0x41: {'A'}})
+	secondCMap := pdfToUnicodeCMapSequences(map[byte][]rune{0x41: {'B'}})
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicode: firstCMap,
+				},
+			},
+		},
+		{
+			content: []byte("BT /F2 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F2": {
+					BaseFont: "Helvetica",
+					ToUnicode: secondCMap,
+				},
+			},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with equivalent font encodings and distinct ToUnicode maps: %v", err)
+	}
+	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 2 {
+		t.Fatalf("serialized Helvetica font dictionaries = %d; want 2 distinct ToUnicode maps", count)
+	}
+	fontReferences := regexp.MustCompile(`/(?:F1|F2) ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(fontReferences) != len(pages) {
+		t.Fatalf("page-local font references = %d; want %d", len(fontReferences), len(pages))
+	}
+	if bytes.Equal(fontReferences[0][1], fontReferences[1][1]) {
+		t.Fatalf("fonts with distinct ToUnicode maps unexpectedly share font object %s", fontReferences[0][1])
+	}
+	toUnicodeReferences := regexp.MustCompile(`/ToUnicode ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(toUnicodeReferences) != 2 {
+		t.Fatalf("ToUnicode references = %d; want 2 distinct CMap references", len(toUnicodeReferences))
+	}
+	if bytes.Equal(toUnicodeReferences[0][1], toUnicodeReferences[1][1]) {
+		t.Fatalf("different ToUnicode payloads unexpectedly share CMap object %s", toUnicodeReferences[0][1])
+	}
+	for index, cmap := range [][]byte{firstCMap, secondCMap} {
+		if count := bytes.Count(pdf, cmap); count != 1 {
+			t.Errorf("ToUnicode payload %d occurs %d times; want exactly one stream", index+1, count)
+		}
+	}
+	for _, mapping := range [][]byte{[]byte("<41> <0041>"), []byte("<41> <0042>")} {
+		if count := bytes.Count(pdf, mapping); count != 1 {
+			t.Errorf("distinct ToUnicode mapping %q occurs %d times; want exactly once", mapping, count)
+		}
+	}
+}
+
 // TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings verifies that
 // scalar mappings collected on one page are retained when another page adds
 // multi-rune mappings to the same serialized font resource.
