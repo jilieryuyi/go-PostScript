@@ -1,3 +1,9 @@
+## Increment 5659 — VERIFIED; Increment 5660 added (2026-12-31)
+
+- Latest root `debug.log` confirms `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends` passed in `0.204s` (exit 0), after the 5659 near-complete truncation cases were added.
+- The matrix covers one-byte partial rows and all-but-one-byte partial rows for 2-, 4-, 8-, and 12-bit packed samples, in addition to the immediate-empty source.
+- Increment 5660 adds exact row-boundary EOF (two complete rows, then an empty chunk); validation pending.
+
 ## Increment 5658 — VERIFIED (2026-12-31)
 
 - Latest root `debug.log` reports the focused `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends` passed in `0.188s` (exit 0).
