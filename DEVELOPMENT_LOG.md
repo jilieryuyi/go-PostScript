@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5500 repair collision-index build break
+
+- Read root `debug.log`: the submitted Increment 5499 revision was pulled successfully, but the focused digest test command failed at compile time. Go reported syntax errors in `render/pdf.go` at lines 6829, 6848, 6864, and 6932; no tests ran. `debug1.log` through `debug4.log` are absent.
+- Traced the parser errors to an extra closing brace in the image-resource digest-collision fallback introduced in Increment 5499. The brace prematurely closed the enclosing page/image resource-discovery scopes, making subsequent statements appear outside the function.
+- Removed the extra brace and normalized the page-local image-reference append block indentation. The compact object-number collision-chain design and byte-verified lookup behavior are otherwise unchanged.
+- No local Go test was run in this environment; the repair is not yet claimed verified. The next supplied test run must compile the render package before any regression result can be assessed.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5499 compact PDF resource collision chains
 
 - Re-read root `debug.log`: the Increment 5496–5497 digest tests passed (`render 2.065s`, exit 0). The log does not run the Increment 5498 soft-mask sharing/separation regression group; that change remains unverified by its requested tests.
