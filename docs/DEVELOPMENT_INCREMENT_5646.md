@@ -14,3 +14,11 @@
 - Corrected all four access fixtures to use `/tint load` before applying executeonly/noaccess. This preserves the procedure object rather than executing it during alias creation, eliminating the DeviceN `exch` stack-underflow setup failure.
 - Production code is unchanged. The corrected focused VM group still requires local execution.
 - **Next command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Runtime representation correction
+
+- The latest root `debug.log` executed the focused VM group after the fixture correction. All four cases failed because TintTransform values retrieved from dictionaries can be represented as executable `ArrayKind` objects, while ImageType 1 accepted only inline `ProcedureKind` objects.
+- Added `imageTintTransformProcedure` to accept either a valid inline procedure or an executable runtime array. For runtime arrays it checks execute permission first, rejects `NoAccess` as `invalidaccess`, and snapshots instructions through `ExecutableValues` so `ExecuteOnly` does not incorrectly fail the ordinary readability check.
+- Both explicit Separation and DeviceN ImageType 1 parsing now use the shared normalization helper. Non-executable arrays and malformed values remain type errors; arbitrary arrays are not accepted.
+- Production fix committed. The focused VM group must be rerun against this commit.
+- **Next command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
