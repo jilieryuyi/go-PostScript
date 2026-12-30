@@ -8673,6 +8673,37 @@ func TestMixedPaintOperationSequenceSurvivesResetAndAccessorReads(t *testing.T) 
 
 
 
+func TestDrawImageInterpolationRespectsTranslatedCTM(t *testing.T) {
+	surface, err := raster.NewSurface(6, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetCTM(Matrix{A: 1, D: 1, TX: 1}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, Matrix{A: 0.5, D: 1}, []byte{0, 255}, nil, true); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel before translated image = %+v, want transparent", got)
+	}
+	want := []uint8{0, 64, 191, 255}
+	for x, expected := range want {
+		got := surface.RGBA().RGBAAt(x+1, 0)
+		if got.R != expected || got.A != 255 {
+			t.Errorf("translated interpolated pixel %d = %+v, want gray=%d alpha=255", x, got, expected)
+		}
+	}
+	if got := surface.RGBA().RGBAAt(5, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel after translated image = %+v, want transparent", got)
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
