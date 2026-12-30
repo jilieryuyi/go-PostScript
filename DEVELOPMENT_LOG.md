@@ -21103,3 +21103,11 @@ The initial inventory note overstated the object package production-file count. 
 - Fixed the fixture by importing the graphics package and setting `ColorSpace: graphics.ImageColorSpaceRGB` on each generated image. This is a test-fixture correction only; production behavior is unchanged.
 - The corrected test has not yet been run. No pass is claimed.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5489 PDF soft-mask sharing regression verified
+
+- Re-read the root `debug.log` at main HEAD `b267951517255870df916c81ae7ffd004a55c6f4`. The log pulls the fixture correction from `c2a5dc393` and runs `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples`; it passes (`render 2.537s`, exit code 0).
+- This confirms the serializer emits two distinct RGB image XObjects and reuses one soft-mask object for identical alpha samples across pages. No production change was required.
+- The interpolation digest and multi-page interpolation regressions still do not appear in the supplied log and remain unverified.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
