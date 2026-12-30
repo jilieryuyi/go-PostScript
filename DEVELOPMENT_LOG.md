@@ -21259,3 +21259,12 @@ The initial inventory note overstated the object package production-file count. 
 - Production fix committed as `0f2c54b9b5530b10d87c96e53e5e687838d18851`.
 - Runtime validation of the fix is pending; no passing test is claimed.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5506 fix compile error in cross-page ToUnicode merge
+
+- The latest root `debug.log` shows the focused test command failed at build time: `render/pdf.go:6465:7: declared and not used: name`. None of the three tests ran.
+- Corrected the first pass of `mergePDFPageFontUnicodeMappingsContext` to discard the unused map key; the second pass still uses each page-local resource name when writing the merged font resource back.
+- Fix committed as `58cd7db52152599cda3c408c50e7a327f6644f10`.
+- Runtime validation is pending; no test pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
