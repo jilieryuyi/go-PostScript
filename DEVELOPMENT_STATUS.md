@@ -1870,3 +1870,5 @@
 - Added `TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates` for the direct and object-backed soft-mask lookup paths. It checks geometry-sensitive candidate selection, alpha mismatch rejection, and context cancellation.
 - Test-only change; no production PDF serialization behavior was changed. The new test is committed but awaits local execution.
 - **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+- Follow-up: corrected and ordered the new test imports; the final test-file commit is `d9eb11959ecd9759c6b81d75909d8086cf679678`.
