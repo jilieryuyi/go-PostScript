@@ -1,3 +1,13 @@
+## Increment 5601 — cross-backend 8-bit ImageType 1 planar EOF
+
+- [x] Add a real EPS fixture using ImageType 1 DeviceRGB /MultipleDataSources true with independent string/procedure component planes.
+- [x] Exercise procedure EOF after one complete 8-bit row and one byte of the next row.
+- [x] Assert PNG and SVG retain the first row and transparent second row; assert JPEG composites transparency to white.
+- [x] Assert PDF DeviceRGB samples and the four-pixel soft-mask alpha plane.
+- [ ] Run the focused cross-backend regression on the exact main revision.
+- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5600 — verify 8-bit planar EOF at a partial scanline
 
 - [x] Rechecked the latest repository root `debug.log`; it still contains the prior Increment 5599 failure from before the snapshot-only assertion cleanup was committed, so it does not validate that cleanup.
