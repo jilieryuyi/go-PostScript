@@ -21779,3 +21779,9 @@ The latest supplied root `debug.log` confirms the full 256-byte CMap serializati
 The latest supplied root `debug.log` confirms that the full-byte-domain ToUnicode CMap test passed after syncing `1fe312992` (`render 2.292s`, exit 0), including the new insertion-order determinism assertion. Added `TestPDFToUnicodeCMapHandlesEmptyMappings`: nil and empty mapping sets must serialize identically, retain the one-byte codespace and closing operators, and omit empty `beginbfchar` sections. This is test-only; production serialization is unchanged. Committed as `38011d88ab777718093d33b596ee25252553df15`; runtime validation is pending.
 
 **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5569 resolve duplicate test declaration
+
+The supplied root `debug.log` shows the Increment 5568 test command failed at compile time because `TestPDFToUnicodeCMapHandlesEmptyMappings` was already declared in `render/render_test.go`; therefore no tests executed. Inspection confirmed the pre-existing case covers the scalar wrapper `pdfToUnicodeCMap(nil)`, while the new case targets the sequence serializer and adds codespace, footer, and nil-versus-empty checks. Renamed the latter to `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings` to avoid the collision and clarify its scope. Fix committed as `e91ea743beb9824161429887f32bb8a8230c9e5c`; runtime validation is pending.
+
+**Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
