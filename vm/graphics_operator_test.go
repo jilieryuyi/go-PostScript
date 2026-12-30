@@ -9388,8 +9388,8 @@ func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeSchedu
 	}{
 		{
 			name:       "component string is not readable",
-			setup:      "<10> noaccess /redSource exch def ",
-			components: "redSource <20> <30>",
+			setup:      "/sources [<10> <20> <30>] def sources 0 get noaccess pop ",
+			components: "sources",
 			want:       ErrInvalidAccess,
 		},
 		{
@@ -9399,8 +9399,8 @@ func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeSchedu
 		},
 		{
 			name:       "component procedure is not executable",
-			setup:      "{ 16 } noaccess /redSource exch def ",
-			components: "redSource <20> <30>",
+			setup:      "/sources [{ 16 } <20> <30>] def sources 0 get noaccess pop ",
+			components: "sources",
 			want:       ErrInvalidAccess,
 		},
 	}
