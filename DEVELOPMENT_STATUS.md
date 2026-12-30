@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5635
+
+- Added a focused graphics regression for bilinear interpolation between a transparent sample and an opaque blue sample in a non-zero-origin RGBA image.
+- Expected midpoint is premultiplied blue with half alpha: `{B: 128, A: 128}`.
+- Test and increment record are committed; local validation is pending.
+- **Next focused command:** `go test ./graphics -run '^TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds$' -count=1`.
+
 ## 2026-12-31 — Increment 5612 verified
 
 - Root `debug.log` confirms the isolated red/green/blue planar padding-bit test passed (`render` 0.125s, exit 0).
