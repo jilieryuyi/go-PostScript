@@ -1,3 +1,14 @@
+## Increment 5657 — VERIFIED (2026-12-31)
+
+- Latest root `debug.log` confirms the checkout fast-forwarded from `cf6a9329e` to `029becf29`.
+- Exact focused command: `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+- Result: `ok github.com/jilieryuyi/go-PostScript/render 2.265s` (exit 0).
+- This validates 1-bit and 2-bit image-local DeviceN procedure sources with non-byte-aligned row payloads and chunk boundaries across PNG, JPEG, SVG, and PDF.
+- Increment 5658 remains pending; the latest log did not execute its partial-row EOF regression.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5656 — VERIFIED
 
 - Latest root `debug.log` confirms both `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` and `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` passed on the updated checkout: `ok github.com/jilieryuyi/go-PostScript/render 3.774s` (exit 0).
