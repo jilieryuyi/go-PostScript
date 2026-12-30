@@ -27,6 +27,7 @@ func TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends(t *testing.
 		{name: "2-bit", bits: 2, rowBytes: 3},
 		{name: "4-bit", bits: 4, rowBytes: 5},
 		{name: "8-bit", bits: 8, rowBytes: 10},
+		{name: "12-bit", bits: 12, rowBytes: 15},
 	}
 
 	for _, test := range tests {
