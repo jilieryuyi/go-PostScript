@@ -428,9 +428,11 @@ CustomFont 12 scalefont setfont
 			t.Errorf("PDF ToUnicode CMap is missing glyph-name mapping %q", mapping)
 		}
 	}
-	// Page content streams are Flate-compressed in the serialized PDF. Check
-	// the generated content before compression to verify that text-show keeps
-	// the original one-byte Encoding codes rather than UTF-8 glyph-name values.
+	// Vector page content streams are serialized without a compression
+	// filter, so verify the original one-byte Encoding codes in the final PDF.
+	if !bytes.Contains(pdf, []byte("<4142> Tj")) {
+		t.Errorf("PDF page content is missing original Encoding bytes <4142> Tj")
+	}
 	var encoding [256]string
 	for code := 0; code < len(encoding); code++ {
 		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
