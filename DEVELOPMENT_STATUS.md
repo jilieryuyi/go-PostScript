@@ -4553,3 +4553,12 @@
 - Main actionable render regressions include PDF content-stream validator cases rejecting valid fixtures, packed/procedure EPS images losing expected complete-row pixels, and JPEG output not matching the transparent PNG reference after background composition.
 - VM regressions include procedure-source execution-budget expectations, planar source premature-end handling, and DeviceN setup error ordering. Parser corpus manifest mismatches should be checked against the fixture history before changing expected hashes.
 - No new test execution was performed in this pass; use the focused command in the development plan before further PDF font changes. The next feature-focused investigation is procedure-backed ImageType 1 data collection and partial-row rendering.
+
+
+## 2026-12-30 — Increment 5572
+
+- Latest user-provided `debug.log` confirms both pending PDF ToUnicode regressions pass together (`render 2.355s`, exit 0).
+- Current `main` at review: `c177ac6e64a7ea80dbe5da098bd4cf023d69b084` (`debug test`), which followed the previous documentation commit.
+- Inspected `vm/graphics_operator.go`: procedure-backed image sources accumulate returned strings in a VM continuation; premature EOF routes through complete-row partial rendering, and planar sources interleave only rows complete in every plane. Existing VM and render tests already cover many related cases, so no speculative production change or duplicate test was made.
+- Next validation isolates the ImageType 1 multiple-data-source 12-bit procedure-plane EOF case across PNG/JPEG/SVG/PDF. The earlier full-suite failures remain unresolved until reproduced on this current head.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=120s`.

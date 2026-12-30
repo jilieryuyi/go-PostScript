@@ -33966,3 +33966,15 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Prioritize the reproducible EPS ImageType 1 procedure-source failure next: isolate the VM continuation/data collection boundary, then verify complete-row pixels and transparent incomplete rows across PNG/JPEG/SVG/PDF.
 - **Validation:** the checked-in log reports full-suite exit 1. No new local Go execution was available during this GitHub-only pass; no test pass is claimed for new work.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5572: verify PDF CMap regressions and resume EPS image validation
+
+- [x] Read the latest root `debug.log` after the user's test run.
+- [x] Confirm `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings` and `TestPDFToUnicodeCMapSerializesTheFullByteDomain` both pass together (`render 2.355s`, exit 0).
+- [x] Confirm the test run followed a successful fast-forward pull of the preceding documentation commit; current branch then advanced with a separate user commit `c177ac6e64a7ea80dbe5da098bd4cf023d69b084` (`debug test`).
+- [x] Inspect the existing VM continuation implementation and existing consolidated EPS/backend regression coverage; do not duplicate already-present test cases or change production behavior without a reproducible failing assertion.
+- [ ] Re-run the existing ImageType 1 planar procedure-plane EOF regression across PNG, JPEG, SVG, and PDF to establish whether the previously reported row-loss issue still reproduces on current `main`.
+- [ ] If that regression passes, move to the remaining VM source-budget / premature-EOF / DeviceN setup failures from the earlier full-suite report; if it fails, fix the VM continuation or backend boundary and extend the same consolidated test.
+- **Validation:** only the two focused PDF CMap tests are confirmed passing by the supplied log. No claim is made for the full suite or EPS backends.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends$' -count=1 -timeout=120s`.
