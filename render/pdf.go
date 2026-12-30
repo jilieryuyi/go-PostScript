@@ -6499,6 +6499,33 @@ func mergePDFPageFontUnicodeMappingsContext(ctx context.Context, pages []pdfVect
 			}
 		}
 	}
+	for _, entry := range merged {
+		if len(entry.sequences) == 0 {
+			continue
+		}
+		// A font resource can collect scalar mappings on one page and
+		// multi-rune mappings on another. PDF validation requires the legacy
+		// scalar map and sequence map to describe the same source-code set;
+		// normalize both representations before building the shared CMap.
+		for code, value := range entry.unicode {
+			if existing, ok := entry.sequences[code]; ok {
+				if len(existing) == 0 || existing[0] != value {
+					return fmt.Errorf("render: conflicting ToUnicode scalar and sequence for font code %02X: %w", code, ErrInvalidOptions)
+				}
+				continue
+			}
+			entry.sequences[code] = []rune{value}
+		}
+		for code, value := range entry.sequences {
+			if len(value) == 0 {
+				return fmt.Errorf("render: empty ToUnicode sequence for font code %02X: %w", code, ErrInvalidOptions)
+			}
+			if existing, ok := entry.unicode[code]; ok && existing != value[0] {
+				return fmt.Errorf("render: conflicting ToUnicode scalar and sequence for font code %02X: %w", code, ErrInvalidOptions)
+			}
+			entry.unicode[code] = value[0]
+		}
+	}
 	for pageIndex := range pages {
 		if ctx != nil {
 			if err := ctx.Err(); err != nil { return err }
