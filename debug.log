@@ -6,24 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   765c16f61..aa26549e9  main       -> origin/main
-Updating 765c16f61..aa26549e9
+   755b1c414..4a7c3e7b3  main       -> origin/main
+Updating 755b1c414..4a7c3e7b3
 Fast-forward
  DEVELOPMENT_LOG.md                                 |  10 +-
  DEVELOPMENT_PLAN.md                                |  15 ++-
- DEVELOPMENT_STATUS.md                              |  12 +-
- ...age_planar_8bit_each_component_shortest_test.go | 150 +++++++++++++++++++++
- 4 files changed, 181 insertions(+), 6 deletions(-)
- create mode 100644 render/colorimage_planar_8bit_each_component_shortest_test.go
+ DEVELOPMENT_STATUS.md                              |  16 ++-
+ ...planar_8bit_short_string_each_component_test.go | 145 +++++++++++++++++++++
+ 4 files changed, 178 insertions(+), 8 deletions(-)
+ create mode 100644 render/colorimage_planar_8bit_short_string_each_component_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.148s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s =====
+# github.com/jilieryuyi/go-PostScript/render
+# [github.com/jilieryuyi/go-PostScript/render]
+render\colorimage_planar_8bit_short_string_each_component_test.go:43:39: fmt.Sprintf format %s reads arg #4, but call has 3 args
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.133s
-
-===== exit 0 =====
+===== exit 1 =====
