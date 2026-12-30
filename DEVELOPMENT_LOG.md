@@ -1,3 +1,7 @@
+## Increment 5557 — preserve Unicode separation for same-page aliases with distinct encodings
+
+The current repository root contains one `debug*.log`, `debug.log`. Its recorded command runs the eight prior Increment 5555 tests and exits successfully, but does not include `TestPDFVectorPageAliasesRejectConflictingUnicodeMappings`; therefore Increment 5556 is not yet validated by that log. Inspection of `pdfFontResourceSerializationKey` confirmed that custom Encoding vectors participate in font identity. Added a complementary same-page alias regression to guard against over-merging: custom- and default-Encoding Helvetica resources use the same source byte but distinct Unicode destinations, and must retain separate font dictionaries and ToUnicode CMaps. Execution remains pending.
+
 ## Increment 5556 — reject conflicting Unicode maps from same-page font aliases
 
 The previous eight focused PDF font-sharing and Unicode normalization regressions passed according to the updated root `debug.log` (`render` 0.092s, exit 0). Review of `mergePDFPageFontUnicodeMappingsContext` confirmed that same-page aliases are included in the shared mapping aggregation, but the conflict boundary was only explicitly tested across pages. Added one table-driven regression covering conflicting scalar mappings, conflicting multi-rune sequences, and scalar/sequence disagreement between equivalent same-page aliases. Each case requires `ErrInvalidOptions`, nil output, and unchanged caller-owned maps. Execution is pending; no passing result is claimed for this increment.
