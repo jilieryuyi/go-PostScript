@@ -1,3 +1,10 @@
+## Increment 5639 — DeviceN ImageType 1 interpolation parity
+
+Added a two-colorant DeviceN EPS regression with a matching explicit ImageType 1 ColorSpace descriptor and tint transform. The test checks decoded PNG/JPEG raster differences, SVG embedded PNG dimensions and sample variation, the SVG interpolation hint, and the PDF interpolation dictionary.
+
+- Implementation committed; local validation pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1DeviceNInterpolateAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5638 — DeviceCMYK ImageType 1 interpolation parity
 
 Added a DeviceCMYK EPS regression covering /Interpolate false and true. It checks decoded PNG/JPEG raster differences, the decoded 2x2 SVG embedded PNG and sample variation, the SVG interpolation hint, and the PDF interpolation dictionary.
