@@ -202,6 +202,26 @@ dup /DataSource <0055aaff> put image
 			if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, "data:image/png;base64,") {
 				t.Fatalf("SVG embedded images = %d; want one PNG data URI", len(svgDocument.Images))
 			}
+			embeddedPNG, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, "data:image/png;base64,"))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG data URI: %v", err)
+			}
+			embeddedImage, err := png.Decode(bytes.NewReader(embeddedPNG))
+			if err != nil {
+				t.Fatalf("decode SVG embedded PNG: %v", err)
+			}
+			if got := embeddedImage.Bounds().Size(); got != (image.Point{X: 2, Y: 2}) {
+				t.Fatalf("SVG embedded image dimensions = %v; want source dimensions 2x2", got)
+			}
+			uniqueSourcePixels := make(map[color.RGBA]struct{})
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					uniqueSourcePixels[color.RGBAModel.Convert(embeddedImage.At(x, y)).(color.RGBA)] = struct{}{}
+				}
+			}
+			if len(uniqueSourcePixels) < 2 {
+				t.Fatalf("SVG embedded grayscale source image has %d unique pixels; want sample variation", len(uniqueSourcePixels))
+			}
 			hasSVGInterpolation := strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`)
 			if hasSVGInterpolation != interpolate {
 				t.Fatalf("SVG image-rendering interpolation hint present = %v; want %v", hasSVGInterpolation, interpolate)
