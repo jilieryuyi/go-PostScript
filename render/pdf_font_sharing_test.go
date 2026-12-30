@@ -1186,7 +1186,6 @@ func TestPDFVectorPageAliasesRejectConflictingUnicodeMappings(t *testing.T) {
 			},
 			second: pdfFontResource{
 				BaseFont: "Helvetica",
-				ToUnicodeMap: map[byte]rune{0x43: 'f'},
 				ToUnicodeSequences: map[byte][]rune{0x43: {'f', 'i'}},
 			},
 		},
