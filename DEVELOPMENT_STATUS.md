@@ -4535,3 +4535,12 @@
 - Renamed the new test to `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings`. Test-only fix commit: `e91ea743beb9824161429887f32bb8a8230c9e5c`.
 - Runtime validation remains pending.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5570
+
+- Latest root `debug.log` confirms the duplicate test declaration was resolved, but `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings` failed its codespace assertion.
+- Root cause: the new test's expected codespace and CMap suffix used double-escaped newline sequences, so it searched for literal backslash-`n` bytes instead of actual line breaks.
+- Corrected both expectations in test commit `37885999edf208619920c17544e8c75e22addc64`. No production code changed.
+- The focused tests await rerun.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
