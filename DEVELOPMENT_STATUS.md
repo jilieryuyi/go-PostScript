@@ -1,8 +1,16 @@
 ## Increment 5637 — grayscale ImageType 1 interpolation parity
 
-Added a DeviceGray EPS integration regression for /Interpolate false and true. It decodes PNG and JPEG output and requires observable raster differences, decodes the SVG embedded PNG to verify its 2x2 source dimensions and sample variation, checks the SVG interpolation hint, and verifies the PDF interpolation dictionary. Local validation is pending.
+Added a DeviceGray EPS integration regression for /Interpolate false and true. It verifies actual PNG/JPEG raster differences, the decoded 2x2 SVG embedded PNG sample content, the SVG interpolation hint, and the PDF interpolation dictionary.
 
-**Next focused command:** `go test ./render -run '^TestRenderEPSImageType1GrayInterpolateAcrossBackends
+- Root `debug.log` confirms the focused test passed: `render 0.955s`, exit 0.
+- **Status: COMPLETED / VERIFIED.**
+- **Next focused task:** extend ImageType 1 interpolation parity to another supported color space, beginning with DeviceCMYK after inspecting the existing cross-backend fixture and renderer behavior.
+
+## Increment 5636 — RGB ImageType 1 interpolation parity
+
+- Root `debug.log` confirms the focused test passed: `render 1.724s`, exit 0.
+- JPEG decoded pixels differ between interpolation modes; SVG embeds a decodable, non-uniform 2x2 source PNG and emits the expected interpolation hint; PDF /Interpolate entries are checked for both modes.
+- **Status: COMPLETED / VERIFIED.**
 ## 2026-12-31 — Increment 5635
 
 - Added a focused graphics regression for bilinear interpolation between a transparent sample and an opaque blue sample in a non-zero-origin RGBA image.
