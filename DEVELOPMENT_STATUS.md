@@ -1701,3 +1701,11 @@
 - [x] Corrected full-image transforms, simplified the multi-page procedure source, and made xref parsing whitespace-tolerant in commits `fa5329eb`, `3cc45caf`, and `bdd73ca0`.
 - [ ] Re-run the four focused tests before drawing conclusions about production behavior.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5474 DeviceN /None fixture follow-up
+
+- [x] Latest debug.log was read; all four prior test targets failed.
+- [x] Corrected the test ImageMatrix convention to one user-space unit per pixel and replaced xref scanning with a field parser in commit `c5b3ed3a`.
+- [ ] Await focused local test results before claiming the `/None` decode or PDF soft-mask cases pass.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
