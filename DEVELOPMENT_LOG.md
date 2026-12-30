@@ -21348,3 +21348,12 @@ Added a follow-up single-page regression, `TestPDFVectorPagesNormalizeSinglePage
 
 - Follow-up test commit: `83e9b1d331dcd7a3bfe2d84b858f4380b18bd24a`.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5512 single-page sequence-only Unicode mapping validation
+
+The newest root `debug.log` confirms both relevant tests passed: `TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings` (`render 2.414s`) and `TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings` (`render 0.093s`), with exit code 0 for each. The single-page case proves that a sequence-only `fi` mapping is emitted intact and that the scalar compatibility map is populated with `f` even when no peer page contributes a scalar mapping.
+
+The sequence-only normalization coverage is now verified for mixed multi-page inputs and single-page documents. The next focused increment will exercise the same encoded byte and identical multi-rune sequence on multiple pages, checking stable shared-resource normalization.
+
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
