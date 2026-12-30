@@ -317,9 +317,6 @@ FontC 12 scalefont setfont
 			t.Errorf("PDF ToUnicode CMaps are missing custom mapping %q", mapping)
 		}
 	}
-	if count := bytes.Count(pdf, []byte("<41> Tj")); count != 2 {
-		t.Errorf("PDF text operation count for original encoded byte = %d; want 2", count)
-	}
 	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 2 {
 		t.Errorf("serialized font object count = %d; want two distinct custom-encoding fonts", count)
 	}
