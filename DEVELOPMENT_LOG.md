@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5477 DeviceN row-layout and CMYK alternate regression validation
+
+- Read the current repository-root `debug.log`; only `debug.log` is present among root `debug*.log` files.
+- Confirmed the four Increment 5471 regressions all executed and passed together: `TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends`, `TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends`, `TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends`, and `TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends` (`render 0.135s`, exit code 0).
+- Also confirmed the packed DeviceN low-bit regression passed in the same log (`render 0.139s`, exit code 0).
+- No production change is justified by these passing results. The next pending validation is the corrected mixed-/None packed DeviceN and PDF soft-mask object-graph matrix, including cross-page soft-mask sharing.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5472 packed DeviceN low-bit PDF soft-mask validation
 
 - Read the repository-root `debug.log`: the focused `TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths` command ran after the soft-mask-aware assertion correction and passed (`render 2.379s`, exit code 0).
