@@ -1,6 +1,9 @@
 package render
 
-import "testing"
+import (
+	"bytes"
+	"testing"
+)
 
 // TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks verifies
 // that equal RGB planes are canonicalized independently of each image's alpha
@@ -64,5 +67,40 @@ func TestPDFImageRenderingDigestSeparatesInterpolationModes(t *testing.T) {
 	}
 	if again := pdfImageRenderingDigest(base, true); again != interpolated {
 		t.Fatal("interpolated image digest is not deterministic")
+	}
+}
+
+
+// TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects verifies
+// interpolation-aware deduplication through the multi-page PDF serializer.
+// Equal samples with equal interpolation settings share one XObject, while
+// the nearest-neighbor and interpolated variants remain separate objects.
+func TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects(t *testing.T) {
+	newPage := func(interpolate bool) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/Im0 Do"),
+			images: []pdfImageResource{{
+				Name: "Im0", Width: 1, Height: 1,
+				RGB: []byte{32, 96, 160}, Interpolate: interpolate,
+			}},
+		}
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		newPage(false),
+		newPage(true),
+		newPage(true),
+	}, 1, 1)
+	if err != nil {
+		t.Fatalf("build multi-page PDF: %v", err)
+	}
+
+	imageObjects := bytes.Count(pdf, []byte("/Subtype /Image"))
+	if imageObjects != 2 {
+		t.Fatalf("image XObject count = %d, want 2 (one per interpolation mode)", imageObjects)
+	}
+	interpolationEntries := bytes.Count(pdf, []byte("/Interpolate true"))
+	if interpolationEntries != 1 {
+		t.Fatalf("true interpolation entries = %d, want 1", interpolationEntries)
 	}
 }
