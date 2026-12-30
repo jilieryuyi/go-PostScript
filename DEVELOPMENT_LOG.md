@@ -21111,3 +21111,12 @@ The initial inventory note overstated the object package production-file count. 
 - This confirms the serializer emits two distinct RGB image XObjects and reuses one soft-mask object for identical alpha samples across pages. No production change was required.
 - The interpolation digest and multi-page interpolation regressions still do not appear in the supplied log and remain unverified.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5490 PDF soft-mask geometry identity
+
+- Re-read the latest root `debug.log`: `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples` passed (`render 0.096s`, exit 0). The log again did not execute either interpolation regression.
+- Inspected the multi-page image collector: soft-mask digest identity includes width and height, and collision resolution checks both dimensions and alpha bytes.
+- Added `TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions`, an end-to-end serializer regression using identical alpha bytes with transposed image dimensions. It asserts two color-image objects plus two distinct soft-mask objects.
+- Test-only change committed as `7bd291c45f75d4b5f44142cdf68fd4903593d522`; runtime validation is pending.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
