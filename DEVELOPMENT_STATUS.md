@@ -1,3 +1,12 @@
+## Increment 5555 — merge complementary Unicode maps from same-page aliases
+
+- [x] Read root `debug.log`: all seven focused tests passed, including the three sequence-only cases, distinct Encoding/CMap sharing, distinct ToUnicode resources, absent/present ToUnicode, and equivalent same-page aliases (`render` 2.254s, exit 0).
+- [x] Review the font Unicode normalization path and identify complementary mappings supplied through equivalent aliases on the same page as an untested merge case.
+- [x] Add a one-page regression where `/F1` maps byte 0x41 to A and `/F2` maps byte 0x42 to B, with identical BaseFont and default Encoding.
+- [x] Assert both aliases resolve to one font object, both mappings survive exactly once, and one merged ToUnicode CMap is emitted.
+- [ ] Run this complementary-alias regression with the seven previously focused tests; no pass is claimed for Increment 5555.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings)$' -count=1 -timeout=60s`.
+
 ## Increment 5554 — share equivalent font aliases within one page
 
 - [x] Read root `debug.log`: the latest pull reached `8e87fd439`; the three sequence-only regressions passed (`render` 2.525s, exit 0), while the three focused font-sharing regressions were not run.
