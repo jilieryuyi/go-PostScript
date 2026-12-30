@@ -6,18 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   03dcf8344..7fb5e6708  main       -> origin/main
-Updating 03dcf8344..7fb5e6708
+   746e764df..08b37d2ec  main       -> origin/main
+Updating 746e764df..08b37d2ec
 Fast-forward
- DEVELOPMENT_LOG.md               |  9 ++++++++
- DEVELOPMENT_PLAN.md              |  9 ++++++++
- DEVELOPMENT_STATUS.md            |  8 ++++++++
- render/pdf_image_sharing_test.go | 44 ++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 70 insertions(+)
+ DEVELOPMENT_LOG.md               | 11 ++++++++
+ DEVELOPMENT_PLAN.md              | 11 ++++++++
+ DEVELOPMENT_STATUS.md            | 11 ++++++++
+ render/pdf_image_sharing_test.go | 57 ++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 90 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.248s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s =====
+--- FAIL: TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects (0.00s)
+    pdf_image_sharing_test.go:101: build multi-page PDF: render: invalid PDF image resources on page 1: image "Im0" has unsupported color space 0: render: invalid rendering options
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.230s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
