@@ -1,3 +1,12 @@
+## Increment 5453 — byte-chunked chunky RGB 12-bit EOF across render backends
+
+- [x] Confirm Increment 5452's multi-pixel VM regression passes locally (`vm 8.182s`, exit 0).
+- [x] Add `TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends`.
+- [x] Feed each byte of a complete 108-bit RGB scanline as a separate procedure result, followed by a two-byte partial row and explicit empty-string EOF.
+- [x] Cover PNG/SVG retained RGB pixels and transparent incomplete row; cover JPEG white-background composition and dimensions; inspect PDF DeviceRGB samples.
+- [ ] Run the focused cross-backend render regression locally.
+- **Next:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — byte-chunked chunky RGB 12-bit VM regression validation
 
 - [x] Read root `debug.log`: `TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks` passed (`vm 8.182s`, exit 0).
