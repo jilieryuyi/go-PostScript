@@ -580,3 +580,70 @@ func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t 
 		t.Errorf("serialized Helvetica font dictionaries = %d; want one shared font object", count)
 	}
 }
+
+
+// TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages verifies that
+// fonts with the same base font but different serialized Encoding vectors do
+// not share a font object or ToUnicode map across pages.
+func TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages(t *testing.T) {
+	var customEncoding [256]string
+	for code := range customEncoding {
+		customEncoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	customEncoding[0x41] = "B"
+
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeMap: map[byte]rune{0x41: 'B'},
+					Encoding: customEncoding,
+					EncodingSet: true,
+				},
+			},
+		},
+		{
+			content: []byte("BT /F1 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeMap: map[byte]rune{0x41: 'A'},
+				},
+			},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with distinct page-local font encodings: %v", err)
+	}
+
+	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 2 {
+		t.Fatalf("serialized Helvetica font dictionaries = %d; want 2 distinct encodings", count)
+	}
+	if !bytes.Contains(pdf, []byte("/Differences [65 /B]")) {
+		t.Fatal("custom Helvetica Encoding Differences are missing from the PDF")
+	}
+
+	references := regexp.MustCompile(`/ToUnicode ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(references) != 2 {
+		t.Fatalf("ToUnicode references = %d; want one for each distinct font", len(references))
+	}
+	if bytes.Equal(references[0][1], references[1][1]) {
+		t.Fatalf("distinct font encodings unexpectedly share ToUnicode object %s", references[0][1])
+	}
+	for _, mapping := range [][]byte{[]byte("<41> <0042>"), []byte("<41> <0041>")} {
+		if count := bytes.Count(pdf, mapping); count != 1 {
+			t.Errorf("ToUnicode mapping %q occurs %d times; want exactly one", mapping, count)
+		}
+	}
+
+	if got := pages[0].fonts["F1"].ToUnicodeMap[0x41]; got != 'B' {
+		t.Errorf("custom-encoding page mapping = %U; want B", got)
+	}
+	if got := pages[1].fonts["F1"].ToUnicodeMap[0x41]; got != 'A' {
+		t.Errorf("default-encoding page mapping = %U; want A", got)
+	}
+}
