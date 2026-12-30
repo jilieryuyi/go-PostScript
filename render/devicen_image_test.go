@@ -13,6 +13,7 @@ import (
 	"io"
 	"reflect"
 	"strings"
+	"strconv"
 	"testing"
 )
 
@@ -275,14 +276,14 @@ func TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends(t *testing.T) 
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 -%d 0 %d] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n %d lt { /n n 1 add def <%s> }
   { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, width, height, height, completeRows, firstRow, completeRows))
+`, width, height, width, height, height, completeRows, firstRow, completeRows))
 
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
@@ -438,14 +439,14 @@ func TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths(t *testing.T) 
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent %d put dup /ImageMatrix [%d 0 0 -%d 0 %d] put
+dup /BitsPerComponent %d put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n 0 eq { /n 1 def <%s> }
   { n 1 eq { /n 2 def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, test.bits, width, height, height, test.firstRow))
+`, width, height, test.bits, height, test.firstRow))
 
 			wantPixels := make(map[color.NRGBA]int, len(test.wantGreen))
 			for _, green := range test.wantGreen {
@@ -589,6 +590,23 @@ dup /DataSource {
 // TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph verifies that a
 // truncated mixed-/None DeviceN image is serialized as one RGB image XObject
 // whose /SMask points to the distinct DeviceGray image XObject.
+
+func parsePDFXRefEntry(line []byte, offset, generation *int, status *byte) error {
+	fields := strings.Fields(string(line))
+	if len(fields) != 3 || len(fields[2]) != 1 {
+		return fmt.Errorf("invalid xref entry %q", line)
+	}
+	var err error
+	if *offset, err = strconv.Atoi(fields[0]); err != nil {
+		return err
+	}
+	if *generation, err = strconv.Atoi(fields[1]); err != nil {
+		return err
+	}
+	*status = fields[2][0]
+	return nil
+}
+
 func TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph(t *testing.T) {
 	const width, height, completeRows = 16, 16, 4
 	firstRow := strings.Repeat("40c080ff", width/2)
@@ -597,14 +615,14 @@ func TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph(t *testing.T) {
 [/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
-dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 -%d 0 %d] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 %d] put
 dup /Decode [0 1 0 0.5] put
 dup /DataSource {
   n %d lt { /n n 1 add def <%s> }
   { n %d eq { /n n 1 add def <ff> } { <> } ifelse } ifelse
 } put image
 %%%%EOF
-`, width, height, width, height, width, height, height, completeRows, firstRow, completeRows))
+`, width, height, width, height, height, completeRows, firstRow, completeRows))
 
 	var output bytes.Buffer
 	if _, err := RenderPDF(source, &output, Options{}); err != nil {
@@ -642,7 +660,7 @@ dup /DataSource {
 		}
 		var offset, generation int
 		var status byte
-		if _, err := fmt.Sscanf(strings.TrimSpace(string(pdfBytes[entryAt:entryAt+20])), "%d %d %c", &offset, &generation, &status); err != nil {
+		if _, err := parsePDFXRefEntry(pdfBytes[entryAt : entryAt+20], &offset, &generation, &status); err != nil {
 			t.Fatalf("parse xref entry %d: %v", number, err)
 		}
 		entryAt += 20
@@ -750,7 +768,7 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 		}
 		source.WriteString("<" + partial + ">] def\n/n 0 def\n")
 		fmt.Fprintf(&source, "8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put ", width, height)
-		fmt.Fprintf(&source, "dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 -%d 0 %d] put ", width, height, height)
+		fmt.Fprintf(&source, "dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 %d] put ", height)
 		source.WriteString("dup /Decode [0 1 0 1] put ")
 		source.WriteString("dup /DataSource { n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse } put image\ngrestore\n")
 		return source.String()
@@ -812,7 +830,7 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 		}
 		var offset, generation int
 		var status byte
-		if _, err := fmt.Sscanf(strings.TrimSpace(string(pdfBytes[entryAt:entryAt+20])), "%d %d %c", &offset, &generation, &status); err != nil {
+		if _, err := parsePDFXRefEntry(pdfBytes[entryAt : entryAt+20], &offset, &generation, &status); err != nil {
 			t.Fatalf("parse xref entry %d: %v", number, err)
 		}
 		entryAt += 20
