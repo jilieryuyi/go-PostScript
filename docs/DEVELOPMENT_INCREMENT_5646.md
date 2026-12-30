@@ -38,3 +38,9 @@
 - Rebuilt the explicit Separation and DeviceN ColorSpace arrays with `4 array` and `put`, using `/restrictedTint load` as the value stored at index 3. This ensures the image parser receives the restricted procedure object itself.
 - Test fixture correction committed; rerun the focused VM group against current main before changing production parsing again.
 - **Next command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5647 follow-up — DeviceN fixture compile repair
+
+The latest root `debug.log` pulled `b47c637` and failed during Go compilation, before executing the focused VM tests. The DeviceN noaccess test's source concatenation lacked the `source :=` declaration. Restored that declaration in the test fixture; no production code changed. The focused test group must be rerun against current main.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
