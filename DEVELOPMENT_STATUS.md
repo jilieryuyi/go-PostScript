@@ -1,6 +1,6 @@
 ## 2026-12-30 — Increment 5454 JPEG chroma-subsampling-aware assertion
 
-- [x] Root `debug.log` confirms PNG assertions passed, then JPEG incomplete-row per-channel white assertions failed; SVG/PDF assertions were not reached in this run.
+- [x] Root `debug.log` confirms PNG assertions passed; JPEG reported three incomplete-row per-channel white assertion failures, and the test continued through SVG/PDF without additional reported failures.
 - [x] Trace the JPEG path: `Surface.EncodeJPEG` composites over opaque white; the 3x2 lossy JPEG's decoded RGB values are affected by 4:2:0 chroma sharing with the adjacent saturated row, not by an uncomposited transparent pixel.
 - [x] Change the test to assert near-white decoded luminance, allowing expected chroma bleed while still detecting a materially dark incomplete row.
 - [ ] Focused test must be rerun locally; this correction is not yet verified.
