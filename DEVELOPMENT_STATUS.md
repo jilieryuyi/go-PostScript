@@ -1838,3 +1838,10 @@
 - Added an end-to-end multi-page PDF regression proving distinct RGB image resources can reference one shared soft-mask object when dimensions and alpha samples match.
 - Test-only change; no production serializer behavior was changed. The new regression has not yet been run locally.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5488
+
+- Latest `debug.log` showed the new soft-mask test failed during image-resource validation: the fixture supplied RGB bytes but left the color-space enum at its zero value, which is unsupported.
+- Updated the test fixture to set `graphics.ImageColorSpaceRGB` explicitly. Production PDF code is unchanged.
+- The corrected regression remains unexecuted; do not mark it passing until a fresh test log confirms success.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
