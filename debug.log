@@ -6,27 +6,27 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   01fc3ee68..c09cb4f31  main       -> origin/main
-Updating 01fc3ee68..c09cb4f31
+   ef8b221df..8a543a55f  main       -> origin/main
+Updating ef8b221df..8a543a55f
 Fast-forward
- DEVELOPMENT_LOG.md              |  3 ++
- DEVELOPMENT_PLAN.md             |  8 ++++
- DEVELOPMENT_STATUS.md           |  6 +++
- render/pdf_text_unicode_test.go | 86 ++++++++++++++++++++++-------------------
- 4 files changed, 64 insertions(+), 39 deletions(-)
+ DEVELOPMENT_LOG.md              | 4 ++++
+ DEVELOPMENT_PLAN.md             | 7 +++++++
+ DEVELOPMENT_STATUS.md           | 6 ++++++
+ render/pdf_text_unicode_test.go | 4 +++-
+ 4 files changed, 20 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s =====
 --- FAIL: TestRenderPDFMapsLiberationAliasesToCore14BaseFonts (0.01s)
-    pdf_text_unicode_test.go:177: PDF is missing PostScript text operation "<4A> Tj" for "LiberationSerif-BoldItalic"
-    pdf_text_unicode_test.go:177: PDF is missing PostScript text operation "<4B> Tj" for "LiberationMono"
-    pdf_text_unicode_test.go:177: PDF is missing PostScript text operation "<4C> Tj" for "LiberationMono-Regular"
-    pdf_text_unicode_test.go:177: PDF is missing PostScript text operation "<4D> Tj" for "LiberationMono-Bold"
-    pdf_text_unicode_test.go:177: PDF is missing PostScript text operation "<4E> Tj" for "LiberationMono-Italic"
-    pdf_text_unicode_test.go:177: PDF is missing PostScript text operation "<4F> Tj" for "LiberationMono-BoldItalic"
+    pdf_text_unicode_test.go:183: PDF ToUnicode CMap is missing mapping "<4a> <004A>" for "LiberationSerif-BoldItalic"
+    pdf_text_unicode_test.go:183: PDF ToUnicode CMap is missing mapping "<4b> <004B>" for "LiberationMono"
+    pdf_text_unicode_test.go:183: PDF ToUnicode CMap is missing mapping "<4c> <004C>" for "LiberationMono-Regular"
+    pdf_text_unicode_test.go:183: PDF ToUnicode CMap is missing mapping "<4d> <004D>" for "LiberationMono-Bold"
+    pdf_text_unicode_test.go:183: PDF ToUnicode CMap is missing mapping "<4e> <004E>" for "LiberationMono-Italic"
+    pdf_text_unicode_test.go:183: PDF ToUnicode CMap is missing mapping "<4f> <004F>" for "LiberationMono-BoldItalic"
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.305s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.338s
 FAIL
 
 ===== exit 1 =====
