@@ -33464,3 +33464,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Confirmed a sequence-only page and a scalar-only page sharing Helvetica are normalized to matching scalar/sequence maps on both pages and retain both mappings in the emitted CMap.
 - **Next:** verify sequence-only mappings normalize correctly when the document contains only one page and no other page contributes scalar mappings.
 - **Focused command:** `go test ./render -run '^TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5512 verify single-page sequence-only Unicode mappings
+
+- [x] Read the latest root `debug.log`: `TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings` passed (`render 2.414s`) and `TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings` passed (`render 0.093s`), both exit 0.
+- [x] Confirmed a one-page Helvetica resource with only the multi-rune `fi` mapping emits the sequence in its CMap and receives the matching scalar-prefix map.
+- **Next:** cover identical sequence-only mappings repeated across pages, ensuring shared-font normalization is idempotent and does not alter the original sequence.
+- **Focused command:** `go test ./render -run '^TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
