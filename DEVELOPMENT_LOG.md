@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5501 release page-local PDF font maps
+
+- Re-read root `debug.log`: both the four PDF image/soft-mask collision regressions and `TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects` passed locally (exit 0).
+- Audited PDF resource discovery lifetime. After font maps have been converted to page-local references and canonical font/ToUnicode objects, the page font maps are no longer needed by serialization. They retained encoding vectors plus interpreter-side `ToUnicodeMap` and `ToUnicodeSequences` maps throughout subsequent image discovery and PDF serialization.
+- Clear the copied page font-map header and the loop-local page copy after font indexing. The input page records and their caller-owned font maps remain unchanged.
+- Added `TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs`: two different BaseFont dictionaries must retain separate font objects while referencing one byte-identical ToUnicode CMap stream; caller-owned font maps and Unicode mappings must remain intact.
+- The new regression has not been run locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5500 follow-up scope correction
 
 - A post-commit source re-read found the first brace repair removed one closing brace too many: the image-digest candidate lookup scope was still open at the `if imageShared` branch. Corrected the boundary so both the digest-comparison conditional and its enclosing candidate-index conditional close before object assignment.
