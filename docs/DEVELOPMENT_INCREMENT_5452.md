@@ -1,0 +1,34 @@
+# Development increment — byte-chunked chunky RGB 12-bit EOF
+
+Date: 2026-12-30
+
+## Root test-log review
+
+The latest root `debug.log` records a successful fast-forward to `b0852b69` and a passing VM regression:
+
+```text
+go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent$' -count=1 -timeout=60s
+ok github.com/jilieryuyi/go-PostScript/vm 0.039s
+exit 0
+```
+
+The log does not execute either pending cross-backend render regression from Increments 5450/5451. Neither is marked verified.
+
+## Change
+
+Added `TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows` in `vm/colorimage_chunky_12bit_eof_test.go`.
+
+The test exercises interleaved 12-bit RGB (`false 3 colorimage`) with a procedure returning exactly one byte per call. It supplies one complete 36-bit RGB scanline, then two bytes of the next scanline, and finally an empty string to signal EOF.
+
+It verifies the retained red, green, and blue pixels, transparent incomplete row, image-operation snapshot, and restoration of operand, interpreter execution, and context execution stacks.
+
+No production code changed.
+
+## Validation
+
+Pending local execution:
+
+```sh
+go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows$' -count=1 -timeout=60s
+```
+
