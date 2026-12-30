@@ -6756,9 +6756,7 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 						}
 						imageShared = true
 					}
-					}
 				}
-			}
 			if imageShared {
 				image.ObjectNumber = existingImage.ObjectNumber
 				image.SoftMaskObjectNumber = existingImage.SoftMaskObjectNumber
@@ -6814,8 +6812,8 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 				imageObjects[image.ObjectNumber] = image
 			}
 			resources[pageIndex].imageReferences = append(resources[pageIndex].imageReferences, pdfImageReference{
-			Name: image.Name, ObjectNumber: image.ObjectNumber,
-		})
+				Name: image.Name, ObjectNumber: image.ObjectNumber,
+			})
 		}
 		// The canonical image object table and page-local object references now
 		// own the image data needed for serialization. Drop this page's duplicate
