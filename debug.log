@@ -6,14 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a38396525..69428ec8e  main       -> origin/main
-Updating a38396525..69428ec8e
+   481f47c64..89354f028  main       -> origin/main
+Updating 481f47c64..89354f028
 Fast-forward
- DEVELOPMENT_INCREMENT_5658.md |  6 ++++++
- DEVELOPMENT_LOG.md            | 14 ++++++++++++++
- DEVELOPMENT_PLAN.md           | 11 +++++++++++
- DEVELOPMENT_STATUS.md         | 11 +++++++++++
- 4 files changed, 42 insertions(+)
+ DEVELOPMENT_INCREMENT_5658.md |  7 +++++++
+ DEVELOPMENT_LOG.md            | 10 ++++++++++
+ DEVELOPMENT_PLAN.md           |  8 ++++++++
+ DEVELOPMENT_STATUS.md         |  8 ++++++++
+ 4 files changed, 33 insertions(+)
 
 ===== exit 0 =====
 
@@ -21,3 +21,13 @@ Fast-forward
 ok  	github.com/jilieryuyi/go-PostScript/render	0.112s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s =====
+--- FAIL: TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends (0.06s)
+    --- FAIL: TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends/empty-first-chunk (0.00s)
+        devicen_image_local_lowbit_eof_test.go:82: PNG pixels = map[{0 0 0 0}:15]; want map[{0 0 0 0}:15 {0 0 0 255}:0]
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.153s
+FAIL
+
+===== exit 1 =====
