@@ -6,17 +6,26 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   5301ae992..54d393314  main       -> origin/main
-Updating 5301ae992..54d393314
+   785dca522..f1acee7bf  main       -> origin/main
+Updating 785dca522..f1acee7bf
 Fast-forward
- DEVELOPMENT_LOG.md    | 17 +++++++++++++++++
- DEVELOPMENT_PLAN.md   | 18 ++++++++++++++++++
- DEVELOPMENT_STATUS.md | 16 ++++++++++++++++
- 3 files changed, 51 insertions(+)
+ DEVELOPMENT_LOG.md    | 9 +++++++++
+ DEVELOPMENT_PLAN.md   | 9 +++++++++
+ DEVELOPMENT_STATUS.md | 8 ++++++++
+ 3 files changed, 26 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.148s
+ok  	github.com/jilieryuyi/go-PostScript/render	7.886s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends (0.00s)
+    devicen_image_test.go:205: DeviceN pixels = map[{0 0 0 0}:1 {0 0 0 255}:1]; want map[{0 0 0 255}:1 {0 128 0 255}:1]
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.131s
+FAIL
+
+===== exit 1 =====
