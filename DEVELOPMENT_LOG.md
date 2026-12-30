@@ -21807,3 +21807,10 @@ Updated ImageType 1 dictionary parsing to accept one-name arrays for DeviceGray,
 The focused cross-backend render regression has not yet been run against this fix; runtime validation remains pending.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5583 DeviceN descriptor validation follow-up
+
+The latest root `debug.log` shows the cross-backend EPS regression passed again (`go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`, 3.382s, exit 0). The log does not show the new Increment 5583 VM negative-test command, so the descriptor limit and five invalid-descriptor cases remain unverified locally. Production bound and VM tests are present on `main`; status was updated accordingly.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
