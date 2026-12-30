@@ -781,7 +781,7 @@ func TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap(t *testing
 		for code, want := range fullMapping {
 			if got := font.ToUnicodeSequences[code]; len(got) != len(want) ||
 				len(got) != 2 || got[0] != want[0] || got[1] != want[1] {
-				t.Errorf("page %d merged F1 sequence for %02X = %U; want %U",
+				t.Errorf("page %d merged F1 sequence for %02X = %v; want %v",
 					pageIndex+1, code, got, want)
 			}
 		}
