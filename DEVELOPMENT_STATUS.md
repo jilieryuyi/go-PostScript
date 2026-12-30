@@ -1709,3 +1709,10 @@
 - [x] Corrected the test ImageMatrix convention to one user-space unit per pixel and replaced xref scanning with a field parser in commit `c5b3ed3a`.
 - [ ] Await focused local test results before claiming the `/None` decode or PDF soft-mask cases pass.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5475
+
+- Latest focused test log showed a compile failure only: both xref parser call sites expected two return values while the helper returns one `error`.
+- Fixed in commit `5ce3cbfaa2083cebca881005f33a8a6adfe23d18`.
+- The four target tests have not yet executed; rerun is required before evaluating image transparency or PDF soft-mask behavior.
