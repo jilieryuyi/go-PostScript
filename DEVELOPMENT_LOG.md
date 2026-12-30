@@ -21338,3 +21338,13 @@ The initial inventory note overstated the object package production-file count. 
 - Added `TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages`. The PostScript fixture copies StandardEncoding, changes byte 65 to glyph B and byte 66 to glyph C, defines a Helvetica-derived font with that Encoding, and paints A/B on separate pages. Assertions cover the remapped ToUnicode pairs, PDF Encoding Differences, both page text operations, and one shared font/CMap.
 - Test committed as `89e79a63c6f34dd13eccafd130a0ad2c25da9f9e`. The new custom-Encoding test has not yet been run; no pass is claimed.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5511 sequence-only Unicode mapping normalization
+
+The supplied root `debug.log` confirms `TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings` passed (`render 0.096s`, exit 0). The regression exercises a Helvetica resource whose sequence-only `fi` mapping is merged with another page's scalar-only `A` mapping. Both pages receive the normalized scalar and sequence maps, and the generated CMap retains both Unicode destinations.
+
+Added a follow-up single-page regression, `TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings`, because the cross-page test alone does not prove that normalization works when no other page contributes scalar mappings. The follow-up is committed separately and awaits local execution.
+
+- Follow-up test commit: `83e9b1d331dcd7a3bfe2d84b858f4380b18bd24a`.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings$' -count=1 -timeout=60s`.
