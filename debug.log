@@ -6,18 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e7cc03ff7..e60a3c292  main       -> origin/main
-Updating e7cc03ff7..e60a3c292
+   c5eaa0798..0dda60ed1  main       -> origin/main
+Updating c5eaa0798..0dda60ed1
 Fast-forward
- DEVELOPMENT_LOG.md           |  8 ++++++++
- DEVELOPMENT_PLAN.md          |  8 ++++++++
- DEVELOPMENT_STATUS.md        |  8 ++++++++
- render/devicen_image_test.go | 33 ++++++++++++++++++++-------------
- 4 files changed, 44 insertions(+), 13 deletions(-)
+ DEVELOPMENT_LOG.md    | 7 +++++++
+ DEVELOPMENT_PLAN.md   | 7 +++++++
+ DEVELOPMENT_STATUS.md | 7 +++++++
+ 3 files changed, 21 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.379s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.139s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.135s
 
 ===== exit 0 =====
