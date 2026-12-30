@@ -5,18 +5,23 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   e7801975e..35d5f8ec3  main       -> origin/main
+Updating e7801975e..35d5f8ec3
+Fast-forward
+ render/image_type1_interpolate_test.go | 28 ++++++++++++++++++++--------
+ 1 file changed, 20 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s =====
 --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends (0.02s)
     --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends/nearest (0.01s)
-        image_type1_interpolate_test.go:93: SVG embedded PNG pixel (0,0) = {R:255 G:0 B:0 A:255}; want PNG backend pixel {R:0 G:0 B:0 A:0}
+        image_type1_interpolate_test.go:101: SVG embedded source pixel (0,1) = {R:0 G:0 B:0 A:255}; want {R:0 G:0 B:255 A:255}
     --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends/interpolated (0.01s)
-        image_type1_interpolate_test.go:93: SVG embedded PNG pixel (0,0) = {R:255 G:0 B:0 A:255}; want PNG backend pixel {R:0 G:0 B:0 A:0}
+        image_type1_interpolate_test.go:101: SVG embedded source pixel (0,1) = {R:0 G:0 B:0 A:255}; want {R:0 G:0 B:255 A:255}
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.247s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.488s
 FAIL
 
 ===== exit 1 =====
