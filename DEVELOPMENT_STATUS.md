@@ -1,3 +1,9 @@
+## 2026-12-30 — Increment 5500 follow-up scope correction
+
+- [x] Corrected the remaining missing brace around the shared image digest candidate lookup.
+- [ ] Re-run focused render tests; no successful compilation or test pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5500 repair collision-index build break
 
 - [x] Read `debug.log`: the Increment 5499 checkout succeeded, but Go compilation failed with syntax errors at `render/pdf.go:6829,6848,6864,6932`; no tests executed.
