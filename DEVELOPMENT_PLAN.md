@@ -1,3 +1,11 @@
+## Increment — chunky RGB 12-bit EOF test-name collision correction
+
+- [x] Read the latest root `debug.log`: the executed command selected the earlier planar VM test, but package compilation failed because the newly added chunky regression reused a test name already present in `vm/graphics_operator_test.go` (exit 1).
+- [x] Inspect both declarations and confirm the existing test covers a one-pixel, five-byte row while the new test covers a three-pixel, fourteen-byte row with one-byte procedure chunks and snapshot/stack assertions.
+- [x] Rename the new test uniquely to `TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks`; preserve both test cases.
+- [ ] Re-run the focused chunky VM test on the corrected revision.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks$' -count=1 -timeout=60s`.
+
 ## Increment — byte-chunked chunky RGB 12-bit procedure EOF
 
 - [x] Read root `debug.log`: checkout fast-forwarded to `b0852b69`; the planar VM first-row EOF regression passed (`vm 0.039s`, exit 0).
