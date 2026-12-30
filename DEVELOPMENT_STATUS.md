@@ -38874,3 +38874,9 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **PARTIAL:** explicit Separation and DeviceN image color-space parsing rejects noaccess TintTransform procedures; new paired positive cases now cover executeonly procedures, which must remain executable.
 - The Increment 5645 root debug.log did not run either noaccess VM regression. Increment 5646's positive and negative VM group is also awaiting local execution.
 - **Next:** run `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+### Increment 5646 — TintTransform access fixture repair
+
+- **PARTIAL / VALIDATION PENDING:** root debug.log showed the initial tests failed before reaching ImageType 1 access checks. The fixture referenced `tint` as an executable name, causing it to execute immediately; `executeonly`/`noaccess` then received the wrong object, and the DeviceN transform underflowed.
+- Corrected the Separation and DeviceN positive/negative fixtures to use `/tint load` before changing access. Production code remains unchanged.
+- **Next:** rerun `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
