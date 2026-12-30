@@ -5,19 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   2dea991ac..24facb648  main       -> origin/main
-Updating 2dea991ac..24facb648
-Fast-forward
- DEVELOPMENT_LOG.md    | 14 ++++++++++++++
- DEVELOPMENT_PLAN.md   | 16 ++++++++++++++++
- DEVELOPMENT_STATUS.md | 14 ++++++++++++++
- render/pdf.go         |  5 ++---
- 4 files changed, 46 insertions(+), 3 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.522s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.107s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.108s
 
 ===== exit 0 =====
