@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"encoding/xml"
 	"image"
+	"image/color"
 	"image/jpeg"
 	"image/png"
 	"strings"
@@ -27,7 +28,7 @@ func TestRenderEPSImageType1InterpolateAcrossBackends(t *testing.T) {
 12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 4] put
 dup /ColorSpace /DeviceRGB put dup /Interpolate ` + flag + ` put
-dup /DataSource <ff000000ff00000000ffff00ff00ff> put image
+dup /DataSource <ff000000ff00000000ffffffff> put image
 %%EOF
 `)
 
@@ -44,7 +45,7 @@ dup /DataSource <ff000000ff00000000ffff00ff00ff> put image
 			}
 
 			var jpegOutput bytes.Buffer
-			if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+			if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
 				t.Fatalf("RenderJPEG: %v", err)
 			}
 			if _, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes())); err != nil {
