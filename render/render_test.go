@@ -17133,6 +17133,15 @@ func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
 	if err != nil {
 		t.Fatalf("first PDF build: %v", err)
 	}
+	serialized := string(first)
+	for _, mapping := range []string{"<41> <00C1>", "<42> <00730073>", "<43> <0043>"} {
+		if got := strings.Count(serialized, mapping); got != 1 {
+			t.Errorf("merged ToUnicode mapping %q occurs %d times; want exactly once", mapping, got)
+		}
+	}
+	if got := strings.Count(serialized, "/BaseFont /Helvetica"); got != 1 {
+		t.Errorf("shared Helvetica font dictionaries = %d; want 1", got)
+	}
 	assertUnchanged("first unbounded serialization")
 
 	second, err := buildVectorPagesPDF(pages, 10, 10)
