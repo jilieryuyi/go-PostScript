@@ -3,8 +3,10 @@
 - [x] Add an ImageType 1 EPS integration case with an image-local four-element DeviceN descriptor and no active graphics-state DeviceN selection.
 - [x] Split a two-row packed 12-bit sample stream across irregular procedure DataSource chunks, including a chunk that crosses the scanline boundary.
 - [x] Apply a non-default Decode interval to the second tint component and assert the converted sample values in PNG, JPEG, SVG, and PDF.
-- [ ] Run the focused render regression locally; adjust fixtures or implementation only from observed failures.
-- **Validation:** pending local execution.
+- [x] Review the first focused run: its three transparent pixels were caused by the fixture's 2x2 ImageMatrix scaling the image to a 1x1 user-space area, not by a demonstrated chunk-decoder failure.
+- [x] Correct the fixture to use unit pixel scale.
+- [ ] Rerun the focused render regression after the fixture correction.
+- **Validation:** pending post-fix local execution.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
 
 ---
