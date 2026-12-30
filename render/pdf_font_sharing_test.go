@@ -281,6 +281,19 @@ func TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings(t *testing.T) {
 	if count := bytes.Count(pdf, mapping); count != 1 {
 		t.Fatalf("serialized fi ToUnicode mapping count = %d; want one shared CMap entry", count)
 	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 1 {
+		t.Fatalf("serialized font object count = %d; want one shared Helvetica font object", count)
+	}
+	fontReferences := regexp.MustCompile(`/F1 ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(fontReferences) != len(pages) {
+		t.Fatalf("page-local F1 font references = %d; want %d", len(fontReferences), len(pages))
+	}
+	for pageIndex := 1; pageIndex < len(fontReferences); pageIndex++ {
+		if !bytes.Equal(fontReferences[0][1], fontReferences[pageIndex][1]) {
+			t.Fatalf("page 1 and page %d reference different font objects %s and %s",
+				pageIndex+1, fontReferences[0][1], fontReferences[pageIndex][1])
+		}
+	}
 	for pageIndex, page := range pages {
 		font := page.fonts["F1"]
 		if font.ToUnicodeMap[0x42] != 'f' {
