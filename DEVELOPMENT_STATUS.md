@@ -3,8 +3,10 @@
 - [x] Add a self-contained ImageType 1 DeviceN EPS fixture without a preceding graphics-state `setcolorspace`.
 - [x] Exercise a procedure DataSource that returns irregular byte chunks, including a chunk boundary inside a packed 12-bit sample row and across the scanline boundary.
 - [x] Use a non-default per-colorant Decode interval and verify PNG pixels, JPEG color output, SVG's embedded PNG pixels, and the PDF DeviceRGB image stream.
-- [ ] Run the focused render regression locally.
-- **Status: TEST ADDED / LOCAL VALIDATION PENDING.**
+- [x] Read the latest root `debug.log`: the first focused run exposed an incorrect 2x2 fixture ImageMatrix scale (only one pixel was covered; three remained transparent).
+- [x] Correct the fixture matrix to unit pixel scale while retaining the 12-bit irregular chunk boundaries and Decode interval.
+- [ ] Rerun the focused render regression; no post-fix result is available yet.
+- **Status: TEST FIXED / LOCAL VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
 
 ---
