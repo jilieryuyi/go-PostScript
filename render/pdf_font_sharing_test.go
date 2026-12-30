@@ -247,8 +247,8 @@ func TestPDFVectorPagesRejectConflictingUnicodeMappings(t *testing.T) {
 // that identical multi-rune mappings from multiple pages remain shareable.
 func TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings(t *testing.T) {
 	pages := []pdfVectorPage{
-		{			content: []byte("BT /F1 12 Tf <42> Tj ET"),
-			fonts: map[string]pdfFontResource{
+		{
+			content: []byte("BT /F1 12 Tf <42> Tj ET"),			fonts: map[string]pdfFontResource{
 				"F1": {
 					BaseFont: "Helvetica",
 					ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'i'}},
@@ -497,8 +497,7 @@ func TestPDFToUnicodeCMapSequencesSplitsFullByteDomainIntoSpecSizedBlocks(t *tes
 		t.Fatalf("ToUnicode bfchar block count = %d; want 3 (100, 100, 56)", len(blocks))
 	}
 	wantCounts := []string{"100", "100", "56"}
-	total := 0
-	for index, block := range blocks {
+	total := 0	for index, block := range blocks {
 		if got := string(block[1]); got != wantCounts[index] {
 			t.Errorf("bfchar block %d declares %s entries; want %s", index+1, got, wantCounts[index])
 		}
@@ -550,7 +549,8 @@ func TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages(t *testing.T) {
 					BaseFont: "Helvetica",
 					ToUnicodeMap: mappings,
 				},
-			},		}
+			},
+		}
 	}
 
 	pdf, err := buildVectorPagesPDF(pages, 100, 100)
