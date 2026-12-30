@@ -1,3 +1,11 @@
+## Increment — chunky RGB 12-bit raster-orientation assertion correction
+
+- [x] Read root `debug.log`: the uniquely named multi-pixel VM regression compiled and executed but failed pixel assertions (exit 1).
+- [x] Diagnose the mismatch: the negative-Y image matrix maps source row 0 to raster surface row 1, while the image-operation snapshot remains in source/image order.
+- [x] Correct surface assertions to check row 1 and its transparent row 0; retain snapshot assertions in image order.
+- [ ] Re-run the focused VM regression after the coordinate correction.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks$' -count=1 -timeout=60s`.
+
 ## Increment — chunky RGB 12-bit EOF test-name collision correction
 
 - [x] Read the latest root `debug.log`: the executed command selected the earlier planar VM test, but package compilation failed because the newly added chunky regression reused a test name already present in `vm/graphics_operator_test.go` (exit 1).
