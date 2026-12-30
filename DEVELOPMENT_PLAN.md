@@ -33075,3 +33075,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Trim PDF xref entry padding before parsing fields in both object-graph tests.
 - [ ] Run the four corrected regressions locally; production `/None` decode and PDF mask behavior remain unverified.
 - **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## Increment 5474 — correct per-pixel ImageMatrix and xref parsing
+
+- [x] Read latest debug.log: `/None` fixtures still fully transparent and both PDF tests failed in xref parsing.
+- [x] Reconcile ImageMatrix semantics with the established passing 1x2 fixture `[1 0 0 -1 0 2]`; update all three affected fixture groups to unit scale per pixel.
+- [x] Replace fixed-width xref `fmt.Sscanf` calls with field-based parsing.
+- [ ] Re-run the four focused tests; production `/None` and soft-mask behavior remain unverified.
+- **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
