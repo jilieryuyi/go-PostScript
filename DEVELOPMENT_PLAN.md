@@ -33192,3 +33192,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add an end-to-end serializer regression with three pages: two identical interpolated images must share one image XObject, while the same samples with nearest-neighbor interpolation must remain a separate XObject.
 - [ ] Run the new serializer regression and the focused digest test locally; runtime validation is pending.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+
+## Increment 5486 — assert page-local PDF image object reuse
+
+- [x] Read latest root `debug.log`: it runs only `TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks` (`render 2.357s`, exit 0); neither interpolation regression was executed.
+- [x] Strengthen the multi-page interpolation integration test to parse all three page `/XObject` references and assert that the two interpolated pages reference the same indirect object while the nearest-neighbor page references a different object.
+- [ ] Run both interpolation regressions locally; runtime validation remains pending.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
