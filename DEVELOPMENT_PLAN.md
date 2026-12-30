@@ -1,3 +1,11 @@
+## Increment — cross-backend planar 12-bit EOF before the first complete row
+
+- [x] Read root `debug.log`: the new VM test `TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent` passed (`vm 1.602s`, exit 0).
+- [x] Add an EPS integration matrix where red, green, or blue independently becomes the shortest planar procedure source and returns one byte before EOF.
+- [x] Verify PNG/SVG transparency, JPEG white-background compositing, PDF DeviceRGB zero samples, and PDF soft-mask zero samples.
+- [ ] Run the focused render regression on the local Go 1.26 checkout.
+- **Next:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends$' -count=1 -timeout=60s`.
+
 ## Increment — planar 12-bit procedure EOF before the first complete row
 
 - [x] Read the latest root `debug.log`: the checkout fast-forwarded to `6f2b6f51`; the focused VM and render regressions from Increment 5447/5448 both passed (vm 1.511s, render 0.119s; exit 0).
