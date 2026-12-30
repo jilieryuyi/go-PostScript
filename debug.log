@@ -6,21 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e2ec83260..b17220a13  main       -> origin/main
-Updating e2ec83260..b17220a13
+   76b50b966..9f548c5d3  main       -> origin/main
+Updating 76b50b966..9f548c5d3
 Fast-forward
- DEVELOPMENT_LOG.md           | 10 ++++++++++
- DEVELOPMENT_PLAN.md          |  9 +++++++++
- DEVELOPMENT_STATUS.md        |  8 ++++++++
- render/devicen_image_test.go | 36 +++++++++++++++++++++++++++---------
- 4 files changed, 54 insertions(+), 9 deletions(-)
+ DEVELOPMENT_LOG.md           | 8 ++++++++
+ DEVELOPMENT_PLAN.md          | 7 +++++++
+ DEVELOPMENT_STATUS.md        | 7 +++++++
+ render/devicen_image_test.go | 4 ++--
+ 4 files changed, 24 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\devicen_image_test.go:663:16: assignment mismatch: 2 variables but parsePDFXRefEntry returns 1 value
-render\devicen_image_test.go:833:16: assignment mismatch: 2 variables but parsePDFXRefEntry returns 1 value
+# github.com/jilieryuyi/go-PostScript/render
+# [github.com/jilieryuyi/go-PostScript/render]
+render\devicen_image_test.go:442:18: fmt.Sprintf format %d has arg test.firstRow of wrong type string
 FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
 FAIL
 
