@@ -33937,3 +33937,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add coverage for empty and nil Unicode sequence maps: require the complete one-byte codespace, no empty `beginbfchar` section, valid CMap closing operators, and identical serialization.
 - [ ] Run the focused empty-map and full-domain CMap regressions locally.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+## Increment 5569 — resolve duplicate empty-CMap test name
+
+- [x] Read the latest root `debug.log`: the focused command failed at compile time because `TestPDFToUnicodeCMapHandlesEmptyMappings` already exists in `render/render_test.go`; no tests executed.
+- [x] Confirmed the existing test covers the scalar-map wrapper, while the new regression specifically covers the sequence-map serializer and nil-versus-empty equivalence.
+- [x] Rename the new regression to `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings` to make its scope explicit and avoid the package-level name collision.
+- [ ] Run the renamed empty-sequence-map regression and the full-byte-domain determinism regression.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
