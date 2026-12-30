@@ -4693,3 +4693,14 @@
 - [x] Increment 5588 focused VM test passes locally (`vm 1.397s`, exit 0); rejected dictionaries preserve the original operand and produce no image operation.
 - [ ] Increment 5589 adds read-access validation for string sources and execute-access validation for procedure sources; focused rerun pending.
 - **Next:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+### Increment 5589 validation
+
+- [x] Focused VM test passes locally (`vm 8.349s`, exit 0), including non-readable string and non-executable procedure DataSource rejection, `invalidaccess` classification, operand preservation, and no image-operation side effects.
+
+### Increment 5590 — explicit DeviceN 12-bit cross-backend integration
+
+- [x] Confirm the existing integration test covers PNG, JPEG, embedded SVG PNG, and PDF for explicit DeviceN ImageType 1 with packed 12-bit string input.
+- [ ] Focused render integration validation pending.
+- **Next:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
