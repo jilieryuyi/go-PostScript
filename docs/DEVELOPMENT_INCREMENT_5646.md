@@ -22,3 +22,11 @@
 - Both explicit Separation and DeviceN ImageType 1 parsing now use the shared normalization helper. Non-executable arrays and malformed values remain type errors; arbitrary arrays are not accepted.
 - Production fix committed. The focused VM group must be rerun against this commit.
 - **Next command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5647 follow-up — array-backed ProcedureKind
+
+- The new root `debug.log` still records the focused test run on `27db750`, before the latest production fix. It shows the original `must be a procedure` failures and does not validate either fix.
+- Inspection of the current runtime object model identified a second representation: a dictionary-loaded procedure can retain `ProcedureKind` and access identity while its executable body is stored in a runtime `*object.Array` with `Children == nil`.
+- Extended the shared TintTransform normalizer to handle this representation. It checks the procedure identity's execute access first, then snapshots the backing array with `ExecutableValues`; `noaccess` is rejected as `invalidaccess` before reading.
+- The code is committed; the focused VM group must be rerun against the latest main.
+- **Next command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
