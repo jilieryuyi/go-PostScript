@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5494 soft-mask reuse across interpolation variants
+
+- Re-read the repository-root `debug.log`. Its checkout advanced to Increment 5493, but its test output still covers only the four Increment 5492 regressions; the new Increment 5493 end-to-end test has not yet appeared in the log and remains unverified.
+- Added `TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants` to cover the combined PDF resource case: identical RGB/alpha samples on two pages with different `Interpolate` settings must produce distinct color image XObjects while sharing their identical soft-mask XObject.
+- This is focused serializer-level regression coverage; no production behavior change is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5493 end-to-end PDF image interpolation coverage
 
 - Re-read root `debug.log`: all four Increment 5492 PDF soft-mask/interpolation regressions passed (`render 2.440s`, exit 0), including geometry isolation, cancellation, digest separation, and multi-page XObject sharing.
