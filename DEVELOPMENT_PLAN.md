@@ -33039,3 +33039,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Identify the actual existing coverage: TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends (four chunk-boundary patterns across PNG/JPEG/SVG/PDF) and TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends (partial-row EOF across backends).
 - [ ] Run both existing DeviceN procedure regressions against the current checkout; no pass is inferred from the stale log.
 - Next: go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
+
+
+## Increment 5470 — DeviceN procedure regressions pass; expand row-layout coverage
+
+- [x] Read the new root debug.log and verify the checkout pulled through 54d393314.
+- [x] Run `TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends` and `TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends` together; both passed (`render 0.148s`, exit 0).
+- [x] Confirm both cases exercise PNG/JPEG/SVG/PDF and that the previous test target correction now has a matching local result.
+- [ ] Validate multi-row DeviceN samples, odd-colorant 12-bit row padding, DeviceN CMYK alternate conversion, and CMYK procedure partial-row EOF.
+- **Next:** go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
