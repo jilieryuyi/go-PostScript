@@ -8735,6 +8735,39 @@ func TestDrawImageInterpolationRespectsReflectedCTM(t *testing.T) {
 	}
 }
 
+func TestDrawImageInterpolationRespectsRotatedCTM(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// Rotate the image counter-clockwise and translate it back into the
+	// surface. The source samples must follow the inverse device transform.
+	if err := state.SetCTM(Matrix{A: 0, B: 1, C: -1, D: 0, TX: 2}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.DrawImageWithDecodeAndInterpolation(2, 2, 8, Identity(), []byte{0, 64, 191, 255}, nil, true); err != nil {
+		t.Fatal(err)
+	}
+
+	want := [2][2]uint8{{191, 0}, {255, 64}}
+	for y := range want {
+		for x, expected := range want[y] {
+			got := surface.RGBA().RGBAAt(x, y)
+			if got.R != expected || got.G != expected || got.B != expected || got.A != 255 {
+				t.Errorf("rotated interpolated pixel (%d,%d) = %+v, want gray=%d alpha=255", x, y, got, expected)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || !operations[0].Interpolate {
+		t.Fatalf("rotated image operations = %+v, want one interpolated image", operations)
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
