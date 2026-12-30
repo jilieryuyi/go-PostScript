@@ -45,7 +45,7 @@ func TestRenderEPSPackedProcedureImageTruncationAcrossBackends(t *testing.T) {
 				"%%!PS-Adobe-3.0 EPSF-3.0\n"+
 					"%%%%BoundingBox: 0 0 %d 2\n"+
 					"/n 0 def 8 dict dup /ImageType 1 put dup /Width %d put dup /Height 2 put "+
-					"dup /BitsPerComponent %d put dup /ImageMatrix [%d 0 0 2 0 0] put "+
+					"dup /BitsPerComponent %d put dup /ImageMatrix [%d 0 0 -2 0 2] put "+
 					"dup /ColorSpace %s put dup /DataSource { "+
 					"n 0 eq { /n 1 def <%s> } "+
 					"{ n 1 eq { /n 2 def <ff> } { <> } ifelse } ifelse "+
