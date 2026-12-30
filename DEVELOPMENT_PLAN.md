@@ -1,3 +1,10 @@
+## Increment 5560 — exercise Liberation aliases through actual Show operations
+
+- [x] Re-read the only root debug*.log (`debug.log`) and verify it does not contain the requested graphics alias test command; its latest run is the prior ten-test render/PDF Unicode group (2.418s, exit 0).
+- [x] Extend the existing `TestShowSupportsCore14MetricAliases` table with all 14 Liberation Sans/Serif/Mono family/style spellings, so each alias is tested through `SetFont` and `Show`, not only `StringWidth`.
+- [ ] Run the two focused graphics alias tests locally; no pass is claimed for the unexecuted command.
+- **Next focused command:** `go test ./graphics -run '^(TestCore14FontAliasesUseExplicitMetricSubstitutions|TestShowSupportsCore14MetricAliases)$' -count=1 -timeout=60s`.
+
 ## Increment 5559 — broaden metric-compatible font aliases for real PS/EPS files
 
 - [x] Read the latest root debug*.log: only debug.log exists; all ten focused PDF font-sharing/Unicode tests passed (render 2.462s, exit 0), including the same-page conflict and distinct-custom-Encoding cases.
