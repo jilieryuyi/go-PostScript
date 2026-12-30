@@ -34370,3 +34370,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the direct-string and procedure-backed Separation interpolation integration tests across PNG, JPEG, SVG, and PDF.
 - **Validation boundary:** production fix committed; post-fix local validation is pending.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
+
+
+
+## 2026-12-31 — Increment 5643: self-contained Separation ImageType 1 color space
+
+- [x] Read the latest root `debug.log`: both direct-string and procedure-backed tests fail because the explicit image `/Separation` array incorrectly requires a previously selected graphics-state Separation color space.
+- [x] Make ImageType 1 parse the colorant, alternate space, and bounded TintTransform directly from its own explicit Separation array; do not require or mutate current graphics-state color-space selection.
+- [x] Replace the test fixtures' unsupported `roll` TintTransform operator with the supported `{ dup dup }` transform while retaining varying input samples.
+- [ ] Run direct-string and procedure-backed Separation integration tests across PNG, JPEG, SVG, and PDF.
+- **Validation boundary:** code and fixtures committed; post-fix local test result pending.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
