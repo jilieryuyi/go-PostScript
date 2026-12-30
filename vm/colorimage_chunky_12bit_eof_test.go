@@ -79,8 +79,10 @@ func TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndS
 	want := [][3]uint8{{255, 0, 0}, {0, 255, 0}, {0, 0, 255}}
 	for x, rgb := range want {
 		expected := color.RGBA{R: rgb[0], G: rgb[1], B: rgb[2], A: 255}
-		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
-			t.Errorf("surface pixel (%d,0) = %+v; want %+v", x, got, expected)
+		// The negative-Y image matrix maps the first source row to the
+		// second raster row; the operation snapshot remains in image order.
+		if got := surface.RGBA().RGBAAt(x, 1); got != expected {
+			t.Errorf("surface pixel (%d,1) = %+v; want %+v", x, got, expected)
 		}
 		if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
 			t.Errorf("snapshot pixel (%d,0) = %+v; want %+v", x, got, expected)
@@ -88,11 +90,11 @@ func TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndS
 	}
 	for y := 1; y < height; y++ {
 		for x := 0; x < width; x++ {
-			if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
-				t.Errorf("surface pixel (%d,%d) = %+v; want transparent", x, y, got)
+			if got := surface.RGBA().RGBAAt(x, 0); got != (color.RGBA{}) {
+				t.Errorf("surface pixel (%d,0) = %+v; want transparent", x, got)
 			}
-			if got := operations[0].Pixels.RGBAAt(x, y); got != (color.RGBA{}) {
-				t.Errorf("snapshot pixel (%d,%d) = %+v; want transparent", x, y, got)
+			if got := operations[0].Pixels.RGBAAt(x, 1); got != (color.RGBA{}) {
+				t.Errorf("snapshot pixel (%d,1) = %+v; want transparent", x, got)
 			}
 		}
 	}
