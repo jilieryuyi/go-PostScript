@@ -6,27 +6,29 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   931da1168..e3b8ad613  main       -> origin/main
-Updating 931da1168..e3b8ad613
+   40c4176f6..4fcb5bd85  main       -> origin/main
+Updating 40c4176f6..4fcb5bd85
 Fast-forward
- DEVELOPMENT_INCREMENT_5656.md                    |   4 +-
- render/devicen_image_local_lowbit_stream_test.go | 102 +++++++++++++++++++++++
- 2 files changed, 104 insertions(+), 2 deletions(-)
+ DEVELOPMENT_INCREMENT_5656.md                    | 12 +++++++++---
+ render/devicen_image_local_lowbit_stream_test.go |  1 +
+ 2 files changed, 10 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\devicen_image_local_lowbit_stream_test.go:176:27: undefined: fmt
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends|TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends)$' -count=1 -timeout=120s =====
+--- FAIL: TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends (0.02s)
+    --- FAIL: TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends/1-bit (0.01s)
+        devicen_image_local_lowbit_test.go:68: RenderPNG image-local 1-bit DeviceN: render: execute PostScript: vm: runtime error at 5:33 (bytes 170:173): vm: operator put: object: dictionary capacity 4 exceeded
+    --- FAIL: TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends/2-bit (0.00s)
+        devicen_image_local_lowbit_test.go:68: RenderPNG image-local 2-bit DeviceN: render: execute PostScript: vm: runtime error at 5:33 (bytes 170:173): vm: operator put: object: dictionary capacity 4 exceeded
+    --- FAIL: TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends/4-bit (0.00s)
+        devicen_image_local_lowbit_test.go:68: RenderPNG image-local 4-bit DeviceN: render: execute PostScript: vm: runtime error at 5:33 (bytes 170:173): vm: operator put: object: dictionary capacity 4 exceeded
+    --- FAIL: TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends/8-bit (0.00s)
+        devicen_image_local_lowbit_test.go:68: RenderPNG image-local 8-bit DeviceN: render: execute PostScript: vm: runtime error at 5:33 (bytes 170:173): vm: operator put: object: dictionary capacity 4 exceeded
+    --- FAIL: TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends/12-bit (0.00s)
+        devicen_image_local_lowbit_test.go:68: RenderPNG image-local 12-bit DeviceN: render: execute PostScript: vm: runtime error at 5:33 (bytes 171:174): vm: operator put: object: dictionary capacity 4 exceeded
 FAIL
-
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\devicen_image_local_lowbit_stream_test.go:176:27: undefined: fmt
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.250s
 FAIL
 
 ===== exit 1 =====
