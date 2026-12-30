@@ -260,3 +260,59 @@ dup /DataSource [ %s ] put image
 		t.Fatalf("PDF RGB samples = %v; want %v", rgbStreams, wantRGB)
 	}
 }
+
+
+// TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends
+// verifies that each direct 12-bit planar string must contain every packed row.
+func TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends(t *testing.T) {
+	const width, height = 3, 2
+	names := [3]string{"red", "green", "blue"}
+	planes := [3]string{
+		"102030405060708090a0",
+		"2131415161718191a1b1",
+		"32425262728292a2b2c2",
+	}
+	for shortest, name := range names {
+		t.Run(name+"-short-string", func(t *testing.T) {
+			sources := make([]string, 3)
+			for channel := range names {
+				if channel == shortest {
+					// A direct source with one complete row is one row short.
+					sources[channel] = "<" + planes[channel][:10] + ">"
+				} else {
+					sources[channel] = "{<" + planes[channel] + ">}"
+				}
+			}
+			eps := []byte(fmt.Sprintf(`%%!PS-Adobe-3.0 EPSF-3.0
+%%%%BoundingBox: 0 0 %d %d
+12 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 %d] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [ %s %s %s ] put image
+%%%%EOF
+`, width, height, width, height, height, sources[0], sources[1], sources[2]))
+
+			assertShortStringError := func(backend string, err error) {
+				t.Helper()
+				if err == nil {
+					t.Fatalf("%s accepted a component string shorter than its packed image data", backend)
+				}
+				if !strings.Contains(err.Error(), "image dictionary component string is shorter than its packed image data") {
+					t.Fatalf("%s error = %v; want short component string rangecheck", backend, err)
+				}
+			}
+			var pngOutput bytes.Buffer
+			_, err := RenderPNG(eps, &pngOutput, Options{})
+			assertShortStringError("PNG", err)
+			var jpegOutput bytes.Buffer
+			_, err = RenderJPEG(eps, &jpegOutput, 100, color.White, Options{})
+			assertShortStringError("JPEG", err)
+			var svgOutput bytes.Buffer
+			_, err = RenderSVG(eps, &svgOutput, Options{})
+			assertShortStringError("SVG", err)
+			var pdfOutput bytes.Buffer
+			_, err = RenderPDF(eps, &pdfOutput, Options{})
+			assertShortStringError("PDF", err)
+		})
+	}
+}
