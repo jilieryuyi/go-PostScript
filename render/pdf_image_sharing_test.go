@@ -127,3 +127,62 @@ func TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects(t *testin
 		t.Fatalf("different interpolation modes share image object %d", objects[0])
 	}
 }
+
+// TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples verifies that
+// identical alpha planes share one PDF soft-mask object even when their RGB
+// image samples differ and therefore require separate image XObjects.
+func TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples(t *testing.T) {
+	newPage := func(name string, rgb []byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/" + name + " Do"),
+			images: []pdfImageResource{{
+				Name: name, Width: 1, Height: 1,
+				RGB: append([]byte(nil), rgb...), Alpha: []byte{127},
+			}},
+		}
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		newPage("Im0", []byte{255, 0, 0}),
+		newPage("Im1", []byte{0, 0, 255}),
+	}, 1, 1)
+	if err != nil {
+		t.Fatalf("build multi-page PDF: %v", err)
+	}
+
+	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 3 {
+		t.Fatalf("image XObject count = %d, want 3 (two color images and one shared soft mask)", count)
+	}
+
+	pageReferences := regexp.MustCompile("/XObject << /Im[01] ([0-9]+) 0 R >>").FindAllSubmatch(pdf, -1)
+	if len(pageReferences) != 2 {
+		t.Fatalf("page image resource references = %d, want 2", len(pageReferences))
+	}
+	imageObjects := make([]int, len(pageReferences))
+	for index, match := range pageReferences {
+		object, parseErr := strconv.Atoi(string(match[1]))
+		if parseErr != nil {
+			t.Fatalf("parse page %d image object number: %v", index+1, parseErr)
+		}
+		imageObjects[index] = object
+	}
+	if imageObjects[0] == imageObjects[1] {
+		t.Fatalf("different RGB samples unexpectedly share image object %d", imageObjects[0])
+	}
+
+	softMaskReferences := regexp.MustCompile("/SMask ([0-9]+) 0 R").FindAllSubmatch(pdf, -1)
+	if len(softMaskReferences) != 2 {
+		t.Fatalf("soft-mask references = %d, want 2 (one from each color image)", len(softMaskReferences))
+	}
+	firstMask, err := strconv.Atoi(string(softMaskReferences[0][1]))
+	if err != nil {
+		t.Fatalf("parse first soft-mask object number: %v", err)
+	}
+	secondMask, err := strconv.Atoi(string(softMaskReferences[1][1]))
+	if err != nil {
+		t.Fatalf("parse second soft-mask object number: %v", err)
+	}
+	if firstMask != secondMask {
+		t.Fatalf("equal alpha planes reference soft-mask objects %d and %d; want one shared object", firstMask, secondMask)
+	}
+}
