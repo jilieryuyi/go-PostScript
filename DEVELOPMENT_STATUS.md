@@ -1,3 +1,9 @@
+## Increment 5653 — image-local DeviceN None semantics
+
+The latest root `debug.log` confirms the focused DeviceN VM group passed after pulling Increment 5652 (`vm 1.493s`, exit 0). A code review identified that image-local all-`/None` DeviceN descriptors could be painted when the active graphics state was not itself suppressed. Updated image drawing to decide all-`/None` suppression from the captured image descriptor, independently of live graphics state. Added VM cases for all-`/None`, repeated `/None`, and mixed `/None` tint-position behavior. Validation of this fix is pending.
+
+**Next:** `go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestDrawDeviceNImageAllNone|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s`.
+
 ## Increment 5652 — self-contained DeviceN alternate-space tests
 
 The Increment 5651 fix passed the focused VM regression group in the latest root `debug.log` (`vm 1.486s`, exit 0). Added self-contained image-local DeviceN cases for DeviceGray and DeviceCMYK alternate spaces, supplementing DeviceRGB, and generalized the state-isolation assertion across all self-contained cases. New tests are committed; validation is pending.

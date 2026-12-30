@@ -22219,3 +22219,14 @@ Added two self-contained ImageType 1 DeviceN cases: one using DeviceGray as the 
 Test commit: `d07b27520b542d9176dbf8422a4fbb3e794bcabb`. Validation of the newly added DeviceGray and DeviceCMYK cases is pending.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5653: image-local DeviceN None semantics
+
+The latest root `debug.log` records the focused Increment 5651 VM regression group passing after the Increment 5652 alternate-space tests were pulled: `ok github.com/jilieryuyi/go-PostScript/vm 1.493s` (exit 0). The run predates the new None-semantics fix and does not validate it.
+
+Code review found that ImageType 1 image-local all-`/None` descriptors were suppressed only when the live graphics state already had its suppression flag set. That incorrectly coupled an image-local descriptor to unrelated graphics-state state. Updated image drawing to determine all-`/None` suppression directly from the captured DeviceN descriptor; mixed descriptors still retain every tint position, including `/None` entries. Added VM regressions for all-`/None`, repeated `/None`, and mixed `/None` descriptors, including verification that image-local parsing does not select a graphics-state color space.
+
+Fix commit: `521e2c8b98ca55ed66556e94a44789b229ef246c`. Test commit: `cf4b0cb022be27fbd868ffc81360ec81183b2f01`. Validation is pending.
+
+**Next focused command:** `go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestDrawDeviceNImageAllNone|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s`.

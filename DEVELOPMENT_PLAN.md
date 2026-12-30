@@ -1,3 +1,24 @@
+## Increment 5653 — image-local DeviceN None semantics
+
+- [x] Read the latest root `debug.log`: the Increment 5651 focused DeviceN group passed after pulling the Increment 5652 tests (`vm 1.493s`, exit 0).
+- [x] Fix ImageType 1 image-local all-`/None` DeviceN descriptors being governed by the unrelated live graphics-state suppression flag.
+- [x] Determine image suppression directly from the captured DeviceN descriptor; preserve mixed `/None` tint positions and the active graphics state.
+- [x] Add VM regressions for all-`/None`, repeated `/None`, and mixed `/None` descriptors.
+- [ ] Run the focused VM and graphics DeviceN tests against the fix.
+- **Status: FIX AND TESTS COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestDrawDeviceNImageAllNone|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s`.
+
+---
+
+## Increment 5652 — self-contained DeviceN alternate-space coverage
+
+- [x] Latest root `debug.log` confirms the focused VM DeviceN group passed after pulling Increment 5652 (`vm 1.493s`, exit 0).
+- [x] Self-contained image-local DeviceN tests cover DeviceGray, DeviceRGB, and DeviceCMYK alternates.
+- [x] All self-contained cases assert graphics-state color-space isolation.
+- **Status: VERIFIED.**
+
+---
+
 ## Increment 5652 — self-contained DeviceN alternate-space coverage
 
 - [x] Read the latest root `debug.log`: Increment 5651's focused DeviceN image regression group passed (`vm 1.486s`, exit 0).
