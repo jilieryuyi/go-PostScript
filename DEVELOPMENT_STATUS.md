@@ -1,3 +1,11 @@
+## Increment 5544 — assert nil output for malformed ToUnicode mappings
+
+- [x] Read the latest root `debug.log`: Increment 5543's focused cross-page conflict regressions passed (`render` 2.170s, exit 0).
+- [x] Inspect the malformed-Unicode regression covering surrogate scalar values, surrogate runes inside sequences, and empty sequences.
+- [x] Strengthen every malformed-Unicode subtest to require `ErrInvalidOptions` and a nil PDF output buffer while retaining caller-map preservation checks.
+- [ ] Run the focused malformed-Unicode regression; no pass is claimed for Increment 5544.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeRejectsInvalidUnicodeMappings$' -count=1 -timeout=60s`.
+
 ## Increment 5543 — assert nil output for conflicting cross-page ToUnicode mappings
 
 - [x] Read the latest root `debug.log`: Increment 5542's focused success/failure caller-resource immutability regressions passed (`render` 0.107s, exit 0).

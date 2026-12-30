@@ -406,9 +406,12 @@ func TestPDFToUnicodeRejectsInvalidUnicodeMappings(t *testing.T) {
 				},
 			}}
 
-			_, err := buildVectorPagesPDF(pages, 100, 100)
+			output, err := buildVectorPagesPDF(pages, 100, 100)
 			if !errors.Is(err, ErrInvalidOptions) {
 				t.Fatalf("build PDF with invalid Unicode mapping error = %v; want ErrInvalidOptions", err)
+			}
+			if output != nil {
+				t.Fatalf("failed build returned %d bytes; want nil output", len(output))
 			}
 
 			font := pages[0].fonts["F1"]
