@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5498 pre-sized PDF soft-mask resource index
+
+- [x] Reconcile the latest root `debug.log`; Increment 5496–5497 digest tests passed (2.254s, exit 0).
+- [x] Audit PDF image resource index sizing and identify the un-sized soft-mask digest map.
+- [x] Pre-size the soft-mask index using the total image-reference upper bound; no PDF identity or serialization semantics change.
+- [ ] Run the focused cross-page soft-mask sharing/separation regression group.
+- **Implementation:** `render/pdf.go`, `buildVectorPagesPDFWithOutputLimitContext`.
+- **Next:** validate the focused soft-mask matrix, then continue checking production PDF resource discovery and serialization for correctness/performance gaps.
+
 ## 2026-12-30 — Increment 5497 allocation regression for PDF interpolation digest
 
 - [x] Add a focused allocation regression for the fixed-size interpolated image digest path.
