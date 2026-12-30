@@ -1,3 +1,11 @@
+## Increment 5542 — assert the precise PDF validation failure contract
+
+- [x] Read the latest root `debug.log`: Increment 5541's paired successful/failed caller-resource immutability tests passed (`render` 0.094s, exit 0).
+- [x] Review the failed-serialization regression and tighten its oracle: require the missing-font reference to return `ErrInvalidOptions`, rather than accepting any unrelated error.
+- [x] Require failed PDF construction to return a nil output buffer, in addition to preserving caller-owned page/font maps and backing storage.
+- [ ] Run the focused success-and-failure caller-resource immutability regressions; no pass is claimed for Increment 5542.
+- **Next focused command:** `go test ./render -run '^TestBuildVectorPagesPDF(FailedSerialization)?DoesNotMutateCallerFontResources$' -count=1 -timeout=60s`.
+
 ## Increment 5541 — preserve caller font resources when PDF validation fails after cross-page Unicode merge
 
 - [x] Read the latest root `debug.log`: Increment 5540's focused caller-resource immutability regression passed (`render` 2.314s, exit 0), including exact-once merged scalar/sequence mappings and shared Helvetica serialization.

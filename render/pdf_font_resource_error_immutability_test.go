@@ -1,6 +1,7 @@
 package render
 
 import (
+	"errors"
 	"reflect"
 	"testing"
 )
@@ -71,8 +72,12 @@ func TestBuildVectorPagesPDFFailedSerializationDoesNotMutateCallerFontResources(
 	firstSequenceData := &firstSequence[0]
 	secondSequenceData := &secondSequence[0]
 
-	if _, err := buildVectorPagesPDF(pages, 10, 10); err == nil {
-		t.Fatal("buildVectorPagesPDF succeeded with a missing page font reference; want validation error")
+	output, err := buildVectorPagesPDF(pages, 10, 10)
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("buildVectorPagesPDF error = %v; want ErrInvalidOptions for missing page font reference", err)
+	}
+	if output != nil {
+		t.Fatalf("failed build returned %d bytes; want nil output", len(output))
 	}
 	if !reflect.DeepEqual(pages, before) {
 		t.Fatalf("caller page/font resources changed after failed PDF serialization:\n got: %#v\nwant: %#v", pages, before)
