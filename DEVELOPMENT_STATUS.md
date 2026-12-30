@@ -1780,3 +1780,12 @@
 - [x] Committed as `335266eaa39ad91d8e0b73283f44d5a380510ec7`.
 - [ ] Await rerun of the four focused tests; PDF object-graph and cross-page soft-mask behavior remain unverified.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5481
+
+- [x] Latest root debug.log confirms both packed DeviceN /None truncation tests no longer report failures; xref parsing now advances correctly.
+- [x] Fixed the multi-page test harness so it does not zlib-decode unfiltered page-content streams. This is a test-only correction; PDF production serialization was not changed.
+- [x] Added object-dictionary diagnostics to the remaining image-XObject count assertion.
+- [ ] Re-run all four focused tests. The object-graph test still reports only one image XObject; the new diagnostic output is needed to determine whether the missing mask is a parser-classification issue or a production serialization defect.
+- **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
