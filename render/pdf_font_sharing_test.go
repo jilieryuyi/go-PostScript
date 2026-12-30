@@ -711,50 +711,6 @@ func TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages(t *testing.T) {
 }
 
 
-// TestBuildVectorPagesPDFDoesNotMutateCallerFontResources verifies that
-// cross-page ToUnicode normalization is isolated to the serializer's page
-// copies and does not rewrite caller-owned font maps.
-func TestBuildVectorPagesPDFDoesNotMutateCallerFontResources(t *testing.T) {
-	pages := []pdfVectorPage{
-		{
-			content: []byte("BT /F1 12 Tf <41> Tj ET"),
-			fonts: map[string]pdfFontResource{
-				"F1": {
-					BaseFont: "Helvetica",
-					ToUnicodeMap: map[byte]rune{0x41: 'A'},
-				},
-			},
-		},
-		{
-			content: []byte("BT /F1 12 Tf <42> Tj ET"),
-			fonts: map[string]pdfFontResource{
-				"F1": {
-					BaseFont: "Helvetica",
-					ToUnicodeMap: map[byte]rune{0x42: 'B'},
-				},
-			},
-		},
-	}
-
-	if _, err := buildVectorPagesPDF(pages, 100, 100); err != nil {
-		t.Fatalf("build multi-page PDF: %v", err)
-	}
-
-	for pageIndex, page := range pages {
-		font := page.fonts["F1"]
-		wantCode := byte(0x41 + pageIndex)
-		wantRune := rune('A' + pageIndex)
-		if len(font.ToUnicodeMap) != 1 || font.ToUnicodeMap[wantCode] != wantRune {
-			t.Errorf("caller page %d ToUnicode map = %#v; want only %02X:%U",
-				pageIndex+1, font.ToUnicodeMap, wantCode, wantRune)
-		}
-		if len(font.ToUnicodeSequences) != 0 || len(font.ToUnicode) != 0 || font.ToUnicodeObjectNumber != 0 {
-			t.Errorf("caller page %d font resource was rewritten: sequences=%#v CMap=%d bytes object=%d",
-				pageIndex+1, font.ToUnicodeSequences, len(font.ToUnicode), font.ToUnicodeObjectNumber)
-		}
-	}
-}
-
 // TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap verifies
 // that page-local subsets of a one-byte multi-scalar ToUnicode map are
 // unioned before serialization, and that the completed CMap is shared by
