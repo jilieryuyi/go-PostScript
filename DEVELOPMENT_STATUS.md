@@ -38892,3 +38892,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **IMPLEMENTED / VALIDATION PENDING:** root `debug.log` test output was run against `27db750` and predates the latest fix. Source inspection found TintTransform may be `ProcedureKind` with nil inline `Children` and a runtime `*object.Array` body.
 - `imageTintTransformProcedure` now handles this form, checks `procedureAccess` before reading, and snapshots the backing body using `ExecutableValues`. Existing ArrayKind normalization remains in place.
 - **Next:** run `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+### Increment 5647 fixture correction
+
+- **TEST FIXTURE UPDATED / VALIDATION PENDING:** the latest debug.log was run against `b4b4fde` and all four cases failed because the ColorSpace array held the executable name `restrictedTint` instead of the procedure object.
+- Updated all four Separation/DeviceN noaccess/executeonly fixtures to construct the ColorSpace array explicitly and store `/restrictedTint load` in its TintTransform slot.
+- No further production parser change was made from this fixture failure. Rerun the focused VM group against latest main.
+- **Next:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
