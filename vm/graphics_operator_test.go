@@ -9323,3 +9323,43 @@ func TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor(t *testing.
 		})
 	}
 }
+
+
+func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
+	validPrefix := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace "
+	tests := []struct {
+		name string
+		entry string
+		want error
+	}{
+		{name: "decode is not an array", entry: "/Decode 1", want: ErrTypeCheck},
+		{name: "decode has wrong component count", entry: "/Decode [0 1 0]", want: ErrRangeCheck},
+		{name: "decode contains a non-number", entry: "/Decode [0 1 /bad 1]", want: ErrTypeCheck},
+		{name: "interpolate is not a boolean", entry: "/Interpolate 1", want: ErrTypeCheck},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			ctx, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			source := validPrefix + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource <40c0> put " + test.entry + " put image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 512)
+			if err != nil { t.Fatal(err) }
+			err = interpreter.Execute(program)
+			if !errors.Is(err, test.want) {
+				t.Fatalf("image with %s error = %v; want %v", test.name, err, test.want)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("invalid image dictionary recorded %d image operations; want 0", got)
+			}
+		})
+	}
+}
