@@ -4589,3 +4589,12 @@
 - Each failure must preserve the original DeviceN array operand.
 - New tests await focused local execution; no pass is claimed.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5576
+
+- Latest root `debug.log` confirms the three corrected image-source execution-budget/stack-restoration tests pass (`vm 1.763s`, exit 0); it does not contain the new Increment 5575 DeviceN validation-order test.
+- Added explicit `/ColorSpace /DeviceN` coverage to the deferred ImageType 1 DeviceN procedure case. The procedure changes the active device color space before returning samples, so the test verifies that image decoding continues to use the DeviceN descriptor captured when `image` was invoked.
+- Test-only change; no production defect was established and no production code was changed.
+- The focused DeviceN validation-order and image tests await local execution.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.

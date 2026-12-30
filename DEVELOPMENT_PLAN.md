@@ -33989,3 +33989,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused DeviceN validation-order regression and existing active-DeviceN image tests.
 - **Validation boundary:** the new tests have been added but are not yet executed locally.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5576: explicit DeviceN image color-space capture
+
+- [x] Read the latest root `debug.log`: the three Increment 5574 image-source budget and stack-restoration tests pass; the Increment 5575 DeviceN validation-order test is not present in this run.
+- [x] Inspect ImageType 1 DeviceN dispatch for both inherited and explicit `/ColorSpace /DeviceN` selection. The implementation captures the active DeviceN descriptor in the deferred procedure marker before the data-source procedure runs.
+- [x] Extend the existing DeviceN image regression to exercise the explicit `/ColorSpace /DeviceN` dictionary path while its deferred data-source procedure changes the current color space. This protects the captured TintTransform/alternate-space semantics against late state lookup.
+- [ ] Run the focused DeviceN validation-order, active-DeviceN image, and 12-bit image tests.
+- **Validation boundary:** test coverage added; local execution is pending.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
