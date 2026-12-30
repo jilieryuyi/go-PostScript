@@ -5,16 +5,26 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   876bc20d7..3a7f7e92c  main       -> origin/main
+Updating 876bc20d7..3a7f7e92c
+Fast-forward
+ DEVELOPMENT_LOG.md              |  9 ++++++
+ DEVELOPMENT_PLAN.md             |  9 ++++++
+ DEVELOPMENT_STATUS.md           | 15 +++++++++
+ render/pdf.go                   |  6 ++++
+ render/pdf_font_sharing_test.go | 70 +++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 109 insertions(+)
+ create mode 100644 render/pdf_font_sharing_test.go
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.107s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.311s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.108s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.089s
 
 ===== exit 0 =====
