@@ -33921,3 +33921,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add a regression covering all 256 source bytes, exact 100/100/56 block sizes, NUL and 0xFF boundaries, supplementary-plane UTF-16 surrogate output, and deterministic serialization.
 - [ ] Run the new CMap boundary test and the pending identical sequence-only cross-page sharing regression.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSerializesTheFullByteDomain|TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s`.
+
+
+## Increment 5567 — validate PDF CMap boundary coverage and insertion-order determinism
+
+- [x] Read the latest root `debug.log`: after pulling `ce18b171a`, both `TestPDFToUnicodeCMapSerializesTheFullByteDomain` and `TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings` passed (`render 2.670s`, exit 0).
+- [x] Strengthen the full-domain CMap test to rebuild the same 256-entry mapping in reverse insertion order and require byte-identical serialized output.
+- [ ] Run the strengthened deterministic-serialization regression locally.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSerializesTheFullByteDomain$' -count=1 -timeout=60s`.
