@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5596
+
+- Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
+- Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
+- New regression awaits local execution; production code unchanged.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
