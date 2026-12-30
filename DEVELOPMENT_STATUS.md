@@ -1,3 +1,12 @@
+## 2026-12-30 — chunked planar 12-bit partial-row EOF for each component
+
+- [x] Read root `debug.log`: the mixed-source partial-row and procedure row-alignment VM tests passed (0.459s and 1.156s); it contains no output for the previously added each-component test and no Git commit/push failure diagnostics.
+- [x] Add `TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent` for all three possible shortest procedure-backed planes.
+- [x] The shortest plane returns one complete 3-byte row plus one trailing byte in four one-byte chunks; the other two planes return three complete rows in three-byte chunks.
+- [x] Verify component-specific first-row colors, transparent incomplete rows, image-operation snapshots, raster output, and operand/interpreter/context execution-stack cleanup.
+- [ ] Local Go 1.26 test execution is pending; this test has not been run in the current environment.
+- **Focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — planar 12-bit EOF coverage extended to every component position
 
 - [x] Reviewed root `debug.log`: `main` advanced to `e17ecfd7779be4b8c72831ef7db0ee0ffd03d3e9`; the mixed-source partial-row and procedure row-alignment VM regressions passed (0.459s and 1.156s).
