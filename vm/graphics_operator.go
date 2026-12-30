@@ -1509,6 +1509,18 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			case "DeviceGray": channels = 1
 			case "DeviceRGB": channels = 3
 			case "DeviceCMYK": channels = 4
+			case "DeviceN":
+				// A name-form /DeviceN refers to the currently selected DeviceN
+				// descriptor. The four-element array form above is self-contained
+				// and must not depend on graphics-state selection.
+				state, stateErr := graphicsState(context, "image")
+				if stateErr != nil { return stateErr }
+				descriptor, selected := state.CurrentDeviceNColorSpace()
+				if !selected {
+					return postScriptLanguageError(ErrRangeCheck, "image /DeviceN requires a selected DeviceN color space")
+				}
+				imageDeviceN = &descriptor
+				channels = len(descriptor.Colorants)
 			default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported image color space /%s", colorSpaceName))
 			}
 		}
