@@ -1,3 +1,10 @@
+## 2026-12-30 — all-procedure planar 12-bit EOF test selection audit
+
+- [x] Read the only root `debug.log`; local checkout fast-forwarded to `27fb0b2deac22a60b277e04b25826549ca5a97d5`.
+- [x] Confirm the previously verified mixed-source VM regression passed again (`vm 2.760s`, exit 0).
+- [ ] The log did not invoke `TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF`; the all-procedure independently chunked case remains unvalidated.
+- **Next (run exactly):** `go test ./vm -run '^TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — mixed planar 12-bit VM EOF matrix verified
 
 - [x] Read the only root `debug.log`; local checkout fast-forwarded from `5e7b3a383` to `3fff3d5d5`.

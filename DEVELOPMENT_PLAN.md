@@ -1,3 +1,11 @@
+## Increment — audit all-procedure planar EOF test selection
+
+- [x] Inspect the only root `debug.log`; pull reaches `27fb0b2deac22a60b277e04b25826549ca5a97d5`.
+- [x] Confirm the mixed-source VM test passes again (`vm 2.760s`, exit 0).
+- [ ] The new all-procedure uneven-chunk partial-row EOF test was not selected; do not infer its result from the mixed-source test.
+- **Next:** run the exact focused all-procedure VM regression:
+  `go test ./vm -run '^TestColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF$' -count=1 -timeout=60s`.
+
 ## Increment — all-procedure planar 12-bit uneven-chunk partial-row EOF
 
 - [x] Verify the six mixed string/procedure masks at VM level (focused test passes, 3.508s).
