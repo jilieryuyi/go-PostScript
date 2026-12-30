@@ -4730,3 +4730,10 @@
 - The first focused VM run exposed a test-construction issue: `noaccess` was parsed as an additional literal array member, yielding four DataSource entries and an earlier `rangecheck`.
 - Updated fixtures to apply `noaccess` before constructing the three-entry array, then reference the restricted object from the array.
 - Corrected VM tests await local rerun.
+
+
+### Increment 5593 — access fixture correction
+
+- The second local run still failed before permission checks: the named-object setup did not preserve a string/procedure source as intended.
+- Reworked both access fixtures to follow the repository's proven composite-alias pattern: construct the DataSource array, retrieve element zero, apply `noaccess` to that alias, discard the returned alias, and pass the original array.
+- The production implementation remains unchanged; corrected tests await execution.
