@@ -21814,3 +21814,10 @@ The focused cross-backend render regression has not yet been run against this fi
 The latest root `debug.log` shows the cross-backend EPS regression passed again (`go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`, 3.382s, exit 0). The log does not show the new Increment 5583 VM negative-test command, so the descriptor limit and five invalid-descriptor cases remain unverified locally. Production bound and VM tests are present on `main`; status was updated accordingly.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5583 verified; Increment 5584 malformed descriptor coverage
+
+The supplied root `debug.log` confirms `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s` passed (1.577s, exit 0). This closes the pending Increment 5583 local validation. Increment 5584 expands the same table-driven VM regression with malformed descriptor shape/type cases: non-name colorant, non-name alternate space, non-procedure TintTransform, and incorrect descriptor arity. These new cases are not yet locally verified.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
