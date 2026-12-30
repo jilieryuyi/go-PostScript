@@ -4107,6 +4107,32 @@ func TestImageDecodeRoundsFractionalHalfStepsConsistently(t *testing.T) {
 	}
 }
 
+func TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// 2-bit samples 1 and 2 interpolate at 1/3 and 2/3. The naive
+	// high-low expression overflows for these finite opposite-sign endpoints.
+	decode := []float64{-math.MaxFloat64, math.MaxFloat64}
+	if err := state.DrawImageWithDecode(2, 1, 2, Identity(), []byte{0x60}, decode); err != nil {
+		t.Fatal(err)
+	}
+	want := []color.RGBA{
+		{R: 0, G: 0, B: 0, A: 255},
+		{R: 255, G: 255, B: 255, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("extreme Decode pixel %d = %+v; want %+v", x, got, expected)
+		}
+	}
+}
+
 func TestImageDecodeRejectsMalformedPairsAtomically(t *testing.T) {
 	for _, decode := range [][]float64{
 		{0, 1, 0, 1},
