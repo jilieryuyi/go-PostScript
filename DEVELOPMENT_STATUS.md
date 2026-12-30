@@ -4544,3 +4544,12 @@
 - Corrected both expectations in test commit `37885999edf208619920c17544e8c75e22addc64`. No production code changed.
 - The focused tests await rerun.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5571
+
+- Current `main` HEAD at review: `1aed8871ddeb2c13e593181862a4b62c3d4a12fc`.
+- Latest repository-root `debug.log` contains a focused Liberation Core-14 PDF test pass, followed by `go test ./... -timeout=300s` failing in parser, render, and VM packages. The complete run is **FAILED**, not green.
+- Main actionable render regressions include PDF content-stream validator cases rejecting valid fixtures, packed/procedure EPS images losing expected complete-row pixels, and JPEG output not matching the transparent PNG reference after background composition.
+- VM regressions include procedure-source execution-budget expectations, planar source premature-end handling, and DeviceN setup error ordering. Parser corpus manifest mismatches should be checked against the fixture history before changing expected hashes.
+- No new test execution was performed in this pass; use the focused command in the development plan before further PDF font changes. The next feature-focused investigation is procedure-backed ImageType 1 data collection and partial-row rendering.

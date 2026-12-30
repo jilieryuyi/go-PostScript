@@ -33954,3 +33954,15 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Correct both expected byte strings to use Go newline escapes, matching the serializer's actual multiline output. Production code is unchanged.
 - [ ] Re-run the empty-sequence-map and full-byte-domain CMap tests.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5571: triage latest cross-module regression log
+
+- [x] Re-read the repository-root `debug.log` from the current `main` snapshot; the recorded `go test ./... -timeout=300s` run exits 1, so the full suite is not passing.
+- [x] Separate the failures into actionable groups: parser corpus fixture/manifest drift; PDF content/resource validator cases; EPS procedure-backed packed-image transparency and row preservation; VM image-source execution-budget, premature-end, and DeviceN setup behavior.
+- [x] Confirm the log also contains a passing focused Liberation Core-14 PDF font integration test; do not reclassify unrelated passing packages as a full-suite pass.
+- [x] Preserve the distinction between observed failures and root causes: this log alone does not establish whether the parser fixture mismatch is intentional, nor does it justify changing production image semantics or weakening assertions.
+- [ ] Re-run the focused pending PDF ToUnicode empty-map and full-byte-domain tests from Increment 5570 before extending PDF font work.
+- [ ] Prioritize the reproducible EPS ImageType 1 procedure-source failure next: isolate the VM continuation/data collection boundary, then verify complete-row pixels and transparent incomplete rows across PNG/JPEG/SVG/PDF.
+- **Validation:** the checked-in log reports full-suite exit 1. No new local Go execution was available during this GitHub-only pass; no test pass is claimed for new work.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
