@@ -1,3 +1,9 @@
+## 2026-12-30 — Increment 5516 fix focused test import
+
+- [x] Include the standard-library integer parser required by the new CMap block-count assertions.
+- [ ] Run the focused CMap serialization regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5515 validate complete ToUnicode CMap block boundaries
 
 - [x] Read the root `debug.log`: the corrected supplementary/ligature integration regression passed locally (`render`, 2.464s).
