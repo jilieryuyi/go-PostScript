@@ -1,3 +1,10 @@
+## Increment 5595 — cover mixed MultipleDataSources planes
+
+- [x] Confirmed Increment 5594 focused VM tests pass locally in `debug.log` (exit 0, 1.461s).
+- [x] Added a behavioral VM regression combining a byte string, a procedure-backed plane, and a byte string in one ImageType 1 DeviceRGB `MultipleDataSources` array.
+- [ ] Run the focused MultipleDataSources VM regression group and verify both rendered pixel and recorded image snapshot.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## Increment 5594 — correct MultipleDataSources access-test array shape
 
 - [x] Read the latest root `debug.log`: the Increment 5593 focused VM run fails both access-control cases before permission validation because the test wraps the named three-element DataSource array in another array, producing a one-element nested array.
