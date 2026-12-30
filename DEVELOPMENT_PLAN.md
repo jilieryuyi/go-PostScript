@@ -33371,3 +33371,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add a two-page PostScript-to-PDF integration test using Helvetica on both pages; require two page text operations, accumulated A/B Unicode mappings, and one shared font/CMap resource.
 - [ ] Run all three interpreter-level tests covering same-font accumulation, distinct fonts, and cross-page reuse.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
+
+## Increment 5505 — document-wide PDF font Unicode mapping accumulation
+
+- [x] Reproduce and diagnose the cross-page resource split: identical Helvetica font dictionaries carried different page-local ToUnicode payloads.
+- [x] Union the per-page Unicode scalar and multi-scalar glyph mappings for identical serialized font identities before resource deduplication.
+- [x] Keep different base fonts/Encoding vectors isolated and fail closed on conflicting Unicode mappings for one encoded byte.
+- [ ] Run the three focused PostScript-to-PDF text integration regressions after the production change.
+- **Next:** validate cross-page sharing and distinct-font isolation, then extend the same document-wide mapping behavior to custom Encoding vectors.
