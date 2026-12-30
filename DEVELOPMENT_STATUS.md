@@ -1,5 +1,11 @@
 ## Increment 5653 — image-local DeviceN None semantics
 
+The latest root `debug.log` confirms the previous focused VM group passed (`vm 1.493s`, exit 0). Fixed image-local all-`/None` descriptors being coupled to the active graphics-state suppression flag. Added VM cases for all-`/None`, repeated `/None`, and mixed `/None` tint-position behavior; corrected the three-component test fixture to supply the full sample row. Validation of the current fix is pending.
+
+**Next:** `go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s`.
+
+## Increment 5653 — image-local DeviceN None semantics
+
 The latest root `debug.log` confirms the focused DeviceN VM group passed after pulling Increment 5652 (`vm 1.493s`, exit 0). A code review identified that image-local all-`/None` DeviceN descriptors could be painted when the active graphics state was not itself suppressed. Updated image drawing to decide all-`/None` suppression from the captured image descriptor, independently of live graphics state. Added VM cases for all-`/None`, repeated `/None`, and mixed `/None` tint-position behavior. Validation of this fix is pending.
 
 **Next:** `go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestDrawDeviceNImageAllNone|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s`.

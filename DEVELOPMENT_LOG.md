@@ -22230,3 +22230,6 @@ Code review found that ImageType 1 image-local all-`/None` descriptors were supp
 Fix commit: `521e2c8b98ca55ed66556e94a44789b229ef246c`. Test commit: `cf4b0cb022be27fbd868ffc81360ec81183b2f01`. Validation is pending.
 
 **Next focused command:** `go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestDrawDeviceNImageAllNone|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s`.
+
+
+The VM regression fixture was subsequently corrected so the three-colorant all-`/None` case supplies a complete three-sample row. Fixture correction commit: `0dd025e3665bbd89fe96db2dba1f2e78cc53ae91`. Current focused validation remains pending.

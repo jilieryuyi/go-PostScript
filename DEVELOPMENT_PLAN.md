@@ -1,5 +1,16 @@
 ## Increment 5653 — image-local DeviceN None semantics
 
+- [x] Read the latest root `debug.log`: Increment 5652's focused VM group passed (`vm 1.493s`, exit 0).
+- [x] Make image-local all-`/None` suppression depend on the captured image descriptor, not unrelated live graphics-state suppression.
+- [x] Add VM coverage for all-`/None`, repeated `/None`, and mixed `/None` tint positions; corrected the three-component fixture payload to contain all three samples.
+- [ ] Run the focused VM and graphics DeviceN groups against the fix.
+- **Status: FIX AND TESTS COMMITTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./vm ./graphics -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryDeviceNNoneColorants|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform)$' -count=1 -timeout=120s`.
+
+---
+
+## Increment 5653 — image-local DeviceN None semantics
+
 - [x] Read the latest root `debug.log`: the Increment 5651 focused DeviceN group passed after pulling the Increment 5652 tests (`vm 1.493s`, exit 0).
 - [x] Fix ImageType 1 image-local all-`/None` DeviceN descriptors being governed by the unrelated live graphics-state suppression flag.
 - [x] Determine image suppression directly from the captured DeviceN descriptor; preserve mixed `/None` tint positions and the active graphics state.
