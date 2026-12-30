@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   633956ac5..d51c39f27  main       -> origin/main
-Updating 633956ac5..d51c39f27
+   262fb64ca..e85bee24d  main       -> origin/main
+Updating 262fb64ca..e85bee24d
 Fast-forward
- DEVELOPMENT_LOG.md              |  8 ++++++++
- DEVELOPMENT_PLAN.md             |  8 ++++++++
- DEVELOPMENT_STATUS.md           |  8 ++++++++
- render/pdf_font_sharing_test.go | 18 ++++++++++++++++++
- 4 files changed, 42 insertions(+)
+ DEVELOPMENT_LOG.md              | 8 ++++++++
+ DEVELOPMENT_PLAN.md             | 8 ++++++++
+ DEVELOPMENT_STATUS.md           | 8 ++++++++
+ render/pdf_font_sharing_test.go | 8 ++++++++
+ 4 files changed, 32 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapEncodesUnicodeScalarBoundaries$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.589s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.361s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapPreservesMixedUnicodeSequenceOrder$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.083s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.093s
 
 ===== exit 0 =====
