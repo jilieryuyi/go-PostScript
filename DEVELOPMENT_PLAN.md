@@ -34401,3 +34401,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run both Separation and DeviceN inaccessible TintTransform regressions locally.
 - **Validation boundary:** the render result reconfirms Separation interpolation; both VM access regressions remain unverified.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform)$' -count=1 -timeout=120s`.
+
+## Increment 5646 — ImageType 1 TintTransform access semantics
+
+- [x] Add table-driven VM regressions proving explicit Separation and DeviceN ImageType 1 TintTransform procedures with executeonly access remain executable.
+- [x] Retain the paired noaccess rejection regressions, including invalidaccess, operand preservation, and no image-operation side effects.
+- [ ] Run the focused VM access-control group locally; test execution is not yet confirmed by repository-root debug*.log.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
