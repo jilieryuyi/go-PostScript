@@ -4580,3 +4580,12 @@
 - Corrected the two fixture budgets to 32 so the final image-source continuation is the next operation after the permitted work. The planar procedure budget/stack-restoration test passed in the supplied run.
 - Await a rerun of the three focused VM tests before treating the corrected boundary as verified.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryProcedureDataSourceHonorsExecutionBudget|TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands|TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5575
+
+- Latest user log confirms all three corrected image-source budget/stack-restoration tests pass (`vm 0.064s`, exit 0).
+- Added regression coverage for DeviceN `setcolorspace` validation precedence when no graphics state is attached: malformed colorants, unsupported alternate spaces, and unsupported TintTransform operators must report their specific validation error before graphics-state lookup.
+- Each failure must preserve the original DeviceN array operand.
+- New tests await focused local execution; no pass is claimed.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.

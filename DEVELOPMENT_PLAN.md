@@ -33979,3 +33979,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Validation:** this increment confirms only the named EPS cross-backend test. It does not establish that the full suite or the remaining VM regressions pass.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryProcedureDataSourceHonorsExecutionBudget|TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands|TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks)
  -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5575: DeviceN setcolorspace validation ordering
+
+- [x] Confirm the corrected Increment 5574 execution-budget tests pass from the latest user-provided root `debug.log` (VM package result `0.064s`, exit 0).
+- [x] Inspect the DeviceN `setcolorspace` validation sequence. Colorant, alternate-space, and restricted TintTransform validation intentionally occurs before graphics-state lookup and before consuming the operand.
+- [x] Add focused regression cases for malformed colorant type, unsupported alternate space, and unsupported TintTransform operator when no graphics state is attached; assert the first validation error wins and the original DeviceN array remains on the operand stack.
+- [ ] Run the focused DeviceN validation-order regression and existing active-DeviceN image tests.
+- **Validation boundary:** the new tests have been added but are not yet executed locally.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
