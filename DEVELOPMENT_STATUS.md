@@ -1814,3 +1814,12 @@
 - [x] Added `TestPDFImageRenderingDigestSeparatesInterpolationModes` to verify the non-interpolated digest remains unchanged, the interpolated digest differs, and the result is deterministic.
 - [ ] Run the new focused regression locally; this test has not yet been executed.
 - **Next focused command:** `go test ./render -run '^TestPDFImageRenderingDigestSeparatesInterpolationModes$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5485 multi-page PDF interpolation integration coverage
+
+- [x] Latest root `debug.log` still contains only the prior RGB/alpha sample-plane sharing test; it passed (`render 0.088s`, exit 0). The interpolation digest regression has not been run.
+- [x] Confirmed the multi-page collector applies interpolation-aware digest bucketing and checks interpolation in collision-safe resource equality.
+- [x] Added a three-page serializer regression proving same-mode interpolated images share an XObject while the nearest-neighbor variant remains separate.
+- [ ] Run both interpolation regressions locally; no runtime pass is claimed for the new integration test.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
