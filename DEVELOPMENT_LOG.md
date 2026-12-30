@@ -21765,3 +21765,10 @@ The latest root `debug.log` confirms the 15-alias Liberation PDF integration tes
 
 - Test commit: `f10602ed9f59ad2b16f1b9f2c2811c5da8353da9`.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSerializesTheFullByteDomain|TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5567 PDF CMap insertion-order determinism
+
+The latest supplied root `debug.log` confirms the full 256-byte CMap serialization regression and identical sequence-only cross-page resource-sharing regression both passed (`render 2.670s`, exit 0) after syncing `ce18b171a`. Strengthened the full-domain CMap test by rebuilding its 256-entry mapping in reverse insertion order and requiring byte-identical output, directly verifying that serialized CMap bytes do not depend on Go map insertion order. The strengthened test is committed as `a5666dd084764ea3645f9215c43a20a23937d3d4`; this new assertion remains pending local execution.
+
+**Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSerializesTheFullByteDomain$' -count=1 -timeout=60s`.
