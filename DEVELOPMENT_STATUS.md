@@ -2,8 +2,9 @@
 
 Added a DeviceCMYK EPS regression covering /Interpolate false and true. It checks decoded PNG/JPEG raster differences, the decoded 2x2 SVG embedded PNG and sample variation, the SVG interpolation hint, and the PDF interpolation dictionary.
 
-- Implementation committed; local validation pending.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1CMYKInterpolateAcrossBackends$' -count=1 -timeout=120s`.
+- Root `debug.log` confirms the focused test passed: `render 0.111s`, exit 0.
+- **Status: COMPLETED / VERIFIED.**
+- **Next focused task:** extend ImageType 1 interpolation parity to Separation or Indexed color spaces after inspecting their supported EPS image paths.
 
 ## Increment 5637 — grayscale ImageType 1 interpolation parity
 
