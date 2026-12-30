@@ -1,3 +1,7 @@
+## Increment 5636 — cross-backend ImageType 1 interpolation parity
+
+The EPS integration regression now verifies observable interpolation in decoded JPEG pixels and checks that SVG's embedded PNG pixels match standalone PNG output. PDF dictionary assertions remain in place. Local validation is pending.
+
 ## 2026-12-31 — Increment 5635
 
 - Added a focused graphics regression for bilinear interpolation between a transparent sample and an opaque blue sample in a non-zero-origin RGBA image.
