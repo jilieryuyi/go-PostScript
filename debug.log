@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   82b0ea324..47238790a  main       -> origin/main
-Updating 82b0ea324..47238790a
+   5301ae992..54d393314  main       -> origin/main
+Updating 5301ae992..54d393314
 Fast-forward
- DEVELOPMENT_PLAN.md                                  | 8 ++++++++
- DEVELOPMENT_STATUS.md                                | 8 ++++++++
- render/colorimage_chunky_12bit_premature_end_test.go | 8 ++++++--
- 3 files changed, 22 insertions(+), 2 deletions(-)
+ DEVELOPMENT_LOG.md    | 17 +++++++++++++++++
+ DEVELOPMENT_PLAN.md   | 18 ++++++++++++++++++
+ DEVELOPMENT_STATUS.md | 16 ++++++++++++++++
+ 3 files changed, 51 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.251s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceN12BitProcedureUnevenChunksAcrossBackends|TestRenderEPSDeviceN12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.148s
 
 ===== exit 0 =====
