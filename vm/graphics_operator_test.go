@@ -3404,6 +3404,66 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 	})}
 }
 
+func TestImageDictionaryDeviceNNoneColorants(t *testing.T) {
+	tests := []struct {
+		name string
+		colorSpace string
+		want color.RGBA
+		wantOperations int
+	}{
+		{
+			name: "all None suppresses image without selected graphics-state DeviceN",
+			colorSpace: "[/DeviceN [/None /None] /DeviceRGB { pop pop 0 1 0 }]",
+			want: color.RGBA{R: 255, A: 255},
+			wantOperations: 0,
+		},
+		{
+			name: "mixed None preserves tint component position",
+			colorSpace: "[/DeviceN [/None /Blue] /DeviceRGB { exch pop 0 exch 0 }]",
+			want: color.RGBA{G: 192, A: 255},
+			wantOperations: 1,
+		},
+		{
+			name: "repeated None colorants remain non-output when all are None",
+			colorSpace: "[/DeviceN [/None /None /None] /DeviceGray { pop pop pop 0.5 }]",
+			want: color.RGBA{R: 255, A: 255},
+			wantOperations: 0,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetRGB(1, 0, 0); err != nil { t.Fatal(err) }
+			if err := state.RectFill(0, 0, 1, 1); err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /ColorSpace " + test.colorSpace + " put dup /DataSource <40c0> put image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); err != nil { t.Fatal(err) }
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("DeviceN image pixel = %+v; want %+v", got, test.want)
+			}
+			if got := len(state.ImageOperations()); got != test.wantOperations {
+				t.Fatalf("DeviceN image operation count = %d; want %d", got, test.wantOperations)
+			}
+			if _, selected := state.CurrentDeviceNColorSpace(); selected {
+				t.Fatal("image-local DeviceN descriptor changed active graphics-state color space")
+			}
+		})
+	}
+}
+
 func TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace(t *testing.T) {
 	tests := []struct {
 		name string
