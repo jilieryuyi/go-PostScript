@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5600
+
+- Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
+- Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
+- New regression awaits local execution; production code unchanged.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
