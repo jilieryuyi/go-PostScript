@@ -38841,3 +38841,13 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Fixed the VM parser to validate the explicit Separation descriptor against the active color space and route the one-component tint through the existing image conversion path.
 - The fix is committed; the focused direct-string and procedure-source cross-backend tests await a post-fix local run.
 - **Next:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
+
+
+
+### Increment 5643 — self-contained Separation ImageType 1 color space
+
+- Latest root `debug.log` exposed an incorrect assumption in Increment 5642: an explicit image Separation color-space array is self-contained and need not be preselected with `setcolorspace`.
+- Removed the active-state dependency and build the one-channel image tint transform directly from the validated array.
+- Updated both fixtures to use the VM-supported `{ dup dup }` tint procedure.
+- Post-fix cross-backend render validation remains pending.
+- **Next:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
