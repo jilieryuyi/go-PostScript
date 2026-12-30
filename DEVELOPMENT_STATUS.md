@@ -8,12 +8,12 @@
 
 ## 2026-12-31 — Increment 5601
 
-- Added an EPS-level ImageType 1 DeviceRGB /MultipleDataSources true regression with 8-bit string red/blue planes and a procedure-backed green plane.
+- Added an EPS-level ImageType 1 DeviceRGB `/MultipleDataSources true` regression with 8-bit string red/blue planes and a procedure-backed green plane.
 - The green procedure returns one byte, then two bytes, then EOF: one complete 2-pixel row is retained and the partial second row is discarded.
 - The test checks PNG/SVG transparency and exact pixels, JPEG white-background compositing, PDF RGB samples, and PDF soft-mask alpha.
 - The latest root `debug.log` confirms this exact focused render test passed (`render` 2.212s, exit 0).
 - Production code unchanged; Increment 5601 regression is verified.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends$' -count=1 -timeout=120s`.
 
 ## 2026-12-31 — Increment 5600
 
