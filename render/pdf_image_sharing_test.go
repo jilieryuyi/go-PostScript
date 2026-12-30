@@ -1,9 +1,9 @@
 package render
 
 import (
+	"bytes"
 	"context"
 	"errors"
-	"bytes"
 	"regexp"
 	"strconv"
 	"testing"
