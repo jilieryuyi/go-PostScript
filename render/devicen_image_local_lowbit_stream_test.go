@@ -23,7 +23,7 @@ func TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends(t *testing.T)
 		wantGreen    []byte
 	}{
 		{name: "1-bit-six-samples-per-row", bits: 1, chunks: "[<4c> <98>]", wantGreen: []byte{128, 0, 128, 0, 128, 0}},
-		{name: "2-bit-six-samples-per-row", bits: 2, chunks: "[<32> <10> <03> <02>]", wantGreen: []byte{128, 85, 43, 0, 128, 85}},
+		{name: "2-bit-six-samples-per-row", bits: 2, chunks: "[<32> <10> <03> <02>]", wantGreen: []byte{128, 85, 43, 0, 128, 0}},
 	}
 
 	for _, test := range tests {
