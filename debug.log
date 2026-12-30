@@ -9,14 +9,586 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.090s
+===== C:\Program Files\Git\bin\bash.exe -c go vet ./... =====
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm ./render -run '^(TestCore14FontAliasesUseExplicitMetricSubstitutions|TestShowSupportsCore14MetricAliases|TestGraphicsSelectFontSupportsLiberationBase14CompatibleFonts|TestRenderPDFMapsLiberationAliasesToCore14BaseFonts)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.963s
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.060s
-ok  	github.com/jilieryuyi/go-PostScript/render	0.092s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./... -timeout=300s =====
+ok  	github.com/jilieryuyi/go-PostScript/cmd/gops	6.212s
+ok  	github.com/jilieryuyi/go-PostScript/document	(cached)
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.322s
+ok  	github.com/jilieryuyi/go-PostScript/lexer	(cached)
+ok  	github.com/jilieryuyi/go-PostScript/object	(cached)
+--- FAIL: TestParseSourcePublicDomainSimpleEPSCorpus (0.00s)
+    parser_test.go:50458: test-simple.eps size = 195, want 183 bytes
+--- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.00s)
+    parser_test.go:50627: testdata/postscript/doretree.ps size = 139796, manifest says 137311
+    parser_test.go:50633: testdata/postscript/doretree.ps Git blob SHA-1 = b4f6f5ea176286a5dc3636116743c2aa360874d0, manifest says 63933953385db0083af8860ea06d2b2792efcb4b
+    parser_test.go:50627: testdata/postscript/test-simple.eps size = 195, manifest says 183
+    parser_test.go:50633: testdata/postscript/test-simple.eps Git blob SHA-1 = 9c822792a477450ffdc94030ec1ad877b3cf9290, manifest says 10a06d16543b3f94677b838947a99554b391cb0e
+    parser_test.go:50627: testdata/postscript/multipage.ps size = 306, manifest says 293
+    parser_test.go:50633: testdata/postscript/multipage.ps Git blob SHA-1 = 33a129fa1016f6c657fd829548ceca80360dec9b, manifest says bf17e5d0a491322ee775147d0170b8140cfefea0
+    parser_test.go:50627: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348
+    parser_test.go:50633: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/parser	5.193s
+ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
+--- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends (0.01s)
+    --- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends/1-bit (0.00s)
+        devicen_packed_truncation_test.go:72: PNG opaque/transparent counts = 0/144; want 9/135
+    --- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends/2-bit (0.01s)
+        devicen_packed_truncation_test.go:72: PNG opaque/transparent counts = 0/48; want 3/45
+    --- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends/4-bit (0.00s)
+        devicen_packed_truncation_test.go:72: PNG opaque/transparent counts = 0/48; want 3/45
+    --- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends/8-bit (0.00s)
+        devicen_packed_truncation_test.go:72: PNG opaque/transparent counts = 0/48; want 3/45
+--- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends (0.06s)
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_1-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:9}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_2-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:5}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_4-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:3}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_8-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:2}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_1-bit (0.01s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:3}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_2-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:2}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_4-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:1}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_8-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:1}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_1-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:3}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_2-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:2}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_4-bit (0.00s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:1}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_8-bit (0.02s)
+        packed_image_truncation_test.go:89: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:1}
+--- FAIL: TestPDFDeviceNTintFunctionCannotAliasSoftMaskObject (0.01s)
+    pdf_devicen_test.go:172: DeviceN tint function aliasing a soft-mask object error=<nil>; want ErrInvalidOptions
+--- FAIL: TestPDFDeviceNIndirectAttributesAndColorantsReferences (0.00s)
+    --- FAIL: TestPDFDeviceNIndirectAttributesAndColorantsReferences/indirect_attributes_and_indirect_Colorants (0.00s)
+        pdf_devicen_test.go:349: parse indirect DeviceN metadata: render: invalid rendering options
+    --- FAIL: TestPDFDeviceNIndirectAttributesAndColorantsReferences/inline_attributes_and_indirect_Colorants (0.00s)
+        pdf_devicen_test.go:349: parse indirect DeviceN metadata: render: invalid rendering options
+--- FAIL: TestPDFDeviceNIndirectAttributesSharedObjectGraph (0.00s)
+    pdf_devicen_test.go:480: shared indirect DeviceN attributes/Colorants objects rejected: PDF resource validation stage "page 3 ColorSpace resource dictionary validation": page 3: parse /ColorSpace resources: render: invalid rendering options
+--- FAIL: TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs (0.00s)
+    pdf_font_sharing_test.go:53: serialized ToUnicode CMap payload count = 0, want 1 shared stream
+--- FAIL: TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings (0.00s)
+    pdf_font_sharing_test.go:299: page 1 scalar ToUnicode map = map[uint8]int32{0x41:65}; want both scalar prefixes
+    pdf_font_sharing_test.go:303: page 1 sequence ToUnicode map = map[uint8][]int32(nil); want A and fi
+    pdf_font_sharing_test.go:299: page 2 scalar ToUnicode map = map[uint8]int32{0x42:102}; want both scalar prefixes
+    pdf_font_sharing_test.go:303: page 2 sequence ToUnicode map = map[uint8][]int32{0x42:[]int32{102, 105}}; want A and fi
+--- FAIL: TestPDFVectorPagesMergeFullByteDomainToUnicodeAcrossPages (0.00s)
+    pdf_font_sharing_test.go:853: page 1 merged scalar mapping count = 128; want 256
+    pdf_font_sharing_test.go:853: page 2 merged scalar mapping count = 128; want 256
+--- FAIL: TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding (0.00s)
+    pdf_font_sharing_test.go:888: page 1 merged ToUnicode mappings = 1; want 2
+    pdf_font_sharing_test.go:892: page 1 mapping 42 = U+0000 (present false); want U+0042
+    pdf_font_sharing_test.go:901: page 1 sequence mapping 42 = []; want [66 128512]
+    pdf_font_sharing_test.go:888: page 2 merged ToUnicode mappings = 1; want 2
+    pdf_font_sharing_test.go:892: page 2 mapping 41 = U+0000 (present false); want U+0041
+    pdf_font_sharing_test.go:901: page 2 sequence mapping 41 = []; want [65 128512]
+--- FAIL: TestPDFVectorPagesMergeFullDomainMultiScalarMappingsAndShareCMap (0.00s)
+    pdf_font_sharing_test.go:1135: page 1 merged F1 maps have 0 scalars and 128 sequences; want 256 each
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for EB = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 82 = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C5 = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for FA = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 9C = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A3 = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 97 = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C8 = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for DE = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F8 = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 98 = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B8 = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 94 = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C4 = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for DF = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B3 = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for BC = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for EC = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 89 = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B9 = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C7 = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for FB = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 81 = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 9B = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B4 = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F3 = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 90 = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D8 = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C1 = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D5 = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D0 = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E9 = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B5 = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A4 = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B6 = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E3 = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C2 = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 93 = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D3 = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for FD = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D9 = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for DB = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 8A = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for AB = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B7 = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E6 = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F7 = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A2 = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 9F = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A6 = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F6 = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 95 = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E8 = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for BA = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for FE = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 86 = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D7 = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 80 = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F1 = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A1 = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for CB = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D6 = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 87 = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for AC = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B2 = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C0 = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C6 = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for CA = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for DC = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E5 = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D4 = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 8E = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A5 = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for AE = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B1 = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for DA = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 8B = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for DD = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E0 = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for EF = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 99 = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E7 = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for EE = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F9 = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for AD = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F5 = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A9 = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 8F = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D1 = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 8C = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 96 = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C9 = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for D2 = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E1 = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 83 = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 91 = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F0 = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for FF = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 9A = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for BE = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 85 = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 88 = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for BD = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for CF = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E4 = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 9E = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F2 = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for AF = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 84 = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for EA = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 9D = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for B0 = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A0 = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for F4 = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 92 = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for C3 = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for BF = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for E2 = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for ED = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for 8D = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for AA = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for BB = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for CD = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for FC = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A7 = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for A8 = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for CC = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 1 merged F1 sequence for CE = []; want [89 128512]
+    pdf_font_sharing_test.go:1135: page 2 merged F1 maps have 0 scalars and 128 sequences; want 256 each
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 06 = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 78 = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 49 = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 55 = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 6D = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 7D = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 61 = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 68 = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 14 = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 16 = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 25 = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 20 = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 53 = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 73 = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 1F = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 29 = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 5B = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 10 = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 71 = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 40 = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 63 = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 72 = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 22 = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 39 = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 0C = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 0E = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 2C = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 30 = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 37 = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 3C = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 44 = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 1A = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 26 = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 4C = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 56 = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 7C = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 1B = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 23 = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 07 = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 11 = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 15 = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 17 = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 1D = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 2F = []; want [86 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 60 = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 77 = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 09 = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 42 = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 64 = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 05 = []; want [70 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 41 = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 57 = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 1C = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 0F = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 24 = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 47 = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 76 = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 0D = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 7F = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 7A = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 75 = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 0A = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 62 = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 6F = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 6A = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 7B = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 5A = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 5C = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 5D = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 01 = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 08 = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 2B = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 45 = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 3B = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 4F = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 5F = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 3D = []; want [74 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 33 = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 59 = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 1E = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 2A = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 32 = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 35 = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 2D = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 28 = []; want [79 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 48 = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 21 = []; want [72 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 31 = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 4A = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 74 = []; want [77 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 00 = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 66 = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 79 = []; want [82 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 43 = []; want [80 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 54 = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 19 = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 58 = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 5E = []; want [81 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 34 = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 4E = []; want [65 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 03 = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 27 = []; want [78 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 4D = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 70 = []; want [73 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 12 = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 4B = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 7E = []; want [87 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 13 = []; want [84 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 65 = []; want [88 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 04 = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 0B = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 6B = []; want [68 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 6C = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 2E = []; want [85 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 69 = []; want [66 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 6E = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 02 = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 18 = []; want [89 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 3F = []; want [76 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 67 = []; want [90 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 36 = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 3E = []; want [75 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 46 = []; want [83 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 52 = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 38 = []; want [69 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 3A = []; want [71 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 50 = []; want [67 128512]
+    pdf_font_sharing_test.go:1141: page 2 merged F1 sequence for 51 = []; want [68 128512]
+--- FAIL: TestRenderPDFPageSelectionSharesRepeatedImageXObjectsAcrossPages (0.02s)
+    pdf_selection_test_helpers_test.go:462: page 5 has no /Im2  resource: << /Type /Page /Parent 2 0 R /MediaBox [0 0 4.000000 4.000000] /Resources << /XObject << /Im1 7 0 R >> >> /Contents 6 0 R >>
+--- FAIL: TestRenderPDFPageSelectionSharesRepeatedTransparentImageAcrossPagesAndOmitsUnselectedImage (0.00s)
+    pdf_selection_test_helpers_test.go:1106: PDF object 3 is missing
+--- FAIL: TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings (0.00s)
+    pdf_text_unicode_test.go:68: PDF page content is missing text operation "<4142> Tj"
+--- FAIL: TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows (0.00s)
+    pdf_text_unicode_test.go:115: PDF output is missing PostScript text-show operation "<4142> Tj"
+--- FAIL: TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts (0.00s)
+    pdf_text_unicode_test.go:231: PDF is missing PostScript text-show operation "<43> Tj"
+    pdf_text_unicode_test.go:231: PDF is missing PostScript text-show operation "<44> Tj"
+--- FAIL: TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages (0.00s)
+    pdf_text_unicode_test.go:268: RenderPDF custom-encoding PostScript text: render: execute PostScript: vm: runtime error at 11:14 (bytes 294:304): vm: undefined name: definefont
+--- FAIL: TestVectorBackendsPreserveGraphicsStateAcrossShowPage (0.00s)
+    render_test.go:3385: PDF Helvetica font dictionaries = 1; want one page-local resource per page
+--- FAIL: TestBuildRasterPagesPDFReusesCanonicalResourcesAcrossLongPageSequences (0.00s)
+    render_test.go:5755: page 2 has no local image resource /Im2: << /Type /XObject /Subtype /Image /Width 2 /Height 1 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 00000000000000000018 /SMask 16 0 R >>
+        stream
+        xœúÏÀÀðŸ  ÿÿþÿ
+        endstream
+--- FAIL: TestBuildPDFImageAndFontResourcesHaveValidObjectReferences (0.00s)
+    render_test.go:7844: PDF missing "/Font << /F1 5 0 R >>": 
+--- FAIL: TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength (0.00s)
+    render_test.go:8674: build PDF fixture: render: invalid PDF resource object type: PDF resource validation stage "page 3 content stream validation": page 3 content stream has unbalanced graphics-state or text-object operators: render: invalid rendering options
+--- FAIL: TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds (0.01s)
+    render_test.go:10086: SVG page 1 image matrix component 0 = 0.545454545; want 2 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
+    render_test.go:10086: SVG page 1 image matrix component 1 = 0.090909091; want 0.5 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
+    render_test.go:10086: SVG page 1 image matrix component 2 = -0.181818182; want 1 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
+    render_test.go:10086: SVG page 1 image matrix component 3 = -0.363636364; want 3 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
+    render_test.go:10086: SVG page 1 image matrix component 4 = 10; want 0 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
+    render_test.go:10086: SVG page 1 image matrix component 5 = 35; want 0 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
+    render_test.go:10086: SVG page 2 image matrix component 0 = 0.545454545; want 2 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 9.454545455 34.909090909])
+    render_test.go:10086: SVG page 2 image matrix component 1 = 0.090909091; want 0.5 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 9.454545455 34.909090909])
+    render_test.go:10086: SVG page 2 image matrix component 2 = -0.181818182; want 1 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 9.454545455 34.909090909])
+    render_test.go:10086: SVG page 2 image matrix component 3 = -0.363636364; want 3 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 9.454545455 34.909090909])
+    render_test.go:10086: SVG page 2 image matrix component 4 = 9.454545455; want 1 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 9.454545455 34.909090909])
+    render_test.go:10086: SVG page 2 image matrix component 5 = 34.909090909; want 0 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 9.454545455 34.909090909])
+    render_test.go:10108: PDF image XObject count = 2; want two RGB images and two soft masks
+--- FAIL: TestRenderEPSReflectedShearedChunkyRGBImagePreservesClipAcrossBackends (0.01s)
+    render_test.go:10943: clipped reflected/sheared PNG contains 1 visible colors across 1 pixels; want visible image detail
+    render_test.go:10967: clipped SVG RGB image matrix = "matrix(2.181818182 -0.363636364 -0.727272727 1.454545455 1.454545455 1.090909091)"; want "matrix(0.500000000 0.125000000 -0.250000000 -0.750000000 1.000000000 5.000000000)"
+    render_test.go:10970: SVG clipped RGB image does not preserve the partial clip rectangle: <svg xmlns="http://www.w3.org/2000/svg" width="8" height="8" viewBox="0 0 8 8">
+        <g transform="translate(0.000000000 0.000000000)">
+        <defs>
+        <clipPath id="image-clip-0-0" clipPathUnits="userSpaceOnUse"><path d="M 0.000000000 0.000000000 L 1.500000000 0.000000000 L 1.500000000 8.000000000 L 0.000000000 8.000000000 Z" transform="matrix(1 0 0 -1 0 8.000000000)" clip-rule="nonzero"/></clipPath>
+        </defs>
+        <image x="0" y="0" width="2" height="2" preserveAspectRatio="none" transform="matrix(2.181818182 -0.363636364 -0.727272727 1.454545455 1.454545455 1.090909091)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAG0lEQVR4nGL6z8DA8J+BiZHh/38GBkAAAAD//x0hBAKGdL17AAAAAElFTkSuQmCC" clip-path="url(#image-clip-0-0)"/>
+        </g>
+        </svg>
+    render_test.go:11013: PDF clipped RGB image does not preserve the partial clip rectangle "0 0 m\n1.500000 0 l\n1.500000 8.000000 l\n0 8.000000 l\nh\n": %PDF-1.4
+        %âãÏÓ
+        1 0 obj
+        << /Type /Catalog /Pages 2 0 R >>
+        endobj
+        2 0 obj
+        << /Type /Pages /Kids [ 3 0 R ] /Count 1 >>
+        endobj
+        3 0 obj
+        << /Type /Page /Parent 2 0 R /MediaBox [0 0 8.000000 8.000000] /Resources << /XObject << /Im1 5 0 R >> >> /Contents 4 0 R >>
+        endobj
+        4 0 obj
+        << /Length 215 >>
+        stream
+        q
+        1.000000 0 0 -1.000000 0 8.000000 cm
+        0 8.000000 m
+        1.500000 8.000000 l
+        1.500000 0 l
+        0 0 l
+        h
+        W
+        n
+        4.36363636363636 -0.727272727272727 -1.45454545454545 2.90909090909091 1.45454545454545 1.09090909090909 cm
+    render_test.go:11020: PDF clipped RGB image matrix = "/Im1 Do\nQ\n\nendstream\nendobj\n5 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /FlateDecode /Length 00000000000000000021 >>\nstream\nx\x9c\xfa\xcf\xc0\xc0\x00\xc6\xff\xff3\x00\x02\x00\x00\xff\xff\x1c\xef\x04\xfc\nendstream\nendobj\nxref\n0 6\n0000000000 65535 f \n0000000015 00000 n \n0000000064 00000 n \n0000000123 00000 n \n0000000263 00000 n \n0000000529 00000 n \ntrailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n732\n%%EOF\n"; want "1.000000 0.250000 -0.500000 -1.500000 1.000000 5.000000 cm\n/Im1 Do"
+--- FAIL: TestSortPDFObjectExtentsContextObservesCancellation (0.00s)
+    --- FAIL: TestSortPDFObjectExtentsContextObservesCancellation/canceled_during_small_sort_completion (0.00s)
+        render_test.go:13717: sortPDFObjectExtentsContext() error = <nil>; want context.Canceled
+--- FAIL: TestValidatePDFResourceObjectTypes (0.00s)
+    render_test.go:13969: valid resource object types rejected: PDF resource validation stage "page 3 content stream validation": page 3 content stream has unbalanced graphics-state or text-object operators: render: invalid rendering options
+--- FAIL: TestValidatePDFObjectAllocations (0.00s)
+    --- FAIL: TestValidatePDFObjectAllocations/same_page_exposes_shared_image_object_through_aliases (0.00s)
+        render_test.go:15690: validatePDFObjectAllocations() error = render: invalid rendering options, wantErr false
+--- FAIL: TestBuildVectorPagesPDFKeepsFontAndToUnicodeResourcesPageLocal (0.00s)
+    render_test.go:17217: render: invalid PDF resource object type: PDF resource validation stage "page 3 content stream validation": page 3 content stream has unbalanced graphics-state or text-object operators: render: invalid rendering options
+--- FAIL: TestRenderPDFKeepsUsedCharacterMappingsPageLocalForSharedEncoding (0.00s)
+    render_test.go:17353: pages share font object 7 despite different used-character maps
+--- FAIL: TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics (0.00s)
+    --- FAIL: TestBuildVectorPagesPDFDoesNotMergeDifferentFontSemantics/unserialized_ToUnicode_lookup_maps (0.00s)
+        render_test.go:21231: build PDF: render: merge PDF font ToUnicode mappings across pages: render: conflicting ToUnicode mapping for font Helvetica code 41: render: invalid rendering options
+--- FAIL: TestRenderRepositoryEPSFixturePreservesAspectRatioForSingleDimension (0.00s)
+    render_test.go:21680: failed to construct non-square EPS variant from repository fixture
+--- FAIL: TestRenderRepositoryEPSFixturePreservesVectorPageGeometry (0.00s)
+    render_test.go:21747: failed to construct non-square EPS variant from repository fixture
+--- FAIL: TestRenderMultiPageVectorImagesOutsideDocumentBounds (0.00s)
+    render_test.go:23115: page 2 PDF/SVG offset image matrix differs at component 4: PDF=[2 0 0 -2 -11.75 44.75] SVG-derived=[2 0 -0 -2 -62.5 4] (page transform "translate(-50.750000000 0.000000000)")
+--- FAIL: TestValidatePDFResourceObjectTypesReportsSoftMaskDiagnostics (0.00s)
+    render_test.go:23244: wrong soft-mask reference: error "PDF resource validation stage \"page 3 image object validation\": image object 7 has an invalid or non-unique /SMask reference to object 8: render: invalid rendering options" does not contain "image object 7 has 1 top-level /SMask keys"
+--- FAIL: TestRenderSVGPagesKeepClippedImagesPageLocalAcrossOffsetPageBounds (0.00s)
+    render_test.go:23727: SVG page 1 clip path geometry differs: missing "d=\"M 6.000000000 32.000000000 L 18.000000000 32.000000000 L 18.000000000 21.000000000 L 6.000000000 21.000000000 Z\"" in <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+        <g transform="translate(-15.000000000 -8.000000000)">
+        <defs>
+        <clipPath id="image-clip-0-0" clipPathUnits="userSpaceOnUse"><path d="M 16.000000000 13.000000000 L 28.000000000 13.000000000 L 28.000000000 24.000000000 L 16.000000000 24.000000000 Z" transform="matrix(1 0 0 -1 0 40.000000000)" clip-rule="nonzero"/></clipPath>
+        </defs>
+        <image x="0" y="0" width="2" height="2" preserveAspectRatio="none" transform="matrix(1.000000000 -0.000000000 -0.000000000 1.000000000 3.000000000 19.000000000)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAFklEQVR4nGL6//8/AwQ0NDQAAgAA//8nBgSAWuXl3gAAAABJRU5ErkJggg==" clip-path="url(#image-clip-0-0)"/>
+        </g>
+        </svg>
+    render_test.go:23727: SVG page 2 clip path geometry differs: missing "d=\"M -4.000000000 41.000000000 L 8.000000000 41.000000000 L 8.000000000 30.000000000 L -4.000000000 30.000000000 Z\"" in <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 20 20">
+        <g transform="translate(-5.000000000 -17.000000000)">
+        <defs>
+        <clipPath id="image-clip-0-0" clipPathUnits="userSpaceOnUse"><path d="M 16.000000000 13.000000000 L 28.000000000 13.000000000 L 28.000000000 24.000000000 L 16.000000000 24.000000000 Z" transform="matrix(1 0 0 -1 0 40.000000000)" clip-rule="nonzero"/></clipPath>
+        </defs>
+        <defs>
+        <clipPath id="image-clip-0-1" clipPathUnits="userSpaceOnUse"><path d="M 6.000000000 4.000000000 L 18.000000000 4.000000000 L 18.000000000 15.000000000 L 6.000000000 15.000000000 Z" transform="matrix(1 0 0 -1 0 40.000000000)" clip-rule="nonzero" clip-path="url(#image-clip-0-0)"/></clipPath>
+        </defs>
+        <image x="0" y="0" width="2" height="2" preserveAspectRatio="none" transform="matrix(1.000000000 -0.000000000 -0.000000000 1.000000000 13.000000000 28.000000000)" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAACCAIAAAD91JpzAAAAG0lEQVR4nGJiYGBoaGhg+v///4EDBwABAAD//yEpBsLsCuonAAAAAElFTkSuQmCC" clip-path="url(#image-clip-0-1)"/>
+        </g>
+        </svg>
+--- FAIL: TestRenderPDFKeepsClippedImagesPageLocalAcrossOffsetPageBounds (0.00s)
+    render_test.go:23855: PDF page 1 clip path geometry differs: missing "6.000000 8.000000 m\n18.000000 8.000000 l\n18.000000 19.000000 l\n6.000000 19.000000 l\nh\n" before W n in q
+        1.000000 0 0 -1.000000 -15.000000 28.000000 cm
+        16.000000 27.000000 m
+        28.000000 27.000000 l
+        28.000000 16.000000 l
+        16.000000 16.000000 l
+        h
+    render_test.go:23855: PDF page 2 clip path geometry differs: missing "-4.000000 -1.000000 m\n8.000000 -1.000000 l\n8.000000 10.000000 l\n-4.000000 10.000000 l\nh\n" before W n in q
+        1.000000 0 0 -1.000000 -5.000000 37.000000 cm
+        16.000000 27.000000 m
+        28.000000 27.000000 l
+        28.000000 16.000000 l
+        16.000000 16.000000 l
+        h
+--- FAIL: TestValidatePDFContentObjectNesting (0.00s)
+    --- FAIL: TestValidatePDFContentObjectNesting/dash_pattern_accepts_nonnegative_numbers (0.00s)
+        render_test.go:40434: validatePDFContentObjectNestingContext() error = render: invalid rendering options, wantErr false
+    --- FAIL: TestValidatePDFContentObjectNesting/dash_pattern_requires_array_and_phase (0.00s)
+        render_test.go:40434: validatePDFContentObjectNestingContext() error = render: invalid rendering options, wantErr false
+    --- FAIL: TestValidatePDFContentObjectNesting/text_state_and_showing_operators_inside_text_object (0.00s)
+        render_test.go:40434: validatePDFContentObjectNestingContext() error = render: invalid rendering options, wantErr false
+--- FAIL: TestValidatePDFContentColorSpaceResourceAliases (0.00s)
+    --- FAIL: TestValidatePDFContentColorSpaceResourceAliases/escaped_alias_reference_resolves (0.00s)
+        render_test.go:40474: validatePDFContentObjectNestingContext() error = render: invalid rendering options, wantErr false
+--- FAIL: TestValidatePDFSeparationTintFunctionObject (0.00s)
+    --- FAIL: TestValidatePDFSeparationTintFunctionObject/calculator_function (0.00s)
+        render_test.go:40682: validation error=render: invalid rendering options wantErr=false
+--- FAIL: TestValidatePDFType0MultidimensionalTintFunction (0.00s)
+    --- FAIL: TestValidatePDFType0MultidimensionalTintFunction/two-dimensional_samples (0.00s)
+        render_test.go:40714: validation error=render: invalid rendering options wantErr=false
+    --- FAIL: TestValidatePDFType0MultidimensionalTintFunction/three-dimensional_samples (0.00s)
+        render_test.go:40714: validation error=render: invalid rendering options wantErr=false
+--- FAIL: TestValidatePDFType4CalculatorTintFunction (0.00s)
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/ifelse_branch_stack_mismatch (0.00s)
+        render_test.go:40826: validation error=<nil> wantErr=true
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/empty_nested_procedure_is_a_procedure_value (0.00s)
+        render_test.go:40826: validation error=render: invalid rendering options wantErr=false
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/mixed_numeric_branch_merge_blocks_integer-only_operator (0.00s)
+        render_test.go:40826: validation error=<nil> wantErr=true
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/constant_conversion_feeds_integer_division (0.00s)
+        render_test.go:40826: validation error=render: invalid rendering options wantErr=false
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/constant_conversion_preserves_real_for_arithmetic (0.00s)
+        render_test.go:40826: validation error=render: invalid rendering options wantErr=false
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/negative_half_rounding_remains_finite (0.00s)
+        render_test.go:40826: validation error=render: invalid rendering options wantErr=false
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/duplicate_Length (0.00s)
+        render_test.go:40826: validation error=<nil> wantErr=true
+    --- FAIL: TestValidatePDFType4CalculatorTintFunction/missing_Length (0.00s)
+        render_test.go:40826: validation error=<nil> wantErr=true
+--- FAIL: TestBuildVectorPagesPDFRejectsUnbalancedContentObjects (0.00s)
+    --- FAIL: TestBuildVectorPagesPDFRejectsUnbalancedContentObjects/unknown_named_color_space_retains_variable_arity (0.00s)
+        render_test.go:40973: buildVectorPagesPDF() error = render: invalid PDF resource object type: PDF resource validation stage "page 3 content stream validation": page 3 content stream has unbalanced graphics-state or text-object operators: render: invalid rendering options, wantErr false
+--- FAIL: TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends (0.00s)
+    render_test.go:41016: PNG opaque pixel count = 0; want 2 complete samples
+--- FAIL: TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends (0.01s)
+    --- FAIL: TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends/DeviceCMYK_with_component_Decode (0.00s)
+        render_test.go:41222: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x7f, B:0x7f, A:0xff}:1, color.NRGBA{R:0xff, G:0x0, B:0x7f, A:0xff}:1}
+    --- FAIL: TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends/DeviceN_with_per-colorant_Decode (0.00s)
+        render_test.go:41222: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x40, B:0x0, A:0xff}:1, color.NRGBA{R:0x0, G:0xff, B:0x0, A:0xff}:1}
+--- FAIL: TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks (0.00s)
+    render_test.go:41389: multi-image PNG opaque pixels = map[color.NRGBA]int{}, transparent=8; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:1, color.NRGBA{R:0x0, G:0x0, B:0xff, A:0xff}:1, color.NRGBA{R:0x0, G:0xff, B:0x0, A:0xff}:1, color.NRGBA{R:0x0, G:0xff, B:0xff, A:0xff}:1, color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:2} and 2 transparent
+--- FAIL: TestRenderEPSRotatedNonUniformImageMatrixAcrossBackends (0.01s)
+    render_test.go:41600: JPEG pixel (0,0) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (1,0) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (2,0) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (3,0) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (0,1) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (1,1) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (2,1) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (3,1) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (0,2) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (1,2) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (2,2) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (3,2) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (0,3) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (1,3) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (2,3) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+    render_test.go:41600: JPEG pixel (3,3) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	13.468s
+--- FAIL: TestImageOperatorSupportsProcedureDataSources (0.00s)
+    --- FAIL: TestImageOperatorSupportsProcedureDataSources/execution_budget (0.00s)
+        graphics_operator_test.go:1797: Execute() error = <nil>; want vm: execution budget exhausted
+--- FAIL: TestColorImageOperatorSupportsProcedureDataSource (0.00s)
+    --- FAIL: TestColorImageOperatorSupportsProcedureDataSource/repeated_short_chunks (0.00s)
+        graphics_operator_test.go:2079: pixel = {R:128 G:128 B:128 A:255}; want {R:127 G:127 B:127 A:255}
+--- FAIL: TestImageDictionaryProcedureDataSourceHonorsExecutionBudget (0.00s)
+    graphics_operator_test.go:3762: Execute() error = <nil>; want vm: execution budget exhausted
+--- FAIL: TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands (0.01s)
+    graphics_operator_test.go:3808: Execute() error = <nil>; want vm: execution budget exhausted
+--- FAIL: TestDeviceNSetColorRequiresEveryTintOperand (0.00s)
+    graphics_operator_test.go:5181: setcolor error = vm: runtime error at 1:50 (bytes 49:62): vm: operator setcolorspace: graphics: invalid DeviceN tint transform; want stackunderflow
+--- FAIL: TestDeviceNColorSpaceGSaveGRestoreAndInvalidColorants (0.00s)
+    graphics_operator_test.go:5194: execute state restore: vm: runtime error at 1:49 (bytes 48:61): vm: operator setcolorspace: graphics: invalid DeviceN tint transform
+--- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd (0.00s)
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/first_component (0.00s)
+        graphics_operator_test.go:6187: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/middle_component (0.00s)
+        graphics_operator_test.go:6187: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/last_component (0.00s)
+        graphics_operator_test.go:6187: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd (0.00s)
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/first_component (0.00s)
+        graphics_operator_test.go:7067: execute partial planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/middle_component (0.00s)
+        graphics_operator_test.go:7067: execute partial planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/last_component (0.00s)
+        graphics_operator_test.go:7067: execute partial planar colorimage = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks (0.00s)
+    graphics_operator_test.go:7125: execute incomplete sub-byte planar component = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks (0.00s)
+    --- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks/green_component (0.00s)
+        graphics_operator_test.go:7202: execute incomplete sub-byte green component plane = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks/blue_component (0.00s)
+        graphics_operator_test.go:7202: execute incomplete sub-byte blue component plane = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks (0.00s)
+    graphics_operator_test.go:7264: execute incomplete multi-chunk sub-byte green plane = <nil>; want ErrRangeCheck
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	135.154s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
