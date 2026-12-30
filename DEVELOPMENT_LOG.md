@@ -21026,3 +21026,12 @@ The initial inventory note overstated the object package production-file count. 
 - Restored the missing width and height arguments for the image dictionary; the ImageMatrix height and packed-row string now align with their respective `%d` and `%s` placeholders.
 - Test-only fix committed as `cfb4944075c928c60f2cb59a4ac04c603e187e44`.
 - **Validation pending:** rerun the same four focused tests. No runtime behavior has been verified in this increment.
+
+
+## 2026-12-30 — Increment 5480 fix PDF xref subsection offsets in DeviceN tests
+
+- Read root `debug.log` (blob SHA `fe36b77891c3fbbe8c6adebd9d6cd17b8be4cab0`). The four focused DeviceN `/None` tests ran: both packed-truncation tests completed without failures, while the two PDF soft-mask tests failed in their test-only xref reader.
+- Root cause: both readers found the newline immediately after the `xref` keyword, then treated the subsection header (`0 N`) as the first 20-byte xref entry. This shifted every entry by one line and produced malformed input such as `"0 7\\n0000000000 65535"`.
+- Updated both parsing sites in `render/devicen_image_test.go` to locate the newline after the subsection header, starting after `xref\\n`. No production rendering or PDF serialization code was changed.
+- Fix committed to `main` as `335266eaa39ad91d8e0b73283f44d5a380510ec7`.
+- **Validation pending:** rerun the same four focused regressions. No PDF soft-mask pass is claimed until the corrected test readers execute successfully.
