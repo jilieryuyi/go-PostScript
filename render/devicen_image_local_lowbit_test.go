@@ -15,7 +15,7 @@ import (
 )
 
 // TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends covers packed
-// 1-, 2-, 4-, and 8-bit image-local DeviceN samples supplied by a string
+// 1-, 2-, 4-, 8-, and 12-bit image-local DeviceN samples supplied by a string
 // DataSource. Every row contains two tint components and uses a non-default
 // Decode interval for the second component.
 func TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends(t *testing.T) {
@@ -28,6 +28,7 @@ func TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends(t *testing.T)
 		{name: "2-bit", bits: 2, packed: "3210", wantGreen: []byte{128, 85, 43, 0}},
 		{name: "4-bit", bits: 4, packed: "0f080400", wantGreen: []byte{128, 68, 34, 0}},
 		{name: "8-bit", bits: 8, packed: "00ff008000400000", wantGreen: []byte{128, 64, 32, 0}},
+		{name: "12-bit", bits: 12, packed: "000fff000800000400000000", wantGreen: []byte{128, 64, 32, 0}},
 	}
 
 	for _, test := range tests {
