@@ -545,26 +545,33 @@ dup /DataSource {
 				t.Fatal("PDF has invalid header")
 			}
 			rgbStreams := decodePDFFlateImageStreams(t, pdfBytes, "/DeviceRGB")
+			mask := decodePDFSoftMaskSamples(t, pdfBytes)
+			if len(mask) != width*height {
+				t.Fatalf("PDF soft-mask length = %d; want %d", len(mask), width*height)
+			}
+			if len(rgbStreams) != 1 {
+				t.Fatalf("PDF DeviceRGB stream count = %d; want 1", len(rgbStreams))
+			}
+			if got, want := len(rgbStreams[0]), width*height*3; got != want {
+				t.Fatalf("PDF DeviceRGB sample length = %d; want %d", got, want)
+			}
 			gotGreen := make(map[byte]int)
-			for _, samples := range rgbStreams {
-				for offset := 0; offset+2 < len(samples); offset += 3 {
-					if samples[offset] == 0 && samples[offset+2] == 0 {
-						gotGreen[samples[offset+1]]++
-					}
+			for pixel, alpha := range mask {
+				if alpha != 255 {
+					continue
+				}
+				offset := pixel * 3
+				samples := rgbStreams[0]
+				if samples[offset] == 0 && samples[offset+2] == 0 {
+					gotGreen[samples[offset+1]]++
 				}
 			}
 			wantGreenCounts := make(map[byte]int)
 			for _, green := range test.wantGreen {
 				wantGreenCounts[green]++
 			}
-			for green, count := range wantGreenCounts {
-				if gotGreen[green] != count {
-					t.Fatalf("PDF green sample %d count = %d; want %d (all samples: %v)", green, gotGreen[green], count, gotGreen)
-				}
-			}
-			mask := decodePDFSoftMaskSamples(t, pdfBytes)
-			if len(mask) != width*height {
-				t.Fatalf("PDF soft-mask length = %d; want %d", len(mask), width*height)
+			if !reflect.DeepEqual(gotGreen, wantGreenCounts) {
+				t.Fatalf("PDF opaque green samples = %v; want %v", gotGreen, wantGreenCounts)
 			}
 			opaque, transparent := 0, 0
 			for _, alpha := range mask {
