@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5499 compact PDF resource collision chains
+
+- [x] Read `debug.log`: Increment 5496–5497 digest tests passed (`render 2.065s`, exit 0).
+- [x] Confirmed `debug1.log` through `debug4.log` are absent; Increment 5498 soft-mask regression command is not present.
+- [x] Replaced retained full image-resource values in collision chains with canonical object numbers for both color images and soft masks.
+- [ ] Run focused collision and multi-page resource-sharing tests; no pass is claimed yet.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5498 pre-sized PDF soft-mask resource index
 
 - [x] Read `debug.log`: the Increment 5496–5497 digest tests passed (`render 2.254s`, exit 0).
