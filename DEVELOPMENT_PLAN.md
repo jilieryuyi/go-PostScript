@@ -1,3 +1,10 @@
+## Increment 5522 — keep distinct custom PDF font encodings isolated across pages
+
+- [x] Re-read the current `main` head and the latest PDF font-sharing implementation/tests; confirmed explicit StandardEncoding is canonicalized to the PDF default before font-resource identity is computed.
+- [x] Add a regression with the same base font and source byte on two pages, but a custom Encoding that maps that byte to a different glyph on one page. Assert separate font objects, separate ToUnicode references, preserved per-page mappings, and serialized Encoding Differences.
+- [ ] Run the focused regression locally; no runtime pass is claimed because the checked-in root `debug.log` does not contain this test.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5521 strengthen cross-page default-font sharing regression
 
 - [x] Read root `debug.log`: supplementary/ligature integration passed (2.189s); full-byte-domain CMap block test passed (0.086s). No run for the mixed explicit/default StandardEncoding regression is recorded.
