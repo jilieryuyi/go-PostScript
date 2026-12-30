@@ -38913,3 +38913,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The access-control regression is now verified; no production change was required in this increment.
 - **Next product task:** remove the unnecessary dependency between an explicit ImageType 1 DeviceN ColorSpace descriptor and the currently selected graphics-state DeviceN color space. The image dictionary's own four-element descriptor should supply its ordered colorants, alternate space, and restricted TintTransform.
 - **Status:** access checks VERIFIED; self-contained DeviceN image descriptor TODO.
+
+
+### Increment 5649 — self-contained ImageType 1 DeviceN descriptor
+
+- Added image-local parsing for the explicit four-element `[/DeviceN colorants alternate TintTransform]` ColorSpace descriptor. It no longer requires a matching DeviceN color space to have been selected previously with `setcolorspace`.
+- Preserved colorant ordering, 1–16 component bounds, duplicate/invalid name checks, alternate-space validation, TintTransform access checks, restricted operator validation, and the existing bounded evaluator.
+- Added a VM regression with an explicit descriptor and no prior `setcolorspace`; existing inherited/current DeviceN cases remain unchanged.
+- **Validation pending:** latest root `debug.log` is from the previous checkout and only validates Increment 5648. Run the focused VM group on the new source and test commits.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
