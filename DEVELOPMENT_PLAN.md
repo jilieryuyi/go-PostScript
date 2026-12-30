@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5658 focused run: test-fixture correction
+
+- The latest root `debug.log` finally executes `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`. The 1-, 2-, 4-, 8-, and 12-bit subtests pass; the `empty-first-chunk` subtest fails at the PNG pixel-map comparison.
+- The failure is in the expected-value fixture, not the renderer: for zero complete rows, the expected map included an opaque-pixel key with count zero, while the actual all-transparent image correctly omits that key.
+- Fixed the expected pixel map to include only nonzero counts in commit `a78ae853056bfc09afa0b18762d41a971f60964c`.
+- The focused test has **not yet been rerun** against this correction. Do not mark Increment 5658 verified until that rerun passes.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Latest root debug.log review — 2026-12-31
 
 - Increment 5657 was rerun and passed (`render 0.112s`, exit 0) on checkout `69428ec8e`.
