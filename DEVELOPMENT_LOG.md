@@ -21828,3 +21828,10 @@ The supplied root `debug.log` confirms `go test ./vm -run '^TestImageDictionaryV
 The supplied root `debug.log` confirms `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s` passed (5.176s, exit 0), including all nine descriptor cases. Increment 5585 adds four negative ImageType 1 dictionary cases covering Decode type, Decode arity, non-numeric Decode values, and Interpolate type. These new tests have not yet been run locally.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5585 test-fixture correction
+
+The supplied root `debug.log` shows the focused Decode/Interpolate test did not reach the implementation: all four subtests failed with PostScript stackunderflow while inserting the optional field, because the fixture omitted `dup` before `/Decode ... put` or `/Interpolate ... put`. Corrected the fixture to duplicate the retained image dictionary before inserting each optional field (test commit `56dfbc3`). The production validation already checks Decode array type, exactly two numeric values per channel, and boolean Interpolate. The focused test must be rerun.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
