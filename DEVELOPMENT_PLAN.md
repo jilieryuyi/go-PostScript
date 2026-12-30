@@ -33084,3 +33084,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Replace fixed-width xref `fmt.Sscanf` calls with field-based parsing.
 - [ ] Re-run the four focused tests; production `/None` and soft-mask behavior remain unverified.
 - **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## Increment 5475 — fix xref parser call signatures
+
+- [x] Read latest debug.log and identify the compile-time assignment mismatch at both PDF xref parser call sites.
+- [x] Correct both call sites to match the helper's single `error` return value.
+- [ ] Re-run the four focused DeviceN `/None` and PDF soft-mask tests; behavior remains unverified until local results arrive.
