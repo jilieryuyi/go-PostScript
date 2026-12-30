@@ -1,3 +1,7 @@
+## Increment 5607 — strengthen JPEG validation for padded planar strings
+
+Extended `TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends` to decode the JPEG output and compare average RGB channels against the two expected source pixels with a lossy-encoding tolerance. Previously the JPEG branch checked only dimensions, while PNG/SVG checked pixels and PDF checked exact RGB samples. This closes that backend's observable-content assertion gap. The focused regression has not yet been run locally; no pass is claimed.
+
 ## Increment 5606 — trailing bytes in direct planar string sources
 
 Added a 2×1 EPS ImageType 1 DeviceRGB regression with one extra byte after the required two-byte payload in each direct string plane. The test checks exact PNG/SVG pixels and PDF DeviceRGB samples, and confirms JPEG output dimensions. Production code already slices each validated string to the packed plane length; this test protects that behavior. Local validation is pending.
