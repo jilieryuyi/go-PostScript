@@ -21045,3 +21045,13 @@ The initial inventory note overstated the object package production-file count. 
 - [x] Committed the test-only correction as a9a691e122e90c94174c823e61b28320e0e9657d.
 - [ ] The single-image-count failure remains unresolved pending the new diagnostic output; no PDF soft-mask behavior is claimed as passing.
 - **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — Increment 5482 DeviceN PDF xref object indexing
+
+- [x] Read the latest root debug.log: the zlib test-parser failure is gone, but both soft-mask object-count tests still fail.
+- [x] The new diagnostic proved the remaining issue is also in test parsing, not yet evidence of a production PDF defect: xref entry 0 (the mandatory free entry) was read as object 1, shifting every object offset by one. The diagnostic reported object 6 while its bytes began with `5 0 obj`.
+- [x] Both DeviceN PDF xref readers now skip the 20-byte free-object entry before iterating object numbers starting at 1.
+- [x] Test-only correction committed as 72a8235ddba1eb2794a4f9d53d2d23a7aa89b6bc; no production PDF code changed.
+- [ ] Re-run the four focused tests to verify the corrected xref indexing and the RGB/DeviceGray soft-mask object graph.
+- **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
