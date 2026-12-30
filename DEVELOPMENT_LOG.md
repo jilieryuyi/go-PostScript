@@ -1,6 +1,6 @@
-## Increment 5605 — initial validation failure and fixture correction
+## Increment 5605 — correct short-string source expectation
 
-The latest root `debug.log` pulled the Increment 5605 test file and ran its focused command, but compilation failed before tests ran. The Go format checker reported that the procedure-source `fmt.Sprintf` call had four `%s` verbs but only three arguments. Added the missing fourth component name in commit `88d7395f`. The corrected test still requires a fresh local run; the failed run is not treated as validation.
+The latest root `debug.log` shows the corrected fixture-format run reached the VM, but all three subtests failed at `RenderPNG` with `image dictionary component string is shorter than its packed image data`. Inspection of `vm/graphics_operator.go` confirms this is intentional validation: a direct string plane must contain the full packed image data, while procedure sources can terminate early and leave incomplete rows transparent. Replaced the invalid expectation that a short direct string behaves like procedure EOF with a regression asserting the required rangecheck for each of red, green, and blue across all four backend entry points. The corrected test is pending local validation.
 
 ## Increment 5604 — validation result
 
