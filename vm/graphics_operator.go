@@ -1447,19 +1447,71 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	channels := 0
 	var imageDeviceN *graphics.DeviceNColorSpace
 	if hasColorSpace {
-		if colorSpaceObject.Kind != psobject.NameKind && colorSpaceObject.Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace must be a name") }
-		colorSpace, valid := colorSpaceObject.Value.(string)
-		if !valid { return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace is malformed") }
-		switch colorSpace {
-		case "DeviceGray": channels = 1
-		case "DeviceRGB": channels = 3
-		case "DeviceCMYK": channels = 4
-		case "DeviceN":
-			state, stateErr := graphicsState(context, "image"); if stateErr != nil { return stateErr }
-			descriptor, selected := state.CurrentDeviceNColorSpace()
-			if !selected { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN requires an active DeviceN color space") }
-			imageDeviceN = &descriptor; channels = len(descriptor.Colorants)
-		default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported image color space /%s", colorSpace))
+		colorSpaceName := ""
+		if colorSpaceObject.Kind == psobject.NameKind || colorSpaceObject.Kind == psobject.LiteralNameKind {
+			colorSpaceName, _ = colorSpaceObject.Value.(string)
+		} else if colorSpaceObject.Kind == psobject.ArrayKind {
+			colorSpaceArray, valid := colorSpaceObject.Value.(*psobject.Array)
+			if !valid || colorSpaceArray == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace array is malformed") }
+			entries, readErr := colorSpaceArray.Values()
+			if readErr != nil { return postScriptLanguageError(ErrInvalidAccess, readErr.Error()) }
+			if len(entries) == 1 && (entries[0].Kind == psobject.NameKind || entries[0].Kind == psobject.LiteralNameKind) {
+				colorSpaceName, _ = entries[0].Value.(string)
+			} else if len(entries) == 4 && (entries[0].Kind == psobject.NameKind || entries[0].Kind == psobject.LiteralNameKind) && entries[0].Value == "DeviceN" {
+				state, stateErr := graphicsState(context, "image")
+				if stateErr != nil { return stateErr }
+				descriptor, selected := state.CurrentDeviceNColorSpace()
+				if !selected { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN requires an active DeviceN color space") }
+				if entries[1].Kind != psobject.ArrayKind { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorants must be an array") }
+				namesArray, valid := entries[1].Value.(*psobject.Array)
+				if !valid || namesArray == nil { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorant array is malformed") }
+				names, readErr := namesArray.Values()
+				if readErr != nil { return postScriptLanguageError(ErrInvalidAccess, readErr.Error()) }
+				if len(names) != len(descriptor.Colorants) { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN colorants do not match the active color space") }
+				for index, item := range names {
+					if item.Kind != psobject.NameKind && item.Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN colorants must be names") }
+					name, valid := item.Value.(string)
+					if !valid || name != descriptor.Colorants[index] { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN colorants do not match the active color space") }
+				}
+				if entries[2].Kind != psobject.NameKind && entries[2].Kind != psobject.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN alternate space must be a name") }
+				alternateName, valid := entries[2].Value.(string)
+				if !valid { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN alternate space is malformed") }
+				alternate := map[string]graphics.DeviceNAlternateSpace{"DeviceGray": graphics.DeviceNAlternateGray, "DeviceRGB": graphics.DeviceNAlternateRGB, "DeviceCMYK": graphics.DeviceNAlternateCMYK}[alternateName]
+				if alternate == 0 || alternate != descriptor.Alternate { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN alternate space does not match the active color space") }
+				procedure := entries[3]
+				if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform must be a procedure") }
+				program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
+				for _, instruction := range procedure.Children {
+					if instruction.Kind == psobject.IntegerKind || instruction.Kind == psobject.RealKind {
+						number, valid := numeric(instruction)
+						if !valid || math.IsNaN(number) || math.IsInf(number, 0) { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform contains an invalid number") }
+						program = append(program, graphics.SeparationTintInstruction{Number: number, IsNumber: true})
+						continue
+					}
+					operator, valid := instruction.Value.(string)
+					if instruction.Kind != psobject.NameKind || !instruction.Executable || !valid { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform contains an unsupported object") }
+					switch operator { case "dup", "exch", "pop", "add", "sub", "mul", "div", "neg", "abs", "sqrt": default: return postScriptLanguageError(ErrRangeCheck, "image /DeviceN TintTransform contains an unsupported operator") }
+					program = append(program, graphics.SeparationTintInstruction{Operator: operator})
+				}
+				if !descriptor.TintProgramAvailable || len(program) != len(descriptor.TintProgram) { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN TintTransform does not match the active color space") }
+				for index := range program {
+					if program[index] != descriptor.TintProgram[index] { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN TintTransform does not match the active color space") }
+				}
+				imageDeviceN = &descriptor
+				channels = len(descriptor.Colorants)
+			} else {
+				return postScriptLanguageError(ErrRangeCheck, "unsupported image color-space array")
+			}
+		} else {
+			return postScriptLanguageError(ErrTypeCheck, "image dictionary /ColorSpace must be a name or color-space array")
+		}
+		if imageDeviceN == nil {
+			switch colorSpaceName {
+			case "DeviceGray": channels = 1
+			case "DeviceRGB": channels = 3
+			case "DeviceCMYK": channels = 4
+			default: return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported image color space /%s", colorSpaceName))
+			}
 		}
 	} else {
 		state, stateErr := graphicsState(context, "image"); if stateErr != nil { return stateErr }
