@@ -1,6 +1,6 @@
 ## Increment 5454 — JPEG 4:2:0 chroma-subsampling-aware incomplete-row assertion
 
-- [x] Read root `debug.log`: the byte-chunked chunky RGB 12-bit cross-backend test executes, but its JPEG per-channel white assertion fails on the incomplete second row.
+- [x] Read root `debug.log`: the byte-chunked chunky RGB 12-bit cross-backend test executes; PNG passes, then the JPEG per-channel white assertion fails on the incomplete second row (SVG/PDF checks are not reached in this run).
 - [x] Inspect the JPEG encoding path: transparent pixels are composited over white before encoding; the decoded 3x2 JPEG exhibits expected 4:2:0 chroma bleed from the adjacent saturated RGB row.
 - [x] Correct the regression to validate near-white luminance rather than exact per-channel white after lossy chroma subsampling; retain PNG/SVG alpha and PDF sample assertions unchanged.
 - [ ] Re-run the focused cross-backend regression locally; no pass is claimed.
