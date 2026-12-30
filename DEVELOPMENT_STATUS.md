@@ -1,10 +1,18 @@
-## 2026-12-31 — Increment 5604
+## 2026-12-31 — Increment 5605
 
-- Added a cross-backend ImageType 1 DeviceRGB regression with three subtests, making red, green, and blue each the shortest procedure-backed plane in turn.
-- The shortest plane is delivered as two one-byte chunks, ending after exactly one complete scanline; the other planes provide the full image using irregular chunk boundaries.
+- Added three cross-backend ImageType 1 DeviceRGB cases, with the red, green, or blue direct string plane independently ending after one complete scanline.
+- The other two planes are procedure-backed and provide the full image through irregularly sized chunks.
 - Assert exact PNG/SVG pixels and transparency, JPEG white-background compositing, PDF RGB samples, and PDF soft-mask alpha.
 - **Validation pending** on the exact `main` revision.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5604
+
+- Added three cross-backend ImageType 1 DeviceRGB cases, making red, green, and blue each the shortest procedure-backed plane in turn.
+- The shortest procedure returns two one-byte chunks (one complete scanline), then EOF; the other planes return the full image in irregular chunks.
+- The exact PNG/SVG pixels and alpha, JPEG white-background compositing, PDF RGB samples, and PDF soft-mask alpha were checked.
+- The latest root `debug.log` confirms the focused test passed (`render` 0.133s, exit 0).
+- **Status: COMPLETED / VERIFIED.**
 
 ## 2026-12-31 — Increment 5603
 
