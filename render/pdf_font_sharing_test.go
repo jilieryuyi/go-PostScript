@@ -234,6 +234,39 @@ func TestPDFVectorPagesRejectConflictingUnicodeMappings(t *testing.T) {
 // TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings verifies that a
 // sequence-only page resource is completed with the scalar prefix mapping
 // when it is merged with another page's scalar-only mappings.
+
+
+// TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings verifies
+// that a sequence-only font resource is normalized even when no other page
+// contributes scalar mappings for the same font.
+func TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings(t *testing.T) {
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <42> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeSequences: map[byte][]rune{0x42: {'f', 'i'}},
+				},
+			},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build single-page PDF with sequence-only Unicode mapping: %v", err)
+	}
+	if !bytes.Contains(pdf, []byte("<42> <00660069>")) {
+		t.Fatal("single-page ToUnicode CMap is missing the fi sequence mapping")
+	}
+	font := pages[0].fonts["F1"]
+	if font.ToUnicodeMap[0x42] != 'f' {
+		t.Fatalf("normalized scalar ToUnicode mapping = %#v; want code 42 mapped to f", font.ToUnicodeMap)
+	}
+	if got := string(font.ToUnicodeSequences[0x42]); got != "fi" {
+		t.Fatalf("sequence ToUnicode mapping = %q; want fi", got)
+	}
+}
 func TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings(t *testing.T) {
 	pages := []pdfVectorPage{
 		{
