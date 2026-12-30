@@ -33999,3 +33999,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused DeviceN validation-order, active-DeviceN image, and 12-bit image tests.
 - **Validation boundary:** test coverage added; local execution is pending.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5577: explicit DeviceN string-source coverage
+
+- [x] Read the latest root `debug.log`: the user pulled Increment 5576 successfully, but the recorded test command reran only the three Increment 5574 image-source budget tests. Those tests pass (`vm 1.589s`, exit 0); this log does not verify Increment 5575/5576 DeviceN tests.
+- [x] Extend `TestImageDictionaryUsesActiveDeviceNColorSpace` with the direct string-DataSource path using explicit `/ColorSpace /DeviceN`. The existing explicit DeviceN case exercises a deferred procedure source; the new case covers immediate decoding with the same two-component TintTransform and checks the resulting pixel and RGB image-operation snapshot.
+- [ ] Run the DeviceN validation-order, active-DeviceN image, and 12-bit image tests.
+- **Validation boundary:** regression coverage added; local execution is pending.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.

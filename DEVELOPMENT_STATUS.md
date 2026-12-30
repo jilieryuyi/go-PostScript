@@ -4598,3 +4598,12 @@
 - Test-only change; no production defect was established and no production code was changed.
 - The focused DeviceN validation-order and image tests await local execution.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5577
+
+- Latest root `debug.log` confirms the user pulled Increment 5576 and reran the three Increment 5574 budget/stack-restoration tests; all pass (`vm 1.589s`, exit 0). It does not contain the DeviceN-focused command from Increment 5576.
+- Added an explicit `/ColorSpace /DeviceN` ImageType 1 case with a direct string DataSource, complementing the existing deferred-procedure case. Both verify the captured two-component DeviceN transform and converted RGB image snapshot.
+- Test-only change; no production behavior was changed.
+- The focused DeviceN test set awaits local execution.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
