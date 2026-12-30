@@ -4666,3 +4666,9 @@
 - The regression asserts green=191 in PNG and embedded SVG PNG, checks a lossy-tolerant JPEG result, and checks exact `[0 191 0]` PDF RGB samples.
 - Test-only increment; production code unchanged. Focused local validation is pending.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+
+
+### Increment 5585 validation
+
+- [x] Focused ImageType 1 Decode/Interpolate validation tests pass locally (`vm 0.043s`, exit 0), confirmed by the latest root `debug.log`.
+- [ ] Increment 5586 adds DataSource type and minimum packed-length negative cases; local validation pending.
