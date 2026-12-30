@@ -188,3 +188,47 @@ func TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples(t *testing.T) {
 		t.Fatalf("equal alpha planes reference soft-mask objects %d and %d; want one shared object", firstMask, secondMask)
 	}
 }
+
+
+// TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions verifies
+// that equal alpha bytes are not shared when their image geometry differs.
+func TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions(t *testing.T) {
+	newPage := func(name string, width, height int, rgb []byte) pdfVectorPage {
+		return pdfVectorPage{
+			content: []byte("/" + name + " Do"),
+			images: []pdfImageResource{{
+				Name: name, Width: width, Height: height,
+				ColorSpace: graphics.ImageColorSpaceRGB,
+				RGB: append([]byte(nil), rgb...), Alpha: []byte{64, 192},
+			}},
+		}
+	}
+
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{
+		newPage("Im0", 1, 2, []byte{255, 0, 0, 0, 255, 0}),
+		newPage("Im1", 2, 1, []byte{0, 0, 255, 255, 255, 0}),
+	}, 2, 2)
+	if err != nil {
+		t.Fatalf("build multi-page PDF: %v", err)
+	}
+
+	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 4 {
+		t.Fatalf("image XObject count = %d, want 4 (two color images and two geometry-specific soft masks)", count)
+	}
+
+	softMaskReferences := regexp.MustCompile("/SMask ([0-9]+) 0 R").FindAllSubmatch(pdf, -1)
+	if len(softMaskReferences) != 2 {
+		t.Fatalf("soft-mask references = %d, want 2", len(softMaskReferences))
+	}
+	objects := make([]int, len(softMaskReferences))
+	for index, match := range softMaskReferences {
+		object, parseErr := strconv.Atoi(string(match[1]))
+		if parseErr != nil {
+			t.Fatalf("parse page %d soft-mask object number: %v", index+1, parseErr)
+		}
+		objects[index] = object
+	}
+	if objects[0] == objects[1] {
+		t.Fatalf("soft masks with different dimensions unexpectedly share object %d", objects[0])
+	}
+}
