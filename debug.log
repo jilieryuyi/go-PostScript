@@ -5,16 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   effcab590..f7868c657  main       -> origin/main
-Updating effcab590..f7868c657
-Fast-forward
- DEVELOPMENT_STATUS.md | 19402 +++++++++++++++++++++++++++++++++++++++++++++++-
- 1 file changed, 19401 insertions(+), 1 deletion(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.118s
+ok  	github.com/jilieryuyi/go-PostScript/render	1.724s
 
 ===== exit 0 =====
