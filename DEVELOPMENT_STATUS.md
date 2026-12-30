@@ -1,10 +1,10 @@
 ## 2026-12-31 — Increment 5605
 
-- Added three cross-backend ImageType 1 DeviceRGB cases, with the red, green, or blue direct string plane independently ending after one complete scanline.
-- The other two planes are procedure-backed and provide the full image through irregularly sized chunks.
-- Initial focused execution exposed a Go format-string vet/build error: one procedure fixture omitted its fourth `%s` argument. Corrected the fixture in commit `88d7395f`.
-- **Validation pending:** the corrected test has not yet been rerun locally.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
+- The root `debug.log` confirms the original shortest-string rendering assumption was invalid: ImageType 1 `/MultipleDataSources true` rejects any direct component string shorter than the complete packed plane with `rangecheck`.
+- Reworked the regression to verify that red, green, and blue each independently trigger this validation error across PNG, JPEG, SVG, and PDF entry points.
+- The previous run's three failures all occurred at the intended VM validation boundary; no partial image should be rendered from an undersized direct string.
+- **Validation pending** for the corrected rejection regression.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
 
 ## 2026-12-31 — Increment 5604
 
