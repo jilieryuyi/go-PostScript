@@ -6,22 +6,46 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e7913ecec..ddfb80b1a  main       -> origin/main
-Updating e7913ecec..ddfb80b1a
+   558d8db9f..5b1bc4628  main       -> origin/main
+Updating 558d8db9f..5b1bc4628
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5618.md     | 13 +++++++++++++
- render/packed_image_truncation_test.go |  1 +
- 2 files changed, 14 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5618.md
+ docs/DEVELOPMENT_INCREMENT_5619.md              | 12 ++++++++
+ render/image_type1_chunky_12bit_padding_test.go | 38 +++++++++++++++++++++++++
+ 2 files changed, 50 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5619.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPS(ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends|ImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.119s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPS(PackedProcedureImageTruncationAcrossBackends|ImageType1ChunkyColorImage12Bit(ProcedureChunksPreserveScanlinePadding|IgnoresScanlinePaddingBitsAcrossBackends|ReverseDecodeAcrossBackends|ProcedureChunksReverseDecodeAcrossBackends|FractionalDecodeAcrossBackends))$' -count=1 -timeout=120s =====
+--- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends (0.04s)
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_1-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:9}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_2-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:5}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_4-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:3}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_8-bit (0.01s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:2}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_1-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:3}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_2-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:2}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_4-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:1}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_8-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:1}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceRGB_12-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0xff, G:0x0, B:0x0, A:0xff}:1}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_1-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:3}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_2-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:2}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_4-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:1}
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceCMYK_8-bit (0.00s)
+        packed_image_truncation_test.go:90: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x0, B:0x0, A:0xff}:1}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	4.004s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1ChunkyColorImage12Bit(ProcedureChunksPreserveScanlinePadding|IgnoresScanlinePaddingBitsAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.109s
-
-===== exit 0 =====
+===== exit 1 =====
