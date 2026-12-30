@@ -1,3 +1,11 @@
+## Increment 5540 — assert merged CMap output in caller-resource isolation regression
+
+- [x] Read root `debug.log`: Increment 5539's focused caller-resource immutability test passed (`render` 0.090s, exit 0).
+- [x] Strengthen the same focused regression beyond input immutability: inspect the emitted PDF and require the first-page scalar mapping, multi-rune mapping, and second-page disjoint mapping to each appear exactly once in the merged ToUnicode CMap.
+- [x] Assert that the equivalent Helvetica resources across both pages serialize as one shared font dictionary.
+- [ ] Run the focused caller-resource immutability regression with the new serialized-output assertions; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestBuildVectorPagesPDFDoesNotMutateCallerFontResources$' -count=1 -timeout=60s`.
+
 ## Increment 5539 — align scalar and sequence fixture for resource-isolation regression
 
 - [x] Read the latest root `debug.log`: Increment 5538's focused regression executed but failed before immutability assertions; code `0x42` had scalar `ß` while its sequence was `ss`, whose first scalar is `s`.
