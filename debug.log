@@ -6,22 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   77fcf35c2..66255b5b8  main       -> origin/main
-Updating 77fcf35c2..66255b5b8
+   09fa5ec1a..7070871c4  main       -> origin/main
+Updating 09fa5ec1a..7070871c4
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5627.md |  8 ++++++++
- graphics/state_test.go             | 33 +++++++++++++++++++++++++++++++++
- 2 files changed, 41 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5627.md
+ docs/DEVELOPMENT_INCREMENT_5628.md |  9 +++++++++
+ graphics/state_test.go             | 38 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 47 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5628.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.112s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageDictionaryPreservesInterpolateForStringAndProcedureSources|TestImageDictionaryProcedureInterpolateChangesRasterSamples)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.054s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^Test(DrawImageInterpolationRespects(Rotated|Reflected|Translated)CTM|DrawImageInterpolationBlendsBothAxesAcrossScaledImage)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.031s
 
 ===== exit 0 =====
