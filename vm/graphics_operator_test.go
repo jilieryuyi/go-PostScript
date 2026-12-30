@@ -9433,6 +9433,68 @@ dup /DataSource [<10> { <30> } <50>] put image`)
 	}
 }
 
+
+func TestImageDictionaryMultipleDataSourcesMixesSplit12BitProcedurePlaneWithStringPlanes(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+
+	source := []byte(`/greenChunks [<30> <0400>] def /greenIndex 0 def
+8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 1 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [<100200> { greenChunks greenIndex get /greenIndex greenIndex 1 add def } <500600>] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute mixed 12-bit planar image with split procedure chunks: %v", err)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+
+	want := []color.RGBA{
+		{R: 16, G: 48, B: 80, A: 255},
+		{R: 32, G: 64, B: 96, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("surface pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Pixels == nil {
+		t.Fatalf("image operations = %+v; want one decoded snapshot", operations)
+	}
+	for x, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
+			t.Errorf("snapshot pixel (%d,0) = %+v; want %+v", x, got, expected)
+		}
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling(t *testing.T) {
 	tests := []struct {
 		name       string
