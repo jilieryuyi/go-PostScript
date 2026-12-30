@@ -232,3 +232,58 @@ func TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions(t *testing
 		t.Fatalf("soft masks with different dimensions unexpectedly share object %d", objects[0])
 	}
 }
+
+
+// TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates verifies that
+// both soft-mask lookup paths distinguish equal alpha bytes by image geometry,
+// reject alpha mismatches, and preserve context cancellation.
+func TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates(t *testing.T) {
+	alpha := []byte{64, 192}
+	candidates := []pdfSoftMaskReference{
+		{width: 2, height: 1, alpha: append([]byte(nil), alpha...), object: 10},
+		{width: 1, height: 2, alpha: append([]byte(nil), alpha...), object: 11},
+	}
+
+	for _, test := range []struct {
+		name          string
+		width, height int
+		alpha         []byte
+		wantObject    int
+		wantFound     bool
+	}{
+		{name: "first geometry", width: 2, height: 1, alpha: alpha, wantObject: 10, wantFound: true},
+		{name: "transposed geometry", width: 1, height: 2, alpha: alpha, wantObject: 11, wantFound: true},
+		{name: "different alpha", width: 2, height: 1, alpha: []byte{64, 193}},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			object, found, err := findPDFSoftMaskResourceContext(nil, candidates, test.width, test.height, test.alpha)
+			if err != nil {
+				t.Fatalf("find soft-mask resource: %v", err)
+			}
+			if object != test.wantObject || found != test.wantFound {
+				t.Fatalf("lookup = (%d, %t), want (%d, %t)", object, found, test.wantObject, test.wantFound)
+			}
+		})
+	}
+
+	objects := map[int]pdfImageResource{
+		4: {ObjectNumber: 4, Width: 2, Height: 1, Alpha: append([]byte(nil), alpha...), SoftMaskObjectNumber: 14},
+		6: {ObjectNumber: 6, Width: 1, Height: 2, Alpha: append([]byte(nil), alpha...), SoftMaskObjectNumber: 16},
+	}
+	object, found, err := findPDFSoftMaskResourceObjectContext(nil, []int{4, 6}, objects, 1, 2, alpha)
+	if err != nil {
+		t.Fatalf("find object-backed soft-mask resource: %v", err)
+	}
+	if object != 16 || !found {
+		t.Fatalf("object-backed lookup = (%d, %t), want (16, true)", object, found)
+	}
+
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, _, err := findPDFSoftMaskResourceContext(ctx, candidates, 2, 1, alpha); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled lookup error = %v, want context.Canceled", err)
+	}
+	if _, _, err := findPDFSoftMaskResourceObjectContext(ctx, []int{4}, objects, 2, 1, alpha); !errors.Is(err, context.Canceled) {
+		t.Fatalf("canceled object-backed lookup error = %v, want context.Canceled", err)
+	}
+}
