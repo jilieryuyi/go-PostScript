@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5499 compact PDF resource collision chains
+
+- Re-read root `debug.log`: the Increment 5496–5497 digest tests passed (`render 2.065s`, exit 0). The log does not run the Increment 5498 soft-mask sharing/separation regression group; that change remains unverified by its requested tests.
+- Audited the PDF resource collision fallback. Both image and soft-mask collision maps retained complete `pdfImageResource` values, including duplicate RGB/gray/alpha slice headers, even though canonical payloads already live in `imageObjects`. Context-aware lookup helpers already exist to resolve candidate object numbers through that canonical table.
+- Changed both collision chains to retain only object numbers and routed fallback comparisons through `findPDFImageResourceObjectContext` and `findPDFSoftMaskResourceObjectContext`. Equality remains byte-verified after digest bucketing; collision lookup preserves cancellation checks and rejects missing/invalid canonical entries.
+- This reduces duplicate slice-header retention in collision-heavy documents without changing digest identity or PDF object semantics. No local Go test was run for this change.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects|TestPDFVectorPagesKeepSoftMaskSharingAcrossInterpolationVariants|TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer|TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5498 pre-sized PDF soft-mask resource index
 
 - Re-read the repository-root `debug.log`: the Increment 5496–5497 focused digest command passed (`render 2.254s`, exit 0). The log still does not execute the Increment 5493–5495 end-to-end and serializer soft-mask tests; those remain unverified.
