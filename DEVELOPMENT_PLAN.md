@@ -33154,3 +33154,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Advance past both `xref\\n` and the subsection header in each parser call site; no production code changes.
 - [x] Commit: `335266eaa39ad91d8e0b73283f44d5a380510ec7`.
 - [ ] Re-run all four focused DeviceN `/None` and PDF soft-mask regressions before claiming validation.
+
+
+## Increment 5481 — DeviceN PDF test stream parsing
+
+- Correct the PDF test parser to respect stream filters: only FlateDecode streams are zlib-decoded; unfiltered page content streams are retained as raw bytes.
+- Improve diagnostics for the remaining /None soft-mask object-count mismatch by including indirect stream dictionaries in the assertion.
+- Re-run the four focused DeviceN /None and PDF soft-mask tests before assessing the remaining object-graph failure.
