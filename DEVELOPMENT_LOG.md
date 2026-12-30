@@ -21821,3 +21821,10 @@ The latest root `debug.log` shows the cross-backend EPS regression passed again 
 The supplied root `debug.log` confirms `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s` passed (1.577s, exit 0). This closes the pending Increment 5583 local validation. Increment 5584 expands the same table-driven VM regression with malformed descriptor shape/type cases: non-name colorant, non-name alternate space, non-procedure TintTransform, and incorrect descriptor arity. These new cases are not yet locally verified.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5584 passed; Increment 5585 Decode/Interpolate tests
+
+The supplied root `debug.log` confirms `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s` passed (5.176s, exit 0), including all nine descriptor cases. Increment 5585 adds four negative ImageType 1 dictionary cases covering Decode type, Decode arity, non-numeric Decode values, and Interpolate type. These new tests have not yet been run locally.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
