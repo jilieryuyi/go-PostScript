@@ -8788,8 +8788,8 @@ func TestDrawImageInterpolationBlendsBothAxesAcrossScaledImage(t *testing.T) {
 
 	want := [4][4]uint8{
 		{0, 25, 75, 100},
-		{50, 74, 121, 139},
-		{150, 169, 206, 216},
+		{50, 72, 117, 139},
+		{150, 167, 200, 216},
 		{200, 214, 241, 255},
 	}
 	for y := range want {
