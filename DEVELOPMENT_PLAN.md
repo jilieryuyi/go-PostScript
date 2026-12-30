@@ -1,3 +1,12 @@
+## Increment — planar 12-bit EOF after uneven procedure chunks in every component
+
+- [x] Review the latest root `debug.log`; it contains two passing pre-existing VM regressions but no execution result for the prior each-component EOF test or the reported Git process failures.
+- [x] Add an all-procedure 12-bit planar regression for red, green, and blue independently ending after one complete row plus a partial second row.
+- [x] Split the shortest plane into four one-byte chunks and the other planes into three three-byte chunks, crossing sample and scanline boundaries.
+- [x] Assert the correct retained RGB channel values, transparent incomplete rows, image snapshots, raster pixels, and VM stack restoration.
+- [ ] Run the focused regression on the local Go 1.26 checkout; no pass is claimed yet.
+- **Next:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent$' -count=1 -timeout=60s`.
+
 ## Increment — verify planar 12-bit EOF truncation for every component position
 
 - [x] Confirm the preceding `debug.log` records successful Increment 5443–5445 VM/render validations on `main`.
