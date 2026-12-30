@@ -1,3 +1,11 @@
+## 2026-12-30 — cross-backend planar 12-bit uneven-chunk EOF matrix
+
+- [x] Add `TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent` for red-, green-, and blue-shortest all-procedure inputs.
+- [x] Each shortest plane returns one complete 3-byte row and a one-byte partial tail in separate chunks; the other planes return three complete rows in 3-byte chunks.
+- [x] Check PNG and SVG raster pixels/alpha, JPEG white compositing, PDF RGB image samples, and PDF soft-mask samples.
+- [ ] Local test execution is pending; this new render regression has not been run in the current environment.
+- **Focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — chunked planar 12-bit partial-row EOF for each component
 
 - [x] Read root `debug.log`: the mixed-source partial-row and procedure row-alignment VM tests passed (0.459s and 1.156s); it contains no output for the previously added each-component test and no Git commit/push failure diagnostics.
