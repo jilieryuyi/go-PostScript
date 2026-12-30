@@ -662,6 +662,7 @@ dup /DataSource {
 		dict   []byte
 	}
 	var imageObjects []imageObject
+	var streamObjectDictionaries []string
 	for number := 1; number < objectCount; number++ {
 		if entryAt+20 > len(pdfBytes) {
 			t.Fatalf("xref entry %d is truncated", number)
@@ -687,13 +688,15 @@ dup /DataSource {
 		dictionary := objectBytes
 		if streamAt >= 0 {
 			dictionary = objectBytes[:streamAt]
+			streamObjectDictionaries = append(streamObjectDictionaries, fmt.Sprintf("%d: %s", number, dictionary))
 		}
 		if bytes.Contains(dictionary, []byte("/Subtype /Image")) {
 			imageObjects = append(imageObjects, imageObject{number: number, dict: dictionary})
 		}
 	}
 	if len(imageObjects) != 2 {
-		t.Fatalf("PDF image XObject count = %d; want one RGB image plus one soft mask", len(imageObjects))
+		t.Fatalf("PDF image XObject count = %d; want one RGB image plus one soft mask (image objects=%v; stream dictionaries=%s)",
+			len(imageObjects), imageObjects, strings.Join(streamObjectDictionaries, " | "))
 	}
 
 	rgbObjects, grayObjects := make(map[int][]byte), make(map[int][]byte)
@@ -863,17 +866,24 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 				t.Fatalf("object %d stream has no endstream marker", number)
 			}
 			parsed.dictionary = objectBytes[:streamAt]
-			reader, err := zlib.NewReader(bytes.NewReader(objectBytes[streamStart : streamStart+streamEnd]))
-			if err != nil {
-				t.Fatalf("open object %d Flate stream: %v", number, err)
-			}
-			parsed.stream, err = io.ReadAll(reader)
-			closeErr := reader.Close()
-			if err != nil {
-				t.Fatalf("decode object %d Flate stream: %v", number, err)
-			}
-			if closeErr != nil {
-				t.Fatalf("close object %d Flate stream: %v", number, closeErr)
+			streamBytes := objectBytes[streamStart : streamStart+streamEnd]
+			if bytes.Contains(parsed.dictionary, []byte("/Filter /FlateDecode")) {
+				reader, err := zlib.NewReader(bytes.NewReader(streamBytes))
+				if err != nil {
+					t.Fatalf("open object %d Flate stream: %v", number, err)
+				}
+				parsed.stream, err = io.ReadAll(reader)
+				closeErr := reader.Close()
+				if err != nil {
+					t.Fatalf("decode object %d Flate stream: %v", number, err)
+				}
+				if closeErr != nil {
+					t.Fatalf("close object %d Flate stream: %v", number, closeErr)
+				}
+			} else {
+				// Page content streams are intentionally uncompressed. Only
+				// decode streams whose object dictionary declares FlateDecode.
+				parsed.stream = append([]byte(nil), streamBytes...)
 			}
 		}
 		objects[number] = parsed
