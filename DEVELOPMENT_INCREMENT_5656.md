@@ -9,7 +9,7 @@
 
 ## Latest log review
 
-The latest root `debug.log` does not contain the Increment 5656 focused test command. It only records successful reruns of Increment 5657 and 5658. Increment 5656 therefore remains locally unverified.
+The latest root `debug.log` still does not contain the Increment 5656 focused test command. It records successful reruns of Increment 5657 (`2.194s`) and 5658 (`0.185s`), both exit 0. Increment 5656 therefore remains locally unverified.
 
 The 12-bit direct-string case has been added to the test matrix and needs the focused run below.
 
@@ -21,4 +21,4 @@ go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBac
 
 ## Next
 
-After this test passes, extend the procedure DataSource coverage to chunk boundaries that split packed samples and cross scanline transitions.
+The split-chunk Procedure DataSource regression is now tracked by `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` in `render/devicen_image_local_lowbit_stream_test.go`; validate it after the direct-string test.
