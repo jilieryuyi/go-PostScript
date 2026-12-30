@@ -9,7 +9,7 @@
 
 ## Latest log review
 
-The latest root `debug.log` does not contain the Increment 5656 focused test command. Instead, both recorded render test commands failed at package compilation because the newly added split-packed-sample test referenced `fmt.Sprint` without importing `fmt`. Added the missing import in commit `e9f8542`; the package must now be retested. Increment 5656 and the new split-chunk regression remain unverified.
+The latest root `debug.log` records the combined focused run. The split-chunk test did not report a failure, but the direct-string test failed for every bit depth because its PostScript image dictionary was declared as `4 dict` while it stores eight entries (`ImageType`, `Width`, `Height`, `BitsPerComponent`, `ImageMatrix`, `ColorSpace`, `Decode`, `DataSource`). Increased its capacity to `12 dict` in commit `d42297b`. Both focused tests must be rerun before being marked verified.
 
 The 12-bit direct-string case has been added to the test matrix. The split-chunk test covers 1-, 2-, 4-, 8-, and 12-bit streams, with one-byte procedure chunks.
 
