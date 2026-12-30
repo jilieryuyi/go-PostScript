@@ -452,6 +452,32 @@ func TestPDFToUnicodeRejectsInvalidUnicodeMappings(t *testing.T) {
 }
 
 
+// TestPDFToUnicodeCMapEncodesUnicodeScalarBoundaries verifies UTF-16BE
+// output at the BMP/supplementary boundary and the maximum Unicode scalar.
+func TestPDFToUnicodeCMapEncodesUnicodeScalarBoundaries(t *testing.T) {
+	mapping := map[byte][]rune{
+		0x00: {0x0000},
+		0x01: {0xFFFF},
+		0x02: {0x10000},
+		0x03: {0x10FFFF},
+	}
+
+	cmap := pdfToUnicodeCMapSequences(mapping)
+	for _, expected := range [][]byte{
+		[]byte("<00> <0000>"),
+		[]byte("<01> <FFFF>"),
+		[]byte("<02> <D800DC00>"),
+		[]byte("<03> <DBFFDFFF>"),
+	} {
+		if !bytes.Contains(cmap, expected) {
+			t.Errorf("ToUnicode CMap is missing Unicode boundary mapping %q", expected)
+		}
+	}
+	if count := bytes.Count(cmap, []byte("beginbfchar")); count != 1 {
+		t.Errorf("ToUnicode CMap bfchar block count = %d; want 1", count)
+	}
+}
+
 // TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks verifies that
 // the one-byte source-code domain is serialized completely and that each
 // beginbfchar section stays within PDF's 100-entry limit.

@@ -1,3 +1,11 @@
+## Increment 5546 — verify UTF-16BE Unicode scalar boundary encoding
+
+- [x] Read the latest root `debug.log`: Increment 5545's focused malformed-Unicode regression passed (`render` 2.246s, exit 0).
+- [x] Inspect the ToUnicode serializer's UTF-16BE conversion: BMP values are emitted as one code unit and supplementary values as surrogate pairs.
+- [x] Add direct serialization coverage for U+0000, the BMP upper boundary U+FFFF, the first supplementary scalar U+10000, and the maximum scalar U+10FFFF.
+- [ ] Run the focused Unicode-boundary serializer regression; no pass is claimed for Increment 5546.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapEncodesUnicodeScalarBoundaries$' -count=1 -timeout=60s`.
+
 ## Increment 5545 — cover out-of-range Unicode scalar and sequence values
 
 - [x] Read the latest root `debug.log`: Increment 5544's malformed-Unicode regression passed (`render` 2.284s, exit 0).
