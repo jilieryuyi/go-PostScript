@@ -6,22 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   66491164e..0f7c9ecef  main       -> origin/main
-Updating 66491164e..0f7c9ecef
+   0b31190da..d0d4fc53a  main       -> origin/main
+Updating 0b31190da..d0d4fc53a
 Fast-forward
- DEVELOPMENT_LOG.md    | 13 ++++++-------
- DEVELOPMENT_PLAN.md   |  4 ++--
- DEVELOPMENT_STATUS.md | 12 ++++++------
- 3 files changed, 14 insertions(+), 15 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.117s
+ DEVELOPMENT_LOG.md                                 | 13 ++++++
+ DEVELOPMENT_PLAN.md                                | 15 +++++--
+ DEVELOPMENT_STATUS.md                              | 13 ++++++
+ ...ge_planar_12bit_trailing_string_padding_test.go | 51 +++++++++++++++++++++-
+ 4 files changed, 87 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.100s
+ok  	github.com/jilieryuyi/go-PostScript/render	4.243s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresEachPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.125s
 
 ===== exit 0 =====
