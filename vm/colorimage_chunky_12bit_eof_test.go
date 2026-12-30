@@ -12,10 +12,10 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
-// TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows
+// TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks
 // verifies byte-at-a-time chunky RGB samples retain a complete 108-bit RGB row and discard
 // a partial following row when the procedure explicitly signals EOF.
-func TestColorImageOperatorChunkedTwelveBitProcedureEOFPreservesCompleteRows(t *testing.T) {
+func TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreservesSnapshotAndStacks(t *testing.T) {
 	const width, height = 3, 2
 	const firstRow = "fff000000000fff000000000fff0"
 
