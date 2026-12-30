@@ -6,32 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b1f323b87..c76ebd2f6  main       -> origin/main
-Updating b1f323b87..c76ebd2f6
+   e7cc03ff7..e60a3c292  main       -> origin/main
+Updating e7cc03ff7..e60a3c292
 Fast-forward
- DEVELOPMENT_LOG.md           | 9 +++++++++
- DEVELOPMENT_PLAN.md          | 9 +++++++++
- DEVELOPMENT_STATUS.md        | 9 +++++++++
- render/devicen_image_test.go | 4 ++--
- 4 files changed, 29 insertions(+), 2 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.111s
+ DEVELOPMENT_LOG.md           |  8 ++++++++
+ DEVELOPMENT_PLAN.md          |  8 ++++++++
+ DEVELOPMENT_STATUS.md        |  8 ++++++++
+ render/devicen_image_test.go | 33 ++++++++++++++++++++-------------
+ 4 files changed, 44 insertions(+), 13 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths (0.05s)
-    --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths/1-bit (0.02s)
-        devicen_image_test.go:562: PDF green sample 0 count = 77; want 2 (all samples: map[0:77 128:3])
-    --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths/2-bit (0.01s)
-        devicen_image_test.go:562: PDF green sample 0 count = 76; want 1 (all samples: map[0:76 43:1 85:1 128:2])
-    --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths/4-bit (0.02s)
-        devicen_image_test.go:562: PDF green sample 0 count = 76; want 1 (all samples: map[0:76 34:1 68:1 128:2])
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.146s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.379s
 
-===== exit 1 =====
+===== exit 0 =====
