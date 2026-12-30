@@ -375,6 +375,11 @@ showpage
 			t.Errorf("PDF ToUnicode CMaps are missing page-specific custom mapping %q", mapping)
 		}
 	}
+	// Vector page content streams are emitted as plain PDF streams (without
+	// /Filter), so the original encoded text bytes are directly inspectable.
+	if count := bytes.Count(pdf, []byte("<41> Tj")); count != 2 {
+		t.Errorf("PDF text operation count for original encoded byte = %d; want 2", count)
+	}
 	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 2 {
 		t.Errorf("serialized font object count = %d; want two page-specific custom-encoding fonts", count)
 	}
