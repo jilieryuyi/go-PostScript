@@ -1716,3 +1716,10 @@
 - Latest focused test log showed a compile failure only: both xref parser call sites expected two return values while the helper returns one `error`.
 - Fixed in commit `5ce3cbfaa2083cebca881005f33a8a6adfe23d18`.
 - The four target tests have not yet executed; rerun is required before evaluating image transparency or PDF soft-mask behavior.
+
+
+## 2026-12-30 — Increment 5476
+
+- Latest local log reports a `fmt.Sprintf` format/type mismatch in the low-bit DeviceN test fixture, before tests execute.
+- Corrected the missing image width/height format arguments in commit `cfb4944075c928c60f2cb59a4ac04c603e187e44`.
+- Await a fresh run of the four focused tests; no `/None` decode or PDF soft-mask pass is claimed.
