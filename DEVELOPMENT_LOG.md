@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5660 verified; Increment 5661 added
+
+- The latest root `debug.log` reports the focused partial-row EOF regression passed (`render 2.496s`, exit 0).
+- Increment 5660's exact row-boundary case is verified: after two complete rows, the next DataSource chunk is empty; all complete rows remain opaque and the final row remains transparent.
+- Increment 5661 extends that boundary case to every supported packed sample depth in the current matrix: 1, 2, 4, 8, and 12 bits. This checks row-local packed-byte sizing at the exact EOF boundary across PNG, JPEG, SVG, and PDF.
+- The Increment 5661 test expansion is committed; validation of the expanded matrix is pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5659 verified; Increment 5660 added
 
 - Latest root `debug.log` confirms both focused tests passed: Increment 5657 chunked rows (`2.110s`) and the expanded Increment 5659 partial-row EOF matrix (`0.204s`), exit 0.
