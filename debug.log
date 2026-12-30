@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1246c9f32..6999bbfa7  main       -> origin/main
-Updating 1246c9f32..6999bbfa7
+   d7b3c29ef..bd0460b76  main       -> origin/main
+Updating d7b3c29ef..bd0460b76
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5621.md     |  7 +++++++
- render/image_type1_interpolate_test.go | 18 +++++++++++++++++-
- 2 files changed, 24 insertions(+), 1 deletion(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5621.md
+ docs/DEVELOPMENT_INCREMENT_5622.md |  7 +++++++
+ graphics/state_test.go             | 31 +++++++++++++++++++++++++++++++
+ 2 files changed, 38 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5622.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.450s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.111s
 
 ===== exit 0 =====
