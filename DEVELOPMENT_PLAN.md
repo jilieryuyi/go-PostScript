@@ -33215,3 +33215,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Corrected the fixture to declare DeviceRGB explicitly, matching valid production image resources; no production code changed.
 - [ ] Re-run the focused soft-mask integration test before treating the sharing assertion as verified.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
+
+
+## Increment 5489 — validate cross-page PDF soft-mask reuse
+
+- [x] Read the latest root `debug.log`; after pulling the Increment 5488 fixture correction, `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples` passed (`render 2.537s`, exit 0).
+- [x] Confirmed the integration assertion exercises two distinct RGB image XObjects whose `/SMask` references resolve to one shared soft-mask object.
+- [ ] Run the two outstanding interpolation regressions; they remain unverified.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
