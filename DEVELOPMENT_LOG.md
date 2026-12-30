@@ -21897,3 +21897,12 @@ The latest root `debug.log` confirms the requested four-backend integration test
 The first Increment 5591 VM run failed in two access cases because the test source placed the executable name `noaccess` inside the literal DataSource array. It therefore became a fourth array element; the production code correctly rejected the array arity before inspecting access permissions. The fixtures now apply `noaccess` to a named object before constructing the three-component array. No production change was indicated by this failure.
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5593: use aliased composite access restrictions
+
+The latest `debug.log` shows the corrected Increment 5591 test group still fails in the two access cases, now with a component-type error rather than an access error. The short-string case is not reported as failing. This means the test setup still did not preserve the expected string/procedure object; it does not establish a defect in the image operator.
+
+Repository history contains a proven fixture pattern (Increment 5359): build the complete three-entry DataSource array first, retrieve the target composite with `get`, apply `noaccess` to that alias, and then pass the original array. Updated both access cases to use that pattern. The VM regression remains pending local verification.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
