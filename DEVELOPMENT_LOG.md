@@ -21772,3 +21772,10 @@ The latest root `debug.log` confirms the 15-alias Liberation PDF integration tes
 The latest supplied root `debug.log` confirms the full 256-byte CMap serialization regression and identical sequence-only cross-page resource-sharing regression both passed (`render 2.670s`, exit 0) after syncing `ce18b171a`. Strengthened the full-domain CMap test by rebuilding its 256-entry mapping in reverse insertion order and requiring byte-identical output, directly verifying that serialized CMap bytes do not depend on Go map insertion order. The strengthened test is committed as `a5666dd084764ea3645f9215c43a20a23937d3d4`; this new assertion remains pending local execution.
 
 **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSerializesTheFullByteDomain$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5568 empty ToUnicode CMap coverage
+
+The latest supplied root `debug.log` confirms that the full-byte-domain ToUnicode CMap test passed after syncing `1fe312992` (`render 2.292s`, exit 0), including the new insertion-order determinism assertion. Added `TestPDFToUnicodeCMapHandlesEmptyMappings`: nil and empty mapping sets must serialize identically, retain the one-byte codespace and closing operators, and omit empty `beginbfchar` sections. This is test-only; production serialization is unchanged. Committed as `38011d88ab777718093d33b596ee25252553df15`; runtime validation is pending.
+
+**Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
