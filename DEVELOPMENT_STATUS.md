@@ -1,9 +1,18 @@
+## Increment 5640 — Separation ImageType 1 interpolation parity
+
+Added a Separation EPS regression with a one-component tint sample stream and a tint transform to DeviceRGB. The test checks decoded PNG/JPEG raster differences, SVG embedded PNG dimensions and sample variation, the SVG interpolation hint, and the PDF interpolation dictionary.
+
+- Implementation committed; local validation pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationInterpolateAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5639 — DeviceN ImageType 1 interpolation parity
 
 Added a two-colorant DeviceN EPS regression with a matching explicit ImageType 1 ColorSpace descriptor and tint transform. The test checks decoded PNG/JPEG raster differences, SVG embedded PNG dimensions and sample variation, the SVG interpolation hint, and the PDF interpolation dictionary.
 
-- Implementation committed; local validation pending.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1DeviceNInterpolateAcrossBackends$' -count=1 -timeout=120s`.
+- Root `debug.log` confirms the focused test passed: `render 0.118s`, exit 0.
+- **Status: COMPLETED / VERIFIED.**
+- **Next focused task:** extend ImageType 1 interpolation parity to Separation after inspecting its supported EPS image path.
+
 
 ## Increment 5638 — DeviceCMYK ImageType 1 interpolation parity
 
