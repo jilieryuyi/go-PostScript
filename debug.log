@@ -6,17 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   26c661030..a6550e790  main       -> origin/main
-Updating 26c661030..a6550e790
+   1cbd52493..70d23bef2  main       -> origin/main
+Updating 1cbd52493..70d23bef2
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5618_PDF_ASSERTION.md | 13 ++++++++++++
- render/packed_image_truncation_test.go           | 25 ++++++++++++++----------
- 2 files changed, 28 insertions(+), 10 deletions(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5618_PDF_ASSERTION.md
+ docs/DEVELOPMENT_INCREMENT_5620.md     |  7 +++
+ render/image_type1_interpolate_test.go | 80 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 87 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5620.md
+ create mode 100644 render/image_type1_interpolate_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPS(PackedProcedureImageTruncationAcrossBackends|ImageType1ChunkyColorImage12Bit(ProcedureChunksPreserveScanlinePadding|IgnoresScanlinePaddingBitsAcrossBackends|ReverseDecodeAcrossBackends|ProcedureChunksReverseDecodeAcrossBackends|FractionalDecodeAcrossBackends))$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	7.243s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	3.108s
 
 ===== exit 0 =====
