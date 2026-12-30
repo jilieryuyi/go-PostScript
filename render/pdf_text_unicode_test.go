@@ -14,7 +14,7 @@ import (
 // mappings to the same PDF ToUnicode CMap and retain the original text bytes.
 func TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings(t *testing.T) {
 	first := graphics.TextOperation{
-		Text: "AB", FontName: "Helvetica",
+		Text: "ABCD", FontName: "Helvetica",
 		Origin: graphics.Point{X: 12, Y: 24},
 		Matrix: graphics.Matrix{A: 1, D: 1},
 		Color: color.RGBA{A: 255},
@@ -84,7 +84,7 @@ func TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows(t *testin
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 100 50
 /Helvetica findfont 12 scalefont setfont
-5 30 moveto (AB) show
+5 30 moveto (ABCD) show
 5 15 moveto (C) show
 %%EOF
 `)
@@ -154,6 +154,8 @@ func TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts(t *testin
 	for _, text := range [][]byte{
 		[]byte("<41> Tj"),
 		[]byte("<42> Tj"),
+		[]byte("<43> Tj"),
+		[]byte("<44> Tj"),
 	} {
 		if !bytes.Contains(pdf, text) {
 			t.Errorf("PDF is missing PostScript text-show operation %q", text)
@@ -403,6 +405,8 @@ func TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode(t *testin
 /CustomEncoding StandardEncoding 256 array copy def
 CustomEncoding 65 /uniD83DDE00 put
 CustomEncoding 66 /f_i put
+CustomEncoding 67 /uni00410301 put
+CustomEncoding 68 /uni2764FE0F put
 /CustomFont /Helvetica findfont dup length dict begin
 {1 index /FID ne {def} {pop pop} ifelse} forall
 /Encoding CustomEncoding def
@@ -423,6 +427,8 @@ CustomFont 12 scalefont setfont
 	for _, mapping := range [][]byte{
 		[]byte("<41> <D83DDE00>"),
 		[]byte("<42> <00660069>"),
+		[]byte("<43> <00410301>"),
+		[]byte("<44> <2764FE0F>"),
 	} {
 		if !bytes.Contains(pdf, mapping) {
 			t.Errorf("PDF ToUnicode CMap is missing glyph-name mapping %q", mapping)
@@ -443,7 +449,7 @@ CustomFont 12 scalefont setfont
 	for code := 0; code < len(encoding); code++ {
 		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
 	}
-	encoding[65], encoding[66] = "uniD83DDE00", "f_i"
+	encoding[65], encoding[66], encoding[67], encoding[68] = "uniD83DDE00", "f_i", "uni00410301", "uni2764FE0F"
 	textOperation := graphics.TextOperation{
 		Text: "AB", FontName: "Helvetica", Encoding: encoding, EncodingSet: true,
 		Origin: graphics.Point{X: 5, Y: 30},
