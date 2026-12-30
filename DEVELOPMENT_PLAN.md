@@ -33048,3 +33048,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Confirm both cases exercise PNG/JPEG/SVG/PDF and that the previous test target correction now has a matching local result.
 - [ ] Validate multi-row DeviceN samples, odd-colorant 12-bit row padding, DeviceN CMYK alternate conversion, and CMYK procedure partial-row EOF.
 - **Next:** go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s.
+
+
+## Increment 5471 — correct DeviceN multi-row fixture transform
+
+- [x] Read the latest debug.log and confirm the prior DeviceN uneven-chunk and partial-row tests passed (`render 7.886s`, exit 0).
+- [x] Isolate the multi-row DeviceN failure to its EPS fixture: a 1x2 image on a 1x2 page used an inconsistent positive-Y, 2x-scaled ImageMatrix.
+- [x] Correct the fixture to `[1 0 0 -1 0 2]`, matching the established full-page 12-bit multi-row test geometry. No production decoder change made.
+- [ ] Re-run the multi-row DeviceN test and adjacent odd-component/CMYK cases.
+- **Next:** `go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
