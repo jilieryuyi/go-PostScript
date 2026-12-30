@@ -1,3 +1,12 @@
+## Increment 5656 — local validation confirmed (2026-12-31)
+
+- [x] Reviewed the latest root `debug.log`: `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` and `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` both passed on the updated checkout (`render 3.774s`, exit 0).
+- [x] Confirmed coverage includes 1-, 2-, 4-, 8-, and 12-bit image-local DeviceN string sources and split packed procedure chunks.
+- [ ] Increment 5657 low-bit chunked rows with row-local padding still requires a fresh focused run on current `main`.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+---
+
 ## Increment 5657 — chunked low-bit DeviceN rows with bit padding
 
 - [x] Add procedure DataSource coverage for 1-bit and 2-bit DeviceN rows whose six component samples occupy 6 and 12 bits respectively, leaving row-local padding bits.
