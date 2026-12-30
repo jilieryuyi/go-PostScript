@@ -6,24 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a0c31c27f..12fe90898  main       -> origin/main
-Updating a0c31c27f..12fe90898
+   adee4894b..ccba5f9da  main       -> origin/main
+Updating adee4894b..ccba5f9da
 Fast-forward
- DEVELOPMENT_LOG.md              | 16 +++++++++++++
- DEVELOPMENT_PLAN.md             | 25 +++++++++++++++-----
- DEVELOPMENT_STATUS.md           | 25 +++++++++++++++-----
- render/pdf.go                   | 27 ++++++++++++++++++++++
- render/pdf_font_sharing_test.go | 51 +++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 132 insertions(+), 12 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.623s
+ DEVELOPMENT_LOG.md              | 24 ++++++++++++++++--------
+ DEVELOPMENT_PLAN.md             | 22 +++++++++++++++-------
+ DEVELOPMENT_STATUS.md           | 24 ++++++++++++++++--------
+ render/pdf_font_sharing_test.go | 37 +++++++++++++++++++++++++++++++++++++
+ 4 files changed, 84 insertions(+), 23 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.091s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.200s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesRejectConflictingScalarAndSequenceUnicodeMappings$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.089s
 
 ===== exit 0 =====
