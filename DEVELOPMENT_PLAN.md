@@ -1,14 +1,11 @@
-## Increment 5605 — each 8-bit ImageType 1 string component can be the shortest source
+## Increment 5605 — validate short ImageType 1 planar string rejection
 
-- [x] Confirm Increment 5604's each-procedure-component-shortest regression passed (`render` 0.133s, exit 0; root `debug.log`).
-- [x] Add three cases where red, green, or blue is supplied as a direct string containing exactly one complete scanline.
-- [x] Supply the other two planes through procedures with irregular chunk boundaries.
-- [x] Assert PNG/SVG pixels and alpha, JPEG compositing, PDF RGB samples, and PDF soft-mask alpha.
-- [x] Read the first focused run: compilation failed because a fixture `fmt.Sprintf` call supplied three arguments for four `%s` verbs.
-- [x] Correct the missing format argument in commit `88d7395f`.
-- [ ] Re-run the focused test against the corrected `main` revision.
-- **Status: FIX APPLIED / LOCAL VALIDATION PENDING.**
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends$' -count=1 -timeout=120s`.
+- [x] Add a three-row DeviceRGB ImageType 1 fixture where red, green, or blue independently supplies a one-row direct string.
+- [x] Read the first execution: all three variants correctly fail with `rangecheck` because direct string component planes must contain the complete packed plane.
+- [x] Replace the invalid partial-string rendering expectation with an explicit rejection regression across PNG, JPEG, SVG, and PDF.
+- [ ] Run the corrected focused regression on the latest `main` revision.
+- **Status: REGRESSION CORRECTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
 
 ## Increment 5604 — each 8-bit ImageType 1 component can be the shortest source
 
