@@ -34534,3 +34534,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Restore the DeviceN source declaration; the source string now compiles as the intended PostScript fixture.
 - [ ] Rerun the focused TintTransform access group against latest main.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+## Increment 5654 — image-local DeviceN conversion integration
+
+- [x] Add a one-pixel EPS ImageType 1 fixture with an explicit image-local DeviceN descriptor and no preceding graphics-state `setcolorspace`.
+- [x] Assert the converted pixel in PNG and JPEG output, decode the SVG-embedded PNG and assert its pixel, and inspect the PDF DeviceRGB image stream.
+- [ ] Run the focused render integration test locally.
+- **Validation boundary:** source/test change is committed; the newly added integration test has not yet been run locally.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
