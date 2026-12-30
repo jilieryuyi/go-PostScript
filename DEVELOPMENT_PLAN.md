@@ -34391,3 +34391,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused VM regression locally.
 - **Validation boundary:** implementation and regression are committed; the new VM test awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5645: complete DeviceN TintTransform access regression
+
+- [x] Read root `debug.log`: the only command in this upload reruns the Increment 5643 cross-backend Separation render tests (`render 2.054s`, exit 0); it does not execute the Increment 5644 VM access regression.
+- [x] Add a DeviceN ImageType 1 regression with an otherwise matching active DeviceN color space but a `noaccess` procedure in the image's explicit color-space array.
+- [x] Assert `invalidaccess`, original image dictionary preservation, and no image-operation side effects for the DeviceN case.
+- [ ] Run both Separation and DeviceN inaccessible TintTransform regressions locally.
+- **Validation boundary:** the render result reconfirms Separation interpolation; both VM access regressions remain unverified.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform)$' -count=1 -timeout=120s`.
