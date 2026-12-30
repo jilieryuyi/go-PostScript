@@ -428,10 +428,16 @@ CustomFont 12 scalefont setfont
 			t.Errorf("PDF ToUnicode CMap is missing glyph-name mapping %q", mapping)
 		}
 	}
-	// Vector page content streams are serialized without a compression
-	// filter, so verify the original one-byte Encoding codes in the final PDF.
-	if !bytes.Contains(pdf, []byte("<4142> Tj")) {
-		t.Errorf("PDF page content is missing original Encoding bytes <4142> Tj")
+	// The interpreter may emit separate text operations for glyphs with
+	// multi-scalar Unicode mappings. Verify each original Encoding byte in
+	// the final uncompressed page stream rather than assuming one combined Tj.
+	for _, operation := range [][]byte{
+		[]byte("<41> Tj"),
+		[]byte("<42> Tj"),
+	} {
+		if !bytes.Contains(pdf, operation) {
+			t.Errorf("PDF page content is missing original Encoding byte operation %q", operation)
+		}
 	}
 	var encoding [256]string
 	for code := 0; code < len(encoding); code++ {
