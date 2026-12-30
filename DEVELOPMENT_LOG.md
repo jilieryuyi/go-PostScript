@@ -1,3 +1,7 @@
+## Increment 5596 — mixed 12-bit planar sources with split procedure chunks
+
+The latest root `debug.log` confirms Increment 5595 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 0.062s. Added a second mixed ImageType 1 DeviceRGB regression at 12 bits per component: red and blue are complete string planes, while green is a procedure plane delivered in two chunks. The test checks both decoded pixels, the recorded image snapshot, and operand-stack cleanup. This specifically exercises mixed-source scheduling together with 12-bit packed samples and chunk boundaries. The new test has not yet been run locally.
+
 ## Increment 5595 — cover mixed MultipleDataSources planes
 
 The root `debug.log` confirms the Increment 5594 focused validation passed locally (`go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`, exit 0, 1.461s). Added a focused behavioral regression for an ImageType 1 DeviceRGB `MultipleDataSources` array whose red and blue planes are strings and whose green plane is a procedure. The test checks the final surface pixel, recorded image snapshot, and operand-stack cleanup. This extends coverage beyond all-string and all-procedure cases. The new test has not yet been run locally.
