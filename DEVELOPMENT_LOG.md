@@ -1,3 +1,14 @@
+## Increment 5607 — validation result
+
+The latest root `debug.log` confirms the checkout fast-forwarded to the test commit and the exact focused command passed:
+
+```text
+go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s
+ok github.com/jilieryuyi/go-PostScript/render 2.174s
+```
+
+Both the short-string rejection matrix and padded-string content checks ran successfully. The JPEG branch now decodes output and checks average RGB channels with a lossy tolerance. Increment 5607 is verified.
+
 ## Increment 5607 — strengthen JPEG validation for padded planar strings
 
 Extended `TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends` to decode the JPEG output and compare average RGB channels against the two expected source pixels with a lossy-encoding tolerance. Previously the JPEG branch checked only dimensions, while PNG/SVG checked pixels and PDF checked exact RGB samples. This closes that backend's observable-content assertion gap. The focused regression has not yet been run locally; no pass is claimed.
