@@ -3,7 +3,8 @@
 - [x] Add a two-page `RenderPDF` integration regression: one page uses a custom Helvetica Encoding mapping byte 0x41 to glyph B; the other uses implicit StandardEncoding mapping the same byte to A.
 - [x] Assert distinct page-specific ToUnicode mappings, separate Helvetica font objects/CMaps, and one custom Differences array.
 - [x] Remove an invalid assertion that searched for uncompressed text operators in the final compressed PDF byte stream.
-- [ ] Run the focused integration regression locally; no pass is claimed. The current `debug.log` predates this test and does not contain its result.
+- [x] Read the latest root `debug.log`: it shows `git pull` already up to date and runs only `TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages` (0.135s, exit 0); it does not run this Increment 5524 integration test.
+- [ ] Run the focused integration regression locally; no pass is claimed.
 - **Next focused command:** `go test ./render -run '^TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages$' -count=1 -timeout=60s`.
 
 ## Increment 5523 — correct PDF Encoding Differences regression assertion
