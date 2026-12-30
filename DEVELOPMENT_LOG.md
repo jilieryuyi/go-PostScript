@@ -1,3 +1,9 @@
+## 2026-12-30 — Increment 5500 follow-up scope correction
+
+- A post-commit source re-read found the first brace repair removed one closing brace too many: the image-digest candidate lookup scope was still open at the `if imageShared` branch. Corrected the boundary so both the digest-comparison conditional and its enclosing candidate-index conditional close before object assignment.
+- The supplied `debug.log` still records the prior compile failure; this follow-up source correction has not been tested locally. Do not treat the earlier repair commit as build-verified.
+- **Validation:** rerun the focused render tests listed below and confirm the package compiles before evaluating test assertions.
+
 ## 2026-12-30 — Increment 5500 repair collision-index build break
 
 - Read root `debug.log`: the submitted Increment 5499 revision was pulled successfully, but the focused digest test command failed at compile time. Go reported syntax errors in `render/pdf.go` at lines 6829, 6848, 6864, and 6932; no tests ran. `debug1.log` through `debug4.log` are absent.
