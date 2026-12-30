@@ -33065,3 +33065,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Confirm multi-row DeviceN output, odd-component 12-bit row EOF, CMYK alternate conversion, and CMYK procedure partial-row EOF are green on the corrected fixture.
 - [ ] Validate mixed `/None` packed DeviceN decoding at 8-bit and 1/2/4-bit depths, PDF soft-mask object graph generation, and soft-mask sharing across pages.
 - **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
+
+## Increment 5473 — repair `/None` geometry and PDF mask test harness
+
+- [x] Read root `debug.log`: all four Increment 5472 targets failed; isolate the two `/None` pixel failures, xref fixed-width parsing failure, and malformed nested procedure fixture.
+- [x] Correct 16x16 and 5x16 `/None` fixture ImageMatrix transforms to map the full sample grid to the page.
+- [x] Replace the cross-page test's nested DataSource conditionals with a chunk-array source that returns complete rows, the partial chunk, then EOF.
+- [x] Trim PDF xref entry padding before parsing fields in both object-graph tests.
+- [ ] Run the four corrected regressions locally; production `/None` decode and PDF mask behavior remain unverified.
+- **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
