@@ -46,3 +46,23 @@ func TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks(t *testi
 		t.Fatal("equal bytes with different image geometry were incorrectly shared")
 	}
 }
+
+// TestPDFImageRenderingDigestSeparatesInterpolationModes verifies that image
+// resources with identical samples but different interpolation semantics
+// cannot enter the same PDF XObject deduplication bucket.
+func TestPDFImageRenderingDigestSeparatesInterpolationModes(t *testing.T) {
+	base := [32]byte{1, 2, 3, 5, 8, 13}
+
+	nearest := pdfImageRenderingDigest(base, false)
+	if nearest != base {
+		t.Fatal("nearest-neighbor image digest should preserve the sample-resource digest")
+	}
+
+	interpolated := pdfImageRenderingDigest(base, true)
+	if interpolated == base {
+		t.Fatal("interpolated image digest must differ from nearest-neighbor digest")
+	}
+	if again := pdfImageRenderingDigest(base, true); again != interpolated {
+		t.Fatal("interpolated image digest is not deterministic")
+	}
+}
