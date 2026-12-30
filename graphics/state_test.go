@@ -8768,6 +8768,44 @@ func TestDrawImageInterpolationRespectsRotatedCTM(t *testing.T) {
 	}
 }
 
+func TestDrawImageInterpolationBlendsBothAxesAcrossScaledImage(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetCTM(Matrix{A: 2, D: 2}); err != nil {
+		t.Fatal(err)
+	}
+	// Distinct corner values make both horizontal and vertical interpolation
+	// observable in the rendered 4×4 result.
+	if err := state.DrawImageWithDecodeAndInterpolation(2, 2, 8, Identity(), []byte{0, 100, 200, 255}, nil, true); err != nil {
+		t.Fatal(err)
+	}
+
+	want := [4][4]uint8{
+		{0, 25, 75, 100},
+		{50, 74, 121, 139},
+		{150, 169, 206, 216},
+		{200, 214, 241, 255},
+	}
+	for y := range want {
+		for x, expected := range want[y] {
+			got := surface.RGBA().RGBAAt(x, y)
+			if got.R != expected || got.G != expected || got.B != expected || got.A != 255 {
+				t.Errorf("bilinear image pixel (%d,%d) = %+v, want gray=%d alpha=255", x, y, got, expected)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || !operations[0].Interpolate {
+		t.Fatalf("scaled image operations = %+v, want one interpolated image", operations)
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
