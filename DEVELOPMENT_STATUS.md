@@ -4623,3 +4623,12 @@
 - Added a direct string DataSource case for explicit `/ColorSpace /DeviceN` at 12 bits per component, using a packed two-component sample and asserting its converted RGB pixel.
 - Test-only increment; no production behavior changed. The newly added case awaits local execution.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5580
+
+- Latest root `debug.log` shows the Increment 5579 focused test group fails only because the new explicit DeviceN 12-bit case expected green 192 while the decoder produced 191.
+- Traced the result to sample normalization: the second 12-bit sample is 3072/4095, passed through unchanged as green by the test TintTransform, then quantized to 8-bit. The resulting value is 191; 192 was an incorrect expectation copied from the 8-bit sample case.
+- Corrected the test expectation to 191. Production decoding was not changed because the observed value follows the implemented normalization and 8-bit quantization path.
+- The focused test group awaits rerun.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.

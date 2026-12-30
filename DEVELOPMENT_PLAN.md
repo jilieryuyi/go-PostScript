@@ -34026,3 +34026,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused DeviceN validation-order, active-DeviceN image, and 12-bit image tests with the new case.
 - **Validation boundary:** the preceding test group passes; the newly added 12-bit explicit-string case awaits local execution.
 - **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5580: correct DeviceN 12-bit quantization expectation
+
+- [x] Read the latest root `debug.log`: Increment 5579 was pulled; the focused DeviceN test group fails only in the new explicit DeviceN 12-bit string-source case, where actual green is 191 and the test expected 192.
+- [x] Trace the image decoder: 12-bit samples are normalized by 4095 before the DeviceN TintTransform; the test transform passes the second tint through to RGB green, and the graphics RGB conversion rounds the resulting component to 8-bit. For sample 3072, the normalized value is 3072/4095, yielding 191 after 8-bit quantization. The expected 192 incorrectly copied the 8-bit sample case's result.
+- [x] Correct the regression expectation to G=191. No production-code change is justified by this result.
+- [ ] Rerun the focused DeviceN validation-order, active-DeviceN image, and 12-bit image tests.
+- **Validation boundary:** failure diagnosed as an incorrect expected value; corrected test awaits local execution.
+- **Next focused command:** `go test ./vm -run '^(TestSetColorSpaceDeviceNValidationPrecedesGraphicsStateLookup|TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionarySupportsTwelveBitSamples)$' -count=1 -timeout=120s`.
