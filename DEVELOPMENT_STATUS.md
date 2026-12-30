@@ -38946,3 +38946,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added a VM regression with an explicit descriptor and no prior `setcolorspace`; existing inherited/current DeviceN cases remain unchanged.
 - **Validation pending:** latest root `debug.log` is from the previous checkout and only validates Increment 5648. Run the focused VM group on the new source and test commits.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+
+
+### Increment 5654 — image-local DeviceN cross-backend regression
+
+- Added a real EPS integration fixture whose ImageType 1 dictionary contains its own four-element DeviceN ColorSpace descriptor and does not execute `setcolorspace` first.
+- The regression decodes and checks the converted sample through PNG, JPEG, SVG's embedded PNG, and the PDF RGB image stream.
+- This closes the output-level gap between the VM's self-contained descriptor tests and the public conversion APIs.
+- **Validation pending:** the test was added after the latest supplied local debug run; no result for this new render regression is available yet.
+- **Next:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
