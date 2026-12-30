@@ -214,6 +214,47 @@ func TestPDFVectorPageAliasesShareEquivalentFontResource(t *testing.T) {
 	}
 }
 
+// TestPDFVectorPageAliasesMergeDistinctUnicodeMappings verifies that
+// equivalent same-page font aliases contribute to one complete ToUnicode map.
+func TestPDFVectorPageAliasesMergeDistinctUnicodeMappings(t *testing.T) {
+	pages := []pdfVectorPage{{
+		content: []byte("BT /F1 12 Tf /F2 12 Tf <41> Tj ET"),
+		fonts: map[string]pdfFontResource{
+			"F1": {
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x41: 'A'},
+			},
+			"F2": {
+				BaseFont: "Helvetica",
+				ToUnicodeMap: map[byte]rune{0x42: 'B'},
+			},
+		},
+	}}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with complementary font aliases: %v", err)
+	}
+	fontReferences := regexp.MustCompile(`/(F[12]) ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(fontReferences) != 2 {
+		t.Fatalf("page font aliases = %d; want both F1 and F2", len(fontReferences))
+	}
+	if !bytes.Equal(fontReferences[0][2], fontReferences[1][2]) {
+		t.Fatalf("complementary aliases reference different font objects %s and %s", fontReferences[0][2], fontReferences[1][2])
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 1 {
+		t.Fatalf("serialized font dictionaries = %d; want one merged font object", count)
+	}
+	for _, mapping := range [][]byte{[]byte("<41> <0041>"), []byte("<42> <0042>")} {
+		if count := bytes.Count(pdf, mapping); count != 1 {
+			t.Errorf("merged ToUnicode mapping %q occurs %d times; want exactly once", mapping, count)
+		}
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 1 {
+		t.Fatalf("serialized ToUnicode CMaps = %d; want one merged CMap", count)
+	}
+}
+
 // TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings verifies that
 // scalar mappings collected on one page are retained when another page adds
 // multi-rune mappings to the same serialized font resource.
