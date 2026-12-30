@@ -21088,3 +21088,11 @@ The initial inventory note overstated the object package production-file count. 
 - Strengthened `TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects`: in addition to checking two serialized image XObjects and one `/Interpolate true` dictionary entry, it now parses the three page-local `/XObject` resource references and asserts the two interpolated pages share the same indirect object while the nearest-neighbor page references another object.
 - This is test-only coverage; production PDF serialization is unchanged. Runtime validation remains pending.
 - **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+## Increment 5487 — PDF soft-mask sharing across distinct color images
+
+- Reviewed the latest root `debug.log`: the previous sample-plane test passed (`render 2.478s`, exit 0), but the interpolation digest and multi-page interpolation tests were not executed.
+- Inspected the PDF resource collector and confirmed soft-mask reuse is keyed independently of RGB image samples, with dimensions and alpha bytes checked for equality.
+- Added `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples`, which serializes two pages with different RGB samples and identical alpha planes, then verifies the two image XObjects remain distinct while both reference the same soft-mask object.
+- Test-only coverage; no production code changes. Local execution is pending and no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
