@@ -8806,6 +8806,42 @@ func TestDrawImageInterpolationBlendsBothAxesAcrossScaledImage(t *testing.T) {
 	}
 }
 
+func TestDrawImageInterpolationHonorsClipPath(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(3, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(3, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(1, 1); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Clip(); err != nil { t.Fatal(err) }
+	if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, Matrix{A: 0.5, D: 1}, []byte{0, 255}, nil, true); err != nil {
+		t.Fatal(err)
+	}
+
+	want := []color.RGBA{
+		{},
+		{R: 64, G: 64, B: 64, A: 255},
+		{R: 191, G: 191, B: 191, A: 255},
+		{},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("clipped interpolated pixel %d = %+v, want %+v", x, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || len(operations[0].ClipPaths) == 0 {
+		t.Fatalf("image operation clip snapshot = %+v, want retained clip geometry", operations)
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
