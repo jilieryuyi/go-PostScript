@@ -1,3 +1,14 @@
+## Increment 5559 — Liberation Core 14 metric aliases
+
+- [x] Added explicit Liberation Sans/Serif/Mono regular, bold, italic, and bold-italic metric substitutions.
+- [x] Added all 14 family/style aliases to the existing Core 14 substitution test table; alias widths are compared against the corresponding base font.
+- [ ] Focused local graphics tests pending.
+
+## Validated PDF font Unicode alias group
+
+- [x] Increments 5556–5558 validated together: all ten focused PDF font-sharing/Unicode tests passed (render 2.462s, exit 0).
+- [x] Same-page scalar, sequence, and scalar/sequence conflicts are rejected; different custom Encoding vectors remain independent.
+
 ## Increment 5558 — scalar/sequence conflict fixture precision
 
 - [x] Corrected the “scalar and sequence” alias case to avoid an earlier scalar-map conflict masking the intended scalar-versus-sequence validation.
