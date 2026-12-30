@@ -34381,3 +34381,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run direct-string and procedure-backed Separation integration tests across PNG, JPEG, SVG, and PDF.
 - **Validation boundary:** code and fixtures committed; post-fix local test result pending.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5644: enforce TintTransform execute access
+
+- [x] Confirm the latest root `debug.log` passes both direct-string and procedure-backed Separation interpolation integration tests across PNG, JPEG, SVG, and PDF (`render 2.326s`, exit 0).
+- [x] Enforce execute access for explicit ImageType 1 Separation and DeviceN TintTransform procedures before accepting the image dictionary.
+- [x] Add a VM regression for a `noaccess` Separation TintTransform; assert `invalidaccess`, preserve the original image dictionary operand, and record no image operation.
+- [ ] Run the focused VM regression locally.
+- **Validation boundary:** implementation and regression are committed; the new VM test awaits local execution.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
