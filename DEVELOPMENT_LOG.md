@@ -22186,3 +22186,14 @@ The latest root `debug.log` confirms the focused command passed: `go test ./vm -
 The next implementation task is to make an explicit ImageType 1 DeviceN ColorSpace descriptor self-contained instead of requiring an identical DeviceN color space to have been selected earlier in the graphics state. Preserve ordered colorants, alternate-space validation, bounded TintTransform validation, access semantics, and the existing image decoding pipeline.
 
 **Next focused command after implementation:** `go test ./vm -run '^(TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestImageDictionaryDeviceNColorSpaceIsSelfContained)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5649: self-contained ImageType 1 DeviceN ColorSpace
+
+The latest root `debug.log` was read first. It records the Increment 5648 access-control tests passing on the previous checkout (`vm 0.052s`, exit 0); it does not include execution of this increment's new code.
+
+Implemented an image-local parser for the four-element `[/DeviceN colorants alternate TintTransform]` descriptor. Previously the ImageType 1 parser looked up the currently active DeviceN graphics-state descriptor and rejected otherwise valid image-local colorants, alternate spaces, or TintTransforms unless they exactly matched that state. The new parser builds the descriptor directly from the image dictionary, preserving ordered colorants, 1–16 component bounds, duplicate and invalid name checks, alternate-space validation, restricted TintTransform operators, access checks, and the bounded pure evaluator. It does not change the surrounding graphics state. Added a VM test for a self-contained two-colorant DeviceN image with no preceding `setcolorspace`.
+
+**Validation pending:** the available debug.log predates this code change. No local execution is available through the connected GitHub interface; do not treat the prior 0.052s result as validation of Increment 5649.
+
+**Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryDeviceNColorSpaceIsSelfContained|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
