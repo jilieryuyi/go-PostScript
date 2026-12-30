@@ -1,3 +1,12 @@
+## Increment 5562 — connect Liberation aliases to PostScript findfont
+
+- [x] Read the latest root debug.log: the Increment 5561 RenderPDF regression failed because VM `findfont` rejected `LiberationSans-BoldItalic` before graphics/PDF conversion.
+- [x] Add all 15 supported Liberation Sans/Serif/Mono family/style spellings (including regular aliases) to the VM font-name whitelist.
+- [x] Add a grouped VM regression that executes `selectfont` and `show` for all 15 names and checks the selected font and recorded text retain the source alias.
+- [x] Update README conversion/font compatibility notes to include Liberation family aliases.
+- [ ] Re-run the focused VM and RenderPDF integration tests locally; no pass is claimed until the new run appears in debug*.log.
+- **Next focused command:** `go test ./vm ./render -run '^(TestGraphicsSelectFontSupportsLiberationBase14CompatibleFonts|TestRenderPDFMapsLiberationAliasesToCore14BaseFonts)$' -count=1 -timeout=60s`.
+
 ## Increment 5561 — verify Liberation font aliases through PS-to-PDF conversion
 
 - [x] Re-read all root debug*.log files: only debug.log exists. It still contains the previous ten-test render/PDF Unicode run (0.099s, exit 0), not the requested graphics alias tests.
