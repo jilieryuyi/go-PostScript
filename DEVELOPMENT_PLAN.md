@@ -1,3 +1,10 @@
+## Increment 5533 — assert every multi-scalar source-code mapping exactly once
+
+- [x] Re-read the latest `main` source and Increment 5532 plan; confirmed the full-byte-domain test checks the declared total and four boundary codes, but does not independently assert every serialized source-code/destination pair.
+- [x] Strengthen the focused CMap regression to verify all 256 byte codes map to their expected BMP-plus-supplementary UTF-16BE destination exactly once, catching omissions, duplicates, and incorrect interior mappings that aggregate counts can miss.
+- [ ] Run the focused full-domain sequence CMap serializer regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSequencesSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s`.
+
 ## Increment 5532 — exercise full-domain multi-scalar ToUnicode CMaps
 
 - [x] Read root `debug.log`: after pulling `main` through `67324ff`, both focused RenderPDF regressions passed (`render` 14.611s, exit 0), including supplementary, ligature, combining-mark, variation-selector, and exact-once source-byte checks.
