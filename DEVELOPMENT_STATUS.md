@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5597
+
+- Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
+- Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
+- New 1-bit regression awaits local execution; production code unchanged.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
