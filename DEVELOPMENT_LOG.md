@@ -1,3 +1,7 @@
+## Increment 5600 — verify 8-bit planar EOF at a partial scanline
+
+The repository root `debug.log` has not changed since the previous turn and still contains the Increment 5599 failure from the version with raster-surface assertions. It does not establish the result of the subsequently committed snapshot-only regression. Added a separate 8-bit 2×2 mixed DeviceRGB EOF test: the green procedure returns chunks of one and two bytes, then EOF, while red and blue string planes contain complete data. The expected behavior is to retain the one complete scanline shared by all three planes and discard the partial second scanline. The test checks surface and snapshot pixels, preserved 2×2 snapshot bounds, and operand-stack cleanup. The new test has not been run locally.
+
 ## Increment 5599 — verify multi-row 8-bit mixed procedure plane chunking
 
 The latest root `debug.log` reports that the corrected fixture executes without interpreter errors and leaves the operand stack clean. All four pixels in the recorded image-operation snapshot match the expected RGB values; only the separate raster-surface coordinate assertions failed, showing that the current matrix/surface placement is not a reliable assertion for this focused plane-decoding test. Removed those redundant surface assertions while retaining exact four-pixel snapshot checks and stack cleanup. This isolates the intended mixed-plane chunking behavior; the updated test awaits local execution.
