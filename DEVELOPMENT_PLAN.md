@@ -1,7 +1,7 @@
 ## Increment 5585 — validate ImageType 1 Decode and Interpolate fields
 
 - [x] Added focused VM negative cases for wrong Decode type, wrong component count, non-numeric Decode values, and wrong Interpolate type.
-- [ ] Run the focused Decode/Interpolate test group locally.
+- [ ] Run the focused Decode/Interpolate test group locally. Initial run hit a test-fixture stack-underflow before reaching validation; added the missing dictionary `dup` and rerun is pending.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
 
 ## Increment 5584 — reject malformed explicit DeviceN descriptors
