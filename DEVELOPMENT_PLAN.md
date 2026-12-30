@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5500 follow-up scope correction
+
+- [x] Re-inspected the committed brace repair and identified the remaining unclosed candidate-index scope.
+- [x] Close the candidate-index conditional before the image-object assignment branch.
+- [ ] Verify Go compilation and focused PDF image/soft-mask regressions from the updated main.
+- **Next:** use the focused render command recorded in the status section; do not proceed with further resource-index changes until compilation is confirmed.
+
 ## 2026-12-30 — Increment 5500 repair collision-index build break
 
 - [x] Read the latest root `debug.log`; Increment 5499 failed during Go compilation with syntax errors in `render/pdf.go`, before tests executed.
