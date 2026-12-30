@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5500 repair collision-index build break
+
+- [x] Read the latest root `debug.log`; Increment 5499 failed during Go compilation with syntax errors in `render/pdf.go`, before tests executed.
+- [x] Locate and remove the extra closing brace in the image collision fallback that prematurely closed resource-discovery scopes.
+- [x] Preserve the object-number collision chains and canonical object-table equality checks.
+- [ ] Re-run focused image/soft-mask sharing and collision regressions after the compile repair.
+- **Implementation:** `render/pdf.go`, multi-page PDF resource discovery.
+- **Next:** verify package compilation and the focused regression group before further PDF resource changes.
+
 ## 2026-12-30 — Increment 5499 compact PDF resource collision chains
 
 - [x] Reconcile the supplied root `debug.log`; Increment 5496–5497 digest tests passed (2.065s, exit 0), while the Increment 5498 soft-mask validation group remains absent.
