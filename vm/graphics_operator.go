@@ -1466,9 +1466,8 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 				if !valid { return postScriptLanguageError(ErrTypeCheck, "image /Separation alternate space is malformed") }
 				alternate := map[string]graphics.DeviceNAlternateSpace{"DeviceGray": graphics.DeviceNAlternateGray, "DeviceRGB": graphics.DeviceNAlternateRGB, "DeviceCMYK": graphics.DeviceNAlternateCMYK}[alternateName]
 				if alternate == 0 { return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("unsupported Separation alternate space /%s", alternateName)) }
-				procedure := entries[3]
-				if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image /Separation TintTransform must be a procedure") }
-				if procedureAccess(procedure) == psobject.NoAccess { return postScriptLanguageError(ErrInvalidAccess, "image /Separation TintTransform is not executable") }
+				procedure, procedureErr := imageTintTransformProcedure(entries[3], "Separation")
+				if procedureErr != nil { return procedureErr }
 				if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
 				program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
 				for _, instruction := range procedure.Children {
@@ -1515,9 +1514,8 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 				if !valid { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN alternate space is malformed") }
 				alternate := map[string]graphics.DeviceNAlternateSpace{"DeviceGray": graphics.DeviceNAlternateGray, "DeviceRGB": graphics.DeviceNAlternateRGB, "DeviceCMYK": graphics.DeviceNAlternateCMYK}[alternateName]
 				if alternate == 0 || alternate != descriptor.Alternate { return postScriptLanguageError(ErrRangeCheck, "image /DeviceN alternate space does not match the active color space") }
-				procedure := entries[3]
-				if procedure.Kind != psobject.ProcedureKind || procedure.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image /DeviceN TintTransform must be a procedure") }
-				if procedureAccess(procedure) == psobject.NoAccess { return postScriptLanguageError(ErrInvalidAccess, "image /DeviceN TintTransform is not executable") }
+				procedure, procedureErr := imageTintTransformProcedure(entries[3], "DeviceN")
+				if procedureErr != nil { return procedureErr }
 				if len(procedure.Children) > separationTintProcedureStepLimit { return ErrExecutionLimit }
 				program := make([]graphics.SeparationTintInstruction, 0, len(procedure.Children))
 				for _, instruction := range procedure.Children {
@@ -2312,6 +2310,41 @@ const separationTintProcedureStackLimit = 32
 
 // evaluateSeparationTintProcedure intentionally implements a small, pure
 // arithmetic subset. It never dispatches through systemdict or the host VM.
+// imageTintTransformProcedure accepts both inline procedure objects and
+// executable runtime-array representations. executeonly arrays remain
+// executable, so inspect their elements through ExecutableValues rather than
+// the ordinary readability-gated Values method.
+func imageTintTransformProcedure(value psobject.Object, family string) (psobject.Object, error) {
+	switch value.Kind {
+	case psobject.ProcedureKind:
+		if value.Children == nil {
+			return psobject.Object{}, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image /%s TintTransform must be a procedure", family))
+		}
+		if procedureAccess(value) == psobject.NoAccess {
+			return psobject.Object{}, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("image /%s TintTransform is not executable", family))
+		}
+		return value, nil
+	case psobject.ArrayKind:
+		array, ok := value.Value.(*psobject.Array)
+		if !ok || array == nil || !value.Executable {
+			return psobject.Object{}, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image /%s TintTransform must be an executable procedure", family))
+		}
+		if array.Access() == psobject.NoAccess {
+			return psobject.Object{}, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("image /%s TintTransform is not executable", family))
+		}
+		instructions, err := array.ExecutableValues()
+		if err != nil {
+			return psobject.Object{}, postScriptLanguageError(ErrInvalidAccess, err.Error())
+		}
+		value.Kind = psobject.ProcedureKind
+		value.Value = nil
+		value.Children = instructions
+		return value, nil
+	default:
+		return psobject.Object{}, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image /%s TintTransform must be a procedure", family))
+	}
+}
+
 func evaluateSeparationTintProcedure(procedure psobject.Object, tint float64) ([]float64, error) {
 	return evaluateDeviceNTintProcedure(procedure, []float64{tint})
 }
