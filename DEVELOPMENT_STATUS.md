@@ -38905,3 +38905,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **FIXED / VALIDATION PENDING:** root `debug.log` shows the latest focused test invocation failed at Go compilation: the DeviceN noaccess test's concatenated source string was missing its `source :=` declaration, producing an unused string constant and `undefined: source`.
 - Restored the declaration in `vm/graphics_operator_test.go`; no production code changed.
 - **Next:** rerun the focused VM access group against current main.
+
+
+### Increment 5648 — ImageType 1 TintTransform access validation verified
+
+- Latest root `debug.log` confirms the focused VM group passed: Separation and DeviceN `noaccess` TintTransforms return the expected access error, while `executeonly` TintTransforms remain executable (`vm 1.540s`, exit 0).
+- The access-control regression is now verified; no production change was required in this increment.
+- **Next product task:** remove the unnecessary dependency between an explicit ImageType 1 DeviceN ColorSpace descriptor and the currently selected graphics-state DeviceN color space. The image dictionary's own four-element descriptor should supply its ordered colorants, alternate space, and restricted TintTransform.
+- **Status:** access checks VERIFIED; self-contained DeviceN image descriptor TODO.
