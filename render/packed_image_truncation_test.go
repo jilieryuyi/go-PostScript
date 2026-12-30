@@ -50,7 +50,7 @@ func TestRenderEPSPackedProcedureImageTruncationAcrossBackends(t *testing.T) {
 					"n 0 eq { /n 1 def <%s> } "+
 					"{ n 1 eq { /n 2 def <ff> } { <> } ifelse } ifelse "+
 					"} put image\n%%%%EOF\n",
-				test.width, test.width, test.bits, test.width, test.colorSpace, test.firstRow,
+				test.width, test.width, test.bits, test.colorSpace, test.firstRow,
 			))
 
 			wantOpaque := map[color.NRGBA]int{test.want: test.width}
