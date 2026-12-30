@@ -22254,3 +22254,12 @@ The test checks exact decoded pixel multiplicities in PNG and SVG's embedded PNG
 **Validation pending.** The newly added test has not been run locally.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5655 test-log review and fixture correction
+
+The repository-root `debug.log` contains the focused command for `TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends`, and it failed at the PNG pixel assertion. The actual raster had one opaque pixel and three transparent pixels. Inspection of the EPS fixture showed its `ImageMatrix [2 0 0 -2 0 2]` scaled a 2x2 sample image to a 1x1 user-space area. This was a test-fixture geometry error; the failure did not establish a defect in the packed 12-bit chunk reader.
+
+Corrected the fixture matrix to `[1 0 0 -1 0 2]`, preserving the two-row 12-bit sample bytes, irregular DataSource chunk boundaries, image-local DeviceN descriptor, and non-default Decode mapping. The post-correction test has not yet been run, so validation remains pending.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
