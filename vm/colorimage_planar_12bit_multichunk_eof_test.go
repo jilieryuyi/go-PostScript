@@ -304,7 +304,7 @@ func TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent(t *t
 	}
 }
 
-// TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFE achComponent
+// TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent
 // verifies that each procedure-backed plane can end after a differently chunked
 // complete row plus a partial next row without exposing that incomplete row.
 func TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent(t *testing.T) {
