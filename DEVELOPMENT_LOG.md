@@ -21785,3 +21785,10 @@ The latest supplied root `debug.log` confirms that the full-byte-domain ToUnicod
 The supplied root `debug.log` shows the Increment 5568 test command failed at compile time because `TestPDFToUnicodeCMapHandlesEmptyMappings` was already declared in `render/render_test.go`; therefore no tests executed. Inspection confirmed the pre-existing case covers the scalar wrapper `pdfToUnicodeCMap(nil)`, while the new case targets the sequence serializer and adds codespace, footer, and nil-versus-empty checks. Renamed the latter to `TestPDFToUnicodeCMapSequencesHandlesEmptyMappings` to avoid the collision and clarify its scope. Fix committed as `e91ea743beb9824161429887f32bb8a8230c9e5c`; runtime validation is pending.
 
 **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5570 fix empty CMap newline expectations
+
+The supplied root `debug.log` shows the renamed empty-sequence-map test compiled but failed because its expected codespace byte string contained literal backslash-`n` sequences rather than newline characters. Inspection found the same over-escaping in the expected CMap suffix. Corrected both Go string literals to match the serializer's multiline output; production code is unchanged. Committed as `37885999edf208619920c17544e8c75e22addc64`. The focused empty-map and full-domain tests remain pending execution.
+
+**Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
