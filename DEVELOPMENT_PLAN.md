@@ -33146,3 +33146,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Read latest debug.log; focused tests stopped at compile time because `%d` received `test.firstRow`.
 - [x] Restore the missing width/height arguments in the low-bit `fmt.Sprintf` fixture.
 - [ ] Rerun the four focused DeviceN `/None` and PDF soft-mask tests; runtime results remain pending.
+
+
+## Increment 5480 — correct xref subsection offset in PDF test readers
+
+- [x] Inspect the two failures from the latest root `debug.log`; identify that the test readers started at the `0 N` subsection header rather than the first xref entry.
+- [x] Advance past both `xref\\n` and the subsection header in each parser call site; no production code changes.
+- [x] Commit: `335266eaa39ad91d8e0b73283f44d5a380510ec7`.
+- [ ] Re-run all four focused DeviceN `/None` and PDF soft-mask regressions before claiming validation.
