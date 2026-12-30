@@ -34439,3 +34439,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Rebuild Separation and DeviceN ColorSpace arrays with `4 array`/`put` and store `/restrictedTint load` at the TintTransform slot.
 - [ ] Rerun the focused VM access group against latest main before further production changes.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
+
+## Increment 5647 follow-up — DeviceN fixture compile repair
+
+- [x] Read root `debug.log`: the focused test command did not reach test execution because `TestImageDictionaryRejectsInaccessibleDeviceNTintTransform` had a missing `source :=` declaration.
+- [x] Restore the DeviceN source declaration; the source string now compiles as the intended PostScript fixture.
+- [ ] Rerun the focused TintTransform access group against latest main.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
