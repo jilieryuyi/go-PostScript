@@ -37,3 +37,7 @@ go test ./vm -run '^TestColorImageOperatorChunkedTwelveBitMultiPixelRowEOFPreser
  -count=1 -timeout=60s
 ```
 
+
+## Latest validation failure and correction
+
+The latest root `debug.log` shows the uniquely named test compiled and ran, but surface pixel assertions failed. The image-operation snapshot assertions passed. The cause was coordinate orientation: the test uses a negative-Y image matrix, so source row 0 appears at raster surface row 1. Commit `03175cd9` corrects the surface row expectations while preserving source-order snapshot checks. Re-run the focused test; no passing result is claimed yet.
