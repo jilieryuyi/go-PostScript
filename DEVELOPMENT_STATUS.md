@@ -1,3 +1,10 @@
+## 2026-12-30 — Increment 5495 alpha identity across interpolation variants
+
+- Re-read the root `debug.log`: the checkout advanced to Increment 5494, but the recorded test output still runs only the four Increment 5492 regressions. It does not execute either the Increment 5493 end-to-end interpolation test or the Increment 5494 soft-mask/interpolation test; both remain unverified.
+- Added `TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer`. Across three pages it verifies that identical RGB and alpha planes with different interpolation settings produce distinct color image XObjects but reuse the same soft-mask object, while a changed alpha plane receives a separate soft-mask object.
+- This is focused PDF serializer regression coverage; no production behavior change or test pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesSeparateSoftMasksWhenInterpolationAndAlphaDiffer$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5494 soft-mask reuse across interpolation variants
 
 - Re-read the repository-root `debug.log`. Its checkout advanced to Increment 5493, but its test output still covers only the four Increment 5492 regressions; the new Increment 5493 end-to-end test has not yet appeared in the log and remains unverified.
