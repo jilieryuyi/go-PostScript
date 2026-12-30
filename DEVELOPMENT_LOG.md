@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5636
+
+- Extended the ImageType 1 interpolation integration test to decode JPEG and require /Interpolate true to affect raster pixels.
+- Decoded the PNG data URI embedded in SVG and compared every pixel with standalone PNG output.
+- Existing PDF /Interpolate checks continue to cover both flag values.
+- **Validation pending.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5635
 
 Added `TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds` to `graphics/state_test.go`. The test uses an RGBA image with a non-zero rectangle origin, interpolates between transparent and opaque blue pixels, and checks the premultiplied midpoint result. The existing sampler already satisfies the behavior, so no production code change was necessary.
