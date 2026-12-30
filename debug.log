@@ -6,18 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9b7595ed2..5e97377a8  main       -> origin/main
-Updating 9b7595ed2..5e97377a8
+   840820492..3f45d519b  main       -> origin/main
+Updating 840820492..3f45d519b
 Fast-forward
- DEVELOPMENT_LOG.md     |  4 ++++
- DEVELOPMENT_PLAN.md    |  7 +++++++
- DEVELOPMENT_STATUS.md  |  5 +++++
- graphics/state_test.go | 15 +++++++++++++++
- 4 files changed, 31 insertions(+)
+ DEVELOPMENT_LOG.md              |  4 +++
+ DEVELOPMENT_PLAN.md             |  8 ++++++
+ DEVELOPMENT_STATUS.md           |  6 +++++
+ render/pdf_text_unicode_test.go | 59 +++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 77 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings|TestPDFVectorPageAliasesRejectConflictingUnicodeMappings|TestPDFVectorPageAliasesKeepDistinctCustomEncodings)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.099s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s =====
+--- FAIL: TestRenderPDFMapsLiberationAliasesToCore14BaseFonts (0.00s)
+    pdf_text_unicode_test.go:143: RenderPDF with Liberation font aliases: render: execute PostScript: vm: runtime error at 3:28 (bytes 77:85): vm: operator findfont: vm: undefined name: font "LiberationSans-BoldItalic"
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.432s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
