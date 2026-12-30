@@ -86,7 +86,7 @@ func TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects(t *testin
 		return pdfVectorPage{
 			content: []byte("/Im0 Do"),
 			images: []pdfImageResource{{
-				Name: "Im0", Width: 1, Height: 1,
+				Name: "Im0", Width: 1, Height: 1, ColorSpace: graphics.ImageColorSpaceRGB,
 				RGB: []byte{32, 96, 160}, Interpolate: interpolate,
 			}},
 		}
