@@ -6,24 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   eeb9cdf04..10978dc88  main       -> origin/main
-Updating eeb9cdf04..10978dc88
+   947e6e6d1..74ea6cd15  main       -> origin/main
+Updating 947e6e6d1..74ea6cd15
 Fast-forward
- DEVELOPMENT_LOG.md              |  8 ++++++++
- DEVELOPMENT_PLAN.md             |  8 ++++++++
- DEVELOPMENT_STATUS.md           |  8 ++++++++
- render/pdf.go                   |  9 ---------
- render/pdf_font_sharing_test.go | 22 +++++++++-------------
- 5 files changed, 33 insertions(+), 22 deletions(-)
+ DEVELOPMENT_LOG.md              | 15 +++++++++
+ DEVELOPMENT_PLAN.md             | 15 +++++++++
+ DEVELOPMENT_STATUS.md           | 15 +++++++++
+ render/pdf_font_sharing_test.go | 73 ++++++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 117 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.189s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages$' -count=1 -timeout=60s =====
+--- FAIL: TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages (0.00s)
+    pdf_font_sharing_test.go:627: custom Helvetica Encoding Differences are missing from the PDF
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.340s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.086s
-
-===== exit 0 =====
+===== exit 1 =====
