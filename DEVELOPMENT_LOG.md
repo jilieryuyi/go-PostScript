@@ -20899,3 +20899,12 @@ The initial inventory note overstated the object package production-file count. 
 - Reviewed the newly added graphics-level isolation regression `TestDrawPartialDeviceNImageDecodes12BitCompleteRows`. This is the next required diagnostic because it bypasses VM procedure execution and directly exercises packed 12-bit DeviceN decoding and raster painting.
 - No source-code change or test pass is claimed in this continuation. Current validation remains pending.
 - **Next:** `go test ./graphics -run '^TestDrawPartialDeviceNImageDecodes12BitCompleteRows$' -count=1 -timeout=60s`; inspect the newly generated root `debug*.log` before deciding whether to modify graphics decoding or the VM continuation.
+
+
+## 2026-12-30 — chunky RGB 12-bit multi-pixel EOF validation
+
+- Read the latest repository-root `debug.log` from commit `5301ae99252b217833ea0b768559019f2068e6ab`.
+- Confirmed the checkout fetched `main` through `47238790a` and the focused `TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends` passed (`render 2.251s`, exit code 0).
+- This verifies the corrected JPEG incomplete-row white-background expectation alongside the cross-backend regression selected by that command; it does not validate the separate DeviceN 12-bit multi-pixel procedure test.
+- DeviceN test `TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends` remains pending.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
