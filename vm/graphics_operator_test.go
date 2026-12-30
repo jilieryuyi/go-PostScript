@@ -3738,7 +3738,7 @@ func TestImageDictionaryProcedureDataSourceHonorsExecutionBudget(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	context, err := NewExecutionContext(32, 8, 256)
+	context, err := NewExecutionContext(32, 8, 32)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -3780,7 +3780,7 @@ func TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands(t *test
 	if err != nil {
 		t.Fatal(err)
 	}
-	context, err := NewExecutionContext(32, 8, 256)
+	context, err := NewExecutionContext(32, 8, 32)
 	if err != nil {
 		t.Fatal(err)
 	}

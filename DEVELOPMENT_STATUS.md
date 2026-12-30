@@ -4571,3 +4571,12 @@
 - No production change was warranted: the focused regression passes, and static inspection did not identify a confirmed defect.
 - Next isolate the VM execution-budget and planar procedure budget/stack-restoration cases before investigating the older DeviceN setup error-order report.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryProcedureDataSourceHonorsExecutionBudget|TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands|TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5574
+
+- The latest root `debug.log` confirms the EPS ImageType 1 multiple-data-source 12-bit planar EOF regression still passes (`render 0.167s`, exit 0).
+- The focused VM run fails two execution-budget tests because their fixtures configured a 256-step budget, while the finite PostScript source reaches normal EOF in roughly 32 steps. The tests therefore returned nil rather than exhausting the budget; this is a test-fixture threshold mismatch, not evidence of a production defect.
+- Corrected the two fixture budgets to 32 so the final image-source continuation is the next operation after the permitted work. The planar procedure budget/stack-restoration test passed in the supplied run.
+- Await a rerun of the three focused VM tests before treating the corrected boundary as verified.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryProcedureDataSourceHonorsExecutionBudget|TestImageDictionaryProcedureDataSourceBudgetPreservesCallerOperands|TestColorImageOperatorPlanarProcedureBudgetFailureRestoresStacks)$' -count=1 -timeout=120s`.
