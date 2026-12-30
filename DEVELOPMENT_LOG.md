@@ -1,3 +1,11 @@
+## Increment 5602 — 8-bit ImageType 1 per-component partial-row EOF
+
+Added a table-driven cross-backend EPS regression for ImageType 1 DeviceRGB `/MultipleDataSources true`. All seven non-empty masks of procedure-backed component planes are covered; each selected procedure returns the first complete 3-byte scanline plus one byte of the second scanline, then EOF. Remaining component planes are direct strings. The test verifies exact PNG/SVG pixels and alpha, JPEG compositing over white, PDF DeviceRGB image samples, and PDF soft-mask alpha. Local validation is pending.
+
+## Increment 5601 — validation result
+
+The latest root `debug.log` records the focused `TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends` command passing (`render` 2.212s, exit 0). Increment 5601 is verified; production code is unchanged.
+
 ## Increment 5601 — cross-backend 8-bit ImageType 1 planar EOF
 
 Added TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends to the existing render/colorimage_render_test.go suite. The EPS fixture uses 8-bit DeviceRGB ImageType 1 with /MultipleDataSources true: red and blue are complete string planes, while the green procedure returns a one-byte chunk, a two-byte chunk, then an empty string. Since each component scanline is two bytes, only the first row is complete across all planes; the partial second row must remain transparent.
