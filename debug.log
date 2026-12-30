@@ -6,18 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2f0e72987..cec699b4e  main       -> origin/main
-Updating 2f0e72987..cec699b4e
+   2070686e5..9d8ebc615  main       -> origin/main
+Updating 2070686e5..9d8ebc615
 Fast-forward
- DEVELOPMENT_LOG.md    | 7 +++++++
- DEVELOPMENT_PLAN.md   | 8 ++++++++
- DEVELOPMENT_STATUS.md | 8 ++++++++
- 3 files changed, 23 insertions(+)
+ DEVELOPMENT_LOG.md           | 10 ++++++++++
+ DEVELOPMENT_PLAN.md          | 10 ++++++++++
+ DEVELOPMENT_STATUS.md        |  8 ++++++++
+ render/devicen_image_test.go | 44 +++++++++++++++++---------------------------
+ 4 files changed, 45 insertions(+), 27 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s =====
---- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends (0.00s)
+--- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends (0.01s)
     devicen_image_test.go:311: PNG pixels = map[{0 0 0 0}:256]; want map[{0 0 0 0}:192 {0 96 0 255}:32 {0 128 0 255}:32]
 --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths (0.01s)
     --- FAIL: TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths/1-bit (0.00s)
@@ -29,9 +30,9 @@ Fast-forward
 --- FAIL: TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph (0.00s)
     devicen_image_test.go:646: parse xref entry 1: newline in input does not match format
 --- FAIL: TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages (0.00s)
-    devicen_image_test.go:790: RenderPDF multi-page DeviceN images: document: parse PostScript source: parser: unterminated composite; expected } at 44:1
+    devicen_image_test.go:816: parse xref entry 1: newline in input does not match format
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.097s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.194s
 FAIL
 
 ===== exit 1 =====
