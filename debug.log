@@ -6,21 +6,26 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b36f5b4d2..1de99015c  main       -> origin/main
-Updating b36f5b4d2..1de99015c
+   48651febc..d3e5411f3  main       -> origin/main
+Updating 48651febc..d3e5411f3
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5618_MATRIX_FOLLOWUP.md | 11 +++++++++++
- render/packed_image_truncation_test.go             |  2 +-
- 2 files changed, 12 insertions(+), 1 deletion(-)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5618_MATRIX_FOLLOWUP.md
+ render/packed_image_truncation_test.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPS(PackedProcedureImageTruncationAcrossBackends|ImageType1ChunkyColorImage12Bit(ProcedureChunksPreserveScanlinePadding|IgnoresScanlinePaddingBitsAcrossBackends|ReverseDecodeAcrossBackends|ProcedureChunksReverseDecodeAcrossBackends|FractionalDecodeAcrossBackends))$' -count=1 -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/render
-# [github.com/jilieryuyi/go-PostScript/render]
-render\packed_image_truncation_test.go:45:5: fmt.Sprintf format %s has arg test.width of wrong type int
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+--- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends (0.17s)
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_1-bit (0.02s)
+        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 9 complete-row samples [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_2-bit (0.01s)
+        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 5 complete-row samples [0 0 0 0 0 0 0 0 0 0 0 0 0 0 0]
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_4-bit (0.01s)
+        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 3 complete-row samples [0 0 0 0 0 0 0 0 0]
+    --- FAIL: TestRenderEPSPackedProcedureImageTruncationAcrossBackends/DeviceGray_8-bit (0.02s)
+        packed_image_truncation_test.go:157: PDF RGB image streams [] do not contain at least 2 complete-row samples [0 0 0 0 0 0]
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.548s
 FAIL
 
 ===== exit 1 =====
