@@ -33175,3 +33175,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - Add direct coverage that identical RGB sample planes can be shared even when alpha planes differ, that alpha planes deduplicate independently, and that image dimensions remain part of the sharing identity.
 - Production PDF serialization is unchanged; the new test awaits local execution.
 - **Next:** `go test ./render -run '^TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5484 PDF interpolation-aware image deduplication regression
+
+- [x] Re-read the latest root `debug.log`: Increment 5483's `TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks` passed in `render` (2.396s, exit 0).
+- [x] Confirmed PDF image-resource deduplication incorporates `Interpolate` after the content digest is computed, keeping nearest-neighbor and bilinear resources in distinct buckets.
+- [x] Added `TestPDFImageRenderingDigestSeparatesInterpolationModes` to verify the non-interpolated digest remains unchanged, the interpolated digest differs, and the result is deterministic.
+- [ ] Run the new focused regression locally; this test has not yet been executed.
+- **Next focused command:** `go test ./render -run '^TestPDFImageRenderingDigestSeparatesInterpolationModes$' -count=1 -timeout=60s`.
