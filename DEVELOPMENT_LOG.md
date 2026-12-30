@@ -21849,3 +21849,10 @@ The latest supplied root `debug.log` confirms Increment 5585 passes: `TestImageD
 The latest root `debug.log` shows both Increment 5586 DataSource negative cases fail with `operator put: stack underflow` rather than the expected `typecheck` and `rangecheck`. The cause is isolated to the shared test fixture: DataSource-only cases have an empty optional `entry`, but the fixture still appends `dup put`. Changed the fixture to add that dictionary insertion only when `entry` is non-empty. Production code and expected validation categories are unchanged. The focused VM test must be rerun on this revision.
 
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
+
+## 2026-12-30 — Increment 5587 verified; Increment 5588 operand preservation
+
+The latest root `debug.log` confirms the corrected ImageType 1 validation fixture passes: `TestImageDictionaryValidatesDecodeAndInterpolate` completed successfully (`vm 1.485s`, exit 0). This verifies the Decode, Interpolate, invalid DataSource type, and undersized string cases on the corrected revision. Increment 5588 adds a stack-invariant assertion to each negative case: after the expected validation error, the original image dictionary must remain as the sole operand, and no image operation may have been recorded. This is test-only coverage; local execution is pending.
+
+**Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
