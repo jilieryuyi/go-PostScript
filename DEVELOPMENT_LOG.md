@@ -20952,3 +20952,13 @@ The initial inventory note overstated the object package production-file count. 
 - Updated both PDF xref test parsers to trim fixed-width line padding before scanning fields. These are test-harness/fixture corrections; no production code changed.
 - Commits: `fa5329eb` (initial fixture/test parser correction), `3cc45caf` (full image-grid transforms), `bdd73ca0` (sharing procedure and line endings).
 - **Validation pending:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`. Do not infer `/None` decoder or PDF mask correctness until the corrected tests execute.
+
+
+## 2026-12-30 — Increment 5474 align image matrices with per-pixel convention
+
+- Read root `debug.log` (blob SHA `c1b58e6731b131358d131a9611d66ab9b147dd95`). All four tests still failed: the `/None` fixtures produced fully transparent output, and both PDF tests failed while scanning xref entries.
+- Rechecked the previously passing 1x2 DeviceN fixture: its ImageMatrix is `[1 0 0 -1 0 2]`, i.e. one user-space unit per sample, not `[width 0 0 -height 0 height]`. Updated the 16x16 and 5x16 fixtures to `[1 0 0 -1 0 height]`, and the 2x3 multi-page fixture to the same per-pixel convention. This corrects the earlier mistaken scaling assumption.
+- Replaced fragile `fmt.Sscanf` xref parsing with a small field-based parser (`strings.Fields` + `strconv.Atoi`) shared by both PDF test paths; fixed-width padding/newline details no longer affect parsing.
+- Test harness commit: `c5b3ed3a4f6ecb76cfab312044c12796884f1575`.
+- **Validation pending:** rerun the four focused regressions with the command below. No production code changes or behavioral pass claims in this increment.
+- **Next:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
