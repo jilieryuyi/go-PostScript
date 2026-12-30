@@ -3,7 +3,7 @@
 - [x] Read root `debug.log`: after pulling `main` through `67324ff`, both focused RenderPDF regressions passed (`render` 14.611s, exit 0), including supplementary, ligature, combining-mark, variation-selector, and exact-once source-byte checks.
 - [x] Add a focused serializer regression covering all 256 one-byte source codes with two-scalar destinations (BMP scalar plus supplementary scalar).
 - [x] Assert deterministic boundary mappings at codes `00`, `01`, `FE`, and `FF`, exactly 256 emitted mappings, and PDF-compliant `bfchar` block sizes of 100, 100, and 56.
-- [ ] Run the focused full-domain sequence CMap serializer regression; no pass is claimed.
+- [ ] Run the focused full-domain sequence CMap serializer regression; no pass is claimed. (The initial generated test source had an unterminated regexp literal and was replaced from the pre-change file before this corrective commit.)
 - **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSequencesSplitsFullByteDomainIntoSpecSizedBlocks$' -count=1 -timeout=60s`.
 
 ## Increment 5531 — verify combining-mark and variation-selector ToUnicode sequences
