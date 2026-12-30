@@ -6,22 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a3f23c415..204c5e575  main       -> origin/main
-Updating a3f23c415..204c5e575
+   c2e280aa8..c6d7bd660  main       -> origin/main
+Updating c2e280aa8..c6d7bd660
 Fast-forward
- DEVELOPMENT_LOG.md              | 16 +++++++++++
- DEVELOPMENT_PLAN.md             | 13 +++++++--
- DEVELOPMENT_STATUS.md           | 13 +++++++--
- render/pdf_text_unicode_test.go | 61 +++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 99 insertions(+), 4 deletions(-)
+ render/pdf_text_unicode_test.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages$' -count=1 -timeout=60s =====
-# github.com/jilieryuyi/go-PostScript/render
-# [github.com/jilieryuyi/go-PostScript/render]
-render\pdf_text_unicode_test.go:391:49: (*testing.common).Errorf format %d reads arg #1, but call has 0 args
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.556s
 
-===== exit 1 =====
+===== exit 0 =====
