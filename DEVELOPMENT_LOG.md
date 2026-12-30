@@ -1,3 +1,7 @@
+## Increment 5597 — verify mixed one-bit plane interleaving at packed-byte boundaries
+
+The latest root `debug.log` confirms Increment 5596 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 1.418s. The new 12-bit mixed string/procedure test therefore passed its two decoded-pixel assertions, image snapshot checks, and operand-stack cleanup. Added a further 1-bit DeviceRGB regression with red and blue string planes and a green procedure plane. Three pixels require nine interleaved component bits, crossing the output byte boundary; the test checks exact RGB values, the recorded snapshot, and stack cleanup. This new regression has not yet been run locally.
+
 ## Increment 5596 — mixed 12-bit planar sources with split procedure chunks
 
 The latest root `debug.log` confirms Increment 5595 passed: `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s` completed with exit 0 in 0.062s. Added a second mixed ImageType 1 DeviceRGB regression at 12 bits per component: red and blue are complete string planes, while green is a procedure plane delivered in two chunks. The test checks both decoded pixels, the recorded image snapshot, and operand-stack cleanup. This specifically exercises mixed-source scheduling together with 12-bit packed samples and chunk boundaries. The new test has not yet been run locally.
