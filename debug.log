@@ -10,6 +10,13 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFMapsLiberationAliasesToCore14BaseFonts$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.118s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.090s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics ./vm ./render -run '^(TestCore14FontAliasesUseExplicitMetricSubstitutions|TestShowSupportsCore14MetricAliases|TestGraphicsSelectFontSupportsLiberationBase14CompatibleFonts|TestRenderPDFMapsLiberationAliasesToCore14BaseFonts)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.963s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.060s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.092s
 
 ===== exit 0 =====
