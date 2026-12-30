@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5608 verified
+
+- Root debug.log confirms the updated checkout was tested with both the combined 8-bit short-string/trailing-byte regression and the focused trailing-byte test. Both commands exited 0; the focused three-position test completed in 0.171s.
+- Red, green, and blue direct string padding cases all passed their PNG/SVG pixel, JPEG decoded RGB average, and PDF DeviceRGB assertions.
+- **Status: COMPLETED / VERIFIED.**
+- **Next task:** extend the same independent trailing-byte matrix to 12-bit ImageType 1 planar strings.
+
 ## 2026-12-31 — Increment 5608
 
 - Expanded the trailing-byte EPS regression into three subtests. Each independently adds padding to red, green, or blue while the other two string planes have exact payload lengths.
