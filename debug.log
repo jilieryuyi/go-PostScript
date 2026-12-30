@@ -10,6 +10,6 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.098s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.497s
 
 ===== exit 0 =====
