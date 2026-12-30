@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"fmt"
 	"image/color"
 	"testing"
 
@@ -122,23 +123,40 @@ func TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows(t *testin
 	}
 }
 
-// TestRenderPDFMapsLiberationAliasesToCore14BaseFonts exercises the full
-// PostScript text-to-PDF path for Liberation family/style aliases. The PDF
-// writer must serialize the metric-compatible Core 14 face, not an unsupported
-// source font name, while retaining text and Unicode extraction mappings.
+// TestRenderPDFMapsLiberationAliasesToCore14BaseFonts exercises every
+// supported Liberation family/style alias through the complete PostScript
+// text-to-PDF path. Each alias must serialize as its metric-compatible Core 14
+// face while retaining its source text and Unicode extraction mapping.
 func TestRenderPDFMapsLiberationAliasesToCore14BaseFonts(t *testing.T) {
-	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
-%%BoundingBox: 0 0 100 70
-/LiberationSans-BoldItalic findfont 12 scalefont setfont
-5 55 moveto (A) show
-/LiberationSerif-Italic findfont 12 scalefont setfont
-5 35 moveto (B) show
-/LiberationMono-Bold findfont 12 scalefont setfont
-5 15 moveto (C) show
-%%EOF
-`)
+	aliases := []struct {
+		name string
+		base string
+	}{
+		{"LiberationSans", "Helvetica"},
+		{"LiberationSans-Regular", "Helvetica"},
+		{"LiberationSans-Bold", "Helvetica-Bold"},
+		{"LiberationSans-Italic", "Helvetica-Oblique"},
+		{"LiberationSans-BoldItalic", "Helvetica-BoldOblique"},
+		{"LiberationSerif", "Times-Roman"},
+		{"LiberationSerif-Regular", "Times-Roman"},
+		{"LiberationSerif-Bold", "Times-Bold"},
+		{"LiberationSerif-Italic", "Times-Italic"},
+		{"LiberationSerif-BoldItalic", "Times-BoldItalic"},
+		{"LiberationMono", "Courier"},
+		{"LiberationMono-Regular", "Courier"},
+		{"LiberationMono-Bold", "Courier-Bold"},
+		{"LiberationMono-Italic", "Courier-Oblique"},
+		{"LiberationMono-BoldItalic", "Courier-BoldOblique"},
+	}
+
+	source := "%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 100 500\n"
+	for i, alias := range aliases {
+		source += fmt.Sprintf("/%s findfont 12 scalefont setfont\n5 %d moveto (%c) show\n", alias.name, 480-i*30, 'A'+i)
+	}
+	source += "%%EOF\n"
+
 	var output bytes.Buffer
-	info, err := RenderPDF(source, &output, Options{})
+	info, err := RenderPDF([]byte(source), &output, Options{})
 	if err != nil {
 		t.Fatalf("RenderPDF with Liberation font aliases: %v", err)
 	}
@@ -146,38 +164,26 @@ func TestRenderPDFMapsLiberationAliasesToCore14BaseFonts(t *testing.T) {
 		t.Fatalf("PDF page count = %d; want 1", info.Pages)
 	}
 	pdf := output.Bytes()
-	for _, font := range [][]byte{
-		[]byte("/BaseFont /Helvetica-BoldOblique"),
-		[]byte("/BaseFont /Times-Italic"),
-		[]byte("/BaseFont /Courier-Bold"),
-	} {
+	for i, alias := range aliases {
+		font := []byte("/BaseFont /" + alias.base)
 		if !bytes.Contains(pdf, font) {
-			t.Errorf("PDF is missing metric-compatible font resource %q", font)
+			t.Errorf("PDF is missing metric-compatible font resource %q for %q", font, alias.name)
 		}
-	}
-	for _, text := range [][]byte{
-		[]byte("<41> Tj"),
-		[]byte("<42> Tj"),
-		[]byte("<43> Tj"),
-	} {
+		code := fmt.Sprintf("<%02X>", 'A'+i)
+		text := []byte(code + " Tj")
 		if !bytes.Contains(pdf, text) {
-			t.Errorf("PDF is missing PostScript text operation %q", text)
+			t.Errorf("PDF is missing PostScript text operation %q for %q", text, alias.name)
 		}
-	}
-	for _, mapping := range [][]byte{
-		[]byte("<41> <0041>"),
-		[]byte("<42> <0042>"),
-		[]byte("<43> <0043>"),
-	} {
+		mapping := []byte(fmt.Sprintf("%s <%04X>", code, 'A'+i))
 		if !bytes.Contains(pdf, mapping) {
-			t.Errorf("PDF ToUnicode CMap is missing mapping %q", mapping)
+			t.Errorf("PDF ToUnicode CMap is missing mapping %q for %q", mapping, alias.name)
 		}
 	}
-	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 3 {
-		t.Errorf("serialized font object count = %d; want 3", count)
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != len(aliases) {
+		t.Errorf("serialized font object count = %d; want %d", count, len(aliases))
 	}
-	if count := bytes.Count(pdf, []byte("begincmap")); count != 3 {
-		t.Errorf("serialized ToUnicode CMap count = %d; want 3", count)
+	if count := bytes.Count(pdf, []byte("begincmap")); count != len(aliases) {
+		t.Errorf("serialized ToUnicode CMap count = %d; want %d", count, len(aliases))
 	}
 }
 
