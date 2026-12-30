@@ -1,3 +1,7 @@
+## Increment 5608 — independently padded component regression
+
+Changed the trailing-byte EPS integration test from a single fixture with all three planes padded to a three-case matrix. Each case adds one extra byte to exactly one of the red, green, or blue direct string planes, leaving the other planes at their exact required lengths. All four backends retain observable-content checks: PNG/SVG decoded pixels, JPEG decoded channel averages with a lossy tolerance, and exact PDF RGB image samples. Local validation is pending.
+
 ## Increment 5607 — validation result
 
 The latest root `debug.log` confirms the checkout fast-forwarded to the test commit and the exact focused command passed:
