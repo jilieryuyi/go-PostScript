@@ -1,3 +1,11 @@
+## Increment 5556 — reject conflicting Unicode maps from same-page font aliases
+
+- [x] Read the latest root `debug.log`: all eight Increment 5555 focused regressions passed (`render` 0.092s, exit 0).
+- [x] Inspect the PDF font Unicode merge path: mappings are aggregated by serialized font identity across both pages and aliases, and conflicting scalar or sequence destinations return `ErrInvalidOptions`.
+- [x] Add a table-driven same-page alias regression for conflicting scalar mappings, conflicting multi-rune sequences, and scalar/sequence disagreement; verify failed builds return no PDF and leave caller-owned mappings unchanged.
+- [ ] Run the new same-page conflict regression together with the eight previously passing focused tests; no pass is claimed yet.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings|TestPDFVectorPageAliasesRejectConflictingUnicodeMappings)$' -count=1 -timeout=60s`.
+
 ## Increment 5555 — merge complementary Unicode maps from same-page aliases
 
 - [x] Read root `debug.log`: all seven focused tests passed, including the three sequence-only cases, distinct Encoding/CMap sharing, distinct ToUnicode resources, absent/present ToUnicode, and equivalent same-page aliases (`render` 2.254s, exit 0).
