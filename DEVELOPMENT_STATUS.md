@@ -1,3 +1,18 @@
+## 2026-12-30 — Increment 5501 release page-local PDF font maps
+
+- [x] Re-read root `debug.log`: the four image/soft-mask collision regressions and the real PostScript-to-PDF interpolation/XObject sharing regression both passed (exit 0).
+- [x] After font references and canonical font/ToUnicode objects are indexed, clear the serializer's copied page font-map headers and the loop-local map reference. This releases per-page encoding vectors and interpreter-side ToUnicode maps before image discovery and PDF serialization while preserving caller-owned page maps.
+- [x] Add a focused regression using two distinct font dictionaries with an identical ToUnicode CMap; require two font objects, one shared CMap stream, identical CMap references, and unchanged caller-owned font resources.
+- [ ] Run the new PDF font-sharing regression locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5500 PDF image/soft-mask verification
+
+- [x] Read the latest root `debug.log`: the four image interpolation/soft-mask collision regressions passed (`render 0.107s`, exit 0).
+- [x] Confirmed `TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects` passed (`render 0.108s`, exit 0), covering real PostScript ImageType 1 input through PDF page collection and serialization.
+- [x] Closed the Increment 5500 brace-repair verification gap; the previously recorded compile failure is superseded by these successful local test runs.
+- [ ] Continue PDF resource-lifetime audit with font/ToUnicode payload retention.
+
 ## 2026-12-30 — Increment 5500 follow-up scope correction
 
 - [x] Corrected the remaining missing brace around the shared image digest candidate lookup.
