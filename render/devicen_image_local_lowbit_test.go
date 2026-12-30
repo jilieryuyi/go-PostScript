@@ -36,7 +36,7 @@ func TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends(t *testing.T)
 			const width, height = 4, 1
 			source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 4 1
-4 dict dup /ImageType 1 put dup /Width 4 put dup /Height 1 put
+12 dict dup /ImageType 1 put dup /Width 4 put dup /Height 1 put
 dup /BitsPerComponent ` + fmt.Sprint(test.bits) + ` put
 dup /ImageMatrix [1 0 0 -1 0 1] put
 dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put
