@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5493 end-to-end PDF image interpolation coverage
+
+- Re-read root `debug.log`: all four Increment 5492 PDF soft-mask/interpolation regressions passed (`render 2.440s`, exit 0), including geometry isolation, cancellation, digest separation, and multi-page XObject sharing.
+- Added `TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects` to exercise real PostScript ImageType 1 dictionaries through `RenderPDFPageSelection`.
+- The three-page fixture uses identical DeviceGray samples: nearest-neighbor on page 1 and interpolated images on pages 2–3. Assertions require two image XObjects, one `/Interpolate true` object, shared references between the two interpolated pages, a distinct nearest-neighbor object, and intact decoded grayscale samples.
+- Test-only commit: `1baddaa407ec0ce8d9bcd0a96ba87df7abdef2e8`. The new end-to-end test has not yet been run locally; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFPagesPreserveImageInterpolationAndShareMatchingXObjects$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5492 interpolation fixture color-space correction
 
 - Read the latest root `debug.log`: the four focused PDF sharing regressions ran, and only `TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects` failed.
