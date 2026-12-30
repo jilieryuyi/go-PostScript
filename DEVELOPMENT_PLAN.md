@@ -1,3 +1,11 @@
+## Increment 5607 — verify JPEG samples for padded planar strings
+
+- [x] Strengthen the 8-bit ImageType 1 trailing-byte cross-backend regression with decoded JPEG channel-average assertions, in addition to its existing dimensions check.
+- [x] Keep PNG/SVG pixel and PDF RGB sample assertions; the test now checks observable image content in every output backend.
+- [ ] Run the exact Increment 5605/5606 focused test pair on the updated `main`.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5606 — ignore bytes beyond the packed planar string payload
 
 - [x] Add a 2×1 ImageType 1 DeviceRGB fixture whose three direct string planes each contain one trailing byte.
