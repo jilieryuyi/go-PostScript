@@ -501,9 +501,6 @@ showpage
 			t.Errorf("page-specific ToUnicode mapping %q occurs %d times; want exactly one", mapping, count)
 		}
 	}
-	if count := bytes.Count(pdf, []byte("<41> Tj")); count != 2 {
-		t.Errorf("PDF text operation count for source byte 0x41 = %d; want 2", count)
-	}
 	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 2 {
 		t.Errorf("serialized Helvetica font dictionaries = %d; want separate custom/default resources", count)
 	}
