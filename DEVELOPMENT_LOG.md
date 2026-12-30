@@ -1,3 +1,7 @@
+## Increment 5561 — exercise Liberation aliases through PDF conversion
+
+The latest root debug.log contains only the ten focused PDF font-sharing/Unicode regressions (render 0.099s, exit 0); it still does not execute the requested graphics alias tests. Code tracing confirmed that RenderPDF resolves text font names through graphics.Core14BaseFont before writing PDF BaseFont dictionaries. Added an end-to-end PostScript-to-PDF regression using LiberationSans-BoldItalic, LiberationSerif-Italic, and LiberationMono-Bold, checking canonical Helvetica-BoldOblique, Times-Italic, and Courier-Bold resources, text-show operators, ToUnicode mappings, and resource counts. This new test is not yet locally verified.
+
 ## Increment 5560 — cover Liberation aliases through Show
 
 The current root `debug.log` was inspected and contains only the preceding ten-test PDF font-sharing/Unicode run (2.418s, exit 0); it does not execute the two focused graphics alias tests requested for Increment 5559. Rather than repeat the prior width-only coverage, the existing `TestShowSupportsCore14MetricAliases` table now includes the 14 Liberation Sans/Serif/Mono regular, bold, italic, and bold-italic spellings. Each entry goes through `SetFont` and `Show`, and checks that the recorded text operation retains the original alias. Local graphics validation remains pending.
