@@ -1,8 +1,13 @@
+## Increment 5585 — ImageType 1 Decode and Interpolate validation
+
+- [x] Added VM negative cases for non-array Decode, incorrect Decode component count, non-numeric Decode entries, and non-boolean Interpolate.
+- [ ] Focused Decode/Interpolate validation tests pending local execution.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
+
 ## Increment 5584 — malformed explicit DeviceN descriptor coverage
 
-- [x] Expanded the VM regression with wrong-typed colorants, wrong-typed alternate space, non-procedure TintTransform, and incorrect descriptor arity.
-- [ ] Focused VM descriptor validation test pending local execution.
-- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor$' -count=1 -timeout=120s`.
+- [x] Added four malformed-shape/type cases to the explicit DeviceN descriptor regression.
+- [x] Focused VM descriptor validation test passed locally in 5.176s (exit 0).
 
 ## Increment 5583 — explicit DeviceN image descriptor validation
 
