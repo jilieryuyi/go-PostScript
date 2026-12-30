@@ -34069,3 +34069,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the new focused render integration test locally.
 - **Validation boundary:** the preceding VM test is confirmed passing; the new render integration test is awaiting local execution.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## Increment 5586 — ImageType 1 DataSource validation
+
+- [x] Confirm Increment 5585 Decode/Interpolate negative tests pass (`vm 0.043s`, exit 0).
+- [x] Add negative cases for a non-string/non-procedure DataSource and a packed string shorter than the required image payload.
+- [ ] Run the focused DataSource validation test group locally.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryValidatesDecodeAndInterpolate$' -count=1 -timeout=120s`.
