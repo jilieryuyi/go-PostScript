@@ -1,3 +1,12 @@
+## Increment — mixed-source planar 12-bit EOF before the first complete row
+
+- [x] Read the latest root `debug.log`: local checkout fast-forwarded to `d617dee9`; the focused VM regression passed (`vm 0.043s`, exit 0).
+- [x] Confirm the log did not execute the Increment 5450 cross-backend render regression; keep that validation pending.
+- [x] Add a render matrix for all seven non-empty string/procedure source masks; for every mask, each procedure-backed component is independently tested as the shortest source.
+- [x] Verify PNG/SVG transparency, JPEG white compositing, PDF RGB samples, and PDF soft-mask samples.
+- [ ] Run both focused render regressions locally.
+- **Next:** `go test ./render -run '^(TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends|TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends)$' -count=1 -timeout=60s`.
+
 ## Increment — cross-backend planar 12-bit EOF before the first complete row
 
 - [x] Read root `debug.log`: the new VM test `TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent` passed (`vm 1.602s`, exit 0).
