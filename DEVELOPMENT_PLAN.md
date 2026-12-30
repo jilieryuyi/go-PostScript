@@ -34107,7 +34107,7 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - [x] Confirm Increment 5589 passes locally, including string read-access and procedure execute-access rejection with operand preservation (`vm 8.349s`, exit 0).
 - [x] Inspect the existing EPS integration test: it exercises an explicit ImageType 1 DeviceN color-space array and direct packed 12-bit string DataSource, checking PNG, JPEG, embedded SVG PNG, and PDF image samples.
-- [ ] Run the focused four-backend render integration test and inspect the resulting pixels/streams if it fails.
+- [x] Run the focused four-backend render integration test; latest root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/render 0.099s` (exit 0).
 - [ ] Latest root `debug.log` contains only the VM ImageType 1 validation command; it reconfirms Increment 5589 but does not execute or validate this render integration test.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s`.
 
@@ -34116,7 +34116,16 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - [x] Review the existing MultipleDataSources implementation: all three component sources are type/access checked, and string planes are read and length-checked before scheduling or drawing.
 - [x] Add focused negative cases for a non-readable component string, an undersized component string, and a non-executable component procedure.
-- [ ] Run the focused VM validation group and confirm the expected PostScript errors, original dictionary operand preservation, and absence of image-operation side effects.
+- [ ] Correct the test fixtures and rerun the focused VM validation group; the first run exposed that `noaccess` was being placed as an extra literal array element rather than applied before array construction.
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
 
 - **Validation note:** the prior Increment 5590 render command is still pending; the latest root `debug.log` ran the VM test instead. This new VM regression does not substitute for the cross-backend render validation.
+
+
+## Increment 5592 — correct MultipleDataSources access-test fixtures
+
+- [x] Confirm Increment 5590 four-backend DeviceN 12-bit EPS integration passes locally: `go test ./render -run '^TestRenderEPSDeviceNExplicitColorSpace12BitStringAcrossBackends$' -count=1 -timeout=120s` → `ok .../render 0.099s`.
+- [x] Diagnose Increment 5591 failures: the `noaccess` operator names were accidentally included as extra array elements, so the implementation correctly reported the array arity error before reaching access checks.
+- [x] Move `noaccess` application into setup statements and reference the restricted objects from the three-element DataSource array.
+- [ ] Rerun the focused VM tests to verify the corrected fixtures and all operand/side-effect assertions.
+- **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
