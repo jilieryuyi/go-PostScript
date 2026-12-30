@@ -8976,7 +8976,8 @@ func TestInterpolatedImageOperationSnapshotsAreFullyDetached(t *testing.T) {
 	if got := second[0].Pixels.Pix[0]; got == first[0].Pixels.Pix[0] {
 		t.Fatalf("stored image pixels were modified through returned snapshot: got first byte %#02x", got)
 	}
-	if second[0].Matrix != matrix { t.Fatalf("stored image matrix = %+v, want %+v", second[0].Matrix, matrix) }
+	expectedMatrix := Matrix{A: 2, D: 1, TX: -0.5}
+	if second[0].Matrix != expectedMatrix { t.Fatalf("stored image matrix = %+v, want device-to-image matrix %+v", second[0].Matrix, expectedMatrix) }
 	if !second[0].Interpolate { t.Fatal("stored Interpolate flag changed through returned snapshot") }
 	if len(second[0].ClipPaths) != 1 || second[0].ClipPaths[0].Rule != ClipNonZero {
 		t.Fatalf("stored clip snapshot changed through returned snapshot: %#v", second[0].ClipPaths)
@@ -8984,6 +8985,50 @@ func TestInterpolatedImageOperationSnapshotsAreFullyDetached(t *testing.T) {
 	if got, want := second[0].ClipPaths[0].Path[0].Points[0], (Point{X: 0, Y: 0}); got != want {
 		t.Fatalf("stored clip point = %+v, want %+v", got, want)
 	}
+}
+
+func TestResetPaintOperationsPreservesInterpolatedImageGraphicsState(t *testing.T) {
+	surface, err := raster.NewSurface(6, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	ctm := Matrix{A: 1, D: 1, TX: 1}
+	if err := state.SetCTM(ctm); err != nil { t.Fatal(err) }
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(4, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(4, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 1); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Clip(); err != nil { t.Fatal(err) }
+	state.NewPath()
+
+	draw := func() {
+		t.Helper()
+		if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, Matrix{A: 0.5, D: 1}, []byte{0x20, 0xe0}, nil, true); err != nil {
+			t.Fatal(err)
+		}
+	}
+	draw()
+	before := state.ImageOperations()
+	if len(before) != 1 { t.Fatalf("initial image operation count = %d, want 1", len(before)) }
+	firstSequence := before[0].Sequence
+	if !before[0].Interpolate || len(before[0].ClipPaths) != 1 {
+		t.Fatalf("initial image snapshot lost interpolation or clip: %+v", before[0])
+	}
+
+	state.ResetPaintOperations()
+	if got := state.ImageOperations(); len(got) != 0 { t.Fatalf("image operations after reset = %d, want 0", len(got)) }
+	if got := state.CTM(); got != ctm { t.Fatalf("CTM after reset = %+v, want %+v", got, ctm) }
+	if got := len(state.clipPaths); got != 1 { t.Fatalf("live clip count after reset = %d, want 1", got) }
+
+	draw()
+	after := state.ImageOperations()
+	if len(after) != 1 { t.Fatalf("image operation count after reset and redraw = %d, want 1", len(after)) }
+	if got, want := after[0].Sequence, firstSequence+1; got != want {
+		t.Fatalf("image sequence after reset = %d, want %d", got, want)
+	}
+	if !after[0].Interpolate { t.Fatal("redrawn image lost Interpolate=true") }
+	if len(after[0].ClipPaths) != 1 { t.Fatalf("redrawn image clip count = %d, want 1", len(after[0].ClipPaths)) }
 }
 
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
