@@ -15,7 +15,7 @@ The latest root `debug.log` confirms Increment 5657 passed again (`2.130s`, exit
 
 ## Latest log review
 
-The newest root `debug.log` records both Increment 5657 (`2.130s`, exit 0) and Increment 5658 (`0.150s`, exit 0). The 5658 matrix includes 1-, 2-, 4-, 8-, and 12-bit packed samples.
+The latest supplied root `debug.log` does not execute the Increment 5657 or 5658 focused commands; it only reruns Increment 5656's string and split-packed-sample tests. Their earlier successful local runs remain recorded above, but this log does not constitute a fresh verification of 5657/5658.
 
 ## Focused validation
 
@@ -25,4 +25,4 @@ go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossB
 
 ## Next
 
-Next, run the still-pending Increment 5656 direct-string test, then extend coverage to low-bit DeviceN chunk splits inside packed samples and row transitions.
+Next, rerun Increment 5657 and 5658 together to confirm non-byte-aligned row padding and partial-row EOF behavior against the current main branch.
