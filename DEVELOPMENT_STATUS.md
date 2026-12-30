@@ -1,3 +1,8 @@
+## Increment 5558 — scalar/sequence conflict fixture precision
+
+- [x] Corrected the “scalar and sequence” alias case to avoid an earlier scalar-map conflict masking the intended scalar-versus-sequence validation.
+- [ ] Focused local execution pending; the latest checked-in log still contains only the eight older tests.
+
 ## Increment 5557 — preserve Unicode separation for same-page aliases with distinct encodings
 
 - [x] Added same-page custom/default Encoding regression for identical BaseFont and overlapping source bytes with different Unicode destinations.
