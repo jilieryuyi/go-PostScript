@@ -2,6 +2,8 @@ package render
 
 import (
 	"bytes"
+	"regexp"
+	"strconv"
 	"testing"
 )
 
@@ -102,5 +104,26 @@ func TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects(t *testin
 	interpolationEntries := bytes.Count(pdf, []byte("/Interpolate true"))
 	if interpolationEntries != 1 {
 		t.Fatalf("true interpolation entries = %d, want 1", interpolationEntries)
+	}
+
+	// Verify page-local references: the interpolated pages share one object.
+	resourceReference := regexp.MustCompile("/XObject << /Im0 ([0-9]+) 0 R >>")
+	matches := resourceReference.FindAllSubmatch(pdf, -1)
+	if len(matches) != 3 {
+		t.Fatalf("page image resource references = %d, want 3", len(matches))
+	}
+	objects := make([]int, len(matches))
+	for index, match := range matches {
+		object, parseErr := strconv.Atoi(string(match[1]))
+		if parseErr != nil {
+			t.Fatalf("parse page %d image object number: %v", index+1, parseErr)
+		}
+		objects[index] = object
+	}
+	if objects[1] != objects[2] {
+		t.Fatalf("interpolated pages reference objects %d and %d; want one shared object", objects[1], objects[2])
+	}
+	if objects[0] == objects[1] {
+		t.Fatalf("different interpolation modes share image object %d", objects[0])
 	}
 }
