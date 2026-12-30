@@ -1,8 +1,15 @@
+## Increment 5599 — verify multi-row 8-bit mixed procedure plane chunking
+
+- [x] Confirmed Increment 5598 focused MultipleDataSources VM tests passed locally (exit 0, 1.494s).
+- [x] Added a 2×2 8-bit DeviceRGB mixed-source regression; the procedure-backed green plane returns chunks split inside scanlines and across the row boundary.
+- [ ] Run the focused MultipleDataSources VM regression group and verify all four pixels, snapshots, and operand-stack cleanup.
+- **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
+
 ## Increment 5598 — cover mixed 2-bit and 4-bit planar packing
 
 - [x] Confirmed Increment 5597 focused MultipleDataSources VM tests passed locally (exit 0, 1.419s).
 - [x] Added table-driven mixed string/procedure/string DeviceRGB regressions for 2-bit and 4-bit samples, including packed output rows whose interleaved sample count is not byte-aligned.
-- [ ] Run the focused MultipleDataSources VM regression group and verify all six pixels, snapshots, and operand-stack cleanup.
+- [x] Focused MultipleDataSources VM regression group passed locally in `debug.log` (exit 0, 1.494s), including all mixed 2-bit and 4-bit pixel, snapshot, and operand-stack assertions.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
 ## Increment 5597 — verify mixed one-bit plane interleaving at packed-byte boundaries
