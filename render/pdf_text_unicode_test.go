@@ -156,6 +156,8 @@ func TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts(t *testin
 		[]byte("<42> Tj"),
 		[]byte("<43> Tj"),
 		[]byte("<44> Tj"),
+		[]byte("<43> Tj"),
+		[]byte("<44> Tj"),
 	} {
 		if !bytes.Contains(pdf, text) {
 			t.Errorf("PDF is missing PostScript text-show operation %q", text)
@@ -412,7 +414,7 @@ CustomEncoding 68 /uni2764FE0F put
 /Encoding CustomEncoding def
 currentdict end def
 CustomFont 12 scalefont setfont
-5 30 moveto (AB) show
+5 30 moveto (ABCD) show
 %%EOF
 `)
 	var output bytes.Buffer
@@ -451,7 +453,7 @@ CustomFont 12 scalefont setfont
 	}
 	encoding[65], encoding[66], encoding[67], encoding[68] = "uniD83DDE00", "f_i", "uni00410301", "uni2764FE0F"
 	textOperation := graphics.TextOperation{
-		Text: "AB", FontName: "Helvetica", Encoding: encoding, EncodingSet: true,
+		Text: "ABCD", FontName: "Helvetica", Encoding: encoding, EncodingSet: true,
 		Origin: graphics.Point{X: 5, Y: 30},
 		Matrix: graphics.Matrix{A: 1, D: 1},
 		Color: color.RGBA{A: 255},
