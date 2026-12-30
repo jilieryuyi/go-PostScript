@@ -732,6 +732,81 @@ func TestPDFVectorPagesMergeToUnicodeAcrossExplicitAndDefaultStandardEncoding(t 
 }
 
 
+// TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode verifies that
+// font dictionaries with distinct Encoding vectors remain separate while
+// identical ToUnicode streams are deduplicated independently.
+func TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode(t *testing.T) {
+	var firstEncoding, secondEncoding [256]string
+	for code := range firstEncoding {
+		name, _ := graphics.StandardEncodingGlyphName(byte(code))
+		firstEncoding[code] = name
+		secondEncoding[code] = name
+	}
+	firstEncoding[0x42] = "B"
+	secondEncoding[0x42] = "C"
+
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {
+					BaseFont: "Helvetica",
+					ToUnicodeMap: map[byte]rune{0x41: 'A'},
+					ToUnicodeSequences: map[byte][]rune{0x41: {'A'}},
+					Encoding: firstEncoding,
+					EncodingSet: true,
+				},
+			},
+		},
+		{
+			content: []byte("BT /F2 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F2": {
+					BaseFont: "Helvetica",
+					ToUnicodeMap: map[byte]rune{0x41: 'A'},
+					ToUnicodeSequences: map[byte][]rune{0x41: {'A'}},
+					Encoding: secondEncoding,
+					EncodingSet: true,
+				},
+			},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with distinct encodings and identical ToUnicode mappings: %v", err)
+	}
+	if count := bytes.Count(pdf, []byte("/BaseFont /Helvetica")); count != 2 {
+		t.Fatalf("serialized Helvetica font dictionaries = %d; want 2 distinct encodings", count)
+	}
+	for _, differences := range [][]byte{
+		[]byte("/Differences [ 66 /B ]"),
+		[]byte("/Differences [ 66 /C ]"),
+	} {
+		if !bytes.Contains(pdf, differences) {
+			t.Errorf("PDF is missing distinct custom encoding entry %q", differences)
+		}
+	}
+	fontReferences := regexp.MustCompile(`/(?:F1|F2) ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(fontReferences) != len(pages) {
+		t.Fatalf("page-local font references = %d; want %d", len(fontReferences), len(pages))
+	}
+	if bytes.Equal(fontReferences[0][1], fontReferences[1][1]) {
+		t.Fatalf("distinct Encoding vectors unexpectedly share font object %s", fontReferences[0][1])
+	}
+	toUnicodeReferences := regexp.MustCompile(`/ToUnicode ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(toUnicodeReferences) != 2 {
+		t.Fatalf("ToUnicode references = %d; want one on each distinct font", len(toUnicodeReferences))
+	}
+	if !bytes.Equal(toUnicodeReferences[0][1], toUnicodeReferences[1][1]) {
+		t.Fatalf("identical ToUnicode payloads do not share a CMap object: %s and %s",
+			toUnicodeReferences[0][1], toUnicodeReferences[1][1])
+	}
+	if count := bytes.Count(pdf, []byte("<41> <0041>")); count != 1 {
+		t.Fatalf("serialized shared A ToUnicode mapping count = %d; want one", count)
+	}
+}
+
 // TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages verifies that
 // fonts with the same base font but different serialized Encoding vectors do
 // not share a font object or ToUnicode map across pages.
