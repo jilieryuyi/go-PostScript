@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5504 PostScript text to PDF ToUnicode integration
+
+- The latest root `debug.log` records successful local runs for `TestPDFVectorPagesShareToUnicodeAcrossDistinctFontsAndPreserveInputs` (`render 2.271s`, exit 0) and `TestPDFTextOperationsAccumulateStandardEncodingToUnicodeMappings` (`render 0.085s`, exit 0).
+- Added `TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows` to `render/pdf_text_unicode_test.go`. It executes real EPS/PostScript text using one Helvetica font and two `show` operations (`AB`, then `C`), requiring all three StandardEncoding Unicode mappings, both PDF text strings, one font object, and one ToUnicode CMap.
+- This is an interpreter-to-PDF integration test; the new test itself has not yet been run locally, and no pass is claimed.
+- **Test commit:** `1016f922c35432a44db6f669d274fa31acdc07f4`.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5502 balance PDF font test text objects
 
 - Read the latest root `debug.log`. The focused Increment 5501 command ran but failed during PDF content-stream validation: the synthetic page content contained `/F1 12 Tf` or `/F2 12 Tf` without a surrounding text object. The failure occurred before font object count, shared CMap identity, or caller-input preservation assertions.
