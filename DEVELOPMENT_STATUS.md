@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5497 allocation regression for PDF interpolation digest
+
+- [x] Read the latest root `debug.log`; it shows a fast-forward to Increment 5496 followed by an `exit 1` marker, without a recorded Go test command or output.
+- [x] Confirmed `debug1.log` through `debug4.log` are absent.
+- [x] Added `TestPDFImageRenderingDigestDoesNotAllocate`, asserting zero allocations over 1,000 interpolated digest calls and preserving digest distinction.
+- [ ] Run the allocation and digest semantics regressions; neither is claimed as passed.
+- **Next focused command:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFImageRenderingDigestDoesNotAllocate)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5496 allocation-free PDF interpolation digest
 
 - [x] Re-read the latest root `debug.log`; the four Increment 5492 tests passed (`render 2.384s`, exit 0).
