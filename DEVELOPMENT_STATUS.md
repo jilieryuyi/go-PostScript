@@ -3972,3 +3972,12 @@
 - [x] Add `TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages`, exercising one Helvetica font across two real PostScript pages and asserting both page text strings and A/B mappings survive one shared font object and one ToUnicode CMap.
 - [ ] Run all three interpreter-level text integration tests locally; runtime validation is pending.
 - **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5505 merge PDF ToUnicode mappings across pages
+
+- [x] Read the latest root `debug.log`: the three interpreter-level tests ran; same-font multi-page serialization failed with two Type 1 font objects and two ToUnicode CMaps instead of one. The other two tests reported no failures.
+- [x] Identified the cause: each PostScript page carries only the glyph mappings painted on that page, so the serializer's exact-CMap equality check treated the same Helvetica resource with page-local A and B maps as distinct fonts.
+- [x] Merge glyph-name-derived Unicode mappings by serialized font identity before PDF font/CMap object discovery. Preserve page-local resource names and reject conflicting mappings for the same encoded byte.
+- [ ] Run the focused interpreter-level regression group after this production fix; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^(TestRenderPDFAccumulatesStandardEncodingAcrossPostScriptTextShows|TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts|TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages)$' -count=1 -timeout=60s`.
