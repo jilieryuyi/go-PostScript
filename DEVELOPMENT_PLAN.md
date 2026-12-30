@@ -33929,3 +33929,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Strengthen the full-domain CMap test to rebuild the same 256-entry mapping in reverse insertion order and require byte-identical serialized output.
 - [ ] Run the strengthened deterministic-serialization regression locally.
 - **Next focused command:** `go test ./render -run '^TestPDFToUnicodeCMapSerializesTheFullByteDomain$' -count=1 -timeout=60s`.
+
+
+## Increment 5568 — empty PDF ToUnicode CMap behavior
+
+- [x] Read the latest root `debug.log`: the full-byte-domain CMap test, including reverse insertion-order determinism, passed after syncing `1fe312992` (`render 2.292s`, exit 0).
+- [x] Add coverage for empty and nil Unicode sequence maps: require the complete one-byte codespace, no empty `beginbfchar` section, valid CMap closing operators, and identical serialization.
+- [ ] Run the focused empty-map and full-domain CMap regressions locally.
+- **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
