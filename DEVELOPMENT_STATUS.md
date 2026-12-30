@@ -1,10 +1,18 @@
+## Increment 5526 — verify encoded text in uncompressed PDF page streams
+
+- [x] Read the latest root `debug.log`: both `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages` and `TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages` passed (`render` 2.207s, exit 0).
+- [x] Inspect the actual multi-page vector PDF writer: page content objects use `writePDFStreamObject` with a plain `/Length` dictionary and no `/Filter`; image/soft-mask streams, not page text streams, use Flate compression.
+- [x] Correct the earlier mistaken assumption that vector page text streams are compressed, and restore a final-PDF assertion that the original encoded byte `<41> Tj` appears once on each page.
+- [ ] Run the focused cross-page distinct-custom-encoding regression with the restored assertion; no pass is claimed for this new assertion yet.
+- **Next focused command:** `go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages$' -count=1 -timeout=60s`.
+
 ## Increment 5525 — keep compressed PDF text assertions at the content boundary
 
 - [x] Re-read the latest root `debug.log`: it still runs only `TestPDFVectorPagesKeepDistinctCustomEncodingsAcrossPages` (0.135s, exit 0); neither RenderPDF integration regression is recorded.
 - [x] Found a remaining invalid assertion in `TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages`: it searched for `<41> Tj` in the final PDF even though page content streams are Flate-compressed.
 - [x] Remove that raw serialized-byte assertion; retain the end-to-end checks for page-specific ToUnicode mappings, separate font objects/CMaps, and Encoding Differences. The original byte-preservation check remains covered at the uncompressed content-generation boundary by the supplementary/ligature regression.
-- [ ] Run both focused RenderPDF regressions locally; no pass is claimed.
-- **Next focused command:** `go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages)$' -count=1 -timeout=60s`.
+- [x] The supplied root `debug.log` subsequently records both focused RenderPDF regressions passing (`render` 2.207s, exit 0).
+- **Next:** restore a final-PDF original-byte assertion after confirming vector page streams are uncompressed.
 
 ## Increment 5524 — exercise custom/default font encoding isolation through PostScript
 
