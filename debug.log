@@ -6,22 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   4b39bacca..cd8d1e668  main       -> origin/main
-Updating 4b39bacca..cd8d1e668
+   e7913ecec..ddfb80b1a  main       -> origin/main
+Updating e7913ecec..ddfb80b1a
 Fast-forward
- docs/DEVELOPMENT_INCREMENT_5617.md              | 13 ++++++++++
- render/image_type1_chunky_12bit_padding_test.go | 33 +++++++++++++++++++++++++
- 2 files changed, 46 insertions(+)
- create mode 100644 docs/DEVELOPMENT_INCREMENT_5617.md
+ docs/DEVELOPMENT_INCREMENT_5618.md     | 13 +++++++++++++
+ render/packed_image_truncation_test.go |  1 +
+ 2 files changed, 14 insertions(+)
+ create mode 100644 docs/DEVELOPMENT_INCREMENT_5618.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPS(ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends|ImageType1ChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.359s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.119s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1ChunkyColorImage12Bit(ProcedureChunksPreserveScanlinePadding|IgnoresScanlinePaddingBitsAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.117s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.109s
 
 ===== exit 0 =====
