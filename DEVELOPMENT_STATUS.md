@@ -1653,3 +1653,11 @@
 
 
 
+
+
+## 2026-12-30 — chunky RGB 12-bit EOF cross-backend validation
+
+- [x] Root `debug.log` confirms the focused `TestRenderEPSChunkyColorImage12BitByteChunkedMultiPixelRowEOFAcrossBackends` passed (`render 2.251s`, exit 0) on code fetched through `47238790a`.
+- [x] The pass validates the corrected JPEG incomplete-row white-background expectation for this test.
+- [ ] DeviceN 12-bit multi-pixel procedure regression remains unverified.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSLevelTwoTwelveBitDeviceNMultiPixelProcedureDecodeAcrossBackends$' -count=1 -timeout=60s`.
