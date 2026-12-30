@@ -21129,3 +21129,5 @@ The initial inventory note overstated the object package production-file count. 
 - Added direct tests for both soft-mask lookup implementations, asserting that equal alpha bytes are only reused when width and height also match, that changed alpha bytes are rejected, and that canceled contexts abort lookup.
 - Committed test-only coverage as `5fba33921edc47e7ac67e148498dcaef43bec9ff`; no production code changed. Local runtime validation remains pending.
 - **Next focused command:** `go test ./render -run '^(TestPDFSoftMaskLookupChecksGeometryAndAlphaAcrossCandidates|TestPDFVectorPagesKeepSoftMasksSeparateAcrossDifferentDimensions|TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
+
+- Follow-up correction: the initial test addition omitted its `context` and `errors` imports. Added both and ordered standard-library imports; final test-file commit is `d9eb11959ecd9759c6b81d75909d8086cf679678` (blob `55b1edb86261c99b1022d97f76db41b41f897f92`).
