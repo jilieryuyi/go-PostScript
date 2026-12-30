@@ -1685,3 +1685,11 @@
 - [x] Diagnosed the multi-row DeviceN pixel mismatch as a fixture ImageMatrix geometry inconsistency and corrected it to `[1 0 0 -1 0 2]` in commit `291df57f5aa54ed453aa7f3e1c880500895cbf02`.
 - [ ] The corrected multi-row test and its three adjacent 12-bit render cases still require local execution; no pass is claimed yet.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceN12BitDecodeAcrossRowsAndBackends|TestRenderEPSDeviceN12BitOddComponentRowEOFAcrossBackends|TestRenderEPSDeviceN12BitCMYKAlternateDecodeAcrossBackends|TestRenderEPSDeviceCMYK12BitProcedurePartialRowEOFAcrossBackends)$' -count=1 -timeout=60s`.
+
+
+## 2026-12-30 — Increment 5472 DeviceN multi-row and CMYK validation
+
+- [x] Latest root `debug.log` confirms the four focused DeviceN/CMYK render tests passed (`render 2.144s`, exit 0).
+- [x] The multi-row DeviceN fixture geometry correction is verified; no production code change was required.
+- [ ] Mixed `/None` packed decoding and PDF soft-mask object/sharing regressions remain to be run.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
