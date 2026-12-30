@@ -22233,3 +22233,14 @@ Fix commit: `521e2c8b98ca55ed66556e94a44789b229ef246c`. Test commit: `cf4b0cb022
 
 
 The VM regression fixture was subsequently corrected so the three-colorant all-`/None` case supplies a complete three-sample row. Fixture correction commit: `0dd025e3665bbd89fe96db2dba1f2e78cc53ae91`. Current focused validation remains pending.
+## 2026-12-31 — Increment 5654: image-local DeviceN conversion across backends
+
+The latest root `debug.log` confirms the preceding ImageType 1 DeviceN None-semantics VM and graphics regressions pass. The next integration gap was that self-contained DeviceN image color spaces were tested at VM level, while the public render tests exercised DeviceN images selected through the surrounding graphics state.
+
+Added `TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends`. Its EPS fixture places a complete four-element DeviceN descriptor directly in the ImageType 1 dictionary and does not call `setcolorspace`. The test verifies the converted green sample in PNG, lossy JPEG, SVG's embedded PNG resource, and the PDF DeviceRGB image XObject stream.
+
+Commit: `3e25756e8b5e0f942a6348201add1a85163a89e2`.
+
+**Validation pending:** the supplied debug log predates this new render test. No local result is claimed.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
