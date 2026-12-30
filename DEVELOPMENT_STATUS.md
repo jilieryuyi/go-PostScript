@@ -1845,3 +1845,11 @@
 - Updated the test fixture to set `graphics.ImageColorSpaceRGB` explicitly. Production PDF code is unchanged.
 - The corrected regression remains unexecuted; do not mark it passing until a fresh test log confirms success.
 - **Next focused command:** `go test ./render -run '^TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples$' -count=1 -timeout=60s`.
+
+
+## Increment 5489 — PDF soft-mask reuse validated
+
+- [x] Latest root `debug.log` confirms `TestPDFVectorPagesShareSoftMasksAcrossDifferentColorSamples` passes after the explicit RGB color-space fixture correction (`render 2.537s`, exit 0).
+- [x] The test verifies distinct color-image object references and one shared soft-mask reference across pages.
+- [ ] Interpolation digest and multi-page interpolation tests remain pending; no pass is inferred.
+- **Next:** `go test ./render -run '^(TestPDFImageRenderingDigestSeparatesInterpolationModes|TestPDFVectorPagesKeepInterpolationVariantsInSeparateImageObjects)$' -count=1 -timeout=60s`.
