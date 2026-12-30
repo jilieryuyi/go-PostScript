@@ -6,16 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b94d4f78a..c08ac1503  main       -> origin/main
-Updating b94d4f78a..c08ac1503
+   a82652f57..62d74e3b6  main       -> origin/main
+Updating a82652f57..62d74e3b6
 Fast-forward
- DEVELOPMENT_INCREMENT_5656.md             | 2 +-
- render/devicen_image_local_lowbit_test.go | 2 +-
- 2 files changed, 2 insertions(+), 2 deletions(-)
+ DEVELOPMENT_INCREMENT_5656.md | 9 ++-------
+ 1 file changed, 2 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends|TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.326s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.194s
 
 ===== exit 0 =====
