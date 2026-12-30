@@ -9937,7 +9937,7 @@ func TestImageDictionaryRejectsInaccessibleDeviceNTintTransform(t *testing.T) {
 	context, err := NewExecutionContext(64, 16, 4096)
 	if err != nil { t.Fatal(err) }
 	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-	"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
+	source := "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
 		"/tint { exch pop 0 exch 0 } def /restrictedTint /tint load noaccess def " +
 		"/imageCS 4 array def imageCS 0 /DeviceN put imageCS 1 [/Orange /Blue] put " +
 		"imageCS 2 /DeviceRGB put imageCS 3 /restrictedTint load put " +
