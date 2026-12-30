@@ -9,14 +9,20 @@
 
 ## Latest log review
 
-The latest root `debug.log` still does not contain the Increment 5656 focused test command. It records successful reruns of Increment 5657 (`2.194s`) and 5658 (`0.185s`), both exit 0. Increment 5656 therefore remains locally unverified.
+The latest root `debug.log` does not contain the Increment 5656 focused test command. Instead, both recorded render test commands failed at package compilation because the newly added split-packed-sample test referenced `fmt.Sprint` without importing `fmt`. Added the missing import in commit `e9f8542`; the package must now be retested. Increment 5656 and the new split-chunk regression remain unverified.
 
-The 12-bit direct-string case has been added to the test matrix and needs the focused run below.
+The 12-bit direct-string case has been added to the test matrix. The split-chunk test covers 1-, 2-, 4-, 8-, and 12-bit streams, with one-byte procedure chunks.
 
 ## Focused validation
 
 ```sh
-go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends$' -count=1 -timeout=120s
+go test ./render -run '^(TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends|TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends)
+```
+
+## Next
+
+The split-chunk Procedure DataSource regression is now tracked by `TestRenderEPSImageLocalDeviceNSplitPackedSamplesAcrossBackends` in `render/devicen_image_local_lowbit_stream_test.go`; validate it together with the direct-string regression using the focused command above.
+ -count=1 -timeout=120s
 ```
 
 ## Next
