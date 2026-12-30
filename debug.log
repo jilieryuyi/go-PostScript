@@ -5,11 +5,19 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   6e46e3f1d..f316119cd  main       -> origin/main
+Updating 6e46e3f1d..f316119cd
+Fast-forward
+ DEVELOPMENT_LOG.md              | 4 ++++
+ DEVELOPMENT_PLAN.md             | 8 ++++++++
+ DEVELOPMENT_STATUS.md           | 5 +++++
+ render/pdf_font_sharing_test.go | 1 -
+ 4 files changed, 17 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.497s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode|TestPDFVectorPageAliasesShareEquivalentFontResource|TestPDFVectorPageAliasesMergeDistinctUnicodeMappings|TestPDFVectorPageAliasesRejectConflictingUnicodeMappings|TestPDFVectorPageAliasesKeepDistinctCustomEncodings)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.462s
 
 ===== exit 0 =====
