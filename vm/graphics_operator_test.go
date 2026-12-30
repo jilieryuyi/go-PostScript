@@ -9330,12 +9330,15 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 	tests := []struct {
 		name string
 		entry string
+		dataSource string
 		want error
 	}{
 		{name: "decode is not an array", entry: "/Decode 1", want: ErrTypeCheck},
 		{name: "decode has wrong component count", entry: "/Decode [0 1 0]", want: ErrRangeCheck},
 		{name: "decode contains a non-number", entry: "/Decode [0 1 /bad 1]", want: ErrTypeCheck},
 		{name: "interpolate is not a boolean", entry: "/Interpolate 1", want: ErrTypeCheck},
+		{name: "data source is not a string or procedure", dataSource: "42", want: ErrTypeCheck},
+		{name: "data source string is too short", dataSource: "<40>", want: ErrRangeCheck},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -9346,7 +9349,9 @@ func TestImageDictionaryValidatesDecodeAndInterpolate(t *testing.T) {
 			ctx, err := NewExecutionContext(64, 16, 4096)
 			if err != nil { t.Fatal(err) }
 			if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
-			source := validPrefix + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource <40c0> put " + "dup " + test.entry + " put image"
+			sourceData := test.dataSource
+			if sourceData == "" { sourceData = "<40c0>" }
+			source := validPrefix + "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put dup /ColorSpace [/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] put dup /DataSource " + sourceData + " put " + "dup " + test.entry + " put image"
 			parsed, err := parser.ParseSource([]byte(source))
 			if err != nil { t.Fatal(err) }
 			program, err := object.Convert(parsed)
