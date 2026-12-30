@@ -134,6 +134,52 @@ func TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts(t *testin
 	}
 }
 
+// TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode verifies
+// that an absent ToUnicode stream is not treated as equivalent to a present
+// stream when the BaseFont and Encoding are otherwise identical.
+func TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode(t *testing.T) {
+	cmap := pdfToUnicodeCMapSequences(map[byte][]rune{0x41: {'A'}})
+	pages := []pdfVectorPage{
+		{
+			content: []byte("BT /F1 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F1": {BaseFont: "Helvetica"},
+			},
+		},
+		{
+			content: []byte("BT /F2 12 Tf <41> Tj ET"),
+			fonts: map[string]pdfFontResource{
+				"F2": {
+					BaseFont: "Helvetica",
+					ToUnicode: cmap,
+				},
+			},
+		},
+	}
+
+	pdf, err := buildVectorPagesPDF(pages, 100, 100)
+	if err != nil {
+		t.Fatalf("build PDF with and without ToUnicode: %v", err)
+	}
+	fontReferences := regexp.MustCompile(`/(?:F1|F2) ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(fontReferences) != len(pages) {
+		t.Fatalf("page-local font references = %d; want %d", len(fontReferences), len(pages))
+	}
+	if bytes.Equal(fontReferences[0][1], fontReferences[1][1]) {
+		t.Fatalf("font without ToUnicode unexpectedly shares font object %s with mapped font", fontReferences[0][1])
+	}
+	toUnicodeReferences := regexp.MustCompile(`/ToUnicode ([0-9]+) 0 R`).FindAllSubmatch(pdf, -1)
+	if len(toUnicodeReferences) != 1 {
+		t.Fatalf("ToUnicode references = %d; want exactly one mapped-font reference", len(toUnicodeReferences))
+	}
+	if count := bytes.Count(pdf, cmap); count != 1 {
+		t.Fatalf("serialized ToUnicode CMap payload count = %d; want 1", count)
+	}
+	if !bytes.Contains(pdf, []byte("<41> <0041>")) {
+		t.Fatal("mapped font ToUnicode CMap is missing its A mapping")
+	}
+}
+
 // TestPDFVectorPagesMergeScalarAndSequenceUnicodeMappings verifies that
 // scalar mappings collected on one page are retained when another page adds
 // multi-rune mappings to the same serialized font resource.
