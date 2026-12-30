@@ -1,9 +1,18 @@
+## Increment 5611 — reject short 12-bit planar string sources
+
+- [x] Add red-, green-, and blue-short direct-string cases for 12-bit ImageType 1 DeviceRGB data.
+- [x] Keep the other two component sources procedure-backed with complete packed payloads to isolate each direct string's length validation.
+- [x] Require PNG, JPEG, SVG, and PDF rendering to reject each undersized direct component string with the expected range-check message.
+- [ ] Run the focused 12-bit short-string regression on this exact `main` revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitRejectsEachShortStringComponentAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5610 — 12-bit planar scanline padding bits
 
 - [x] Add an odd-width 3×2 ImageType 1 DeviceRGB fixture whose 12-bit scanlines contain four unused low-order bits per component row.
 - [x] Set all unused padding bits to one in every red, green, and blue scanline without changing the encoded samples.
 - [x] Assert decoded PNG/SVG pixels, JPEG RGB averages, and exact PDF DeviceRGB samples.
-- [ ] Run the focused padding-bit regression on this exact `main` revision.
+- [ ] Run the focused padding-bit regression on this exact `main` revision. The latest root debug.log instead ran Increment 5609's trailing-string test; that pass does not validate this increment.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
