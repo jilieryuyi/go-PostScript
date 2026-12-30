@@ -1,3 +1,11 @@
+## Increment 5538 — resolve duplicate regression and cover cross-page mutation
+
+- [x] Read the latest root `debug.log`: compilation failed before test execution because `TestBuildVectorPagesPDFDoesNotMutateCallerFontResources` already existed in `render/render_test.go`; the newly added duplicate in `render/pdf_font_sharing_test.go` caused the redeclaration.
+- [x] Confirm the existing regression is more comprehensive: it checks repeated and concurrent serialization, byte-slice/map/slice backing storage, and caller page immutability.
+- [x] Remove the duplicate test and extend the existing regression with a second page that contributes a disjoint mapping to the same Helvetica encoding. Snapshot every page so the cross-page merge mutation is directly covered.
+- [ ] Run the focused caller-resource immutability regression; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestBuildVectorPagesPDFDoesNotMutateCallerFontResources$' -count=1 -timeout=60s`.
+
 ## Increment 5537 — isolate PDF font-map normalization from caller resources
 
 - [x] Read the latest root `debug.log`: the pull reached `674d29f`, but it ran only Increment 5533's full-byte-domain CMap serializer test (`render` 2.347s, exit 0); Increment 5536's explicit/default StandardEncoding sequence merge test was not run.
