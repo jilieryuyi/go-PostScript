@@ -1,3 +1,12 @@
+## Increment 5610 — 12-bit planar scanline padding bits
+
+- [x] Add an odd-width 3×2 ImageType 1 DeviceRGB fixture whose 12-bit scanlines contain four unused low-order bits per component row.
+- [x] Set all unused padding bits to one in every red, green, and blue scanline without changing the encoded samples.
+- [x] Assert decoded PNG/SVG pixels, JPEG RGB averages, and exact PDF DeviceRGB samples.
+- [ ] Run the focused padding-bit regression on this exact `main` revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5609 — independently padded 12-bit planar string sources
 
 - [x] Add a 3×2 ImageType 1 DeviceRGB fixture using 12-bit byte-aligned planar string data.
