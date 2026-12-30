@@ -1,11 +1,10 @@
-## 2026-12-31 — Increment 5661 verified; Increment 5662 added
+## 2026-12-31 — Increment 5662 verified
 
-- Reviewed the latest root `debug.log`: `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s` passed (`render 2.376s`, exit 0) on the checkout pulled through `98c8545cc`.
-- This verifies the expanded 1-, 2-, 4-, 8-, and 12-bit DeviceN row-boundary EOF matrix across PNG, JPEG, SVG, and PDF.
-- Source review found an inconsistency in ImageType 1 DeviceN decoding: out-of-range Decode results were rejected, while DeviceGray/RGB/CMYK paths clip decoded components to the legal component range.
-- Increment 5662 updates DeviceN image decoding to reject non-finite results but clip finite tint values to [0,1] before TintTransform evaluation. Added a cross-backend regression using Decode [-1,2] and checking the resulting black/green samples.
-- **Status:** implementation and regression committed; focused local validation pending.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends$' -count=1 -timeout=120s`.
+- Reviewed the latest root `debug.log`: `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed (`render 2.161s`, exit 0) after the checkout fast-forwarded to `20b227728`.
+- This verifies finite out-of-range DeviceN image Decode tint values are clipped to [0,1] before TintTransform evaluation, with PNG, JPEG, SVG embedded PNG, and PDF output assertions.
+- Increment 5662 implementation and regression are **VERIFIED**.
+- Adjacent-path review identified a follow-up numerical edge case to investigate: finite Decode endpoints with opposite extreme magnitudes can overflow in `high-low` before clipping in the non-DeviceN sample path.
+- **Next:** add a stable Decode interpolation helper and focused regression only after confirming the intended endpoint behavior.
 
 ---
 
