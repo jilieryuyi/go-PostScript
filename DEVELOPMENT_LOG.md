@@ -21792,3 +21792,7 @@ The supplied root `debug.log` shows the Increment 5568 test command failed at co
 The supplied root `debug.log` shows the renamed empty-sequence-map test compiled but failed because its expected codespace byte string contained literal backslash-`n` sequences rather than newline characters. Inspection found the same over-escaping in the expected CMap suffix. Corrected both Go string literals to match the serializer's multiline output; production code is unchanged. Committed as `37885999edf208619920c17544e8c75e22addc64`. The focused empty-map and full-domain tests remain pending execution.
 
 **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+
+## 2026-12-30 — Increment 5581
+
+Added a render-level EPS integration regression for an ImageType 1 image that explicitly declares a DeviceN color space and uses a direct packed 12-bit string DataSource. The test verifies the normalized/quantized green component across PNG and embedded SVG PNG, tolerates JPEG loss, and inspects the exact PDF RGB image stream. This is test-only coverage; no production code changed. The focused local render test is pending.
