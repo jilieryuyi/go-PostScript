@@ -2317,12 +2317,25 @@ const separationTintProcedureStackLimit = 32
 func imageTintTransformProcedure(value psobject.Object, family string) (psobject.Object, error) {
 	switch value.Kind {
 	case psobject.ProcedureKind:
-		if value.Children == nil {
-			return psobject.Object{}, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image /%s TintTransform must be a procedure", family))
-		}
 		if procedureAccess(value) == psobject.NoAccess {
 			return psobject.Object{}, postScriptLanguageError(ErrInvalidAccess, fmt.Sprintf("image /%s TintTransform is not executable", family))
 		}
+		if value.Children != nil {
+			return value, nil
+		}
+		// Runtime dictionary values may retain procedure identity/access
+		// separately while storing their executable body in an Array payload.
+		// Materialize a detached instruction snapshot for the bounded evaluator.
+		array, ok := value.Value.(*psobject.Array)
+		if !ok || array == nil {
+			return psobject.Object{}, postScriptLanguageError(ErrTypeCheck, fmt.Sprintf("image /%s TintTransform must be a procedure", family))
+		}
+		instructions, err := array.ExecutableValues()
+		if err != nil {
+			return psobject.Object{}, postScriptLanguageError(ErrInvalidAccess, err.Error())
+		}
+		value.Value = nil
+		value.Children = instructions
 		return value, nil
 	case psobject.ArrayKind:
 		array, ok := value.Value.(*psobject.Array)
