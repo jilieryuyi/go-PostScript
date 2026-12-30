@@ -1,3 +1,12 @@
+## 2026-12-30 — Increment 5514 verify compressed PDF text content correctly
+
+- [x] Read the supplied root `debug.log`: the supplementary/ligature ToUnicode assertions passed, but a raw search of the complete PDF failed to find page text because page content streams are Flate-compressed.
+- [x] Keep the end-to-end RenderPDF assertions for the serialized supplementary and ligature CMap destinations.
+- [x] Move the original-byte assertion to the page-content generation boundary, before PDF stream compression, and explicitly verify the original custom Encoding codes remain `<4142> Tj`.
+- [ ] Run the focused regression locally; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestRenderPDFEncodesSupplementaryAndLigatureGlyphNamesInToUnicode$' -count=1 -timeout=60s`.
+- **Next:** continue with extraction semantics for multi-rune mappings and cross-page resource sharing.
+
 ## 2026-12-30 — Increment 5513 PDF supplementary and ligature ToUnicode integration
 
 - [x] Add a real PostScript-to-PDF regression using a custom Encoding with a supplementary-plane `uniD83DDE00` glyph and an underscore ligature `f_i`.

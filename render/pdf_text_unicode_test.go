@@ -429,8 +429,29 @@ CustomFont 12 scalefont setfont
 			t.Errorf("PDF ToUnicode CMap is missing glyph-name mapping %q", mapping)
 		}
 	}
-	if !bytes.Contains(pdf, []byte("<4142> Tj")) {
-		t.Error("PDF output is missing the original encoded PostScript text bytes")
+	// Page content streams are Flate-compressed in the serialized PDF. Check
+	// the generated content before compression to verify that text-show keeps
+	// the original one-byte Encoding codes rather than UTF-8 glyph-name values.
+	var encoding [256]string
+	for code := 0; code < len(encoding); code++ {
+		encoding[code], _ = graphics.StandardEncodingGlyphName(byte(code))
+	}
+	encoding[65], encoding[66] = "uniD83DDE00", "f_i"
+	textOperation := graphics.TextOperation{
+		Text: "AB", FontName: "Helvetica", Encoding: encoding, EncodingSet: true,
+		Origin: graphics.Point{X: 5, Y: 30},
+		Matrix: graphics.Matrix{A: 1, D: 1},
+		Color: color.RGBA{A: 255},
+	}
+	bounds := document.Box{LLX: 0, LLY: 0, URX: 100, URY: 50}
+	content, _, _, contentErr := pdfContentOrderedWithImagesForPageAtScale(
+		[]paintEvent{{sequence: 1, text: &textOperation}}, 1, 1, bounds, bounds,
+	)
+	if contentErr != nil {
+		t.Fatalf("build PDF text content for original Encoding bytes: %v", contentErr)
+	}
+	if !bytes.Contains(content, []byte("<4142> Tj")) {
+		t.Errorf("PDF page content = %q; want original Encoding bytes <4142> Tj", content)
 	}
 	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 1 {
 		t.Errorf("serialized font object count = %d; want 1", count)
