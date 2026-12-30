@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8e059ef2a..36897bb07  main       -> origin/main
-Updating 8e059ef2a..36897bb07
+   2454b748f..76555ef7d  main       -> origin/main
+Updating 2454b748f..76555ef7d
 Fast-forward
- DEVELOPMENT_LOG.md              | 11 ++++++++++-
- DEVELOPMENT_PLAN.md             | 11 ++++++++++-
- DEVELOPMENT_STATUS.md           | 11 ++++++++++-
- render/pdf_text_unicode_test.go |  6 ------
- 4 files changed, 30 insertions(+), 9 deletions(-)
+ DEVELOPMENT_LOG.md              | 12 ++++++++++--
+ DEVELOPMENT_PLAN.md             | 12 ++++++++++--
+ DEVELOPMENT_STATUS.md           | 12 ++++++++++--
+ render/pdf_text_unicode_test.go |  5 +++++
+ 4 files changed, 35 insertions(+), 6 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages|TestRenderPDFKeepsCustomAndDefaultEncodingSeparateAcrossPostScriptPages)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.207s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFKeepsDistinctCustomEncodingsAcrossPostScriptPages$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.600s
 
 ===== exit 0 =====
