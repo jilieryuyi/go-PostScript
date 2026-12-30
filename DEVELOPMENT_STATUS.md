@@ -1,3 +1,12 @@
+## 2026-12-30 — cross-backend planar 12-bit EOF before the first complete row
+
+- [x] Confirm root `debug.log` records the VM regression passing for red-, green-, and blue-shortest planes (vm 1.602s, exit 0).
+- [x] Add `TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends` with three independent shortest-plane scenarios.
+- [x] Each shortest procedure returns one byte, less than the three-byte 12-bit scanline, then EOF; the other planes provide complete data.
+- [x] Assert PNG/SVG fully transparent pixels, JPEG white compositing, PDF RGB all-zero samples, and PDF soft-mask all-zero samples.
+- [ ] New render integration regression awaits local execution; no pass is claimed.
+- **Focused command:** `go test ./render -run '^TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — planar 12-bit EOF before the first complete row
 
 - [x] Read root `debug.log`: local checkout advanced from `f7525f49` to `6f2b6f51`; the VM and render each-component uneven-chunk partial-row regressions both passed (vm 1.511s, render 0.119s, exit 0).
