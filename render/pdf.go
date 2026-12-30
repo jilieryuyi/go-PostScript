@@ -6619,6 +6619,18 @@ func buildVectorPagesPDFWithOutputLimitContext(ctx context.Context, inputPages [
 	// would add O(total image references) allocation without improving safety.
 	pages := make([]pdfVectorPage, len(inputPages))
 	copy(pages, inputPages)
+	// Font maps are updated with merged ToUnicode mappings below. Clone each
+	// page's map before that normalization so building a PDF never mutates
+	// caller-owned font resources through the shallow page-record copy.
+	for pageIndex := range pages {
+		if len(inputPages[pageIndex].fonts) == 0 {
+			continue
+		}
+		pages[pageIndex].fonts = make(map[string]pdfFontResource, len(inputPages[pageIndex].fonts))
+		for name, font := range inputPages[pageIndex].fonts {
+			pages[pageIndex].fonts[name] = font
+		}
+	}
 	imageResourceCount, fontReferenceCount := 0, 0
 	maxInt := int(^uint(0) >> 1)
 	for pageIndex := range pages {
