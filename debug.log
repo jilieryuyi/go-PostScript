@@ -6,18 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   41b6991d5..1fe312992  main       -> origin/main
-Updating 41b6991d5..1fe312992
+   94134b4b0..db70b2a61  main       -> origin/main
+Updating 94134b4b0..db70b2a61
 Fast-forward
  DEVELOPMENT_LOG.md              |  7 +++++++
  DEVELOPMENT_PLAN.md             |  8 ++++++++
  DEVELOPMENT_STATUS.md           |  8 ++++++++
- render/pdf_font_sharing_test.go | 10 +++++++++-
- 4 files changed, 32 insertions(+), 1 deletion(-)
+ render/pdf_font_sharing_test.go | 22 ++++++++++++++++++++++
+ 4 files changed, 45 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFToUnicodeCMapSerializesTheFullByteDomain$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.292s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFToUnicodeCMapHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s =====
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\render_test.go:12687:6: TestPDFToUnicodeCMapHandlesEmptyMappings redeclared in this block
+	render\pdf_font_sharing_test.go:1293:6: other declaration of TestPDFToUnicodeCMapHandlesEmptyMappings
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
