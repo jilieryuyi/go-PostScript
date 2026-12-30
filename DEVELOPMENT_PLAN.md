@@ -1,3 +1,11 @@
+## 2026-12-30 — Increment 5479 recheck of the newly committed debug log
+
+- Re-read the only root-level `debug*.log`, `debug.log`, now committed at main HEAD `0476fc6b6420085f4b659a79da051847080248c4` (commit message: `debug test`).
+- The log's `git pull` advanced the test checkout from `0ff1d7f87` to `321c4cb57`, then reran only `TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths` and the four earlier DeviceN 12-bit/CMYK regressions. All logged commands exited 0.
+- The four pending mixed-/None and PDF soft-mask tests are still absent from the log. The low-bit test did pass, but this does not validate the separate 8-bit cross-backend fixture, PDF XObject graph, or cross-page mask-sharing tests.
+- No production or test-source change is justified by this log; the outstanding command remains:
+  `go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s`.
+
 ## 2026-12-30 — Increment 5478 audit of the latest supplied test log
 
 - Inspected the repository-root `debug.log` at main HEAD `0ff1d7f8760751b7c45eded3cc0f3daeaed8fd17`; it is the only root-level `debug*.log` file.
