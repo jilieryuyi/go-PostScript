@@ -8942,6 +8942,50 @@ func TestDrawImageInterpolationPreservesNestedClipSnapshotsAcrossRestore(t *test
 	}
 }
 
+func TestInterpolatedImageOperationSnapshotsAreFullyDetached(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	if err := state.MoveTo(0, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(3, 0); err != nil { t.Fatal(err) }
+	if err := state.LineTo(3, 1); err != nil { t.Fatal(err) }
+	if err := state.LineTo(0, 1); err != nil { t.Fatal(err) }
+	if err := state.ClosePath(); err != nil { t.Fatal(err) }
+	if err := state.Clip(); err != nil { t.Fatal(err) }
+	state.NewPath()
+
+	matrix := Matrix{A: 0.5, D: 1, TX: 0.25}
+	if err := state.DrawImageWithDecodeAndInterpolation(2, 1, 8, matrix, []byte{0x20, 0xe0}, nil, true); err != nil {
+		t.Fatal(err)
+	}
+	first := state.ImageOperations()
+	if len(first) != 1 || first[0].Pixels == nil { t.Fatalf("image operations = %#v; want one pixel-backed operation", first) }
+	if !first[0].Interpolate { t.Fatal("recorded image lost Interpolate=true") }
+	if len(first[0].ClipPaths) != 1 { t.Fatalf("recorded clip count = %d, want 1", len(first[0].ClipPaths)) }
+
+	first[0].Pixels.Pix[0] ^= 0xff
+	first[0].Matrix = Matrix{A: 99, D: 99}
+	first[0].Interpolate = false
+	first[0].ClipPaths[0].Rule = ClipEvenOdd
+	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 88, Y: 89}
+
+	second := state.ImageOperations()
+	if len(second) != 1 || second[0].Pixels == nil { t.Fatalf("second image operations = %#v; want one pixel-backed operation", second) }
+	if got := second[0].Pixels.Pix[0]; got == first[0].Pixels.Pix[0] {
+		t.Fatalf("stored image pixels were modified through returned snapshot: got first byte %#02x", got)
+	}
+	if second[0].Matrix != matrix { t.Fatalf("stored image matrix = %+v, want %+v", second[0].Matrix, matrix) }
+	if !second[0].Interpolate { t.Fatal("stored Interpolate flag changed through returned snapshot") }
+	if len(second[0].ClipPaths) != 1 || second[0].ClipPaths[0].Rule != ClipNonZero {
+		t.Fatalf("stored clip snapshot changed through returned snapshot: %#v", second[0].ClipPaths)
+	}
+	if got, want := second[0].ClipPaths[0].Path[0].Points[0], (Point{X: 0, Y: 0}); got != want {
+		t.Fatalf("stored clip point = %+v, want %+v", got, want)
+	}
+}
+
 func TestInterpolateImageSampleClampsEdgesAndBlendsBothAxes(t *testing.T) {
 	pixels := image.NewRGBA(image.Rect(0, 0, 2, 2))
 	pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
