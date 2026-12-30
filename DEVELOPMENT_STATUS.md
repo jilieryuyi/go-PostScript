@@ -1,3 +1,14 @@
+## Increment 5583 — explicit DeviceN image descriptor validation
+
+- [x] Added a 256-instruction TintTransform bound for explicit ImageType 1 DeviceN descriptors.
+- [x] Added VM negative cases for mismatched colorant order, alternate space, TintTransform program, unsupported operators, and oversized procedures.
+- [ ] Focused VM negative tests pending; latest debug.log ran the cross-backend render regression, not this VM test.
+
+## Increment 5582 — explicit ImageType 1 color-space arrays
+
+- [x] Added one-name device color-space arrays and matching full DeviceN descriptors.
+- [x] Cross-backend EPS regression passed in latest debug.log (`render` 3.382s, exit 0).
+
 ## Increment 5582 — explicit ImageType 1 color-space arrays
 
 - [x] Fixed ImageType 1 dictionary parsing to accept explicit one-name device color-space arrays and full DeviceN descriptors matching the active DeviceN color space.
