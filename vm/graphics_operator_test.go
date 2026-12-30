@@ -3402,6 +3402,61 @@ func TestImageDictionaryUsesActiveDeviceNColorSpace(t *testing.T) {
 	})}
 }
 
+func TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace(t *testing.T) {
+	tests := []struct {
+		name string
+		colorSpace string
+		want error
+	}{
+		{
+			name: "duplicate colorant names",
+			colorSpace: "[/DeviceN [/Orange /Orange] /DeviceRGB { exch pop 0 exch 0 }]",
+			want: ErrRangeCheck,
+		},
+		{
+			name: "unsupported alternate color space",
+			colorSpace: "[/DeviceN [/Orange /Blue] /DeviceLab { exch pop 0 exch 0 }]",
+			want: ErrRangeCheck,
+		},
+		{
+			name: "unsupported TintTransform operator",
+			colorSpace: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop sin exch 0 }]",
+			want: ErrRangeCheck,
+		},
+		{
+			name: "non-procedure TintTransform",
+			colorSpace: "[/DeviceN [/Orange /Blue] /DeviceRGB 1]",
+			want: ErrTypeCheck,
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := graphics.NewState(surface)
+			if err != nil { t.Fatal(err) }
+			context, err := NewExecutionContext(64, 16, 4096)
+			if err != nil { t.Fatal(err) }
+			if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+			source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+				"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /ColorSpace " + test.colorSpace + " put dup /DataSource <40c0> put image"
+			parsed, err := parser.ParseSource([]byte(source))
+			if err != nil { t.Fatal(err) }
+			program, err := object.Convert(parsed)
+			if err != nil { t.Fatal(err) }
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+			if err != nil { t.Fatal(err) }
+			if err := interpreter.Execute(program); !errors.Is(err, test.want) {
+				t.Fatalf("Execute() error = %v; want %v", err, test.want)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("image operations = %d; want 0 for invalid explicit DeviceN descriptor", got)
+			}
+		})
+	}
+}
+
 func TestImageOperatorSupportsTwelveBitSamples(t *testing.T) {
 	tests := []struct {
 		name, source string
