@@ -167,6 +167,65 @@ func TestRenderPDFKeepsToUnicodeResourcesDistinctAcrossPostScriptFonts(t *testin
 	}
 }
 
+
+// TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages verifies
+// that a nonstandard Encoding vector remains part of font identity while its
+// page-local glyph mappings are accumulated into one document-wide CMap.
+func TestRenderPDFSharesCustomEncodingToUnicodeAcrossPostScriptPages(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 2
+%%BoundingBox: 0 0 100 50
+/MyEncoding StandardEncoding 256 array copy def
+MyEncoding 65 /B put
+MyEncoding 66 /C put
+/MyFont /Helvetica findfont dup length dict begin
+{1 index /FID ne {def} {pop pop} ifelse} forall
+/Encoding MyEncoding def
+currentdict end
+/MyFont exch definefont pop
+/MyFont findfont 12 scalefont setfont
+5 30 moveto (A) show
+showpage
+5 30 moveto (B) show
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDF(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPDF custom-encoding PostScript text: %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("PDF page count = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	for _, mapping := range [][]byte{
+		[]byte("<41> <0042>"),
+		[]byte("<42> <0043>"),
+	} {
+		if !bytes.Contains(pdf, mapping) {
+			t.Errorf("PDF custom-encoding ToUnicode CMap is missing mapping %q", mapping)
+		}
+	}
+	for _, text := range [][]byte{
+		[]byte("<41> Tj"),
+		[]byte("<42> Tj"),
+	} {
+		if !bytes.Contains(pdf, text) {
+			t.Errorf("PDF output is missing custom-encoding text operation %q", text)
+		}
+	}
+	if !bytes.Contains(pdf, []byte("/Differences")) {
+		t.Error("PDF font dictionary is missing the custom Encoding Differences array")
+	}
+	if count := bytes.Count(pdf, []byte("/Type /Font")); count != 1 {
+		t.Errorf("serialized font object count = %d; want one shared custom-encoding font", count)
+	}
+	if count := bytes.Count(pdf, []byte("begincmap")); count != 1 {
+		t.Errorf("serialized ToUnicode CMap count = %d; want one shared custom-encoding CMap", count)
+	}
+}
+
 // TestRenderPDFSharesToUnicodeFontAcrossPostScriptPages verifies that the
 // same PostScript font used on separate pages is serialized as one reusable
 // PDF font resource with one ToUnicode CMap and intact page text.
