@@ -1,3 +1,12 @@
+## Increment 5553 — distinguish absent and present ToUnicode resources
+
+- [x] Read root `debug.log`: the latest run passed the three sequence-only regressions (`render` 2.220s, exit 0), but its pull stopped at `0f662733`; it did not include either newer font-sharing regression.
+- [x] Review the font-sharing tests and serializer key: BaseFont/Encoding identity and ToUnicode digest are both part of the share key.
+- [x] Add a two-page boundary regression with identical Helvetica/default Encoding resources where one font has no ToUnicode stream and the other has a valid A mapping.
+- [x] Assert distinct page font objects, exactly one ToUnicode reference and stream, and preservation of the mapped A entry.
+- [ ] Run this test with the two prior font-sharing regressions and the three sequence-only tests; no pass is claimed for Increment 5553.
+- **Next focused command:** `go test ./render -run '^(TestPDFVectorPagesMergeIdenticalSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSinglePageSequenceOnlyUnicodeMappings|TestPDFVectorPagesNormalizeSequenceOnlyUnicodeMappings|TestPDFVectorPagesKeepDistinctEncodingsButShareToUnicode|TestPDFVectorPagesKeepDistinctToUnicodeMappingsForEquivalentFonts|TestPDFVectorPagesDoNotShareFontsWhenOnlyOneHasToUnicode)$' -count=1 -timeout=60s`.
+
 ## Increment 5552 — keep equivalent fonts distinct when ToUnicode payloads differ
 
 - [x] Read the updated root `debug.log`: the three sequence-only caller-immutability regressions passed (`render` 2.469s, exit 0); the log's command did not include Increment 5551's corrected Encoding/CMap test.
