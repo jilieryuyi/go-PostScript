@@ -743,16 +743,16 @@ func TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages(t *testing.T) {
 	const width, height = 2, 3
 	drawImage := func(x int, rows []string, partial string) string {
 		var source strings.Builder
-		fmt.Fprintf(&source, "gsave %d 0 translate\\n", x)
+		fmt.Fprintf(&source, "gsave %d 0 translate\n", x)
 		source.WriteString("/chunks [")
 		for _, row := range rows {
 			source.WriteString("<" + row + "> ")
 		}
-		source.WriteString("<" + partial + ">] def\\n/n 0 def\\n")
-		source.WriteString("8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 3 put ")
-		source.WriteString("dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 3] put ")
+		source.WriteString("<" + partial + ">] def\n/n 0 def\n")
+		fmt.Fprintf(&source, "8 dict dup /ImageType 1 put dup /Width %d put dup /Height %d put ", width, height)
+		fmt.Fprintf(&source, "dup /BitsPerComponent 8 put dup /ImageMatrix [%d 0 0 -%d 0 %d] put ", width, height, height)
 		source.WriteString("dup /Decode [0 1 0 1] put ")
-		source.WriteString("dup /DataSource { n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse } put image\\ngrestore\\n")
+		source.WriteString("dup /DataSource { n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse } put image\ngrestore\n")
 		return source.String()
 	}
 	// The first two images have different RGB samples but identical alpha:
