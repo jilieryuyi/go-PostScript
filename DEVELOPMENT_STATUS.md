@@ -1798,3 +1798,11 @@
 - [x] Updated both readers to skip the free xref entry. This is test-only; production PDF serialization is unchanged.
 - [ ] Re-run the four focused DeviceN `/None` tests; do not mark soft-mask coverage passing until the updated log confirms it.
 - **Next focused command:** go test ./render -run '^(TestRenderEPSDeviceNNonePackedDecodeTruncationAcrossBackends|TestRenderEPSDeviceNNonePackedDecodeTruncationAtLowBitDepths|TestRenderEPSDeviceNNonePDFImageSoftMaskObjectGraph|TestRenderEPSDeviceNPDFImageSoftMaskSharingAcrossPages)$' -count=1 -timeout=60s.
+
+
+## 2026-12-30 — Increment 5483 PDF image-plane sharing coverage
+
+- [x] Latest root `debug.log` confirms all four Increment 5482 DeviceN `/None` packed-truncation and PDF soft-mask tests passed (`render 2.465s`, exit 0).
+- [x] Added a regression for independent RGB/alpha plane canonicalization across pages, including geometry-sensitive identity.
+- [ ] The new PDF image-plane sharing regression is committed but not locally verified; no pass is claimed.
+- **Next focused command:** `go test ./render -run '^TestPDFPageImageSampleSetSharesColorPlanesAcrossDistinctAlphaMasks$' -count=1 -timeout=60s`.
