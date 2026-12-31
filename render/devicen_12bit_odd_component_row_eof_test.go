@@ -128,7 +128,7 @@ dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /Decode [0 1 0 1 0 1 0 1 0 1] put
 dup /DataSource samples put image
 %%EOF
-`
+`)
 	var pngOutput bytes.Buffer
 	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
 		t.Fatalf("RenderPNG complete five-colorant 12-bit DeviceN: %v", err)
