@@ -2914,6 +2914,55 @@ func TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs(t *testing.T) {
 }
 
 
+// Increment 5733 verifies an in-flight DeviceN image retains its original
+// clipping region when TintTransform changes the graphics state's clip.
+func TestDrawDeviceNImageBitsCallbackCannotChangeImageClip(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RectClip(0, 0, 1, 1); err != nil {
+		t.Fatalf("set initial image clip: %v", err)
+	}
+
+	calls := 0
+	descriptor := DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if calls == 1 {
+				if err := state.InitClip(); err != nil {
+					return nil, err
+				}
+			}
+			return []float64{tints[0], tints[1], 0}, nil
+		},
+	}
+	if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), []byte{64, 192, 128, 32}, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image while callback resets clip: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R: 64, G: 192, A: 255}); got != want {
+		t.Errorf("pixel inside captured clip = %+v; want %+v", got, want)
+	}
+	if got, want := surface.RGBA().RGBAAt(1, 0), (color.RGBA{}); got != want {
+		t.Errorf("pixel outside captured clip = %+v; want transparent %+v", got, want)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || len(operations[0].ClipPaths) != 1 {
+		t.Fatalf("image clip snapshot = %#v; want one captured clip region", operations)
+	}
+}
+
 // Increment 5731 verifies an in-flight partial DeviceN image keeps its
 // captured descriptor even when TintTransform changes the graphics state's
 // current DeviceN color space.
