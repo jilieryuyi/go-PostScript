@@ -1,3 +1,11 @@
+# Increment 5879 — enforce output budgets on real EPS PDF page-selection Reader
+
+- Extend the real `brand-parsinta.eps` PDF page-selection Reader regression with a one-byte `MaxOutputBytes` limit.
+- Preload the caller's destination writer with a sentinel prefix and require `ErrOutputTooLarge`, preservation of the prefix, and no more than one newly written byte.
+- This closes a focused gap between full-document Reader output-budget coverage and the selected-page PDF Reader API; the existing exact byte-slice/Reader parity and strict input-budget checks remain intact.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s`.
+- GitHub source editing cannot execute Go tests; do not treat this increment as locally verified until the focused command passes.
+
 ## Increment 5878 — verify shared soft masks across selected color images
 
 - **Verified:** latest root `debug.log` reports the focused regression passing (`render 0.134s`, exit 0) after correcting the red `imagemask` sample position. The test covers distinct selected RGB streams sharing one grayscale soft-mask object, exact decoded alpha/RGB samples, omitted-page resource exclusion, and Reader byte parity.
