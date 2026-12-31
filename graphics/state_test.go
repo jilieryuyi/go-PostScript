@@ -41,6 +41,41 @@ func TestRelativeMoveToStartsSubpathAndValidatesCurrentPoint(t *testing.T) {
 	}
 }
 
+func TestRelativeCurveToTransformsDisplacementsAndPreservesNativeSegment(t *testing.T) {
+	surface, err := raster.NewSurface(64, 64)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetCTM(Matrix{A: 2, D: 3, TX: 10, TY: 20}); err != nil { t.Fatal(err) }
+	if err := state.RCurveTo(1, 2, 3, 4, 5, 6); !errors.Is(err, ErrNoCurrentPoint) {
+		t.Fatalf("RCurveTo without current point = %v; want ErrNoCurrentPoint", err)
+	}
+	if len(state.Path()) != 0 { t.Fatal("RCurveTo without current point mutated path") }
+	if err := state.MoveTo(1, 2); err != nil { t.Fatal(err) }
+	if err := state.RCurveTo(2, 2, 3, 4, 5, 6); err != nil { t.Fatal(err) }
+	path := state.Path()
+	if len(path) != 1 || len(path[0].Segments) != 1 || path[0].Segments[0].Command != PathSegmentCubic {
+		t.Fatalf("RCurveTo path = %+v; want one native cubic segment", path)
+	}
+	segment := path[0].Segments[0]
+	if got, want := segment.Control1, (Point{X: 16, Y: 32}); got != want {
+		t.Fatalf("first control = %+v; want %+v", got, want)
+	}
+	if got, want := segment.Control2, (Point{X: 18, Y: 38}); got != want {
+		t.Fatalf("second control = %+v; want %+v", got, want)
+	}
+	if got, want := segment.End, (Point{X: 22, Y: 44}); got != want {
+		t.Fatalf("endpoint = %+v; want %+v", got, want)
+	}
+	before := state.Path()
+	if err := state.RCurveTo(math.NaN(), 0, 1, 1, 1, 1); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("RCurveTo non-finite displacement = %v; want ErrInvalidNumber", err)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, before) {
+		t.Fatalf("failed RCurveTo mutated path: got %+v, want %+v", got, before)
+	}
+}
+
 func TestPathStrokeAndPathConsumption(t *testing.T) {
 	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
