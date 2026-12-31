@@ -22899,7 +22899,7 @@ go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelR
 --- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends
 PNG pixels = [[transparent transparent transparent] [opaque-red transparent transparent]]```
 
-The pixel matrix localizes the observed failure to image geometry: the 3×2 test fixture declared `ImageMatrix [3 0 0 -2 0 2]`, which maps a 3×2 image extent to 9×4 user units, then clips it to the 3×2 EPS page. The fixture intended one user unit per pixel. Changed only that matrix to `[1 0 0 -1 0 2]`; no rendering implementation, packed samples, or expected pixels were changed.
+The pixel matrix localizes the observed failure to image geometry: the 3×2 test fixture declared `ImageMatrix [3 0 0 -2 0 2]`, which maps the 3×2 image extent into a 1×1 user-unit area, leaving most of the 3×2 EPS page without image samples. The fixture intended one user unit per pixel. Changed only that matrix to `[1 0 0 -1 0 2]`; no rendering implementation, packed samples, or expected pixels were changed.
 
 **Validation pending:**
 
