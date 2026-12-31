@@ -21,6 +21,19 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
 	}
 
+	pdfReferences := make(map[string]string)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".pdf") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		key := strings.ToLower(stem)
+		if previous, exists := pdfReferences[key]; exists {
+			t.Fatalf("ambiguous same-name PDF references %q and %q", previous, entry.Name())
+		}
+		pdfReferences[key] = entry.Name()
+	}
+
 	fixtures := make([]struct {
 		name, sourcePath, referencePath string
 	}, 0)
@@ -30,14 +43,12 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 		}
 		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
 		sourcePath := filepath.Join(corpusDir, entry.Name())
-		referencePath := filepath.Join(corpusDir, stem+".pdf")
-		if _, err := os.Stat(referencePath); err != nil {
-			if os.IsNotExist(err) {
-				t.Logf("no same-name PDF reference for %q; page-geometry comparison unavailable", sourcePath)
-				continue
-			}
-			t.Fatalf("stat same-name PDF reference %q: %v", referencePath, err)
+		pdfName, exists := pdfReferences[strings.ToLower(stem)]
+		if !exists {
+			t.Logf("no same-name PDF reference for %q; page-geometry comparison unavailable", sourcePath)
+			continue
 		}
+		referencePath := filepath.Join(corpusDir, pdfName)
 		fixtures = append(fixtures, struct {
 			name, sourcePath, referencePath string
 		}{name: stem, sourcePath: sourcePath, referencePath: referencePath})
