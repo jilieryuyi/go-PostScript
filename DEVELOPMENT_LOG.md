@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5673: Decode quantization coverage
+
+The latest root `debug.log` was inspected. The focused Increment 5665 test for reversed and equal-endpoint Decode intervals passed (`ok github.com/jilieryuyi/go-PostScript/graphics 3.029s`, exit 0).
+
+Added `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to compare identity and reversed Decode mappings against exact integer-rational expected values for 1-, 2-, 4-, 8-, and 12-bit packed samples. This covers endpoints, near-endpoints, and representative interior samples. No production change was made because review has not established a quantization defect.
+
+**Validation pending:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5664 verified
 
 The latest root `debug.log` contains the paired command `go test ./graphics -run '^(TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow|TestDeviceNImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow)$' -count=1 -timeout=120s`. Both tests passed with `ok github.com/jilieryuyi/go-PostScript/graphics 3.046s` and exit 0.
