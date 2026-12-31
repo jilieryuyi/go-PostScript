@@ -450,3 +450,112 @@ dup /DataSource {
 		t.Fatalf("PDF DeviceN RGB stream = %v; want %v (or reversed %v)", rgbStreams, forward, reverse)
 	}
 }
+
+
+// TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedTruncatedRowAcrossBackends
+// verifies that a one-byte-chunked partial second scanline is discarded without
+// corrupting the preceding complete three-pixel scanline.
+func TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedTruncatedRowAcrossBackends(t *testing.T) {
+	const width, height = 3, 2
+	const chunks = "<00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <0f> <ff> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00>"
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 3 2
+[/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
+ { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] setcolorspace
+/chunks [` + chunks + `] def
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [3 0 0 -2 0 2] put
+dup /Decode [0 1 0 1 0 1 0 1 0 1] put
+dup /DataSource {
+  n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
+} put image
+%%EOF
+`)
+	red := color.RGBA{R: 255, A: 255}
+	green := color.RGBA{G: 255, A: 255}
+	black := color.RGBA{A: 255}
+	completeRow := []color.RGBA{red, green, red}
+	blankRow := []color.RGBA{black, black, black}
+	assertRows := func(t *testing.T, backend string, img image.Image) {
+		t.Helper()
+		if got := img.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+			t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
+		}
+		matches := func(reverse bool) bool {
+			for y := 0; y < height; y++ {
+				want := completeRow
+				if (y == 1) != reverse {
+					want = blankRow
+				}
+				for x := 0; x < width; x++ {
+					got := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+					if got != want[x] {
+						return false
+					}
+				}
+			}
+			return true
+		}
+		if !matches(false) && !matches(true) {
+			t.Fatalf("%s pixels do not preserve the complete row and discard the partial row", backend)
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG chunked truncated multi-pixel DeviceN row: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertRows(t, "PNG", pngImage)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG chunked truncated multi-pixel DeviceN row: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG chunked truncated multi-pixel DeviceN row: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	assertRows(t, "SVG embedded PNG", embeddedPNG)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF chunked truncated multi-pixel DeviceN row: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	completeRGBRow := []byte{255, 0, 0, 0, 255, 0, 255, 0, 0}
+	blankRGBRow := make([]byte, 9)
+	forward := append(append([]byte(nil), completeRGBRow...), blankRGBRow...)
+	reverse := append(append([]byte(nil), blankRGBRow...), completeRGBRow...)
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
+		t.Fatalf("PDF DeviceN RGB stream = %v; want complete row plus discarded partial row (%v or %v)", rgbStreams, forward, reverse)
+	}
+}
