@@ -1,23 +1,32 @@
 
 ===== git checkout . =====
-Updated 0 paths from the index
+Updated 1 path from the index
 
 ===== exit 0 =====
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   3a619aae7..aeaeba5af  main       -> origin/main
-Updating 3a619aae7..aeaeba5af
+   3344ae1c8..ac83e8edc  main       -> origin/main
+Updating 3344ae1c8..ac83e8edc
 Fast-forward
- DEVELOPMENT_INCREMENT_5740.md | 22 +++++++++++++++
- DEVELOPMENT_STATUS.md         |  6 +++++
- graphics/devicen_test.go      | 62 +++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 90 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5740.md
+ DEVELOPMENT_INCREMENT_5741.md                      | 24 ++++++
+ DEVELOPMENT_PLAN.md                                |  9 +++
+ DEVELOPMENT_STATUS.md                              |  9 +++
+ render/devicen_12bit_odd_component_row_eof_test.go | 91 ++++++++++++++++++++++
+ 4 files changed, 133 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5741.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.469s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	1.794s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s =====
+# github.com/jilieryuyi/go-PostScript/render
+render\devicen_12bit_odd_component_row_eof_test.go:131:3: missing ',' before newline in argument list
+FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
+FAIL
+
+===== exit 1 =====
