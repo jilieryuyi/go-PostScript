@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5802: real-corpus SVG page geometry verified
+
+- Latest root `debug.log` ran against commit `3bf8484309fdc863f1f6d3e716c71ec56e40eeb4` and exited 0.
+- All 44 deterministic EPS samples passed generated SVG viewport width/height comparison against parsed EPS page bounds (0.01-point tolerance); PNG/JPEG/raster/PDF checks also passed.
+- Full corpus: 7,823 EPS/SVG pairs across 11 directories, with 7,816 valid SVG references and seven explicitly tracked incomplete placeholders.
+- **Increment 5802: COMPLETE / VERIFIED LOCALLY.**
+- **Increment 5801 direct viewport tests remain pending:** the log command did not include `TestSVGPageViewport`.
+- Next: `go test ./render -run '^TestSVGPageViewport' -count=1`.
+
 ## 2026-12-31 — Increment 5801: fractional SVG page geometry regression
 
 - Increment 5800's latest local debug log passed: 7,823 EPS/SVG pairs verified (7,816 valid and seven known incomplete placeholders), plus all 44 sampled EPS/PDF page-geometry cases.
