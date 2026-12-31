@@ -515,27 +515,50 @@ func scheduleObjectWithContext(context *ExecutionContext, stack *ExecutionStack,
 
 
 func pushDictionaryLiteralScopeAtDepth(stack *ExecutionStack, children []object.Object, operandDepth int) error {
-	if stack == nil { return fmt.Errorf("vm: nil execution stack") }
-	if operandDepth < 0 || len(children)%2 != 0 { return fmt.Errorf("vm: dictionary literal requires a valid operand boundary and key/value pairs") }
-	if len(children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
-	marker := &executionMarker{kind: markerDictionaryLiteral, dictionaryOperandDepth: operandDepth, dictionaryPairCount: len(children)/2}
+	if stack == nil {
+		return fmt.Errorf("vm: nil execution stack")
+	}
+	if operandDepth < 0 || len(children)%2 != 0 {
+		return fmt.Errorf("vm: dictionary literal requires a valid operand boundary and key/value pairs")
+	}
+	if len(children)+1 > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
+	marker := &executionMarker{
+		kind: markerDictionaryLiteral,
+		dictionaryOperandDepth: operandDepth,
+		dictionaryPairCount: len(children) / 2,
+	}
 	stack.values = append(stack.values, markerObject(marker))
-	for index := len(children)-1; index >= 0; index-- { stack.values = append(stack.values, children[index]) }
+	for index := len(children) - 1; index >= 0; index-- {
+		stack.values = append(stack.values, children[index])
+	}
 	return nil
 }
 
 func finishDictionaryLiteral(context *ExecutionContext, marker *executionMarker) error {
-	if context == nil || context.OperandStack == nil || marker == nil { return fmt.Errorf("vm: incomplete dictionary literal continuation") }
-	depth, count := marker.dictionaryOperandDepth, marker.dictionaryPairCount*2
-	if depth < 0 || depth > context.OperandStack.Len() || context.OperandStack.Len()-depth != count { return fmt.Errorf("vm: dictionary literal produced an unexpected operand count") }
+	if context == nil || context.OperandStack == nil || marker == nil {
+		return fmt.Errorf("vm: incomplete dictionary literal continuation")
+	}
+	depth := marker.dictionaryOperandDepth
+	count := marker.dictionaryPairCount * 2
+	if depth < 0 || depth > context.OperandStack.Len() || context.OperandStack.Len()-depth != count {
+		return fmt.Errorf("vm: dictionary literal produced an unexpected operand count")
+	}
 	dictionary, err := object.NewDictionary(marker.dictionaryPairCount)
-	if err != nil { return err }
+	if err != nil {
+		return err
+	}
 	for index := 0; index < marker.dictionaryPairCount; index++ {
 		key := context.OperandStack.values[depth+index*2]
 		value := context.OperandStack.values[depth+index*2+1]
 		key, err = normalizeRuntimeDictionaryKey(key)
-		if err != nil { return fmt.Errorf("vm: dictionary literal key %d: %w", index, err) }
-		if err := dictionary.Put(key, value); err != nil { return fmt.Errorf("vm: dictionary literal entry %d: %w", index, err) }
+		if err != nil {
+			return fmt.Errorf("vm: dictionary literal key %d: %w", index, err)
+		}
+		if err := dictionary.Put(key, value); err != nil {
+			return fmt.Errorf("vm: dictionary literal entry %d: %w", index, err)
+		}
 	}
 	context.OperandStack.values = context.OperandStack.values[:depth]
 	return context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
@@ -1453,7 +1476,16 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 			continue
 		}
 		if current.Kind == object.DictionaryKind {
-			if err := scheduleObjectWithContext(context, executionStack, current); err != nil { return err }
+			if dictionary, ok := current.Value.(*object.Dictionary); ok && dictionary != nil {
+				if err := context.OperandStack.Push(current); err != nil {
+					return err
+				}
+				operandValuesAtRecovery = append(operandValuesAtRecovery[:0:0], operandStack.values...)
+				continue
+			}
+			if err := scheduleObjectWithContext(context, executionStack, current); err != nil {
+				return err
+			}
 			continue
 		}
 		// Procedure syntax constructs an executable procedure object; it does
