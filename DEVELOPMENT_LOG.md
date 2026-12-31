@@ -23492,5 +23492,5 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added `ProgramStream.ExecuteAll` in the document package. It installs the stable source-backed CurrentFile on the supplied interpreter context, requests one top-level Program, executes it, then requests the next. The same interpreter and context are reused across the entire stream; the previous CurrentFile binding is restored when the method returns.
 - Added tests proving dictionary/operand state persists across top-level object boundaries, the VM `currentfile` operator sees a file object, and a nil stream is rejected.
 - The driver does not solve eager procedure parsing. currentfile inside procedure bodies, incremental ASCII85Decode/FlateDecode, file-backed image DataSource, and the `brand-parsinta.eps` end-to-end case remain open.
-- **Validation pending:** `go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)$' -count=1 -timeout=60s`.
+- **Validation pending:** `go test ./document -run '^TestProgramStreamExecuteAll|^TestNilProgramStreamExecuteAll' -count=1 -timeout=60s`.
 - **Status: INCREMENTAL VM EXECUTION DRIVER COMMITTED / TESTS NOT YET RUN LOCALLY.**
