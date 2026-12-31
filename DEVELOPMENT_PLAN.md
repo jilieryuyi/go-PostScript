@@ -1,3 +1,22 @@
+## 2026-12-31 — Increment 5729: snapshot caller inputs before DeviceN image callbacks — VALIDATION PENDING
+
+- [x] Read the latest root `debug.log`: Increment 5728's callback-owned tint-slice isolation regression passed (`graphics 3.068s`, exit 0).
+- [x] Inspect `DrawImageDataPartialWithDecodeAndInterpolation`: it must detach caller-owned sample bytes, Decode values, and DeviceN colorant names before executing caller-provided TintTransform code.
+- [x] Add a two-pixel regression whose first callback mutates all three original caller slices; verify the second pixel still decodes from the original image snapshot.
+- [ ] Run the new caller-input snapshot regression locally.
+- **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs$' -count=1 -timeout=120s`.
+
+---
+
+## 2026-12-31 — Increment 5728: isolate DeviceN image tint callback inputs — VERIFIED
+
+- [x] Read the latest root `debug.log`: Git fast-forwarded to Increment 5728 and the callback-mutation regression passed (`graphics 3.068s`, exit 0).
+- [x] Verify the callback receives detached tint input and cannot corrupt the next pixel's decoded samples.
+- **Status:** VERIFIED BY LOCAL TESTS.
+
+---
+
 ## 2026-12-31 — Increment 5728: isolate DeviceN image tint callback inputs — VALIDATION PENDING
 
 - [x] Read the latest root `debug.log`: Increment 5727's repeated-`None` 16-channel image regression passed (`graphics 3.110s`, exit 0).
