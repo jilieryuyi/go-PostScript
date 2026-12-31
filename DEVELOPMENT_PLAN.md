@@ -2,9 +2,18 @@
 
 - [x] Read the latest root `debug.log`: the exact-content guard rejected the XML-declaration-only legacy SVG because Windows checked it out with CRLF while the tracked canonical bytes use LF.
 - [x] Keep strict placeholder identity while normalizing only CRLF pairs to LF before comparing; the six zero-byte placeholders remain byte-exact and unexpected non-line-ending edits still fail.
-- [ ] Rerun the focused corpus/helper/PDF geometry test on this revision.
-- **Status: PLATFORM-SPECIFIC TEST BUG FIXED / LOCAL VALIDATION PENDING.** The log's 44 sampled EPS/PDF geometry cases passed; the seven-placeholder corpus check failed only on CRLF normalization. No pass is claimed for this correction.
-- **Next:** confirm all 7,823 same-name EPS/SVG pairs (7,816 valid plus seven explicitly tracked incomplete legacy placeholders) on the Windows checkout; then resume actual conversion-fidelity work.
+- [x] Rerun the focused corpus/helper/PDF geometry test on this revision. The latest root `debug.log` reports exit 0: all six focused test groups passed, all 7,823 EPS/SVG pairs were verified (7,816 valid plus seven explicitly tracked incomplete legacy placeholders), and all 44 EPS/PDF geometry samples passed across 11 directories.
+- **Status: COMPLETE / VERIFIED LOCALLY.**
+- **Next:** protect exact fractional SVG page-space geometry with focused tests, then strengthen the real corpus checks to compare generated SVG dimensions against parsed EPS page bounds.
+
+## Increment 5801 — protect fractional SVG page-space geometry
+
+- [x] Add a focused regression test proving that SVG's default vector viewport preserves fractional HiResBoundingBox dimensions and is independent of a negative/non-zero page origin.
+- [x] Add invalid-geometry cases for zero width, zero height, infinite coordinates, and NaN coordinates.
+- [ ] Run the focused SVG viewport test on the current revision.
+- **Status: REGRESSION TEST ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** after this targeted test passes, add real-corpus assertions that compare generated SVG page-space dimensions with parsed EPS page bounds (not merely positive dimensions and self-consistent viewBox values).
+
 
 ## Increment 5799 — pin exact contents of known incomplete SVG references
 
