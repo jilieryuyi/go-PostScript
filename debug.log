@@ -5,11 +5,23 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   fe5a99121..9339c535a  main       -> origin/main
+Updating fe5a99121..9339c535a
+Fast-forward
+ DEVELOPMENT_INCREMENT_5711.md | 19 +++++++++
+ graphics/devicen_test.go      | 93 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 112 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5711.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	4.601s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.394s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNResetPreservesTextVectorImageSequence$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.053s
 
 ===== exit 0 =====
