@@ -8,10 +8,13 @@ The TintTransform is checked for all five tint components and is expected to run
 
 ## Validation
 
-Pending local execution:
+Local validation passed (root `debug.log`, exit 0, `graphics 2.970s`):
 
 ```sh
-go test ./graphics -run '^(TestDrawImageDataPartialRejectsDeviceNChannelMismatch|TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants|TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding)$' -count=1 -timeout=60s
+go test ./graphics -run '^(TestDrawImageDataPartialRejectsDeviceNChannelMismatch|TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants|TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding)
+
+The latest supplied root `debug.log` still only contains the previous Gray/RGB/CMYK quantization matrix and does not execute the Increment 5686/5687 tests.
+ -count=1 -timeout=60s
 ```
 
 The latest supplied root `debug.log` still only contains the previous Gray/RGB/CMYK quantization matrix and does not execute the Increment 5686/5687 tests.
