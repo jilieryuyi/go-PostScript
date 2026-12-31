@@ -1,9 +1,12 @@
-## 2026-12-31 — Increment 5768: expand PDF geometry corpus to six filled icons
+## 2026-12-31 — Increment 5769: validate emitted PDF page content streams
 
-- Expanded `TestRenderEPSRepositoryCorpusPDFPageGeometry` from two to six same-name EPS/PDF pairs: `accessible`, `aerial-lift`, `ad-circle`, `adjustments-horizontal`, `ad`, and `adjustments`.
-- Reuses the corrected comparison: same-name reference PDFs must have a valid signature and positive MediaBox; generated PDFs must have valid signature, a page content reference, and MediaBox dimensions matching EPS page bounds within 0.01 pt.
+- Strengthened the six-fixture EPS-to-PDF test: it now resolves the generated page's `/Contents` indirect reference and asserts the referenced stream is nonempty, rather than accepting the mere presence of the token.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
 
+## 2026-12-31 — Increment 5768 verified: expand PDF geometry corpus to six filled icons
+
+- The root `debug.log` checked out `9879931` and ran the six-fixture PDF geometry test. All six fixtures passed; package result: `ok github.com/jilieryuyi/go-PostScript/render 2.493s` (exit 0).
+- This verifies PDF signatures, positive reference page dimensions, generated PDF content references, and generated page geometry against EPS bounds. It is not a visual-equivalence test.
 ## 2026-12-31 — Increment 5767 verified: EPS-to-PDF page geometry against real references
 
 - The root `debug.log` checked out `714ffb8` and ran the corrected PDF geometry test. Both `accessible` and `aerial-lift` passed; package result: `ok github.com/jilieryuyi/go-PostScript/render 2.257s` (exit 0).
