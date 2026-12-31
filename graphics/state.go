@@ -2986,11 +2986,18 @@ func withinSquaredRadius(dx, dy, radius float64) bool {
 	if !finite(distanceSquared, radiusSquared) {
 		return false
 	}
-	limit := radiusSquared
-	for i := 0; i < 32 && distanceSquared > limit; i++ {
-		limit = math.Nextafter(limit, math.Inf(1))
+	// radiusSquared is non-negative and finite, so its IEEE-754 bit pattern
+	// increases monotonically with each representable value. Advancing the
+	// boundary by 32 ULPs in one operation avoids a per-pixel loop in the
+	// rasterizer's hot path while preserving the same inclusive tolerance.
+	const maxFiniteFloatBits = uint64(0x7fefffffffffffff)
+	limitBits := math.Float64bits(radiusSquared)
+	if limitBits > maxFiniteFloatBits-32 {
+		limitBits = maxFiniteFloatBits
+	} else {
+		limitBits += 32
 	}
-	return distanceSquared <= limit
+	return distanceSquared <= math.Float64frombits(limitBits)
 }
 
 // drawSegmentAffine evaluates stroke coverage in user space and maps the
