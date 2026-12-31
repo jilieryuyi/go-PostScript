@@ -40287,3 +40287,12 @@ Local validation pending. Run only the focused real EPS integration test in the 
 
 - Added a direct unit test proving existing caller bytes are excluded from the current render's output budget, exact-limit writes succeed, and the first over-budget write is rejected without changing output.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWriterCountsOnlyCurrentRenderBytes$' -count=1 -timeout=60s`.
+
+
+### Increment 5861 — SVG partial string-write output budget
+
+- **IMPLEMENTED / LOCALLY VERIFIED:** the root debug.log records the focused combined output-budget tests passing in 2.203s. The SVG `io.StringWriter` retry path emitted all bytes in order and charged the exact output budget.
+
+### Increment 5862 — invalid underlying Writer counts
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** added negative and over-length return-count tests for generic and SVG output-budget writers. Invalid counts must never be charged to the output budget; SVG errors remain sticky.
