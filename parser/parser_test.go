@@ -50829,7 +50829,7 @@ func TestStreamStopsAtTopLevelObjectAndResumesAfterRawRead(t *testing.T) {
 }
 
 func TestStreamParsesCompositeAsOneTopLevelObject(t *testing.T) {
-	stream := NewStream(lexer.NewSource([]byte("{ /key [1 2] } /tail")), 8, nil)
+	stream := NewStream(lexer.NewSource([]byte("<< /key [1 2] >> /tail")), 8, nil)
 
 	composite, ok, err := stream.NextObject()
 	if err != nil || !ok {
