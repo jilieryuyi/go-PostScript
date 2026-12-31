@@ -6,24 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   18e858cc6..e15cb6084  main       -> origin/main
-Updating 18e858cc6..e15cb6084
+   fa41427f6..74861ec63  main       -> origin/main
+Updating fa41427f6..74861ec63
 Fast-forward
- DEVELOPMENT_INCREMENT_5878.md             | 14 ++++++++++
- DEVELOPMENT_LOG.md                        |  7 +++++
- DEVELOPMENT_PLAN.md                       |  7 +++++
- DEVELOPMENT_STATUS.md                     |  7 +++++
- render/pdf_selection_test_helpers_test.go | 43 +++++++++++++++++++++++++++----
- 5 files changed, 73 insertions(+), 5 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5878.md
+ DEVELOPMENT_INCREMENT_5878.md             | 6 +++---
+ DEVELOPMENT_LOG.md                        | 6 ++++++
+ DEVELOPMENT_PLAN.md                       | 7 +++++++
+ DEVELOPMENT_STATUS.md                     | 6 ++++++
+ render/pdf_selection_test_helpers_test.go | 4 ++--
+ 5 files changed, 24 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s =====
 --- FAIL: TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask (0.01s)
-    pdf_selection_test_helpers_test.go:1473: selected PDF RGB streams [[0 255 0 0 0 0 0 0 0 0 255 0] [255 0 0 0 0 0 0 0 0 255 0 0]] do not contain expected color plane [255 0 0 255 0 0 255 0 0 255 0 0]
+    pdf_selection_test_helpers_test.go:1473: selected PDF RGB streams [[0 255 0 0 0 0 0 0 0 0 255 0] [255 0 0 0 0 0 0 0 0 255 0 0]] do not contain expected color plane [255 0 0 0 0 0 0 255 0 0 0 0]
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.440s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.164s
 FAIL
 
 ===== exit 1 =====
