@@ -23629,3 +23629,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Require generated PDF output to contain a page MediaBox, an Image XObject, and a page-content XObject paint invocation; require the reference PDF to contain page geometry.
 - This verifies that the streamed raster payload survives both document backends as content, not merely as an empty SVG/PDF shell. It does not claim pixel-identical agreement with the reference SVG/PDF.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`. Inspect the next root `debug*.log` before marking this increment verified.
+
+
+## Increment 5845 — decode embedded SVG image resources
+
+- Strengthened the real `brand-parsinta.eps` cross-backend regression to parse SVG image elements, decode embedded PNG data URIs, verify declared dimensions against decoded pixels, and require visible image samples.
+- This checks actual SVG raster payload integrity rather than only the presence of an `<image>` tag.
+- **Validation pending:** focused `TestRenderEPSBrandParsintaInlineASCII85Image` in package `render`.

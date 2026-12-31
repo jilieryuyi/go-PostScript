@@ -42335,6 +42335,40 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 	if !bytes.Contains(svgOutput.Bytes(), []byte("viewBox=")) || !bytes.Contains(svgOutput.Bytes(), []byte("<image ")) {
 		t.Fatalf("rendered SVG is missing page geometry or its embedded image resource")
 	}
+	var renderedImageDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &renderedImageDocument); err != nil {
+		t.Fatalf("decode rendered SVG image resources: %v", err)
+	}
+	if len(renderedImageDocument.Images) == 0 {
+		t.Fatal("rendered SVG contains no decoded image elements")
+	}
+	decodedImageResources := 0
+	for index, embedded := range renderedImageDocument.Images {
+		const dataURIHeader = "data:image/png;base64,"
+		if !strings.HasPrefix(embedded.Href, dataURIHeader) {
+			t.Fatalf("rendered SVG image %d href = %q; want embedded PNG data URI", index, embedded.Href)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(embedded.Href, dataURIHeader))
+		if err != nil {
+			t.Fatalf("decode rendered SVG image %d base64 payload: %v", index, err)
+		}
+		pixels, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode rendered SVG image %d PNG payload: %v", index, err)
+		}
+		if embedded.Width <= 0 || embedded.Height <= 0 ||
+			pixels.Bounds().Dx() != embedded.Width || pixels.Bounds().Dy() != embedded.Height {
+			t.Fatalf("rendered SVG image %d dimensions = %v; element dimensions = %dx%d",
+				index, pixels.Bounds(), embedded.Width, embedded.Height)
+		}
+		if !hasVisiblePixelsInImage(pixels) {
+			t.Fatalf("rendered SVG image %d has no visible pixel samples", index)
+		}
+		decodedImageResources++
+	}
+	if decodedImageResources == 0 {
+		t.Fatal("rendered SVG contains no decodable embedded PNG resources")
+	}
 	referenceSVG, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.svg"))
 	if err != nil {
 		t.Fatalf("read brand-parsinta SVG reference: %v", err)
@@ -42371,4 +42405,21 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 	if !bytes.Contains(referencePDF, []byte("/MediaBox [")) {
 		t.Fatalf("brand-parsinta PDF reference has no page geometry")
 	}
+}
+
+
+func hasVisiblePixelsInImage(pixels image.Image) bool {
+	if pixels == nil {
+		return false
+	}
+	bounds := pixels.Bounds()
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			_, _, _, alpha := pixels.At(x, y).RGBA()
+			if alpha != 0 {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -40170,3 +40170,9 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Require generated PDF output to contain a page MediaBox, an Image XObject, and a page-content XObject paint invocation; require the reference PDF to contain page geometry.
 - This verifies that the streamed raster payload survives both document backends as content, not merely as an empty SVG/PDF shell. It does not claim pixel-identical agreement with the reference SVG/PDF.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`. Inspect the next root `debug*.log` before marking this increment verified.
+
+
+### Increment 5845 — SVG embedded image payload validation
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** generated SVG image elements are parsed and their PNG data URIs are base64-decoded and PNG-decoded; declared dimensions and visible pixel content are checked.
+- The focused real EPS test now validates the embedded raster resource itself, not only SVG structure.
