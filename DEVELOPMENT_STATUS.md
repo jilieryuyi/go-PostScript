@@ -39120,3 +39120,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added a two-pixel regression for both entry points; the first pixel's callback mutates the original colorant slice, while the second pixel must still render against the captured valid descriptor.
 - **Validation pending:** focused snapshot and descriptor regressions have not yet been run locally.
 - **Next:** go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
+
+### Increment 5670 — DeviceN setter input snapshots
+
+- Root debug.log confirms Increment 5669's complete/partial image descriptor snapshot tests passed (graphics 1.681s, exit 0).
+- SetDeviceNColorSpaceProgram now copies caller-owned Colorants and TintProgram slices before invoking TintTransform, preventing a callback that closes over those inputs from mutating the descriptor/program subsequently retained by Graphics State.
+- Added a regression that mutates both original slices during initial tint evaluation and verifies the retained colorant order, tint program instruction, and availability flag remain unchanged.
+- **Validation pending:** focused setter/image snapshot tests have not yet been run locally.
+- **Next:** go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
