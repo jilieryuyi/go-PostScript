@@ -254,6 +254,23 @@ func TestRenderEPSBrandParsintaPDFPageSelectionReaderParity(t *testing.T) {
 	if limited.Len() != 0 {
 		t.Fatalf("reader wrote %d PDF bytes before rejecting oversized input", limited.Len())
 	}
+
+	// The selected-page Reader path must enforce the output budget without
+	// damaging caller-owned bytes already present in the destination.
+	var outputLimited bytes.Buffer
+	outputLimited.WriteString("prefix")
+	prefixLen := outputLimited.Len()
+	_, err = RenderPDFPageSelectionReader(bytes.NewReader(source), &outputLimited,
+		Options{MaxInputBytes: int64(len(source)), MaxOutputBytes: 1}, "1")
+	if !errors.Is(err, ErrOutputTooLarge) {
+		t.Fatalf("reader with 1-byte output budget error = %v; want ErrOutputTooLarge", err)
+	}
+	if outputLimited.Len()-prefixLen > 1 {
+		t.Fatalf("reader wrote %d PDF bytes before enforcing 1-byte output budget", outputLimited.Len()-prefixLen)
+	}
+	if !bytes.HasPrefix(outputLimited.Bytes(), []byte("prefix")) {
+		t.Fatalf("reader changed existing writer contents: %q", outputLimited.Bytes())
+	}
 }
 
 // TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference compares the
