@@ -34724,3 +34724,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused graphics snapshot and DeviceN validation tests locally.
 - **Status:** SNAPSHOT FIX AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5670: snapshot DeviceN setter inputs
+
+- [x] Read root debug.log: Increment 5669 image-entry snapshot regression passed (graphics 1.681s, exit 0); Increment 5668 shared validation group passed again (graphics 3.060s, exit 0).
+- [x] Snapshot caller-owned Colorants and TintProgram slices at SetDeviceNColorSpaceProgram entry, before invoking the TintTransform callback.
+- [x] Ensure a callback that closes over and mutates its input slices cannot change the descriptor/program retained by Graphics State after selection.
+- [x] Add regression coverage that mutates both source slices during initial tint evaluation and checks the retained descriptor and program remain unchanged.
+- [ ] Run the focused setter/image snapshot regression group locally.
+- **Status:** SETTER OWNERSHIP FIX AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
+- **Next focused command:** go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
