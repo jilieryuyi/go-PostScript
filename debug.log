@@ -1,22 +1,22 @@
 
 ===== git checkout . =====
-Updated 0 paths from the index
+Updated 1 path from the index
 
 ===== exit 0 =====
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   05d34f52b..2a3bcb488  main       -> origin/main
-Updating 05d34f52b..2a3bcb488
+   6e4b28e79..edb512f7d  main       -> origin/main
+Updating 6e4b28e79..edb512f7d
 Fast-forward
- DEVELOPMENT_INCREMENT_5713.md | 17 +++++++++++++++++
- graphics/devicen_test.go      | 20 ++++++++++++++++++++
- 2 files changed, 37 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5713.md
+ DEVELOPMENT_INCREMENT_5714.md | 17 +++++++++++
+ graphics/devicen_test.go      | 65 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 82 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5714.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNTextOperationSnapshotsAreDeepCopies$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.140s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNVectorOperationSnapshotsAreDeepCopies$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.047s
 
 ===== exit 0 =====
