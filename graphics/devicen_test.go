@@ -2431,3 +2431,52 @@ func TestDrawImageDataPartialDeviceNSnapshotsDescriptorBeforeTintTransform(t *te
 		t.Fatalf("image operation color space = %v; want captured RGB alternate", operations[0].ColorSpace)
 	}
 }
+
+
+// Increment 5720 verifies TintTransform cannot mutate the image bytes or
+// Decode array used for subsequent pixels through caller-owned slice aliases.
+func TestDrawImageDataPartialDeviceNSnapshotsInputSlicesBeforeTintTransform(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	data := []byte{0xff, 0x00, 0x00, 0xff}
+	decode := []float64{0, 1, 0, 1}
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if calls == 1 {
+				// Mutate both caller-owned inputs while the first pixel is decoded.
+				data[2], data[3] = 0, 0
+				decode[2], decode[3] = 1, 1
+			}
+			return []float64{tints[0], tints[1], 0}, nil
+		},
+	}
+
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), data, 2, decode, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image with callback-mutated input slices: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Fatalf("surface pixel %d = %+v; want %+v after caller input mutation", x, got, expected)
+		}
+	}
+}
