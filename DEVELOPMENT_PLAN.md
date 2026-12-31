@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5743 verified; five-colorant 12-bit EOF regression passes
+
+- Root `debug.log` fast-forwarded `main` to `423363ebeb992f100e495c582303abbe7274ee8e`, which contains the Increment 5743 regression.
+- `TestRenderEPSCompleteDeviceNFiveColorant12BitTruncatedRowAcrossBackends` passed (`render 2.587s`, exit 0).
+- Verified EOF after one complete five-colorant 12-bit row and four bytes of the next row: PNG/SVG pixels and PDF DeviceRGB samples preserve the complete row and discard the truncated row; JPEG remains decodable at the expected dimensions.
+- **Status: VERIFIED BY LOCAL TEST.**
+
 ## 2026-12-31 — Increment 5742 verified; Increment 5743 truncated-row coverage added
 
 - Root `debug.log` confirms Increment 5741's complete string-backed five-colorant 12-bit cross-backend test passed (`render 2.417s`, exit 0).
