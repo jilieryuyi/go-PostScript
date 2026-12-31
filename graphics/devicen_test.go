@@ -3306,6 +3306,64 @@ func TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace(t *tes
 	}
 }
 
+// Increment 5739 verifies malformed complete packed DeviceN inputs are
+// rejected before TintTransform execution or destination mutation.
+func TestDrawDeviceNImageBitsInvalidInputIsAtomic(t *testing.T) {
+	tests := []struct {
+		name string
+		bits int
+		data []byte
+		decode []float64
+		wantErr error
+	}{
+		{name: "8-bit short data", bits: 8, data: nil, wantErr: ErrInvalidImageData},
+		{name: "8-bit excess data", bits: 8, data: []byte{0x80, 0x00}, wantErr: ErrInvalidImageData},
+		{name: "12-bit short data", bits: 12, data: []byte{0x08}, wantErr: ErrInvalidImageData},
+		{name: "12-bit excess data", bits: 12, data: []byte{0x08, 0x00, 0x00}, wantErr: ErrInvalidImageData},
+		{name: "invalid Decode length", bits: 8, data: []byte{0x80}, decode: []float64{0, 1, 0, 1}, wantErr: ErrInvalidImageDecode},
+		{name: "non-finite Decode", bits: 8, data: []byte{0x80}, decode: []float64{0, math.NaN()}, wantErr: ErrInvalidImageDecode},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			original := color.RGBA{R: 29, G: 47, B: 83, A: 255}
+			surface.RGBA().SetRGBA(0, 0, original)
+			calls := 0
+			descriptor := DeviceNColorSpace{
+				Colorants: []string{"Spot"},
+				Alternate: DeviceNAlternateRGB,
+				TintTransform: func([]float64) ([]float64, error) {
+					calls++
+					return []float64{0.25, 0.5, 0.75}, nil
+				},
+			}
+			err = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+				1, 1, test.bits, Matrix{A: 1, D: 1},
+				test.data, test.decode, true, descriptor,
+			)
+			if !errors.Is(err, test.wantErr) {
+				t.Fatalf("draw error = %v; want %v", err, test.wantErr)
+			}
+			if calls != 0 {
+				t.Fatalf("TintTransform calls = %d; want 0 for invalid input", calls)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != original {
+				t.Errorf("destination pixel = %+v; want unchanged %+v", got, original)
+			}
+			if operations := state.ImageOperations(); len(operations) != 0 {
+				t.Errorf("image operations = %d; want none for invalid input", len(operations))
+			}
+		})
+	}
+}
+
 // Increment 5738 covers interpolation through the complete packed DeviceN
 // image entry point for every supported alternate color space.
 func TestDrawDeviceNImageBitsInterpolatesConvertedAlternatePixels(t *testing.T) {
