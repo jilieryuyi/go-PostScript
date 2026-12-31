@@ -2800,20 +2800,27 @@ func TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs(t *testing.
 	decode := []float64{0, 1, 0, 1}
 	colorants := []string{"Orange", "Blue"}
 	calls := 0
+	replacementTransformCalls := 0
 	descriptor := &DeviceNColorSpace{
 		Colorants: colorants,
 		Alternate: DeviceNAlternateRGB,
-		TintTransform: func(tints []float64) ([]float64, error) {
-			calls++
-			if calls == 1 {
-				// These are the caller-owned slices captured by the callback.
-				// Mutations must not change the image already being decoded.
-				data[2], data[3] = 0, 0
-				decode[0], decode[1], decode[2], decode[3] = 1, 1, 1, 1
-				colorants[0], colorants[1] = "MutatedA", "MutatedB"
+	}
+	descriptor.TintTransform = func(tints []float64) ([]float64, error) {
+		calls++
+		if calls == 1 {
+			// Mutate every caller-owned input captured by this callback. The
+			// image must continue using the descriptor and slices snapshotted
+			// before the first callback is invoked.
+			data[2], data[3] = 0, 0
+			decode[0], decode[1], decode[2], decode[3] = 1, 1, 1, 1
+			colorants[0], colorants[1] = "MutatedA", "MutatedB"
+			descriptor.Alternate = DeviceNAlternateCMYK
+			descriptor.TintTransform = func([]float64) ([]float64, error) {
+				replacementTransformCalls++
+				return []float64{1, 0, 1, 1}, nil
 			}
-			return []float64{tints[0], tints[1], 0}, nil
-		},
+		}
+		return []float64{tints[0], tints[1], 0}, nil
 	}
 	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
 		2, 1, 8, Identity(), data, 2, decode, false, descriptor,
@@ -2822,6 +2829,12 @@ func TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs(t *testing.
 	}
 	if calls != 2 {
 		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	if replacementTransformCalls != 0 {
+		t.Fatalf("caller-replaced TintTransform calls = %d; want 0", replacementTransformCalls)
+	}
+	if descriptor.Alternate != DeviceNAlternateCMYK {
+		t.Fatalf("caller descriptor alternate = %v; want callback mutation to CMYK", descriptor.Alternate)
 	}
 	wantPixels := []color.RGBA{
 		{R: 64, G: 192, A: 255},
