@@ -1,6 +1,8 @@
 package render
 
 import (
+	"compress/zlib"
+	"io"
 	"bytes"
 	"errors"
 	"fmt"
@@ -131,6 +133,50 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 		streamEnd := bytes.Index(imageBody[streamStart:], []byte("\nendstream"))
 		if streamEnd <= 0 {
 			t.Fatalf("PDF image object %d has an empty or unterminated data stream", imageObject)
+		}
+		if !bytes.Contains(imageBody, []byte("/BitsPerComponent 8")) {
+			t.Fatalf("PDF image object %d does not declare 8-bit samples", imageObject)
+		}
+		channels := 0
+		switch {
+		case bytes.Contains(imageBody, []byte("/ColorSpace /DeviceRGB")):
+			channels = 3
+		case bytes.Contains(imageBody, []byte("/ColorSpace /DeviceGray")):
+			channels = 1
+		default:
+			t.Fatalf("PDF image object %d has an unsupported or missing direct color space", imageObject)
+		}
+		maxInt := int(^uint(0) >> 1)
+		if imageWidth > maxInt/imageHeight {
+			t.Fatalf("PDF image object %d dimensions overflow: %d x %d", imageObject, imageWidth, imageHeight)
+		}
+		pixelCount := imageWidth * imageHeight
+		if pixelCount > maxInt/channels {
+			t.Fatalf("PDF image object %d sample count overflows: %d pixels x %d channels", imageObject, pixelCount, channels)
+		}
+		expectedSamples := pixelCount * channels
+		if expectedSamples >= maxInt {
+			t.Fatalf("PDF image object %d sample count is too large to validate safely: %d", imageObject, expectedSamples)
+		}
+		if !bytes.Contains(imageBody, []byte("/Filter /FlateDecode")) {
+			t.Fatalf("PDF image object %d does not declare FlateDecode", imageObject)
+		}
+		compressed := imageBody[streamStart : streamStart+streamEnd]
+		reader, err := zlib.NewReader(bytes.NewReader(compressed))
+		if err != nil {
+			t.Fatalf("open PDF image object %d Flate stream: %v", imageObject, err)
+		}
+		decoded, readErr := io.ReadAll(io.LimitReader(reader, int64(expectedSamples)+1))
+		closeErr := reader.Close()
+		if readErr != nil {
+			t.Fatalf("decode PDF image object %d Flate stream: %v", imageObject, readErr)
+		}
+		if closeErr != nil {
+			t.Fatalf("close PDF image object %d Flate stream: %v", imageObject, closeErr)
+		}
+		if len(decoded) != expectedSamples {
+			t.Fatalf("PDF image object %d decoded sample count = %d; want %d (%d x %d x %d)",
+				imageObject, len(decoded), expectedSamples, imageWidth, imageHeight, channels)
 		}
 		return imageObject
 	}

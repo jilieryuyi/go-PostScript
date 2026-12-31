@@ -1,3 +1,11 @@
+## Increment 5872 — decode the selected PDF image stream
+
+- Strengthened the real `brand-parsinta.eps` page-selection regression to inflate the selected Image XObject's FlateDecode stream, not merely check that compressed bytes exist.
+- The regression now checks 8-bit DeviceRGB/DeviceGray sample layout and requires the decoded byte count to equal Width × Height × channel count, with overflow-safe bounds and a one-byte overrun limit.
+- This detects corrupt zlib payloads, truncated streams, and image streams whose decoded sample count disagrees with their declared dimensions.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+- The GitHub editing environment cannot execute the local Go toolchain; no new test pass is claimed.
+
 ## Increment 5871 — validate the selected PDF image payload
 
 - Extended the real brand-parsinta.eps PDF page-selection regression's page-local XObject check to require positive image pixel dimensions and a non-empty, terminated image data stream.
