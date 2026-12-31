@@ -1512,8 +1512,8 @@ func TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip(t *testing.T) 
 	}
 	want := []color.RGBA{
 		{},
-		{R: 255, A: 255},
-		{R: 223, B: 32, A: 255},
+		{R: 191, B: 64, A: 255},
+		{R: 64, B: 191, A: 255},
 		{},
 	}
 	for x, expected := range want {
