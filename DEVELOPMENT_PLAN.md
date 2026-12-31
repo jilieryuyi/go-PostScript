@@ -35001,3 +35001,8 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused render regression locally; do not infer its result from the preceding graphics-only test.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** regression added; validation pending.
+
+- [x] Read root `debug.log`: the new Render test failed during Go parsing because its `[]byte` raw-string fixture lacked the closing `)`; this was a test-source syntax error, not a runtime conversion failure.
+- [x] Restore the missing `)` in the fixture declaration.
+- [ ] Rerun the focused Render regression against the syntax fix.
+- **Current validation:** Increment 5740 Graphics test passed; Increment 5741 Render test remains pending after the compile fix.
