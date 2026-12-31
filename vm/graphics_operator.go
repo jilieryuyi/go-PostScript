@@ -61,6 +61,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"lineto", operatorLineTo},
 		{"rlineto", operatorRLineTo},
 		{"curveto", operatorCurveTo},
+		{"rcurveto", operatorRCurveTo},
 		{"arc", operatorArc},
 		{"arcn", operatorArcNegative},
 		{"arcto", operatorArcTo},
@@ -748,6 +749,38 @@ func operatorCurveTo(context *ExecutionContext) error {
 	stack.values = stack.values[:stack.Len()-6]
 	return nil
 }
+
+func operatorRCurveTo(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: rcurveto requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 6 {
+		return ErrStackUnderflow
+	}
+	values := make([]float64, 6)
+	for i := range values {
+		value, _ := stack.Peek(5-i)
+		number, ok := numeric(value)
+		if !ok {
+			return postScriptLanguageError(ErrTypeCheck, "vm: rcurveto requires six finite numeric operands")
+		}
+		values[i] = number
+	}
+	state, err := graphicsState(context, "rcurveto")
+	if err != nil {
+		return err
+	}
+	if err := state.RCurveTo(values[0], values[1], values[2], values[3], values[4], values[5]); err != nil {
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "vm: rcurveto: no current point")
+		}
+		return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rcurveto: %v", err))
+	}
+	stack.values = stack.values[:stack.Len()-6]
+	return nil
+}
+
 
 // operatorArc and operatorArcNegative append a circular arc using native
 // cubic Bézier segments. Angles are expressed in degrees, as required by
