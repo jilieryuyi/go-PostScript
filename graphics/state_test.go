@@ -9302,9 +9302,7 @@ func TestImageDecodeQuantizationAcrossSupportedSampleDepths(t *testing.T) {
 			data := make([]byte, (len(samples)*bits+7)/8)
 			for i, sample := range samples {
 				for bit := 0; bit < bits; bit++ {
-					if sample&(1<<uint(bits-1-bit)) == 0 {
-						continue
-					}
+					if sample&(1<<uint(bits-1-bit)) == 0 { continue }
 					offset := i*bits + bit
 					data[offset/8] |= byte(1 << uint(7-offset%8))
 				}
@@ -9318,21 +9316,38 @@ func TestImageDecodeQuantizationAcrossSupportedSampleDepths(t *testing.T) {
 				{name:"reversed", decode:[]float64{1, 0}, reverse:true},
 			} {
 				t.Run(mapping.name, func(t *testing.T) {
-					surface, err := raster.NewSurface(len(samples), 1)
-					if err != nil { t.Fatal(err) }
-					state, err := NewState(surface)
-					if err != nil { t.Fatal(err) }
-					if err := state.DrawImageWithDecode(len(samples), 1, bits, Identity(), data, mapping.decode); err != nil {
-						t.Fatal(err)
-					}
-					for x, sample := range samples {
-						decodedSample := sample
-						if mapping.reverse { decodedSample = maxSample - sample }
-						want := uint8((decodedSample*255 + maxSample/2) / maxSample)
-						got := surface.RGBA().RGBAAt(x, 0)
-						if got != (color.RGBA{R:want, G:want, B:want, A:255}) {
-							t.Errorf("sample %d/%d with %s Decode = %+v; want gray %d", sample, maxSample, mapping.name, got, want)
-						}
+					for _, deviceN := range []bool{false, true} {
+						mode := "gray"
+						if deviceN { mode = "devicen" }
+						t.Run(mode, func(t *testing.T) {
+							surface, err := raster.NewSurface(len(samples), 1)
+							if err != nil { t.Fatal(err) }
+							state, err := NewState(surface)
+							if err != nil { t.Fatal(err) }
+							if deviceN {
+								descriptor := DeviceNColorSpace{
+									Colorants: []string{"Red"},
+									Alternate: DeviceNAlternateRGB,
+									TintTransform: func(tints []float64) ([]float64, error) {
+										return []float64{tints[0], 0, 0}, nil
+									},
+								}
+								err = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(len(samples), 1, bits, Identity(), data, mapping.decode, false, descriptor)
+							} else {
+								err = state.DrawImageWithDecode(len(samples), 1, bits, Identity(), data, mapping.decode)
+							}
+							if err != nil { t.Fatal(err) }
+							for x, sample := range samples {
+								decodedSample := sample
+								if mapping.reverse { decodedSample = maxSample - sample }
+								want := uint8((decodedSample*255 + maxSample/2) / maxSample)
+								expected := color.RGBA{R:want, G:want, B:want, A:255}
+								if deviceN { expected = color.RGBA{R:want, A:255} }
+								if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+									t.Errorf("sample %d/%d with %s Decode = %+v; want %+v", sample, maxSample, mapping.name, got, expected)
+								}
+							}
+						})
 					}
 				})
 			}
