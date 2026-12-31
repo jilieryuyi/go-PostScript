@@ -1,3 +1,13 @@
+## Increment 5820 — verify the isolated outline PNG corpus and retain the inline-stream blocker
+
+- [x] Read the latest root `debug.log` at main; the focused affine-stroke Graphics regressions passed in 0.103s.
+- [x] Run the isolated outline PNG corpus: 5,750 same-name EPS/PNG pairs were visited; 5,749 subtests passed and only `brand-parsinta` failed. The test body completed in 176.91s (package command 179.278s), rather than timing out.
+- [x] Confirm the remaining failure precisely: `render real EPS corpus source to PNG: document: parse PostScript source: lexer: invalid byte in hexadecimal string at 102:60`; the sample places raw ASCII85 image bytes after `currentfile /ASCII85Decode filter` and composes `/FlateDecode filter`.
+- [ ] Implement a single execution-owned source cursor shared by deferred lexing and the VM's bounded read-only currentfile capability.
+- [ ] Implement streaming ASCII85Decode/FlateDecode filter composition and File-backed image DataSource without weakening normal hex-string validation.
+- [ ] Add focused lexer/parser/VM tests and verify the `brand-parsinta` PNG/SVG reference conversions; then rerun the full outline corpora.
+- **Status: OUTLINE PNG CORPUS COMPLETES IN 176.91s / 5,749 OF 5,750 PAIRS PASS / ONE CURRENTFILE ASCII85 STREAM PARSING FAILURE REMAINS.** The elapsed time is recorded as a measured run, not attributed solely to the affine clipping change.
+
 ## Increment 5816 — audit the runtime boundary required for currentfile filter streams
 
 - [x] Read the latest root `debug.log` after the tester pulled `80066ba822df79ae341f83a495fc7d46af8301ca`.
