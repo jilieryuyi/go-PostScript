@@ -36009,3 +36009,12 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Extend the same real fixture test to compare the decoded PDF Image XObject's pixel dimensions with the first decoded PNG resource embedded in the generated SVG. This checks that the two vector backends preserve the same source image geometry.
 - Correct stale RGB-only wording in the PDF test helper and sample assertions now that grayscale resources are supported.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.
+
+
+## Increment 5849 — real inline-image EPS JPEG backend regression
+
+- Added a dedicated integration regression for `eps/icons/outline/brand-parsinta.eps` through the public `RenderJPEG` API.
+- Decode the generated JPEG, compare its page aspect ratio with the same-name PNG reference, and require multiple decoded pixel colors so an empty or uniform JPEG cannot pass.
+- This complements the existing same-sample PNG/SVG/PDF checks; it does not claim pixel-identical JPEG fidelity or expand the supported PostScript language subset.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG$' -count=1 -timeout=120s`.
+- **Status: JPEG REAL-FILE REGRESSION ADDED / LOCAL VALIDATION PENDING.**
