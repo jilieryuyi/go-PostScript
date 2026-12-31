@@ -39,3 +39,16 @@ go test ./graphics -run '^TestDrawImageDataPartialDeviceNBilinearAlternateInterp
 ```
 
 The latest supplied `debug.log` confirms the Increment 5697 output-buffer reuse test passed, but does not contain execution of the Increment 5698 interpolation test. Both Increment 5698 and Increment 5699 validation remain pending.
+
+
+## Increment 5700 — Gray and CMYK DeviceN interpolation
+
+Added `TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInterpolation`. The table-driven test scales two source pixels across four device pixels for Gray and CMYK alternate spaces. It checks the interpolated RGB surface pixels, verifies the tint transform runs once per source pixel, and confirms the recorded image operation stores converted RGB source pixels with interpolation enabled.
+
+Validation command:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInterpolation$' -count=1 -timeout=60s
+```
+
+Validation is pending local execution; no test-pass claim is made.
