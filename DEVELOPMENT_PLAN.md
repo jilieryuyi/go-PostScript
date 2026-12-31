@@ -1,3 +1,15 @@
+## Increment 5821 — establish a shared lexer/runtime source cursor
+
+- [x] Add `lexer.Source` as the owner of source bytes, byte offset, line/column state, and split-CRLF tracking.
+- [x] Make `Lexer` embed and consume that same source state; preserve the existing `New` and resolver-aware constructor APIs.
+- [x] Add `NewWithSource` and `NewWithSourceAndSystemNameResolver` so a runtime reader can consume opaque bytes and the lexer can resume at the exact next byte.
+- [x] Route binary-token scanning through the shared source storage.
+- [x] Add focused regressions for interleaved token/raw reads, raw reads ending between CR and LF, lexer resumption, EOF, and resolver-aware construction.
+- [ ] Run the focused lexer tests on Go 1.26.x.
+- [ ] Integrate this source cursor into parser/evaluator execution so parsing and execution advance one top-level source object at a time; only then expose it as VM `currentfile`.
+- [ ] Add ASCII85Decode/FlateDecode filters and file-backed image DataSource, then verify the real `brand-parsinta.eps` fixture.
+- **Status: SHARED SOURCE CURSOR IMPLEMENTED / TESTS ADDED / LOCAL VALIDATION PENDING / VM AND PARSER INTEGRATION NOT YET IMPLEMENTED.**
+
 ## Increment 5820 — verify the isolated outline PNG corpus and retain the inline-stream blocker
 
 - [x] Read the latest root `debug.log` at main; the focused affine-stroke Graphics regressions passed in 0.103s.
