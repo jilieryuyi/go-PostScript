@@ -39973,3 +39973,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Root `debug.log` confirms Increment 5824's Document tests pass (`document 3.148s`). It does not yet contain results for the new VM and shared-cursor regressions.
 - No streaming filter chain, image DataSource, or complete VM/ProgramStream driver is claimed. The real `brand-parsinta.eps` issue remains unresolved.
 - Focused validation: `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s` and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
+
+
+### Increment 5826 — fix duplicate import in currentfile stream adapter
+
+- Latest root `debug.log` reports a compile failure in `document/stream.go`: duplicate import of `github.com/jilieryuyi/go-PostScript/object`.
+- Removed the duplicate import. This is a build repair only; it does not alter currentfile semantics.
+- The failing log did not reach the VM currentfile test, so VM and shared-cursor tests are still pending.
+- Revalidation commands: `go test ./document -run '^(TestProgramStream|TestNilProgramStream)' -count=1 -timeout=60s`, `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s`, and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
+- **Status: COMPILE FIX COMMITTED / REVALIDATION PENDING.**
