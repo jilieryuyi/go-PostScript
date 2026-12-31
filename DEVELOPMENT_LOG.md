@@ -22478,3 +22478,17 @@ The setter now snapshots both slices at method entry, before validation and befo
 The fix and regression are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5671: verify DeviceN save/restore and accessor isolation
+
+The latest root debug.log confirms Increment 5670's focused setter/image snapshot group passed (graphics 0.048s, exit 0). Increment 5669's image descriptor snapshot group passed again (graphics 3.062s, exit 0).
+
+The next ownership boundary was Graphics State persistence. Inspection confirmed Save and Restore already use cloneDeviceNColorSpace, which copies both Colorants and TintProgram, and CurrentDeviceNColorSpace also returns a cloned descriptor. This behavior had not been directly tested for DeviceN.
+
+Added TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive. It selects a descriptor with a multi-instruction tint program, saves it, selects a different descriptor, restores the original, and checks the restored metadata. It then mutates both slices returned by CurrentDeviceNColorSpace and verifies subsequent reads and SetColor behavior are unaffected.
+
+No production change was needed for these paths; this increment adds regression protection around the existing defensive-copy implementation.
+
+Local validation is pending.
+
+**Next focused command:** `go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s`.
