@@ -23924,3 +23924,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference$' -count=1 -timeout=120s`.
 - No local Go test was run by the GitHub editing environment.
 
+
+## Increment 5880 — exact output-budget boundary for selected-page PDF Reader
+
+- Extend the real `brand-parsinta.eps` selected-page PDF Reader regression with a success case whose `MaxOutputBytes` exactly equals the byte-slice PDF output length.
+- Preload the destination with caller-owned `prefix` bytes; require the exact-budget Reader call to succeed, preserve the prefix, and append bytes identical to the byte-slice result.
+- Retain the one-byte failure case to cover both sides of the output-budget boundary.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s`.
+- The GitHub editing session cannot execute Go tests; no pass is claimed for this increment.
+
