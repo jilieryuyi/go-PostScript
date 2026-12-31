@@ -39085,3 +39085,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - No production code changed.
 - **Validation pending:** focused local graphics test has not yet been run.
 - **Next:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
+
+### Increment 5666 — partial DeviceN malformed Decode validation
+
+- Read root debug.log: Increment 5665's DeviceN malformed Decode test passed (graphics 2.897s, exit 0).
+- Added a partial-data API regression for malformed Decode pair count and non-finite endpoints while the source contains one complete row and a truncated following row.
+- Assertions verify no TintTransform execution, image-operation recording, or raster paint occurs on validation failure.
+- No production code changed.
+- **Validation pending:** the new focused test has not yet been run locally.
+- **Next:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1.
