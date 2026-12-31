@@ -22466,3 +22466,15 @@ Both complete and partial image entry points now clone the descriptor (including
 The production change and regression are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5670: snapshot DeviceN setter inputs
+
+The latest root debug.log confirms Increment 5669's complete and partial image-entry descriptor snapshot regression passed (graphics 1.681s, exit 0), with the shared descriptor validation group also passing again (graphics 3.060s, exit 0).
+
+Reviewing the adjacent color-space selection API exposed the same ownership hazard in a different location. SetDeviceNColorSpaceProgram validated the caller's Colorants slice and TintProgram, invoked TintTransform to establish the initial paint color, and only then copied those slices into Graphics State. A callback closing over either caller-owned slice could mutate what would be retained after selection, bypassing the validation snapshot.
+
+The setter now snapshots both slices at method entry, before validation and before TintTransform execution. Added TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform, which deliberately mutates both original slices from the first callback and verifies the selected state's ordered colorants and retained tint program remain unchanged.
+
+The fix and regression are committed; local validation is pending.
+
+**Next focused command:** `go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s`.
