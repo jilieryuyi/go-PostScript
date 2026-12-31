@@ -1479,3 +1479,59 @@ func TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation(t *testing.T)
 		}
 	}
 }
+
+
+// Increment 5703 checks that active clipping is honored after DeviceN
+// conversion and interpolation, and is retained by the image operation.
+func TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.RectClip(1, 0, 2, 1); err != nil {
+		t.Fatalf("set image clip: %v", err)
+	}
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Matrix{A: 0.5, D: 1},
+		[]byte{0xff, 0, 0, 0, 0, 0xff}, 3, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw clipped interpolated DeviceN image: %v", err)
+	}
+	if transformCalls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2 source pixels", transformCalls)
+	}
+	want := []color.RGBA{
+		{},
+		{R: 255, A: 255},
+		{R: 223, B: 32, A: 255},
+		{},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("clipped DeviceN pixel %d = %+v; want %+v", x, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 { t.Fatalf("image operations = %d; want 1", len(operations)) }
+	op := operations[0]
+	if !op.Interpolate || op.ColorSpace != ImageColorSpaceRGB {
+		t.Fatalf("clipped image operation metadata = %+v; want interpolated RGB snapshot", op)
+	}
+	if len(op.ClipPaths) != 1 {
+		t.Fatalf("image operation clip paths = %d; want 1", len(op.ClipPaths))
+	}
+	// The source snapshot remains independent of the destination clip.
+	if got := op.Pixels.RGBAAt(1, 0); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("clipped operation source snapshot pixel = %+v; want opaque blue", got)
+	}
+}
