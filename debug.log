@@ -6,26 +6,31 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c52fae091..c900292f3  main       -> origin/main
-Updating c52fae091..c900292f3
+   8b8c8827a..6963b2ac0  main       -> origin/main
+Updating 8b8c8827a..6963b2ac0
 Fast-forward
- DEVELOPMENT_INCREMENT_5762.md | 27 ++++++++++++++++++++
- render/render_test.go         | 57 +++++++------------------------------------
- 2 files changed, 36 insertions(+), 48 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5762.md
+ DEVELOPMENT_INCREMENT_5763.md | 30 ++++++++++++++++++++++++++++++
+ DEVELOPMENT_INCREMENT_5764.md | 21 +++++++++++++++++++++
+ DEVELOPMENT_PLAN.md           |  8 ++++++++
+ render/render_test.go         | 17 +++++++++++++++++
+ 4 files changed, 76 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5763.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5764.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpus(AdCircleSVGGeometry|GridGoldenRatio)$' -count=1 -v -timeout=120s =====
-=== RUN   TestRenderEPSRepositoryCorpusGridGoldenRatio
---- PASS: TestRenderEPSRepositoryCorpusGridGoldenRatio (0.08s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusAdCircleSVGGeometry$' -count=1 -v -timeout=120s =====
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal
---- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry (0.02s)
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments
+--- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry (0.03s)
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.846s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.405s
 
 ===== exit 0 =====
