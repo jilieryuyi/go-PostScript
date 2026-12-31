@@ -23761,3 +23761,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a direct unit test proving pre-existing caller output is excluded from the current operation's byte budget.
 - The test verifies an exact-limit write succeeds, the next byte is rejected with ErrOutputTooLarge, and existing plus accepted bytes remain unchanged.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWriterCountsOnlyCurrentRenderBytes$' -count=1 -timeout=60s`.
+
+
+## 2027-01-01 — Increment 5860: verify output-budget accounting after partial writes
+
+- Added table-driven direct tests for short writes with nil errors and partial writes accompanied by an underlying writer error.
+- Verify that the exact number of accepted bytes is charged to the operation budget and that a later write exceeding the remaining allowance is rejected before reaching the underlying writer.
+- The existing exact-limit/pre-existing-prefix test remains unchanged.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWriter(CountsOnlyCurrentRenderBytes|AccountsForPartialWrites)$' -count=1 -timeout=60s`.
