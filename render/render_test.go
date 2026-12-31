@@ -42596,3 +42596,40 @@ type outputBudgetTestWriter func([]byte) (int, error)
 func (writer outputBudgetTestWriter) Write(data []byte) (int, error) {
 	return writer(data)
 }
+
+
+func TestSVGOutputBudgetWriterAccountsForPartialStringWrites(t *testing.T) {
+	var output strings.Builder
+	underlying := &svgOutputBudgetTestStringWriter{output: &output, maxWrite: 2}
+	budget := &svgOutputBudgetWriter{writer: underlying, limit: 3}
+	writer := &svgOutputWriter{writer: budget}
+
+	n, err := writer.WriteString("abc")
+	if err != nil || n != 3 {
+		t.Fatalf("write string through partial writer = (%d, %v), want (3, nil)", n, err)
+	}
+	if got, want := output.String(), "abc"; got != want {
+		t.Fatalf("output = %q, want %q", got, want)
+	}
+	if budget.written != 3 {
+		t.Fatalf("accounted bytes = %d, want 3", budget.written)
+	}
+}
+
+type svgOutputBudgetTestStringWriter struct {
+	output   *strings.Builder
+	maxWrite int
+}
+
+func (writer *svgOutputBudgetTestStringWriter) Write(data []byte) (int, error) {
+	return writer.WriteString(string(data))
+}
+
+func (writer *svgOutputBudgetTestStringWriter) WriteString(value string) (int, error) {
+	n := len(value)
+	if writer.maxWrite > 0 && n > writer.maxWrite {
+		n = writer.maxWrite
+	}
+	written, err := writer.output.WriteString(value[:n])
+	return written, err
+}
