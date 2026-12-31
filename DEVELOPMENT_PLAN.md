@@ -1,3 +1,12 @@
+## Increment 5799 — pin exact contents of known incomplete SVG references
+
+- [x] Inspect all seven allowlisted same-name SVG references directly from the repository.
+- [x] Record the six zero-byte placeholders and the exact 38-byte XML-declaration-only placeholder.
+- [x] Strengthen the corpus exception table to require both the exact known placeholder bytes and the expected missing-root validation error; unexpected edits now fail rather than silently remaining allowlisted.
+- [ ] Run the focused SVG corpus/helper/PDF geometry test on this exact revision.
+- **Status: REGRESSION HARDENED / LOCAL VALIDATION PENDING.** GitHub source editing cannot execute Go tests; no test pass is claimed.
+- **Next:** execute the focused corpus command, inspect the seven-placeholder summary and all 44 sampled PDF geometry cases, then address any real conversion failures exposed by the corpus.
+
 ## 2026-12-31 — Increment 5798: explicitly track seven incomplete legacy SVG references
 
 - Read the latest root `debug.log`. The Increment 5797 full-corpus check failed: 7,816 of 7,823 matched SVG references were valid; seven files had no SVG root. The 44 deterministic EPS/PDF render samples still passed. The logged regex omitted the standalone `TestValidateEPSCorpusSVGReference` helper test.
