@@ -41705,6 +41705,49 @@ func TestRenderEPSRotatedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 
 // countSVGPathElements counts path elements throughout an SVG document,
 // including paths nested inside groups and clip paths.
+// svgViewBoxSize returns the width and height components of the root SVG viewBox.
+func svgViewBoxSize(data []byte) (float64, float64, error) {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	for {
+		token, err := decoder.Token()
+		if err != nil {
+			if err == io.EOF {
+				return 0, 0, fmt.Errorf("SVG has no root element")
+			}
+			return 0, 0, err
+		}
+		start, ok := token.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		if start.Name.Local != "svg" {
+			return 0, 0, fmt.Errorf("SVG root element is %q, want svg", start.Name.Local)
+		}
+		for _, attr := range start.Attr {
+			if attr.Name.Local != "viewBox" {
+				continue
+			}
+			fields := strings.Fields(strings.ReplaceAll(attr.Value, ",", " "))
+			if len(fields) != 4 {
+				return 0, 0, fmt.Errorf("SVG viewBox has %d values; want 4", len(fields))
+			}
+			values := [4]float64{}
+			for i, field := range fields {
+				value, err := strconv.ParseFloat(field, 64)
+				if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+					return 0, 0, fmt.Errorf("invalid SVG viewBox value %q", field)
+				}
+				values[i] = value
+			}
+			if values[2] <= 0 || values[3] <= 0 {
+				return 0, 0, fmt.Errorf("invalid SVG viewBox dimensions %.4f x %.4f", values[2], values[3])
+			}
+			return values[2], values[3], nil
+		}
+		return 0, 0, fmt.Errorf("SVG root has no viewBox")
+	}
+}
+
 func countSVGPaintPathElements(data []byte) (int, error) {
 	decoder := xml.NewDecoder(bytes.NewReader(data))
 	clipPathDepth := 0
@@ -41877,6 +41920,36 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	}
 	if renderedPathCount != referencePathCount {
 		t.Fatalf("rendered SVG painted-path count = %d; same-name reference SVG painted-path count = %d", renderedPathCount, referencePathCount)
+	}
+	sourceInfo, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("parse source EPS page bounds for SVG comparison: %v", err)
+	}
+	sourceBounds, ok := sourceInfo.PageBounds()
+	if !ok {
+		t.Fatal("source EPS has no page bounds for SVG comparison")
+	}
+	referenceViewWidth, referenceViewHeight, err := svgViewBoxSize(svgReference)
+	if err != nil {
+		t.Fatalf("read same-name SVG reference viewBox: %v", err)
+	}
+	renderedViewWidth, renderedViewHeight, err := svgViewBoxSize(svgOutput.Bytes())
+	if err != nil {
+		t.Fatalf("read rendered SVG viewBox: %v", err)
+	}
+	const svgViewBoxTolerance = 0.01
+	for _, dimensions := range []struct {
+		name string
+		width, height float64
+	}{
+		{name: "same-name reference", width: referenceViewWidth, height: referenceViewHeight},
+		{name: "rendered", width: renderedViewWidth, height: renderedViewHeight},
+	} {
+		if math.Abs(dimensions.width-sourceBounds.Width()) > svgViewBoxTolerance ||
+			math.Abs(dimensions.height-sourceBounds.Height()) > svgViewBoxTolerance {
+			t.Fatalf("%s SVG viewBox size = %.4f x %.4f; source EPS bounds = %.4f x %.4f pt",
+				dimensions.name, dimensions.width, dimensions.height, sourceBounds.Width(), sourceBounds.Height())
+		}
 	}
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
