@@ -6,18 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   27c6995c5..027c987b1  main       -> origin/main
-Updating 27c6995c5..027c987b1
+   cd514889c..9661d2ab7  main       -> origin/main
+Updating cd514889c..9661d2ab7
 Fast-forward
- DEVELOPMENT_LOG.md                                 | 20 ++++++++++++++++++++
- DEVELOPMENT_PLAN.md                                |  9 +++++++++
- DEVELOPMENT_STATUS.md                              |  8 ++++++++
- render/devicen_12bit_odd_component_row_eof_test.go |  2 +-
- 4 files changed, 38 insertions(+), 1 deletion(-)
+ DEVELOPMENT_LOG.md    | 8 ++++++++
+ DEVELOPMENT_PLAN.md   | 8 ++++++++
+ DEVELOPMENT_STATUS.md | 8 ++++++++
+ 3 files changed, 24 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.203s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.180s
 
 ===== exit 0 =====
