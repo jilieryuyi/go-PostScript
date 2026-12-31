@@ -1,3 +1,10 @@
+## Increment 5745 — multi-pixel DeviceN rows with one-byte DataSource chunks
+
+- Added a three-pixel-wide, two-row, five-colorant 12-bit EPS regression. Its 46-byte source is returned one byte per DataSource call, splitting both packed samples and the four padding bits at each 23-byte scanline boundary.
+- Assert PNG and SVG embedded-PNG pixels position-by-position, JPEG decoding/dimensions, and PDF DeviceRGB sample bytes with either vertical row order accepted.
+- Local validation is pending because the local tester endpoint is unavailable; no test pass is inferred.
+- Focused command: `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5685: DeviceN Gray fractional Decode quantization — VALIDATION PENDING
 
 - [x] Read the newest root `debug.log`: the latest checkout fast-forwarded through Increment 5684 and passed only the two RGB Decode matrix tests (`graphics 3.167s`, exit 0); it did not run the exhaustive DeviceN CMYK regression.
