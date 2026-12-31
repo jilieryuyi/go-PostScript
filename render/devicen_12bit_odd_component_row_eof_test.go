@@ -111,3 +111,88 @@ dup /DataSource {
 		t.Fatalf("PDF DeviceN RGB streams = %v; want one complete odd-component row and one zero-filled row", rgbStreams)
 	}
 }
+
+
+// TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends verifies
+// byte-aligned 12-bit rows for a complete string-backed DeviceN image. Five
+// components occupy 60 bits per row, so the next row starts after four pad bits.
+func TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends(t *testing.T) {
+	const width, height = 1, 2
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 2
+[/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
+ { 5 array astore pop 4 get dup 1 exch sub 0 }] setcolorspace
+<000000000000fff00000000000000000>
+8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /Decode [0 1 0 1 0 1 0 1 0 1] put
+dup /DataSource 3 -1 roll put image
+%%EOF
+`
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG complete five-colorant 12-bit DeviceN: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := pngImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("PNG dimensions = %v; want %dx%d", got, width, height)
+	}
+	wantPixels := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
+	for y, want := range wantPixels {
+		if got := color.RGBAModel.Convert(pngImage.At(0, y)).(color.RGBA); got != want {
+			t.Errorf("PNG row %d = %+v; want %+v", y, got, want)
+		}
+	}
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG complete five-colorant 12-bit DeviceN: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG complete five-colorant 12-bit DeviceN: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	for y, want := range wantPixels {
+		if got := color.RGBAModel.Convert(embeddedPNG.At(0, y)).(color.RGBA); got != want {
+			t.Errorf("SVG embedded PNG row %d = %+v; want %+v", y, got, want)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF complete five-colorant 12-bit DeviceN: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	forward := []byte{255, 0, 0, 0, 255, 0}
+	reverse := []byte{0, 255, 0, 255, 0, 0}
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
+		t.Fatalf("PDF DeviceN RGB stream = %v; want two converted rows %v (or reversed %v)", rgbStreams, forward, reverse)
+	}
+}
