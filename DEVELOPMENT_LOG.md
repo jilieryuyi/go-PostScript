@@ -23299,3 +23299,12 @@ go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryRe
 ```
 
 The new test has not yet been run locally. No PDF corpus pass is claimed.
+
+
+## 2027-01-01 — Increment 5812: diagnose outline corpus results and currentfile image-stream parsing
+
+The latest root `debug.log` records one combined outline PNG/SVG test command with a 600-second process timeout. The PNG group attempted all 5,750 pairs: 5,749 subtests passed and only `brand-parsinta` failed. The exact error is a lexer hexadecimal-string error at source position 102:60. Inspection of that EPS shows a Cairo current-file `ASCII85Decode` filter feeding a FlateDecode image; the raw ASCII85 payload contains legal `<` characters and ends with `~>`. The parser eagerly calls `lexer.New(source).All()`, so it tokenizes the inline stream before the VM can consume it as image data. This is a real lexer/parser stream-boundary gap; the sample must not be allowlisted or silently skipped.
+
+The SVG geometry group started after PNG in the same Go test process, but the shared 600-second timeout expired during its `gauge` subtest. Its result is unknown. Run the PNG and SVG groups in separate processes with independent timeouts.
+
+**Next:** implement correct currentfile ASCII85 image-stream handling, add a focused `brand-parsinta` regression, then run the SVG geometry group independently. No full SVG pass is claimed.

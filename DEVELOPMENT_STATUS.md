@@ -39936,3 +39936,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The new test does not equate reference PDF page dimensions with EPS bounds; reference PDFs may use a larger page. It does not modify production rendering behavior or reference assets.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=300s`.
 - **Status:** SVG full-corpus geometry verified; the new 1,379-pair PDF conversion regression awaits local execution.
+
+
+### Increment 5812 — outline corpus run inspected; currentfile image stream gap identified
+
+- Latest root `debug.log`: outline PNG group attempted all 5,750 pairs; 5,749 passed and `brand-parsinta` failed during eager lexing at 102:60.
+- The EPS declares `currentfile /ASCII85Decode filter` and supplies a raw inline ASCII85 payload for a FlateDecode image. The payload's legal `<` byte is mistaken for the start of a hexadecimal string because `parser.Parse` eagerly lexes the entire source before VM image execution.
+- The SVG group was started in the same 600-second test process and timed out during `gauge`; its final result is unknown.
+- **Status: REAL PNG PARSER GAP IDENTIFIED / SVG CORPUS UNVERIFIED.** Do not add a fixture exception or claim a full corpus pass.
+- **Next:** implement currentfile ASCII85 stream boundaries and add a focused `brand-parsinta` render regression; run SVG corpus independently.

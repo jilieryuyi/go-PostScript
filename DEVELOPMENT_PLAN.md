@@ -1,3 +1,13 @@
+## Increment 5812 — handle inline currentfile ASCII85 image data
+
+- [x] Inspect the latest outline corpus log: 5,749/5,750 PNG comparisons passed; `brand-parsinta` failed during eager lexing.
+- [x] Trace the source to a raw currentfile ASCII85 stream feeding a FlateDecode image; the lexer incorrectly interprets legal payload `<` characters as hexadecimal-string openers.
+- [x] Identify that the SVG run was cut off by the combined process timeout, not by a reported SVG geometry mismatch.
+- [ ] Implement correct currentfile ASCII85 stream handling across lexer/parser/VM boundaries without weakening ordinary hex-string validation.
+- [ ] Add and pass a focused real-EPS PNG reference regression for `brand-parsinta`.
+- [ ] Run the SVG outline corpus independently with a fresh timeout.
+- **Status: ROOT CAUSE IDENTIFIED / IMPLEMENTATION PENDING.**
+
 ## Increment 5810 — explicitly account for empty outline SVG references
 
 - [x] Inspect the latest root `debug.log`; it contains only the previous SVG transform/viewport command (`render 2.518s`, exit code 0), not the Increment 5809 outline corpus command.
