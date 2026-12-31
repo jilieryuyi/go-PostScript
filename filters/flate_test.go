@@ -74,7 +74,10 @@ func TestFlateReaderDefersSourceReadUntilFirstRead(t *testing.T) {
 		t.Fatalf("constructor consumed source bytes: %q", got)
 	}
 	// The interpreter executes cairo_image before the image DataSource reads.
-	source.Reset(compressed.Bytes())
+	source.Reset()
+	if _, err := source.Write(compressed.Bytes()); err != nil {
+		t.Fatalf("write deferred payload: %v", err)
+	}
 	got, err := io.ReadAll(reader)
 	if err != nil {
 		t.Fatalf("ReadAll: %v", err)
