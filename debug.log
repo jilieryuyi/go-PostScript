@@ -6,26 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   cd11a39f0..2f7cd1e4a  main       -> origin/main
-Updating cd11a39f0..2f7cd1e4a
+   c38a26062..523eca76c  main       -> origin/main
+Updating c38a26062..523eca76c
 Fast-forward
- DEVELOPMENT_LOG.md    | 21 +++++++++++++++++++++
- DEVELOPMENT_PLAN.md   | 11 +++++++++++
- DEVELOPMENT_STATUS.md |  9 +++++++++
- 3 files changed, 41 insertions(+)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.062s
+ DEVELOPMENT_LOG.md                                 | 9 +++++++++
+ DEVELOPMENT_PLAN.md                                | 9 +++++++++
+ DEVELOPMENT_STATUS.md                              | 9 +++++++++
+ render/devicen_12bit_odd_component_row_eof_test.go | 2 +-
+ 4 files changed, 28 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.01s)
     devicen_12bit_odd_component_row_eof_test.go:356: PNG pixels do not match independently padded rows
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.115s
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.099s
 FAIL
 
 ===== exit 1 =====
