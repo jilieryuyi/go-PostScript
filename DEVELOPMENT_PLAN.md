@@ -36026,3 +36026,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Configure a one-byte `Options.MaxOutputBytes` limit and require `ErrOutputTooLarge`, while ensuring the caller's writer never receives more than the configured budget.
 - This checks that JPEG encoding observes the same bounded-output contract as the other render backends; it does not claim JPEG pixel fidelity.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s`.
+
+
+# Increment 5851 — real EPS JPEG reader parity
+
+- Extend the existing `brand-parsinta.eps` JPEG integration regression to call both `RenderJPEG` and `RenderJPEGReader` on the same source.
+- Require matching document format and byte-identical encoded JPEG output, with the reader path constrained to the exact fixture length through `MaxInputBytes`.
+- This exercises the public reader API against the real inline ASCII85 image stream rather than relying only on synthetic vector input.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s`.
