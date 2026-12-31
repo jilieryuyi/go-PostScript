@@ -10200,12 +10200,17 @@ func TestGraphicsOperatorRelativeLineTo(t *testing.T) {
 	}
 	x, _ := ctx.OperandStack.Peek(1)
 	y, _ := ctx.OperandStack.Peek(0)
-	if x.Value != float64(20) || y.Value != float64(41) {
-		t.Fatalf("currentpoint after transformed rlineto = (%v,%v); want (20,41)", x.Value, y.Value)
+	// currentpoint is specified in user space, even though the stored path
+	// geometry is transformed into device space by the CTM.
+	if x.Value != float64(5) || y.Value != float64(7) {
+		t.Fatalf("currentpoint after transformed rlineto = (%v,%v); want user-space (5,7)", x.Value, y.Value)
 	}
 	path := state.Path()
 	if len(path) != 1 || len(path[0].Segments) != 1 || path[0].Segments[0].Command != graphics.PathSegmentLine {
 		t.Fatalf("path after rlineto = %+v; want one native line segment", path)
+	}
+	if got, want := path[0].Segments[0].End, (graphics.Point{X: 20, Y: 41}); got != want {
+		t.Fatalf("device-space rlineto endpoint = %+v; want %+v", got, want)
 	}
 }
 
