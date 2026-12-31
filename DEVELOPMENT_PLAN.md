@@ -1,3 +1,9 @@
+## 2026-12-31 — Increment 5779: fix rlineto currentpoint test coordinate expectation
+
+- The latest supplied root `debug.log` shows the graphics-state `RLineTo` test and the real `time-duration-60` EPS-to-PNG regression passing; the VM integration assertion failed because it expected device coordinates from `currentpoint`.
+- PostScript `currentpoint` returns user-space coordinates by applying the inverse CTM. The corrected regression expects `(5,7)` from `currentpoint` and separately verifies that the stored device-space path endpoint is `(20,41)` under CTM `[2 0 0 3 10 20]`.
+- The assertion correction is committed. **Revalidation pending:** `go test ./vm -run '^(TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorRelativeLineToPreservesOperandsOnError|TestGraphicsOperatorNamesAreRegistered)$' -count=1`. Do not treat the earlier VM failure as a production-code failure or the corrected test as passed until rerun.
+
 ## 2026-12-31 — Increment 5778: PostScript rlineto integration and validation
 
 - Current `main` contains the graphics-state `RLineTo` implementation and VM `rlineto` registration. The operator transforms relative displacement with the CTM linear terms only; CTM translation is applied to the initial `moveto`, not a second time to the displacement.
