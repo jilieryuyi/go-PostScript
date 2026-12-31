@@ -36042,3 +36042,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Require matching EPS format metadata and byte-identical encoded output for each backend, with the reader input bounded to the exact fixture length.
 - Together with the JPEG reader regression, this exercises all four single-page output backends through their public reader APIs on a real streamed inline ASCII85 image fixture.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)$' -count=1 -timeout=120s`. Inspect the next root `debug*.log` before marking this increment verified.
+
+
+# Increment 5853 — reject oversized real EPS reader input
+
+- Extend the real `brand-parsinta.eps` PNG/SVG/PDF reader parity test with a one-byte-short `MaxInputBytes` limit for each backend.
+- Require `ErrInputTooLarge` and verify no encoded bytes reach the output writer, proving the input bound is enforced before rendering starts.
+- The latest root `debug.log` validates Increment 5851's JPEG reader parity and output-budget cases, but its command pattern omitted `VectorReaderParity`; Increment 5852 therefore remains unverified until the focused command below is present in a later log.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)$' -count=1 -timeout=120s`.
