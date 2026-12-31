@@ -1826,3 +1826,91 @@ func TestDrawImageDataPartialDeviceNResetPaintOperationsClearsVectorSnapshots(t 
 		}
 	}
 }
+
+// Increment 5709 verifies vector and DeviceN image paints share one
+// monotonically increasing sequence across ResetPaintOperations.
+func TestDrawImageDataPartialDeviceNResetPreservesCrossTypeSequence(t *testing.T) {
+	surface, err := raster.NewSurface(4, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(1, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Fill(); err != nil {
+		t.Fatalf("record vector fill: %v", err)
+	}
+	vectorBefore := state.Operations()
+	if len(vectorBefore) != 1 {
+		t.Fatalf("vector operations before reset = %d; want 1", len(vectorBefore))
+	}
+
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	draw := func() {
+		t.Helper()
+		if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+			1, 1, 8, Matrix{A: 1, D: 1},
+			[]byte{0, 0, 0xff}, 3, nil, false, descriptor,
+		); err != nil {
+			t.Fatalf("draw DeviceN image: %v", err)
+		}
+	}
+	draw()
+	imageBefore := state.ImageOperations()
+	if len(imageBefore) != 1 {
+		t.Fatalf("image operations before reset = %d; want 1", len(imageBefore))
+	}
+	if imageBefore[0].Sequence <= vectorBefore[0].Sequence {
+		t.Fatalf("image sequence %d does not follow vector sequence %d",
+			imageBefore[0].Sequence, vectorBefore[0].Sequence)
+	}
+
+	lastSequence := imageBefore[0].Sequence
+	state.ResetPaintOperations()
+	draw()
+	imageAfter := state.ImageOperations()
+	if len(imageAfter) != 1 {
+		t.Fatalf("image operations after reset = %d; want 1", len(imageAfter))
+	}
+	if imageAfter[0].Sequence <= lastSequence {
+		t.Fatalf("image sequence after reset = %d; want greater than prior cross-type sequence %d",
+			imageAfter[0].Sequence, lastSequence)
+	}
+
+	if err := state.MoveTo(2, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(3, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(3, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Fill(); err != nil {
+		t.Fatalf("record vector fill after reset: %v", err)
+	}
+	vectorAfter := state.Operations()
+	if len(vectorAfter) != 1 {
+		t.Fatalf("vector operations after reset = %d; want 1", len(vectorAfter))
+	}
+	if vectorAfter[0].Sequence <= imageAfter[0].Sequence {
+		t.Fatalf("vector sequence after reset = %d; want greater than image sequence %d",
+			vectorAfter[0].Sequence, imageAfter[0].Sequence)
+	}
+}
