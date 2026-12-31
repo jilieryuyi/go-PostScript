@@ -297,7 +297,7 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 			referenceKey := filepath.ToSlash(relativePath)
 			validationErr := validateEPSCorpusSVGReference(svgData)
 			if expected, knownInvalid := knownInvalidSVGReferences[referenceKey]; knownInvalid {
-				if !bytes.Equal(svgData, []byte(expected.content)) {
+				// Git may check out text fixtures with CRLF on Windows. Compare the\n\t\t\t\t// canonical LF form so the allowlist pins repository content rather\n\t\t\t\t// than platform-specific working-tree line endings.\n\t\t\t\tcanonicalSVGData := bytes.ReplaceAll(svgData, []byte("\\r\\n"), []byte("\\n"))\n\t\t\t\tif !bytes.Equal(canonicalSVGData, []byte(expected.content)) {
 					t.Errorf("known incomplete SVG reference %q content = %q; want exact tracked placeholder %q", svgPath, svgData, expected.content)
 					continue
 				}
