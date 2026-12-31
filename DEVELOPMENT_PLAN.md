@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5727: preserve repeated DeviceN /None image channels — VALIDATION PENDING
+
+- [x] Read the latest root `debug.log`; Increment 5726's 16-colorant acceptance and 17-colorant rejection tests passed (`graphics 3.195s`, exit 0).
+- [x] Add a 16-channel image regression with repeated `None` colorants at separate positions.
+- [x] Verify TintTransform receives every tint in the original declared order and that output pixel conversion uses the preserved positions.
+- [ ] Run the new repeated-`None` image regression locally.
+- **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNRepeatedNoneColorantsPreserveImageTintPositions$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5685: DeviceN Gray fractional Decode quantization — VALIDATION PENDING
 
 - [x] Read the newest root `debug.log`: the latest checkout fast-forwarded through Increment 5684 and passed only the two RGB Decode matrix tests (`graphics 3.167s`, exit 0); it did not run the exhaustive DeviceN CMYK regression.

@@ -2659,3 +2659,67 @@ func TestDrawImageDataPartialDeviceNRejectsSeventeenColorantsBeforeEOF(t *testin
 		t.Fatalf("surface pixel = %+v; want unchanged transparent pixel", got)
 	}
 }
+
+// Increment 5727 verifies repeated /None colorants retain their declared
+// sample positions in a maximum-width DeviceN image TintTransform input.
+func TestDrawImageDataPartialDeviceNRepeatedNoneColorantsPreserveImageTintPositions(t *testing.T) {
+	const channels = 16
+	colorants := make([]string, channels)
+	data := make([]byte, channels)
+	wantTints := make([]float64, channels)
+	for i := 0; i < channels; i++ {
+		data[i] = byte(11 + i*13)
+		wantTints[i] = float64(data[i]) / 255
+		colorants[i] = fmt.Sprintf("Ink%02d", i)
+	}
+	colorants[0] = "None"
+	colorants[7] = "None"
+	colorants[15] = "None"
+
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: colorants,
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if len(tints) != channels {
+				t.Fatalf("TintTransform received %d tints; want %d declared positions", len(tints), channels)
+			}
+			for i, want := range wantTints {
+				if math.Abs(tints[i]-want) > 1e-12 {
+					t.Errorf("tint[%d] = %.15g; want %.15g (colorant %q)", i, tints[i], want, colorants[i])
+				}
+			}
+			return []float64{tints[0], tints[7], tints[15]}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Identity(), data, channels, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image with repeated None colorants: %v", err)
+	}
+	if calls != 1 {
+		t.Fatalf("TintTransform calls = %d; want 1", calls)
+	}
+	want := color.RGBA{
+		R: uint8(math.Round(wantTints[0] * 255)),
+		G: uint8(math.Round(wantTints[7] * 255)),
+		B: uint8(math.Round(wantTints[15] * 255)),
+		A: 255,
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != want {
+		t.Fatalf("repeated-None DeviceN pixel = %+v; want %+v", got, want)
+	}
+	if got := len(state.ImageOperations()); got != 1 {
+		t.Fatalf("image operations = %d; want 1", got)
+	}
+}
