@@ -1048,9 +1048,9 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 					tints[channel] = math.Max(0, math.Min(1, sample))
 				}
 				converted := State{}
-				// Correct exact half-steps in the final output channel space.
-				// For CMYK, apply the one-ULP bias after subtractive conversion:
-				// biasing CMYK inputs can be swallowed by the subsequent 1-x.
+				// Correct exact half-steps in the final DeviceN output channel space.
+				// RGB and CMYK alternate quantizers apply their image-local
+				// adjustments after conversion to additive RGB.
 				if err := converted.setDeviceNColor(deviceN.Colorants, tints, deviceN.Alternate, deviceN.TintTransform, true); err != nil { return err }
 				pixels.SetRGBA(x, y, converted.FillColor())
 			} else if channels == 1 {
