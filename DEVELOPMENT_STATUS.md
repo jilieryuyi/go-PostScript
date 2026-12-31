@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5665 added; validation pending
+
+- Code review confirms shared Decode validation rejects NaN and either infinity before painting in ordinary-image and DeviceN paths.
+- Added paired exact-pixel regressions for reversed and equal-endpoint Decode intervals in Gray and DeviceN.
+- No production behavior change was necessary; these are valid PostScript Decode mappings.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5664 verified; Increment 5663 and 5662 verified
 
 - Latest root `debug.log` confirms `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed again on checkout `d304ec94d` (`render 0.099s`, exit 0).
