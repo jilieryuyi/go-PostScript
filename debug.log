@@ -6,18 +6,32 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   4606e5a3e..92cd884a0  main       -> origin/main
-Updating 4606e5a3e..92cd884a0
+   ce65572c0..b69570b83  main       -> origin/main
+Updating ce65572c0..b69570b83
 Fast-forward
- DEVELOPMENT_LOG.md    | 14 +++++++++++++-
- DEVELOPMENT_PLAN.md   | 12 ++++++++++++
- DEVELOPMENT_STATUS.md | 12 +++++++++++-
- graphics/state.go     | 13 ++++++-------
- 4 files changed, 42 insertions(+), 9 deletions(-)
+ DEVELOPMENT_LOG.md     | 14 ++++++++++--
+ DEVELOPMENT_PLAN.md    | 25 +++++++++++----------
+ DEVELOPMENT_STATUS.md  | 21 +++++++++---------
+ graphics/state.go      | 12 ++++++++--
+ graphics/state_test.go | 59 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 104 insertions(+), 27 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.067s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.895s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1 -timeout=60s =====
+--- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization (0.00s)
+    --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/8-bit (0.00s)
+        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/8-bit/fractional-reversed (0.00s)
+            state_test.go:9405: sample 155/255 with fractional-reversed Decode = {R:149 G:149 B:149 A:255}; want {R:150 G:150 B:150 A:255}
+            state_test.go:9405: sample 195/255 with fractional-reversed Decode = {R:181 G:181 B:181 A:255}; want {R:182 G:182 B:182 A:255}
+            state_test.go:9405: sample 235/255 with fractional-reversed Decode = {R:213 G:213 B:213 A:255}; want {R:214 G:214 B:214 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	0.051s
+FAIL
+
+===== exit 1 =====
