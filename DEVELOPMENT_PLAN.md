@@ -35790,3 +35790,17 @@ Once the focused tests pass, add a VM execution driver that preserves one Interp
 ## Next gate
 
 Validate the new driver and the outstanding VM currentfile/shared-cursor tests. Then implement incremental filter readers (ASCII85Decode followed by FlateDecode) and image DataSource consumption without allowing lexer read-ahead into opaque payload bytes. Use `eps/icons/outline/brand-parsinta.eps` as the end-to-end acceptance fixture and retain strict hex-string validation.
+
+
+## Increment 5828 — streaming ASCII85 and Flate decoder primitives (2027-01-01)
+
+- Latest root `debug.log` only confirms the older focused ProgramStream parser tests pass (`document 3.047s`); it does not include Increment 5827's ExecuteAll tests or VM currentfile tests. Those remain unverified.
+- Added package `filters` with streaming `NewASCII85Reader` and `NewFlateReader` primitives.
+- ASCII85 wraps the underlying source in a one-byte reader. This prevents decoder read-ahead from consuming PostScript tokens after the `~>` terminator on the shared currentfile stream. FlateDecode uses Go's streaming zlib reader; the ASCII85 layer owns the encoded boundary.
+- Added tests for ASCII85 decoding, ASCII85→Flate composition, preservation of trailing PostScript bytes, and nil-source rejection.
+- **Not yet integrated:** VM `filter` operator, PostScript filter-name validation, object.File wrapper/close ownership, DecodeParms, raw-DEFLATE variants, image DataSource, procedure-internal currentfile, and full `brand-parsinta.eps` conversion.
+- **Validation pending:** `go test ./filters -count=1 -timeout=60s`.
+
+## Next gate
+
+Validate filter primitives, then expose them through a VM filter operator returning a read-only file capability. Ensure filter Close does not close the caller-owned currentfile source. Follow with image DataSource integration and real EPS regression testing; keep strict lexer validation unchanged.
