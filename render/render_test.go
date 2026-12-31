@@ -41701,3 +41701,71 @@ func TestRenderEPSRotatedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 		t.Errorf("PDF rotated grayscale samples = %v; want %v", grayStreams, wantSamples)
 	}
 }
+
+
+// TestRenderEPSRepositoryCorpusGridGoldenRatio exercises a checked-in real
+// EPS sample and verifies its same-name PNG reference dimensions while
+// smoke-testing the SVG and PDF conversion backends.
+func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
+	const sourcePath = "../eps/icons/outline/grid-goldenratio.eps"
+	const pngReferencePath = "../eps/icons/outline/grid-goldenratio.png"
+	const svgReferencePath = "../eps/icons/outline/grid-goldenratio.svg"
+	const pdfReferencePath = "../eps/icons/outline/grid-goldenratio.pdf"
+
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read corpus source %q: %v", sourcePath, err)
+	}
+	pngReference, err := os.ReadFile(pngReferencePath)
+	if err != nil {
+		t.Fatalf("read same-name PNG reference %q: %v", pngReferencePath, err)
+	}
+	referenceImage, err := png.Decode(bytes.NewReader(pngReference))
+	if err != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", pngReferencePath, err)
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{DPI: 144}); err != nil {
+		t.Fatalf("render real EPS corpus source to PNG: %v", err)
+	}
+	renderedImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered corpus PNG: %v", err)
+	}
+	if got, want := renderedImage.Bounds().Size(), referenceImage.Bounds().Size(); got != want {
+		t.Fatalf("rendered PNG dimensions = %v; same-name reference dimensions = %v", got, want)
+	}
+	visiblePixels := 0
+	for y := renderedImage.Bounds().Min.Y; y < renderedImage.Bounds().Max.Y; y++ {
+		for x := renderedImage.Bounds().Min.X; x < renderedImage.Bounds().Max.X; x++ {
+			_, _, _, alpha := renderedImage.At(x, y).RGBA()
+			if alpha != 0 {
+				visiblePixels++
+			}
+		}
+	}
+	if visiblePixels == 0 {
+		t.Fatal("rendered corpus PNG contains no visible pixels")
+	}
+
+	for _, referencePath := range []string{svgReferencePath, pdfReferencePath} {
+		if _, err := os.Stat(referencePath); err != nil {
+			t.Fatalf("same-name reference %q is unavailable: %v", referencePath, err)
+		}
+	}
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("render real EPS corpus source to SVG: %v", err)
+	}
+	if !bytes.Contains(svgOutput.Bytes(), []byte("<svg")) {
+		t.Fatal("rendered corpus SVG has no root svg element")
+	}
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("render real EPS corpus source to PDF: %v", err)
+	}
+	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+		t.Fatal("rendered corpus PDF has no PDF signature")
+	}
+}
