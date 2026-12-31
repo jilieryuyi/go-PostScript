@@ -35679,3 +35679,10 @@ After every commit that adds or changes code, the developer must tell the user t
   `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIconPNGReferences$' -count=1 -v -timeout=600s`
 - [ ] Resume the independent `brand-parsinta.eps` currentfile/ASCII85 runtime-stream implementation.
 - **Status:** implementation committed; focused Graphics regressions passed in 2.997s. Isolated corpus performance validation remains pending; no speedup is claimed.
+
+
+### Increment 5819 latest result clarification
+
+- The latest root `debug.log` again contains only the focused Graphics regressions (pass, 0.056s); the isolated outline PNG corpus command/output is absent.
+- Keep the corpus performance checkbox open. Do not infer performance improvement from the package-level Graphics pass.
+- Parser architecture trace confirms eager `lexer.New(source).All()` over the full byte slice before VM execution. A `currentfile` operator without shared source-cursor ownership and deferred lexing would not solve inline encoded image streams.
