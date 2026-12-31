@@ -23643,3 +23643,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a regression helper that extracts the first RGB Image XObject using its declared stream length, inflates the zlib/FlateDecode stream, and validates image dimensions against the decoded RGB sample count.
 - The real `brand-parsinta.eps` PDF test now also requires non-uniform decoded pixel samples, proving the image stream contains actual image data.
 - **Validation pending:** focused real EPS render test.
+
+
+## Increment 5847 — support grayscale PDF image resources
+
+- The latest focused test exposed a valid DeviceGray Image XObject in the EPS output; the test incorrectly assumed DeviceRGB.
+- Updated the PDF stream decoder to accept DeviceGray and DeviceRGB, validate one or three channels per pixel respectively, and check non-uniform decoded samples without assuming a channel count.
+- This is a test expectation correction; no production PDF serialization behavior changed.
+- **Validation pending:** focused real EPS render test.

@@ -42396,15 +42396,14 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 		}
 	}
 	pdfImageWidth, pdfImageHeight, pdfImageSamples := decodePDFImageXObjectSamples(t, pdfOutput.Bytes())
-	if pdfImageWidth <= 0 || pdfImageHeight <= 0 ||
-		len(pdfImageSamples) != pdfImageWidth*pdfImageHeight*3 {
-		t.Fatalf("decoded PDF image sample size = %d for %dx%d DeviceRGB image",
+	if pdfImageWidth <= 0 || pdfImageHeight <= 0 || len(pdfImageSamples) == 0 {
+		t.Fatalf("decoded PDF image sample size = %d for %dx%d image",
 			len(pdfImageSamples), pdfImageWidth, pdfImageHeight)
 	}
-	firstSample := pdfImageSamples[:3]
+	firstSample := pdfImageSamples[0]
 	hasDistinctSample := false
-	for offset := 3; offset < len(pdfImageSamples); offset += 3 {
-		if !bytes.Equal(firstSample, pdfImageSamples[offset:offset+3]) {
+	for _, sample := range pdfImageSamples[1:] {
+		if sample != firstSample {
 			hasDistinctSample = true
 			break
 		}
@@ -42483,9 +42482,17 @@ func decodePDFImageXObjectSamples(t *testing.T, pdf []byte) (int, int, []byte) {
 		return parsed
 	}
 	width, height := readDimension("/Width "), readDimension("/Height ")
-	if !bytes.Contains(dictionary, []byte("/ColorSpace /DeviceRGB")) ||
-		!bytes.Contains(dictionary, []byte("/Filter /FlateDecode")) {
-		t.Fatalf("PDF image dictionary does not describe a FlateDecode DeviceRGB image: %s", dictionary)
+	channels := 0
+	switch {
+	case bytes.Contains(dictionary, []byte("/ColorSpace /DeviceGray")):
+		channels = 1
+	case bytes.Contains(dictionary, []byte("/ColorSpace /DeviceRGB")):
+		channels = 3
+	default:
+		t.Fatalf("PDF image dictionary has an unsupported color space: %s", dictionary)
+	}
+	if !bytes.Contains(dictionary, []byte("/Filter /FlateDecode")) {
+		t.Fatalf("PDF image dictionary is missing FlateDecode: %s", dictionary)
 	}
 	lengthMarker := []byte("/Length ")
 	lengthIndex := bytes.Index(dictionary, lengthMarker)
@@ -42512,6 +42519,10 @@ func decodePDFImageXObjectSamples(t *testing.T, pdf []byte) (int, int, []byte) {
 	}
 	if closeErr != nil {
 		t.Fatalf("finish PDF image FlateDecode stream: %v", closeErr)
+	}
+	if len(samples) != width*height*channels {
+		t.Fatalf("decoded PDF image has %d samples; %dx%d with %d channel(s) requires %d",
+			len(samples), width, height, channels, width*height*channels)
 	}
 	return width, height, samples
 }

@@ -40181,3 +40181,8 @@ Local validation pending. Run only the focused real EPS integration test in the 
 ### Increment 5846 — PDF image stream decoding
 
 - **IMPLEMENTED / LOCAL VALIDATION PENDING:** the real EPS PDF regression extracts the FlateDecode RGB Image XObject, inflates it, validates dimensions and exact RGB sample length, and rejects a uniform payload.
+
+
+### Increment 5847 — PDF grayscale image compatibility
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** PDF Image XObject validation now accepts DeviceGray and DeviceRGB and verifies the correct channel count and non-uniform decompressed samples. The previous failure was a test assumption, not a renderer failure.

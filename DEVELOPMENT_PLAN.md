@@ -35993,3 +35993,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Verify the decoded sample count matches width × height × 3 and that the image contains non-uniform RGB samples.
 - Use the dictionary's declared stream length to isolate binary data; do not scan compressed bytes for `endstream`.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.
+
+
+## Increment 5847 — accept grayscale and RGB PDF image XObjects
+
+- The latest root `debug.log` shows Increment 5846's focused EPS test fails because the first embedded PDF image is `DeviceGray`, not `DeviceRGB`.
+- Update the PDF image test decoder to accept both supported DeviceGray (one byte per pixel) and DeviceRGB (three bytes per pixel) resources, while retaining exact dimension/channel sample-count validation.
+- Check that decoded samples contain more than one value, independent of channel layout.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.
