@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5676 added; validation pending
+
+- Latest root `debug.log` reran only Increment 5665; its reversed/equal Decode test passed (`graphics 2.922s`, exit 0). It did not run the exhaustive quantization regression.
+- Added exact rational fractional Decode coverage for 0.1→0.9 and reversed 0.9→0.1 across every packed sample at 1, 2, 4, 8, and 12 bits, through both Gray and DeviceN paths.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeFractionalIntervalsQuantizeConsistently$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5675 added; validation pending
 
 - The latest root `debug.log` reran Increment 5665's reversed/equal Decode regression (`graphics 2.922s`, exit 0); it did not run the quantization matrix.
