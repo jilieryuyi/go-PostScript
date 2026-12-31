@@ -9283,9 +9283,6 @@ func TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray(t
 }
 
 
-// TestImageDecodeQuantizationAcrossSupportedSampleDepths verifies that
-// identity and reversed Decode mappings quantize packed samples consistently
-// at every supported bits-per-component depth.
 // TestImageDecodeFractionalIntervalsQuantizeConsistently checks exact rational
 // Decode intervals through both the ordinary Gray and DeviceN paths.
 func TestImageDecodeFractionalIntervalsQuantizeConsistently(t *testing.T) {
@@ -9411,6 +9408,9 @@ func TestDeviceNImageDecodeFractionalCMYKAlternateQuantization(t *testing.T) {
 	}
 }
 
+// TestImageDecodeQuantizationAcrossSupportedSampleDepths verifies that
+// identity and reversed Decode mappings quantize packed samples consistently
+// at every supported bits-per-component depth.
 func TestImageDecodeQuantizationAcrossSupportedSampleDepths(t *testing.T) {
 	for _, bits := range []int{1, 2, 4, 8, 12} {
 		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
