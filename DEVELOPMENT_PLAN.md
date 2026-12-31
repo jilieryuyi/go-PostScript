@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5731: isolate in-flight DeviceN image from graphics-state color-space changes — VALIDATION PENDING
+
+- [x] Review root `debug.log`: it still runs Increment 5728's test; Increment 5729/5730 caller-input snapshot regression remains unverified locally.
+- [x] Add a two-pixel partial DeviceN regression whose first TintTransform changes the graphics state's current DeviceN descriptor through the public setter.
+- [x] Verify the replacement descriptor becomes current while both pixels in the in-flight image continue using the originally captured descriptor and callback.
+- [ ] Run the focused reentrant color-space mutation regression locally.
+- **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5730: snapshot DeviceN descriptor fields across image callbacks — VALIDATION PENDING
 
 - [x] Review the latest root `debug.log`: it still runs Increment 5728's test, not Increment 5729's newly added caller-input snapshot test.
