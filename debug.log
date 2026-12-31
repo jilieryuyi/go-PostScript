@@ -6,21 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6e4e3597c..3ef41ff0a  main       -> origin/main
-Updating 6e4e3597c..3ef41ff0a
+   cbd121351..1640fa26b  main       -> origin/main
+Updating cbd121351..1640fa26b
 Fast-forward
- DEVELOPMENT_INCREMENT_5808.md | 27 +++++++++++++++++++++++++++
- DEVELOPMENT_LOG.md            |  8 ++++++++
- DEVELOPMENT_PLAN.md           |  9 +++++++++
- DEVELOPMENT_STATUS.md         |  8 ++++++++
- render/svg.go                 |  1 +
- render/svg_viewport_test.go   | 26 ++++++++++++++++++++++++++
- 6 files changed, 79 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5808.md
+ DEVELOPMENT_INCREMENT_5809.md | 23 ++++++++++++++
+ DEVELOPMENT_LOG.md            | 18 +++++++----
+ DEVELOPMENT_PLAN.md           | 18 +++++++----
+ DEVELOPMENT_STATUS.md         | 19 ++++++++----
+ render/render_test.go         | 70 +++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 132 insertions(+), 16 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5809.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.890s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.518s
 
 ===== exit 0 =====
