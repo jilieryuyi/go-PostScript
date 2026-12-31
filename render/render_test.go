@@ -42633,3 +42633,55 @@ func (writer *svgOutputBudgetTestStringWriter) WriteString(value string) (int, e
 	written, err := writer.output.WriteString(value[:n])
 	return written, err
 }
+
+
+func TestOutputBudgetWritersRejectInvalidCounts(t *testing.T) {
+	for _, count := range []int{-1, 2} {
+		t.Run(fmt.Sprintf("Write/count_%d", count), func(t *testing.T) {
+			underlying := &invalidCountSVGWriter{count: count}
+			writer := &outputBudgetWriter{writer: underlying, limit: 4}
+			if n, err := writer.Write([]byte("x")); n != 0 || err == nil {
+				t.Fatalf("outputBudgetWriter.Write() = (%d, %v); want (0, error)", n, err)
+			}
+			if writer.written != 0 {
+				t.Fatalf("output budget counted %d invalid bytes; want 0", writer.written)
+			}
+		})
+
+		t.Run(fmt.Sprintf("SVG Write/count_%d", count), func(t *testing.T) {
+			underlying := &invalidCountSVGWriter{count: count}
+			writer := &svgOutputBudgetWriter{writer: underlying, limit: 4}
+			_, firstErr := writer.Write([]byte("x"))
+			if firstErr == nil {
+				t.Fatal("svgOutputBudgetWriter.Write() returned nil error for invalid count")
+			}
+			if writer.written != 0 {
+				t.Fatalf("SVG output budget counted %d invalid bytes; want 0", writer.written)
+			}
+			if _, err := writer.Write([]byte("y")); err != firstErr {
+				t.Fatalf("subsequent SVG Write() error = %v; want sticky %v", err, firstErr)
+			}
+			if underlying.calls != 1 {
+				t.Fatalf("underlying SVG writer called %d times; want 1", underlying.calls)
+			}
+		})
+
+		t.Run(fmt.Sprintf("SVG WriteString/count_%d", count), func(t *testing.T) {
+			underlying := &invalidCountSVGStringWriter{count: count}
+			writer := &svgOutputBudgetWriter{writer: underlying, limit: 4}
+			_, firstErr := writer.WriteString("x")
+			if firstErr == nil {
+				t.Fatal("svgOutputBudgetWriter.WriteString() returned nil error for invalid count")
+			}
+			if writer.written != 0 {
+				t.Fatalf("SVG string output budget counted %d invalid bytes; want 0", writer.written)
+			}
+			if _, err := writer.WriteString("y"); err != firstErr {
+				t.Fatalf("subsequent SVG WriteString() error = %v; want sticky %v", err, firstErr)
+			}
+			if underlying.calls != 1 {
+				t.Fatalf("underlying SVG string writer called %d times; want 1", underlying.calls)
+			}
+		})
+	}
+}
