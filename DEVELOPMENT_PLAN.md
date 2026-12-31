@@ -36124,4 +36124,12 @@ Local validation pending. Run only the focused real EPS integration test in the 
 
 - Add a focused regression for the SVG io.StringWriter path using an underlying writer that accepts only a prefix per call.
 - Exercise the actual svgOutputWriter retry loop through svgOutputBudgetWriter, and assert the complete string is emitted within the exact byte budget and all accepted bytes are accounted.
-- **Validation pending:** `go test ./render -run '^TestSVGOutputBudgetWriterAccountsForPartialStringWrites$' -count=1 -timeout=60s`.
+- **Locally verified:** the root `debug.log` records the combined output-budget regression command passing in 2.203s (exit 0), including the exact-limit, partial-write, and SVG partial-string-write cases.
+
+
+# Increment 5862 — reject invalid underlying output-writer counts
+
+- Add direct regression coverage for negative and over-length byte counts returned by underlying writers.
+- Verify the generic output budget never accounts invalid counts, and both SVG budget paths (`Write` and `WriteString`) retain their first error, reject later writes, and never count invalid bytes.
+- Reuse the existing deliberately invalid Writer test doubles so both lower and upper invalid-count boundaries are exercised.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWritersRejectInvalidCounts$' -count=1 -timeout=60s`.
