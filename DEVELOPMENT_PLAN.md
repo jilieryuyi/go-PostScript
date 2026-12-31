@@ -35147,3 +35147,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Build a bounded corpus regression using the listed real inputs and compare only the references present for each source.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** Graphics group reverified; Render integration and corpus conversion comparisons remain pending.
+
+
+## Increment 5756 — distinguish repeated Graphics success from unrun Render regression
+
+- [x] Read the latest root `debug.log`; it fast-forwards from `73561ecee` to `b367d5c99` and runs only the focused four-test Graphics group (0.054s, exit 0).
+- [x] Reconfirm the exact multi-pixel Render test exists in `render/devicen_12bit_odd_component_row_eof_test.go` and covers PNG pixels, SVG embedded-PNG pixels, PDF DeviceRGB rows, and JPEG decode/dimensions.
+- [ ] Run that focused Render test; the latest log does not contain it.
+- [ ] Expand bounded real-corpus conversion/reference comparisons for the 18 EPS/reference groups previously inventoried.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** Graphics group verified again; multi-pixel Render integration and real-corpus comparisons pending.

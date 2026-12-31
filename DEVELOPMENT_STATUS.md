@@ -39536,3 +39536,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Repository tree inventory under `eps/ps-samples` found 18 same-stem EPS/reference groups: 17 have PNG+SVG+PDF references; `Optische1 Kopie.eps` has PDF+SVG and no PNG. This is an inventory only; no conversion or visual comparison is claimed.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`, then add bounded real-corpus comparisons.
 - **Status: GRAPHICS VERIFIED / RENDER AND CORPUS COMPARISON PENDING.**
+
+
+### Increment 5756 — latest local test log reviewed
+
+- Root `debug.log` fast-forwards to `b367d5c99`, then passes only the four focused partial-DeviceN Graphics tests: `ok github.com/jilieryuyi/go-PostScript/graphics 0.054s`, exit 0.
+- The exact multi-pixel five-colorant Render test is present in `render/devicen_12bit_odd_component_row_eof_test.go`; this log does not run it. Its PNG/SVG checks assert pixel positions, PDF checks independently padded RGB rows, and JPEG checks decoding and dimensions.
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status: GRAPHICS VERIFIED / RENDER INTEGRATION PENDING.**

@@ -22795,3 +22795,18 @@ The log does not execute `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixe
 A recursive repository-tree inventory of `eps/ps-samples` found 18 EPS sources with same-stem references. Seventeen have all three reference formats (PNG, SVG, PDF). `eps/ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.eps` has matching PDF and SVG references, but no matching PNG. This inventory does not claim that any source was converted or visually compared.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5756: inspect latest debug.log and verify pending test source
+
+The latest root `debug.log` was read. It checks out cleanly, pulls `main` from `73561ecee` to `b367d5c99`, then runs:
+
+```text
+go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s
+ok  github.com/jilieryuyi/go-PostScript/graphics 0.054s
+===== exit 0 =====
+```
+
+This is another successful Graphics regression run. It is not the pending Render integration test. The exact test `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends` exists in `render/devicen_12bit_odd_component_row_eof_test.go`; source inspection confirms PNG and SVG embedded-PNG pixel assertions, PDF DeviceRGB row-byte assertions, and JPEG decode/dimension assertions. No execution result for that test appears in the log.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
