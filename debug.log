@@ -6,20 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7f6914e77..9e095f913  main       -> origin/main
-Updating 7f6914e77..9e095f913
+   1af70fbe9..7368f4b08  main       -> origin/main
+Updating 1af70fbe9..7368f4b08
 Fast-forward
- DEVELOPMENT_LOG.md  | 24 ++++++++++++++++++
- DEVELOPMENT_PLAN.md | 22 +++++++++++++++++
- lexer/lexer.go      | 22 +++++++++++++++--
- lexer/lexer_test.go | 70 +++++++++++++++++++++++++++++++++++++++++++++++++++++
- lexer/source.go     | 56 ++++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 192 insertions(+), 2 deletions(-)
- create mode 100644 lexer/source.go
+ DEVELOPMENT_INCREMENT_5823.md |  25 ++++++++++
+ DEVELOPMENT_LOG.md            |  22 +++++++++
+ DEVELOPMENT_PLAN.md           |  20 ++++++++
+ DEVELOPMENT_STATUS.md         |   8 +++
+ parser/parser_test.go         |  61 +++++++++++++++++++++++
+ parser/stream.go              | 110 ++++++++++++++++++++++++++++++++++++++++++
+ parser/stream_test.go         |  53 ++++++++++++++++++++
+ 7 files changed, 299 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5823.md
+ create mode 100644 parser/stream.go
+ create mode 100644 parser/stream_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./lexer -run '^(TestLexerAndRuntimeReaderShareSourceCursor|TestNewWithSourceAndSystemNameResolverSharesCursor)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/lexer	3.292s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./parser -run '^(TestStreamBecomesTerminalAfterLexicalError|TestStreamBecomesTerminalAfterStructuralError|TestNilStreamNextObjectReturnsSyntaxError)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/parser	2.400s
 
 ===== exit 0 =====
