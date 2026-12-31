@@ -6,22 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   909f55d42..0564ed97d  main       -> origin/main
-Updating 909f55d42..0564ed97d
+   05d34f52b..2a3bcb488  main       -> origin/main
+Updating 05d34f52b..2a3bcb488
 Fast-forward
- DEVELOPMENT_INCREMENT_5712.md | 19 +++++++++++++++++
- graphics/devicen_test.go      | 47 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 66 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5712.md
+ DEVELOPMENT_INCREMENT_5713.md | 17 +++++++++++++++++
+ graphics/devicen_test.go      | 20 ++++++++++++++++++++
+ 2 files changed, 37 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5713.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	4.472s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNResetPreservesTextVectorImageSequence$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.052s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNTextOperationSnapshotsAreDeepCopies$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.140s
 
 ===== exit 0 =====
