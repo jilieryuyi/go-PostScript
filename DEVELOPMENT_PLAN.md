@@ -35038,3 +35038,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Read the updated root `debug.log`: the syntax repair compiled, but the Render fixture failed during `setcolorspace` because `array` is outside the supported TintTransform operator subset.
 - [x] Replace the unsupported array construction with stack-only `exch`/`pop` operations and the already-supported arithmetic operators; the transform now selects the fifth tint and emits RGB.
 - [ ] Rerun the focused Render integration regression; conversion behavior remains unverified.
+
+
+## 2026-12-31 — Increment 5744: multi-pixel five-colorant 12-bit DeviceN row alignment
+
+- [x] Inspect the latest root `debug.log`: it fast-forwards the local checkout only to `7d4fef56d` and verifies Increment 5743's truncated-row regression; it does not contain the Increment 5744 test run.
+- [x] Confirm current `main` contains the subsequent Increment 5744 cross-backend regression and that the working checkout described by the log is behind it.
+- [x] Add a three-pixel, two-row EPS ImageType 1 fixture with five 12-bit colorants. Each row contains 180 sample bits and four independent padding bits (23 bytes per row).
+- [x] Assert exact alternating red/green pixel positions in PNG and SVG's embedded PNG, JPEG dimensions/decodability, and exact PDF DeviceRGB row bytes (allowing vertical reversal).
+- [ ] Fast-forward the local checkout to current `main` and run the focused regression.
+- **Status:** TEST COMMITTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
