@@ -3,7 +3,7 @@ package render
 import (
 	"bytes"
 	"image/jpeg"
-	"encoding/png"
+	"image/png"
 	"fmt"
 	"math"
 	"reflect"
