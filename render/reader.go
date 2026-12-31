@@ -122,6 +122,22 @@ func RenderPDFReader(reader io.Reader, writer io.Writer, options Options) (docum
 	return RenderPDF(data, writer, options)
 }
 
+// RenderPDFPageSelectionReader is the reader-based counterpart of
+// RenderPDFPageSelection.
+func RenderPDFPageSelectionReader(reader io.Reader, writer io.Writer, options Options, spec string) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil PDF writer")
+	}
+	if _, err := parsePageSelection(spec); err != nil {
+		return document.Info{}, err
+	}
+	data, err := readDocument(reader, options)
+	if err != nil {
+		return document.Info{}, err
+	}
+	return RenderPDFPageSelection(data, writer, options, spec)
+}
+
 // RenderPNGPagesReader is the reader-based counterpart of RenderPNGPages.
 func RenderPNGPagesReader(reader io.Reader, options Options) ([][]byte, document.Info, error) {
 	data, err := readDocument(reader, options)
