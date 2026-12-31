@@ -39136,3 +39136,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The test switches descriptors across Save/Restore, verifies the original ordered colorants and tint program return, mutates both slices from the accessor, and confirms subsequent reads and SetColor behavior remain intact.
 - **Validation pending:** focused DeviceN save/restore and snapshot tests have not yet been run locally.
 - **Next:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
+
+### Increment 5672 — DeviceN SetColor regression assertion correction
+
+- Root debug.log reports Increment 5671 failed at the final assertion because it expected SetColor to paint a pixel immediately. Inspection confirms SetColor updates the current fill/stroke paint color; a separate path paint operation is required to modify the surface.
+- Corrected the test to assert State.FillColor after SetColor, preserving the intended check that the restored DeviceN descriptor and TintTransform remain usable.
+- **Validation pending:** rerun the focused save/restore and snapshot regression group.
+- **Next:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
