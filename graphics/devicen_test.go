@@ -1072,3 +1072,66 @@ func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.
 		t.Fatalf("image operations = %d; want 1", got)
 	}
 }
+
+
+func TestDrawImageDataPartialDeviceNDecodeMapsAndClampsTintValues(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var received [][]float64
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			received = append(received, append([]float64(nil), tints...))
+			return []float64{tints[0], tints[1], 0}, nil
+		},
+	}
+	// The first component maps [0, 1] to [-0.5, 1.5]; the second
+	// maps it in reverse from [1.25, -0.25]. DeviceN tint values are
+	// clipped to [0, 1] after Decode and before TintTransform.
+	decode := []float64{-0.5, 1.5, 1.25, -0.25}
+	data := []byte{0x40, 0x80, 0xff, 0x00}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), data, 2, decode, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image with Decode and interpolation: %v", err)
+	}
+
+	if len(received) != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", len(received))
+	}
+	wantFirst := []float64{
+		-0.5 + 2*64.0/255.0,
+		1.25 - 1.5*128.0/255.0,
+	}
+	wantSecond := []float64{1, 1}
+	for index, want := range [][]float64{wantFirst, wantSecond} {
+		if len(received[index]) != len(want) {
+			t.Fatalf("TintTransform call %d received %d components; want %d", index, len(received[index]), len(want))
+		}
+		for component := range want {
+			if math.Abs(received[index][component]-want[component]) > 1e-12 {
+				t.Fatalf("TintTransform call %d component %d = %.15g; want %.15g", index, component, received[index][component], want[component])
+			}
+		}
+	}
+
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("DeviceN image operation lost the Interpolate=true setting")
+	}
+	if operations[0].Pixels.RGBAAt(0, 0) == (color.RGBA{}) ||
+		operations[0].Pixels.RGBAAt(1, 0) == (color.RGBA{}) {
+		t.Fatalf("decoded DeviceN image snapshot contains an unexpected transparent pixel: %v", operations[0].Pixels.Pix)
+	}
+}
