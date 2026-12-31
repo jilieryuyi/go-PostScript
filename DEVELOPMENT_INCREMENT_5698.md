@@ -153,3 +153,14 @@ Validation is pending local execution:
 ```sh
 go test ./graphics -run '^TestDrawImageDataPartialDeviceNImageOperationSnapshotsAreDeepCopies$' -count=1 -timeout=60s
 ```
+
+
+## Increment 5706 — reset DeviceN paint snapshots without resetting clipping
+
+Added `TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip`. The test records a clipped DeviceN image, resets paint-operation snapshots, and draws again. It verifies the snapshot list is cleared, the live clip remains active, the next image operation retains that clip, and the global operation sequence continues increasing across the reset.
+
+Validation is pending local execution:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip$' -count=1 -timeout=60s
+```
