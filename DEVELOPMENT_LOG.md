@@ -22810,3 +22810,20 @@ ok  github.com/jilieryuyi/go-PostScript/graphics 0.054s
 This is another successful Graphics regression run. It is not the pending Render integration test. The exact test `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends` exists in `render/devicen_12bit_odd_component_row_eof_test.go`; source inspection confirms PNG and SVG embedded-PNG pixel assertions, PDF DeviceRGB row-byte assertions, and JPEG decode/dimension assertions. No execution result for that test appears in the log.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5757: review latest local validation log
+
+Read the repository-root `debug.log`. The checkout was clean; `git pull` fast-forwarded from `c409f6586` to `f22d6dd92`. The only Go test command in this log was the focused Graphics group:
+
+```text
+go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s
+ok  github.com/jilieryuyi/go-PostScript/graphics 0.185s
+===== exit 0 =====
+```
+
+This confirms the Graphics regressions pass again. The log does not run `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends`; therefore PNG/JPEG/SVG/PDF cross-backend behavior remains unverified by this result. The existing test source was inspected in the previous increment and contains per-pixel PNG/SVG checks, PDF RGB row-byte checks, and JPEG decode/dimension checks.
+
+Also rechecked the real EPS corpus guidance and representative files `eps/ps-samples/00dingens__Postscript__Postscript-master__Dragon3.eps`, `Graphs.eps`, and `Keltisch.eps`. These inputs have same-stem reference assets in the corpus inventory; future tests must compare only references actually present, using decoded pixels for PNG and rendered/parsed visible content for SVG/PDF. No conversion or reference comparison is claimed in this increment.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.

@@ -35157,3 +35157,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Expand bounded real-corpus conversion/reference comparisons for the 18 EPS/reference groups previously inventoried.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** Graphics group verified again; multi-pixel Render integration and real-corpus comparisons pending.
+
+
+## Increment 5757 — latest Graphics rerun does not close Render validation
+
+- [x] Read root `debug.log`: checkout/pull advances from `c409f6586` to `f22d6dd92`; focused four-test Graphics group passes in 0.185s (exit 0).
+- [x] Confirm the log contains no execution of the pending multi-pixel five-colorant DeviceN Render test.
+- [x] Recheck corpus policy and source samples: `Dragon3.eps`, `Graphs.eps`, and `Keltisch.eps` are real EPS candidates; use their same-stem references only when present, and do not equate conversion smoke tests with reference comparisons.
+- [ ] Execute the focused Render test before broadening corpus comparisons.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** Graphics group verified; Render integration and corpus output/reference comparisons pending.

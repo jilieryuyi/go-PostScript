@@ -39544,3 +39544,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The exact multi-pixel five-colorant Render test is present in `render/devicen_12bit_odd_component_row_eof_test.go`; this log does not run it. Its PNG/SVG checks assert pixel positions, PDF checks independently padded RGB rows, and JPEG checks decoding and dimensions.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status: GRAPHICS VERIFIED / RENDER INTEGRATION PENDING.**
+
+
+### Increment 5757 — latest test log and real corpus samples
+
+- The current root `debug.log` pulls `main` from `c409f6586` to `f22d6dd92`, then runs only the focused four-test Graphics group: `ok github.com/jilieryuyi/go-PostScript/graphics 0.185s`, exit 0.
+- No Render integration command appears. The multi-pixel five-colorant DeviceN cross-backend regression remains unverified locally.
+- Reconfirmed representative real inputs under `eps/ps-samples`: `Dragon3.eps`, `Graphs.eps`, and `Keltisch.eps`. Existing same-stem references must be compared by decoded/visible content, not byte equality; no corpus conversion/comparison was run this round.
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status: GRAPHICS VERIFIED / RENDER AND CORPUS COMPARISON PENDING.**
