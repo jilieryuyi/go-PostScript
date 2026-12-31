@@ -6,28 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ddc5c5ed1..1e2b94c59  main       -> origin/main
-Updating ddc5c5ed1..1e2b94c59
+   ae69011fb..74e151575  main       -> origin/main
+Updating ae69011fb..74e151575
 Fast-forward
- DEVELOPMENT_INCREMENT_5723.md | 23 ++++++++++++++++
- graphics/devicen_test.go      | 63 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 86 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5723.md
+ DEVELOPMENT_INCREMENT_5724.md | 19 +++++++++++++++++++
+ graphics/devicen_test.go      |  1 +
+ 2 files changed, 20 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5724.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawImageDataPartialDeviceNSnapshotsInputSlicesBeforeTintTransform|TestDrawImageDataPartialDeviceNSnapshotsDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/graphics [github.com/jilieryuyi/go-PostScript/graphics.test]
-graphics\devicen_test.go:2490:9: undefined: fmt
-FAIL	github.com/jilieryuyi/go-PostScript/graphics [build failed]
-FAIL
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNQuantizesIndependentFractionalDecodeChannels$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.254s
 
-===== exit 1 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDeviceNImageDecodeQuantizationAcrossFractionalIntervals$' -count=1 -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/graphics [github.com/jilieryuyi/go-PostScript/graphics.test]
-graphics\devicen_test.go:2490:9: undefined: fmt
-FAIL	github.com/jilieryuyi/go-PostScript/graphics [build failed]
-FAIL
-
-===== exit 1 =====
+===== exit 0 =====
