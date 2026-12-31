@@ -2325,3 +2325,47 @@ func TestDrawImageDataPartialDeviceNNilStateSnapshotAccessors(t *testing.T) {
 		t.Fatal("initialized empty State ImageOperations() must return an empty slice, not nil")
 	}
 }
+
+
+// Increment 5718 verifies partial DeviceN image decoding rejects bytes beyond
+// the declared image extent before invoking the tint transform or painting.
+func TestDrawImageDataPartialDeviceNRejectsExcessDataAtomically(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := color.RGBA{R: 19, G: 37, B: 73, A: 255}
+	surface.RGBA().SetRGBA(0, 0, original)
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+
+	// A 1x1, five-channel, 8-bit image consumes exactly five bytes.
+	// The sixth byte is outside the declared image data extent.
+	err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Identity(), []byte{0, 0, 0, 0, 0, 0xff}, 5, nil, false, descriptor,
+	)
+	if !errors.Is(err, ErrInvalidImageData) {
+		t.Fatalf("draw error = %v; want %v", err, ErrInvalidImageData)
+	}
+	if transformCalls != 0 {
+		t.Fatalf("TintTransform calls = %d; want 0 for excess image data", transformCalls)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != original {
+		t.Fatalf("surface pixel changed after excess image data: %+v; want %+v", got, original)
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Fatalf("image operations = %d; want none after excess image data", got)
+	}
+}
