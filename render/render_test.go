@@ -42549,3 +42549,50 @@ func TestOutputBudgetWriterCountsOnlyCurrentRenderBytes(t *testing.T) {
 		t.Fatalf("output = %q, want %q", got, want)
 	}
 }
+
+
+func TestOutputBudgetWriterAccountsForPartialWrites(t *testing.T) {
+	writeErr := errors.New("underlying writer failed")
+	cases := []struct {
+		name        string
+		write       func([]byte) (int, error)
+		wantN       int
+		wantErr     error
+		wantWritten int64
+	}{
+		{
+			name: "short write without error",
+			write: func(data []byte) (int, error) { return len(data) - 1, nil },
+			wantN: 2, wantErr: io.ErrShortWrite, wantWritten: 2,
+		},
+		{
+			name: "partial write with error",
+			write: func(data []byte) (int, error) { return len(data) - 1, writeErr },
+			wantN: 2, wantErr: writeErr, wantWritten: 2,
+		},
+	}
+	for _, test := range cases {
+		t.Run(test.name, func(t *testing.T) {
+			writer := &outputBudgetWriter{
+				writer: outputBudgetTestWriter(test.write),
+				limit: 3,
+			}
+			n, err := writer.Write([]byte("abc"))
+			if n != test.wantN || !errors.Is(err, test.wantErr) {
+				t.Fatalf("first write = (%d, %v), want (%d, %v)", n, err, test.wantN, test.wantErr)
+			}
+			if writer.written != test.wantWritten {
+				t.Fatalf("accounted bytes = %d, want %d", writer.written, test.wantWritten)
+			}
+			if n, err := writer.Write([]byte("xy")); n != 0 || !errors.Is(err, ErrOutputTooLarge) {
+				t.Fatalf("write beyond remaining budget = (%d, %v), want (0, ErrOutputTooLarge)", n, err)
+			}
+		})
+	}
+}
+
+type outputBudgetTestWriter func([]byte) (int, error)
+
+func (writer outputBudgetTestWriter) Write(data []byte) (int, error) {
+	return writer(data)
+}
