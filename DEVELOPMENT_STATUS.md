@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5807: full filled-icon PNG and SVG corpus verified
+
+- Latest root `debug.log` runs `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=300s`.
+- All 1,379 same-name EPS/PNG samples pass the actual render/reference comparison; all 1,379 same-name EPS/SVG samples pass generated-vector geometry validation. No failing subtests were recorded.
+- The `time-duration-60` sample passes in both groups. Overall result: `PASS`, `render 68.873s`, exit code 0.
+- **Increment 5807: COMPLETE / VERIFIED LOCALLY.** The filled-icon PNG/SVG validation gap is closed for all 1,379 pairs.
+- Next focused validation: `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s`.
+
 2026-12-31 — Increment 5806: verify the previously failing real-EPS PNG sample
 
 - Read the newest root `debug.log`: the targeted `time-duration-60` filled-icon EPS-to-PNG subtest passes (0.04s); the `render` package exits 0.
