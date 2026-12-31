@@ -1,3 +1,11 @@
+## Increment 5806 — close the targeted filled-icon PNG regression
+
+- [x] Read the latest root `debug.log` and confirm the exact command executed: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s`.
+- [x] Confirm the `time-duration-60` subtest passed (0.04s) and the `render` package exited successfully (2.721s).
+- [x] Confirm the test discovered 1,379 same-name EPS/PNG pairs in `eps/icons/filled`; the filtered run executed only the requested `time-duration-60` subtest, so the other samples remain unverified.
+- **Status: TARGETED PNG REGRESSION VERIFIED.**
+- **Next:** run the complete `TestRenderEPSRepositoryCorpusFilledIconPNGReferences` and `TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences` tests; inspect and fix any real conversion discrepancies before expanding beyond this directory.
+
 ## Increment 5803 — protect SVG page transform geometry
 
 - [x] Add a direct transform regression for negative/non-zero page origins and explicit non-uniform viewport scaling.
