@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5792: fix JPEG corpus test import
+
+- Inspected the root `debug.log` from the Increment 5791 focused test run. The test command failed during package setup because the test imported the nonexistent standard-library path `encoding/jpeg`.
+- Corrected the test import to Go's standard-library package `image/jpeg`. No JPEG production implementation changes were needed for this compile failure.
+- The log contains no corpus execution: JPEG round-trip assertions, PNG pixel checks, and PDF checks did not run in that failed invocation.
+- **Validation pending:** rerun the focused render corpus test after this correction; do not treat the previous failure as a renderer regression or as a pass.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5791: validate JPEG output across the EPS corpus
 
 - Extended the existing bounded real EPS/PDF corpus render test to exercise the public `RenderJPEG` API for every selected EPS fixture.
