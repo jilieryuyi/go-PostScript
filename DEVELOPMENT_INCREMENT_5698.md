@@ -59,3 +59,16 @@ Validation is pending local execution; no test-pass claim is made.
 The first local run exposed an incorrect expected sample order in the Gray case: the source data begins with a zero tint (black), followed by a full tint (white). The implementation's output followed that source order and interpolated between those converted pixels. Corrected the Gray expectations to black → gray → gray → white. The CMYK expectations already matched the source order.
 
 The corrected test is pending another local run.
+
+
+## Increment 5701 — single-pixel interpolation edge clamping
+
+Added `TestDrawImageDataPartialDeviceNInterpolatesSinglePixelWithEdgeClamping`. It enlarges a one-pixel RGB-alternate DeviceN image to a 4×4 surface with interpolation enabled. All output samples must remain equal to the converted source pixel, including coordinates beyond the source pixel center. The test also verifies the tint transform runs once and the image-operation snapshot retains the converted source pixel and interpolation metadata.
+
+Validation command:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolatesSinglePixelWithEdgeClamping$' -count=1 -timeout=60s
+```
+
+Validation is pending local execution.
