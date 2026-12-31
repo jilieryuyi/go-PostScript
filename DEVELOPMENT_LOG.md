@@ -23651,3 +23651,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Updated the PDF stream decoder to accept DeviceGray and DeviceRGB, validate one or three channels per pixel respectively, and check non-uniform decoded samples without assuming a channel count.
 - This is a test expectation correction; no production PDF serialization behavior changed.
 - **Validation pending:** focused real EPS render test.
+
+
+## Increment 5848 — compare PDF and SVG embedded image dimensions
+
+- Root `debug.log` confirms the DeviceGray/DeviceRGB-aware PDF stream test passes.
+- Added a cross-backend assertion requiring the decoded PDF image dimensions to match the dimensions declared by the first embedded SVG PNG resource for the same EPS source.
+- Removed stale RGB-only wording from the test helper and sample validation.
+- **Validation pending:** focused real EPS render test.

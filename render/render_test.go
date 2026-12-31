@@ -42396,9 +42396,14 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 		}
 	}
 	pdfImageWidth, pdfImageHeight, pdfImageSamples := decodePDFImageXObjectSamples(t, pdfOutput.Bytes())
-	if pdfImageWidth <= 0 || pdfImageHeight <= 0 || len(pdfImageSamples) == 0 {
-		t.Fatalf("decoded PDF image sample size = %d for %dx%d image",
-			len(pdfImageSamples), pdfImageWidth, pdfImageHeight)
+	if pdfImageWidth != renderedImageDocument.Images[0].Width ||
+		pdfImageHeight != renderedImageDocument.Images[0].Height {
+		t.Fatalf("PDF image dimensions = %dx%d; SVG embedded image dimensions = %dx%d",
+			pdfImageWidth, pdfImageHeight,
+			renderedImageDocument.Images[0].Width, renderedImageDocument.Images[0].Height)
+	}
+	if len(pdfImageSamples) == 0 {
+		t.Fatalf("decoded PDF image has no samples for %dx%d image", pdfImageWidth, pdfImageHeight)
 	}
 	firstSample := pdfImageSamples[0]
 	hasDistinctSample := false
@@ -42409,7 +42414,7 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 		}
 	}
 	if !hasDistinctSample {
-		t.Fatal("decoded PDF image stream contains only one repeated RGB sample")
+		t.Fatal("decoded PDF image stream contains only one repeated sample")
 	}
 	referencePDF, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.pdf"))
 	if err != nil {
@@ -42441,7 +42446,7 @@ func hasVisiblePixelsInImage(pixels image.Image) bool {
 }
 
 
-// decodePDFImageXObjectSamples extracts and inflates the first RGB image XObject.
+// decodePDFImageXObjectSamples extracts and inflates the first grayscale or RGB image XObject.
 // It validates the stream's declared byte length instead of searching for an
 // endstream token inside compressed binary data.
 func decodePDFImageXObjectSamples(t *testing.T, pdf []byte) (int, int, []byte) {

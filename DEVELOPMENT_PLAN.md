@@ -36001,3 +36001,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Update the PDF image test decoder to accept both supported DeviceGray (one byte per pixel) and DeviceRGB (three bytes per pixel) resources, while retaining exact dimension/channel sample-count validation.
 - Check that decoded samples contain more than one value, independent of channel layout.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.
+
+
+## Increment 5848 — cross-check PDF and SVG image geometry
+
+- The latest root `debug.log` confirms Increment 5847's focused real EPS integration test passes.
+- Extend the same real fixture test to compare the decoded PDF Image XObject's pixel dimensions with the first decoded PNG resource embedded in the generated SVG. This checks that the two vector backends preserve the same source image geometry.
+- Correct stale RGB-only wording in the PDF test helper and sample assertions now that grayscale resources are supported.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.

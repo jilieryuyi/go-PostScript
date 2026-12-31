@@ -40186,3 +40186,8 @@ Local validation pending. Run only the focused real EPS integration test in the 
 ### Increment 5847 — PDF grayscale image compatibility
 
 - **IMPLEMENTED / LOCAL VALIDATION PENDING:** PDF Image XObject validation now accepts DeviceGray and DeviceRGB and verifies the correct channel count and non-uniform decompressed samples. The previous failure was a test assumption, not a renderer failure.
+
+
+### Increment 5848 — cross-backend image geometry
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** the real EPS regression now checks that the PDF Image XObject and SVG's decoded embedded PNG have matching pixel dimensions, in addition to independently validating each resource's decoded content.
