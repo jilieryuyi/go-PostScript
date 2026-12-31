@@ -6,23 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   0584926c4..5d59e60ad  main       -> origin/main
-Updating 0584926c4..5d59e60ad
+   b896432f9..6e9073b39  main       -> origin/main
+Updating b896432f9..6e9073b39
 Fast-forward
- DEVELOPMENT_LOG.md     | 10 ++++++++++
- DEVELOPMENT_PLAN.md    | 10 ++++++++++
- DEVELOPMENT_STATUS.md  |  9 +++++++++
- graphics/state_test.go | 13 +++++--------
- 4 files changed, 34 insertions(+), 8 deletions(-)
+ DEVELOPMENT_LOG.md     | 10 ++++++++
+ DEVELOPMENT_PLAN.md    | 10 ++++++++
+ DEVELOPMENT_STATUS.md  |  8 ++++++
+ graphics/state_test.go | 66 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 94 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.880s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.043s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.049s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.061s
 
 ===== exit 0 =====
