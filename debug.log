@@ -5,36 +5,18 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   0be105aa7..409d94c80  main       -> origin/main
-Updating 0be105aa7..409d94c80
-Fast-forward
- DEVELOPMENT_LOG.md               | 20 +++++++++
- DEVELOPMENT_STATUS.md            |  9 ++++
- render/eps_pdf_reference_test.go | 95 ++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 124 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusAdCircleSVGGeometry$' -count=1 -v -timeout=120s =====
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift
---- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry (0.04s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift (0.01s)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s =====
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/time-duration-60
+=== NAME  TestRenderEPSRepositoryCorpusFilledIconPNGReferences
+    render_test.go:42017: compared 1379 same-name EPS/PNG pairs in "../eps/icons/filled"
+--- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences (2.48s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/time-duration-60 (0.04s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.368s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences$' -count=1 -timeout=300s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	10.455s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.721s
 
 ===== exit 0 =====
