@@ -40296,3 +40296,8 @@ Local validation pending. Run only the focused real EPS integration test in the 
 ### Increment 5862 — invalid underlying Writer counts
 
 - **IMPLEMENTED / LOCAL VALIDATION PENDING:** added negative and over-length return-count tests for generic and SVG output-budget writers. Invalid counts must never be charged to the output budget; SVG errors remain sticky.
+
+
+### Increment 5863 — full writes with underlying errors
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** added generic and SVG byte/string budget regressions for full-length writes that also return an error. Accepted bytes must still be charged and SVG errors remain sticky.
