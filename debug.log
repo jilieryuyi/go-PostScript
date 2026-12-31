@@ -6,18 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e2d154d30..cccc67316  main       -> origin/main
-Updating e2d154d30..cccc67316
+   0c55929b6..3c8499d26  main       -> origin/main
+Updating 0c55929b6..3c8499d26
 Fast-forward
- DEVELOPMENT_LOG.md    | 20 ++++++++++++++++++++
- DEVELOPMENT_PLAN.md   | 28 ++++++++++++++++++++++++++--
- DEVELOPMENT_STATUS.md | 27 +++++++++++++++++++++++++++
- graphics/devicen.go   | 28 +++++++++++++++++++++++-----
- 4 files changed, 96 insertions(+), 7 deletions(-)
+ DEVELOPMENT_LOG.md    | 17 +++++++++++++++++
+ DEVELOPMENT_PLAN.md   |  9 +++++----
+ DEVELOPMENT_STATUS.md | 13 +++++++------
+ 3 files changed, 29 insertions(+), 10 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	7.149s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.055s
 
 ===== exit 0 =====
