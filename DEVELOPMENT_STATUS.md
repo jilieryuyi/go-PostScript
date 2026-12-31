@@ -40206,3 +40206,10 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Added a regression for `RenderJPEG` using `brand-parsinta.eps` with `MaxOutputBytes: 1`.
 - The test requires `ErrOutputTooLarge` and verifies that no more than the configured byte limit reaches the output writer.
 - **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s`.
+
+
+### Increment 5851 — real EPS JPEG reader parity
+
+- Added a real-file comparison between `RenderJPEG` and `RenderJPEGReader` for `brand-parsinta.eps`.
+- The reader path uses `MaxInputBytes` equal to the fixture length and must produce byte-identical JPEG output and matching EPS format.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s`.
