@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5727 implemented; validation pending
+
+- Latest root `debug.log` confirms Increment 5726's 16-colorant acceptance and 17-colorant rejection tests passed (`graphics 3.195s`, exit 0).
+- Added a maximum-width 16-channel DeviceN image regression with repeated `None` colorants at three non-adjacent positions.
+- The test checks all tint values reach TintTransform at their original indices, that repeated `None` names remain valid, and that the transform output produces the expected pixel.
+- **Validation pending:** run the new repeated-`None` image regression.
+- **Next:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNRepeatedNoneColorantsPreserveImageTintPositions$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5685 implemented; validation pending
 
 - Latest root `debug.log` fast-forwarded through Increment 5684 and passed the two RGB Decode matrices (`graphics 3.167s`, exit 0); the exhaustive CMYK regression was not run.
