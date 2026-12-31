@@ -1989,3 +1989,96 @@ func TestDrawImageDataPartialDeviceNResetPaintOperationsClearsTextSnapshots(t *t
 			after[0].Sequence, before[0].Sequence)
 	}
 }
+
+// Increment 5711 verifies text, vector, and DeviceN image paints share one
+// sequence before and after ResetPaintOperations.
+func TestDrawImageDataPartialDeviceNResetPreservesTextVectorImageSequence(t *testing.T) {
+	surface, err := raster.NewSurface(32, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	recordVector := func() {
+		t.Helper()
+		state.NewPath()
+		if err := state.MoveTo(0, 0); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.LineTo(1, 0); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.LineTo(1, 1); err != nil {
+			t.Fatal(err)
+		}
+		if err := state.Fill(); err != nil {
+			t.Fatalf("record vector fill: %v", err)
+		}
+	}
+	recordImage := func() {
+		t.Helper()
+		if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+			1, 1, 8, Matrix{A: 1, D: 1},
+			[]byte{0x20, 0x80, 0xe0}, 3, nil, false, descriptor,
+		); err != nil {
+			t.Fatalf("record DeviceN image paint: %v", err)
+		}
+	}
+	recordText := func(value string) {
+		t.Helper()
+		if err := state.Show([]byte(value)); err != nil {
+			t.Fatalf("record text %q: %v", value, err)
+		}
+	}
+
+	if err := state.MoveTo(1, 8); err != nil {
+		t.Fatal(err)
+	}
+	recordText("A")
+	recordVector()
+	recordImage()
+
+	assertOrder := func(label string) uint64 {
+		t.Helper()
+		textOps := state.TextOperations()
+		vectorOps := state.Operations()
+		imageOps := state.ImageOperations()
+		if len(textOps) != 1 || len(vectorOps) != 1 || len(imageOps) != 1 {
+			t.Fatalf("%s snapshot counts = text:%d vector:%d image:%d; want 1 each",
+				label, len(textOps), len(vectorOps), len(imageOps))
+		}
+		if !(textOps[0].Sequence < vectorOps[0].Sequence &&
+			vectorOps[0].Sequence < imageOps[0].Sequence) {
+			t.Fatalf("%s sequence order = text:%d vector:%d image:%d; want text < vector < image",
+				label, textOps[0].Sequence, vectorOps[0].Sequence, imageOps[0].Sequence)
+		}
+		return imageOps[0].Sequence
+	}
+	beforeReset := assertOrder("before reset")
+
+	state.ResetPaintOperations()
+	recordText("B")
+	recordVector()
+	recordImage()
+	afterReset := assertOrder("after reset")
+	if afterReset <= beforeReset {
+		t.Fatalf("post-reset image sequence = %d; want greater than pre-reset image sequence %d",
+			afterReset, beforeReset)
+	}
+}
