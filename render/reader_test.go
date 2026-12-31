@@ -393,3 +393,66 @@ func TestReaderRenderOptionsValidatedBeforeReading(t *testing.T) {
 		t.Fatalf("invalid options changed existing output: %q", output.String())
 	}
 }
+
+
+func TestReaderOutputArgumentsValidatedBeforeReading(t *testing.T) {
+	tests := []struct {
+		name string
+		call func(*countingReader) error
+	}{
+		{
+			name: "PNG nil writer",
+			call: func(reader *countingReader) error {
+				_, err := RenderPNGReader(reader, nil, Options{})
+				return err
+			},
+		},
+		{
+			name: "JPEG nil writer",
+			call: func(reader *countingReader) error {
+				_, err := RenderJPEGReader(reader, nil, 85, nil, Options{})
+				return err
+			},
+		},
+		{
+			name: "JPEG invalid quality",
+			call: func(reader *countingReader) error {
+				_, err := RenderJPEGReader(reader, &bytes.Buffer{}, 0, nil, Options{})
+				return err
+			},
+		},
+		{
+			name: "SVG nil writer",
+			call: func(reader *countingReader) error {
+				_, err := RenderSVGReader(reader, nil, Options{})
+				return err
+			},
+		},
+		{
+			name: "PDF nil writer",
+			call: func(reader *countingReader) error {
+				_, err := RenderPDFReader(reader, nil, Options{})
+				return err
+			},
+		},
+		{
+			name: "JPEG pages invalid quality",
+			call: func(reader *countingReader) error {
+				_, _, err := RenderJPEGPagesReader(reader, 101, nil, Options{})
+				return err
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			reader := &countingReader{}
+			if err := test.call(reader); err == nil {
+				t.Fatal("expected invalid output argument error")
+			}
+			if reader.reads != 0 {
+				t.Fatalf("reader was consumed %d times before output argument validation, want 0", reader.reads)
+			}
+		})
+	}
+}
