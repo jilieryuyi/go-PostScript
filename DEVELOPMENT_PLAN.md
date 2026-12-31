@@ -1,3 +1,18 @@
+## Increment 5816 — audit the runtime boundary required for currentfile filter streams
+
+- [x] Read the latest root `debug.log` after the tester pulled `80066ba822df79ae341f83a495fc7d46af8301ca`.
+- [x] Confirm focused dictionary-index tests passed in 0.076s.
+- [x] Confirm isolated outline SVG corpus visited 5,750 EPS/SVG pairs in 133.50s: 5,749 passed, only `brand-parsinta` failed.
+- [x] Trace the current implementation boundary: parser eagerly calls `lexer.New(source).All()`; standard operator registration has `token` and `read` but no `currentfile` or `filter`; image DataSource currently accepts string or procedure, not File.
+- [x] Confirm the existing object.File abstraction already supports capability-limited `io.Reader` streams and VM read operators consume it, so the missing work is source ownership/handoff plus filter composition and image integration, not a new host-file API.
+- [ ] Introduce an execution-owned input source that retains the original EPS bytes and a cursor tied to the active parse/execution frame.
+- [ ] Add a deferred source-data boundary representation so the lexer does not interpret runtime payload bytes as PostScript tokens before the consuming operator executes.
+- [ ] Implement `currentfile`, ASCII85Decode and FlateDecode filter objects with bounded streaming reads and correct EOF/close behavior.
+- [ ] Allow image DataSource to consume a readable filtered File and preserve image byte/pixel limits.
+- [ ] Add unit tests for stream ownership, cursor position, filter chaining, EOF/error propagation, and ordinary hex-string validation.
+- [ ] Verify `brand-parsinta` real EPS rendering to both PNG and SVG and rerun outline corpus checks.
+- **Status: PERFORMANCE REGRESSION VERIFIED / RUNTIME STREAM ARCHITECTURE AUDITED / IMPLEMENTATION PENDING.**
+
 ## Increment 5815 — validate dictionary-index performance and isolate the remaining EPS stream failure
 
 - [x] Read the latest root `debug.log` and confirm the object dictionary-index regression command passed (`object` 2.856s, exit 0).

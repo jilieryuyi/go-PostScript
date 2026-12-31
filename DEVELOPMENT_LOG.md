@@ -23371,3 +23371,15 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Architecture note: `parser.ParseSourceWithMaxDepthAndSystemNameResolver` currently obtains the complete token slice via `lexer.New(source).All()` before parsing. A correct fix must introduce a runtime source-stream handoff for `currentfile` (and filter composition) rather than merely relaxing hexadecimal-string lexing or skipping payload bytes without making them available to the VM.
 - Next work: trace the existing file object/read operators and execution input ownership, then design a bounded streaming token/source abstraction that can suspend lexical scanning at a runtime data boundary and resume after the filter consumes the payload. Preserve ordinary hex-string validation.
 - **Status: DICTIONARY INDEX FOCUSED TEST PASSED / 5,749 OF 5,750 SVG SUBTESTS PASSED / CURRENTFILE ASCII85 STREAM SUPPORT STILL REQUIRED.**
+
+
+## 2027-01-01 — Increment 5816: audit runtime currentfile/filter boundary
+
+- Read the latest root `debug.log`. It contains a focused object test and the isolated outline SVG corpus run against the revision pulled from `main` at `80066ba822df79ae341f83a495fc7d46af8301ca`.
+- Focused command: `go test ./object -run '^TestDictionary(LookupIndexTracksScalarAliasesAndMutations|FloatingPointKeys|KeyNormalizationBoundaries)$' -count=1 -timeout=60s`; result `ok github.com/jilieryuyi/go-PostScript/object 0.076s`, exit 0.
+- SVG corpus command: `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences$' -count=1 -v -timeout=600s`; 5,750 same-name EPS/SVG pairs visited in 133.50s, 5,749 subtests passed, only `brand-parsinta` failed; process exit 1. The former timeout did not recur.
+- Remaining error: `render_test.go:42246: ... lexer: invalid byte in hexadecimal string at 102:60`.
+- Code audit: `parser.ParseSourceWithMaxDepthAndSystemNameResolver` eagerly calls `lexer.New(source).All()`; standard VM operator registration has `token` and `read`, but no `currentfile` or `filter`; `operatorImageDictionary` currently restricts `DataSource` to string or procedure. Existing `object.File` already wraps bounded/capability-limited host-provided `io.Reader` endpoints and VM file-reading operators operate on it.
+- The missing capability is therefore not merely an ASCII85 lexer token. The runtime must own the original source bytes/cursor, expose a deferred data boundary to the VM, compose ASCII85 and Flate decoding as streaming file filters, and allow image DataSource to consume the filtered file. The parser must not lex payload bytes before the runtime consumer reads them.
+- No production code changed in this increment. This is an architecture audit to prevent a partial workaround that skips payload bytes, relaxes hexadecimal-string validation, or special-cases one fixture.
+- **Status: 5,749/5,750 SVG corpus subtests pass; dictionary index test passes; currentfile + filter + file-backed image data path remains unimplemented.**
