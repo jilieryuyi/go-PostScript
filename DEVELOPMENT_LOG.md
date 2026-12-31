@@ -1,3 +1,20 @@
+## 2026-12-31 — Increment 5681 verified; adjacent Decode matrix queued
+
+The latest repository-root `debug.log` records the local checkout fast-forwarding from `e2d154d30` to `cccc67316`, followed by the focused DeviceN CMYK regression:
+
+```text
+go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1 -timeout=60s
+ok  github.com/jilieryuyi/go-PostScript/graphics 7.149s
+```
+
+The test passes against the revision containing the three-ULP image-local CMYK quantizer. Increment 5681 is therefore **VERIFIED BY LOCAL TESTS**. The prior log entry that recorded failures belongs to the older checkout and is superseded by this run. The correction remains confined to DeviceN CMYK image decoding; public CMYK and DeviceN paint setters are unchanged.
+
+Next, rerun the adjacent shared Decode quantization matrix to confirm that the fractional interpolation and all supported packed sample depths retain their Gray/DeviceN RGB parity after the CMYK-specific change.
+
+**Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5681: widen the DeviceN CMYK image half-step correction
 
 The latest available root `debug.log` was read before this change. It records Increment 5680 failing the exhaustive fractional CMYK Decode regression: exact half-step cases remain one output level too dark at Decode endpoints and selected 8-bit samples. The log's checkout predates this correction, so it is evidence of the previous failure, not a validation result for Increment 5681.
