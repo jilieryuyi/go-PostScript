@@ -10,6 +10,6 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -timeout=300s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	32.900s
+ok  	github.com/jilieryuyi/go-PostScript/render	36.931s
 
 ===== exit 0 =====
