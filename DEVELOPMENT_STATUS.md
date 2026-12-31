@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5808: reject overflowing SVG device geometry
+
+- The latest root `debug.log` confirms `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s` passed on the pre-change revision (`render 0.221s`, exit code 0).
+- Hardened `svgPageTransform` to reject device/page extents that become non-finite after subtracting otherwise finite endpoints.
+- Added regression subtests for overflowing device width and height.
+- **Validation pending:** the supplied log predates these code and test changes; no pass is claimed for Increment 5808.
+- Focused command: `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s`.
+
 ## 2026-12-31 — Increment 5807: full filled-icon PNG and SVG corpus verified
 
 - Latest root `debug.log` runs `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=300s`.
