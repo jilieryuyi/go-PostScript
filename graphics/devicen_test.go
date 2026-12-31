@@ -586,3 +586,42 @@ func TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform(t *testing
 		})
 	}
 }
+
+func TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	colorants := []string{"Orange", "Blue"}
+	program := []SeparationTintInstruction{{IsNumber: true, Number: 0.5}}
+	calls := 0
+	transform := func(tints []float64) ([]float64, error) {
+		calls++
+		if calls == 1 {
+			// The callback closes over both caller-owned slices. Neither
+			// mutation may leak into the descriptor retained by the state.
+			colorants[1] = "Orange"
+			program[0].Number = 9
+		}
+		return []float64{tints[0], tints[1], 0}, nil
+	}
+	if err := state.SetDeviceNColorSpaceProgram(
+		colorants, DeviceNAlternateRGB, transform, program, true,
+	); err != nil {
+		t.Fatalf("select DeviceN color space with mutating TintTransform: %v", err)
+	}
+	if calls != 1 { t.Fatalf("initial TintTransform calls = %d; want 1", calls) }
+
+	descriptor, ok := state.CurrentDeviceNColorSpace()
+	if !ok { t.Fatal("DeviceN color space was not retained") }
+	if got, want := descriptor.Colorants, []string{"Orange", "Blue"}; !reflect.DeepEqual(got, want) {
+		t.Fatalf("retained DeviceN colorants = %v; want %v", got, want)
+	}
+	if len(descriptor.TintProgram) != 1 || descriptor.TintProgram[0].Number != 0.5 {
+		t.Fatalf("retained TintProgram = %+v; want original numeric instruction 0.5", descriptor.TintProgram)
+	}
+	if !descriptor.TintProgramAvailable {
+		t.Fatal("retained TintProgramAvailable = false; want true")
+	}
+}
