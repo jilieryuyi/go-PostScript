@@ -34704,3 +34704,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run focused graphics tests locally.
 - **Status:** FIX IMPLEMENTED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5668: shared DeviceN descriptor validation
+
+- [x] Read root debug.log: Increment 5667 focused graphics group passed (2.943s, exit 0).
+- [x] Reuse the same structural DeviceN descriptor validator in SetDeviceNColorSpaceProgram and both image decoding entry points.
+- [x] Preserve all-None suppression while eliminating duplicated colorant/alternate/TintTransform validation rules.
+- [x] Add setter atomicity coverage for empty/duplicate/All colorants, invalid alternate, and missing TintTransform.
+- [ ] Run the focused graphics regression group locally.
+- **Status:** VALIDATION REFACTOR AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
+- **Next focused command:** go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s.
