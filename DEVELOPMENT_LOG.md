@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5797: validate SVG reference XML across the complete EPS corpus
+
+- Read the latest root `debug.log`: Increment 5796's full focused command exited 0. The SVG index tests passed, and the corpus test confirmed 7,823 same-directory EPS/SVG pairs across 11 directories. The 44 selected EPS/PDF/SVG render fixtures also passed.
+- Extended the corpus-wide EPS/SVG coverage check beyond filename pairing: it now reads and parses every matched SVG reference, requires an SVG-namespace root and at least one drawable element, and reports malformed or structurally empty references by path.
+- Extracted the SVG reference check into a helper and added focused cases for valid SVG, malformed XML, a non-SVG root, and an SVG without drawable artwork.
+- This increment is a stronger corpus-quality gate than pair-count coverage alone; it validates all 7,823 matched SVG documents without rendering every EPS source.
+- **Validation pending:** the all-reference XML pass and new helper tests have not yet been executed locally. Increment 5796's successful debug log predates these changes.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestIndexEPSSVGReferences|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5796: verify complete EPS/SVG reference coverage
 
 - Read the newest root `debug.log`. The Increment 5795 checkout ran the bounded corpus test successfully: 44 EPS/PDF samples across 11 directories, and all 44 selected fixtures had same-name SVG references. The generated SVG and reference SVG XML checks passed for those samples.
