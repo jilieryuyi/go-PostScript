@@ -41981,6 +41981,76 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 
 
 
+// TestRenderEPSRepositoryCorpusOutlineIconPNGReferences compares real outline-icon
+// EPS conversions against every same-name PNG reference in the repository corpus.
+func TestRenderEPSRepositoryCorpusOutlineIconPNGReferences(t *testing.T) {
+	const corpusDir = "../eps/icons/outline"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read outline-icon EPS corpus directory %q: %v", corpusDir, err)
+	}
+
+	compared := 0
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, stem+".png")
+		if _, err := os.Stat(referencePath); err != nil {
+			if os.IsNotExist(err) {
+				t.Fatalf("missing same-name PNG reference for outline EPS %q", sourcePath)
+			}
+			t.Fatalf("stat same-name PNG reference %q: %v", referencePath, err)
+		}
+
+		compared++
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSRepositoryCorpusPNGReference(t, sourcePath, referencePath)
+		})
+	}
+	if compared == 0 {
+		t.Fatal("no same-name EPS/PNG pairs found in outline-icon corpus")
+	}
+	t.Logf("compared %d same-name EPS/PNG pairs in %q", compared, corpusDir)
+}
+
+// TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences validates
+// generated SVG geometry and vector output for every same-name outline-icon pair.
+func TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences(t *testing.T) {
+	const corpusDir = "../eps/icons/outline"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read outline-icon EPS corpus directory %q: %v", corpusDir, err)
+	}
+
+	compared := 0
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, stem+".svg")
+		if _, err := os.Stat(referencePath); err != nil {
+			if os.IsNotExist(err) {
+				t.Fatalf("missing same-name SVG reference for outline EPS %q", sourcePath)
+			}
+			t.Fatalf("stat same-name SVG reference %q: %v", referencePath, err)
+		}
+
+		compared++
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSRepositoryCorpusSVGGeometry(t, sourcePath, referencePath)
+		})
+	}
+	if compared == 0 {
+		t.Fatal("no same-name EPS/SVG pairs found in outline-icon corpus")
+	}
+	t.Logf("compared %d same-name EPS/SVG pairs in %q", compared, corpusDir)
+}
+
 // TestRenderEPSRepositoryCorpusFilledIconPNGReferences compares real filled-icon
 // renders with their same-name PNG references using dimensions and foreground IoU.
 func TestRenderEPSRepositoryCorpusFilledIconPNGReferences(t *testing.T) {
