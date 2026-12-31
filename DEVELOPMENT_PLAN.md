@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5665: reversed and degenerate Decode intervals
+
+- [x] Review shared image Decode interpolation after the extreme finite-endpoint fix.
+- [x] Confirm NaN and positive/negative infinity endpoints are rejected before image operations are recorded in both ordinary-image and DeviceN paths.
+- [x] Add paired ordinary-image and DeviceN tests for valid reversed Decode intervals and equal low/high endpoints, asserting exact decoded pixels for all four packed samples.
+- [ ] Run the focused graphics regression locally.
+- **Status:** TESTS ADDED / LOCAL VALIDATION PENDING; no production change was indicated by the code review.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5664 verified: DeviceN extreme Decode coverage
 
 - [x] Add a DeviceN-specific 2-bit image regression for opposite-sign `-MaxFloat64` / `+MaxFloat64` Decode endpoints.
