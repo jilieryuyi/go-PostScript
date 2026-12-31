@@ -6,71 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   0f0e2304e..74a612b8a  main       -> origin/main
-Updating 0f0e2304e..74a612b8a
+   b51ce769b..534d51b03  main       -> origin/main
+Updating b51ce769b..534d51b03
 Fast-forward
- DEVELOPMENT_INCREMENT_5830.md | 24 +++++++++++++
- DEVELOPMENT_LOG.md            |  9 +++++
- DEVELOPMENT_PLAN.md           | 10 ++++++
- DEVELOPMENT_STATUS.md         |  9 +++++
- vm/filter_operator_test.go    | 84 +++++++++++++++++++++++++++++++++++++++++++
- vm/operator.go                | 40 +++++++++++++++++++++
- 6 files changed, 176 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5830.md
- create mode 100644 vm/filter_operator_test.go
+ DEVELOPMENT_INCREMENT_5831.md |  8 +++++
+ DEVELOPMENT_LOG.md            |  9 ++++++
+ DEVELOPMENT_PLAN.md           | 10 +++++++
+ DEVELOPMENT_STATUS.md         |  9 ++++++
+ vm/operator.go                | 68 ++++++++++++++++++++++++++++++++++++-------
+ vm/vm.go                      |  1 +
+ 6 files changed, 95 insertions(+), 10 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5831.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./filters -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/filters	(cached)
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	1.400s
 
 ===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./filters ./document ./vm -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/filters	0.041s
-ok  	github.com/jilieryuyi/go-PostScript/document	3.159s
---- FAIL: TestFilterOperatorFlateDecodeChainsAfterASCII85 (0.00s)
-    filter_operator_test.go:61: source remainder "~>/tail", want /tail
---- FAIL: TestImageOperatorSupportsProcedureDataSources (0.00s)
-    --- FAIL: TestImageOperatorSupportsProcedureDataSources/execution_budget (0.00s)
-        graphics_operator_test.go:1798: Execute() error = <nil>; want vm: execution budget exhausted
---- FAIL: TestColorImageOperatorSupportsProcedureDataSource (0.00s)
-    --- FAIL: TestColorImageOperatorSupportsProcedureDataSource/repeated_short_chunks (0.00s)
-        graphics_operator_test.go:2080: pixel = {R:128 G:128 B:128 A:255}; want {R:127 G:127 B:127 A:255}
---- FAIL: TestDeviceNSetColorRequiresEveryTintOperand (0.00s)
-    graphics_operator_test.go:5383: setcolor error = vm: runtime error at 1:50 (bytes 49:62): vm: operator setcolorspace: graphics: invalid DeviceN tint transform; want stackunderflow
---- FAIL: TestDeviceNColorSpaceGSaveGRestoreAndInvalidColorants (0.00s)
-    graphics_operator_test.go:5396: execute state restore: vm: runtime error at 1:49 (bytes 48:61): vm: operator setcolorspace: graphics: invalid DeviceN tint transform
---- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd (0.00s)
-    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/first_component (0.00s)
-        graphics_operator_test.go:6389: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
-    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/middle_component (0.00s)
-        graphics_operator_test.go:6389: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
-    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/last_component (0.00s)
-        graphics_operator_test.go:6389: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
---- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd (0.00s)
-    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/first_component (0.00s)
-        graphics_operator_test.go:7269: execute partial planar colorimage = <nil>; want ErrRangeCheck
-    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/middle_component (0.00s)
-        graphics_operator_test.go:7269: execute partial planar colorimage = <nil>; want ErrRangeCheck
-    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/last_component (0.00s)
-        graphics_operator_test.go:7269: execute partial planar colorimage = <nil>; want ErrRangeCheck
---- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks (0.00s)
-    graphics_operator_test.go:7327: execute incomplete sub-byte planar component = <nil>; want ErrRangeCheck
---- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks (0.00s)
-    --- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks/green_component (0.00s)
-        graphics_operator_test.go:7404: execute incomplete sub-byte green component plane = <nil>; want ErrRangeCheck
-    --- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks/blue_component (0.00s)
-        graphics_operator_test.go:7404: execute incomplete sub-byte blue component plane = <nil>; want ErrRangeCheck
---- FAIL: TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks (0.00s)
-    graphics_operator_test.go:7466: execute incomplete multi-chunk sub-byte green plane = <nil>; want ErrRangeCheck
---- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor (0.00s)
-    --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/reversed_colorants (0.00s)
-        graphics_operator_test.go:9466: image with reversed colorants error = <nil>; want vm: rangecheck
-    --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/different_tint_transform (0.00s)
-        graphics_operator_test.go:9466: image with different tint transform error = <nil>; want vm: rangecheck
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	109.980s
-FAIL
-
-===== exit 1 =====
