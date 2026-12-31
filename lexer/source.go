@@ -6,13 +6,13 @@ import (
 )
 
 // Source owns the original PostScript bytes and the single cursor shared by
-// lexical scanning and runtime raw-src consumers such as currentfile.
+// lexical scanning and runtime raw-data consumers such as currentfile.
 // Access must be serialized: a lexer token scan and a raw Read cannot overlap.
 type Source struct {
-	src      []byte
+	src       []byte
 	off       int
 	line      int
-	col       int
+	col        int
 	pendingCR bool
 }
 
