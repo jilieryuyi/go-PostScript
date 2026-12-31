@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5778: PostScript rlineto integration and validation
+
+- Current `main` contains the graphics-state `RLineTo` implementation and VM `rlineto` registration. The operator transforms relative displacement with the CTM linear terms only; CTM translation is applied to the initial `moveto`, not a second time to the displacement.
+- Strengthened the VM integration regression to use a translated, non-uniformly scaled CTM. For `1 2 moveto 4 5 rlineto` under `[2 0 0 3 10 20]`, the expected device-space current point is `(20,41)`. The graphics-state test separately checks native segment recording and invalid-input atomicity.
+- The latest committed root `debug.log` is from commit `9644fe2873241c6739dfa35bcd616c34573e2c74`, before the SVG reference-assumption correction and `rlineto` implementation. It cannot validate the current HEAD. The earlier corpus failure for `time-duration-60.eps` reported `vm: undefined name: rlineto`; the operator registration addresses that exact missing operator, but the real-file regression remains unverified until rerun.
+- **Status: IMPLEMENTED / VALIDATION PENDING.** No local Go execution environment is available in this GitHub editing session; no test pass is claimed.
+- **Next focused commands:**
+  - `go test ./graphics -run '^TestRLineTo' -count=1`
+  - `go test ./vm -run '^(TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorRelativeLineToPreservesOperandsOnError|TestGraphicsOperatorNamesAreRegistered)$' -count=1`
+  - `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences/time-duration-60$' -count=1 -v -timeout=120s`
+
 ## 2026-12-31 — Increment 5773: expand PDF geometry corpus to thirty filled icons
 
 - Added six verified same-name EPS/PDF pairs: `aperture`, `app-window`, `apple`, `apps`, `archive`, and `arrow-autofit-content`.

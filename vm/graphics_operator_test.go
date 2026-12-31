@@ -10174,6 +10174,9 @@ func TestGraphicsOperatorRelativeLineTo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := state.SetCTM(graphics.Matrix{A: 2, D: 3, TX: 10, TY: 20}); err != nil {
+		t.Fatal(err)
+	}
 	if err := ctx.AttachGraphicsState(state); err != nil {
 		t.Fatal(err)
 	}
@@ -10181,7 +10184,7 @@ func TestGraphicsOperatorRelativeLineTo(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parsed, err := parser.ParseSource([]byte("newpath 2 3 moveto 4 5 rlineto currentpoint"))
+	parsed, err := parser.ParseSource([]byte("newpath 1 2 moveto 4 5 rlineto currentpoint"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -10197,8 +10200,8 @@ func TestGraphicsOperatorRelativeLineTo(t *testing.T) {
 	}
 	x, _ := ctx.OperandStack.Peek(1)
 	y, _ := ctx.OperandStack.Peek(0)
-	if x.Value != float64(6) || y.Value != float64(8) {
-		t.Fatalf("currentpoint after rlineto = (%v,%v); want (6,8)", x.Value, y.Value)
+	if x.Value != float64(20) || y.Value != float64(41) {
+		t.Fatalf("currentpoint after transformed rlineto = (%v,%v); want (20,41)", x.Value, y.Value)
 	}
 	path := state.Path()
 	if len(path) != 1 || len(path[0].Segments) != 1 || path[0].Segments[0].Command != graphics.PathSegmentLine {

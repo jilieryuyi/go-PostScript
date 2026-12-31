@@ -8,4 +8,7 @@
 - Registered the VM `rlineto` operator with numeric operand validation, PostScript `no current point`/`rangecheck` error mapping, and operand preservation on failure.
 - Added graphics-state and VM tests for transformed relative coordinates, currentpoint integration, operator registration, and failure behavior.
 - The debug log's 547 SVG subtest failures include the old `same-name SVG viewBox size` assertion and were generated against the pre-5777 helper. The current main helper no longer compares reference SVG dimensions to EPS bounds; rerun after this increment before interpreting SVG results.
-- **Validation pending:** `go test ./vm -run 'TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorNamesAreRegistered' -count=1` and `go test ./graphics -run 'TestRLineTo' -count=1`; then rerun the focused filled-icon PNG case.
+- The VM integration regression now uses a translated, non-uniformly scaled CTM and verifies that `rlineto` transforms only the relative displacement: `1 2 moveto 4 5 rlineto` under `[2 0 0 3 10 20]` ends at device point `(20,41)`.
+- **Validation pending:** `go test ./graphics -run '^TestRLineTo' -count=1`; `go test ./vm -run '^(TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorRelativeLineToPreservesOperandsOnError|TestGraphicsOperatorNamesAreRegistered)
+ -count=1`; then rerun `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences/time-duration-60
+ -count=1 -v -timeout=120s`.
