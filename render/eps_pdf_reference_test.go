@@ -136,6 +136,36 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			sourcePath: "../eps/icons/filled/analyze.eps",
 			referencePath: "../eps/icons/filled/analyze.pdf",
 		},
+		{
+			name: "aperture",
+			sourcePath: "../eps/icons/filled/aperture.eps",
+			referencePath: "../eps/icons/filled/aperture.pdf",
+		},
+		{
+			name: "app-window",
+			sourcePath: "../eps/icons/filled/app-window.eps",
+			referencePath: "../eps/icons/filled/app-window.pdf",
+		},
+		{
+			name: "apple",
+			sourcePath: "../eps/icons/filled/apple.eps",
+			referencePath: "../eps/icons/filled/apple.pdf",
+		},
+		{
+			name: "apps",
+			sourcePath: "../eps/icons/filled/apps.eps",
+			referencePath: "../eps/icons/filled/apps.pdf",
+		},
+		{
+			name: "archive",
+			sourcePath: "../eps/icons/filled/archive.eps",
+			referencePath: "../eps/icons/filled/archive.pdf",
+		},
+		{
+			name: "arrow-autofit-content",
+			sourcePath: "../eps/icons/filled/arrow-autofit-content.eps",
+			referencePath: "../eps/icons/filled/arrow-autofit-content.pdf",
+		},
 	}
 
 	for _, fixture := range fixtures {
