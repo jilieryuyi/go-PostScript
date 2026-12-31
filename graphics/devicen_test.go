@@ -1245,3 +1245,61 @@ func TestDrawImageDataPartialDeviceNInterpolatesConvertedAlternatePixels(t *test
 		}
 	}
 }
+
+
+func TestDrawImageDataPartialDeviceNBilinearAlternateInterpolation(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	source := []byte{
+		0xff, 0x00, 0x00, 0x00, 0xff, 0x00,
+		0x00, 0x00, 0xff, 0xff, 0xff, 0xff,
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 2, 8, Matrix{A: 0.5, D: 0.5},
+		source, 3, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw bilinearly interpolated DeviceN image: %v", err)
+	}
+	if transformCalls != 4 {
+		t.Fatalf("TintTransform calls = %d; want once per source pixel (4)", transformCalls)
+	}
+
+	// Device pixel (1,1) samples image coordinate (0.75,0.75), a
+	// bilinear blend of the four converted source-pixel centers.
+	want := color.RGBA{R: 159, G: 64, B: 64, A: 255}
+	if got := surface.RGBA().RGBAAt(1, 1); got != want {
+		t.Fatalf("bilinear DeviceN surface pixel (1,1) = %+v; want %+v", got, want)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("top-left source snapshot pixel = %+v; want opaque red", got)
+	}
+	if got := operations[0].Pixels.RGBAAt(1, 0); got != (color.RGBA{G: 255, A: 255}) {
+		t.Fatalf("top-right source snapshot pixel = %+v; want opaque green", got)
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 1); got != (color.RGBA{B: 255, A: 255}) {
+		t.Fatalf("bottom-left source snapshot pixel = %+v; want opaque blue", got)
+	}
+	if got := operations[0].Pixels.RGBAAt(1, 1); got != (color.RGBA{R: 255, G: 255, B: 255, A: 255}) {
+		t.Fatalf("bottom-right source snapshot pixel = %+v; want opaque white", got)
+	}
+}
