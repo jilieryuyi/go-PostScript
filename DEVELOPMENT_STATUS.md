@@ -1,3 +1,21 @@
+## 2026-12-31 — Increment 5679 implemented; validation pending
+
+- The supplied root `debug.log` confirms Increment 5678's focused test failed for three 8-bit reversed fractional Decode samples (155, 195, 235), each one RGB value below the exact rational expectation.
+- The previous correction biased CMYK components toward zero before `SetCMYK`, but the following subtractive-to-additive `1-x` conversion can erase that one-ULP change.
+- Moved the correction after CMYK-to-RGB conversion, where each finite normalized output channel is advanced one ULP toward positive infinity immediately before 8-bit quantization.
+- The new correction is private to DeviceN image decoding; public `SetDeviceNColor` and ordinary CMYK paint conversion retain their existing behavior.
+- **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
+## 2026-12-31 — Increment 5678 initial correction incomplete
+
+- Added exhaustive CMYK alternate fractional Decode coverage for all packed samples at 1-, 2-, 4-, 8-, and 12-bit depths in both Decode directions.
+- The supplied root `debug.log` ran the new regression and exposed three 8-bit reversed cases that remained one value too dark. Increment 5679 moves the correction to the final RGB channel space.
+- Do not mark Increment 5678's initial correction as verified.
+
+---
+
 ## 2026-12-31 — Increment 5678 implemented; validation pending
 
 - Corrected DeviceN image alternate-space half-step bias direction: Gray/RGB components are biased upward, while CMYK components are biased toward zero because CMYK-to-RGB conversion is inverse.
