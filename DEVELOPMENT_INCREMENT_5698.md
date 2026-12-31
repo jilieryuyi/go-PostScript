@@ -72,3 +72,16 @@ go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolatesSinglePixel
 ```
 
 Validation is pending local execution.
+
+
+## Increment 5702 — non-square DeviceN interpolation
+
+Added `TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation`. The test scales a 2×1 DeviceN source into a 4×2 destination using different horizontal and vertical scale factors. It checks horizontal blend values on both destination rows, confirms the single source row is edge-clamped vertically, verifies one tint-transform call per source pixel, and checks the converted RGB operation snapshot and interpolation metadata.
+
+Validation command:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s
+```
+
+Validation is pending local execution.
