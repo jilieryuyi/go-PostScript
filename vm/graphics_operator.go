@@ -57,6 +57,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"pathbbox", operatorPathBBox},
 		{"reversepath", operatorReversePath},
 		{"moveto", operatorMoveTo},
+		{"rmoveto", operatorRMoveTo},
 		{"lineto", operatorLineTo},
 		{"rlineto", operatorRLineTo},
 		{"curveto", operatorCurveTo},
@@ -666,6 +667,10 @@ func operatorNewPath(context *ExecutionContext) error {
 
 func operatorMoveTo(context *ExecutionContext) error {
 	return graphicsPointOperator(context, "moveto", (*graphics.State).MoveTo)
+}
+
+func operatorRMoveTo(context *ExecutionContext) error {
+	return graphicsPointOperator(context, "rmoveto", (*graphics.State).RMoveTo)
 }
 
 func operatorLineTo(context *ExecutionContext) error {
