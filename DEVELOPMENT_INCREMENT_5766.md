@@ -15,7 +15,7 @@ Same-name SVG and PDF files also exist for both stems, but this increment does n
 
 ## Validation
 
-**Pending local execution.** The root `debug.log` currently available in the repository predates this increment and cannot verify it.
+**Verified by local test.** The root `debug.log` fast-forwarded to `28cad603` and ran the combined SVG/PNG corpus command. Both PNG fixtures (`accessible`, `aerial-lift`) passed exact-dimension and foreground IoU >= 0.70 checks; all five SVG geometry fixtures passed. The package result was `ok github.com/jilieryuyi/go-PostScript/render 2.398s` (exit 0).
 
 Run:
 
