@@ -1,7 +1,7 @@
 ## Increment 5821 — establish a shared lexer/runtime source cursor
 
 - [x] Add `lexer.Source` as the owner of source bytes, byte offset, line/column state, and split-CRLF tracking.
-- [x] Make `Lexer` embed and consume that same source state; preserve the existing `New` and resolver-aware constructor APIs.
+- [x] Make `Source` reference the exact `Lexer` instance and delegate raw reads to its cursor; preserve the existing `Lexer` struct layout, `New`, and resolver-aware constructor APIs.
 - [x] Add `NewWithSource` and `NewWithSourceAndSystemNameResolver` so a runtime reader can consume opaque bytes and the lexer can resume at the exact next byte.
 - [x] Route binary-token scanning through the shared source storage.
 - [x] Add focused regressions for interleaved token/raw reads, raw reads ending between CR and LF, lexer resumption, EOF, and resolver-aware construction.
