@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5682: DeviceN RGB fractional Decode half-step fix — VALIDATION PENDING
+
+- [x] Read the latest root `debug.log`: the adjacent Decode matrix fails only in DeviceN RGB for 8-bit fractional and reversed-fractional mappings; Gray and the other tested depths report no failures.
+- [x] Trace the mismatch to exact RGB half-steps landing one ULP below the tie after Decode interpolation, then passing through the DeviceN RGB alternate's ordinary SetRGB quantizer.
+- [x] Apply a one-ULP bias in the final scaled RGB channel domain only for DeviceN image conversion; keep ordinary DeviceN RGB paint setting and public SetRGB unchanged.
+- [ ] Rerun the fractional Decode and all-supported-depth quantization matrix, plus the exhaustive DeviceN CMYK image regression.
+- **Status:** IMAGE-LOCAL RGB ROUNDING FIX COMMITTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5681: DeviceN CMYK half-step follow-up — VERIFIED
 
 - [x] Read the available root `debug.log` and confirm Increment 5680 still fails its exhaustive fractional CMYK Decode regression; do not treat that older checkout's result as validation of this change.
