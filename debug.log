@@ -5,25 +5,24 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   f8be28353..a6d31dbf5  main       -> origin/main
+Updating f8be28353..a6d31dbf5
+Fast-forward
+ graphics/devicen_test.go | 16 +++++++++-------
+ graphics/state.go        |  2 +-
+ 2 files changed, 10 insertions(+), 8 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy|TestDrawDeviceNImageBitsInvalidInputIsAtomic)$' -count=1 -timeout=120s =====
---- FAIL: TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform (0.00s)
-    --- FAIL: TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform/complete (0.00s)
-        devicen_test.go:584: pixel 1 = {R:0 G:255 B:0 A:255}; want {R:0 G:0 B:255 A:255}
-    --- FAIL: TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform/partial (0.00s)
-        devicen_test.go:584: pixel 1 = {R:0 G:255 B:0 A:255}; want {R:0 G:0 B:255 A:255}
---- FAIL: TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy (0.00s)
-    devicen_test.go:2384: initial path snapshot = [{Points:[{X:2 Y:3} {X:8 Y:9}] Segments:[{Command:67 Control1:{X:4 Y:5} Control2:{X:6 Y:7} End:{X:8 Y:9}}] Closed:true}]; want closed path with cubic and close segments
 --- FAIL: TestDrawDeviceNImageBitsInvalidInputIsAtomic (0.00s)
     --- FAIL: TestDrawDeviceNImageBitsInvalidInputIsAtomic/8-bit_excess_data (0.00s)
-        devicen_test.go:3414: draw error = <nil>; want graphics: image data is shorter than the required samples
+        devicen_test.go:3416: draw error = <nil>; want graphics: image data is shorter than the required samples
     --- FAIL: TestDrawDeviceNImageBitsInvalidInputIsAtomic/12-bit_excess_data (0.00s)
-        devicen_test.go:3414: draw error = <nil>; want graphics: image data is shorter than the required samples
+        devicen_test.go:3416: draw error = <nil>; want graphics: image data is shorter than the required samples
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	0.144s
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.639s
 FAIL
 
 ===== exit 1 =====
