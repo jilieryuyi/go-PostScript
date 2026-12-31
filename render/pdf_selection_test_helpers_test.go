@@ -1406,7 +1406,7 @@ showpage
 2 2 true [1 0 0 -1 0 2] <4080> imagemask
 showpage
 %%Page: selected-last 3
-1 0 0 setrgbcolor
+0 1 0 setrgbcolor
 2 2 true [1 0 0 -1 0 2] <8040> imagemask
 showpage
 %%EOF
@@ -1431,14 +1431,47 @@ showpage
 	if !bytes.Equal(readerOutput.Bytes(), pdf) {
 		t.Fatal("Reader-based PDF page selection differs from byte-slice output")
 	}
-	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 2 {
-		t.Fatalf("selected PDF Image XObjects = %d; want one shared RGB image and one shared soft mask", count)
+	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 3 {
+		t.Fatalf("selected PDF Image XObjects = %d; want two distinct RGB images and one shared soft mask", count)
 	}
 	if count := bytes.Count(pdf, []byte("/ColorSpace /DeviceGray")); count != 1 {
 		t.Fatalf("selected PDF grayscale image objects = %d; want exactly one shared soft mask", count)
 	}
-	if count := bytes.Count(pdf, []byte("/SMask ")); count != 1 {
-		t.Fatalf("selected PDF soft-mask references = %d; want one reference from the shared image", count)
+	if count := bytes.Count(pdf, []byte("/SMask ")); count != 2 {
+		t.Fatalf("selected PDF soft-mask references = %d; want both distinct RGB images to reference one shared soft mask", count)
+	}
+	maskReferences := bytes.Split(pdf, []byte("/SMask "))
+	var sharedMaskObject int
+	for index := 1; index < len(maskReferences); index++ {
+		var object int
+		if _, err := fmt.Sscanf(string(maskReferences[index]), "%d 0 R", &object); err != nil || object <= 0 {
+			t.Fatalf("parse soft-mask reference %d: object=%d err=%v", index, object, err)
+		}
+		if index == 1 {
+			sharedMaskObject = object
+		} else if object != sharedMaskObject {
+			t.Fatalf("selected RGB images reference different soft masks: %d and %d", sharedMaskObject, object)
+		}
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
+	wantRGB := [][]byte{
+		{255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0, 0},
+		{0, 255, 0, 0, 255, 0, 0, 255, 0, 0, 255, 0},
+	}
+	if len(rgbStreams) != len(wantRGB) {
+		t.Fatalf("selected PDF RGB image streams = %d; want %d distinct selected color planes", len(rgbStreams), len(wantRGB))
+	}
+	for _, want := range wantRGB {
+		found := false
+		for _, samples := range rgbStreams {
+			if bytes.Equal(samples, want) {
+				found = true
+				break
+			}
+		}
+		if !found {
+			t.Fatalf("selected PDF RGB streams %v do not contain expected color plane %v", rgbStreams, want)
+		}
 	}
 
 	maskAt := bytes.Index(pdf, []byte("/SMask "))
