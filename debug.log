@@ -6,26 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ca0283a0e..a4285cd1e  main       -> origin/main
-Updating ca0283a0e..a4285cd1e
+   5d415c65c..e6bb73181  main       -> origin/main
+Updating 5d415c65c..e6bb73181
 Fast-forward
- DEVELOPMENT_INCREMENT_5789.md    |  9 +++++
- DEVELOPMENT_INCREMENT_5790.md    | 19 ++++++++++
- DEVELOPMENT_INCREMENT_5791.md    | 19 ++++++++++
- DEVELOPMENT_LOG.md               | 25 +++++++++++++
- DEVELOPMENT_PLAN.md              | 25 +++++++++++++
- DEVELOPMENT_STATUS.md            | 25 +++++++++++++
- render/eps_pdf_reference_test.go | 80 ++++++++++++++++++++++++++++++++++++++++
- 7 files changed, 202 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5789.md
- create mode 100644 DEVELOPMENT_INCREMENT_5790.md
- create mode 100644 DEVELOPMENT_INCREMENT_5791.md
+ DEVELOPMENT_INCREMENT_5792.md    | 21 +++++++++++++++++++++
+ DEVELOPMENT_LOG.md               |  8 ++++++++
+ DEVELOPMENT_PLAN.md              |  8 ++++++++
+ DEVELOPMENT_STATUS.md            |  8 ++++++++
+ render/eps_pdf_reference_test.go |  2 +-
+ 5 files changed, 46 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5792.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s =====
 # github.com/jilieryuyi/go-PostScript/render
-render\eps_pdf_reference_test.go:5:2: package encoding/jpeg is not in std (C:\Program Files\Go\src\encoding\jpeg)
+render\eps_pdf_reference_test.go:6:2: package encoding/png is not in std (C:\Program Files\Go\src\encoding\png)
 FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
 FAIL
 
