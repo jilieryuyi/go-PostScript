@@ -40191,3 +40191,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 ### Increment 5848 — cross-backend image geometry
 
 - **IMPLEMENTED / LOCAL VALIDATION PENDING:** the real EPS regression now checks that the PDF Image XObject and SVG's decoded embedded PNG have matching pixel dimensions, in addition to independently validating each resource's decoded content.
+
+
+### Increment 5849 — real inline-image EPS JPEG backend regression
+
+- Added a focused real-file regression for `eps/icons/outline/brand-parsinta.eps` using the public `RenderJPEG` API.
+- The test decodes the JPEG, compares its page aspect ratio with the same-name PNG reference, and requires non-uniform pixel content.
+- Existing root `debug.log` evidence confirms the same sample's PNG/SVG/PDF test passes. The new JPEG test has not yet been run locally.
+- **Focused validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG$' -count=1 -timeout=120s`.
