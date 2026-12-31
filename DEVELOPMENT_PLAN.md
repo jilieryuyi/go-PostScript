@@ -1,3 +1,10 @@
+## Increment 5876 — exclude unselected PDF soft masks
+
+- Added a three-page PDF page-selection regression using the real PostScript `imagemask` path: the first and last selected pages share identical transparent red artwork, while the omitted middle page has the same RGB samples but a distinct alpha plane.
+- The regression requires the selected PDF to contain only the shared RGB image and its one shared grayscale soft mask, then inflates that mask and checks the exact selected alpha samples. This catches orphaned alpha resources leaking from an unselected page even when its color samples are otherwise identical.
+- The latest root `debug.log` confirms Increment 5875's real `brand-parsinta.eps` page-selection regression passed (`render 2.390s`, exit 0); it does not cover this new three-page selection regression.
+- **Local validation pending:** `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
+
 ## Increment 5875 — validate PDF image soft masks
 
 - Extended the real `brand-parsinta.eps` PDF page-selection regression to validate an image's optional `/SMask` indirect object: it must be a grayscale 8-bit FlateDecode Image XObject with matching dimensions, an exact stream `/Length`, and exactly one decoded alpha sample per image pixel.

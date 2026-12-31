@@ -1388,3 +1388,102 @@ showpage
 		}
 	}
 }
+
+
+// TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask verifies that a
+// different alpha plane belonging only to an unselected page is not serialized
+// when the selected pages share one transparent image.
+func TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask(t *testing.T) {
+	source := []byte(`%!PS-Adobe-3.0
+%%Pages: 3
+%%BoundingBox: 0 0 2 2
+%%Page: selected-first 1
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%Page: omitted 2
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <4080> imagemask
+showpage
+%%Page: selected-last 3
+1 0 0 setrgbcolor
+2 2 true [1 0 0 -1 0 2] <8040> imagemask
+showpage
+%%EOF
+`)
+	var output bytes.Buffer
+	info, err := RenderPDFPageSelection(source, &output, Options{}, "3,1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection(3,1): %v", err)
+	}
+	if info.Pages != 2 {
+		t.Fatalf("selected PDF pages = %d; want 2", info.Pages)
+	}
+	pdf := output.Bytes()
+	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 2 {
+		t.Fatalf("selected PDF Image XObjects = %d; want one shared RGB image and one shared soft mask", count)
+	}
+	if count := bytes.Count(pdf, []byte("/ColorSpace /DeviceGray")); count != 1 {
+		t.Fatalf("selected PDF grayscale image objects = %d; want exactly one shared soft mask", count)
+	}
+	if count := bytes.Count(pdf, []byte("/SMask ")); count != 1 {
+		t.Fatalf("selected PDF soft-mask references = %d; want one reference from the shared image", count)
+	}
+
+	maskAt := bytes.Index(pdf, []byte("/SMask "))
+	if maskAt < 0 {
+		t.Fatal("selected PDF image has no soft-mask reference")
+	}
+	var maskObject int
+	if _, err := fmt.Sscanf(string(pdf[maskAt:]), "/SMask %d 0 R", &maskObject); err != nil || maskObject <= 0 {
+		t.Fatalf("parse selected soft-mask reference: object=%d err=%v", maskObject, err)
+	}
+	header := []byte(fmt.Sprintf("%d 0 obj\n", maskObject))
+	objectAt := bytes.Index(pdf, header)
+	if objectAt < 0 {
+		t.Fatalf("selected soft-mask object %d is missing", maskObject)
+	}
+	bodyStart := objectAt + len(header)
+	bodyEnd := bytes.Index(pdf[bodyStart:], []byte("\nendobj"))
+	if bodyEnd < 0 {
+		t.Fatalf("selected soft-mask object %d has no endobj marker", maskObject)
+	}
+	maskBody := pdf[bodyStart : bodyStart+bodyEnd]
+	streamAt := bytes.Index(maskBody, []byte("\nstream\n"))
+	if streamAt < 0 {
+		t.Fatalf("selected soft-mask object %d has no stream", maskObject)
+	}
+	streamStart := streamAt + len("\nstream\n")
+	streamEnd := bytes.Index(maskBody[streamStart:], []byte("\nendstream"))
+	if streamEnd <= 0 {
+		t.Fatalf("selected soft-mask object %d has an empty or unterminated stream", maskObject)
+	}
+	lengthAt := bytes.Index(maskBody[:streamAt], []byte("/Length "))
+	if lengthAt < 0 {
+		t.Fatalf("selected soft-mask object %d has no Length entry", maskObject)
+	}
+	var declaredLength int
+	if _, err := fmt.Sscanf(string(maskBody[lengthAt:]), "/Length %d", &declaredLength); err != nil || declaredLength != streamEnd {
+		t.Fatalf("selected soft-mask object %d Length = %d; actual stream length = %d (parse error: %v)",
+			maskObject, declaredLength, streamEnd, err)
+	}
+	compressedReader := bytes.NewReader(maskBody[streamStart : streamStart+streamEnd])
+	reader, err := zlib.NewReader(compressedReader)
+	if err != nil {
+		t.Fatalf("open selected soft-mask stream: %v", err)
+	}
+	samples, readErr := io.ReadAll(reader)
+	closeErr := reader.Close()
+	if readErr != nil {
+		t.Fatalf("decode selected soft-mask stream: %v", readErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close selected soft-mask stream: %v", closeErr)
+	}
+	if compressedReader.Len() != 0 {
+		t.Fatalf("selected soft-mask stream has %d trailing compressed bytes", compressedReader.Len())
+	}
+	if !bytes.Equal(samples, []byte{0xFF, 0x00, 0x00, 0xFF}) {
+		t.Fatalf("selected soft-mask samples = %v; want [255 0 0 255] (the selected pages' alpha plane)", samples)
+	}
+}
