@@ -5,11 +5,20 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   59c0ec9bb..31d5122e1  main       -> origin/main
+Updating 59c0ec9bb..31d5122e1
+Fast-forward
+ DEVELOPMENT_INCREMENT_5728.md | 19 ++++++++++++++
+ DEVELOPMENT_PLAN.md           | 20 +++++++++++++++
+ DEVELOPMENT_STATUS.md         | 13 ++++++++++
+ graphics/devicen_test.go      | 59 +++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 111 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5728.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNRepeatedNoneColorantsPreserveImageTintPositions$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.110s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNTintTransformCannotMutateSubsequentImagePixels$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.068s
 
 ===== exit 0 =====
