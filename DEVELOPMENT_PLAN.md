@@ -1,3 +1,11 @@
+## Increment 5800 — make SVG placeholder checks line-ending independent
+
+- [x] Read the latest root `debug.log`: the exact-content guard rejected the XML-declaration-only legacy SVG because Windows checked it out with CRLF while the tracked canonical bytes use LF.
+- [x] Keep strict placeholder identity while normalizing only CRLF pairs to LF before comparing; the six zero-byte placeholders remain byte-exact and unexpected non-line-ending edits still fail.
+- [ ] Rerun the focused corpus/helper/PDF geometry test on this revision.
+- **Status: PLATFORM-SPECIFIC TEST BUG FIXED / LOCAL VALIDATION PENDING.** The log's 44 sampled EPS/PDF geometry cases passed; the seven-placeholder corpus check failed only on CRLF normalization. No pass is claimed for this correction.
+- **Next:** confirm all 7,823 same-name EPS/SVG pairs (7,816 valid plus seven explicitly tracked incomplete legacy placeholders) on the Windows checkout; then resume actual conversion-fidelity work.
+
 ## Increment 5799 — pin exact contents of known incomplete SVG references
 
 - [x] Inspect all seven allowlisted same-name SVG references directly from the repository.
