@@ -42026,3 +42026,52 @@ func TestRenderEPSRepositoryCorpusAdCircleSVGGeometry(t *testing.T) {
 			renderedWidth, renderedHeight, sourceBounds.Width(), sourceBounds.Height())
 	}
 }
+
+
+func TestRenderEPSRepositoryCorpusAdjustmentsHorizontalSVGGeometry(t *testing.T) {
+	const sourcePath = "../eps/icons/filled/adjustments-horizontal.eps"
+	const referencePath = "../eps/icons/filled/adjustments-horizontal.svg"
+
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read corpus source %q: %v", sourcePath, err)
+	}
+	reference, err := os.ReadFile(referencePath)
+	if err != nil {
+		t.Fatalf("read same-name SVG reference %q: %v", referencePath, err)
+	}
+
+	sourceInfo, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("parse source EPS page bounds: %v", err)
+	}
+	sourceBounds, ok := sourceInfo.PageBounds()
+	if !ok {
+		t.Fatal("source EPS has no page bounds")
+	}
+
+	referenceWidth, referenceHeight, err := svgViewBoxSize(reference)
+	if err != nil {
+		t.Fatalf("read same-name SVG reference viewBox: %v", err)
+	}
+	const tolerance = 0.01
+	if math.Abs(referenceWidth-sourceBounds.Width()) > tolerance ||
+		math.Abs(referenceHeight-sourceBounds.Height()) > tolerance {
+		t.Fatalf("same-name SVG viewBox size = %.4f x %.4f; source EPS bounds = %.4f x %.4f pt",
+			referenceWidth, referenceHeight, sourceBounds.Width(), sourceBounds.Height())
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("render real EPS corpus source to SVG: %v", err)
+	}
+	renderedWidth, renderedHeight, err := svgViewBoxSize(output.Bytes())
+	if err != nil {
+		t.Fatalf("read rendered SVG viewBox: %v", err)
+	}
+	if math.Abs(renderedWidth-sourceBounds.Width()) > tolerance ||
+		math.Abs(renderedHeight-sourceBounds.Height()) > tolerance {
+		t.Fatalf("rendered SVG viewBox size = %.4f x %.4f; source EPS bounds = %.4f x %.4f pt",
+			renderedWidth, renderedHeight, sourceBounds.Width(), sourceBounds.Height())
+	}
+}
