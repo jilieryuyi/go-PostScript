@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5791: validate JPEG output across the EPS corpus
+
+- Extended the existing bounded real EPS/PDF corpus render test to exercise the public `RenderJPEG` API for every selected EPS fixture.
+- Decode each JPEG and verify non-empty dimensions matching the source raster surface. Compare decoded RGB values with the raster after the encoder's default opaque-white compositing; use a bounded mean channel-error threshold because JPEG is lossy and uses chroma subsampling.
+- The comparison deliberately does not demand byte equality or lossless pixel identity. It catches invalid dimensions and materially corrupted/blank output while allowing expected JPEG compression differences.
+- Reuses the existing deterministic sample set (44 EPS/PDF pairs across 11 directories); no source files are skipped or modified.
+- **Validation pending:** the checked-in root `debug.log` was generated from an older checkout and does not validate this JPEG corpus assertion. No test pass is claimed for Increment 5791.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5790: verify PNG corpus pixels losslessly
 
 - Strengthened the deterministic real EPS/PDF corpus test after the PNG encoder round-trip was added in Increment 5789.
