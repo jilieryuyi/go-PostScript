@@ -262,12 +262,17 @@ func (s *State) SetDeviceNColorSpace(colorants []string, alternate DeviceNAltern
 // serializable restricted TintTransform instruction sequence.
 func (s *State) SetDeviceNColorSpaceProgram(colorants []string, alternate DeviceNAlternateSpace, transform DeviceNTintTransform, program []SeparationTintInstruction, programAvailable bool) error {
 	if s == nil { return ErrNilSurface }
-	descriptor := DeviceNColorSpace{
+	// Snapshot caller-owned slices before invoking TintTransform: callbacks may
+	// close over and mutate either input while the initial color is evaluated.
+	descriptor := cloneDeviceNColorSpace(&DeviceNColorSpace{
 		Colorants: colorants,
 		Alternate: alternate,
 		TintTransform: transform,
-	}
-	if err := validateDeviceNColorSpaceDescriptor(descriptor); err != nil {
+		TintProgram: program,
+	})
+	colorants = descriptor.Colorants
+	program = descriptor.TintProgram
+	if err := validateDeviceNColorSpaceDescriptor(*descriptor); err != nil {
 		return err
 	}
 	allNone := true
