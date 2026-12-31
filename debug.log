@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7c2b96c9e..1eef26c2c  main       -> origin/main
-Updating 7c2b96c9e..1eef26c2c
+   ad0d3ec8d..7b8746cef  main       -> origin/main
+Updating ad0d3ec8d..7b8746cef
 Fast-forward
- DEVELOPMENT_INCREMENT_5691.md | 17 +++++++++++++++
- graphics/devicen_test.go      | 49 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 66 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5691.md
+ DEVELOPMENT_INCREMENT_5692.md | 17 ++++++++++++++
+ graphics/devicen_test.go      | 52 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 69 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5692.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawImageDataPartialRejectsDeviceNChannelMismatch|TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants|TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.817s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.794s
 
 ===== exit 0 =====
