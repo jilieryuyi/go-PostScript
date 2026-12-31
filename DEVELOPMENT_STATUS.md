@@ -1,3 +1,11 @@
+## Increment 5867 — verify inline-image EPS PDF page geometry
+
+- Read the latest root `debug.log`: the paired PNG/JPEG same-name reference comparison for `brand-parsinta.eps` passes (`render 2.303s`, exit 0). This closes the local-validation item from Increment 5866; no failure appears in the log.
+- Added a targeted PDF page-selection regression for the same real inline-image EPS. It compares the generated PDF MediaBox against the EPS document's declared page bounds with a 0.01 pt tolerance and checks the PDF signature.
+- This makes the real streamed inline-image fixture explicitly cover PDF page geometry in addition to raster PNG/JPEG reference similarity and byte-slice/Reader output parity.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+- No Go tests were run by the GitHub editing environment.
+
 ## Increment 5866 — compare inline-image EPS JPEG pixels with its PNG reference
 
 - Re-read the repository-root `debug.log`: both output-budget writer regression commands pass (the current run reports `render 2.123s` and `render 0.091s`, exit 0). The log still does not run the Increment 5865 PNG-reference comparison.

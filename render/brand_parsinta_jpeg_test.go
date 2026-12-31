@@ -341,3 +341,46 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference(t *testing.T
 		t.Fatalf("rendered inline-image EPS JPEG foreground overlap with same-name PNG reference = %.3f; want at least 0.700", similarity)
 	}
 }
+
+
+// TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds
+// verifies that PDF page selection preserves the real EPS page geometry.
+func TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.eps"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
+	}
+	info, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("parse brand-parsinta EPS page bounds: %v", err)
+	}
+	bounds, ok := info.PageBounds()
+	if !ok {
+		t.Fatal("brand-parsinta EPS has no page bounds")
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderPDFPageSelection(source, &output, Options{}, "1"); err != nil {
+		t.Fatalf("render brand-parsinta EPS page selection to PDF: %v", err)
+	}
+	if !bytes.HasPrefix(output.Bytes(), []byte("%PDF-")) {
+		t.Fatal("rendered page-selection output has no PDF signature")
+	}
+	width, height, err := pdfMediaBoxSize(output.Bytes())
+	if err != nil {
+		t.Fatalf("read rendered page-selection PDF MediaBox: %v", err)
+	}
+	const tolerance = 0.01
+	widthError := width - bounds.Width()
+	if widthError < 0 {
+		widthError = -widthError
+	}
+	heightError := height - bounds.Height()
+	if heightError < 0 {
+		heightError = -heightError
+	}
+	if widthError > tolerance || heightError > tolerance {
+		t.Fatalf("page-selection PDF MediaBox = %.4f x %.4f pt; EPS page bounds = %.4f x %.4f pt (tolerance %.4f)",
+			width, height, bounds.Width(), bounds.Height(), tolerance)
+	}
+}
