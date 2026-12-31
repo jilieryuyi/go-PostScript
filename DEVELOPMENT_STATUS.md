@@ -1,3 +1,11 @@
+## Increment 5865 — compare inline-image EPS pixels with its PNG reference
+
+- Read the latest root `debug.log`: the two output-budget writer regression commands both pass (`render 0.088s` and `render 0.092s`, exit 0). No inline-image reference-comparison test was run in that log.
+- Added a real-file regression for `eps/icons/outline/brand-parsinta.eps` that renders at the same-name PNG reference's exact dimensions and compares foreground pixels with the existing intersection-over-union metric.
+- This strengthens the prior inline-image checks: page aspect ratio, visible pixels, SVG embedded-image decoding, and PDF image-resource checks did not establish that the decoded raster artwork visually agrees with the reference.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference$' -count=1 -timeout=120s`.
+- No Go test execution is claimed for this increment; GitHub repository editing cannot execute the local Go toolchain.
+
 ## Increment 5864 — validate output-budget writer edge cases
 
 - Read the latest repository-root `debug.log` at main commit `826dad26cf2568ed8dd95239ce96b6a4847f164f`.

@@ -254,3 +254,46 @@ func TestRenderEPSBrandParsintaPDFPageSelectionReaderParity(t *testing.T) {
 		t.Fatalf("reader wrote %d PDF bytes before rejecting oversized input", limited.Len())
 	}
 }
+
+// TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference compares the
+// decoded inline image and surrounding EPS artwork against the repository's
+// same-name PNG reference at the reference's exact pixel dimensions. Matching
+// dimensions avoids treating a resolution difference as a rendering mismatch.
+func TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference(t *testing.T) {
+	const fixtureDir = "../eps/icons/outline"
+	source, err := os.ReadFile(filepath.Join(fixtureDir, "brand-parsinta.eps"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
+	}
+	referenceData, err := os.ReadFile(filepath.Join(fixtureDir, "brand-parsinta.png"))
+	if err != nil {
+		t.Fatalf("read same-name brand-parsinta PNG reference: %v", err)
+	}
+	reference, err := png.Decode(bytes.NewReader(referenceData))
+	if err != nil {
+		t.Fatalf("decode same-name brand-parsinta PNG reference: %v", err)
+	}
+	referenceBounds := reference.Bounds()
+	if referenceBounds.Empty() {
+		t.Fatalf("same-name PNG reference has empty bounds: %v", referenceBounds)
+	}
+
+	var output bytes.Buffer
+	_, err = RenderPNG(source, &output, Options{
+		Width:  referenceBounds.Dx(),
+		Height: referenceBounds.Dy(),
+	})
+	if err != nil {
+		t.Fatalf("render brand-parsinta EPS at reference dimensions: %v", err)
+	}
+	rendered, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered brand-parsinta PNG: %v", err)
+	}
+	if got, want := rendered.Bounds().Size(), referenceBounds.Size(); got != want {
+		t.Fatalf("rendered PNG dimensions = %v; reference dimensions = %v", got, want)
+	}
+	if similarity := rasterForegroundIoU(rendered, reference); similarity < 0.70 {
+		t.Fatalf("rendered inline-image EPS foreground overlap with same-name PNG reference = %.3f; want at least 0.700", similarity)
+	}
+}

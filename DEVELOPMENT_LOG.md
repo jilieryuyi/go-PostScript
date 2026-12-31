@@ -23799,3 +23799,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - These results close the pending validation entries for Increments 5860, 5862, and 5863. No new code behavior is claimed in this documentation-only increment.
 - Next development remains focused on real EPS cross-backend conversion parity and same-name reference comparisons.
 
+
+## 2027-01-01 — Increment 5865: compare inline-image EPS pixels with PNG reference
+
+- Reviewed root `debug.log` at main commit `7daf81c5673da4b6615380a670c0a85614c9b081`; the two output-budget writer commands pass in 0.088s and 0.092s.
+- Added `TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference`, which renders the real inline ASCII85/Flate EPS at the exact same-name PNG dimensions and requires foreground IoU >= 0.70.
+- This test is intended to catch incorrect inline-image sample decoding, placement, or surrounding artwork that can pass simple non-empty output and container checks.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference$' -count=1 -timeout=120s`.
+- No local Go test was run by the GitHub editing environment.
+
