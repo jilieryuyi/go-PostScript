@@ -23933,3 +23933,16 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s`.
 - The GitHub editing session cannot execute Go tests; no pass is claimed for this increment.
 
+
+## 2027-01-01 — Increment 5880: exact output-budget boundary for selected-page PDF Reader verified
+
+- Root `debug.log` confirms the focused `TestRenderEPSBrandParsintaPDFPageSelectionReaderParity` run passed (`render 2.357s`, exit 0).
+- The real `brand-parsinta.eps` Reader accepts `MaxOutputBytes` exactly equal to byte-slice PDF output size, preserves the existing writer prefix, and appends byte-identical output. The one-byte rejection boundary also passes.
+
+## 2027-01-01 — Increment 5881: exact output-budget boundary across vector Readers
+
+- Extended `TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity` to test exact-size output budgets for PNG, SVG, and PDF Reader entry points.
+- Each backend must succeed when `MaxOutputBytes` equals the byte-slice output length, preserve caller-owned prefix bytes, and append byte-identical output.
+- The existing undersized-input and one-byte output-budget rejection assertions remain intact.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity$' -count=1 -timeout=120s`.
+
