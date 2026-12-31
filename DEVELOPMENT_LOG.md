@@ -23769,3 +23769,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Verify that the exact number of accepted bytes is charged to the operation budget and that a later write exceeding the remaining allowance is rejected before reaching the underlying writer.
 - The existing exact-limit/pre-existing-prefix test remains unchanged.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWriter(CountsOnlyCurrentRenderBytes|AccountsForPartialWrites)$' -count=1 -timeout=60s`.
+
+
+## 2027-01-01 — Increment 5861: SVG output-budget accounting for partial string writes
+
+- Added a focused regression that routes an SVG string write through svgOutputWriter and svgOutputBudgetWriter to an underlying io.StringWriter that accepts at most two bytes per call.
+- Verified in the test assertions that the retry loop emits the complete string, preserves byte order, and accounts for all three accepted bytes under an exact three-byte budget.
+- **Validation pending:** `go test ./render -run '^TestSVGOutputBudgetWriterAccountsForPartialStringWrites$' -count=1 -timeout=60s`.
