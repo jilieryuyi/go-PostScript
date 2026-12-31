@@ -935,14 +935,15 @@ func (s *State) DrawImageDataPartialWithDecodeAndInterpolation(width, height, bi
 		return ErrInvalidImageData
 	}
 	if deviceN != nil {
-		// TintTransform is caller code and may close over and mutate any of the
-		// input slices. Snapshot the complete image input before the first call.
-		data = append([]byte(nil), data...)
-		decode = append([]float64(nil), decode...)
 		deviceN = cloneDeviceNColorSpace(deviceN)
 		if err := validateDeviceNColorSpaceDescriptor(*deviceN); err != nil {
 			return err
 		}
+		// TintTransform is caller code and may close over and mutate any of the
+		// input slices. Snapshot them only after descriptor validation and before
+		// the first callback invocation.
+		data = append([]byte(nil), data...)
+		decode = append([]float64(nil), decode...)
 	}
 	return s.drawImageChannelsWithPartialData(width, height, bitsPerComponent, imageMatrix, data, channels, decode, interpolate, deviceN, true)
 }
