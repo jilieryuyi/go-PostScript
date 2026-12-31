@@ -1,3 +1,10 @@
+## Increment 5856 — preflight PDF Reader render options
+
+- Reviewed the latest root `debug.log`: the real EPS JPEG/output-budget tests pass (`render 2.306s`), as do the Reader parity and PDF page-selection tests (`render 0.724s`). The log does not include the Increment 5855 nil-writer/invalid-selector unit regression.
+- Found that `RenderPDFPageSelectionReader` checked the writer and page selector before reading, but deferred general render-option validation until after the entire input stream had been buffered.
+- Moved `validateRenderOptions` into the Reader preflight path and extended the zero-read regression with invalid DPI options. Invalid options now fail without consuming the source.
+- **Local validation pending:** `go test ./render -run '^TestPDFPageSelectionReaderValidatesArgumentsBeforeReading$' -count=1 -timeout=60s`.
+
 ## Increment 5855 — complete PDF page-selection Reader API coverage
 
 - Reviewed the latest root `debug.log`: the real `brand-parsinta.eps` Reader parity and PDF page-selection Reader tests pass (`render 0.707s`); the JPEG/output-budget pair also passes (`render 2.231s`).
