@@ -2149,3 +2149,68 @@ func TestDrawImageDataPartialDeviceNTextOperationSnapshotsAreDeepCopies(t *testi
 		t.Fatalf("stored text operation metadata changed through returned snapshot: %+v", second[0])
 	}
 }
+
+// Increment 5714 verifies vector operation snapshots detach every nested
+// geometry and dash-pattern slice from the State-owned paint record.
+func TestDrawImageDataPartialDeviceNVectorOperationSnapshotsAreDeepCopies(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RectClip(0, 0, 24, 24); err != nil {
+		t.Fatalf("set vector clip: %v", err)
+	}
+	if err := state.SetDash([]float64{2, 3, 5}, 1.5); err != nil {
+		t.Fatalf("set dash pattern: %v", err)
+	}
+	if err := state.MoveTo(2, 3); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.CurveTo(4, 5, 6, 7, 8, 9); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Stroke(); err != nil {
+		t.Fatalf("stroke vector path: %v", err)
+	}
+
+	first := state.Operations()
+	if len(first) != 1 || len(first[0].Path) != 1 || len(first[0].Path[0].Segments) != 1 ||
+		len(first[0].DashArray) != 3 || len(first[0].ClipPaths) != 1 {
+		t.Fatalf("initial vector snapshot = %+v; want cubic path, dash pattern, and clip", first)
+	}
+	originalPoint := first[0].Path[0].Points[0]
+	originalSegment := first[0].Path[0].Segments[0]
+	originalDash := append([]float64(nil), first[0].DashArray...)
+	originalClipPoint := first[0].ClipPaths[0].Path[0].Points[0]
+
+	first[0].Path[0].Points[0] = Point{X: 900, Y: 901}
+	first[0].Path[0].Segments[0].Control1 = Point{X: 902, Y: 903}
+	first[0].Path[0].Segments[0].Control2 = Point{X: 904, Y: 905}
+	first[0].Path[0].Segments[0].End = Point{X: 906, Y: 907}
+	first[0].DashArray[0] = 999
+	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 908, Y: 909}
+
+	second := state.Operations()
+	if len(second) != 1 || len(second[0].Path) != 1 || len(second[0].Path[0].Segments) != 1 ||
+		len(second[0].DashArray) != 3 || len(second[0].ClipPaths) != 1 {
+		t.Fatalf("vector snapshot after caller mutation = %+v; want original operation", second)
+	}
+	if got := second[0].Path[0].Points[0]; got != originalPoint {
+		t.Fatalf("stored vector point changed through returned snapshot: %+v; want %+v", got, originalPoint)
+	}
+	if got := second[0].Path[0].Segments[0]; got != originalSegment {
+		t.Fatalf("stored vector segment changed through returned snapshot: %+v; want %+v", got, originalSegment)
+	}
+	for i, want := range originalDash {
+		if got := second[0].DashArray[i]; got != want {
+			t.Fatalf("stored dash entry %d changed through returned snapshot: %v; want %v", i, got, want)
+		}
+	}
+	if got := second[0].ClipPaths[0].Path[0].Points[0]; got != originalClipPoint {
+		t.Fatalf("stored vector clip point changed through returned snapshot: %+v; want %+v", got, originalClipPoint)
+	}
+}
