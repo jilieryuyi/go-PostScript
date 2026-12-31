@@ -246,8 +246,18 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 				t.Fatalf("reader changed existing writer contents: %q", outputLimited.Bytes())
 			}
 
-			// The exact encoded size is a valid output budget for every
-			// cross-backend Reader entry point, including SVG and PDF.
+			// The exact encoded size is a valid output budget for the
+			// byte-slice API as well as the Reader API on every backend.
+			var exactBytes bytes.Buffer
+			_, err = test.renderBytes(source, &exactBytes)
+			if err != nil {
+				t.Fatalf("byte-slice render with exact output budget baseline: %v", err)
+			}
+			if !bytes.Equal(exactBytes.Bytes(), expected.Bytes()) {
+				t.Fatalf("byte-slice baseline changed between renders: got %d bytes; want %d",
+					exactBytes.Len(), expected.Len())
+			}
+
 			var exactBudget bytes.Buffer
 			exactBudget.WriteString("prefix")
 			exactPrefixLen := exactBudget.Len()
