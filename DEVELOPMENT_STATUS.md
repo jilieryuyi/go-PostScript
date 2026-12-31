@@ -39963,3 +39963,13 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The root `debug.log` confirms Increment 5823's Parser tests pass; it does not contain results for the new document stream tests.
 - VM execution, `currentfile`, ASCII85/Flate filters, and image DataSource integration remain unimplemented. Do not claim the real `brand-parsinta.eps` failure fixed.
 - Focused validation: `go test ./document -run '^(TestProgramStreamAllowsRuntimeRawReadBetweenObjects|TestProgramStreamStopsAfterParseError|TestNilProgramStreamNextProgramReturnsError)$' -count=1 -timeout=60s`.
+
+
+### Increment 5825 — VM currentfile binding IMPLEMENTED / VALIDATION PENDING
+
+- `ProgramStream.CurrentFile()` returns one stable read-only `object.File` over the exact parser `lexer.Source` cursor.
+- Added `ExecutionContext.CurrentFile` and registered the standard VM `currentfile` operator, which pushes the active readable file object.
+- Tests cover `currentfile read`, no active file rejection, stable file identity, exact raw read, and parsing the next object after the read.
+- Root `debug.log` confirms Increment 5824's Document tests pass (`document 3.148s`). It does not yet contain results for the new VM and shared-cursor regressions.
+- No streaming filter chain, image DataSource, or complete VM/ProgramStream driver is claimed. The real `brand-parsinta.eps` issue remains unresolved.
+- Focused validation: `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s` and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
