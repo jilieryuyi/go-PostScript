@@ -14,10 +14,12 @@ The render-level DeviceN matrix exercises custom Decode intervals, and Increment
 
 ## Validation
 
-**Status: TEST COMMITTED; LOCAL VALIDATION PENDING.**
+**Status: FOCUSED GRAPHICS TEST PASSED; RENDER PACKAGE TEST FAILED.**
 
-**Focused command:**
+The focused Graphics test was run from the repository root and passed:
 
 ```sh
 go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitMultiPixelRowsApplyDecode$' -count=1 -timeout=120s
 ```
+
+The same validation batch ran `go test ./render -timeout=60s`, which exited with status 1. Failures include DeviceN chunked/padded and truncated image rows, packed DeviceN truncation, ImageType 1 interpolation, PDF DeviceN resource validation, PDF image/font resource reuse, and image matrix/clip preservation. These failures are not evidence against the focused Graphics test, but they leave the broader Render regression suite failing and require separate fixes.
