@@ -23383,3 +23383,5 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - The missing capability is therefore not merely an ASCII85 lexer token. The runtime must own the original source bytes/cursor, expose a deferred data boundary to the VM, compose ASCII85 and Flate decoding as streaming file filters, and allow image DataSource to consume the filtered file. The parser must not lex payload bytes before the runtime consumer reads them.
 - No production code changed in this increment. This is an architecture audit to prevent a partial workaround that skips payload bytes, relaxes hexadecimal-string validation, or special-cases one fixture.
 - **Status: 5,749/5,750 SVG corpus subtests pass; dictionary index test passes; currentfile + filter + file-backed image data path remains unimplemented.**
+
+- Increment 5818: cache per-subpath clip extents to avoid exact winding traversal for contours that cannot affect the sample point.

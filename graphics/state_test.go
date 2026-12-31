@@ -500,6 +500,17 @@ func TestClipContainsPathsBoundsPreserveExactWindingResults(t *testing.T) {
 			region.bounds.maxX != 18 || region.bounds.maxY != 18 {
 			t.Fatalf("unexpected cached clip bounds: %+v", region.bounds)
 		}
+		if len(region.subpathBounds) != len(path) {
+			t.Fatalf("cached subpath bounds = %d; want %d", len(region.subpathBounds), len(path))
+		}
+		for i, want := range []clipBounds{
+			{minX: 2, minY: 2, maxX: 18, maxY: 18, valid: true},
+			{minX: 6, minY: 6, maxX: 14, maxY: 14, valid: true},
+		} {
+			if got := region.subpathBounds[i]; got != want {
+				t.Fatalf("subpath %d bounds = %+v; want %+v", i, got, want)
+			}
+		}
 		for y := -1.0; y <= 21; y += 0.5 {
 			for x := -1.0; x <= 21; x += 0.5 {
 				want := pointInPath(path, x, y, rule)

@@ -123,9 +123,10 @@ const (
 
 // ClipRegion is an immutable clipping path and its winding rule.
 type ClipRegion struct {
-	Path   []Subpath
-	Rule   ClipRule
-	bounds clipBounds
+	Path          []Subpath
+	Rule          ClipRule
+	bounds        clipBounds
+	subpathBounds []clipBounds
 }
 
 // clipBounds is a conservative device-space extent for a clipping path.
@@ -138,32 +139,46 @@ type clipBounds struct {
 }
 
 func newClipRegion(path []Subpath, rule ClipRule) ClipRegion {
-	return ClipRegion{Path: path, Rule: rule, bounds: boundsForClipPath(path)}
+	bounds, subpathBounds := boundsForClipPath(path)
+	return ClipRegion{
+		Path: path, Rule: rule, bounds: bounds, subpathBounds: subpathBounds,
+	}
 }
 
-func boundsForClipPath(path []Subpath) clipBounds {
+func boundsForClipPath(path []Subpath) (clipBounds, []clipBounds) {
 	var bounds clipBounds
-	for _, subpath := range path {
+	subpathBounds := make([]clipBounds, len(path))
+	for i, subpath := range path {
+		var subpathBound clipBounds
 		for _, point := range subpath.Points {
 			if !finite(point.X, point.Y) {
 				// A malformed path must retain the original exact predicate
 				// rather than being rejected by an incomplete bound.
-				return clipBounds{}
+				return clipBounds{}, nil
 			}
-			if !bounds.valid {
-				bounds = clipBounds{
+			if !subpathBound.valid {
+				subpathBound = clipBounds{
 					minX: point.X, minY: point.Y,
 					maxX: point.X, maxY: point.Y, valid: true,
 				}
-				continue
+			} else {
+				subpathBound.minX = math.Min(subpathBound.minX, point.X)
+				subpathBound.minY = math.Min(subpathBound.minY, point.Y)
+				subpathBound.maxX = math.Max(subpathBound.maxX, point.X)
+				subpathBound.maxY = math.Max(subpathBound.maxY, point.Y)
 			}
-			bounds.minX = math.Min(bounds.minX, point.X)
-			bounds.minY = math.Min(bounds.minY, point.Y)
-			bounds.maxX = math.Max(bounds.maxX, point.X)
-			bounds.maxY = math.Max(bounds.maxY, point.Y)
+			if !bounds.valid {
+				bounds = subpathBound
+			} else {
+				bounds.minX = math.Min(bounds.minX, point.X)
+				bounds.minY = math.Min(bounds.minY, point.Y)
+				bounds.maxX = math.Max(bounds.maxX, point.X)
+				bounds.maxY = math.Max(bounds.maxY, point.Y)
+			}
 		}
+		subpathBounds[i] = subpathBound
 	}
-	return bounds
+	return bounds, subpathBounds
 }
 
 // TextOperation is an immutable text-show snapshot in device coordinates.
@@ -2466,6 +2481,7 @@ func cloneClipPaths(paths []ClipRegion) []ClipRegion {
 		out[i] = ClipRegion{
 			Path: cloneSubpaths(region.Path), Rule: region.Rule,
 			bounds: region.bounds,
+			subpathBounds: append([]clipBounds(nil), region.subpathBounds...),
 		}
 	}
 	return out
@@ -2550,7 +2566,7 @@ func clipContainsPaths(paths []ClipRegion, x, y float64) bool {
 			y < bounds.minY || y > bounds.maxY) {
 			return false
 		}
-		if !pointInPath(region.Path, x, y, region.Rule) {
+		if !pointInPathWithBounds(region.Path, region.subpathBounds, x, y, region.Rule) {
 			return false
 		}
 	}
@@ -2558,9 +2574,23 @@ func clipContainsPaths(paths []ClipRegion, x, y float64) bool {
 }
 
 func pointInPath(path []Subpath, x, y float64, rule ClipRule) bool {
+	return pointInPathWithBounds(path, nil, x, y, rule)
+}
+
+// pointInPathWithBounds applies exact winding tests while skipping contours
+// whose cached extents cannot contribute a crossing to the right of (x, y).
+// A missing or mismatched cache always falls back to the complete path.
+func pointInPathWithBounds(path []Subpath, bounds []clipBounds, x, y float64, rule ClipRule) bool {
+	useBounds := len(bounds) == len(path)
 	winding, crossings := 0, 0
-	for _, subpath := range path {
+	for index, subpath := range path {
 		if len(subpath.Points) < 3 { continue }
+		if useBounds {
+			extent := bounds[index]
+			if extent.valid && (y < extent.minY || y > extent.maxY || x > extent.maxX) {
+				continue
+			}
+		}
 		for i, a := range subpath.Points {
 			b := subpath.Points[(i+1)%len(subpath.Points)]
 			if (a.Y <= y && b.Y > y) || (b.Y <= y && a.Y > y) {
