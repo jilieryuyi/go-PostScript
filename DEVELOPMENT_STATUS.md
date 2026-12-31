@@ -40270,3 +40270,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Existing exact-output parity and MaxInputBytes rejection checks remain in place.
 - The latest debug.log selected only the two Reader argument-preflight tests; this real-file backend coverage remains pending.
 - Focused validation pending: go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s.
+
+
+### Increment 5857 — Reader output argument preflight
+
+- Updated `RenderPNGReader`, `RenderJPEGReader`, `RenderSVGReader`, and `RenderPDFReader` to reject nil writers before reading input.
+- Updated `RenderJPEGReader` and `RenderJPEGPagesReader` to reject quality outside 1–100 before reading input.
+- Added `TestReaderOutputArgumentsValidatedBeforeReading` to the existing Reader test file. It covers all new preflight cases and asserts the source is not consumed.
+- **Local validation pending:** the focused Reader preflight test command is recorded in `DEVELOPMENT_PLAN.md`; no Go tests were executable through the GitHub editing connection. No CI status was inspected.
