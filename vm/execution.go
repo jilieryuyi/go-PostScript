@@ -298,7 +298,6 @@ type executionMarker struct {
 	imagePlaneBytes int
 	imagePrematureEnd bool
 	dictionaryOperandDepth int
-	dictionaryPairCount int
 }
 
 func markerObject(marker *executionMarker) object.Object {
@@ -334,7 +333,7 @@ func validateExecutionMarker(marker *executionMarker) error {
 			return fmt.Errorf("vm: forall marker has invalid snapshot index %d", marker.index)
 		}
 	case markerDictionaryLiteral:
-		if marker.dictionaryOperandDepth < 0 || marker.dictionaryPairCount < 0 || marker.dictionaryPairCount > int(^uint(0)>>1)/2 {
+		if marker.dictionaryOperandDepth < 0 {
 			return fmt.Errorf("vm: malformed dictionary literal continuation")
 		}
 		return nil
@@ -527,7 +526,6 @@ func pushDictionaryLiteralScopeAtDepth(stack *ExecutionStack, children []object.
 	marker := &executionMarker{
 		kind: markerDictionaryLiteral,
 		dictionaryOperandDepth: operandDepth,
-		dictionaryPairCount: len(children) / 2,
 	}
 	stack.values = append(stack.values, markerObject(marker))
 	for index := len(children) - 1; index >= 0; index-- {
@@ -541,15 +539,19 @@ func finishDictionaryLiteral(context *ExecutionContext, marker *executionMarker)
 		return fmt.Errorf("vm: incomplete dictionary literal continuation")
 	}
 	depth := marker.dictionaryOperandDepth
-	count := marker.dictionaryPairCount * 2
-	if depth < 0 || depth > context.OperandStack.Len() || context.OperandStack.Len()-depth != count {
-		return fmt.Errorf("vm: dictionary literal produced an unexpected operand count")
+	if depth < 0 || depth > context.OperandStack.Len() {
+		return fmt.Errorf("vm: dictionary literal has an invalid operand boundary")
 	}
-	dictionary, err := object.NewDictionary(marker.dictionaryPairCount)
+	count := context.OperandStack.Len() - depth
+	if count%2 != 0 {
+		return fmt.Errorf("vm: dictionary literal produced %d operands; key/value pairs require an even count", count)
+	}
+	pairCount := count / 2
+	dictionary, err := object.NewDictionary(pairCount)
 	if err != nil {
 		return err
 	}
-	for index := 0; index < marker.dictionaryPairCount; index++ {
+	for index := 0; index < pairCount; index++ {
 		key := context.OperandStack.values[depth+index*2]
 		value := context.OperandStack.values[depth+index*2+1]
 		key, err = normalizeRuntimeDictionaryKey(key)

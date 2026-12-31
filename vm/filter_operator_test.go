@@ -92,7 +92,7 @@ func TestFilterOperatorFlateDecodeDefersCurrentFileRead(t *testing.T) {
 	if err := zw.Close(); err != nil { t.Fatal(err) }
 	encoded := make([]byte, ascii85.MaxEncodedLen(compressed.Len()))
 	n := ascii85.Encode(encoded, compressed.Bytes())
-	prefix := []byte("cairo_image\\n")
+	prefix := []byte("cairo_image\n")
 	input := append(append(append([]byte(nil), prefix...), encoded[:n]...), []byte("~>/after")...)
 	source := bytes.NewBuffer(input)
 	current, err := object.NewFile(source, nil, nil, object.FileReadOnly)
