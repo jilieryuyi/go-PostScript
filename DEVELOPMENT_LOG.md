@@ -23464,3 +23464,14 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - This increment does not yet connect the stream to `vm.Interpreter` or the render entry point. No currentfile operator, streaming ASCII85/Flate filter, or file-backed image DataSource behavior is claimed. The real `brand-parsinta.eps` conversion remains unresolved.
 - **Validation pending:** `go test ./document -run '^(TestProgramStreamAllowsRuntimeRawReadBetweenObjects|TestProgramStreamStopsAfterParseError|TestNilProgramStreamNextProgramReturnsError)$' -count=1 -timeout=60s`.
 - **Status: DOCUMENT STREAM ADAPTER COMMITTED / LOCAL VALIDATION PENDING / END-TO-END INLINE IMAGE STREAM OPEN.**
+
+
+## 2027-01-01 — Increment 5825: bind VM currentfile to the shared source cursor
+
+- Reviewed root `debug.log` at commit `b5ad28afabfab053fc40c47752098cdbcc10b972`. It updates to `c4b3903` and records Increment 5824's focused Document command passing: `document 3.148s`, exit 0.
+- Added `ProgramStream.CurrentFile()`, returning a stable read-only `object.File` over the exact `lexer.Source` instance used by `parser.Stream`. File reads advance the same cursor, so the parser resumes after consumed raw bytes.
+- Added `ExecutionContext.CurrentFile` and the standard `currentfile` VM operator. The operator pushes the active readable file capability and rejects missing/unreadable input context.
+- Added focused VM and Document tests for reading a byte through `currentfile read`, rejecting an absent current file, stable file identity, and parser resumption after a raw read.
+- No end-to-end driver currently loops over ProgramStream and executes each returned program. No ASCII85Decode/FlateDecode filter stream or file-backed image DataSource is implemented. Procedure objects are still parsed eagerly. The `brand-parsinta.eps` conversion remains unresolved.
+- **Validation pending:** `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s` and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
+- **Status: SHARED-CURSOR CURRENTFILE CAPABILITY IMPLEMENTED / LOCAL TESTING PENDING / EXECUTION DRIVER AND FILTER CHAIN OPEN.**
