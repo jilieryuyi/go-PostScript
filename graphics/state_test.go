@@ -9540,3 +9540,99 @@ func TestDeviceNImageDecodeFractionalGrayAlternateQuantization(t *testing.T) {
 		})
 	}
 }
+
+
+// TestDeviceNImageDecodeQuantizationAcrossFractionalIntervals broadens the
+// exact-rational Decode matrix beyond tenths. It checks every packed sample
+// depth and verifies Gray, RGB, and CMYK alternates use the same half-up
+// quantization at fractional and reversed Decode endpoints.
+func TestDeviceNImageDecodeQuantizationAcrossFractionalIntervals(t *testing.T) {
+	mappings := []struct {
+		name       string
+		low, high int
+	}{
+		{name: "05-to-95", low: 1, high: 19},
+		{name: "15-to-85", low: 3, high: 17},
+		{name: "95-to-05", low: 19, high: 1},
+		{name: "85-to-15", low: 17, high: 3},
+	}
+	for _, bits := range []int{1, 2, 4, 8, 12} {
+		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
+			maxSample := (1 << uint(bits)) - 1
+			data := make([]byte, ((maxSample+1)*bits+7)/8)
+			for sample := 0; sample <= maxSample; sample++ {
+				for bit := 0; bit < bits; bit++ {
+					if sample&(1<<uint(bits-1-bit)) == 0 {
+						continue
+					}
+					offset := sample*bits + bit
+					data[offset/8] |= byte(1 << uint(7-offset%8))
+				}
+			}
+			for _, mapping := range mappings {
+				t.Run(mapping.name, func(t *testing.T) {
+					for _, alternate := range []DeviceNAlternateSpace{
+						DeviceNAlternateGray, DeviceNAlternateRGB, DeviceNAlternateCMYK,
+					} {
+						name := map[DeviceNAlternateSpace]string{
+							DeviceNAlternateGray: "gray",
+							DeviceNAlternateRGB:  "rgb",
+							DeviceNAlternateCMYK: "cmyk",
+						}[alternate]
+						t.Run(name, func(t *testing.T) {
+							surface, err := raster.NewSurface(maxSample+1, 1)
+							if err != nil {
+								t.Fatal(err)
+							}
+							state, err := NewState(surface)
+							if err != nil {
+								t.Fatal(err)
+							}
+							transform := func(tints []float64) ([]float64, error) {
+								value := tints[0]
+								switch alternate {
+								case DeviceNAlternateGray:
+									return []float64{value}, nil
+								case DeviceNAlternateRGB:
+									return []float64{value, value, value}, nil
+								default:
+									return []float64{value, value, value, 0}, nil
+								}
+							}
+							descriptor := DeviceNColorSpace{
+								Colorants: []string{"Process"},
+								Alternate: alternate,
+								TintTransform: transform,
+							}
+							decode := []float64{
+								float64(mapping.low) / 20,
+								float64(mapping.high) / 20,
+							}
+							if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+								maxSample+1, 1, bits, Identity(), data, decode, false, descriptor,
+							); err != nil {
+								t.Fatalf("draw DeviceN image: %v", err)
+							}
+							for sample := 0; sample <= maxSample; sample++ {
+								numerator := mapping.low*(maxSample-sample) + mapping.high*sample
+								denominator := 20 * maxSample
+								if alternate == DeviceNAlternateCMYK {
+									numerator = denominator - numerator
+								}
+								channel := uint8((2*255*numerator + denominator) / (2 * denominator))
+								expected := color.RGBA{R: channel, G: channel, B: channel, A: 255}
+								if alternate == DeviceNAlternateGray {
+									expected = color.RGBA{R: channel, G: channel, B: channel, A: 255}
+								}
+								if got := surface.RGBA().RGBAAt(sample, 0); got != expected {
+									t.Errorf("sample %d/%d (%s, %s) = %+v; want %+v",
+										sample, maxSample, mapping.name, name, got, expected)
+								}
+							}
+						})
+					}
+				})
+			}
+		})
+	}
+}
