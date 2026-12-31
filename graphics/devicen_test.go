@@ -783,6 +783,58 @@ func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.
 }
 
 
+func TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic(t *testing.T) {
+	tests := []struct {
+		name   string
+		output []float64
+	}{
+		{name: "wrong component count", output: []float64{0.1, 0.2}},
+		{name: "NaN component", output: []float64{0.1, math.NaN(), 0.3}},
+		{name: "infinite component", output: []float64{0.1, math.Inf(1), 0.3}},
+		{name: "component below zero", output: []float64{0.1, -0.01, 0.3}},
+		{name: "component above one", output: []float64{0.1, 0.3, 1.01}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			original := color.RGBA{R: 23, G: 45, B: 67, A: 255}
+			surface.RGBA().SetRGBA(0, 0, original)
+
+			calls := 0
+			descriptor := &DeviceNColorSpace{
+				Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+				Alternate: DeviceNAlternateRGB,
+				TintTransform: func([]float64) ([]float64, error) {
+					calls++
+					return test.output, nil
+				},
+			}
+			err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+				1, 1, 8, Identity(), []byte{0, 0, 0, 0, 0}, 5, nil, false, descriptor,
+			)
+			if !errors.Is(err, ErrInvalidDeviceNTintTransform) {
+				t.Fatalf("draw error = %v; want %v", err, ErrInvalidDeviceNTintTransform)
+			}
+			if calls != 1 {
+				t.Fatalf("TintTransform calls = %d; want 1", calls)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != original {
+				t.Fatalf("surface pixel changed after invalid transform output: %+v; want %+v", got, original)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("image operations = %d; want none after invalid transform output", got)
+			}
+		})
+	}
+}
+
 func TestDrawImageDataPartialDeviceNTransformErrorIsAtomic(t *testing.T) {
 	surface, err := raster.NewSurface(2, 1)
 	if err != nil {
