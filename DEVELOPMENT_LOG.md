@@ -22454,3 +22454,15 @@ Added TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically to exercise the
 The refactor and regression are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5669: snapshot image-local DeviceN descriptors
+
+The latest root debug.log confirms Increment 5668's shared DeviceN descriptor validation tests passed (graphics 0.051s, exit 0), and the prior Increment 5667 malformed descriptor/Decode group passed again (graphics 2.925s, exit 0).
+
+A further ownership issue was identified at the public image API boundary. DeviceNColorSpace contains a slice, so passing the descriptor by value does not detach its Colorants backing array; the partial-data API accepts a pointer and previously retained that caller-owned object directly. A TintTransform callback can close over the caller's descriptor and mutate its colorant slice while the image is being decoded, changing validation semantics between pixels.
+
+Both complete and partial image entry points now clone the descriptor (including its slice fields) before validation and rendering. Added a two-pixel regression for both APIs: the first TintTransform invocation mutates the caller's original colorant slice into a duplicate; the image must still complete and render the second pixel using the captured descriptor.
+
+The production change and regression are committed; local validation is pending.
+
+**Next focused command:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s`.
