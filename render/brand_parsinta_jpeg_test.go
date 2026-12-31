@@ -379,12 +379,7 @@ func TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds(t *
 	if len(bytes.TrimSpace(contentStream)) == 0 {
 		t.Fatal("rendered page-selection PDF has an empty page content stream")
 	}
-	if !bytes.Contains(output.Bytes(), []byte("/Subtype /Image")) {
-		t.Fatal("rendered page-selection PDF has no inline-image XObject")
-	}
-	if !bytes.Contains(contentStream, []byte(" Do")) {
-		t.Fatal("rendered page-selection PDF content does not paint an image XObject")
-	}
+	pdfPageImageObjectForSelectionTest(t, output.Bytes(), contentStream)
 	width, height, err := pdfMediaBoxSize(output.Bytes())
 	if err != nil {
 		t.Fatalf("read rendered page-selection PDF MediaBox: %v", err)

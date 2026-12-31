@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -33,6 +34,82 @@ func pdfPageContentForSelectionTest(t *testing.T, output []byte, objectNumber in
 		t.Fatalf("PDF content object %d has no endstream marker", objectNumber)
 	}
 	return append([]byte(nil), output[streamStart:streamStart+streamEnd]...)
+}
+
+// pdfPageImageObjectForSelectionTest verifies that a page-local image resource
+// is both referenced by the page dictionary and invoked by its content stream.
+func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) int {
+	t.Helper()
+	pageTypeAt := bytes.Index(output, []byte("/Type /Page "))
+	if pageTypeAt < 0 {
+		t.Fatal("PDF has no page dictionary")
+	}
+	objectHeaderAt := bytes.LastIndex(output[:pageTypeAt], []byte(" 0 obj\n"))
+	if objectHeaderAt < 0 {
+		t.Fatal("PDF page dictionary has no indirect-object header")
+	}
+	lineStart := bytes.LastIndex(output[:objectHeaderAt], []byte("\n")) + 1
+	var pageObject int
+	if _, err := fmt.Sscanf(string(output[lineStart:objectHeaderAt]), "%d", &pageObject); err != nil || pageObject <= 0 {
+		t.Fatalf("parse PDF page object number: object=%d err=%v", pageObject, err)
+	}
+	bodyStart := objectHeaderAt + len(" 0 obj\n")
+	bodyEnd := bytes.Index(output[bodyStart:], []byte("\nendobj"))
+	if bodyEnd < 0 {
+		t.Fatalf("PDF page object %d has no endobj marker", pageObject)
+	}
+	pageBody := output[bodyStart : bodyStart+bodyEnd]
+	resourceAt := bytes.Index(pageBody, []byte("/XObject <<"))
+	if resourceAt < 0 {
+		t.Fatalf("PDF page object %d has no XObject resource dictionary", pageObject)
+	}
+	resourceStart := resourceAt + len("/XObject <<")
+	resourceEnd := bytes.Index(pageBody[resourceStart:], []byte(" >>"))
+	if resourceEnd < 0 {
+		t.Fatalf("PDF page object %d has an unterminated XObject resource dictionary", pageObject)
+	}
+	entries := strings.Fields(string(pageBody[resourceStart : resourceStart+resourceEnd]))
+	if len(entries) == 0 || len(entries)%4 != 0 {
+		t.Fatalf("PDF page object %d has malformed XObject resource entries: %q", pageObject, entries)
+	}
+	for index := 0; index < len(entries); index += 4 {
+		name := entries[index]
+		var imageObject int
+		if !strings.HasPrefix(name, "/") ||
+			entries[index+2] != "0" || entries[index+3] != "R" {
+			t.Fatalf("PDF page object %d has malformed XObject reference: %q", pageObject, entries[index:index+4])
+		}
+		if _, err := strconv.Atoi(entries[index+1]); err != nil {
+			t.Fatalf("parse PDF XObject %s number: %v", name, err)
+		} else {
+			imageObject, _ = strconv.Atoi(entries[index+1])
+		}
+		if imageObject <= 0 {
+			t.Fatalf("PDF page object %d XObject %s has invalid object number %d", pageObject, name, imageObject)
+		}
+		invocation := []byte(name + " Do")
+		if !bytes.Contains(content, invocation) {
+			continue
+		}
+		imageHeader := []byte(fmt.Sprintf("%d 0 obj\n", imageObject))
+		imageStart := bytes.Index(output, imageHeader)
+		if imageStart < 0 {
+			t.Fatalf("PDF page XObject %s references missing object %d", name, imageObject)
+		}
+		imageBodyStart := imageStart + len(imageHeader)
+		imageBodyEnd := bytes.Index(output[imageBodyStart:], []byte("\nendobj"))
+		if imageBodyEnd < 0 {
+			t.Fatalf("PDF image object %d has no endobj marker", imageObject)
+		}
+		imageBody := output[imageBodyStart : imageBodyStart+imageBodyEnd]
+		if !bytes.Contains(imageBody, []byte("/Type /XObject")) ||
+			!bytes.Contains(imageBody, []byte("/Subtype /Image")) {
+			t.Fatalf("PDF page resource %s object %d is not an image XObject", name, imageObject)
+		}
+		return imageObject
+	}
+	t.Fatalf("PDF page object %d has no image XObject invoked by its content stream", pageObject)
+	return 0
 }
 
 func TestPDFObjectExtentsSortsPhysicalOffsetsAndRejectsInvalidTables(t *testing.T) {

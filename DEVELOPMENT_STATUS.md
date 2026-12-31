@@ -1,3 +1,11 @@
+## Increment 5870 — tie page paint calls to the referenced image XObject
+
+- Inspected the latest root `debug.log`: Increment 5869's focused real-EPS PDF page-selection test passes (`render 2.223s`, exit 0).
+- Strengthened the regression so the `Do` operator must invoke an image resource declared in the selected page's own `/XObject` dictionary, and that exact indirect object must be an Image XObject. This avoids false positives from an unrelated image object elsewhere in the PDF or a drawing operator with no corresponding page resource.
+- The test still uses `eps/icons/outline/brand-parsinta.eps`, checks a non-empty content stream, and compares the PDF MediaBox to the EPS bounds.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+- No Go tests were run in the GitHub editing environment.
+
 ## Increment 5869 — require the selected PDF page to paint its inline image
 
 - Inspected the latest root `debug.log`: Increment 5868's real EPS PDF page-selection regression passes (`render 2.276s`, exit 0), including non-empty page content and MediaBox geometry.
