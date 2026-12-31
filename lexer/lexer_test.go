@@ -19113,3 +19113,72 @@ func TestLexBinaryIntegerAfterCommentTerminators(t *testing.T) {
 		})
 	}
 }
+
+
+func TestLexerAndRuntimeReaderShareSourceCursor(t *testing.T) {
+	source := NewSource([]byte("/first\nRAW\r\n/second"))
+	lexer := NewWithSource(source)
+
+	first, err := lexer.Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if first.Kind != LiteralName || first.Value != "first" {
+		t.Fatalf("first token = %#v, want literal name /first", first)
+	}
+	if got, want := source.Position(), (Position{Offset: 6, Line: 1, Column: 7}); got != want {
+		t.Fatalf("source position after lexer token = %+v, want %+v", got, want)
+	}
+
+	// Consume opaque bytes through the shared source exactly as a runtime
+	// currentfile reader would. Split the CRLF pair across reads to verify
+	// line accounting remains stable when the lexer resumes.
+	raw := make([]byte, 5)
+	n, err := source.Read(raw)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n != len(raw) || string(raw) != "\nRAW\r" {
+		t.Fatalf("raw read = %d bytes %q, want %q", n, raw[:n], "\nRAW\r")
+	}
+	if got, want := source.Position(), (Position{Offset: 11, Line: 3, Column: 1}); got != want {
+		t.Fatalf("source position after raw read = %+v, want %+v", got, want)
+	}
+
+	second, err := lexer.Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if second.Kind != LiteralName || second.Value != "second" {
+		t.Fatalf("resumed token = %#v, want literal name /second", second)
+	}
+	if got, want := second.Start, (Position{Offset: 12, Line: 3, Column: 1}); got != want {
+		t.Fatalf("resumed token start = %+v, want %+v", got, want)
+	}
+
+	if got := source.Remaining(); got != 0 {
+		t.Fatalf("remaining source bytes = %d, want 0", got)
+	}
+	if _, err := source.Read(raw); err != io.EOF {
+		t.Fatalf("read at exhausted source = %v, want io.EOF", err)
+	}
+}
+
+func TestNewWithSourceAndSystemNameResolverSharesCursor(t *testing.T) {
+	source := NewSource([]byte("42"))
+	resolver := SystemNameResolverFunc(func(index uint32) (string, bool) {
+		return "resolved", index == 7
+	})
+	lexer := NewWithSourceAndSystemNameResolver(source, resolver)
+
+	token, err := lexer.Next()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if token.Kind != Integer || token.Value != int64(42) {
+		t.Fatalf("token = %#v, want integer 42", token)
+	}
+	if got, want := source.Position(), token.End; got != want {
+		t.Fatalf("shared source position = %+v, token end = %+v", got, want)
+	}
+}
