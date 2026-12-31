@@ -70,18 +70,16 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			}
 
 			const tolerance = 0.01
-			for _, dimensions := range []struct {
-				name string
-				width, height float64
-			}{
-				{name: "same-name reference", width: referenceWidth, height: referenceHeight},
-				{name: "rendered", width: renderedWidth, height: renderedHeight},
-			} {
-				if math.Abs(dimensions.width-bounds.Width()) > tolerance ||
-					math.Abs(dimensions.height-bounds.Height()) > tolerance {
-					t.Errorf("%s PDF MediaBox = %.4f x %.4f pt; EPS bounds = %.4f x %.4f pt",
-						dimensions.name, dimensions.width, dimensions.height, bounds.Width(), bounds.Height())
-				}
+			// Reference PDFs may place the EPS artwork on a larger page (for
+			// example, A4). Validate their MediaBox independently; only the PDF
+			// generated from the EPS is expected to use the EPS page bounds.
+			if referenceWidth <= 0 || referenceHeight <= 0 {
+				t.Errorf("same-name reference PDF has invalid MediaBox dimensions %.4f x %.4f pt", referenceWidth, referenceHeight)
+			}
+			if math.Abs(renderedWidth-bounds.Width()) > tolerance ||
+				math.Abs(renderedHeight-bounds.Height()) > tolerance {
+				t.Errorf("rendered PDF MediaBox = %.4f x %.4f pt; EPS bounds = %.4f x %.4f pt (same-name reference page = %.4f x %.4f pt)",
+					renderedWidth, renderedHeight, bounds.Width(), bounds.Height(), referenceWidth, referenceHeight)
 			}
 		})
 	}
