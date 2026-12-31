@@ -6,19 +6,16 @@ Updated 1 path from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   0f7635ea4..423363ebe  main       -> origin/main
-Updating 0f7635ea4..423363ebe
+   41a575f3e..7d4fef56d  main       -> origin/main
+Updating 41a575f3e..7d4fef56d
 Fast-forward
- DEVELOPMENT_INCREMENT_5743.md                      | 23 +++++
- DEVELOPMENT_PLAN.md                                |  7 ++
- DEVELOPMENT_STATUS.md                              |  7 ++
- render/devicen_12bit_odd_component_row_eof_test.go | 97 ++++++++++++++++++++++
- 4 files changed, 134 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5743.md
+ DEVELOPMENT_PLAN.md   | 7 +++++++
+ DEVELOPMENT_STATUS.md | 7 +++++++
+ 2 files changed, 14 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitTruncatedRowAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.587s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.128s
 
 ===== exit 0 =====
