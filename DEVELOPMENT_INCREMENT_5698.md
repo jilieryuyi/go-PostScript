@@ -120,3 +120,14 @@ go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolationRespectsRe
 ```
 
 Validation is pending local execution.
+
+
+### Increment 5703 validation correction
+
+The first local run confirmed that clipping is respected, but exposed two incorrect expected interpolated colors. The actual destination samples are red/blue blends of 191/64 and 64/191 respectively; the earlier expectations incorrectly assumed different sample positions. Updated only the expected pixel values. Transform-call count, clipping bounds, source snapshot, and operation metadata assertions remain unchanged.
+
+Validation is pending:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip$' -count=1 -timeout=60s
+```
