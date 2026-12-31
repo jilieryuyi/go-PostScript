@@ -1,3 +1,11 @@
+
+
+## Increment 5855 — complete PDF page-selection Reader API coverage
+
+- Reviewed the latest root `debug.log`: the real `brand-parsinta.eps` Reader parity and PDF page-selection Reader tests pass (`render 0.707s`); the JPEG/output-budget pair also passes (`render 2.231s`).
+- Added a focused `render` unit regression proving `RenderPDFPageSelectionReader` rejects a nil writer and malformed page selector before consuming its input, and never emits output for an invalid selector.
+- Updated the README Reader API inventory to include `RenderPDFPageSelectionReader`, which had been implemented and exercised by the real EPS parity test but omitted from the public API list.
+- **Validation pending:** `go test ./render -run '^(TestPDFPageSelectionReaderValidatesArgumentsBeforeReading|TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
 # Increment 5837 — mixed planar source fixture correction
 
 - Read the latest root `debug.log`. The first Increment 5837 run failed because the test used `currentfile` inside a whole-program `parser.ParseSource` fixture. That parser eagerly consumes the in-memory source; it does not provide the streamed source cursor needed for a valid runtime `currentfile` operand. The failure is in the test setup, not evidence of a production File-plane decoding failure.
