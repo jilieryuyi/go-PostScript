@@ -10,14 +10,14 @@ The existing same-name SVG reference validation remains independent: reference S
 
 ## Validation
 
-The latest supplied root `debug.log` exited 0 for the corpus/index/PDF geometry test group, but its command did not include `TestSVGPageViewport`. It therefore does not validate Increment 5801's newly added direct viewport tests.
+The latest root `debug.log` ran the corpus/index/PDF-geometry group against commit `3bf8484309fdc863f1f6d3e716c71ec56e40eeb4` and exited 0. It verified all 7,823 EPS/SVG pairs (7,816 valid references and seven explicitly tracked incomplete placeholders) and passed all 44 deterministic EPS samples. The generated SVG width/height versus parsed EPS page-bounds assertions passed for every sample, along with the existing PNG/JPEG/raster/PDF checks. The render test ended PASS (14.221s).
 
-Both the direct fractional/invalid viewport tests and the strengthened real-corpus geometry assertions are pending local execution.
+**Status: COMPLETE / VERIFIED LOCALLY.**
 
-**Focused command:**
+Increment 5801's direct fractional/invalid viewport tests were not part of the logged command and remain pending; Increment 5802 does not claim those tests passed.
+
+**Next focused command:**
 
 ```sh
-go test ./render -run '^(TestSVGPageViewport|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s
+go test ./render -run '^TestSVGPageViewport' -count=1
 ```
-
-No local test pass is claimed for this increment.
