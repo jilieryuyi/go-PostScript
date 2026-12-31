@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5683: clarify DeviceN image quantization scope
+
+The latest root `debug.log` again contains only the RGB fractional Decode and supported-depth matrix; it passes (`graphics 0.100s`, exit 0), but does not run the requested exhaustive CMYK regression. Rather than repeat the same validation claim, clarified the private image-rounding flag: it now uses the accurate name `correctDeviceNImageRounding`, because it gates both RGB and CMYK image alternate quantizers. Updated comments in `graphics/devicen.go` and `graphics/state.go`; numeric quantization behavior is unchanged.
+
+**Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5682: DeviceN RGB Decode matrix passes
 
 The latest root `debug.log` shows the local checkout fast-forwarded from `94d79dce2` to `e4eac118f`, which includes the image-local DeviceN RGB half-step correction. The focused command
