@@ -140,12 +140,22 @@ dup /DataSource samples put image
 	if got := pngImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
 		t.Fatalf("PNG dimensions = %v; want %dx%d", got, width, height)
 	}
-	wantPixels := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
-	for y, want := range wantPixels {
-		if got := color.RGBAModel.Convert(pngImage.At(0, y)).(color.RGBA); got != want {
-			t.Errorf("PNG row %d = %+v; want %+v", y, got, want)
+	wantPixels := map[color.RGBA]int{
+		{R: 255, A: 255}: 1,
+		{G: 255, A: 255}: 1,
+	}
+	assertPixels := func(t *testing.T, backend string, img image.Image) {
+		t.Helper()
+		gotPixels := make(map[color.RGBA]int)
+		for y := img.Bounds().Min.Y; y < img.Bounds().Max.Y; y++ {
+			pixel := color.RGBAModel.Convert(img.At(0, y)).(color.RGBA)
+			gotPixels[pixel]++
+		}
+		if !reflect.DeepEqual(gotPixels, wantPixels) {
+			t.Fatalf("%s pixels = %v; want %v", backend, gotPixels, wantPixels)
 		}
 	}
+	assertPixels(t, "PNG", pngImage)
 
 	var jpegOutput bytes.Buffer
 	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
@@ -179,11 +189,7 @@ dup /DataSource samples put image
 	if err != nil {
 		t.Fatalf("decode embedded PNG: %v", err)
 	}
-	for y, want := range wantPixels {
-		if got := color.RGBAModel.Convert(embeddedPNG.At(0, y)).(color.RGBA); got != want {
-			t.Errorf("SVG embedded PNG row %d = %+v; want %+v", y, got, want)
-		}
-	}
+	assertPixels(t, "SVG embedded PNG", embeddedPNG)
 
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
