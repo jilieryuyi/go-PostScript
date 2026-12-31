@@ -40228,3 +40228,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Every backend must return `ErrInputTooLarge` without writing encoded output when the source exceeds its configured input limit.
 - The latest `debug.log` command only selected JPEG tests; PNG/SVG/PDF reader parity (Increment 5852) and the new strict-bound checks are not yet locally validated.
 - **Focused validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)$' -count=1 -timeout=120s`.
+
+
+### Increment 5854 — PDF page-selection reader API
+
+- Added `RenderPDFPageSelectionReader` as the reader-based counterpart to `RenderPDFPageSelection`.
+- Added real `brand-parsinta.eps` PDF selected-page parity coverage, including matching page metadata, byte-identical PDF output, and strict input-size rejection without partial output.
+- Increments 5852–5854 are awaiting a local test run that selects the vector-reader parity and PDF page-selection reader tests; the inspected `debug.log` selected JPEG cases only.
+- **Focused validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
