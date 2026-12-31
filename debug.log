@@ -6,23 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9399a23cf..43b0b257a  main       -> origin/main
-Updating 9399a23cf..43b0b257a
+   3b9d86574..f002080eb  main       -> origin/main
+Updating 3b9d86574..f002080eb
 Fast-forward
- DEVELOPMENT_LOG.md    |  7 ++++
- DEVELOPMENT_PLAN.md   |  8 +++++
- DEVELOPMENT_STATUS.md |  5 +++
- render/render_test.go | 92 +++++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 112 insertions(+)
+ DEVELOPMENT_LOG.md    |  8 ++++++++
+ DEVELOPMENT_PLAN.md   |  8 ++++++++
+ DEVELOPMENT_STATUS.md |  5 +++++
+ render/render_test.go | 29 ++++++++++++++++++++---------
+ 4 files changed, 41 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s =====
 === RUN   TestRenderEPSBrandParsintaInlineASCII85Image
-    render_test.go:42398: PDF image dictionary does not describe a FlateDecode DeviceRGB image: << /Type /XObject /Subtype /Image /Width 750 /Height 750 /ColorSpace /DeviceGray /BitsPerComponent 8 /Filter /FlateDecode /Length 00000000000000014205 >>
---- FAIL: TestRenderEPSBrandParsintaInlineASCII85Image (0.20s)
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.545s
-FAIL
+--- PASS: TestRenderEPSBrandParsintaInlineASCII85Image (0.20s)
+PASS
+ok  	github.com/jilieryuyi/go-PostScript/render	2.452s
 
-===== exit 1 =====
+===== exit 0 =====
