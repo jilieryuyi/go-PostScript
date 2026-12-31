@@ -2723,3 +2723,62 @@ func TestDrawImageDataPartialDeviceNRepeatedNoneColorantsPreserveImageTintPositi
 		t.Fatalf("image operations = %d; want 1", got)
 	}
 }
+
+
+// Increment 5728 verifies each DeviceN image TintTransform receives an
+// isolated tint slice: callback mutation for one pixel must not affect the
+// next pixel's decoded channel values.
+func TestDrawImageDataPartialDeviceNTintTransformCannotMutateSubsequentImagePixels(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	data := []byte{64, 192, 128, 32}
+	wantInputs := [][]float64{
+		{64.0 / 255, 192.0 / 255},
+		{128.0 / 255, 32.0 / 255},
+	}
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			if calls >= len(wantInputs) {
+				t.Fatalf("TintTransform called more than %d times", len(wantInputs))
+			}
+			for channel, want := range wantInputs[calls] {
+				if math.Abs(tints[channel]-want) > 1e-12 {
+					t.Errorf("pixel %d tint[%d] = %.15g; want %.15g", calls, channel, tints[channel], want)
+				}
+			}
+			calls++
+			// Mutate the callback-owned slice. The decoder must retain its own
+			// decoded values for the following pixel.
+			tints[0], tints[1] = 1, 0
+			return []float64{wantInputs[calls-1][0], wantInputs[calls-1][1], 0}, nil
+		},
+	}
+
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), data, 2, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image with mutating TintTransform: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	wantPixels := []color.RGBA{
+		{R: 64, G: 192, A: 255},
+		{R: 128, G: 32, A: 255},
+	}
+	for x, want := range wantPixels {
+		if got := surface.RGBA().RGBAAt(x, 0); got != want {
+			t.Errorf("pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+}
