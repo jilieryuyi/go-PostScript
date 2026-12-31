@@ -349,10 +349,12 @@ func TestPDFPageSelectionReaderValidatesArgumentsBeforeReading(t *testing.T) {
 	tests := []struct {
 		name  string
 		write bool
-		spec  string
+		spec    string
+		options Options
 	}{
 		{name: "nil writer", write: false, spec: "1"},
 		{name: "invalid selector", write: true, spec: "1,,2"},
+		{name: "invalid render options", write: true, spec: "1", options: Options{DPI: -1}},
 	}
 
 	for _, test := range tests {
@@ -362,7 +364,7 @@ func TestPDFPageSelectionReaderValidatesArgumentsBeforeReading(t *testing.T) {
 			if test.write {
 				writer = &bytes.Buffer{}
 			}
-			_, err := RenderPDFPageSelectionReader(reader, writer, Options{}, test.spec)
+			_, err := RenderPDFPageSelectionReader(reader, writer, test.options, test.spec)
 			if err == nil {
 				t.Fatal("expected argument validation error")
 			}

@@ -131,6 +131,9 @@ func RenderPDFPageSelectionReader(reader io.Reader, writer io.Writer, options Op
 	if _, err := parsePageSelection(spec); err != nil {
 		return document.Info{}, err
 	}
+	if err := validateRenderOptions(options); err != nil {
+		return document.Info{}, err
+	}
 	data, err := readDocument(reader, options)
 	if err != nil {
 		return document.Info{}, err
