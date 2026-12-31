@@ -6,17 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8a331f25f..6c145d01f  main       -> origin/main
-Updating 8a331f25f..6c145d01f
+   efab6ec5b..b278b7eda  main       -> origin/main
+Updating efab6ec5b..b278b7eda
 Fast-forward
- DEVELOPMENT_INCREMENT_5694.md | 17 ++++++++
- graphics/devicen_test.go      | 97 ++++++++++++++++++++++++-------------------
- 2 files changed, 72 insertions(+), 42 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5694.md
+ DEVELOPMENT_INCREMENT_5695.md | 17 ++++++++++++
+ graphics/devicen_test.go      | 62 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 79 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5695.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNTransformErrorIsAtomic$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.038s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.157s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNGrayAndCMYKAlternatesKeepPartialRows$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.467s
 
 ===== exit 0 =====
