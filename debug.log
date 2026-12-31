@@ -6,18 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   637f1fc3e..438f93be6  main       -> origin/main
-Updating 637f1fc3e..438f93be6
+   085b1420c..d5e45c120  main       -> origin/main
+Updating 085b1420c..d5e45c120
 Fast-forward
- DEVELOPMENT_LOG.md     |  8 ++++++++
- DEVELOPMENT_PLAN.md    |  9 +++++++++
- DEVELOPMENT_STATUS.md  |  8 ++++++++
- graphics/state_test.go | 50 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 75 insertions(+)
+ DEVELOPMENT_LOG.md       | 10 ++++++++++
+ DEVELOPMENT_PLAN.md      | 10 ++++++++++
+ DEVELOPMENT_STATUS.md    |  9 +++++++++
+ graphics/devicen_test.go | 52 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 81 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.897s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.175s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.044s
 
 ===== exit 0 =====
