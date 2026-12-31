@@ -34683,3 +34683,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused graphics test locally.
 - **Status:** TEST ADDED / LOCAL VALIDATION PENDING; no production behavior change is indicated.
 - **Next focused command:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5666: partial DeviceN Decode validation
+
+- [x] Read repository-root debug.log and verify Increment 5665 passed locally (graphics, 2.897s, exit 0).
+- [x] Extend malformed Decode validation to the partial-row DeviceN image API.
+- [x] Cover wrong pair count, NaN, positive infinity, and negative infinity while input contains one complete row and one truncated row.
+- [x] Assert validation is atomic: no TintTransform call, no image operation, and no painted pixel.
+- [ ] Run the focused graphics regression locally.
+- **Status:** TEST ADDED / LOCAL VALIDATION PENDING; shared production validation remains unchanged.
+- **Next focused command:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s.
