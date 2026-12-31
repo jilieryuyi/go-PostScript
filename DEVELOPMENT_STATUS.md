@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5735 verified
+
+- Latest root `debug.log` confirms the seven focused DeviceN callback-isolation regressions passed (`graphics 3.202s`, exit 0).
+- Verified complete and partial ImageType 1 DeviceN image CTM snapshots: TintTransform may change the live CTM without moving later pixels or changing the in-flight ImageOperation matrix.
+- The callback's CTM update remains active for subsequent graphics operations.
+- **Status:** Increment 5735 VERIFIED; current `main` includes the regression and its validation record.
+
 ## 2026-12-31 — Increment 5731 implemented; validation pending
 
 - Added a two-pixel partial DeviceN image regression where the first TintTransform selects a different current DeviceN color space through `SetDeviceNColorSpace`.
