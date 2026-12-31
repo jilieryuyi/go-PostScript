@@ -9352,6 +9352,65 @@ func TestImageDecodeFractionalIntervalsQuantizeConsistently(t *testing.T) {
 	}
 }
 
+// TestDeviceNImageDecodeFractionalCMYKAlternateQuantization verifies that
+// the image-local half-step correction follows the inverse CMYK-to-RGB
+// mapping for every packed sample at each supported component depth.
+func TestDeviceNImageDecodeFractionalCMYKAlternateQuantization(t *testing.T) {
+	for _, bits := range []int{1, 2, 4, 8, 12} {
+		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
+			maxSample := (1 << uint(bits)) - 1
+			samples := make([]int, maxSample+1)
+			data := make([]byte, (len(samples)*bits+7)/8)
+			for i := range samples {
+				samples[i] = i
+				for bit := 0; bit < bits; bit++ {
+					if i&(1<<uint(bits-1-bit)) == 0 { continue }
+					offset := i*bits + bit
+					data[offset/8] |= byte(1 << uint(7-offset%8))
+				}
+			}
+			for _, mapping := range []struct {
+				name string
+				decode []float64
+				reversed bool
+			}{
+				{name: "fractional", decode: []float64{0.1, 0.9}},
+				{name: "fractional-reversed", decode: []float64{0.9, 0.1}, reversed: true},
+			} {
+				t.Run(mapping.name, func(t *testing.T) {
+					surface, err := raster.NewSurface(len(samples), 1)
+					if err != nil { t.Fatal(err) }
+					state, err := NewState(surface)
+					if err != nil { t.Fatal(err) }
+					descriptor := DeviceNColorSpace{
+						Colorants: []string{"Process"},
+						Alternate: DeviceNAlternateCMYK,
+						TintTransform: func(tints []float64) ([]float64, error) {
+							return []float64{tints[0], tints[0], tints[0], 0}, nil
+						},
+					}
+					if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(len(samples), 1, bits, Identity(), data, mapping.decode, false, descriptor); err != nil {
+						t.Fatal(err)
+					}
+					for x, sample := range samples {
+						decodedNumerator := maxSample + 8*sample
+						if mapping.reversed { decodedNumerator = 9*maxSample - 8*sample }
+						// The transform emits C=M=Y=Decode(sample), K=0,
+						// so each final RGB component is 1-Decode(sample).
+						numerator := 255 * (10*maxSample - decodedNumerator)
+						denominator := 10 * maxSample
+						want := uint8((2*numerator + denominator) / (2 * denominator))
+						expected := color.RGBA{R: want, G: want, B: want, A: 255}
+						if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+							t.Errorf("sample %d/%d with %s Decode = %+v; want %+v", sample, maxSample, mapping.name, got, expected)
+						}
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestImageDecodeQuantizationAcrossSupportedSampleDepths(t *testing.T) {
 	for _, bits := range []int{1, 2, 4, 8, 12} {
 		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
