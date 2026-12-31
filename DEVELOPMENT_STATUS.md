@@ -1,4 +1,9 @@
+## Increment 5855 — complete PDF page-selection Reader API coverage
 
+- Reviewed the latest root `debug.log`: the real `brand-parsinta.eps` Reader parity and PDF page-selection Reader tests pass (`render 0.707s`); the JPEG/output-budget pair also passes (`render 2.231s`).
+- Added a focused `render` unit regression proving `RenderPDFPageSelectionReader` rejects a nil writer and malformed page selector before consuming its input, and never emits output for an invalid selector.
+- Updated the README Reader API inventory to include `RenderPDFPageSelectionReader`, which had been implemented and exercised by the real EPS parity test but omitted from the public API list.
+- **Validation pending:** `go test ./render -run '^TestPDFPageSelectionReaderValidatesArgumentsBeforeReading$' -count=1 -timeout=60s`.
 
 ## Increment 5855 — complete PDF page-selection Reader API coverage
 

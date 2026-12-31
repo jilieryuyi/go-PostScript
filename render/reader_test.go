@@ -345,7 +345,6 @@ func TestReaderPageSelectionValidatesArgumentsBeforeReading(t *testing.T) {
 	}
 }
 
-
 func TestPDFPageSelectionReaderValidatesArgumentsBeforeReading(t *testing.T) {
 	tests := []struct {
 		name  string
@@ -359,7 +358,7 @@ func TestPDFPageSelectionReaderValidatesArgumentsBeforeReading(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			reader := &countingReader{}
-			var writer *bytes.Buffer
+			var writer io.Writer
 			if test.write {
 				writer = &bytes.Buffer{}
 			}
@@ -370,8 +369,8 @@ func TestPDFPageSelectionReaderValidatesArgumentsBeforeReading(t *testing.T) {
 			if reader.reads != 0 {
 				t.Fatalf("reader was consumed %d times before argument validation completed", reader.reads)
 			}
-			if writer != nil && writer.Len() != 0 {
-				t.Fatalf("invalid selector wrote %d PDF bytes", writer.Len())
+			if buffer, ok := writer.(*bytes.Buffer); ok && buffer.Len() != 0 {
+				t.Fatalf("invalid selector wrote %d PDF bytes", buffer.Len())
 			}
 		})
 	}
