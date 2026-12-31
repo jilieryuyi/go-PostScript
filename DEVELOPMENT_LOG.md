@@ -23734,16 +23734,14 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Moved complete render-option validation into the shared readDocument entry point, before any bytes are read. All Reader conversion and page-selection APIs use this path, so invalid dimensions, limits, stack settings, or canceled contexts now fail without consuming a non-rewindable stream.
 - Kept the existing context checks around each read to detect cancellation while an underlying Reader is blocked or returns its final chunk.
 - Added a public PNG Reader regression proving invalid DPI causes zero source reads and does not modify an existing output buffer.
-- Inspected root debug.log: the JPEG-focused tests and real Reader/PDF page-selection parity group pass, but neither the PDF argument-preflight test nor the new shared-options regression was selected.
-- Validation pending: go test ./render -run '^(TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s.
+- Local validation passed: the focused Reader argument/options/PDF selector preflight command; root debug.log reports `ok github.com/jilieryuyi/go-PostScript/render 2.080s` (exit 0).
 
 ## 2027-01-01 — Increment 5856: enforce output budgets on real EPS Reader backends
 
 - Extended the real brand-parsinta.eps integration tests to verify Reader-based JPEG, PNG, SVG, and PDF conversion all honor MaxOutputBytes=1.
 - Each Reader backend must return ErrOutputTooLarge and keep bytes delivered to the caller at or below the configured one-byte limit.
 - Retained byte-identical Reader/byte-slice parity and the one-byte-short MaxInputBytes checks so the tests cover both sides of the bounded streaming contract.
-- Latest root debug.log passes the shared options and PDF selector preflight regressions, but does not select these real EPS output-budget assertions.
-- Validation pending: go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s.
+- Local validation passed: the focused real EPS JPEG/vector/PDF-selection Reader command; root debug.log reports `ok github.com/jilieryuyi/go-PostScript/render 0.886s` (exit 0), covering parity, input/output limits, and writer-prefix preservation.
 
 
 ## 2027-01-01 — Increment 5857: preflight Reader output arguments
