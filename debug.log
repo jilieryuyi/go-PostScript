@@ -6,18 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   51fada7dc..dc2bb0fe5  main       -> origin/main
-Updating 51fada7dc..dc2bb0fe5
+   097b7b29f..5e1bf748e  main       -> origin/main
+Updating 097b7b29f..5e1bf748e
 Fast-forward
- DEVELOPMENT_LOG.md                        |  7 +++
- DEVELOPMENT_PLAN.md                       |  7 +++
- DEVELOPMENT_STATUS.md                     |  7 +++
- render/pdf_selection_test_helpers_test.go | 99 +++++++++++++++++++++++++++++++
- 4 files changed, 120 insertions(+)
+ DEVELOPMENT_INCREMENT_5877.md             | 16 ++++++++++++++++
+ DEVELOPMENT_LOG.md                        |  7 +++++++
+ DEVELOPMENT_PLAN.md                       |  7 +++++++
+ DEVELOPMENT_STATUS.md                     |  7 +++++++
+ render/pdf_selection_test_helpers_test.go | 11 +++++++++++
+ 5 files changed, 48 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5877.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	4.383s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.479s
 
 ===== exit 0 =====
