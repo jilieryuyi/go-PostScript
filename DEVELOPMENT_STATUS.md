@@ -39982,3 +39982,13 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The failing log did not reach the VM currentfile test, so VM and shared-cursor tests are still pending.
 - Revalidation commands: `go test ./document -run '^(TestProgramStream|TestNilProgramStream)' -count=1 -timeout=60s`, `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s`, and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
 - **Status: COMPILE FIX COMMITTED / REVALIDATION PENDING.**
+
+
+### Increment 5827 — add persistent-interpreter ProgramStream driver
+
+- Latest root `debug.log`: the focused Document parser-stream tests pass (`3.007s`, exit 0) after the Increment 5826 duplicate-import fix. No VM currentfile or shared-cursor results are present in this log.
+- Added `ProgramStream.ExecuteAll`, which runs each top-level Program through the same VM Interpreter and binds/restores the stream-backed `currentfile` capability around the run.
+- Added tests for state persistence across object boundaries, currentfile availability, and nil stream behavior.
+- Procedure-internal currentfile, streaming ASCII85/Flate filters, image DataSource and real `brand-parsinta.eps` conversion remain unimplemented.
+- Focused validation pending: `go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)$' -count=1 -timeout=60s`.
+- **Status: STREAM-TO-VM DRIVER IMPLEMENTED / LOCAL TESTING PENDING.**
