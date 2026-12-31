@@ -12,7 +12,9 @@ These tests complement Increment 5801's direct viewport-dimension tests and Incr
 
 ## Validation
 
-**Pending local execution.** The latest supplied `debug.log` predates this test addition and did not include `TestSVGPageViewport`.
+Initial local execution found only an expected-string mismatch: the test omitted the nine decimal places emitted by the existing SVG formatter. The expected string was corrected in commit `60ce3d97df75ecc0fc10fed0a62a7322e6996b02`; no production code changed.
+
+**Revalidation pending.**
 
 **Focused command:**
 
