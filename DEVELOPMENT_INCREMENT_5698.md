@@ -52,3 +52,10 @@ go test ./graphics -run '^TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInt
 ```
 
 Validation is pending local execution; no test-pass claim is made.
+
+
+## Increment 5700 — validation follow-up
+
+The first local run exposed an incorrect expected sample order in the Gray case: the source data begins with a zero tint (black), followed by a full tint (white). The implementation's output followed that source order and interpolated between those converted pixels. Corrected the Gray expectations to black → gray → gray → white. The CMYK expectations already matched the source order.
+
+The corrected test is pending another local run.
