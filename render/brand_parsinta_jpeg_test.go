@@ -165,13 +165,13 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 
 	tests := []struct {
 		name string
-		renderBytes func([]byte, *bytes.Buffer) (document.Info, error)
+		renderBytes func([]byte, *bytes.Buffer, Options) (document.Info, error)
 		renderReader func(*bytes.Reader, *bytes.Buffer, Options) (document.Info, error)
 	}{
 		{
 			name: "PNG",
-			renderBytes: func(data []byte, output *bytes.Buffer) (document.Info, error) {
-				return RenderPNG(data, output, Options{})
+			renderBytes: func(data []byte, output *bytes.Buffer, options Options) (document.Info, error) {
+				return RenderPNG(data, output, options)
 			},
 			renderReader: func(reader *bytes.Reader, output *bytes.Buffer, options Options) (document.Info, error) {
 				return RenderPNGReader(reader, output, options)
@@ -179,8 +179,8 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 		},
 		{
 			name: "SVG",
-			renderBytes: func(data []byte, output *bytes.Buffer) (document.Info, error) {
-				return RenderSVG(data, output, Options{})
+			renderBytes: func(data []byte, output *bytes.Buffer, options Options) (document.Info, error) {
+				return RenderSVG(data, output, options)
 			},
 			renderReader: func(reader *bytes.Reader, output *bytes.Buffer, options Options) (document.Info, error) {
 				return RenderSVGReader(reader, output, options)
@@ -188,8 +188,8 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 		},
 		{
 			name: "PDF",
-			renderBytes: func(data []byte, output *bytes.Buffer) (document.Info, error) {
-				return RenderPDF(data, output, Options{})
+			renderBytes: func(data []byte, output *bytes.Buffer, options Options) (document.Info, error) {
+				return RenderPDF(data, output, options)
 			},
 			renderReader: func(reader *bytes.Reader, output *bytes.Buffer, options Options) (document.Info, error) {
 				return RenderPDFReader(reader, output, options)
@@ -200,7 +200,7 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
 			var expected bytes.Buffer
-			expectedInfo, err := test.renderBytes(source, &expected)
+			expectedInfo, err := test.renderBytes(source, &expected, Options{})
 			if err != nil {
 				t.Fatalf("byte-slice render: %v", err)
 			}
@@ -249,7 +249,7 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 			// The exact encoded size is a valid output budget for the
 			// byte-slice API as well as the Reader API on every backend.
 			var exactBytes bytes.Buffer
-			_, err = test.renderBytes(source, &exactBytes)
+			_, err = test.renderBytes(source, &exactBytes, Options{MaxOutputBytes: int64(expected.Len())})
 			if err != nil {
 				t.Fatalf("byte-slice render with exact output budget baseline: %v", err)
 			}
