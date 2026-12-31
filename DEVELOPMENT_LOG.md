@@ -23419,3 +23419,15 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Alternate root logs `debug1.log`, `debug-1.log`, `debug2.log`, and `debug-2.log` were not present on tracked `main`.
 - **Status: GRAPHICS FOCUSED TEST PASSED / OUTLINE PNG CORPUS COMPLETED WITH 5,749 OF 5,750 PAIRS PASSING / ONE INLINE ASCII85 STREAM FAILURE OPEN.**
 
+
+ 
+## 2027-01-01 — Increment 5821: introduce the shared lexer/runtime source cursor
+
+- Added `lexer.Source` to own the original byte slice and shared offset/line/column/CRLF state. It implements `io.Reader` without read-ahead and reports its current `Position` and remaining byte count.
+- Refactored `Lexer` to embed the shared `*Source`; existing `New` and `NewWithSystemNameResolver` entry points now construct the same source abstraction internally. Added `NewWithSource` and `NewWithSourceAndSystemNameResolver` for callers that need to hand the exact cursor to a runtime raw-data reader.
+- Updated binary token scanning to use the shared source storage.
+- Added tests that interleave a literal-name token, raw source reads, a CRLF split across read boundaries, and resumed tokenization; added a resolver-aware shared-source constructor test.
+- This is infrastructure only. Parser still eagerly calls `lexer.New(source).All()`; no VM `currentfile`, filter operators, or File-backed image DataSource were added in this increment. A correct integration must interleave parser/evaluator execution with tokenization so raw reads occur before the lexer scans payload bytes.
+- **Validation pending:** no Go runtime is available in the repository-editing tool session. Run the focused lexer regression command locally before treating the new API as verified.
+- **Status: SHARED CURSOR FOUNDATION COMMITTED / TESTS ADDED / RUNTIME INTEGRATION AND LOCAL TESTING STILL OPEN.**
+
