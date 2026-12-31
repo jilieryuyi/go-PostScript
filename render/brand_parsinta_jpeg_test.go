@@ -212,6 +212,24 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 			if !bytes.HasPrefix(outputLimited.Bytes(), []byte("prefix")) {
 				t.Fatalf("reader changed existing writer contents: %q", outputLimited.Bytes())
 			}
+
+			// The exact encoded size is a valid output budget for every
+			// cross-backend Reader entry point, including SVG and PDF.
+			var exactBudget bytes.Buffer
+			exactBudget.WriteString("prefix")
+			exactPrefixLen := exactBudget.Len()
+			_, err = test.renderReader(bytes.NewReader(source), &exactBudget,
+				Options{MaxInputBytes: int64(len(source)), MaxOutputBytes: int64(expected.Len())})
+			if err != nil {
+				t.Fatalf("reader with exact output budget: %v", err)
+			}
+			if !bytes.HasPrefix(exactBudget.Bytes(), []byte("prefix")) {
+				t.Fatalf("reader changed existing writer contents at exact budget: %q", exactBudget.Bytes())
+			}
+			if !bytes.Equal(exactBudget.Bytes()[exactPrefixLen:], expected.Bytes()) {
+				t.Fatalf("reader output at exact budget differs from byte-slice output: got %d bytes; want %d",
+					exactBudget.Len()-exactPrefixLen, expected.Len())
+			}
 		})
 	}
 }
