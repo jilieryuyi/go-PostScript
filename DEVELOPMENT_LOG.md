@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5807: full filled-icon PNG and SVG corpus verification
+
+- Read the latest repository-root `debug.log`; local checkout pulled `main` through Increment 5806 before running the focused corpus command.
+- Command: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=300s`.
+- PNG group: all 1,379 same-name EPS/PNG pairs were rendered and compared; no failing subtests.
+- SVG group: all 1,379 same-name EPS/SVG pairs were rendered and checked for page geometry/vector output; no failing subtests.
+- `time-duration-60` passed in both groups. Overall Go result: `PASS`; `github.com/jilieryuyi/go-PostScript/render` completed in 68.873s; shell exit code 0.
+- This closes the filled-icon corpus PNG/SVG verification gap for these 1,379 pairs. It does not claim that unrelated EPS directories or all PostScript language features are complete.
+- **Next:** run `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s` on the current revision to close the outstanding direct SVG viewport/transform regression validation.
+
 ## 2026-12-31 — Increment 5806: verify the previously failing real-EPS PNG sample
 
 - Read the latest repository-root `debug.log`. The local checkout was already up to date.
