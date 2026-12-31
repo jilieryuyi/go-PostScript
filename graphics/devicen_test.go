@@ -3064,6 +3064,58 @@ func TestDrawDeviceNImageBitsCallbackCannotChangeImageCTM(t *testing.T) {
 	}
 }
 
+// Increment 5735 verifies a partial ImageType 1 DeviceN image retains
+// its CTM when TintTransform callbacks mutate the live graphics state.
+func TestDrawImageDataPartialDeviceNCallbackCannotChangeImageCTM(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if calls == 1 {
+				if err := state.SetCTM(Matrix{A: 1, D: 1, TX: 1}); err != nil {
+					return nil, err
+				}
+			}
+			return []float64{tints[0], tints[1], 0}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), []byte{64, 192, 128, 32}, 2, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw partial DeviceN image while callback changes CTM: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	wantPixels := []color.RGBA{
+		{R: 64, G: 192, A: 255},
+		{R: 128, G: 32, A: 255},
+	}
+	for x, want := range wantPixels {
+		if got := surface.RGBA().RGBAAt(x, 0); got != want {
+			t.Errorf("pixel %d = %+v; want %+v using captured CTM", x, got, want)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 || operations[0].Matrix != Identity() {
+		t.Fatalf("partial image matrix snapshot = %+v; want identity", operations)
+	}
+	if got, want := state.CTM(), (Matrix{A: 1, D: 1, TX: 1}); got != want {
+		t.Errorf("current CTM = %+v; want callback's translated CTM %+v", got, want)
+	}
+}
+
 // Increment 5731 verifies an in-flight partial DeviceN image keeps its
 // captured descriptor even when TintTransform changes the graphics state's
 // current DeviceN color space.
