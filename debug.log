@@ -6,17 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6afafa3ef..c99ffde44  main       -> origin/main
-Updating 6afafa3ef..c99ffde44
+   566278d23..87bb23e92  main       -> origin/main
+Updating 566278d23..87bb23e92
 Fast-forward
- DEVELOPMENT_INCREMENT_5738.md |  2 +-
- DEVELOPMENT_STATUS.md         |  4 +-
- graphics/devicen_test.go      | 97 ++++++++++++++++++++++++-------------------
- 3 files changed, 57 insertions(+), 46 deletions(-)
+ DEVELOPMENT_INCREMENT_5739.md | 22 ++++++++++++++++
+ DEVELOPMENT_STATUS.md         |  6 +++++
+ graphics/devicen_test.go      | 58 +++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 86 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5739.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawDeviceNImageBitsInvalidTransformOutputIsAtomic|TestDrawDeviceNImageBitsTransformErrorIsAtomic|TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic|TestDrawImageDataPartialDeviceNTransformErrorIsAtomic)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.509s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.482s
 
 ===== exit 0 =====
