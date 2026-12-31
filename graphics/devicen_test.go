@@ -455,8 +455,8 @@ func TestDrawPartialDeviceNImage12BitTruncatedFinalRow(t *testing.T) {
 	if err != nil {
 		t.Fatalf("partial 12-bit DeviceN draw error = %v", err)
 	}
-	if calls != 2 {
-		t.Fatalf("TintTransform calls = %d; want 2 for one complete row", calls)
+	if calls != 1 {
+		t.Fatalf("TintTransform calls = %d; want 1 for the single complete row", calls)
 	}
 	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
 		t.Errorf("complete-row pixel = %+v; want opaque red", got)

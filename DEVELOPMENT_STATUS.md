@@ -39512,3 +39512,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` only fast-forwards to `7d4fef56d` and verifies Increment 5743; it predates the Increment 5744 test commit. No result is inferred for the new test.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
 - **Next:** fast-forward to current `main`, then run `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## Increment 5753 — truncated 12-bit DeviceN regression expectation
+
+- **PARTIAL / validation pending:** corrected the test to expect one TintTransform invocation for one complete one-pixel row; incomplete trailing bytes do not produce a second callback or paint.
+- Production behavior remains unchanged. The latest supplied `debug.log` is a failing run from before this test-only correction.
+- **Next focused command:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.

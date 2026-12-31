@@ -35119,3 +35119,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Fast-forward the local checkout to current `main` and run the focused regression.
 - **Status:** TEST COMMITTED / LOCAL VALIDATION PENDING.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## Increment 5753 — correct truncated 12-bit DeviceN callback expectation
+
+- The latest root `debug.log` shows `TestDrawPartialDeviceNImage12BitTruncatedFinalRow` failed because it expected two TintTransform calls for a 1×2 image containing only one complete three-byte scanline plus one trailing byte.
+- The production paint loop correctly skips the incomplete second row; for a one-pixel-wide image, the one complete row requires exactly one TintTransform call. Correct the regression expectation rather than reintroducing painting of incomplete data.
+- Keep the existing checks that the first pixel is painted, the pre-populated second-row pixel remains unchanged, and the ImageOperation snapshot retains the declared 1×2 dimensions.
+- **Validation pending:** rerun the focused graphics group recorded below; do not infer success from this assertion correction.

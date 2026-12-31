@@ -22754,3 +22754,10 @@ The final assertion incorrectly expected SetColor to immediately modify the surf
 This corrects the test's observable expectation without changing production code. Local rerun is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5753: align truncated-row callback assertion
+
+The supplied root `debug.log` shows the Increment 5752 production fix is active: the destination pixel mapped to the incomplete final scanline is skipped. The new Increment 5751 test still expected two TintTransform calls for a one-pixel-wide, two-row image with only one complete row. Since the incomplete row must not be decoded, the correct count is one. Updated only the test expectation and its failure message; retained the pixel-preservation and full declared operation-bounds assertions. This is a test correction, not a production behavior change.
+
+**Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
