@@ -7,6 +7,16 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5751: partial 12-bit DeviceN row-boundary coverage — VALIDATION PENDING
+
+- Added a regression for one complete 12-bit DeviceN row followed by a truncated second row. It checks callback count, rendered pixels, unchanged incomplete-row destination, and the declared operation dimensions.
+- **Next focused command:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5750 verified: partial DeviceN excess-data atomicity
+
+- Latest root `debug.log` confirms the local checkout at `acbbefdd` passed the three focused partial DeviceN tests (`graphics 3.368s`, exit 0).
+- **Status:** VERIFIED BY LOCAL TEST.
+
 ## 2026-12-31 — Increment 5749: complete packed DeviceN length check — VALIDATION PENDING
 
 - Fixed the shared packed-channel validator to reject excess bytes as well as truncated buffers for complete ImageBits calls.
