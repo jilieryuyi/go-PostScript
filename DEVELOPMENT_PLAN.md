@@ -34714,3 +34714,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused graphics regression group locally.
 - **Status:** VALIDATION REFACTOR AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5669: snapshot image-local DeviceN descriptors
+
+- [x] Read root debug.log: Increment 5668 focused setter/image tests passed (graphics 0.051s, exit 0); Increment 5667 group also passed (graphics 2.925s, exit 0).
+- [x] Capture a defensive DeviceN descriptor copy at both complete and partial image API boundaries before validation and TintTransform execution.
+- [x] Prevent a TintTransform callback from mutating caller-owned Colorants backing storage and changing the descriptor midway through one image.
+- [x] Add complete/partial image regressions that mutate the original colorant slice during the first pixel conversion and verify the second pixel still renders using the captured descriptor.
+- [ ] Run the focused graphics snapshot and DeviceN validation tests locally.
+- **Status:** SNAPSHOT FIX AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
+- **Next focused command:** go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
