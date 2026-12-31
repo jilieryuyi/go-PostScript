@@ -3,6 +3,7 @@ package graphics
 import (
 	"bytes"
 	"errors"
+	"fmt"
 	"image"
 	"image/color"
 	"math"
@@ -9278,5 +9279,63 @@ func TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray(t
 				}
 			})
 		}
+	}
+}
+
+
+// TestImageDecodeQuantizationAcrossSupportedSampleDepths verifies that
+// identity and reversed Decode mappings quantize packed samples consistently
+// at every supported bits-per-component depth.
+func TestImageDecodeQuantizationAcrossSupportedSampleDepths(t *testing.T) {
+	for _, bits := range []int{1, 2, 4, 8, 12} {
+		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
+			maxSample := (1 << uint(bits)) - 1
+			candidates := []int{0, 1, maxSample / 2, maxSample - 1, maxSample}
+			samples := make([]int, 0, len(candidates))
+			seen := make(map[int]bool)
+			for _, sample := range candidates {
+				if !seen[sample] {
+					seen[sample] = true
+					samples = append(samples, sample)
+				}
+			}
+			data := make([]byte, (len(samples)*bits+7)/8)
+			for i, sample := range samples {
+				for bit := 0; bit < bits; bit++ {
+					if sample&(1<<uint(bits-1-bit)) == 0 {
+						continue
+					}
+					offset := i*bits + bit
+					data[offset/8] |= byte(1 << uint(7-offset%8))
+				}
+			}
+			for _, mapping := range []struct {
+				name string
+				decode []float64
+				reverse bool
+			}{
+				{name:"identity", decode:[]float64{0, 1}},
+				{name:"reversed", decode:[]float64{1, 0}, reverse:true},
+			} {
+				t.Run(mapping.name, func(t *testing.T) {
+					surface, err := raster.NewSurface(len(samples), 1)
+					if err != nil { t.Fatal(err) }
+					state, err := NewState(surface)
+					if err != nil { t.Fatal(err) }
+					if err := state.DrawImageWithDecode(len(samples), 1, bits, Identity(), data, mapping.decode); err != nil {
+						t.Fatal(err)
+					}
+					for x, sample := range samples {
+						decodedSample := sample
+						if mapping.reverse { decodedSample = maxSample - sample }
+						want := uint8((decodedSample*255 + maxSample/2) / maxSample)
+						got := surface.RGBA().RGBAAt(x, 0)
+						if got != (color.RGBA{R:want, G:want, B:want, A:255}) {
+							t.Errorf("sample %d/%d with %s Decode = %+v; want gray %d", sample, maxSample, mapping.name, got, want)
+						}
+					}
+				})
+			}
+		})
 	}
 }
