@@ -217,6 +217,31 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 				t.Fatal("EPS source has no page bounds")
 			}
 
+			// Exercise the raster backend on the same real fixture as the PDF
+			// backend. A successful PDF serialization alone does not prove that
+			// the PostScript program produced visible raster output.
+			surface, rasterInfo, err := Render(source, Options{})
+			if err != nil {
+				t.Fatalf("render EPS source to raster: %v", err)
+			}
+			if rasterInfo.Format != info.Format {
+				t.Fatalf("raster render format = %v; parsed format = %v", rasterInfo.Format, info.Format)
+			}
+			if surface == nil || surface.Bounds().Empty() {
+				t.Fatal("rendered EPS raster has empty bounds")
+			}
+			visiblePixels := 0
+			for y := surface.Bounds().Min.Y; y < surface.Bounds().Max.Y; y++ {
+				for x := surface.Bounds().Min.X; x < surface.Bounds().Max.X; x++ {
+					if surface.RGBA().RGBAAt(x, y).A != 0 {
+						visiblePixels++
+					}
+				}
+			}
+			if visiblePixels == 0 {
+				t.Fatal("rendered EPS raster contains no visible pixels")
+			}
+
 			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
 			if err != nil {
 				t.Fatalf("read same-name PDF MediaBox: %v", err)
