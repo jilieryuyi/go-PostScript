@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   747e9bbcf..49abaa77d  main       -> origin/main
-Updating 747e9bbcf..49abaa77d
+   f5ff074a5..0ba39698d  main       -> origin/main
+Updating f5ff074a5..0ba39698d
 Fast-forward
- DEVELOPMENT_INCREMENT_5769.md    |  6 +-----
- DEVELOPMENT_INCREMENT_5770.md    | 24 ++++++++++++++++++++++++
+ DEVELOPMENT_INCREMENT_5770.md    |  6 +-----
+ DEVELOPMENT_INCREMENT_5771.md    | 24 ++++++++++++++++++++++++
  DEVELOPMENT_PLAN.md              |  8 ++++++--
  render/eps_pdf_reference_test.go | 30 ++++++++++++++++++++++++++++++
  4 files changed, 61 insertions(+), 7 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5770.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5771.md
 
 ===== exit 0 =====
 
@@ -32,7 +32,13 @@ Fast-forward
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-minus
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-plus
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-snooze
---- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.13s)
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/album
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-circle
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-hexagon
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-octagon
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-square-rounded
+--- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.15s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ad-circle (0.01s)
@@ -45,7 +51,13 @@ Fast-forward
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-minus (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-plus (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-snooze (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/album (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-circle (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-hexagon (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-octagon (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-square-rounded (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.804s
+ok  	github.com/jilieryuyi/go-PostScript/render	6.556s
 
 ===== exit 0 =====
