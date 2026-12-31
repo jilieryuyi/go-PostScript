@@ -21,6 +21,7 @@ type Dictionary struct {
 	capacity int
 	entries  []Entry
 	access   Access
+	index    map[dictionaryKeyIndex]int
 }
 
 // NewDictionary creates an empty dictionary with the requested maximum size.
@@ -95,10 +96,9 @@ func (d *Dictionary) Get(key Object) (Object, bool, error) {
 	if err := validateDictionaryKey(key); err != nil {
 		return Object{}, false, err
 	}
-	for _, entry := range d.entries {
-		if equalDictionaryKey(entry.Key, key) {
-			return entry.Value, true, nil
-		}
+	index := d.lookupIndex()
+	if position, found := index[dictionaryKeyFor(key)]; found {
+		return d.entries[position].Value, true, nil
 	}
 	return Object{}, false, nil
 }
@@ -115,16 +115,17 @@ func (d *Dictionary) Put(key, value Object) error {
 		return err
 	}
 	key = canonicalDictionaryKey(key)
-	for i := range d.entries {
-		if equalDictionaryKey(d.entries[i].Key, key) {
-			d.entries[i].Value = value
-			return nil
-		}
+	index := d.lookupIndex()
+	indexKey := dictionaryKeyFor(key)
+	if position, found := index[indexKey]; found {
+		d.entries[position].Value = value
+		return nil
 	}
 	if len(d.entries) >= d.capacity {
 		return fmt.Errorf("object: dictionary capacity %d exceeded", d.capacity)
 	}
 	d.entries = append(d.entries, Entry{Key: key, Value: value})
+	index[indexKey] = len(d.entries) - 1
 	return nil
 }
 
@@ -179,6 +180,7 @@ func (d *Dictionary) CopyFrom(source *Dictionary) error {
 		return fmt.Errorf("object: dictionary copy requires %d entries but capacity is %d", len(candidate), d.capacity)
 	}
 	d.entries = candidate
+	d.index = nil
 	return nil
 }
 
@@ -218,14 +220,14 @@ func (d *Dictionary) Delete(key Object) (Object, bool, error) {
 	if err := validateDictionaryKey(key); err != nil {
 		return Object{}, false, err
 	}
-	for i := range d.entries {
-		if equalDictionaryKey(d.entries[i].Key, key) {
-			value := d.entries[i].Value
-			copy(d.entries[i:], d.entries[i+1:])
-			d.entries[len(d.entries)-1] = Entry{}
-			d.entries = d.entries[:len(d.entries)-1]
-			return value, true, nil
-		}
+	index := d.lookupIndex()
+	if position, found := index[dictionaryKeyFor(key)]; found {
+		value := d.entries[position].Value
+		copy(d.entries[position:], d.entries[position+1:])
+		d.entries[len(d.entries)-1] = Entry{}
+		d.entries = d.entries[:len(d.entries)-1]
+		d.index = nil
+		return value, true, nil
 	}
 	return Object{}, false, nil
 }
@@ -294,6 +296,49 @@ func canonicalDictionaryKey(key Object) Object {
 		return Object{Kind: LiteralNameKind, Value: name}
 	}
 	return key
+}
+
+// dictionaryKeyIndex is the comparable, normalized form used by the lookup
+// index. Integral real keys share the integer representation, and all name
+// aliases (including encoded system names) share their canonical text.
+type dictionaryKeyIndex struct {
+	kind    Kind
+	integer int64
+	real    float64
+	boolean bool
+	text    string
+}
+
+func dictionaryKeyFor(key Object) dictionaryKeyIndex {
+	if name, ok := dictionaryName(key); ok {
+		return dictionaryKeyIndex{kind: LiteralNameKind, text: name}
+	}
+	switch key.Kind {
+	case IntegerKind:
+		return dictionaryKeyIndex{kind: IntegerKind, integer: key.Value.(int64)}
+	case RealKind:
+		value := key.Value.(float64)
+		if value >= -0x1p63 && value < 0x1p63 && math.Trunc(value) == value {
+			return dictionaryKeyIndex{kind: IntegerKind, integer: int64(value)}
+		}
+		return dictionaryKeyIndex{kind: RealKind, real: value}
+	case BooleanKind:
+		return dictionaryKeyIndex{kind: BooleanKind, boolean: key.Value.(bool)}
+	default:
+		return dictionaryKeyIndex{kind: key.Kind}
+	}
+}
+
+// lookupIndex lazily builds a hash index while preserving entries as the
+// authoritative insertion-ordered representation.
+func (d *Dictionary) lookupIndex() map[dictionaryKeyIndex]int {
+	if d.index == nil {
+		d.index = make(map[dictionaryKeyIndex]int, len(d.entries))
+		for position, entry := range d.entries {
+			d.index[dictionaryKeyFor(entry.Key)] = position
+		}
+	}
+	return d.index
 }
 
 // equalIntegerAndReal compares an integer and a real without rounding the

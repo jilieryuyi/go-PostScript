@@ -1301,3 +1301,73 @@ func TestDictionaryAccessSetAccessDefensiveBranches(t *testing.T) {
 		t.Fatal("dictionary access was increased")
 	}
 }
+
+// TestDictionaryLookupIndexTracksScalarAliasesAndMutations ensures the
+// accelerated lookup path preserves PostScript key equivalence and mutation semantics.
+func TestDictionaryLookupIndexTracksScalarAliasesAndMutations(t *testing.T) {
+	dictionary, err := NewDictionary(5)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(Object{Kind: StringKind, Value: "alpha"}, integerKey(10)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(realKey(7), integerKey(20)); err != nil {
+		t.Fatal(err)
+	}
+	if err := dictionary.Put(realKey(7.5), integerKey(30)); err != nil {
+		t.Fatal(err)
+	}
+
+	// Build the index through a read, then exercise replacement through an
+	// integer alias and retrieval through every supported name spelling.
+	for _, key := range []Object{
+		{Kind: LiteralNameKind, Value: "alpha"},
+		{Kind: NameKind, Value: "alpha"},
+		{Kind: ImmediateNameKind, Value: "alpha"},
+	} {
+		if got, found, err := dictionary.Get(key); err != nil || !found || got.Value != int64(10) {
+			t.Fatalf("Get(%#v) = (%#v, %v, %v), want 10,true,nil", key, got, found, err)
+		}
+	}
+	if err := dictionary.Put(integerKey(7), integerKey(21)); err != nil {
+		t.Fatal(err)
+	}
+	if dictionary.Len() != 3 {
+		t.Fatalf("Len after equivalent numeric replacement = %d, want 3", dictionary.Len())
+	}
+	if got, found, err := dictionary.Get(realKey(7)); err != nil || !found || got.Value != int64(21) {
+		t.Fatalf("Get(7.0) after integer replacement = (%#v, %v, %v), want 21,true,nil", got, found, err)
+	}
+
+	if _, deleted, err := dictionary.Delete(Object{Kind: StringKind, Value: "alpha"}); err != nil || !deleted {
+		t.Fatalf("Delete(string alpha) = deleted %v, err %v; want true,nil", deleted, err)
+	}
+	if _, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: "alpha"}); err != nil || found {
+		t.Fatalf("Get(/alpha) after delete = found %v, err %v; want false,nil", found, err)
+	}
+	if err := dictionary.Put(Object{Kind: BooleanKind, Value: true}, integerKey(40)); err != nil {
+		t.Fatal(err)
+	}
+	if got, found, err := dictionary.Get(Object{Kind: BooleanKind, Value: true}); err != nil || !found || got.Value != int64(40) {
+		t.Fatalf("Get(true) after delete/append = (%#v, %v, %v), want 40,true,nil", got, found, err)
+	}
+
+	source, err := NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 0}}, integerKey(50)); err != nil {
+		t.Fatalf("Put encoded name: %v", err)
+	}
+	if err := dictionary.CopyFrom(source); err != nil {
+		t.Fatalf("CopyFrom: %v", err)
+	}
+	encodedName, ok := dictionaryName(Object{Kind: EncodedNameKind, Value: lexer.EncodedSystemName{Index: 0}})
+	if !ok {
+		t.Fatal("encoded system name index 0 did not resolve")
+	}
+	if got, found, err := dictionary.Get(Object{Kind: LiteralNameKind, Value: encodedName}); err != nil || !found || got.Value != int64(50) {
+		t.Fatalf("Get(canonical encoded name) = (%#v, %v, %v), want 50,true,nil", got, found, err)
+	}
+}

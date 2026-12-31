@@ -35632,3 +35632,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - Investigate semantics-preserving acceleration of `graphics.State.clipContains` for affine stroke rasterization. The latest root `debug.log` timeout stack shows repeated `pointInPath` work from `drawSegmentAffine`; retain exact clip winding/even-odd behavior and existing pixel expectations.
 - Run `TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences` in its own process. The previous combined PNG/SVG command spent 543.28 seconds in PNG before starting SVG and exhausted its shared 600-second deadline at `droplet-flame`.
 - Current evidence: 5,749 outline PNG subtests passed and `brand-parsinta` failed at lexer position 102:60; SVG result unknown. Do not report a complete corpus pass.
+
+
+## Current priority update — dictionary lookup hotspot (2027-01-01, Increment 5814)
+
+- Latest debug log: 5,749 outline PNG subtests passed; brand-parsinta still fails during lexing. SVG reaches id and times out with the active stack in object.Dictionary.Get → vm.DictionaryStack.Lookup → Interpreter.ExecuteWithOptions.
+- A lazy scalar-key hash index has been added to Dictionary while retaining insertion order and PostScript key aliases. Validate with go test ./object -run '^TestDictionary(LookupIndexTracksScalarAliasesAndMutations|FloatingPointKeys|KeyNormalizationBoundaries)$' -count=1.
+- If focused tests pass, rerun SVG corpus in a separate process. Do not claim a speedup until measured.
+- The independent brand-parsinta currentfile ASCII85 inline image-stream parsing defect remains a high-priority functional issue; do not skip or allowlist the real EPS sample.
