@@ -15,7 +15,9 @@ All six source EPS files and same-name PDF references were confirmed present in 
 
 ## Validation
 
-**Pending local execution.** Run:
+**Status: VERIFIED BY LOCAL TEST.** The root `debug.log` fast-forwarded to `a83e047579720ef6246e41c6182f7122424ac401`, ran the focused command below, passed all twenty-four fixture subtests, and exited 0 (`ok github.com/jilieryuyi/go-PostScript/render 2.375s`).
+
+
 
 ```sh
 go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s
