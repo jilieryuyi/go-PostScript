@@ -35300,3 +35300,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the newly expanded complete-corpus PNG comparison locally and inspect any failures.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`.
 - **Status:** previous 30-pair PNG comparison verified; full filled-icon corpus comparison pending.
+
+
+## Increment 5776 — expand filled-icon SVG corpus geometry checks
+
+- Add automatic same-stem EPS/SVG discovery across the filled-icon corpus (1,379 pairs confirmed by the complete Git tree).
+- Keep the PNG visual corpus gate at identical decoded dimensions and foreground IoU ≥ 0.70; diagnose the single reported `time-duration-60` failure from the next local rerun before changing implementation or tolerance.
+- SVG checks validate source-page geometry, both reference and generated viewBoxes, and non-empty painted vector paths. They are structural/geometry checks, not pixel-perfect SVG visual equivalence.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=180s`.

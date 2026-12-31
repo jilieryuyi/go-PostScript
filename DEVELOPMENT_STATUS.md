@@ -39624,3 +39624,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Missing PNG references are reported as unavailable; the test reports the actual compared-pair count.
 - **Validation pending:** full corpus PNG comparisons have not yet run locally.
 - **Next:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`.
+
+
+### Increment 5776 — filled-icon SVG corpus and PNG diagnostic follow-up
+
+- Confirmed from the complete, non-truncated Git tree that `eps/icons/filled` contains 1,379 each of EPS, PNG, SVG, and PDF files.
+- Supplied local `debug.log` reports 1,378 PNG subtests passing and `time-duration-60` failing; exit 1 after 33.21s. The log omits the subtest's fatal diagnostic, so the cause remains unresolved.
+- Added automatic EPS/SVG geometry checks for all same-name pairs and failure-stage/path diagnostics to the PNG helper. No renderer behavior, comparison threshold, or reference file was changed.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=180s`.
+- **Status:** full-corpus PNG comparison has one unresolved failure; new full-corpus SVG geometry test is pending. No full SVG visual-equivalence claim is made.

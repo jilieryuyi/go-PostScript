@@ -42017,33 +42017,81 @@ func TestRenderEPSRepositoryCorpusFilledIconPNGReferences(t *testing.T) {
 	t.Logf("compared %d same-name EPS/PNG pairs in %q", compared, corpusDir)
 }
 
+// TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences validates the
+// geometry and non-empty vector output for every same-name filled-icon EPS/SVG pair.
+func TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences(t *testing.T) {
+	const corpusDir = "../eps/icons/filled"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
+	}
+
+	compared := 0
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, stem+".svg")
+		if _, err := os.Stat(referencePath); err != nil {
+			if os.IsNotExist(err) {
+				t.Logf("no same-name SVG reference for %q; geometry comparison unavailable", sourcePath)
+				continue
+			}
+			t.Fatalf("stat same-name SVG reference %q: %v", referencePath, err)
+		}
+
+		compared++
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSRepositoryCorpusSVGGeometry(t, sourcePath, referencePath)
+		})
+	}
+	if compared == 0 {
+		t.Fatal("no same-name EPS/SVG pairs found in filled-icon corpus")
+	}
+	t.Logf("compared %d same-name EPS/SVG pairs in %q", compared, corpusDir)
+}
 func testRenderEPSRepositoryCorpusPNGReference(t *testing.T, sourcePath, referencePath string) {
 	t.Helper()
+
+	stage := "read EPS source"
+	defer func() {
+		if t.Failed() {
+			t.Logf("PNG reference comparison stopped during %s (source %q, reference %q)", stage, sourcePath, referencePath)
+		}
+	}()
 
 	source, err := os.ReadFile(sourcePath)
 	if err != nil {
 		t.Fatalf("read corpus source %q: %v", sourcePath, err)
 	}
+	stage = "read PNG reference"
 	reference, err := os.ReadFile(referencePath)
 	if err != nil {
 		t.Fatalf("read same-name PNG reference %q: %v", referencePath, err)
 	}
+	stage = "decode PNG reference"
 	referenceImage, err := png.Decode(bytes.NewReader(reference))
 	if err != nil {
 		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, err)
 	}
 
+	stage = "render EPS to PNG"
 	var output bytes.Buffer
 	if _, err := RenderPNG(source, &output, Options{DPI: 144}); err != nil {
 		t.Fatalf("render real EPS corpus source to PNG: %v", err)
 	}
+	stage = "decode rendered PNG"
 	renderedImage, err := png.Decode(bytes.NewReader(output.Bytes()))
 	if err != nil {
 		t.Fatalf("decode rendered corpus PNG: %v", err)
 	}
+	stage = "compare decoded dimensions"
 	if got, want := renderedImage.Bounds().Size(), referenceImage.Bounds().Size(); got != want {
 		t.Fatalf("rendered PNG dimensions = %v; same-name reference dimensions = %v", got, want)
 	}
+	stage = "compare foreground IoU"
 	if similarity := rasterForegroundIoU(renderedImage, referenceImage); similarity < 0.70 {
 		t.Fatalf("rendered PNG foreground overlap with same-name reference = %.3f; want at least 0.700", similarity)
 	}

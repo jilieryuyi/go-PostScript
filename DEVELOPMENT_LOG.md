@@ -22933,3 +22933,13 @@ Real EPS corpus conversions and same-stem reference comparisons remain pending; 
 - Replaced the manually listed 30 EPS/PNG pairs with deterministic discovery of all same-stem pairs in `eps/icons/filled`.
 - The test explicitly logs missing references as unavailable and reports the number of comparisons actually run; it fails if no matching pairs are found.
 - Full-corpus visual comparison is pending local execution. Focused command: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5776: filled-icon SVG corpus and PNG failure diagnostics
+
+- Read the latest root `debug.log`: the full filled-icon EPS/PNG test discovers 1,379 pairs, runs 33.21s, and exits 1. The log lists `time-duration-60` as the only failed subtest but does not include its failure message.
+- Checked the complete Git tree (not the capped directory-contents listing): `eps/icons/filled` has exactly 1,379 EPS, 1,379 PNG, 1,379 SVG, and 1,379 PDF files.
+- Added automatic discovery and source/reference/rendered page-geometry plus non-empty-vector checks for all filled-icon EPS/SVG pairs.
+- Added failure-stage diagnostics with exact EPS/PNG paths to the PNG comparison helper. Kept the IoU threshold at 0.70 and made no fixture or production-renderer changes pending diagnosis.
+- **Next:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=180s`.
+- **Status:** PNG has one unresolved local failure; SVG full-corpus geometry validation pending; neither is reported as fully verified.
