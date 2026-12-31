@@ -1,3 +1,8 @@
+## Increment 5878 — shared PDF soft-mask regression verified
+
+- Latest root `debug.log` confirms `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s` passes (`render 0.134s`, exit 0).
+- The corrected RGB sample positions match the actual `imagemask` output. The regression verifies two distinct selected RGB images share one grayscale soft mask, checks exact decoded RGB/alpha samples, excludes the omitted page's distinct mask, and confirms Reader/byte-slice output parity.
+
 ## Increment 5878 — correct masked RGB expectations from local test output
 
 - The first local run exposed that PostScript `imagemask` leaves unpainted RGB samples zero rather than filling the entire image plane with the current color.
