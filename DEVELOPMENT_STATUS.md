@@ -39992,3 +39992,14 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Procedure-internal currentfile, streaming ASCII85/Flate filters, image DataSource and real `brand-parsinta.eps` conversion remain unimplemented.
 - Focused validation pending: `go test ./document -run '^TestProgramStreamExecuteAll|^TestNilProgramStreamExecuteAll' -count=1 -timeout=60s`.
 - **Status: STREAM-TO-VM DRIVER IMPLEMENTED / LOCAL TESTING PENDING.**
+
+
+### Increment 5828 — add streaming ASCII85 and Flate reader primitives
+
+- Latest root `debug.log` validates only the prior ProgramStream parser subset (`document 3.047s`); it does not execute the new ExecuteAll tests or VM currentfile tests.
+- Added `filters.NewASCII85Reader` and `filters.NewFlateReader` as streaming building blocks.
+- ASCII85 input is deliberately limited to one raw byte per underlying read to prevent read-ahead past `~>` into following PostScript syntax. FlateDecode is a streaming zlib reader layered over that decoder.
+- Tests cover decoded payloads and preservation of the next PostScript token bytes.
+- VM filter operator, file wrapper ownership, DecodeParms, image DataSource, and end-to-end EPS conversion remain open.
+- Focused validation pending: `go test ./filters -count=1 -timeout=60s`.
+- **Status: FILTER PRIMITIVES IMPLEMENTED / LOCAL TESTING PENDING / VM INTEGRATION OPEN.**
