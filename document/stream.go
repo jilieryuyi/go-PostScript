@@ -3,8 +3,6 @@ package document
 import (
 	"fmt"
 
-	"github.com/jilieryuyi/go-PostScript/object"
-
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 	"github.com/jilieryuyi/go-PostScript/parser"
