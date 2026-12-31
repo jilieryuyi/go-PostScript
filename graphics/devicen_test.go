@@ -2614,3 +2614,48 @@ func TestDrawImageDataPartialDeviceNDecodesAllSixteenColorantsInOrder(t *testing
 		})
 	}
 }
+
+
+// Increment 5726 pairs the maximum-valid 16-colorant image case with the
+// immediately invalid 17-colorant boundary. Descriptor validation must run
+// before source reads or TintTransform execution, including at EOF.
+func TestDrawImageDataPartialDeviceNRejectsSeventeenColorantsBeforeEOF(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	colorants := make([]string, 17)
+	for i := range colorants {
+		colorants[i] = fmt.Sprintf("Ink%02d", i)
+	}
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: colorants,
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{0, 0, 0}, nil
+		},
+	}
+
+	err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Identity(), nil, len(colorants), nil, false, descriptor,
+	)
+	if !errors.Is(err, ErrInvalidDeviceNColorants) {
+		t.Fatalf("17-colorant image error = %v; want %v", err, ErrInvalidDeviceNColorants)
+	}
+	if transformCalls != 0 {
+		t.Fatalf("TintTransform calls = %d; want 0 for invalid descriptor", transformCalls)
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Fatalf("image operations = %d; want 0 after descriptor rejection", got)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("surface pixel = %+v; want unchanged transparent pixel", got)
+	}
+}
