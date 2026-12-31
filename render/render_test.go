@@ -41991,8 +41991,6 @@ func TestRenderEPSRepositoryCorpusAdCircleSVGGeometry(t *testing.T) {
 }
 
 func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referencePath string) {
-	const sourcePath = "../eps/icons/filled/adjustments-horizontal.eps"
-	const referencePath = "../eps/icons/filled/adjustments-horizontal.svg"
 
 	source, err := os.ReadFile(sourcePath)
 	if err != nil {
