@@ -36133,3 +36133,10 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Verify the generic output budget never accounts invalid counts, and both SVG budget paths (`Write` and `WriteString`) retain their first error, reject later writes, and never count invalid bytes.
 - Reuse the existing deliberately invalid Writer test doubles so both lower and upper invalid-count boundaries are exercised.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWritersRejectInvalidCounts$' -count=1 -timeout=60s`.
+
+
+# Increment 5863 — account full writes that return an underlying error
+
+- Cover the `n == len(p)` plus non-nil error case for the generic output-budget writer and SVG byte/string budget writers.
+- Assert all accepted bytes are charged even when the underlying writer reports an error after accepting the full request; SVG must retain the error and avoid subsequent underlying writes.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWritersAccountForFullWritesWithErrors$' -count=1 -timeout=60s`.
