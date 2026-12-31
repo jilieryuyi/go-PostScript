@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5796: verify complete EPS/SVG reference coverage
+
+- Read the newest root `debug.log`. The Increment 5795 checkout ran the bounded corpus test successfully: 44 EPS/PDF samples across 11 directories, and all 44 selected fixtures had same-name SVG references. The generated SVG and reference SVG XML checks passed for those samples.
+- The logged test regex omitted `TestIndexEPSSVGReferences`; therefore the SVG index helper's dedicated case-insensitive matching, duplicate-stem, and non-SVG filtering subtests were not executed in that run. The corpus path did exercise the helper indirectly.
+- Added `TestEPSRepositoryCorpusSVGReferenceCoverage`: walk the complete `eps/` tree, index SVG references independently in each directory, and require every EPS source to have exactly one unambiguous same-directory, same-stem SVG reference. This expands pairing verification from the 44 rendered samples to the full EPS source inventory without rendering thousands of files.
+- The full-corpus coverage test and the omitted SVG index unit tests are **pending local execution**. The previous debug log predates this new test and is not evidence for it.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestIndexEPSSVGReferences|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5795: pair real EPS samples with same-name SVG references
 
 - The latest root `debug.log` confirms Increment 5794's focused render test passes: 44 deterministic EPS/PDF samples across 11 directories, with the PNG/JPEG/raster/PDF checks completing successfully. The test source at that checkout also exercises generated SVG XML, viewport, and drawable assertions.
