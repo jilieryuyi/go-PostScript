@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5682 matrix verified; CMYK recheck pending
+
+- Latest root `debug.log` confirms the local checkout fast-forwarded to `e4eac118f`, including the DeviceN RGB image-local one-ULP quantization fix.
+- `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1 -timeout=60s` passed: `ok github.com/jilieryuyi/go-PostScript/graphics 3.085s` (exit 0).
+- The fractional Decode matrix and supported-depth quantization matrix now pass, resolving the previously observed DeviceN RGB half-step mismatches.
+- The current log does not include `TestDeviceNImageDecodeFractionalCMYKAlternateQuantization` after the RGB-path change; re-run that focused regression before marking the complete quantization follow-up verified.
+- **Next:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5682 implemented; validation pending
 
 - Latest root `debug.log` reports the shared fractional Decode matrix failed at six exact half-step cases in DeviceN RGB, all at 8-bit samples; Gray and the identity/reversed supported-depth matrix produced no reported failures.
