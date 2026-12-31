@@ -1,3 +1,10 @@
+2026-12-31 — Increment 5806: verify the previously failing real-EPS PNG sample
+
+- Read the newest root `debug.log`: the targeted `time-duration-60` filled-icon EPS-to-PNG subtest passes (0.04s); the `render` package exits 0.
+- The test discovered 1,379 same-name EPS/PNG pairs, but the filtered invocation executed only `time-duration-60`; the other 1,378 render comparisons are not yet verified.
+- **Increment 5806: TARGETED REGRESSION VERIFIED.**
+- Next focused validation: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=300s`.
+
 ## 2026-12-31 — Increment 5803: transform assertion corrected
 
 - Local focused run exposed a formatting-only test expectation mismatch: transform values were correct, but SVG formatting emits nine decimal places.
