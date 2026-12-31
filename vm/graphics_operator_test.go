@@ -86,7 +86,7 @@ func TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-		if err := context.AttachGraphicsState(state); err != nil {
+	if err := context.AttachGraphicsState(state); err != nil {
 		t.Fatal(err)
 	}
 	source := []byte(`8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
@@ -105,7 +105,10 @@ dup /DataSource [fileSource { <40> } <50>] put image`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := context.UserDictionary.Put(psobject.Object{Kind: psobject.LiteralNameKind, Value: "fileSource"}, psobject.Object{Kind: psobject.FileKind, Value: current}); err != nil {\n\t\tt.Fatalf("bind file-backed plane: %v", err)\n\t}\n\tif err := interpreter.Execute(program); err != nil {
+	if err := context.UserDictionary.Put(object.Object{Kind: psobject.LiteralNameKind, Value: "fileSource"}, object.Object{Kind: psobject.FileKind, Value: current}); err != nil {
+		t.Fatalf("bind file-backed plane: %v", err)
+	}
+	if err := interpreter.Execute(program); err != nil {
 		t.Fatalf("Execute mixed file/procedure/string planar image: %v", err)
 	}
 	want := color.RGBA{R: 0x10, G: 0x40, B: 0x50, A: 255}
