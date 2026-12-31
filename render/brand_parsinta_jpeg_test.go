@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"fmt"
 	"errors"
 	"image/color"
 	"image/jpeg"
@@ -365,6 +366,18 @@ func TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds(t *
 	}
 	if !bytes.HasPrefix(output.Bytes(), []byte("%PDF-")) {
 		t.Fatal("rendered page-selection output has no PDF signature")
+	}
+	contentsAt := bytes.Index(output.Bytes(), []byte("/Contents "))
+	if contentsAt < 0 {
+		t.Fatal("rendered page-selection PDF has no page content reference")
+	}
+	var contentObject int
+	if _, err := fmt.Sscanf(string(output.Bytes()[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+		t.Fatalf("parse page-selection PDF content object reference: object=%d err=%v", contentObject, err)
+	}
+	contentStream := pdfPageContentForSelectionTest(t, output.Bytes(), contentObject)
+	if len(bytes.TrimSpace(contentStream)) == 0 {
+		t.Fatal("rendered page-selection PDF has an empty page content stream")
 	}
 	width, height, err := pdfMediaBoxSize(output.Bytes())
 	if err != nil {

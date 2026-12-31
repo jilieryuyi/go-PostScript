@@ -1,3 +1,11 @@
+## Increment 5868 — assert PDF page-selection content is non-empty
+
+- Inspected the latest repository-root `debug.log`: the Increment 5866 paired PNG/JPEG reference test passes (`render 2.323s`, exit 0). The log does not contain the Increment 5867 PDF page-geometry test, so that test remains unverified.
+- Strengthened the real `brand-parsinta.eps` PDF page-selection regression: in addition to the PDF signature and MediaBox comparison, it now resolves the page's `/Contents` object and rejects an empty content stream.
+- This guards against a structurally valid, correctly sized but blank page-selection PDF, while retaining the EPS page-bounds tolerance check.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+- No Go tests were run by the GitHub editing environment.
+
 ## Increment 5867 — verify inline-image EPS PDF page geometry
 
 - Read the latest root `debug.log`: the paired PNG/JPEG same-name reference comparison for `brand-parsinta.eps` passes (`render 2.303s`, exit 0). This closes the local-validation item from Increment 5866; no failure appears in the log.
