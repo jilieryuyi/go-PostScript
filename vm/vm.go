@@ -275,6 +275,7 @@ type ExecutionContext struct {
 	// CurrentFile is the active input file exposed by the current execution stream.
 	// It is nil for ordinary in-memory programs without an input-file context.
 	CurrentFile            *object.File
+	filterKinds            map[*object.File]string
 	OperandStack           *OperandStack
 	DictionaryStack        *DictionaryStack
 	ExecutionStack         *ExecutionStack

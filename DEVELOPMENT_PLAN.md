@@ -1,3 +1,13 @@
+# Increment 5831 — finish an ASCII85 source when chained FlateDecode reaches EOF
+
+- [x] Read the latest root `debug.log` at main commit `b51ce769b723f9d2e10bf6dd315e5b35d118caf9`.
+- [x] Confirm `filters` and `document` pass; isolate the new VM chain failure to the unread upstream ASCII85 `~>` delimiter.
+- [x] Preserve standalone FlateDecode behavior; drain the upstream file only when it is known to be an ASCII85Decode filter, preventing raw currentfile tail consumption.
+- [x] Retain decoder-only close ownership and add the focused EOF-drain wrapper.
+- The existing `TestFilterOperatorFlateDecodeChainsAfterASCII85` is the regression for decoded bytes, delimiter consumption, tail preservation, and close ownership.
+- [ ] Run `go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s` locally.
+- **Status: CHAINED FILTER EOF OWNERSHIP FIX IMPLEMENTED / LOCAL VALIDATION PENDING.**
+
 ## Increment 5823 — terminal parser stream error regressions
 
 - [x] Add parser tests for terminal behavior after lexical and structural errors, plus nil-stream handling.
