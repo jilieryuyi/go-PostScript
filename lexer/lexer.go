@@ -144,8 +144,14 @@ func (f SystemNameResolverFunc) ResolveSystemName(index uint32) (string, bool) {
 }
 
 type Lexer struct {
-	*Source
 	systemNames SystemNameResolver
+	src         []byte
+	off         int
+	line        int
+	col         int
+	// pendingCR records a CR at the end of an opaque binary payload so a
+	// following LF outside that payload is still treated as the same line ending.
+	pendingCR bool
 }
 
 // New creates a lexer for source. The input is treated as a byte-oriented
@@ -158,10 +164,10 @@ func New(src []byte) *Lexer {
 // runtime consumers. Reads through Source advance this lexer to the same byte
 // position; callers must not read from Source while a token is being scanned.
 func NewWithSource(source *Source) *Lexer {
-	if source == nil {
+	if source == nil || source.lexer == nil {
 		source = NewSource(nil)
 	}
-	return &Lexer{Source: source}
+	return source.lexer
 }
 
 // NewWithSystemNameResolver creates a lexer that resolves encoded system-name
