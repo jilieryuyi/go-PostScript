@@ -1,26 +1,19 @@
 
 ===== git checkout . =====
-fatal: Unable to create 'D:/github/go-PostScript/.git/index.lock': File exists.
+Updated 0 paths from the index
 
-Another git process seems to be running in this repository, or the lock file may be stale
-
-===== exit 128 =====
+===== exit 0 =====
 
 ===== git pull =====
 Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitTruncatedRowAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.133s
-
-===== exit 0 =====
-
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
     devicen_12bit_odd_component_row_eof_test.go:356: PNG pixels do not match independently padded rows
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.126s
+FAIL	github.com/jilieryuyi/go-PostScript/render	4.014s
 FAIL
 
 ===== exit 1 =====
