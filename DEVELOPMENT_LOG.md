@@ -23752,3 +23752,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Moved these checks ahead of `readDocument` for the affected APIs. This aligns Reader behavior with the byte-slice renderers and protects non-rewindable sources from avoidable consumption.
 - Added grouped zero-read regressions in `render/reader_test.go` for all four nil-writer cases and invalid JPEG quality in single-image and multi-page Reader APIs.
 - **Validation pending:** `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s`. The current GitHub editing connection cannot execute Go locally; no pass is claimed. No root `debug*.log` file was available on the current `main` tree during this turn.
+
+
+## Increment 5858 — preserve caller output under real EPS Reader output budgets
+
+- Strengthened the real `brand-parsinta.eps` JPEG, PNG, SVG, and PDF Reader budget regressions with writers that already contain `prefix`.
+- Require the prefix to remain intact, `ErrOutputTooLarge` to be returned, and at most one new byte to be appended.
+- Validation pending: `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
+- The latest root `debug.log` passed the Increment 5857 Reader argument-preflight selection; it does not cover these real EPS budget cases.
