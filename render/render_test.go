@@ -41765,6 +41765,41 @@ func rasterForegroundIoU(a, b image.Image) float64 {
 	return float64(intersection) / float64(union)
 }
 
+// pdfMediaBoxSize extracts the first page MediaBox dimensions from a PDF.
+func pdfMediaBoxSize(data []byte) (float64, float64, error) {
+	text := string(data)
+	key := strings.Index(text, "/MediaBox")
+	if key < 0 {
+		return 0, 0, fmt.Errorf("PDF has no MediaBox")
+	}
+	start := strings.IndexByte(text[key:], '[')
+	if start < 0 {
+		return 0, 0, fmt.Errorf("PDF MediaBox has no array")
+	}
+	start += key + 1
+	end := strings.IndexByte(text[start:], ']')
+	if end < 0 {
+		return 0, 0, fmt.Errorf("PDF MediaBox array is unterminated")
+	}
+	fields := strings.Fields(text[start : start+end])
+	if len(fields) != 4 {
+		return 0, 0, fmt.Errorf("PDF MediaBox has %d coordinates; want 4", len(fields))
+	}
+	coordinates := [4]float64{}
+	for i, field := range fields {
+		value, err := strconv.ParseFloat(field, 64)
+		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+			return 0, 0, fmt.Errorf("invalid PDF MediaBox coordinate %q", field)
+		}
+		coordinates[i] = value
+	}
+	width, height := coordinates[2]-coordinates[0], coordinates[3]-coordinates[1]
+	if width <= 0 || height <= 0 {
+		return 0, 0, fmt.Errorf("invalid PDF MediaBox dimensions %.4f x %.4f", width, height)
+	}
+	return width, height, nil
+}
+
 // TestRenderEPSRepositoryCorpusGridGoldenRatio exercises a checked-in real
 // EPS sample and verifies its same-name PNG reference dimensions while
 // smoke-testing the SVG and PDF conversion backends.
@@ -41818,8 +41853,12 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read same-name SVG reference %q: %v", svgReferencePath, err)
 	}
-	if _, err := os.Stat(pdfReferencePath); err != nil {
-		t.Fatalf("same-name PDF reference %q is unavailable: %v", pdfReferencePath, err)
+	pdfReference, err := os.ReadFile(pdfReferencePath)
+	if err != nil {
+		t.Fatalf("read same-name PDF reference %q: %v", pdfReferencePath, err)
+	}
+	if !bytes.HasPrefix(pdfReference, []byte("%PDF-")) {
+		t.Fatalf("same-name PDF reference %q has no PDF signature", pdfReferencePath)
 	}
 	referencePathCount, err := countSVGPaintPathElements(svgReference)
 	if err != nil {
@@ -41845,5 +41884,19 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	}
 	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
 		t.Fatal("rendered corpus PDF has no PDF signature")
+	}
+	referenceWidth, referenceHeight, err := pdfMediaBoxSize(pdfReference)
+	if err != nil {
+		t.Fatalf("read same-name PDF reference MediaBox: %v", err)
+	}
+	renderedWidth, renderedHeight, err := pdfMediaBoxSize(pdfOutput.Bytes())
+	if err != nil {
+		t.Fatalf("read rendered PDF MediaBox: %v", err)
+	}
+	const pageSizeTolerance = 0.01
+	if math.Abs(renderedWidth-referenceWidth) > pageSizeTolerance ||
+		math.Abs(renderedHeight-referenceHeight) > pageSizeTolerance {
+		t.Fatalf("rendered PDF page size = %.4f x %.4f pt; same-name reference = %.4f x %.4f pt",
+			renderedWidth, renderedHeight, referenceWidth, referenceHeight)
 	}
 }
