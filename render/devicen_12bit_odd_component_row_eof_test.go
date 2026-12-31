@@ -310,7 +310,7 @@ func TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends(t
 %%BoundingBox: 0 0 3 2
 [/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
  { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] setcolorspace
-/samples <000000000000000000000000000fff0000000000000000000000000000fff000000000000000000000000000fff0> def
+/samples <000000000000fff000000000000000000000000000fff0000000000000000000000000000fff0000000000000000> def
 8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
 dup /BitsPerComponent 12 put dup /ImageMatrix [3 0 0 -2 0 2] put
 dup /Decode [0 1 0 1 0 1 0 1 0 1] put
