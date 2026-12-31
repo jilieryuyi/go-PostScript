@@ -221,7 +221,16 @@ func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate D
 	var paintErr error
 	switch alternate {
 	case DeviceNAlternateGray:
-		paintErr = s.SetGray(output[0])
+		if correctDeviceNImageRounding {
+			// Match the shared image Decode path's half-step handling without
+			// changing ordinary DeviceN gray paint quantization.
+			value := uint8(math.Round(math.Nextafter(output[0]*255, math.Inf(1))))
+			paint := color.RGBA{R: value, G: value, B: value, A: 255}
+			s.strokeColor = paint
+			s.fillColor = paint
+		} else {
+			paintErr = s.SetGray(output[0])
+		}
 	case DeviceNAlternateRGB:
 		if correctDeviceNImageRounding {
 			// Decode interpolation can place an exact RGB half-step one ULP
