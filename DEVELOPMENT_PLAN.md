@@ -1,3 +1,9 @@
+## 2026-12-31 — Increment 5748: custom Decode on padded multi-pixel DeviceN rows
+
+- Add a direct graphics ImageBits regression combining three-pixel-wide, two-row five-colorant 12-bit samples, independent 23-byte scanline strides, and a non-default Decode interval (0.25–0.75) for the fifth tint component.
+- Verify alternating transformed RGB pixels, six TintTransform invocations, and the ImageOperation snapshot.
+- **Validation pending:** `go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitMultiPixelRowsApplyDecode$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5747: complete multi-pixel five-colorant 12-bit DeviceN row padding
 
 - Extend the complete graphics ImageBits entry-point regression beyond one pixel per row to a three-pixel-wide, two-row five-colorant 12-bit image.
