@@ -1137,6 +1137,12 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 			if !finite(point.X, point.Y) || point.X < 0 || point.X >= float64(width) || point.Y < 0 || point.Y >= float64(height) {
 				continue
 			}
+			// Partial ImageType 1 data paints only complete scanlines. The
+			// transparent pixels allocated for the missing tail are snapshot
+			// padding, not image samples that may erase existing destination pixels.
+			if allowPartial && point.Y >= float64(rowsToDecode) {
+				continue
+			}
 			if !clipContainsPaths(imageClipPaths, float64(x)+0.5, float64(y)+0.5) {
 				continue
 			}
