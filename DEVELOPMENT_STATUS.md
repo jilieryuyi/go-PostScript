@@ -40213,3 +40213,10 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Added a real-file comparison between `RenderJPEG` and `RenderJPEGReader` for `brand-parsinta.eps`.
 - The reader path uses `MaxInputBytes` equal to the fixture length and must produce byte-identical JPEG output and matching EPS format.
 - **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s`.
+
+
+### Increment 5852 — real EPS vector-backend reader parity
+
+- Added real-file reader-versus-byte-slice parity coverage for PNG, SVG, and PDF using `brand-parsinta.eps` with its streamed inline ASCII85 image.
+- The test requires identical output bytes and matching EPS format metadata, while bounding reader input to the exact fixture size.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)$' -count=1 -timeout=120s`.
