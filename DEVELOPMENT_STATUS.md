@@ -39953,3 +39953,13 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The SVG group was started in the same 600-second test process and timed out during `gauge`; its final result is unknown.
 - **Status: REAL PNG PARSER GAP IDENTIFIED / SVG CORPUS UNVERIFIED.** Do not add a fixture exception or claim a full corpus pass.
 - **Next:** implement currentfile ASCII85 stream boundaries and add a focused `brand-parsinta` render regression; run SVG corpus independently.
+
+
+### Increment 5824 — document stream adapter IMPLEMENTED / VALIDATION PENDING
+
+- Added `document.ProgramStream`: one top-level parsed node is converted to one `object.Program` on demand.
+- `ProgramStream.Source()` exposes the exact lexer cursor so runtime raw reads and subsequent parsing share the same byte position.
+- Added tests for object → raw bytes → next object handoff, terminal parse errors, and nil receiver behavior.
+- The root `debug.log` confirms Increment 5823's Parser tests pass; it does not contain results for the new document stream tests.
+- VM execution, `currentfile`, ASCII85/Flate filters, and image DataSource integration remain unimplemented. Do not claim the real `brand-parsinta.eps` failure fixed.
+- Focused validation: `go test ./document -run '^(TestProgramStreamAllowsRuntimeRawReadBetweenObjects|TestProgramStreamStopsAfterParseError|TestNilProgramStreamNextProgramReturnsError)$' -count=1 -timeout=60s`.
