@@ -6,6 +6,7 @@ import (
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 	"github.com/jilieryuyi/go-PostScript/parser"
+	"github.com/jilieryuyi/go-PostScript/vm"
 )
 
 // ProgramStream converts one top-level PostScript object at a time. Its
@@ -82,4 +83,39 @@ func (s *ProgramStream) CurrentFile() (*object.File, error) {
 	}
 	s.file = file
 	return file, nil
+}
+
+ 
+// ExecuteAll runs a program stream one top-level object at a time using one
+// interpreter. Interpreter stacks and dictionaries therefore persist across
+// objects, while currentfile reads share the parser's source cursor.
+func (s *ProgramStream) ExecuteAll(interpreter *vm.Interpreter) error {
+	if s == nil {
+		return fmt.Errorf("document: nil program stream")
+	}
+	if interpreter == nil || interpreter.Context == nil {
+		return fmt.Errorf("document: nil stream interpreter or execution context")
+	}
+	currentFile, err := s.CurrentFile()
+	if err != nil {
+		return err
+	}
+	previousCurrentFile := interpreter.Context.CurrentFile
+	interpreter.Context.CurrentFile = currentFile
+	defer func() {
+		interpreter.Context.CurrentFile = previousCurrentFile
+	}()
+
+	for index := 0; ; index++ {
+		program, ok, err := s.NextProgram()
+		if err != nil {
+			return fmt.Errorf("document: execute stream object %d: %w", index, err)
+		}
+		if !ok {
+			return nil
+		}
+		if err := interpreter.Execute(program); err != nil {
+			return fmt.Errorf("document: execute stream object %d: %w", index, err)
+		}
+	}
 }
