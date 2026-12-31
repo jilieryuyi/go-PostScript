@@ -39103,3 +39103,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added tests for empty/duplicate/All colorants, unsupported alternate, and absent TintTransform with immediate EOF; assert the expected error, no callback, no operation, and no paint.
 - **Validation pending:** focused graphics group has not yet been run locally.
 - **Next:** go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s.
+
+### Increment 5668 — shared DeviceN descriptor validation
+
+- Root debug.log confirms Increment 5667's focused graphics group passed (2.943s, exit 0).
+- Consolidated structural descriptor validation so SetDeviceNColorSpaceProgram and complete/partial image entry points use the same colorant, alternate-space, and TintTransform checks.
+- Preserved the all-None special case and ordered repeated None positions.
+- Added setter atomicity coverage for malformed descriptors, including unchanged paint state and no selected DeviceN descriptor.
+- **Validation pending:** focused setter/image regression group has not yet been run locally.
+- **Next:** go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s.
