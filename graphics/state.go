@@ -927,7 +927,11 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 // DrawImageDataPartialWithDecodeAndInterpolation paints only complete rows
 // supplied before a procedure-backed image source reaches end-of-data.
 func (s *State) DrawImageDataPartialWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
-	if channels != 1 && channels != 3 && channels != 4 && (deviceN == nil || channels != len(deviceN.Colorants)) {
+	if deviceN != nil {
+		if channels != len(deviceN.Colorants) {
+			return ErrInvalidImageData
+		}
+	} else if channels != 1 && channels != 3 && channels != 4 {
 		return ErrInvalidImageData
 	}
 	if deviceN != nil {
