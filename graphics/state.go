@@ -657,6 +657,34 @@ func (s *State) MoveTo(x,y float64) error {
 	return nil
 }
 
+// RMoveTo starts a new subpath at a displacement from the current point.
+// Only the CTM's linear component transforms the relative displacement.
+func (s *State) RMoveTo(dx, dy float64) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if !finite(dx, dy) {
+		return ErrInvalidNumber
+	}
+	if s.current < 0 || s.current >= len(s.path) || len(s.path[s.current].Points) == 0 {
+		return ErrNoCurrentPoint
+	}
+
+	last := s.path[s.current].Points[len(s.path[s.current].Points)-1]
+	deltaX := s.ctm.A*dx + s.ctm.C*dy
+	deltaY := s.ctm.B*dx + s.ctm.D*dy
+	point := Point{X: last.X + deltaX, Y: last.Y + deltaY}
+	if !finite(deltaX, deltaY, point.X, point.Y) {
+		return ErrInvalidNumber
+	}
+
+	s.path = append(s.path, Subpath{Points: []Point{point}})
+	s.current = len(s.path) - 1
+	s.textPosition = point
+	s.hasTextPosition = true
+	return nil
+}
+
 // LineTo appends a segment to the current subpath.
 func (s *State) LineTo(x,y float64) error {
 	if s==nil{return ErrNilSurface}; if !finite(x,y){return ErrInvalidNumber}; if s.current<0||s.current>=len(s.path){return ErrNoCurrentPoint}
