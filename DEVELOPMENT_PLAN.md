@@ -35212,7 +35212,7 @@ After every commit that adds or changes code, the developer must tell the user t
 ## 2026-12-31 — Increment 5762: correct multi-pixel DeviceN image geometry
 
 - Read the latest root `debug.log`: the focused Render test reports only one opaque pixel and five transparent pixels in the 3×2 PNG, rather than either expected row orientation.
-- Traced the mismatch to the test fixture's `ImageMatrix [3 0 0 -2 0 2]`. With a 3×2 EPS bounding box and a 3×2 raster intended to occupy one page unit per pixel, that matrix scales the image extent to 9×4 user units; the page clips most of the image. The expected pixel pattern and 12-bit row packing were not the cause of this observed clipping.
+- Traced the mismatch to the test fixture's `ImageMatrix [3 0 0 -2 0 2]`. With a 3×2 EPS bounding box and a 3×2 raster intended to occupy one page unit per pixel, that matrix maps the 3×2 image extent into a 1×1 user-unit area, so most of the 3×2 EPS page receives no image samples. The expected pixel pattern and 12-bit row packing were not the cause of this observed clipping.
 - Corrected the fixture matrix to `[1 0 0 -1 0 2]`, matching the one-user-unit-per-pixel geometry used by the neighboring 1×2 cases. No production rendering code changed.
 - **Validation pending:** rerun the focused Render cross-backend test; only its new local result can establish whether PNG, SVG, JPEG, and PDF checks pass.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
