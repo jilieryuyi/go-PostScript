@@ -22412,3 +22412,11 @@ Added `TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends` for 1-bit 
 **Increment 5657 validation pending.**
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5665: DeviceN malformed Decode regression
+
+Reviewed the shared image Decode implementation after the finite extreme-endpoint interpolation work. The decoder already rejects Decode arrays with the wrong component-pair count and rejects NaN or infinite endpoints before image allocation and before invoking a DeviceN TintTransform. This increment adds a DeviceN-specific regression for wrong component count, NaN, positive infinity, and negative infinity; each case asserts ErrInvalidImageDecode, zero TintTransform calls, and no image-operation side effect. No production change was justified.
+
+The test is committed, but no local execution environment is available through the GitHub connection, so validation remains pending.
+
+**Next focused command:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
