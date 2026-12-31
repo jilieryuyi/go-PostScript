@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5741 verified; Increment 5742 chunked-row coverage added
+
+- Root `debug.log` confirms `TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends` passed (`render 2.716s`, exit 0) after the stack-only TintTransform fixture correction.
+- Marked complete string-backed five-colorant 12-bit row alignment as verified across PNG, JPEG, SVG, and PDF.
+- Added Increment 5742 coverage for the same five-colorant 12-bit row layout when a procedure DataSource delivers the 16-byte image one byte at a time, splitting packed samples and row boundaries across chunks.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5741 TintTransform fixture correction; validation pending
 
 - Latest root `debug.log` confirms the syntax repair compiled and the test reached PostScript execution, then failed because `5 array astore` uses the unsupported TintTransform `array` operator.
