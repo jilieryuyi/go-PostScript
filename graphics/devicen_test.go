@@ -558,9 +558,11 @@ func TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform(t *testing
 			descriptor.TintTransform = func(tints []float64) ([]float64, error) {
 				calls++
 				if calls == 1 {
-					// Mutating the caller-owned slice must not change the
-					// descriptor already captured for this image operation.
-					descriptor.Colorants[1] = "Orange"
+					// Replacing the caller-owned callback must not change the
+					// transform already captured for this image operation.
+					descriptor.TintTransform = func([]float64) ([]float64, error) {
+						return []float64{0, 0, 1}, nil
+					}
 				}
 				return []float64{tints[0], tints[1], 0}, nil
 			}
@@ -578,7 +580,7 @@ func TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform(t *testing
 				t.Fatalf("draw image with caller-mutated DeviceN descriptor: %v", err)
 			}
 			if calls != 2 { t.Fatalf("TintTransform calls = %d; want 2", calls) }
-			want := []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}}
+			want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
 			for x := range want {
 				if got := surface.RGBA().RGBAAt(x, 0); got != want[x] {
 					t.Fatalf("pixel %d = %+v; want %+v", x, got, want[x])
@@ -2380,8 +2382,9 @@ func TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy(t *testing.T) {
 	}
 
 	first := state.Path()
-	if len(first) != 1 || len(first[0].Points) == 0 || len(first[0].Segments) != 2 || !first[0].Closed {
-		t.Fatalf("initial path snapshot = %+v; want closed path with cubic and close segments", first)
+	if len(first) != 1 || len(first[0].Points) == 0 || len(first[0].Segments) != 1 ||
+		first[0].Segments[0].Command != PathSegmentCubic || !first[0].Closed {
+		t.Fatalf("initial path snapshot = %+v; want closed path with one cubic segment", first)
 	}
 	originalPoint := first[0].Points[0]
 	originalSegments := append([]PathSegment(nil), first[0].Segments...)
@@ -2389,7 +2392,6 @@ func TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy(t *testing.T) {
 	first[0].Segments[0].Control1 = Point{X: 912, Y: 913}
 	first[0].Segments[0].Control2 = Point{X: 914, Y: 915}
 	first[0].Segments[0].End = Point{X: 916, Y: 917}
-	first[0].Segments[1].End = Point{X: 918, Y: 919}
 	first[0].Closed = false
 
 	second := state.Path()
