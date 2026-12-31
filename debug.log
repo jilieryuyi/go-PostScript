@@ -9,7 +9,20 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -timeout=300s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	36.998s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusAdCircleSVGGeometry$' -count=1 -v -timeout=120s =====
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift
+--- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry (0.04s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift (0.01s)
+PASS
+ok  	github.com/jilieryuyi/go-PostScript/render	0.140s
 
 ===== exit 0 =====
