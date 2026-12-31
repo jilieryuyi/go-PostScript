@@ -3306,6 +3306,68 @@ func TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace(t *tes
 	}
 }
 
+// Increment 5740 verifies per-row padding in complete packed DeviceN images
+// with an odd-width, five-colorant, 12-bit source.
+func TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Five 12-bit components occupy 60 bits; each scanline is padded to
+	// eight bytes, so the second row must begin after four padding bits.
+	data := make([]byte, 16)
+	for row, sample := range []uint16{0x0fff, 0} {
+		bitOffset := row*8 + 4*12
+		for bit := 0; bit < 12; bit++ {
+			if sample&(1<<uint(11-bit)) == 0 {
+				continue
+			}
+			position := bitOffset + bit
+			data[position/8] |= byte(1 << uint(7-position%8))
+		}
+	}
+	calls := 0
+	descriptor := DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if len(tints) != 5 {
+				t.Fatalf("TintTransform received %d tints; want 5", len(tints))
+			}
+			return []float64{tints[4], 1 - tints[4], 0}, nil
+		},
+	}
+	if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+		1, 2, 12, Identity(), data, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw complete two-row five-colorant 12-bit DeviceN image: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
+	for y, expected := range want {
+		if got := surface.RGBA().RGBAAt(0, y); got != expected {
+			t.Errorf("12-bit DeviceN pixel at row %d = %+v; want %+v", y, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	for y, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(0, y); got != expected {
+			t.Errorf("image snapshot pixel at row %d = %+v; want %+v", y, got, expected)
+		}
+	}
+}
+
 // Increment 5739 verifies malformed complete packed DeviceN inputs are
 // rejected before TintTransform execution or destination mutation.
 func TestDrawDeviceNImageBitsInvalidInputIsAtomic(t *testing.T) {
