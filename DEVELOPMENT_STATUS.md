@@ -39590,3 +39590,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **Validation pending:** rerun the focused Render test against current `main` and inspect the actual matrix before choosing a production-code or expectation fix.
 - **Next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** Graphics regressions pass; PNG/SVG/JPEG/PDF integration test remains failing pending pixel-level diagnosis; real-EPS corpus comparison remains pending.
+
+
+## 2026-12-31 — Increment 5762: fix multi-pixel DeviceN test geometry — VALIDATION PENDING
+
+- The latest root `debug.log` exposes a 3×2 PNG with five transparent pixels and one opaque red pixel. The fixture's image matrix scaled the 3×2 raster to 9×4 user units while the EPS page is only 3×2, so the page clipped the expected image.
+- Corrected only the test fixture matrix from `[3 0 0 -2 0 2]` to `[1 0 0 -1 0 2]` so each raster pixel maps to one page unit. Production decoding and color conversion are unchanged.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** fixture correction committed; cross-backend validation and real-EPS corpus comparison remain pending.
