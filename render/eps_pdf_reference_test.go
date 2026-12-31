@@ -76,6 +76,36 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			sourcePath: "../eps/icons/filled/alarm-snooze.eps",
 			referencePath: "../eps/icons/filled/alarm-snooze.pdf",
 		},
+		{
+			name: "alarm",
+			sourcePath: "../eps/icons/filled/alarm.eps",
+			referencePath: "../eps/icons/filled/alarm.pdf",
+		},
+		{
+			name: "album",
+			sourcePath: "../eps/icons/filled/album.eps",
+			referencePath: "../eps/icons/filled/album.pdf",
+		},
+		{
+			name: "alert-circle",
+			sourcePath: "../eps/icons/filled/alert-circle.eps",
+			referencePath: "../eps/icons/filled/alert-circle.pdf",
+		},
+		{
+			name: "alert-hexagon",
+			sourcePath: "../eps/icons/filled/alert-hexagon.eps",
+			referencePath: "../eps/icons/filled/alert-hexagon.pdf",
+		},
+		{
+			name: "alert-octagon",
+			sourcePath: "../eps/icons/filled/alert-octagon.eps",
+			referencePath: "../eps/icons/filled/alert-octagon.pdf",
+		},
+		{
+			name: "alert-square-rounded",
+			sourcePath: "../eps/icons/filled/alert-square-rounded.eps",
+			referencePath: "../eps/icons/filled/alert-square-rounded.pdf",
+		},
 	}
 
 	for _, fixture := range fixtures {
