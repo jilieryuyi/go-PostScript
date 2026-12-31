@@ -134,7 +134,11 @@ func TestImageDictionaryMultipleDataSourcesReadsFileBackedPlanes(t *testing.T) {
 	if err := context.AttachGraphicsState(state); err != nil {
 		t.Fatal(err)
 	}
-	if err := operatorImageDictionary(context, object.Object{Kind: object.DictionaryKind, Value: dictionary}); err != nil {
+	dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	if err := context.OperandStack.Push(dictionaryObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorImageDictionary(context, dictionaryObject); err != nil {
 		t.Fatalf("operatorImageDictionary() error = %v", err)
 	}
 	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R: 255, G: 64, B: 0, A: 255}); got != want {
