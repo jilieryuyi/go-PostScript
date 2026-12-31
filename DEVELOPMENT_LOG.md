@@ -1,3 +1,15 @@
+## 2026-12-31 — Increment 5682: correct DeviceN RGB fractional Decode half-steps
+
+The latest root `debug.log` finally contains the queued shared Decode matrix. The run fails in `TestImageDecodeFractionalIntervalsQuantizeConsistently` only for DeviceN RGB, at 8-bit fractional and reversed-fractional mappings. The failures are exact half-step outputs one code value below the rational expectation (for example, sample 145/255 yields 141 rather than 142). No failures are reported for the ordinary Gray path or the supported-depth identity/reversed matrix.
+
+Inspection traced this to the DeviceN RGB alternate path delegating to ordinary SetRGB quantization after Decode interpolation. The interpolated value can be one ULP below the exact scaled half-step. Added a one-ULP nudge in the scaled final RGB channel domain when DeviceN is being converted for an image. The correction is gated by the existing image-only rounding flag; ordinary DeviceN RGB paint setting and SetRGB behavior remain unchanged. The separate CMYK three-ULP correction is unchanged.
+
+The production fix and development records are committed. Post-fix local validation is pending.
+
+**Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5681 verified; adjacent Decode matrix queued
 
 The latest repository-root `debug.log` records the local checkout fast-forwarding from `e2d154d30` to `cccc67316`, followed by the focused DeviceN CMYK regression:
