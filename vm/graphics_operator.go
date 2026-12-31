@@ -1645,11 +1645,14 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			case psobject.StringKind:
 				value, valid := source.Value.(*psobject.String)
 				if !valid || value == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary component source is a malformed string") }
+			case psobject.FileKind:
+				// File-backed planes are read independently below, using the
+				// same bounded reader and filter-EOF handling as a chunky source.
 			case psobject.ProcedureKind:
 				if source.Children == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary component procedure is malformed") }
 				if procedureAccess(source) == psobject.NoAccess { return postScriptLanguageError(ErrInvalidAccess, "image dictionary component procedure is not executable") }
 			default:
-				return postScriptLanguageError(ErrTypeCheck, "image dictionary component sources must be strings or procedures")
+				return postScriptLanguageError(ErrTypeCheck, "image dictionary component sources must be strings, files, or procedures")
 			}
 		}
 	} else if sourceObject.Kind == psobject.StringKind {
@@ -1734,6 +1737,10 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 					return postScriptLanguageError(ErrRangeCheck, "image dictionary component string is shorter than its packed image data")
 				}
 				marker.imagePlanes[channel] = append([]byte(nil), componentData[:int(planeBytes)]...)
+			case psobject.FileKind:
+				componentData, readErr := readImageFileSource(context, source, int(planeBytes))
+				if readErr != nil { return readErr }
+				marker.imagePlanes[channel] = componentData
 			case psobject.ProcedureKind:
 				if firstProcedure < 0 { firstProcedure = channel }
 			}
@@ -1897,7 +1904,7 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 		marker.imagePlanes[marker.imageSourceIndex] = append([]byte(nil), marker.imageData...)
 		for channel := marker.imageSourceIndex + 1; channel < 3; channel++ {
 			source := marker.imageSources[channel]
-			if source.Kind == psobject.StringKind {
+			if source.Kind == psobject.StringKind || source.Kind == psobject.FileKind {
 				continue
 			}
 			marker.imageSourceIndex = channel
