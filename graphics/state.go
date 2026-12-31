@@ -883,7 +883,9 @@ func (s *State) DrawCMYKImageBitsWithDecodeAndInterpolation(width, height, bitsP
 }
 
 func (s *State) DrawDeviceNImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool, descriptor DeviceNColorSpace) error {
-	if len(descriptor.Colorants) == 0 || len(descriptor.Colorants) > 16 || descriptor.TintTransform == nil { return ErrInvalidDeviceNColorants }
+	if err := validateDeviceNColorSpaceDescriptor(descriptor); err != nil {
+		return err
+	}
 	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, len(descriptor.Colorants), decode, interpolate, &descriptor)
 }
 
@@ -927,6 +929,11 @@ func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatr
 func (s *State) DrawImageDataPartialWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
 	if channels != 1 && channels != 3 && channels != 4 && (deviceN == nil || channels != len(deviceN.Colorants)) {
 		return ErrInvalidImageData
+	}
+	if deviceN != nil {
+		if err := validateDeviceNColorSpaceDescriptor(*deviceN); err != nil {
+			return err
+		}
 	}
 	return s.drawImageChannelsWithPartialData(width, height, bitsPerComponent, imageMatrix, data, channels, decode, interpolate, deviceN, true)
 }
