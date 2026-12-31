@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5803: transform assertion corrected
+
+- Local focused run exposed a formatting-only test expectation mismatch: transform values were correct, but SVG formatting emits nine decimal places.
+- Updated the expected transform string to the existing canonical formatter output.
+- **Revalidation pending:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1`.
+- Test correction commit: `60ce3d97df75ecc0fc10fed0a62a7322e6996b02`.
+
 ## 2026-12-31 — Increment 5803: SVG page transform regression coverage
 
 - Added direct tests for page-origin translation, independent X/Y viewport scaling, and rejection of non-finite page coordinates.
