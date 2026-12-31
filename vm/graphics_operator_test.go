@@ -105,7 +105,7 @@ dup /DataSource [fileSource { <40> } <50>] put image`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := context.UserDictionary.Put(object.Object{Kind: psobject.LiteralNameKind, Value: "fileSource"}, object.Object{Kind: psobject.FileKind, Value: current}); err != nil {
+	if err := context.UserDictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: "fileSource"}, object.Object{Kind: object.FileKind, Value: current}); err != nil {
 		t.Fatalf("bind file-backed plane: %v", err)
 	}
 	if err := interpreter.Execute(program); err != nil {
