@@ -1,3 +1,11 @@
+## Increment 5880 — exact output-budget boundary for selected-page PDF Reader
+
+- Extend the real `brand-parsinta.eps` selected-page PDF Reader regression with a success case whose `MaxOutputBytes` exactly equals the byte-slice PDF output length.
+- Preload the destination with caller-owned `prefix` bytes; require the exact-budget Reader call to succeed, preserve the prefix, and append bytes identical to the byte-slice result.
+- Retain the one-byte failure case to cover both sides of the output-budget boundary.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s`.
+- The GitHub editing session cannot execute Go tests; no pass is claimed for this increment.
+
 ## Increment 5879 — real EPS PDF page-selection Reader output budget
 
 - **IMPLEMENTED / LOCAL VALIDATION PENDING:** the `brand-parsinta.eps` selected-page PDF Reader regression now checks `MaxOutputBytes=1`, preserves a pre-existing destination prefix, and limits newly written bytes to the configured budget.
