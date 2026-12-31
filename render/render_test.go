@@ -42213,10 +42213,19 @@ func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referenc
 	// Reference SVGs may use tight or translated viewBoxes rather than the
 	// EPS page rectangle. Validate their own geometry and painted content,
 	// but do not incorrectly require their canvas to equal the EPS bounds.
-	// The repository-wide SVG reference inventory explicitly tracks this one
-	// zero-byte legacy placeholder; keep validating the EPS conversion below
-	// rather than treating the missing reference artwork as renderer output.
-	knownEmptyReference := filepath.ToSlash(referencePath) == "../eps/icons/filled/square-rounded-chevrons-left.svg" && len(reference) == 0
+	// The repository-wide SVG reference inventory explicitly tracks these
+	// zero-byte legacy placeholders; keep validating generated EPS output
+	// independently rather than treating missing reference artwork as renderer output.
+	knownEmptyReferences := map[string]struct{}{
+		"../eps/icons/filled/square-rounded-chevrons-left.svg": {},
+		"../eps/icons/outline/file-diff.svg":                  {},
+		"../eps/icons/outline/math-greater.svg":                {},
+		"../eps/icons/outline/message-2-code.svg":              {},
+		"../eps/icons/outline/photo-sensor-3.svg":               {},
+		"../eps/icons/outline/refresh-off.svg":                  {},
+	}
+	_, isKnownEmptyReference := knownEmptyReferences[filepath.ToSlash(referencePath)]
+	knownEmptyReference := isKnownEmptyReference && len(reference) == 0
 	if knownEmptyReference {
 		t.Logf("same-name SVG reference %q is the explicitly tracked zero-byte legacy placeholder; validating generated SVG independently", referencePath)
 	} else {
