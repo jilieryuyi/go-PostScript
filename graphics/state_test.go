@@ -14,6 +14,33 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
+func TestRelativeMoveToStartsSubpathAndValidatesCurrentPoint(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetCTM(Matrix{A: 2, D: 3, TX: 10, TY: 20}); err != nil { t.Fatal(err) }
+	if err := state.RMoveTo(4, 5); !errors.Is(err, ErrNoCurrentPoint) {
+		t.Fatalf("RMoveTo without current point = %v; want ErrNoCurrentPoint", err)
+	}
+	if len(state.Path()) != 0 { t.Fatal("RMoveTo without current point mutated the path") }
+	if err := state.MoveTo(1, 2); err != nil { t.Fatal(err) }
+	if err := state.RMoveTo(4, 5); err != nil { t.Fatal(err) }
+	path := state.Path()
+	if len(path) != 2 || len(path[0].Points) != 1 || len(path[1].Points) != 1 {
+		t.Fatalf("RMoveTo path = %+v; want two independent subpaths", path)
+	}
+	if got, want := path[1].Points[0], (Point{X: 20, Y: 41}); got != want {
+		t.Fatalf("RMoveTo device point = %+v; want %+v", got, want)
+	}
+	if err := state.RMoveTo(math.NaN(), 1); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("RMoveTo non-finite displacement = %v; want ErrInvalidNumber", err)
+	}
+	if got := state.Path(); !reflect.DeepEqual(got, path) {
+		t.Fatalf("failed RMoveTo mutated path: got %+v, want %+v", got, path)
+	}
+}
+
 func TestPathStrokeAndPathConsumption(t *testing.T) {
 	surface,err:=raster.NewSurface(12,12);if err!=nil{t.Fatal(err)}
 	state,err:=NewState(surface);if err!=nil{t.Fatal(err)}
