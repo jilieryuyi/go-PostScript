@@ -6,8 +6,8 @@
 ## Increment 5878 — correct masked RGB expectations from local test output
 
 - The first local run exposed that PostScript `imagemask` leaves unpainted RGB samples zero rather than filling the entire image plane with the current color.
-- Correct the two expected decoded RGB planes to assert the exact painted-pixel positions while retaining separate red/green color identity, shared soft-mask identity, Reader parity, and omitted-mask exclusion.
-- The preceding focused test failed at the RGB sample assertion (`render 2.440s`, exit 1); this correction is pending revalidation.
+- Corrected the two expected decoded RGB planes to assert the exact painted-pixel positions while retaining separate red/green color identity, shared soft-mask identity, Reader parity, and omitted-mask exclusion.
+- The preceding focused test failed at the RGB sample assertion (`render 2.440s`, exit 1); after correcting the red plane's second painted sample to offset 9, the latest run passes (`render 0.134s`, exit 0).
 
 ## Increment 5878 — verify shared soft masks across selected color images
 
