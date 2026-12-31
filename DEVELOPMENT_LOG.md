@@ -23615,3 +23615,9 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Latest `debug.log` confirms the real `brand-parsinta.eps` PNG render, dictionary literal, and lazy FlateDecode tests pass.
 - Corrected the status tests to push a fresh file operand before checking the closed state and to assert rejection without expecting an unrelated error sentinel.
 - This is a test-only correction; production behavior is unchanged.
+
+## Increment 5843 — cross-backend real EPS validation
+
+- Latest `debug.log` confirms the dictionary, lazy filter, status, and `brand-parsinta.eps` PNG regressions pass.
+- Confirmed same-named PNG/SVG/PDF reference files exist in `eps/icons/outline`.
+- Extended the real sample integration test to validate PNG aspect ratio against its reference and exercise SVG/PDF rendering with reference format checks.

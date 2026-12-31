@@ -42302,4 +42302,59 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 	if opaque < bounds.Dx()*bounds.Dy()/2 {
 		t.Fatalf("rendered PNG has %d opaque pixels in %v; want at least half the page painted", opaque, bounds)
 	}
+
+	// Keep the same-named corpus outputs as format and geometry references.
+	// The reference PNG is rasterized at a different resolution, so compare
+	// page aspect ratio rather than requiring identical pixel dimensions.
+	referencePNG, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.png"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta PNG reference: %v", err)
+	}
+	referenceImage, err := png.Decode(bytes.NewReader(referencePNG))
+	if err != nil {
+		t.Fatalf("decode brand-parsinta PNG reference: %v", err)
+	}
+	referenceBounds := referenceImage.Bounds()
+	if bounds.Dx()*referenceBounds.Dy() != bounds.Dy()*referenceBounds.Dx() {
+		t.Fatalf("rendered PNG aspect ratio %dx%d differs from reference %dx%d", bounds.Dx(), bounds.Dy(), referenceBounds.Dx(), referenceBounds.Dy())
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG brand-parsinta inline image: %v", err)
+	}
+	var renderedSVG struct {
+		XMLName xml.Name
+	}
+	if err := xml.Unmarshal(svgOutput.Bytes(), &renderedSVG); err != nil {
+		t.Fatalf("parse rendered brand-parsinta SVG: %v", err)
+	}
+	if renderedSVG.XMLName.Local != "svg" {
+		t.Fatalf("rendered SVG root = %q; want svg", renderedSVG.XMLName.Local)
+	}
+	referenceSVG, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.svg"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta SVG reference: %v", err)
+	}
+	var parsedReferenceSVG struct {
+		XMLName xml.Name
+	}
+	if err := xml.Unmarshal(referenceSVG, &parsedReferenceSVG); err != nil || parsedReferenceSVG.XMLName.Local != "svg" {
+		t.Fatalf("parse brand-parsinta SVG reference: root=%q err=%v", parsedReferenceSVG.XMLName.Local, err)
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF brand-parsinta inline image: %v", err)
+	}
+	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
+		t.Fatalf("rendered PDF has no PDF signature")
+	}
+	referencePDF, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.pdf"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta PDF reference: %v", err)
+	}
+	if !bytes.HasPrefix(referencePDF, []byte("%PDF-")) {
+		t.Fatalf("brand-parsinta PDF reference has no PDF signature")
+	}
 }
