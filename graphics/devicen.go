@@ -154,10 +154,10 @@ func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate D
 	return s.setDeviceNColor(colorants, tints, alternate, transform, false)
 }
 
-// setDeviceNColor optionally corrects CMYK image quantization after the
-// subtractive-to-additive conversion. Applying the correction in RGB space
-// avoids losing a one-ULP CMYK adjustment in the cancellation-prone 1-x step.
-func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate DeviceNAlternateSpace, transform DeviceNTintTransform, correctCMYKImageRounding bool) error {
+// setDeviceNColor optionally corrects DeviceN image quantization in its final
+// output channel space. RGB and CMYK alternates need different correction
+// magnitudes, while ordinary paint operations retain standard quantization.
+func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate DeviceNAlternateSpace, transform DeviceNTintTransform, correctDeviceNImageRounding bool) error {
 	if s == nil {
 		return ErrNilSurface
 	}
@@ -223,7 +223,7 @@ func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate D
 	case DeviceNAlternateGray:
 		paintErr = s.SetGray(output[0])
 	case DeviceNAlternateRGB:
-		if correctCMYKImageRounding {
+		if correctDeviceNImageRounding {
 			// Decode interpolation can place an exact RGB half-step one ULP
 			// below the tie. Bias only the image-local DeviceN result, not
 			// ordinary SetDeviceNColor/SetRGB paint operations.
@@ -244,7 +244,7 @@ func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate D
 			paintErr = s.SetRGB(output[0], output[1], output[2])
 		}
 	case DeviceNAlternateCMYK:
-		if correctCMYKImageRounding {
+		if correctDeviceNImageRounding {
 			black := output[3]
 			quantize := func(component float64) uint8 {
 				value := 1 - (component*(1-black) + black)
