@@ -883,10 +883,11 @@ func (s *State) DrawCMYKImageBitsWithDecodeAndInterpolation(width, height, bitsP
 }
 
 func (s *State) DrawDeviceNImageBitsWithDecodeAndInterpolation(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, decode []float64, interpolate bool, descriptor DeviceNColorSpace) error {
-	if err := validateDeviceNColorSpaceDescriptor(descriptor); err != nil {
+	captured := cloneDeviceNColorSpace(&descriptor)
+	if err := validateDeviceNColorSpaceDescriptor(*captured); err != nil {
 		return err
 	}
-	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, len(descriptor.Colorants), decode, interpolate, &descriptor)
+	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, len(captured.Colorants), decode, interpolate, captured)
 }
 
 // readPackedImageSample reads one high-bit-first sample from the continuous
@@ -931,6 +932,7 @@ func (s *State) DrawImageDataPartialWithDecodeAndInterpolation(width, height, bi
 		return ErrInvalidImageData
 	}
 	if deviceN != nil {
+		deviceN = cloneDeviceNColorSpace(deviceN)
 		if err := validateDeviceNColorSpaceDescriptor(*deviceN); err != nil {
 			return err
 		}
