@@ -7,21 +7,21 @@
 
 - The first local run exposed that PostScript `imagemask` leaves unpainted RGB samples zero rather than filling the entire image plane with the current color.
 - Correct the two expected decoded RGB planes to assert the exact painted-pixel positions while retaining separate red/green color identity, shared soft-mask identity, Reader parity, and omitted-mask exclusion.
-- The preceding focused test failed at the RGB sample assertion (`render 2.440s`, exit 1); this correction is pending revalidation.
+- The preceding focused test failed at the RGB sample assertion (`render 2.440s`, exit 1). The red plane's second painted pixel was corrected to sample offset 9, and the latest focused run passes (`render 0.134s`, exit 0).
 
 ## Increment 5878 — verify shared soft masks across selected color images
 
 - Extend the real three-page PostScript imagemask page-selection regression so the two selected pages have different RGB color planes but identical alpha samples, while the omitted page retains the original RGB plane with a distinct alpha mask.
 - Require two selected RGB Image XObjects to reference the same single grayscale soft-mask object; decode and verify both selected color planes and the exact shared alpha samples. This checks mask deduplication across distinct selected images and exclusion of the omitted page's distinct mask.
 - Exercise both byte-slice and Reader APIs and retain byte-for-byte output parity.
-- **Validation pending:** `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
+- **Validation passed:** latest root `debug.log` reports `render 0.134s`, exit 0.
 
 ## Increment 5877 — verify Reader parity for selected PDF soft masks
 
 - Extend the three-page real PostScript `imagemask` regression for unselected soft-mask exclusion to exercise both `RenderPDFPageSelection` and `RenderPDFPageSelectionReader`.
 - Require identical selected-page counts and byte-for-byte PDF output for the same reverse-order selection (`3,1`). This verifies that the Reader API reaches the same page-resource isolation and soft-mask serialization behavior.
 - The latest root `debug.log` does not contain the Increment 5876 distinct-soft-mask test; no result is inferred for this new Reader assertion.
-- **Validation pending:** `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
+- **Validation passed:** latest root `debug.log` reports `render 0.134s`, exit 0.
 
 ## Increment 5876 — exclude unselected PDF soft masks
 
