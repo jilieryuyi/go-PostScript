@@ -40274,22 +40274,18 @@ Local validation pending. Run only the focused real EPS integration test in the 
 
 ### Increment 5857 — Reader output argument preflight
 
-- Updated `RenderPNGReader`, `RenderJPEGReader`, `RenderSVGReader`, and `RenderPDFReader` to reject nil writers before reading input.
-- Updated `RenderJPEGReader` and `RenderJPEGPagesReader` to reject quality outside 1–100 before reading input.
-- Added `TestReaderOutputArgumentsValidatedBeforeReading` to the existing Reader test file. It covers all new preflight cases and asserts the source is not consumed.
-- **Locally verified:** `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)
-
-
-### Increment 5858 — preserve existing Reader writer contents under output limits
-
-- Extended the real EPS JPEG, PNG, SVG, and PDF Reader output-budget checks to start with a non-empty destination writer.
-- The tests now require the existing prefix to survive and constrain newly appended bytes to the configured one-byte budget.
-- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
- -count=1 -timeout=60s` (`debug.log`: package passed in 2.262s, exit 0). No CI status was inspected.
-
+- Updated RenderPNGReader, RenderJPEGReader, RenderSVGReader, and RenderPDFReader to reject nil writers before reading input.
+- Updated RenderJPEGReader and RenderJPEGPagesReader to reject invalid quality before reading input.
+- Added grouped zero-read regression coverage.
+- **Locally verified:** the focused Reader argument/options/PDF selector preflight command passed; root debug.log records package success in 2.080s (exit 0).
 
 ### Increment 5858 — preserve existing Reader writer contents under output limits
 
-- Extended the real EPS JPEG, PNG, SVG, and PDF Reader output-budget checks to start with a non-empty destination writer.
-- The tests now require the existing prefix to survive and constrain newly appended bytes to the configured one-byte budget.
-- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
+- Extended real EPS JPEG, PNG, SVG, and PDF Reader budget tests to use a non-empty destination writer.
+- The tests require the existing prefix to survive and constrain newly appended bytes to the one-byte budget.
+- **Locally verified:** the focused real EPS Reader suite passed; root debug.log records package success in 0.886s (exit 0), covering parity, input limits, output limits, and prefix preservation.
+
+### Increment 5859 — output-budget writer accounting regression
+
+- Added a direct unit test proving existing caller bytes are excluded from the current render's output budget, exact-limit writes succeed, and the first over-budget write is rejected without changing output.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWriterCountsOnlyCurrentRenderBytes$' -count=1 -timeout=60s`.
