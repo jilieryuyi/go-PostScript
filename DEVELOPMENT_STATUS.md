@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5793: fix PNG corpus test import
+
+- Inspected the latest root `debug.log`. After the JPEG import correction from Increment 5792, the focused test still failed during package setup because the existing PNG test import used the invalid standard-library path `encoding/png`.
+- Corrected the import to Go's standard-library package `image/png`. Together with Increment 5792's `image/jpeg` correction, both image codec imports now use their actual standard-library package paths.
+- The test invocation stopped before running any test or EPS corpus sample. This log therefore provides no evidence yet for PNG pixels, JPEG round trips, raster output, or PDF geometry.
+- **Validation pending:** rerun the focused render corpus test after this correction; no pass is claimed.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5792: fix JPEG corpus test import
 
 - Inspected the root `debug.log` from the Increment 5791 focused test run. The test command failed during package setup because the test imported the nonexistent standard-library path `encoding/jpeg`.
