@@ -1,3 +1,9 @@
+## 2026-12-31 — Increment 5740 implemented; validation pending
+
+- Added complete packed DeviceN coverage for a two-row, odd-width, five-colorant 12-bit image.
+- Verifies each 60-bit row is independently padded to eight bytes, the next row starts at the correct byte boundary, TintTransform runs once per source pixel, and raster/ImageOperation snapshots agree.
+- **Next:** `go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5739 implemented; validation pending
 
 - Added a complete packed DeviceN invalid-input atomicity regression for short and excess 8-bit/12-bit sample buffers, invalid Decode length, and non-finite Decode values.
