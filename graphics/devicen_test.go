@@ -1637,3 +1637,60 @@ func TestDrawImageDataPartialDeviceNImageOperationSnapshotsAreDeepCopies(t *test
 		t.Fatalf("stored clip point changed through returned snapshot: %+v; want %+v", got, originalPoint)
 	}
 }
+
+
+// Increment 5706 verifies resetting DeviceN paint snapshots preserves the
+// active clip and global operation sequence for subsequent image paints.
+func TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.RectClip(1, 0, 2, 1); err != nil {
+		t.Fatalf("set image clip: %v", err)
+	}
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	draw := func() {
+		t.Helper()
+		if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+			2, 1, 8, Matrix{A: 0.5, D: 1},
+			[]byte{0xff, 0, 0, 0, 0, 0xff}, 3, nil, true, descriptor,
+		); err != nil {
+			t.Fatalf("draw DeviceN image: %v", err)
+		}
+	}
+	draw()
+	before := state.ImageOperations()
+	if len(before) != 1 || len(before[0].ClipPaths) != 1 {
+		t.Fatalf("initial image operations = %+v; want one clipped operation", before)
+	}
+
+	state.ResetPaintOperations()
+	if got := state.ImageOperations(); len(got) != 0 {
+		t.Fatalf("image operations after reset = %d; want 0", len(got))
+	}
+	// Resetting recorded operations must not reset the live clipping state.
+	draw()
+	after := state.ImageOperations()
+	if len(after) != 1 {
+		t.Fatalf("image operations after second draw = %d; want 1", len(after))
+	}
+	if len(after[0].ClipPaths) != 1 {
+		t.Fatalf("second image clip paths after reset = %d; want retained 1", len(after[0].ClipPaths))
+	}
+	if after[0].Sequence <= before[0].Sequence {
+		t.Fatalf("image sequence after reset = %d; want greater than prior sequence %d", after[0].Sequence, before[0].Sequence)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel outside retained clip after reset = %+v; want transparent", got)
+	}
+	if got := surface.RGBA().RGBAAt(1, 0); got.A != 255 {
+		t.Fatalf("pixel inside retained clip after reset = %+v; want opaque", got)
+	}
+}
