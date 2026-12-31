@@ -6,9 +6,9 @@
 - Strengthened assertions to require two distinct selected RGB image streams, exactly one grayscale soft-mask stream, and two `/SMask` references resolving to the same indirect object.
 - Kept Reader API parity and exact decoded soft-mask sample validation.
 
-## Validation
-- Pending local focused regression: `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
-- No test pass is claimed for this increment.
+## Validation and correction
+- Initial focused run failed because the expected RGB planes incorrectly assumed imagemask painted the color into every pixel. Actual unpainted RGB samples are zero; expected arrays have now been corrected to match the exact painted-pixel positions.
+- Revalidation pending: `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
 
 ## Next
 - Inspect the next root `debug*.log`; if green, continue with real EPS/PDF resource fidelity.
