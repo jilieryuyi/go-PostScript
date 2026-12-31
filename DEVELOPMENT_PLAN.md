@@ -1,3 +1,15 @@
+## 2026-12-31 — Increment 5685: DeviceN Gray fractional Decode quantization — VALIDATION PENDING
+
+- [x] Read the newest root `debug.log`: the latest checkout fast-forwarded through Increment 5684 and passed only the two RGB Decode matrix tests (`graphics 3.167s`, exit 0); it did not run the exhaustive DeviceN CMYK regression.
+- [x] Compare the shared DeviceGray image path with DeviceN Gray alternate conversion and identify a rounding-parity gap: DeviceGray advances the scaled Decode result by one representable value before half-away rounding, while DeviceN Gray delegated directly to `SetGray`.
+- [x] Apply the same one-ULP correction only to DeviceN Gray image conversion; ordinary DeviceN Gray paint operations remain unchanged.
+- [x] Add an exact-rational regression covering every 1-, 2-, 4-, 8-, and 12-bit sample under forward and reversed fractional Decode intervals.
+- [ ] Run the new DeviceN Gray regression together with the two RGB matrices and exhaustive CMYK fractional Decode regression.
+- **Status:** IMPLEMENTED AND COMMITTED; LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^(TestDeviceNImageDecodeFractionalGrayAlternateQuantization|TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5684: repair Decode quantization test documentation — VALIDATION PENDING
 
 - [x] Read the newest root `debug.log`: it fast-forwards through the DeviceN quantization naming cleanup, then runs only the two RGB Decode matrix tests; both pass (`graphics 0.060s`).
