@@ -36018,3 +36018,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - This complements the existing same-sample PNG/SVG/PDF checks; it does not claim pixel-identical JPEG fidelity or expand the supported PostScript language subset.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG$' -count=1 -timeout=120s`.
 - **Status: JPEG REAL-FILE REGRESSION ADDED / LOCAL VALIDATION PENDING.**
+
+
+# Increment 5850 — enforce JPEG output budget on real EPS
+
+- Add a focused regression using the real `eps/icons/outline/brand-parsinta.eps` fixture and public `RenderJPEG` API.
+- Configure a one-byte `Options.MaxOutputBytes` limit and require `ErrOutputTooLarge`, while ensuring the caller's writer never receives more than the configured budget.
+- This checks that JPEG encoding observes the same bounded-output contract as the other render backends; it does not claim JPEG pixel fidelity.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s`.
