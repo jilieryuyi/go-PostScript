@@ -308,3 +308,35 @@ func (s *State) CurrentDeviceNColorSpace() (DeviceNColorSpace, bool) {
 	if s == nil || s.deviceNColorSpace == nil { return DeviceNColorSpace{}, false }
 	return *cloneDeviceNColorSpace(s.deviceNColorSpace), true
 }
+ 
+// validateDeviceNColorSpaceDescriptor validates the immutable image-local
+// DeviceN metadata without executing its TintTransform. Image decoding must
+// reject malformed descriptors even when a procedure-backed source reaches
+// EOF before yielding a complete row.
+func validateDeviceNColorSpaceDescriptor(descriptor DeviceNColorSpace) error {
+	if len(descriptor.Colorants) == 0 || len(descriptor.Colorants) > 16 {
+		return ErrInvalidDeviceNColorants
+	}
+	seen := make(map[string]struct{}, len(descriptor.Colorants))
+	for _, name := range descriptor.Colorants {
+		if name == "" || name == "All" {
+			return ErrInvalidDeviceNColorants
+		}
+		if name == "None" {
+			continue
+		}
+		if _, exists := seen[name]; exists {
+			return ErrInvalidDeviceNColorants
+		}
+		seen[name] = struct{}{}
+	}
+	switch descriptor.Alternate {
+	case DeviceNAlternateGray, DeviceNAlternateRGB, DeviceNAlternateCMYK:
+	default:
+		return ErrInvalidDeviceNAlternate
+	}
+	if descriptor.TintTransform == nil {
+		return ErrInvalidDeviceNTintTransform
+	}
+	return nil
+}
