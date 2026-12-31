@@ -34744,3 +34744,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused DeviceN save/restore and setter snapshot regressions locally.
 - **Status:** SAVE/RESTORE AND ACCESSOR ISOLATION REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5672: correct DeviceN SetColor regression assertion
+
+- [x] Read root debug.log: Increment 5671 test failed only at its final pixel assertion (graphics 2.918s, exit 1); Save/Restore and defensive accessor assertions preceding it passed.
+- [x] Confirm SetColor updates the current paint color for subsequent drawing and does not paint the surface immediately.
+- [x] Correct the regression to assert State.FillColor rather than an untouched surface pixel.
+- [ ] Rerun the focused save/restore and DeviceN snapshot regression group locally.
+- **Status:** TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
