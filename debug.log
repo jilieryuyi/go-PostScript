@@ -6,17 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   40e978820..c15d09a0f  main       -> origin/main
-Updating 40e978820..c15d09a0f
+   a2e8c7d0a..b807c5e48  main       -> origin/main
+Updating a2e8c7d0a..b807c5e48
 Fast-forward
- DEVELOPMENT_INCREMENT_5696.md | 17 ++++++++++++
- graphics/devicen_test.go      | 63 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 80 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5696.md
+ DEVELOPMENT_INCREMENT_5697.md | 17 ++++++++++++++
+ graphics/devicen_test.go      | 53 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 70 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5697.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNDecodeMapsAndClampsTintValues$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.104s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.887s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNReusedTransformOutputDoesNotAliasPixels$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.049s
 
 ===== exit 0 =====
