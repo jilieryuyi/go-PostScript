@@ -35785,7 +35785,7 @@ Once the focused tests pass, add a VM execution driver that preserves one Interp
 - Added `ProgramStream.ExecuteAll(*vm.Interpreter)`. It binds the stream's stable source-backed CurrentFile to the interpreter context, then alternates `NextProgram` and `Interpreter.Execute` for each top-level object. The same interpreter is retained across calls, preserving operand/dictionary state. The previous CurrentFile binding is restored on return.
 - Added Document tests for dictionary/operand state across separate top-level objects, VM currentfile binding, and nil stream handling.
 - This is a top-level stream driver only. Procedure bodies are still eagerly parsed; currentfile from inside procedure payloads, streaming ASCII85Decode/FlateDecode, and image DataSource integration remain open. No real EPS inline-image conversion is claimed.
-- **Validation pending:** `go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)$' -count=1 -timeout=60s`.
+- **Validation pending:** `go test ./document -run '^TestProgramStreamExecuteAll|^TestNilProgramStreamExecuteAll' -count=1 -timeout=60s`.
 
 ## Next gate
 
