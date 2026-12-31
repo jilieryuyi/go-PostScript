@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5800 verification and Increment 5801 kickoff
+
+- Read the latest root `debug.log`. The focused test command exited 0. Sampling/index helpers and all five SVG validation helper subtests passed.
+- The full corpus check verified 7,823 same-directory EPS/SVG pairs across 11 directories: 7,816 valid references and seven explicitly tracked incomplete legacy placeholders.
+- All 44 deterministic EPS/PDF geometry samples passed across 11 directories. The `render` package focused run ended with `PASS` (14.227s).
+- Closed Increment 5800 as locally verified; the earlier pending status is superseded by this run.
+- Started Increment 5801 with `render/svg_viewport_test.go`: assert exact fractional viewport dimensions for a negative-origin page and reject degenerate/non-finite page geometry. The regression test has been committed but awaits its focused local run.
+- **Focused command:** `go test ./render -run '^TestSVGPageViewport' -count=1`.
+
 ## 2026-12-31 — Increment 5800: normalize line endings in known SVG placeholders
 
 - Read the newest root `debug.log` from the Increment 5799 revision. The helper/index tests passed and all 44 deterministic EPS/PDF geometry samples passed. The complete SVG corpus check failed because the Windows working tree exposed CRLF for the 38-byte XML-declaration-only placeholder, while the allowlist stored its canonical LF form.
