@@ -783,6 +783,47 @@ func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.
 }
 
 
+func TestDrawImageDataPartialDeviceNFiveColorant12BitBeforeFirstRowEOF(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	// A five-component 12-bit row needs eight bytes including row padding.
+	// One byte is insufficient to decode even its first pixel.
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 12, Identity(), []byte{0xff}, 5, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image ending before its first complete row: %v", err)
+	}
+	if transformCalls != 0 {
+		t.Fatalf("TintTransform calls = %d; want 0 without a complete row", transformCalls)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("pixel for incomplete first row = %+v; want transparent", got)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want one transparent image operation", len(operations))
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 0); got != (color.RGBA{}) {
+		t.Fatalf("image snapshot pixel = %+v; want transparent", got)
+	}
+}
+
 func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.T) {
 	surface, err := raster.NewSurface(1, 3)
 	if err != nil {
