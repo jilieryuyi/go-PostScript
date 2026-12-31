@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   97e76f2a9..b3365eec6  main       -> origin/main
-Updating 97e76f2a9..b3365eec6
+   74290030d..5f92c08f1  main       -> origin/main
+Updating 74290030d..5f92c08f1
 Fast-forward
- DEVELOPMENT_INCREMENT_5718.md | 19 +++++++++++++++++++
- graphics/devicen_test.go      | 44 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 63 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5718.md
+ DEVELOPMENT_INCREMENT_5719.md | 19 +++++++++++++
+ graphics/devicen_test.go      | 62 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 81 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5719.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNRejectsExcessDataAtomically$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.122s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNSnapshotsDescriptorBeforeTintTransform$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.209s
 
 ===== exit 0 =====
