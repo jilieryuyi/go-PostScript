@@ -15,6 +15,18 @@
 - **Status:** CODE COMMITTED; LOCAL VALIDATION PENDING.
 - **Next focused command:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy|TestDrawDeviceNImageBitsInvalidInputIsAtomic)$' -count=1 -timeout=120s`.
 
+## 2026-12-31 — Increment 5750: partial DeviceN excess-data atomicity — VALIDATION PENDING
+
+- Added a focused regression that supplies one extra byte to a one-pixel partial DeviceN ImageType 1 operation.
+- Expected behavior: `ErrInvalidImageData`, zero TintTransform calls, unchanged destination, and no ImageOperation snapshot.
+- **Next focused command:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5749 verified: complete DeviceN buffer length validation
+
+- Latest root `debug.log` confirms the checkout includes the strict packed-channel length check and the three focused graphics tests passed (`graphics 0.059s`, exit 0).
+- Complete DeviceN ImageBits inputs now reject both short and excess 8-bit/12-bit buffers before callbacks or destination changes.
+- **Status:** VERIFIED BY LOCAL TEST.
+
 ## 2026-12-31 — Increment 5748: custom Decode on padded multi-pixel DeviceN rows
 
 - Add a direct graphics ImageBits regression combining three-pixel-wide, two-row five-colorant 12-bit samples, independent 23-byte scanline strides, and a non-default Decode interval (0.25–0.75) for the fifth tint component.
