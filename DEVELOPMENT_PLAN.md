@@ -35673,9 +35673,9 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Review latest root `debug.log`: the full `go test ./... -timeout=300s` run fails in parser, render, and vm; Graphics passes. Render times out at 304.333s in the outline PNG corpus, with the active stack in affine stroke rasterization and clip containment.
 - [x] Change `drawSegmentAffine` to perform inverse-mapped stroke coverage checks before calling the clip predicate. Only candidate pixels that actually hit the stroke now pay for exact clipping.
 - [x] Commit the implementation and record the findings in `DEVELOPMENT_INCREMENT_5819.md`.
-- [ ] Run the focused Graphics regressions:
+- [x] Run the focused Graphics regressions:
   `go test ./graphics -run '^(TestRasterAffineStrokeMatchesInverseMappedCoverage|TestAffineSubpixelStrokePreservesSquareCapLength|TestRasterAffineStrokeJoinsRespectDeviceSpaceClip|TestClipContainsPathsBoundsPreserveExactWindingResults)$' -count=1`
 - [ ] Re-run the isolated outline PNG corpus to measure the performance effect:
   `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIconPNGReferences$' -count=1 -v -timeout=600s`
 - [ ] Resume the independent `brand-parsinta.eps` currentfile/ASCII85 runtime-stream implementation.
-- **Status:** implementation committed; focused correctness and corpus performance validation pending. No test pass or speedup is claimed.
+- **Status:** implementation committed; focused Graphics regressions passed in 2.997s. Isolated corpus performance validation remains pending; no speedup is claimed.
