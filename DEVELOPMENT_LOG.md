@@ -7,6 +7,12 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5752: do not paint incomplete partial-image rows
+
+- Root cause found while reviewing the new 12-bit truncated-row regression: decoding stopped at complete rows, but the subsequent paint loop still traversed the full declared image rectangle. Its zero-alpha snapshot tail could overwrite pre-existing destination pixels.
+- Updated the paint loop to skip destination samples mapped into the incomplete image-space row tail. The operation snapshot remains full-size, preserving declared dimensions and transparent storage for missing rows.
+- **Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5751 validation review
 
 - The latest root `debug.log` fast-forwarded to `bb2f76e` and reports `graphics 3.248s`, exit 0.
