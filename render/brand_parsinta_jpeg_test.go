@@ -102,6 +102,16 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEGHonorsOutputBudget(t *testing.T)
 	if output.Len() > 1 {
 		t.Fatalf("RenderJPEG wrote %d bytes before enforcing 1-byte output limit", output.Len())
 	}
+
+	var readerOutput bytes.Buffer
+	_, err = RenderJPEGReader(bytes.NewReader(source), &readerOutput, 90, color.White,
+		Options{MaxInputBytes: int64(len(source)), MaxOutputBytes: 1})
+	if !errors.Is(err, ErrOutputTooLarge) {
+		t.Fatalf("RenderJPEGReader error = %v; want ErrOutputTooLarge", err)
+	}
+	if readerOutput.Len() > 1 {
+		t.Fatalf("RenderJPEGReader wrote %d bytes before enforcing 1-byte output limit", readerOutput.Len())
+	}
 }
 
 
@@ -180,6 +190,16 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 			}
 			if limited.Len() != 0 {
 				t.Fatalf("reader wrote %d output bytes before rejecting oversized input", limited.Len())
+			}
+
+			var outputLimited bytes.Buffer
+			_, err = test.renderReader(bytes.NewReader(source), &outputLimited,
+				Options{MaxInputBytes: int64(len(source)), MaxOutputBytes: 1})
+			if !errors.Is(err, ErrOutputTooLarge) {
+				t.Fatalf("reader with 1-byte output budget error = %v; want ErrOutputTooLarge", err)
+			}
+			if outputLimited.Len() > 1 {
+				t.Fatalf("reader wrote %d bytes before enforcing 1-byte output budget", outputLimited.Len())
 			}
 		})
 	}

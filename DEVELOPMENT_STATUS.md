@@ -40262,3 +40262,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Added a public RenderPNGReader regression with invalid DPI; it requires zero source reads and an unchanged output writer.
 - The inspected root debug.log does not contain either the PDF argument-preflight regression or the new shared Reader options regression; both remain unverified locally.
 - Focused validation pending: go test ./render -run '^(TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s.
+
+### Increment 5856 — enforce output budgets on real EPS Reader backends
+
+- Added real brand-parsinta.eps Reader output-budget checks for JPEG, PNG, SVG, and PDF.
+- Each backend must return ErrOutputTooLarge with MaxOutputBytes=1 and must not write beyond the configured byte budget.
+- Existing exact-output parity and MaxInputBytes rejection checks remain in place.
+- The latest debug.log selected only the two Reader argument-preflight tests; this real-file backend coverage remains pending.
+- Focused validation pending: go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s.

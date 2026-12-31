@@ -23736,3 +23736,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a public PNG Reader regression proving invalid DPI causes zero source reads and does not modify an existing output buffer.
 - Inspected root debug.log: the JPEG-focused tests and real Reader/PDF page-selection parity group pass, but neither the PDF argument-preflight test nor the new shared-options regression was selected.
 - Validation pending: go test ./render -run '^(TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s.
+
+## 2027-01-01 — Increment 5856: enforce output budgets on real EPS Reader backends
+
+- Extended the real brand-parsinta.eps integration tests to verify Reader-based JPEG, PNG, SVG, and PDF conversion all honor MaxOutputBytes=1.
+- Each Reader backend must return ErrOutputTooLarge and keep bytes delivered to the caller at or below the configured one-byte limit.
+- Retained byte-identical Reader/byte-slice parity and the one-byte-short MaxInputBytes checks so the tests cover both sides of the bounded streaming contract.
+- Latest root debug.log passes the shared options and PDF selector preflight regressions, but does not select these real EPS output-budget assertions.
+- Validation pending: go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s.
