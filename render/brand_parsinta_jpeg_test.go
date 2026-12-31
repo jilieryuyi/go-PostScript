@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"errors"
 	"image/color"
 	"image/jpeg"
 	"image/png"
@@ -69,4 +70,23 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEG(t *testing.T) {
 		}
 	}
 	t.Fatalf("rendered JPEG contains only %d distinct pixel color(s); want visible non-uniform content", len(colors))
+}
+
+
+// TestRenderEPSBrandParsintaInlineASCII85JPEGHonorsOutputBudget verifies that
+// the JPEG backend enforces the encoded-output limit on a real EPS render.
+func TestRenderEPSBrandParsintaInlineASCII85JPEGHonorsOutputBudget(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.eps"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
+	}
+
+	var output bytes.Buffer
+	_, err = RenderJPEG(source, &output, 90, color.White, Options{MaxOutputBytes: 1})
+	if !errors.Is(err, ErrOutputTooLarge) {
+		t.Fatalf("RenderJPEG error = %v; want ErrOutputTooLarge", err)
+	}
+	if output.Len() > 1 {
+		t.Fatalf("RenderJPEG wrote %d bytes before enforcing 1-byte output limit", output.Len())
+	}
 }
