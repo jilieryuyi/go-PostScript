@@ -96,3 +96,14 @@ The corrected test is pending local execution:
 ```sh
 go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s
 ```
+
+
+## Increment 5702 — snapshot expectation follow-up
+
+A subsequent local run found one remaining stale expectation in the image-operation source snapshot: the second source pixel is blue, not green. Corrected that assertion to match the actual three-channel source bytes. The destination pixel expectations from the previous correction remain unchanged.
+
+Validation is pending:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s
+```
