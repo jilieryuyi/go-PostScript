@@ -36084,16 +36084,14 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Centralize complete Options validation in readDocument, before the first call to io.Reader.Read. This makes the same preflight apply to surface, page, PNG, JPEG, SVG, PDF, and page-selection Reader entry points instead of validating most options only after buffering the source.
 - Preserve the bounded chunk-reading loop and its repeated context checks so cancellation during an in-flight read remains observable.
 - Add a public PNG Reader regression asserting invalid DPI consumes zero input bytes and leaves pre-existing writer contents unchanged.
-- The latest root debug.log contains passing JPEG reader parity/output-budget tests and a separate reader parity/PDF selection group; it does not select the PDF argument-preflight regression from Increment 5854 or this new cross-API options regression.
-- Validation pending: go test ./render -run '^(TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s.
+- **Locally verified:** the focused Reader argument/options/PDF selector preflight command passed; root debug.log records package success in 2.080s (exit 0).
 
 # Increment 5856 — enforce output budgets on real EPS Reader backends
 
 - Extend the real brand-parsinta.eps Reader parity tests to exercise MaxOutputBytes=1 for JPEG, PNG, SVG, and PDF.
 - Require ErrOutputTooLarge from each Reader backend and assert no more than the configured one-byte budget reaches the caller's writer.
 - Keep the existing byte-identical Reader-versus-byte-slice checks and strict MaxInputBytes checks; this increment adds the missing output-budget coverage on the streaming entry points.
-- The latest debug.log validates only the shared Reader options and PDF selector preflight regressions. Real EPS vector parity, PDF page-selection parity, and JPEG output-budget cases were not selected in that run.
-- Validation pending: go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s.
+- **Locally verified:** the focused real EPS JPEG/vector/PDF-selection Reader test command passed; root debug.log records package success in 0.886s (exit 0), covering Reader parity, input/output limits, and writer-prefix preservation.
 
 
 # Increment 5857 — preflight Reader output arguments before consuming input
