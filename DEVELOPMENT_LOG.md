@@ -23783,3 +23783,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added direct tests for negative and greater-than-requested byte counts from underlying writers.
 - Verify the generic output-budget writer charges no invalid bytes. Verify the SVG byte and string budget writers preserve their first invalid-count error, reject subsequent writes without calling the underlying writer again, and leave the byte counter unchanged.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWritersRejectInvalidCounts$' -count=1 -timeout=60s`.
+
+
+## 2027-01-01 — Increment 5863: account full writes with an underlying error
+
+- Added regression coverage for underlying writers that accept every requested byte and also return a non-nil error.
+- Verify generic and SVG budget counters include all accepted bytes, the original error is propagated, and SVG byte/string paths retain the error without retrying the underlying writer.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWritersAccountForFullWritesWithErrors$' -count=1 -timeout=60s`.
