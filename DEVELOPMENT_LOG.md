@@ -1,11 +1,17 @@
-## 2026-12-31 — Increment 5809: expand icon conversion verification to outline corpus
+## 2026-12-31 — Increment 5810: track empty outline SVG legacy references
 
-- Read root `debug.log`: Increment 5808's focused SVG page transform/viewport tests passed against the changed source and regression tests (`render 2.890s`, exit code 0).
-- The repository outline-icon directory contains 5,750 same-name EPS/PNG/SVG/PDF files.
-- Added two full-corpus test groups: EPS-to-PNG rendering compared with PNG references (dimensions and foreground IoU), and EPS-to-SVG generation checked for page geometry and non-empty vector paths against SVG references.
-- New tests fail on a missing same-name PNG or SVG instead of silently skipping an incomplete pair.
-- **Validation pending:** the new outline corpus test groups have not been run locally.
-- **Next:** `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+- Root `debug.log` contains only the previous `TestSVGPage(Transform|Viewport)` command, which passed in 2.518s; it does not execute the newly added outline corpus tests.
+- Repository tree inventory confirms five zero-byte outline SVG reference files (`file-diff`, `math-greater`, `message-2-code`, `photo-sensor-3`, `refresh-off`).
+- Added these exact paths to the SVG reference placeholder allowlist. The tests continue rendering their corresponding EPS sources and validating generated SVG geometry and paths; a zero-byte file at any unlisted path remains a failure.
+- The full outline PNG/SVG corpus remains unverified until the focused command runs on this revision.
+- Next: `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+
+## 2026-12-31 — Increment 5809: add outline-icon real conversion checks
+
+- Added two outline-corpus test groups for 5,750 EPS/PNG and EPS/SVG same-name pairs.
+- PNG tests render EPS and compare dimensions plus foreground IoU; SVG tests render EPS and validate page geometry and non-empty generated vector paths.
+- Five empty SVG reference files were discovered and are explicitly allowlisted in Increment 5810.
+- The outline corpus groups have not yet passed a local run.
 
 ## 2026-12-31 — Increment 5808: guard SVG page-geometry extent overflow
 
