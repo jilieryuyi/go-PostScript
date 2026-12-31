@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5738 implemented; validation pending
+
+- Added complete packed DeviceN interpolation coverage for RGB, Gray, and CMYK alternate spaces.
+- The regression enlarges a two-pixel source and checks the converted RGB output, one TintTransform call per source pixel, and the recorded RGB image snapshot/interpolation metadata.
+- No production code change; validation is pending.
+- **Next:** `go test ./graphics -run '^TestDrawDeviceNImageBitsInterpolatesConvertedAlternatePixels$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increments 5736 and 5737 verified
 
 - Latest root `debug.log` confirms the focused four-test command passed: `ok github.com/jilieryuyi/go-PostScript/graphics 3.353s` (exit 0).
