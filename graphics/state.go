@@ -3137,9 +3137,6 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 	for y := top; y <= bottom; y++ {
 		for x := left; x <= right; x++ {
 			device := Point{X: float64(x) + 0.5, Y: float64(y) + 0.5}
-			if !s.clipContains(device.X, device.Y) {
-				continue
-			}
 			p := inverse.Transform(device)
 			if !finite(p.X, p.Y) {
 				continue
@@ -3153,9 +3150,13 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 					if math.Abs(ox) > capRadius || math.Abs(oy) > capRadius {
 						continue
 					}
-					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+					if s.clipContains(device.X, device.Y) {
+						s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+					}
 				} else if ox*ox+oy*oy <= capRadius*capRadius {
-					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+					if s.clipContains(device.X, device.Y) {
+						s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+					}
 				}
 				continue
 			}
@@ -3177,7 +3178,8 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 					continue
 				}
 				normalDistance := ((p.X-a.X)*dy - (p.Y-a.Y)*dx) / math.Sqrt(lengthSquared)
-				if normalDistance*normalDistance <= coverageRadius*coverageRadius {
+				if normalDistance*normalDistance <= coverageRadius*coverageRadius &&
+					s.clipContains(device.X, device.Y) {
 					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
 				}
 				continue
@@ -3196,7 +3198,9 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 						(tangent/capRadius)*(tangent/capRadius)+(normal/coverageRadius)*(normal/coverageRadius) > 1 {
 						continue
 					}
-					s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+					if s.clipContains(device.X, device.Y) {
+						s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
+					}
 					continue
 				}
 			}
@@ -3209,7 +3213,8 @@ func (s *State) drawSegmentAffine(bounds image.Rectangle, deviceA, deviceB Point
 			ox, oy := p.X-nx, p.Y-ny
 			// Inverse-mapping a device pixel center can move an exact
 			// user-space stroke boundary a few ULPs outside its radius.
-			if withinSquaredRadius(ox, oy, coverageRadius) {
+			if withinSquaredRadius(ox, oy, coverageRadius) &&
+				s.clipContains(device.X, device.Y) {
 				s.surface.RGBA().SetRGBA(x, y, s.strokeColor)
 			}
 		}
