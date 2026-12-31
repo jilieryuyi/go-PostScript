@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5794: validate SVG output across the real EPS corpus
+
+- The latest root `debug.log` confirms the focused test now passes: deterministic selection/index tests and all 44 same-name EPS/PDF samples across 11 directories completed successfully. PNG round-trip/pixel equality, JPEG round-trip/error bounds, raster visibility, and PDF structure/MediaBox checks all passed.
+- Extended the existing corpus test to call the public `RenderSVG` API for every sampled EPS source. Parse the generated document as XML, require the SVG namespace/root, positive width and height, a four-value positive viewBox matching the viewport, and at least one drawable path/text/image/shape element.
+- This validates actual vector document structure and drawable content, rather than merely checking an SVG prefix or non-empty byte stream.
+- **Validation pending:** run the focused render corpus test to exercise the new SVG assertions. The preceding passing log predates this change and does not validate the new assertions.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5793: fix PNG corpus test import
 
 - Inspected the latest root `debug.log`. After the JPEG import correction from Increment 5792, the focused test still failed during package setup because the existing PNG test import used the invalid standard-library path `encoding/png`.
