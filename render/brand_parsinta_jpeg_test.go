@@ -271,6 +271,24 @@ func TestRenderEPSBrandParsintaPDFPageSelectionReaderParity(t *testing.T) {
 	if !bytes.HasPrefix(outputLimited.Bytes(), []byte("prefix")) {
 		t.Fatalf("reader changed existing writer contents: %q", outputLimited.Bytes())
 	}
+
+	// A budget exactly equal to the encoded PDF size must succeed even when
+	// the destination already contains caller-owned bytes.
+	var exactBudget bytes.Buffer
+	exactBudget.WriteString("prefix")
+	exactPrefixLen := exactBudget.Len()
+	_, err = RenderPDFPageSelectionReader(bytes.NewReader(source), &exactBudget,
+		Options{MaxInputBytes: int64(len(source)), MaxOutputBytes: int64(expected.Len())}, "1")
+	if err != nil {
+		t.Fatalf("reader with exact PDF output budget: %v", err)
+	}
+	if !bytes.HasPrefix(exactBudget.Bytes(), []byte("prefix")) {
+		t.Fatalf("reader changed existing writer contents at exact budget: %q", exactBudget.Bytes())
+	}
+	if !bytes.Equal(exactBudget.Bytes()[exactPrefixLen:], expected.Bytes()) {
+		t.Fatalf("reader output at exact budget differs from byte-slice PDF: got %d bytes; want %d",
+			exactBudget.Len()-exactPrefixLen, expected.Len())
+	}
 }
 
 // TestRenderEPSBrandParsintaInlineASCII85ImageMatchesPNGReference compares the
