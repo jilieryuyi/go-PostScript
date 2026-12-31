@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5673 added; validation pending
+
+- The latest root `debug.log` confirms Increment 5665's reversed and equal-endpoint Decode regression passed (`ok github.com/jilieryuyi/go-PostScript/graphics 3.029s`, exit 0).
+- Added exact-pixel identity and reversed Decode coverage at 1-, 2-, 4-, 8-, and 12-bit packed sample depths.
+- Expected values use integer-rational sample-to-byte quantization, including endpoints and representative interior samples.
+- No production code change was made; this increment isolates quantization behavior before considering numerical changes.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5665 added; validation pending
 
 - Code review confirms shared Decode validation rejects NaN and either infinity before painting in ordinary-image and DeviceN paths.
