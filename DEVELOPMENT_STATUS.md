@@ -40277,7 +40277,15 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Updated `RenderPNGReader`, `RenderJPEGReader`, `RenderSVGReader`, and `RenderPDFReader` to reject nil writers before reading input.
 - Updated `RenderJPEGReader` and `RenderJPEGPagesReader` to reject quality outside 1–100 before reading input.
 - Added `TestReaderOutputArgumentsValidatedBeforeReading` to the existing Reader test file. It covers all new preflight cases and asserts the source is not consumed.
-- **Local validation pending:** the focused Reader preflight test command is recorded in `DEVELOPMENT_PLAN.md`; no Go tests were executable through the GitHub editing connection. No CI status was inspected.
+- **Locally verified:** `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)
+
+
+### Increment 5858 — preserve existing Reader writer contents under output limits
+
+- Extended the real EPS JPEG, PNG, SVG, and PDF Reader output-budget checks to start with a non-empty destination writer.
+- The tests now require the existing prefix to survive and constrain newly appended bytes to the configured one-byte budget.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
+ -count=1 -timeout=60s` (`debug.log`: package passed in 2.262s, exit 0). No CI status was inspected.
 
 
 ### Increment 5858 — preserve existing Reader writer contents under output limits
