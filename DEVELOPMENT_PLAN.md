@@ -1,3 +1,9 @@
+## Increment 5856 — preflight PDF Reader render options
+
+- Latest root `debug.log` confirms the real EPS JPEG/output-budget tests pass (`render 2.306s`) and Reader parity/PDF page-selection tests pass (`render 0.724s`). The log does not run the new argument-validation unit test.
+- `RenderPDFPageSelectionReader` now validates general render options before consuming the input stream; regression coverage includes invalid DPI and verifies zero reads.
+- **Local validation pending:** `go test ./render -run '^TestPDFPageSelectionReaderValidatesArgumentsBeforeReading$' -count=1 -timeout=60s`.
+
 ## Increment 5855 — complete PDF page-selection Reader API coverage
 
 - Reviewed the latest root `debug.log`: the real `brand-parsinta.eps` Reader parity and PDF page-selection Reader tests pass (`render 0.707s`); the JPEG/output-budget pair also passes (`render 2.231s`).
