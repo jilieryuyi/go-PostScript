@@ -15,7 +15,7 @@ import (
 // Each 23-byte scanline contains 180 sample bits and four padding bits.
 func TestDeviceNImageProcedureSourcePreservesFiveColorant12BitRowsAcrossSingleByteChunks(t *testing.T) {
 	const width, height = 3, 2
-	const chunks = "<00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <0f> <ff> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <ff> <f0> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <ff> <f0>"
+	const chunks = "<00> <00> <00> <00> <00> <00> <ff> <f0> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <ff> <f0> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <0f> <ff> <00> <00> <00> <00> <00> <00> <00> <00>"
 	source := []byte(`[/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
  { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] setcolorspace
 /chunks [` + chunks + `] def
