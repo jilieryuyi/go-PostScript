@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"encoding/jpeg"
 	"encoding/png"
 	"fmt"
 	"math"
@@ -271,6 +272,54 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 							x, y, gotR, gotG, gotB, gotA, wantR, wantG, wantB, wantA)
 					}
 				}
+			}
+
+			// JPEG is lossy, so validate the decoded dimensions and compare its
+			// RGB samples against the raster after the encoder's white-background
+			// compositing step. A bounded mean error catches blank/corrupt output
+			// without assuming byte-for-byte or pixel-exact JPEG equivalence.
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+				t.Fatalf("encode EPS source as JPEG: %v", err)
+			}
+			encodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode rendered EPS JPEG: %v", err)
+			}
+			if encodedJPEG.Bounds().Empty() || encodedJPEG.Bounds().Size() != surface.Bounds().Size() {
+				t.Fatalf("encoded JPEG bounds = %v; raster surface bounds = %v", encodedJPEG.Bounds(), surface.Bounds())
+			}
+			var totalJPEGError uint64
+			var jpegChannelSamples uint64
+			for y := surface.Bounds().Min.Y; y < surface.Bounds().Max.Y; y++ {
+				for x := surface.Bounds().Min.X; x < surface.Bounds().Max.X; x++ {
+					sourcePixel := surface.RGBA().RGBAAt(x, y)
+					// RGBAAt returns premultiplied channels. Composite those
+					// channels over opaque white, matching RenderJPEG's default.
+					wantR := uint32(sourcePixel.R) + 255 - uint32(sourcePixel.A)
+					wantG := uint32(sourcePixel.G) + 255 - uint32(sourcePixel.A)
+					wantB := uint32(sourcePixel.B) + 255 - uint32(sourcePixel.A)
+					jpegX := encodedJPEG.Bounds().Min.X + x - surface.Bounds().Min.X
+					jpegY := encodedJPEG.Bounds().Min.Y + y - surface.Bounds().Min.Y
+					gotR, gotG, gotB, _ := encodedJPEG.At(jpegX, jpegY).RGBA()
+					for _, pair := range [][2]uint32{
+						{wantR, gotR >> 8},
+						{wantG, gotG >> 8},
+						{wantB, gotB >> 8},
+					} {
+						if pair[0] > pair[1] {
+							totalJPEGError += uint64(pair[0] - pair[1])
+						} else {
+							totalJPEGError += uint64(pair[1] - pair[0])
+						}
+						jpegChannelSamples++
+					}
+				}
+			}
+			const maxMeanJPEGChannelError = 18.0
+			meanJPEGChannelError := float64(totalJPEGError) / float64(jpegChannelSamples)
+			if meanJPEGChannelError > maxMeanJPEGChannelError {
+				t.Fatalf("JPEG mean RGB channel error = %.2f; want <= %.2f", meanJPEGChannelError, maxMeanJPEGChannelError)
 			}
 
 			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
