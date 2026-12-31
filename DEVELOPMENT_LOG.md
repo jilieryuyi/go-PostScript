@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
+
+The supplied root `debug.log` was inspected: it ran the older Increment 5665 reversed/equal Decode test successfully (`graphics 2.922s`, exit 0), but did not execute the quantization regression.
+
+Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to exercise the complete sample domain at each supported packed depth (1, 2, 4, 8, and 12 bits). Exact output pixels are checked for both Gray and DeviceN paths under identity and reversed Decode mappings.
+
+**Validation pending:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
 
 The latest supplied root `debug.log` was inspected. It reruns `TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray` successfully (`graphics 3.077s`, exit 0), but does not execute the new quantization matrix.
