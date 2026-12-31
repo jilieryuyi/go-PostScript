@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5663 verified
+
+The latest root `debug.log` contains the exact focused command `go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s`. It passed with `ok github.com/jilieryuyi/go-PostScript/graphics 2.946s` and exit 0.
+
+This verifies the regression for 2-bit Gray samples interpolated between finite opposite-sign endpoints `-math.MaxFloat64` and `+math.MaxFloat64`. The overflow-safe interpolation helper and its ordinary image Decode call site are now locally verified. The helper is also shared by DeviceN tint decoding.
+
+**Increment 5663: VERIFIED.** Next review will examine adjacent Decode quantization and DeviceN call-site coverage; no additional production change is assumed until a concrete gap is established.
+
+---
+
 ## 2026-12-31 — Increment 5663: stable image Decode interpolation
 
 The latest root `debug.log` was checked first. Increment 5662's cross-backend DeviceN Decode clipping regression passed again on checkout `d304ec94d` (`ok github.com/jilieryuyi/go-PostScript/render 0.099s`, exit 0).
