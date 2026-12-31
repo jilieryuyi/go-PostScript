@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5680: correct CMYK image ties in the scaled quantization domain
+
+The supplied root `debug.log` was read first. Increment 5679's post-conversion one-ULP adjustment still failed at the 0.1/0.9 Decode endpoints for 1-, 2-, 4-, and 12-bit samples, and at selected 8-bit samples (205, 210 in the forward mapping; 45, 50 in the reverse mapping). Each result was one channel value below the exact rational expectation.
+
+The remaining issue is the location and scale of the correction. The CMYK-to-RGB subtractive expression can leave the unscaled RGB result multiple representable steps below the exact mathematical value. Advancing that unscaled value once may still produce an `RGB*255` value below the half-integer. The image-only CMYK branch now computes the final RGB channel, scales it by 255, advances the scaled value one ULP toward positive infinity, and applies the same half-away rounding used by `SetRGB`. It stores the resulting opaque RGB color directly. The public DeviceN setter and normal CMYK conversion path remain unchanged.
+
+**Validation pending:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5679: correct CMYK image rounding after RGB conversion
 
 The latest supplied root `debug.log` was read first. The previous Increment 5678 correction did not fully solve reversed fractional Decode rounding: the focused test failed for 8-bit samples 155, 195, and 235, producing RGB values 149, 181, and 213 where exact integer-rational expectations are 150, 182, and 214.
