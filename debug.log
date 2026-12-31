@@ -6,17 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   74290030d..5f92c08f1  main       -> origin/main
-Updating 74290030d..5f92c08f1
+   e35561ffb..18de89752  main       -> origin/main
+Updating e35561ffb..18de89752
 Fast-forward
- DEVELOPMENT_INCREMENT_5719.md | 19 +++++++++++++
- graphics/devicen_test.go      | 62 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 81 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5719.md
+ DEVELOPMENT_INCREMENT_5720.md | 21 +++++++++++++++++++
+ DEVELOPMENT_INCREMENT_5721.md | 30 ++++++++++++++++++++++++++
+ graphics/devicen_test.go      | 49 +++++++++++++++++++++++++++++++++++++++++++
+ graphics/state.go             |  5 +++++
+ 4 files changed, 105 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5720.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5721.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNSnapshotsDescriptorBeforeTintTransform$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.209s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawImageDataPartialDeviceNSnapshotsInputSlicesBeforeTintTransform|TestDrawImageDataPartialDeviceNSnapshotsDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.496s
 
 ===== exit 0 =====
