@@ -1,8 +1,7 @@
-# Increment 5837 — mix file and procedure planar image sources
+# Increment 5837 — mixed planar source fixture correction
 
-- Reviewed the latest root `debug.log`: Increment 5836's five focused ImageType 1 regressions pass (`vm 0.052s`, exit 0). The preceding file-backed plane regression also passes (`vm 1.369s`, exit 0).
-- Added `TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes`, an interpreter-level DeviceRGB ImageType 1 test combining a live `currentfile` source, a procedure returning the green plane, and a string blue plane.
-- The test asserts the exact rendered RGB pixel, an empty operand stack after execution, continued ownership/readability of the caller's currentfile, and preservation of the PostScript tail after the file-backed plane.
-- This specifically exercises the asynchronous procedure continuation after a file plane has already been consumed, rather than only testing three independent file planes.
-- **Local validation pending:** `go test ./vm -run '^(TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes|TestImageDictionaryMultipleDataSourcesReadsFileBackedPlanes|TestImageDictionaryMultipleDataSourcesDrainsFilteredFilePlanes|TestImageDictionaryReadsBoundedFileDataSourceAndFinishesFilter|TestReadImageFileSourcePreservesUnfilteredCurrentFileTail|TestReadImageFileSourceRejectsInvalidBounds)$' -count=1 -timeout=60s`.
-- GitHub editing operations cannot execute Go tests; do not treat Increment 5837 as locally verified until the focused command passes.
+- Read the latest root `debug.log`. The first Increment 5837 run failed because the test used `currentfile` inside a whole-program `parser.ParseSource` fixture. That parser eagerly consumes the in-memory source; it does not provide the streamed source cursor needed for a valid runtime `currentfile` operand. The failure is in the test setup, not evidence of a production File-plane decoding failure.
+- Corrected the VM-level test to inject a real caller-owned `object.File` into the interpreter's user dictionary as `fileSource`, then combine `[fileSource { <40> } <50>]` as File / Procedure / String RGB planes.
+- The regression asserts the exact RGB pixel, empty operand stack, that the caller-owned file remains open, and that the bytes following the one-byte plane remain readable as `/tail`.
+- **Local validation pending after fixture correction:** `go test ./vm -run '^(TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes|TestImageDictionaryMultipleDataSourcesReadsFileBackedPlanes|TestImageDictionaryMultipleDataSourcesDrainsFilteredFilePlanes|TestImageDictionaryReadsBoundedFileDataSourceAndFinishesFilter|TestReadImageFileSourcePreservesUnfilteredCurrentFileTail|TestReadImageFileSourceRejectsInvalidBounds)$' -count=1 -timeout=60s`.
+- The previous failing command must not be treated as passing; rerun the corrected focused command and inspect the next root `debug*.log`.
