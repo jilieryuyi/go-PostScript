@@ -27,3 +27,15 @@ go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolatesConvertedAl
 ```
 
 The latest supplied `debug.log` confirms Increment 5697's output-buffer reuse test passed (`graphics 0.049s`, exit 0). Increment 5698 validation is pending.
+
+## Increment 5699 — Two-dimensional DeviceN interpolation
+
+Added `TestDrawImageDataPartialDeviceNBilinearAlternateInterpolation`. A 2×2 DeviceN source with four distinct RGB alternate colors is scaled to 4×4. The test checks a two-dimensional interior bilinear blend, confirms the tint transform runs once per source pixel, and verifies that the operation snapshot retains all four converted source colors.
+
+Validation command:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNBilinearAlternateInterpolation$' -count=1 -timeout=60s
+```
+
+The latest supplied `debug.log` confirms the Increment 5697 output-buffer reuse test passed, but does not contain execution of the Increment 5698 interpolation test. Both Increment 5698 and Increment 5699 validation remain pending.
