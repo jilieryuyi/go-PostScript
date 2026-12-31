@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5795: pair real EPS samples with same-name SVG references
+
+- The latest root `debug.log` confirms Increment 5794's focused render test passes: 44 deterministic EPS/PDF samples across 11 directories, with the PNG/JPEG/raster/PDF checks completing successfully. The test source at that checkout also exercises generated SVG XML, viewport, and drawable assertions.
+- A recursive Git tree inventory found 7,823 EPS files and 7,898 SVG files under `eps/`; every EPS path in that inventory has a same-stem SVG reference in its directory. This makes the existing real corpus suitable for a second, independent SVG-reference validation path.
+- Extended the existing bounded EPS/PDF corpus pairing to discover optional same-stem SVG references case-insensitively. For each selected fixture with an SVG reference, the test reads and parses the reference as XML, requires an SVG-namespace root, and requires at least one drawable element. Reference viewBox dimensions are deliberately not equated with EPS page bounds because source SVGs may use translated or tightly cropped canvases.
+- Added focused indexing tests for case-insensitive matching, duplicate-stem rejection, and ignoring non-SVG files. The existing deterministic 44-sample limit and PDF pairing remain unchanged.
+- **Validation pending:** the new SVG-reference indexing and XML checks have not yet been run locally. Do not infer a pass from the previous debug log.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestIndexEPSSVGReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5794: validate SVG output across the real EPS corpus
 
 - The latest root `debug.log` confirms the focused test now passes: deterministic selection/index tests and all 44 same-name EPS/PDF samples across 11 directories completed successfully. PNG round-trip/pixel equality, JPEG round-trip/error bounds, raster visibility, and PDF structure/MediaBox checks all passed.
