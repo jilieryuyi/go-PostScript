@@ -17,6 +17,17 @@ The first local run failed for both fixtures because the test incorrectly requir
 
 The test was corrected: reference PDF MediaBox is now checked only for valid positive dimensions; only the newly rendered PDF is compared with the EPS bounds. This retains the reference PDF as a real, inspected fixture without making a false page-size equivalence claim.
 
+**Verified after correction.** The root `debug.log` checked out `714ffb8` and ran `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry
+
+```sh
+go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s
+```
+
+This remains page-geometry/basic-structure coverage, not full PDF visual equivalence.
+ -count=1 -v -timeout=120s`. Both `accessible` and `aerial-lift` passed; package result `ok github.com/jilieryuyi/go-PostScript/render 2.257s` (exit 0). The initial A4-page assumption failure and the corrected behavior are retained above.
+
+The PDF test is page-geometry/basic-structure coverage only, not full PDF visual equivalence.
+
 **Validation pending after correction.** Run:
 
 ```sh
