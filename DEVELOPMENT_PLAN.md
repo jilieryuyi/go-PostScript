@@ -1,3 +1,12 @@
+## EPS corpus and same-name reference files (required testing practice)
+
+- Treat repository-root `/eps/` as a first-class real-world regression corpus. Discover and use its `.es` and `.eps` files as actual PostScript/EPS inputs for rendering and format-conversion tests; do not rely exclusively on hand-written miniature fixtures.
+- For each source, look for files with the same relative path/stem and supported reference extensions `.png`, `.svg`, and `.pdf`. Use every reference that actually exists for that source as a comparison oracle. Pair by relative path and filename stem (case-insensitively where the filesystem requires it); do not assume every source has every reference format.
+- Compare outputs semantically and format-appropriately: raster dimensions and pixel/color behavior for PNG, rendered appearance or embedded raster/vector content for SVG, and parsed/rendered page content for PDF. Account for expected format differences such as JPEG loss, SVG/PDF vectorization, metadata, compression, and nondeterministic serialization; do not require byte-for-byte equality unless the representation is intentionally deterministic.
+- Keep source inputs and checked-in reference files immutable during tests. Write generated outputs to temporary locations, report missing pairs explicitly, and distinguish a missing reference from a conversion failure.
+- When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
+- See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
+
 ## 2026-12-31 — Increment 5748: custom Decode on padded multi-pixel DeviceN rows
 
 - Add a direct graphics ImageBits regression combining three-pixel-wide, two-row five-colorant 12-bit samples, independent 23-byte scanline strides, and a non-default Decode interval (0.25–0.75) for the fifth tint component.
