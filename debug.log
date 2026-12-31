@@ -1,20 +1,15 @@
 
 ===== git checkout . =====
-Updated 1 path from the index
+Updated 0 paths from the index
 
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   e5ffcce55..7318d10b7  main       -> origin/main
-Merge made by the 'ort' strategy.
- DEVELOPMENT_INCREMENT_5698.md | 11 +++++++++
- graphics/devicen_test.go      | 57 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 68 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.060s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.039s
 
 ===== exit 0 =====
