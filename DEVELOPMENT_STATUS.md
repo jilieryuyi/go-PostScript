@@ -39112,3 +39112,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added setter atomicity coverage for malformed descriptors, including unchanged paint state and no selected DeviceN descriptor.
 - **Validation pending:** focused setter/image regression group has not yet been run locally.
 - **Next:** go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s.
+
+### Increment 5669 — immutable image-local DeviceN descriptor snapshots
+
+- Root debug.log confirms Increment 5668's shared-validation regression group passed (graphics 0.051s, exit 0).
+- Complete and partial image entry points now clone DeviceN descriptor slices before validation and rendering, so caller-owned Colorants storage cannot be mutated by a TintTransform callback to change the active image descriptor midway through decoding.
+- Added a two-pixel regression for both entry points; the first pixel's callback mutates the original colorant slice, while the second pixel must still render against the captured valid descriptor.
+- **Validation pending:** focused snapshot and descriptor regressions have not yet been run locally.
+- **Next:** go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
