@@ -23505,3 +23505,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - These are primitives only. They are not yet registered as the PostScript `filter` operator or wrapped into an object.File; image DataSource and the `brand-parsinta.eps` real conversion remain unresolved.
 - **Validation pending:** `go test ./filters -count=1 -timeout=60s`.
 - **Status: STREAMING DECODER PRIMITIVES COMMITTED / LOCAL TESTING PENDING / VM FILTER OPERATOR NOT IMPLEMENTED.**
+
+
+## 2027-01-01 — Increment 5829: consume the PostScript ASCII85 terminator correctly
+
+- Inspected root `debug.log`: both new filter tests fail because Go's `encoding/ascii85` decoder does not consume PostScript's `~>` end marker. The combined run confirms Document tests pass but VM has separate image, DeviceN, and planar colorimage failures.
+- Added a bounded terminator reader that strips exactly `~>` before the Go decoder sees it. It consumes no bytes after the marker and passes malformed tilde sequences through for rejection.
+- Added a malformed-terminator regression. No VM or render behavior is claimed.
+- Local Go tests are unavailable in the repository-editing session; focused validation remains pending: `go test ./filters -count=1 -timeout=60s`.

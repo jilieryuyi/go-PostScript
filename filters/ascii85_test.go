@@ -30,6 +30,16 @@ func TestASCII85ReaderStopsAtTerminatorWithoutConsumingFollowingTokens(t *testin
 	}
 }
 
+func TestASCII85ReaderRejectsMalformedTerminator(t *testing.T) {
+	reader, err := NewASCII85Reader(bytes.NewBufferString("!!!!~x"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := io.ReadAll(reader); err == nil {
+		t.Fatal("ReadAll succeeded without a valid ASCII85 terminator")
+	}
+}
+
 func TestASCII85ReaderRejectsNilSource(t *testing.T) {
 	if _, err := NewASCII85Reader(nil); err == nil {
 		t.Fatal("NewASCII85Reader(nil) succeeded")

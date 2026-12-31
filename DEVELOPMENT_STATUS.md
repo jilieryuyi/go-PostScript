@@ -40003,3 +40003,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - VM filter operator, file wrapper ownership, DecodeParms, image DataSource, and end-to-end EPS conversion remain open.
 - Focused validation pending: `go test ./filters -count=1 -timeout=60s`.
 - **Status: FILTER PRIMITIVES IMPLEMENTED / LOCAL TESTING PENDING / VM INTEGRATION OPEN.**
+
+
+### Increment 5829 — consume the PostScript ASCII85 terminator correctly
+
+- Latest root `debug.log` reports two filter failures: Go's ASCII85 decoder treats PostScript `~>` as encoded data; the ASCII85→Flate chain fails for the same reason. Document passes; VM reports additional image, DeviceN, and planar colorimage failures.
+- Added a bounded adapter that strips exactly `~>` before Go's decoder and leaves following PostScript bytes unread; malformed tilde sequences remain errors.
+- Added a malformed-terminator regression.
+- **Validation pending:** `go test ./filters -count=1 -timeout=60s`. The GitHub editing environment cannot execute Go tests.
+- **Status: ASCII85 TERMINATOR HANDLING IMPLEMENTED / LOCAL VALIDATION PENDING / VM FILTER INTEGRATION OPEN.**

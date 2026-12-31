@@ -35804,3 +35804,13 @@ Validate the new driver and the outstanding VM currentfile/shared-cursor tests. 
 ## Next gate
 
 Validate filter primitives, then expose them through a VM filter operator returning a read-only file capability. Ensure filter Close does not close the caller-owned currentfile source. Follow with image DataSource integration and real EPS regression testing; keep strict lexer validation unchanged.
+
+
+## Increment 5829 — PostScript ASCII85 terminator handling
+
+- [x] Diagnose the two filter failures in root `debug.log`: the Go ASCII85 decoder rejects the PostScript `~>` end marker.
+- [x] Add a bounded adapter that strips the marker without consuming following PostScript bytes.
+- [x] Add malformed-terminator regression coverage.
+- [ ] Run `go test ./filters -count=1 -timeout=60s` locally.
+- [ ] Integrate the filter readers with VM `filter`, readable File ownership, and image DataSource.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING / END-TO-END EPS STREAM OPEN.**
