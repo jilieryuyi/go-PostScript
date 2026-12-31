@@ -7,6 +7,12 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5751 validation review
+
+- The latest root `debug.log` fast-forwarded to `bb2f76e` and reports `graphics 3.248s`, exit 0.
+- The executed regular expression did **not** include `TestDrawPartialDeviceNImage12BitTruncatedFinalRow`; therefore this result validates only the other three named tests and does not validate Increment 5751's new regression.
+- Keep Increment 5751 pending until the exact command recorded in `DEVELOPMENT_STATUS.md` is run and its output is available.
+
 ## 2026-12-31 — Increment 5751: partial 12-bit DeviceN row-boundary coverage
 
 - Added `TestDrawPartialDeviceNImage12BitTruncatedFinalRow` for a two-row, one-pixel, two-colorant 12-bit source containing one full three-byte row and one trailing byte.
