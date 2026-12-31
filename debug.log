@@ -6,39 +6,30 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   bc4da5d6b..28cad6039  main       -> origin/main
-Updating bc4da5d6b..28cad6039
+   89fdfa06c..7f7296bbf  main       -> origin/main
+Updating 89fdfa06c..7f7296bbf
 Fast-forward
- DEVELOPMENT_INCREMENT_5765.md | 21 +++++++++++++++
- DEVELOPMENT_INCREMENT_5766.md | 25 ++++++++++++++++++
- DEVELOPMENT_PLAN.md           | 16 ++++++++++++
- render/render_test.go         | 59 +++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 121 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5765.md
- create mode 100644 DEVELOPMENT_INCREMENT_5766.md
+ DEVELOPMENT_INCREMENT_5765.md    |  8 +---
+ DEVELOPMENT_INCREMENT_5766.md    |  2 +-
+ DEVELOPMENT_INCREMENT_5767.md    | 22 ++++++++++
+ render/eps_pdf_reference_test.go | 88 ++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 112 insertions(+), 8 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5767.md
+ create mode 100644 render/eps_pdf_reference_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSRepositoryCorpusAdCircleSVGGeometry|TestRenderEPSRepositoryCorpusFilledIconPNGReferences)$' -count=1 -v -timeout=120s =====
-=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences
-=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/accessible
-=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aerial-lift
---- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/accessible (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aerial-lift (0.02s)
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments
-=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift
---- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift (0.01s)
-PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.398s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s =====
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible
+    eps_pdf_reference_test.go:82: same-name reference PDF MediaBox = 595.0000 x 842.0000 pt; EPS bounds = 151.0000 x 151.0000 pt
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift
+    eps_pdf_reference_test.go:82: same-name reference PDF MediaBox = 595.0000 x 842.0000 pt; EPS bounds = 136.0000 x 144.0000 pt
+--- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.02s)
+    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
+    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.452s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
