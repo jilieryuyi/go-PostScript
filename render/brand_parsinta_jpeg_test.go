@@ -95,6 +95,13 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEGHonorsOutputBudget(t *testing.T)
 		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
 	}
 
+	// Establish the byte-slice output length so the exact-budget boundary is
+	// tested against the actual JPEG encoding of this real EPS fixture.
+	var expected bytes.Buffer
+	if _, err := RenderJPEG(source, &expected, 90, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG baseline: %v", err)
+	}
+
 	var output bytes.Buffer
 	_, err = RenderJPEG(source, &output, 90, color.White, Options{MaxOutputBytes: 1})
 	if !errors.Is(err, ErrOutputTooLarge) {
@@ -117,6 +124,32 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEGHonorsOutputBudget(t *testing.T)
 	}
 	if !bytes.HasPrefix(readerOutput.Bytes(), []byte("prefix")) {
 		t.Fatalf("RenderJPEGReader changed existing writer contents: %q", readerOutput.Bytes())
+	}
+
+	// The exact encoded length is a valid budget for both entry points.
+	var exactBytes bytes.Buffer
+	if _, err := RenderJPEG(source, &exactBytes, 90, color.White,
+		Options{MaxOutputBytes: int64(expected.Len())}); err != nil {
+		t.Fatalf("RenderJPEG with exact output budget: %v", err)
+	}
+	if !bytes.Equal(exactBytes.Bytes(), expected.Bytes()) {
+		t.Fatalf("RenderJPEG exact-budget output differs from baseline: got %d bytes; want %d",
+			exactBytes.Len(), expected.Len())
+	}
+
+	var exactReader bytes.Buffer
+	exactReader.WriteString("prefix")
+	exactPrefixLen := exactReader.Len()
+	if _, err := RenderJPEGReader(bytes.NewReader(source), &exactReader, 90, color.White,
+		Options{MaxInputBytes: int64(len(source)), MaxOutputBytes: int64(expected.Len())}); err != nil {
+		t.Fatalf("RenderJPEGReader with exact output budget: %v", err)
+	}
+	if !bytes.HasPrefix(exactReader.Bytes(), []byte("prefix")) {
+		t.Fatalf("RenderJPEGReader changed existing writer contents at exact budget: %q", exactReader.Bytes())
+	}
+	if !bytes.Equal(exactReader.Bytes()[exactPrefixLen:], expected.Bytes()) {
+		t.Fatalf("RenderJPEGReader exact-budget output differs from baseline: got %d bytes; want %d",
+			exactReader.Len()-exactPrefixLen, expected.Len())
 	}
 }
 
