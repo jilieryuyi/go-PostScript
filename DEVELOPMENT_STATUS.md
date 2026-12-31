@@ -39375,3 +39375,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Corrected the test to assert State.FillColor after SetColor, preserving the intended check that the restored DeviceN descriptor and TintTransform remain usable.
 - **Validation pending:** rerun the focused save/restore and snapshot regression group.
 - **Next:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
+
+
+### Increment 5741 — complete five-colorant 12-bit DeviceN backend parity
+
+- Added a complete string-backed EPS ImageType 1 integration fixture with five 12-bit colorants. Each one-pixel row contains 60 sample bits and is padded to an independent eight-byte boundary.
+- The regression verifies both converted rows in PNG and SVG's embedded PNG, confirms JPEG output dimensions and decodability, and checks the PDF DeviceRGB image samples. It complements the partial/procedure-backed odd-component EOF coverage and the complete graphics-layer row-padding test.
+- The latest root `debug.log` verifies only Increment 5740's graphics-layer test (`go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=120s`, exit 0); it does not run this new render integration regression.
+- **Validation pending:** run `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
