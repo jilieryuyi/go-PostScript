@@ -36110,3 +36110,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 
 - Add a focused unit regression for outputBudgetWriter: bytes already present in the caller's writer do not consume this render's output budget; a write exactly at the limit succeeds; the next write is rejected with ErrOutputTooLarge without modifying existing or accepted output.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWriterCountsOnlyCurrentRenderBytes$' -count=1 -timeout=60s`.
+
+
+# Increment 5860 — verify output-budget accounting after partial writes
+
+- Extend direct outputBudgetWriter coverage to writers that accept only a prefix of a requested chunk, both with and without an accompanying error.
+- Assert that accepted bytes are charged against the remaining budget even when the underlying writer returns a short write or an error, and that a subsequent write cannot exceed the remaining allowance.
+- Keep the production behavior unchanged; this increment hardens the observable contract around partial writes and error propagation.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWriter(CountsOnlyCurrentRenderBytes|AccountsForPartialWrites)$' -count=1 -timeout=60s`.
