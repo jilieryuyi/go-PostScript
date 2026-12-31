@@ -23475,3 +23475,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - No end-to-end driver currently loops over ProgramStream and executes each returned program. No ASCII85Decode/FlateDecode filter stream or file-backed image DataSource is implemented. Procedure objects are still parsed eagerly. The `brand-parsinta.eps` conversion remains unresolved.
 - **Validation pending:** `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s` and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
 - **Status: SHARED-CURSOR CURRENTFILE CAPABILITY IMPLEMENTED / LOCAL TESTING PENDING / EXECUTION DRIVER AND FILTER CHAIN OPEN.**
+
+
+## 2027-01-01 — Increment 5826: repair currentfile stream adapter import failure
+
+- Read the latest root `debug.log` at commit `051507661fa2370f042f9b90602c40ae72e80f88`. It pulled `main` through `870683e`, then failed compiling `document/stream.go`: package `object` was imported twice, producing a redeclaration and unused-import error. Exit code 1.
+- Removed the duplicate `object` import from the adapter. No runtime logic changed.
+- The failing Document build prevented the run from reaching VM tests; therefore Increment 5825's `currentfile` VM test and shared-cursor Document test remain unverified.
+- **Validation pending:** `go test ./document -run '^(TestProgramStream|TestNilProgramStream)' -count=1 -timeout=60s`, `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s`, and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
+- **Status: DUPLICATE IMPORT FIXED / LOCAL REVALIDATION PENDING / STREAM EXECUTION DRIVER OPEN.**
