@@ -424,6 +424,55 @@ func TestDrawPartialDeviceNImageRejectsExcessDataAtomically(t *testing.T) {
 	}
 }
 
+// Increment 5751 ensures a partial 12-bit DeviceN source paints only rows
+// whose independently byte-aligned packed samples are complete.
+func TestDrawPartialDeviceNImage12BitTruncatedFinalRow(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	untouched := color.RGBA{R: 17, G: 31, B: 53, A: 255}
+	surface.RGBA().SetRGBA(0, 1, untouched)
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			return []float64{tints[0], tints[1], 0}, nil
+		},
+	}
+
+	// Each one-pixel, two-component 12-bit row occupies three bytes.
+	// The fourth byte is an incomplete second row and must be ignored.
+	err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 2, 12, Identity(), []byte{0xff, 0xf0, 0x00, 0x80}, 2, nil, false, descriptor,
+	)
+	if err != nil {
+		t.Fatalf("partial 12-bit DeviceN draw error = %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2 for one complete row", calls)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
+		t.Errorf("complete-row pixel = %+v; want opaque red", got)
+	}
+	if got := surface.RGBA().RGBAAt(0, 1); got != untouched {
+		t.Errorf("truncated-row pixel = %+v; want unchanged %+v", got, untouched)
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want one partial operation", len(operations))
+	}
+	if operations[0].Width != 1 || operations[0].Height != 2 {
+		t.Errorf("image operation dimensions = %dx%d; want 1x2", operations[0].Width, operations[0].Height)
+	}
+}
+
 func TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically(t *testing.T) {
 	tests := []struct {
 		name   string
