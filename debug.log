@@ -6,28 +6,31 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6f42f2537..54f430ea0  main       -> origin/main
-Updating 6f42f2537..54f430ea0
+   0f0e2304e..74a612b8a  main       -> origin/main
+Updating 0f0e2304e..74a612b8a
 Fast-forward
- DEVELOPMENT_INCREMENT_5829.md | 23 +++++++++++++++++
- DEVELOPMENT_LOG.md            |  8 ++++++
- DEVELOPMENT_PLAN.md           | 10 ++++++++
- DEVELOPMENT_STATUS.md         |  9 +++++++
- filters/ascii85.go            | 58 ++++++++++++++++++++++++++++++++++++++++---
- filters/ascii85_test.go       | 10 ++++++++
- 6 files changed, 114 insertions(+), 4 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5829.md
+ DEVELOPMENT_INCREMENT_5830.md | 24 +++++++++++++
+ DEVELOPMENT_LOG.md            |  9 +++++
+ DEVELOPMENT_PLAN.md           | 10 ++++++
+ DEVELOPMENT_STATUS.md         |  9 +++++
+ vm/filter_operator_test.go    | 84 +++++++++++++++++++++++++++++++++++++++++++
+ vm/operator.go                | 40 +++++++++++++++++++++
+ 6 files changed, 176 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5830.md
+ create mode 100644 vm/filter_operator_test.go
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./filters -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/filters	2.405s
+ok  	github.com/jilieryuyi/go-PostScript/filters	(cached)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./filters ./document ./vm -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/filters	0.072s
-ok  	github.com/jilieryuyi/go-PostScript/document	0.171s
+ok  	github.com/jilieryuyi/go-PostScript/filters	0.041s
+ok  	github.com/jilieryuyi/go-PostScript/document	3.159s
+--- FAIL: TestFilterOperatorFlateDecodeChainsAfterASCII85 (0.00s)
+    filter_operator_test.go:61: source remainder "~>/tail", want /tail
 --- FAIL: TestImageOperatorSupportsProcedureDataSources (0.00s)
     --- FAIL: TestImageOperatorSupportsProcedureDataSources/execution_budget (0.00s)
         graphics_operator_test.go:1798: Execute() error = <nil>; want vm: execution budget exhausted
@@ -61,13 +64,13 @@ ok  	github.com/jilieryuyi/go-PostScript/document	0.171s
         graphics_operator_test.go:7404: execute incomplete sub-byte blue component plane = <nil>; want ErrRangeCheck
 --- FAIL: TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks (0.00s)
     graphics_operator_test.go:7466: execute incomplete multi-chunk sub-byte green plane = <nil>; want ErrRangeCheck
---- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor (0.01s)
+--- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor (0.00s)
     --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/reversed_colorants (0.00s)
         graphics_operator_test.go:9466: image with reversed colorants error = <nil>; want vm: rangecheck
     --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/different_tint_transform (0.00s)
         graphics_operator_test.go:9466: image with different tint transform error = <nil>; want vm: rangecheck
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	111.429s
+FAIL	github.com/jilieryuyi/go-PostScript/vm	109.980s
 FAIL
 
 ===== exit 1 =====
