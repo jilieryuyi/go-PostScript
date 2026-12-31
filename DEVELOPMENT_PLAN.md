@@ -1,10 +1,22 @@
+## 2026-12-31 — Increment 5680: DeviceN CMYK scaled-domain quantization
+
+- [x] Read the supplied root `debug.log`: Increment 5679 still misses exact half-steps at Decode endpoints and selected 8-bit samples because a one-ULP adjustment before RGB scaling is insufficient.
+- [x] Trace the failure to the CMYK subtractive conversion: cancellation can leave the RGB value two or more representable steps below its mathematical result, so advancing the unscaled channel once does not reach the half-step.
+- [x] Move the correction into the actual 8-bit quantization domain: advance `RGB*255` one representable step before half-away rounding, then store the resulting opaque RGB pixel directly.
+- [x] Keep the special quantizer private to DeviceN image decoding; public DeviceN/CMYK color setters retain their normal behavior.
+- [ ] Run the exhaustive fractional CMYK Decode regression locally.
+- **Status:** FIX COMMITTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5679: CMYK image quantization after subtractive conversion
 
 - [x] Read the supplied root `debug.log`: Increment 5678's new regression fails for 8-bit reversed fractional Decode samples 155, 195, and 235, each one output value too dark.
 - [x] Trace the remaining error to cancellation in CMYK-to-RGB conversion: biasing a CMYK component by one ULP toward zero can be swallowed by the subsequent `1-x` operation.
 - [x] Move the image-only half-step correction to the final RGB channels after CMYK conversion; preserve ordinary `SetDeviceNColor` behavior and keep the correction scoped to image decoding.
-- [ ] Run the focused CMYK fractional Decode regression locally.
-- **Status:** FIX AND TEST COMMITTED / LOCAL VALIDATION PENDING.
+- [x] Run the focused regression from the supplied root `debug.log`; it still failed at endpoints and selected 8-bit half-steps.
+- **Status:** FIRST POST-CONVERSION CORRECTION INSUFFICIENT; superseded by Increment 5680.
 - **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
 
 ---
