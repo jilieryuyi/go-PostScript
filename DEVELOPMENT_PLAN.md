@@ -1,3 +1,11 @@
+## Increment 5869 — require the selected PDF page to paint its inline image
+
+- Inspected the latest root `debug.log`: Increment 5868's real EPS PDF page-selection regression passes (`render 2.276s`, exit 0), including non-empty page content and MediaBox geometry.
+- Strengthened the same regression to require an Image XObject and a `Do` paint invocation in the selected page's content stream. This rejects a non-empty but visually blank PDF page that merely contains unrelated graphics-state operators.
+- The test continues to use the real `eps/icons/outline/brand-parsinta.eps` source and compare generated page dimensions with its declared EPS bounds.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+- The GitHub editing environment cannot execute the local Go toolchain; no new test pass is claimed.
+
 ## Increment 5868 — assert PDF page-selection content is non-empty
 
 - Inspected the latest repository-root `debug.log`: the Increment 5866 paired PNG/JPEG reference test passes (`render 2.323s`, exit 0). The log does not contain the Increment 5867 PDF page-geometry test, so that test remains unverified.
