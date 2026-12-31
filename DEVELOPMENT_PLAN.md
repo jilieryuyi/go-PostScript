@@ -1,3 +1,10 @@
+## Increment 5877 — verify Reader parity for selected PDF soft masks
+
+- Extend the three-page real PostScript `imagemask` regression for unselected soft-mask exclusion to exercise both `RenderPDFPageSelection` and `RenderPDFPageSelectionReader`.
+- Require identical selected-page counts and byte-for-byte PDF output for the same reverse-order selection (`3,1`). This verifies that the Reader API reaches the same page-resource isolation and soft-mask serialization behavior.
+- The latest root `debug.log` does not contain the Increment 5876 distinct-soft-mask test; no result is inferred for this new Reader assertion.
+- **Validation pending:** `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
+
 ## Increment 5876 — exclude unselected PDF soft masks
 
 - Added a three-page PDF page-selection regression using the real PostScript `imagemask` path: the first and last selected pages share identical transparent red artwork, while the omitted middle page has the same RGB samples but a distinct alpha plane.
