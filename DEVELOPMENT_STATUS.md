@@ -1,16 +1,10 @@
-## 2026-12-31 — Increment 5737 implemented; validation pending
+## 2026-12-31 — Increments 5736 and 5737 verified
 
-- Added complete packed DeviceN invalid TintTransform output coverage, mirroring partial ImageType 1 cases across RGB, Gray, and CMYK.
-- Cases cover malformed component counts, NaN/infinity, and out-of-range components; every case asserts the existing destination pixel is unchanged and no ImageOperation is recorded.
-- The latest root `debug.log` predates both Increment 5736 and 5737; local validation remains pending.
-- **Next:** run the focused graphics command in `DEVELOPMENT_INCREMENT_5737.md`.
-
-## 2026-12-31 — Increment 5736 implemented; validation pending
-
-- Added complete packed DeviceN image transform-error atomicity coverage for Gray, RGB, and CMYK alternate spaces.
-- Each case fails on the second pixel and asserts the destination remains unchanged, no ImageOperation is recorded, and both the wrapper and original callback error are preserved.
-- The latest root `debug.log` predates this test; local validation is pending.
-- **Next:** run the focused graphics command in `DEVELOPMENT_INCREMENT_5736.md`.
+- Latest root `debug.log` confirms the focused four-test command passed: `ok github.com/jilieryuyi/go-PostScript/graphics 3.353s` (exit 0).
+- Verified complete packed DeviceN TintTransform failure atomicity for Gray, RGB, and CMYK alternates, including preservation of both the wrapper and original callback error.
+- Verified complete packed DeviceN invalid transform-output rejection for wrong component counts, NaN/infinity, and out-of-range values across Gray, RGB, and CMYK.
+- Both complete-image paths preserve existing destination pixels and record no ImageOperation on failure; the corresponding partial ImageType 1 regressions passed in the same run.
+- **Status:** Increments 5736 and 5737 VERIFIED.
 
 ## 2026-12-31 — Increment 5735 verified
 
