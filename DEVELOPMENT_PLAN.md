@@ -36050,3 +36050,12 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Require `ErrInputTooLarge` and verify no encoded bytes reach the output writer, proving the input bound is enforced before rendering starts.
 - The latest root `debug.log` validates Increment 5851's JPEG reader parity and output-budget cases, but its command pattern omitted `VectorReaderParity`; Increment 5852 therefore remains unverified until the focused command below is present in a later log.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)$' -count=1 -timeout=120s`.
+
+
+# Increment 5854 — PDF page-selection reader API
+
+- Add the missing `RenderPDFPageSelectionReader` counterpart to the existing byte-slice `RenderPDFPageSelection` API, including writer and selection preflight before reading input.
+- Exercise the new API on the real `brand-parsinta.eps` fixture and require page metadata plus byte-identical PDF output against the byte-slice path.
+- Verify the reader rejects a source exceeding `MaxInputBytes` by one byte with `ErrInputTooLarge` and writes no PDF bytes.
+- The latest root `debug.log` again ran only JPEG reader tests. PNG/SVG/PDF vector parity and input-bound tests from Increments 5852–5853 remain unverified until the focused command is recorded.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
