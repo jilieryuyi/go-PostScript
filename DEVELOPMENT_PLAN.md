@@ -1,3 +1,12 @@
+## Increment 5808 — reject overflowing SVG page geometry
+
+- [x] Read the newest root `debug.log`: the direct SVG page transform/viewport group passed on the current checkout (`render 0.221s`, exit code 0).
+- [x] Harden `svgPageTransform` so finite endpoints whose subtraction overflows to an infinite device width or height are rejected as invalid geometry.
+- [x] Add regression cases for overflowing device width and height.
+- [ ] Run the focused SVG page transform/viewport tests on the source change.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The successful log predates this increment's production and test changes.
+- **Next focused command:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s`.
+
 ## Increment 5807 — verify complete filled-icon PNG and SVG conversion corpus
 
 - [x] Read the latest root `debug.log` and confirm the exact focused command ran: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=300s`.
