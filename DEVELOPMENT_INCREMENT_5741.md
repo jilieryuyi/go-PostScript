@@ -22,3 +22,9 @@ The root `debug.log` currently confirms Increment 5740's graphics-layer row-padd
 ```sh
 go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s
 ```
+
+## Follow-up: fixture syntax repair
+
+The supplied root `debug.log` showed the focused Render test failed at compile time because the EPS raw-string `[]byte` declaration was missing its closing `)`. The fixture declaration has been corrected in a follow-up commit. This is a test-source syntax repair only; the cross-backend behavior remains unverified until the focused test is rerun.
+
+**Next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
