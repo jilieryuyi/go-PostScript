@@ -1,8 +1,15 @@
-## 2026-12-31 — Increment 5779: fix rlineto currentpoint test coordinate expectation
+## 2026-12-31 — Increment 5780: discover same-name EPS/PDF corpus pairs automatically
 
-- The latest supplied root `debug.log` shows the graphics-state `RLineTo` test and the real `time-duration-60` EPS-to-PNG regression passing; the VM integration assertion failed because it expected device coordinates from `currentpoint`.
-- PostScript `currentpoint` returns user-space coordinates by applying the inverse CTM. The corrected regression expects `(5,7)` from `currentpoint` and separately verifies that the stored device-space path endpoint is `(20,41)` under CTM `[2 0 0 3 10 20]`.
-- The assertion correction is committed. **Revalidation pending:** `go test ./vm -run '^(TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorRelativeLineToPreservesOperandsOnError|TestGraphicsOperatorNamesAreRegistered)$' -count=1`. Do not treat the earlier VM failure as a production-code failure or the corrected test as passed until rerun.
+- Replaced the fixed 30-fixture PDF geometry list with discovery of every `.eps` source in `eps/icons/filled` and its same-stem `.pdf` reference. Missing reference pairs are logged and skipped; an empty pair set fails.
+- Existing PDF signature, MediaBox, page content reference/nonempty stream, and generated-page-vs-EPS-bounds checks are preserved. This does not claim pixel-level PDF visual equivalence.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
+
+## 2026-12-31 — Increment 5779 verified: transformed rlineto currentpoint semantics
+
+- The latest root `debug.log` fast-forwarded the checkout from `f4a5fe4e8` to `bee3a0aa3` and ran the corrected focused VM regression.
+- Result: `ok github.com/jilieryuyi/go-PostScript/vm 1.408s`, exit 0.
+- The corrected test verifies user-space `currentpoint` is `(5,7)` and the stored device-space endpoint is `(20,41)` under CTM `[2 0 0 3 10 20]`.
+- **Status: VERIFIED BY LOCAL TEST.**
 
 ## 2026-12-31 — Increment 5778: PostScript rlineto integration and validation
 
