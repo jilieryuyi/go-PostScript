@@ -14,9 +14,7 @@ The partial ImageType 1 entry point already snapshots these inputs before invoki
 
 ## Validation
 
-The latest root `debug.log` was reviewed after the complete-image fix was committed. It runs only the two partial-image callback regressions; both pass (`graphics 3.312s`, exit 0). It does not include `TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs`.
-
-The complete-image regression and source fix remain committed but locally unverified.
+The latest root `debug.log` runs the five focused callback-isolation regressions (including `TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs`) and passes (`graphics 3.291s`, exit 0). The complete-image input snapshot fix is therefore locally verified.
 
 **Focused command:**
 
@@ -24,4 +22,4 @@ The complete-image regression and source fix remain committed but locally unveri
 go test ./graphics -run '^(TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace)$' -count=1 -timeout=120s
 ```
 
-**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND LOCALLY VERIFIED.**
