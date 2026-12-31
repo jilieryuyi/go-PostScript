@@ -154,6 +154,123 @@ func TestImageDictionaryMultipleDataSourcesReadsFileBackedPlanes(t *testing.T) {
 	}
 }
 
+func TestImageDictionaryMultipleDataSourcesDrainsFilteredFilePlanes(t *testing.T) {
+	planes := [][]byte{{255}, {64}, {0}}
+	files := make([]*object.File, len(planes))
+	rawFiles := make([]*object.File, len(planes))
+	context, err := NewExecutionContext(64, 16, 4096)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index, plain := range planes {
+		var compressed bytes.Buffer
+		writer := zlib.NewWriter(&compressed)
+		if _, err := writer.Write(plain); err != nil {
+			t.Fatal(err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatal(err)
+		}
+		encoded := make([]byte, ascii85.MaxEncodedLen(compressed.Len()))
+		n := ascii85.Encode(encoded, compressed.Bytes())
+		payload := append(append([]byte(nil), encoded[:n]...), []byte("~>/tail")...)
+		raw, err := object.NewFile(bytes.NewReader(payload), nil, nil, object.FileReadOnly)
+		if err != nil {
+			t.Fatal(err)
+		}
+		rawFiles[index] = raw
+		for _, filter := range []string{"ASCII85Decode", "FlateDecode"} {
+			if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: raw}); err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: filter}); err != nil {
+				t.Fatal(err)
+			}
+			if err := operatorFilter(context); err != nil {
+				t.Fatalf("%s filter for plane %d: %v", filter, index, err)
+			}
+			value, err := context.OperandStack.Pop()
+			if err != nil {
+				t.Fatal(err)
+			}
+			raw = value.Value.(*object.File)
+		}
+		files[index] = raw
+	}
+	sources, err := object.NewArray(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index, file := range files {
+		if err := sources.Put(index, object.Object{Kind: object.FileKind, Value: file}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	matrix, err := object.NewArray(6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for index, value := range []float64{1, 0, 0, 1, 0, 0} {
+		if err := matrix.Put(index, object.Object{Kind: object.RealKind, Value: value}); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dictionary, err := object.NewDictionary(8)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entries := []struct {
+		key   string
+		value object.Object
+	}{
+		{"ImageType", object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"Width", object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"Height", object.Object{Kind: object.IntegerKind, Value: int64(1)}},
+		{"BitsPerComponent", object.Object{Kind: object.IntegerKind, Value: int64(8)}},
+		{"ImageMatrix", object.Object{Kind: object.ArrayKind, Value: matrix}},
+		{"ColorSpace", object.Object{Kind: object.NameKind, Value: "DeviceRGB"}},
+		{"MultipleDataSources", object.Object{Kind: object.BooleanKind, Value: true}},
+		{"DataSource", object.Object{Kind: object.ArrayKind, Value: sources}},
+	}
+	for _, entry := range entries {
+		if err := dictionary.Put(object.Object{Kind: object.LiteralNameKind, Value: entry.key}, entry.value); err != nil {
+			t.Fatal(err)
+		}
+	}
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	if err := context.OperandStack.Push(dictionaryObject); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorImageDictionary(context, dictionaryObject); err != nil {
+		t.Fatalf("operatorImageDictionary() error = %v", err)
+	}
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R: 255, G: 64, B: 0, A: 255}); got != want {
+		t.Fatalf("rendered pixel = %+v; want %+v", got, want)
+	}
+	for index, file := range files {
+		if file.IsClosed() {
+			t.Fatalf("filtered component file %d was unexpectedly closed", index)
+		}
+		if !rawFiles[index].CanRead() {
+			t.Fatalf("raw component file %d was unexpectedly closed", index)
+		}
+		if remaining := string(mustReadAll(t, rawFiles[index])); remaining != "/tail" {
+			t.Fatalf("raw component file %d remainder = %q; want /tail", index, remaining)
+		}
+	}
+}
+
 func TestReadImageFileSourcePreservesUnfilteredCurrentFileTail(t *testing.T) {
 	payload := []byte{0x12, 0x34, '/', 'n', 'e', 'x', 't'}
 	current, err := object.NewFile(bytes.NewReader(payload), nil, nil, object.FileReadOnly)
