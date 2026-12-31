@@ -1467,7 +1467,7 @@ func operatorImage(context *ExecutionContext) error {
 }
 
 // operatorImageDictionary implements the Level 2 ImageType 1 dictionary
-// form for DeviceGray and DeviceRGB string data sources.
+// form for supported DeviceGray and DeviceRGB string, file, and procedure data sources.
 func operatorImageDictionary(context *ExecutionContext, operand psobject.Object) error {
 	dictionary, ok := operand.Value.(*psobject.Dictionary)
 	if !ok || dictionary == nil {
