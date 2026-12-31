@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"encoding/ascii85"
 	"fmt"
-	"io"
 	"strconv"
 	"strings"
 )
