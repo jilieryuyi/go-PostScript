@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
+
+- [x] Extend the packed-depth identity/reversed Decode matrix to both DeviceGray and DeviceN tint decoding.
+- [x] Cover 1-, 2-, 4-, 8-, and 12-bit packed samples, with endpoint and representative interior values.
+- [ ] Run the focused graphics test; the latest supplied log reran Increment 5665 rather than this test.
+- **Status:** TEST ADDED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5673: Decode quantization across packed sample depths
 
 - [x] Read the latest root `debug.log`: Increment 5665's reversed/equal Decode regression passed (`graphics 3.029s`, exit 0).
