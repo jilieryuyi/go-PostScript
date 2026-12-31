@@ -23659,3 +23659,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a cross-backend assertion requiring the decoded PDF image dimensions to match the dimensions declared by the first embedded SVG PNG resource for the same EPS source.
 - Removed stale RGB-only wording from the test helper and sample validation.
 - **Validation pending:** focused real EPS render test.
+
+
+## 2027-01-01 — Increment 5849: real inline-image EPS JPEG backend regression
+
+- Added `render/brand_parsinta_jpeg_test.go` to exercise the real `eps/icons/outline/brand-parsinta.eps` through the public `RenderJPEG` API.
+- The regression decodes the JPEG, checks its aspect ratio against the same-name PNG reference, and requires non-uniform pixel content.
+- Existing Increment 5848 validation is confirmed by the latest root `debug.log`: `TestRenderEPSBrandParsintaInlineASCII85Image` passes and covers PNG, SVG, and PDF. JPEG is now covered by a separate focused regression.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG$' -count=1 -timeout=120s`. No pass is claimed until the local result is available.
