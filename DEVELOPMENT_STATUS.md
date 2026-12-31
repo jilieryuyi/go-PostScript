@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5730 implemented; validation pending
+
+- Extended the partial DeviceN callback-mutation regression to change the caller-owned descriptor's alternate space from RGB to CMYK and replace its TintTransform function pointer during the first pixel.
+- Assertions verify both pixels still use the image-local RGB descriptor and original transform, and the replacement callback is never invoked.
+- The test also retains Increment 5729's checks for caller-owned sample bytes, Decode values, and colorant names.
+- **Validation pending:** run the focused caller-input/descriptor snapshot regression.
+- **Next:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5729 implemented; validation pending
 
 - Added a two-pixel partial DeviceN image regression that mutates the original caller-owned sample bytes, Decode slice, and colorant-name slice from the first TintTransform callback.
