@@ -169,6 +169,18 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 				t.Fatalf("reader output differs from byte-slice output: %d bytes; want %d",
 					actual.Len(), expected.Len())
 			}
+
+			// A one-byte-short input budget must fail before any encoded output
+			// reaches the caller's writer.
+			var limited bytes.Buffer
+			_, err = test.renderReader(bytes.NewReader(source), &limited,
+				Options{MaxInputBytes: int64(len(source) - 1)})
+			if !errors.Is(err, ErrInputTooLarge) {
+				t.Fatalf("reader with undersized input budget error = %v; want ErrInputTooLarge", err)
+			}
+			if limited.Len() != 0 {
+				t.Fatalf("reader wrote %d output bytes before rejecting oversized input", limited.Len())
+			}
 		})
 	}
 }
