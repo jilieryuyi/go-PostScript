@@ -23396,3 +23396,6 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added `DEVELOPMENT_INCREMENT_5819.md` with the focused Graphics command and isolated real-EPS outline PNG corpus command.
 - **Validation pending:** no local Go execution was available during authoring. Do not claim the optimization is correct or faster until both focused and corpus commands are run.
 - **Independent open issue:** `brand-parsinta.eps` still needs runtime-owned `currentfile`, streaming `ASCII85Decode`/filter composition, and file-backed image DataSource support.
+
+
+- Increment 5819 validation update: the focused Graphics command ran successfully from the latest root `debug.log`: `go test ./graphics -run '^(TestRasterAffineStrokeMatchesInverseMappedCoverage|TestAffineSubpixelStrokePreservesSquareCapLength|TestRasterAffineStrokeJoinsRespectDeviceSpaceClip|TestClipContainsPathsBoundsPreserveExactWindingResults)$' -count=1 -timeout=60s`; package passed in 2.997s, exit 0. This confirms the selected regressions only; outline PNG corpus performance remains unmeasured.
