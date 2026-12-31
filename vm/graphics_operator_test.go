@@ -86,14 +86,13 @@ func TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes(t *testin
 	if err != nil {
 		t.Fatal(err)
 	}
-	context.CurrentFile = current
-	if err := context.AttachGraphicsState(state); err != nil {
+		if err := context.AttachGraphicsState(state); err != nil {
 		t.Fatal(err)
 	}
 	source := []byte(`8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
 dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
-dup /DataSource [currentfile { <40> } <50>] put image`)
+dup /DataSource [fileSource { <40> } <50>] put image`)
 	parsed, err := parser.ParseSource(source)
 	if err != nil {
 		t.Fatalf("ParseSource: %v", err)
@@ -106,7 +105,7 @@ dup /DataSource [currentfile { <40> } <50>] put image`)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := interpreter.Execute(program); err != nil {
+	if err := context.UserDictionary.Put(psobject.Object{Kind: psobject.LiteralNameKind, Value: "fileSource"}, psobject.Object{Kind: psobject.FileKind, Value: current}); err != nil {\n\t\tt.Fatalf("bind file-backed plane: %v", err)\n\t}\n\tif err := interpreter.Execute(program); err != nil {
 		t.Fatalf("Execute mixed file/procedure/string planar image: %v", err)
 	}
 	want := color.RGBA{R: 0x10, G: 0x40, B: 0x50, A: 255}
@@ -117,10 +116,10 @@ dup /DataSource [currentfile { <40> } <50>] put image`)
 		t.Fatalf("operand stack depth = %d; want 0", got)
 	}
 	if current.IsClosed() {
-		t.Fatal("mixed planar image unexpectedly closed currentfile")
+		t.Fatal("mixed planar image unexpectedly closed caller-owned file")
 	}
 	if remaining := string(mustReadAll(t, current)); remaining != "/tail" {
-		t.Fatalf("currentfile remainder = %q; want /tail", remaining)
+		t.Fatalf("file source remainder = %q; want /tail", remaining)
 	}
 }
 
