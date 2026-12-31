@@ -1,11 +1,11 @@
 package render
 
 import (
-	"compress/zlib"
-	"io"
 	"bytes"
+	"compress/zlib"
 	"errors"
 	"fmt"
+	"io"
 	"strconv"
 	"strings"
 	"testing"
