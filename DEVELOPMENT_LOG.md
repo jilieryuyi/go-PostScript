@@ -23399,3 +23399,7 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 
 - Increment 5819 validation update: the focused Graphics command ran successfully from the latest root `debug.log`: `go test ./graphics -run '^(TestRasterAffineStrokeMatchesInverseMappedCoverage|TestAffineSubpixelStrokePreservesSquareCapLength|TestRasterAffineStrokeJoinsRespectDeviceSpaceClip|TestClipContainsPathsBoundsPreserveExactWindingResults)$' -count=1 -timeout=60s`; package passed in 2.997s, exit 0. This confirms the selected regressions only; outline PNG corpus performance remains unmeasured.
+
+
+- Increment 5819 latest tester log recheck: root `debug.log` contains only the focused Graphics command, which passed again in 0.056s (exit 0). It does **not** contain the requested `TestRenderEPSRepositoryCorpusOutlineIconPNGReferences` command or any Render corpus output. Therefore the affine-stroke optimization's real-corpus performance effect remains unknown; no timeout resolution or speedup is claimed.
+- Follow-up architecture trace: `parser.ParseSourceWithMaxDepthAndSystemNameResolver` calls `lexer.New(source).All()`, and the lexer owns an immutable complete `[]byte` source. VM file operators already operate on `object.File`, but the original parser source cursor is not attached to the execution context. This confirms that registering `currentfile` alone cannot fix inline binary/ASCII85 payload parsing; parser input ownership and VM execution handoff must be designed together.
