@@ -41969,14 +41969,7 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read rendered PDF MediaBox: %v", err)
 	}
-	sourceInfo, err := document.Parse(source)
-	if err != nil {
-		t.Fatalf("parse source EPS page bounds: %v", err)
-	}
-	sourceBounds, ok := sourceInfo.PageBounds()
-	if !ok {
-		t.Fatal("source EPS has no page bounds for PDF geometry comparison")
-	}
+	// Reuse sourceBounds parsed above for the SVG viewBox comparison.
 	const pageSizeTolerance = 0.01
 	if math.Abs(renderedWidth-sourceBounds.Width()) > pageSizeTolerance ||
 		math.Abs(renderedHeight-sourceBounds.Height()) > pageSizeTolerance {
