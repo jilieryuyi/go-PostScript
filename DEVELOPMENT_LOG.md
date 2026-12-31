@@ -23202,3 +23202,23 @@ The next targeted check isolates the previously failing real EPS sample after th
 ```sh
 go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s
 ```
+
+
+## 2026-12-31 — Increment 5804: inspect targeted EPS regression evidence
+
+The latest root `debug.log` contains the following test result:
+
+```text
+go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s
+ok  github.com/jilieryuyi/go-PostScript/render  0.096s
+```
+
+The requested focused `time-duration-60` corpus test is not present. The latest commit changes only this log file. Static inspection of the EPS source shows its Cairo rectangle helper invokes `rlineto` and later the source invokes `rectclip`; both operators are registered in the current VM, but this is not a substitute for executing the conversion.
+
+**Required next command:**
+
+```sh
+go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s
+```
+
+Do not start the expensive full-corpus run until this focused regression produces a result.

@@ -35564,3 +35564,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - This closes Increment 5803 validation; no production renderer change was needed.
 - **Next:** isolate the previously unresolved real-EPS `time-duration-60` PNG conversion failure now that `rlineto` is implemented. Run only that corpus subtest before spending time on the full 1,379-file set.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5804: targeted EPS rerun not present in supplied log
+
+- Inspected the latest root `debug.log` at main commit `583dafb2c`. It contains only the SVG page-transform/viewport test, which passes in 0.096s; it does not contain the requested `time-duration-60` PNG subtest command or output.
+- Commit `583dafb2c` changes only `debug.log`; no source or test changes were made after Increment 5803.
+- Inspected `eps/icons/filled/time-duration-60.eps`: the sample uses the Cairo `/re` helper with `rlineto`, followed by `rectclip`, standard path construction, fills, and grestore. The VM registry already includes both `rlineto` and `rectclip`; this source inspection alone does not prove successful execution.
+- **Status:** targeted real-EPS PNG regression remains unverified. Do not infer a pass from the unrelated SVG test.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s`.

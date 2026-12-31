@@ -39872,3 +39872,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The fixed-nine-decimal transform expectation is confirmed; page-origin translation, non-uniform scaling, and non-finite coordinate rejection pass.
 - **Next:** isolate the formerly failing `eps/icons/filled/time-duration-60.eps` PNG conversion as a single corpus subtest after the `rlineto` implementation.
 - **Status: SVG TRANSFORM VERIFIED / REAL-EPS PNG REGRESSION RECHECK PENDING.**
+
+
+### Increment 5804 — targeted real-EPS PNG rerun NOT VERIFIED
+
+- Latest root `debug.log` (commit `583dafb2c`) contains only the SVG page-transform/viewport test, passing in 0.096s. The requested `time-duration-60` corpus subtest is absent.
+- The latest commit modifies only `debug.log`; there are no intervening renderer changes.
+- Source inspection confirms `time-duration-60.eps` exercises the Cairo `/re` helper and `rectclip`; both `rlineto` and `rectclip` are registered in the current VM. No execution result can be inferred from static inspection.
+- **Status: SVG TRANSFORM VERIFIED / TARGETED REAL-EPS PNG REGRESSION STILL PENDING.**
+- **Next:** run the single `time-duration-60` PNG corpus subtest; only then proceed to the full 1,379-pair corpus.
