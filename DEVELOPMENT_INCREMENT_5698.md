@@ -131,3 +131,14 @@ Validation is pending:
 ```sh
 go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip$' -count=1 -timeout=60s
 ```
+
+
+## Increment 5704 — DeviceN image clip snapshot lifetime
+
+Added `TestDrawImageDataPartialDeviceNClipSnapshotSurvivesInitClip`. It records a clipped interpolated DeviceN image, calls `InitClip`, and records another image. The test verifies that the first operation retains its original clip path, the second operation records no clip, an earlier returned snapshot remains unchanged, and the later draw can paint outside the former clip.
+
+Validation is pending local execution:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNClipSnapshotSurvivesInitClip$' -count=1 -timeout=60s
+```
