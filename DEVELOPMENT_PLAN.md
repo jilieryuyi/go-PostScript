@@ -1,11 +1,19 @@
+## Increment 5809 — expand real icon conversion checks to the outline corpus
+
+- [x] Confirm Increment 5808's exact focused command passed on the updated source and test revision (`render 2.890s`, exit code 0).
+- [x] Add full-corpus same-name EPS/PNG conversion and foreground-overlap checks for `eps/icons/outline`.
+- [x] Add full-corpus same-name EPS/SVG generation, page-geometry, and vector-path checks for `eps/icons/outline`.
+- [ ] Run both outline-icon corpus groups; no local pass is claimed yet.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The outline directory contains 5,750 EPS, 5,750 PNG, 5,750 SVG, and 5,750 PDF files.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+
 ## Increment 5808 — reject overflowing SVG page geometry
 
-- [x] Read the newest root `debug.log`: the direct SVG page transform/viewport group passed on the current checkout (`render 0.221s`, exit code 0).
-- [x] Harden `svgPageTransform` so finite endpoints whose subtraction overflows to an infinite device width or height are rejected as invalid geometry.
+- [x] Read the newest root `debug.log`: the exact focused command passed against the updated Increment 5808 source and tests (`render 2.890s`, exit code 0).
+- [x] Harden `svgPageTransform` so finite endpoints whose subtraction overflows to a non-finite device/page extent are rejected.
 - [x] Add regression cases for overflowing device width and height.
-- [ ] Run the focused SVG page transform/viewport tests on the source change.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The successful log predates this increment's production and test changes.
-- **Next focused command:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s`.
+- **Status: COMPLETE / VERIFIED LOCALLY.**
+- **Next:** expand real EPS conversion/reference comparisons beyond the filled-icon directory.
 
 ## Increment 5807 — verify complete filled-icon PNG and SVG conversion corpus
 
