@@ -6,20 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7c488f7af..a42f04e55  main       -> origin/main
-Updating 7c488f7af..a42f04e55
+   7ce56a7c7..e11990cea  main       -> origin/main
+Updating 7ce56a7c7..e11990cea
 Fast-forward
- DEVELOPMENT_LOG.md                 | 24 ++++++++++
- DEVELOPMENT_PLAN.md                | 25 +++++++++++
- DEVELOPMENT_STATUS.md              | 20 +++++++++
- render/brand_parsinta_jpeg_test.go | 92 ++++++++++++++++++++++++++++++++++++++
- render/render_test.go              | 15 ++++---
- 5 files changed, 171 insertions(+), 5 deletions(-)
- create mode 100644 render/brand_parsinta_jpeg_test.go
+ DEVELOPMENT_LOG.md                 |  8 ++++++++
+ DEVELOPMENT_PLAN.md                |  8 ++++++++
+ DEVELOPMENT_STATUS.md              |  7 +++++++
+ render/brand_parsinta_jpeg_test.go | 13 +++++++++++++
+ 4 files changed, 36 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.251s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.323s
 
 ===== exit 0 =====
