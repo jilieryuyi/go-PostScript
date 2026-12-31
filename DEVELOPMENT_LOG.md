@@ -23494,3 +23494,14 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - The driver does not solve eager procedure parsing. currentfile inside procedure bodies, incremental ASCII85Decode/FlateDecode, file-backed image DataSource, and the `brand-parsinta.eps` end-to-end case remain open.
 - **Validation pending:** `go test ./document -run '^TestProgramStreamExecuteAll|^TestNilProgramStreamExecuteAll' -count=1 -timeout=60s`.
 - **Status: INCREMENTAL VM EXECUTION DRIVER COMMITTED / TESTS NOT YET RUN LOCALLY.**
+
+
+## 2027-01-01 — Increment 5828: streaming ASCII85 and Flate decoder primitives
+
+- Reviewed root `debug.log`: the run pulls main through `324a0a593` and only runs the older ProgramStream parser tests (`ok .../document 3.047s`, exit 0). It contains no Increment 5827 ExecuteAll or VM currentfile test results.
+- Added `filters/ascii85.go`: a streaming ASCII85 reader that limits reads from the shared source to one byte, so the decoder cannot consume following PostScript tokens beyond the `~>` end marker.
+- Added `filters/flate.go`: streaming zlib-wrapped DEFLATE reader for FlateDecode.
+- Added tests for standalone ASCII85 decoding, ASCII85→Flate composition, exact preservation of trailing PostScript bytes, and nil inputs.
+- These are primitives only. They are not yet registered as the PostScript `filter` operator or wrapped into an object.File; image DataSource and the `brand-parsinta.eps` real conversion remain unresolved.
+- **Validation pending:** `go test ./filters -count=1 -timeout=60s`.
+- **Status: STREAMING DECODER PRIMITIVES COMMITTED / LOCAL TESTING PENDING / VM FILTER OPERATOR NOT IMPLEMENTED.**
