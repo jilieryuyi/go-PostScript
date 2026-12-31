@@ -10,6 +10,6 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	1.351s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.616s
 
 ===== exit 0 =====
