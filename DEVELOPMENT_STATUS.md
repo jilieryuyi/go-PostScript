@@ -1,3 +1,11 @@
+## Increment 5823 — terminal parser stream error regressions
+
+- Added `parser/stream_test.go` with regressions for a lexical failure after a valid top-level name, an unterminated array, and a nil Stream receiver.
+- The lexical test verifies that `NextObject` becomes terminal after returning the lexer error and does not consume the unread suffix on subsequent calls.
+- The structural test verifies that an unterminated composite returns a syntax error and subsequent calls report terminal EOF.
+- **Validation pending:** run the focused parser command recorded in `DEVELOPMENT_INCREMENT_5823.md`. The GitHub editing environment cannot execute Go tests.
+- **Status: TESTS COMMITTED / LOCAL VALIDATION PENDING.**
+
 ## 2026-12-31 — Increment 5810: allowlist five empty outline SVG fixtures
 
 - Latest root `debug.log` does not contain the Increment 5809 outline-corpus command; it reruns the SVG transform/viewport group and passes in 2.518s. No outline-corpus pass is claimed.
