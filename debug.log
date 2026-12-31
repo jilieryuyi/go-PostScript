@@ -6,37 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   4c0b51b38..97088318e  main       -> origin/main
-Updating 4c0b51b38..97088318e
+   7318743d1..09879139f  main       -> origin/main
+Updating 7318743d1..09879139f
 Fast-forward
- DEVELOPMENT_INCREMENT_5843.md | 17 +++++++++++++
- DEVELOPMENT_LOG.md            |  8 ++++++-
- DEVELOPMENT_PLAN.md           | 18 ++++++++++++++
- DEVELOPMENT_STATUS.md         | 18 ++++++++++++++
- render/render_test.go         | 55 +++++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 115 insertions(+), 1 deletion(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5843.md
+ DEVELOPMENT_INCREMENT_5844.md |  7 +++++++
+ DEVELOPMENT_LOG.md            | 10 +++++++++-
+ DEVELOPMENT_PLAN.md           |  9 +++++++++
+ DEVELOPMENT_STATUS.md         |  9 +++++++++
+ render/render_test.go         | 14 ++++++++++++++
+ 5 files changed, 48 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5844.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./filters ./render -run '^(TestInterpreterExecutesDictionaryLiteralValues|TestFilterOperatorFlateDecodeDefersCurrentFileRead|TestFlateReaderDefersSourceReadUntilFirstRead|TestStatusOperatorReportsOpenAndClosedFiles|TestStatusOperatorRejectsNonFileWithoutConsumingOperand|TestRenderEPSBrandParsintaInlineASCII85Image)$' -count=1 -v -timeout=120s =====
-=== RUN   TestInterpreterExecutesDictionaryLiteralValues
---- PASS: TestInterpreterExecutesDictionaryLiteralValues (0.00s)
-=== RUN   TestFilterOperatorFlateDecodeDefersCurrentFileRead
---- PASS: TestFilterOperatorFlateDecodeDefersCurrentFileRead (0.00s)
-=== RUN   TestStatusOperatorReportsOpenAndClosedFiles
---- PASS: TestStatusOperatorReportsOpenAndClosedFiles (0.00s)
-=== RUN   TestStatusOperatorRejectsNonFileWithoutConsumingOperand
---- PASS: TestStatusOperatorRejectsNonFileWithoutConsumingOperand (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.051s
-=== RUN   TestFlateReaderDefersSourceReadUntilFirstRead
---- PASS: TestFlateReaderDefersSourceReadUntilFirstRead (0.00s)
-PASS
-ok  	github.com/jilieryuyi/go-PostScript/filters	0.048s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s =====
 === RUN   TestRenderEPSBrandParsintaInlineASCII85Image
---- PASS: TestRenderEPSBrandParsintaInlineASCII85Image (0.19s)
+--- PASS: TestRenderEPSBrandParsintaInlineASCII85Image (0.21s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.486s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.434s
 
 ===== exit 0 =====
