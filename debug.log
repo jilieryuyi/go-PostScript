@@ -13,7 +13,7 @@ Already up to date.
 --- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
     devicen_12bit_odd_component_row_eof_test.go:356: PNG pixels do not match independently padded rows
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.101s
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.161s
 FAIL
 
 ===== exit 1 =====
