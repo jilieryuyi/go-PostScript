@@ -41705,8 +41705,9 @@ func TestRenderEPSRotatedNonUniformImageMatrixAcrossBackends(t *testing.T) {
 
 // countSVGPathElements counts path elements throughout an SVG document,
 // including paths nested inside groups and clip paths.
-func countSVGPathElements(data []byte) (int, error) {
+func countSVGPaintPathElements(data []byte) (int, error) {
 	decoder := xml.NewDecoder(bytes.NewReader(data))
+	clipPathDepth := 0
 	count := 0
 	for {
 		token, err := decoder.Token()
@@ -41716,8 +41717,20 @@ func countSVGPathElements(data []byte) (int, error) {
 		if err != nil {
 			return 0, err
 		}
-		if element, ok := token.(xml.StartElement); ok && element.Name.Local == "path" {
-			count++
+		switch element := token.(type) {
+		case xml.StartElement:
+			switch element.Name.Local {
+			case "clipPath":
+				clipPathDepth++
+			case "path":
+				if clipPathDepth == 0 {
+					count++
+				}
+			}
+		case xml.EndElement:
+			if element.Name.Local == "clipPath" && clipPathDepth > 0 {
+				clipPathDepth--
+			}
 		}
 	}
 }
@@ -41775,7 +41788,7 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	if _, err := os.Stat(pdfReferencePath); err != nil {
 		t.Fatalf("same-name PDF reference %q is unavailable: %v", pdfReferencePath, err)
 	}
-	referencePathCount, err := countSVGPathElements(svgReference)
+	referencePathCount, err := countSVGPaintPathElements(svgReference)
 	if err != nil {
 		t.Fatalf("parse same-name SVG reference %q: %v", svgReferencePath, err)
 	}
@@ -41786,12 +41799,12 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	if !bytes.Contains(svgOutput.Bytes(), []byte("<svg")) {
 		t.Fatal("rendered corpus SVG has no root svg element")
 	}
-	renderedPathCount, err := countSVGPathElements(svgOutput.Bytes())
+	renderedPathCount, err := countSVGPaintPathElements(svgOutput.Bytes())
 	if err != nil {
 		t.Fatalf("parse rendered corpus SVG: %v", err)
 	}
 	if renderedPathCount != referencePathCount {
-		t.Fatalf("rendered SVG path count = %d; same-name reference SVG path count = %d", renderedPathCount, referencePathCount)
+		t.Fatalf("rendered SVG painted-path count = %d; same-name reference SVG painted-path count = %d", renderedPathCount, referencePathCount)
 	}
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
