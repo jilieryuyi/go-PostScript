@@ -39990,5 +39990,5 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added `ProgramStream.ExecuteAll`, which runs each top-level Program through the same VM Interpreter and binds/restores the stream-backed `currentfile` capability around the run.
 - Added tests for state persistence across object boundaries, currentfile availability, and nil stream behavior.
 - Procedure-internal currentfile, streaming ASCII85/Flate filters, image DataSource and real `brand-parsinta.eps` conversion remain unimplemented.
-- Focused validation pending: `go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)$' -count=1 -timeout=60s`.
+- Focused validation pending: `go test ./document -run '^TestProgramStreamExecuteAll|^TestNilProgramStreamExecuteAll' -count=1 -timeout=60s`.
 - **Status: STREAM-TO-VM DRIVER IMPLEMENTED / LOCAL TESTING PENDING.**
