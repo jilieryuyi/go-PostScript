@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5683: clarify DeviceN image quantization scope — VALIDATION PENDING
+
+- [x] Inspect the newest root `debug.log`: it still reruns only the RGB Decode matrix; it does not execute the requested CMYK regression.
+- [x] Rename the private image-rounding switch from CMYK-specific terminology to `correctDeviceNImageRounding`, since it now gates both RGB and CMYK image alternate quantizers.
+- [x] Correct the nearby implementation comments to describe the shared image-local output-channel correction without implying RGB and CMYK use identical adjustment magnitudes.
+- [ ] Run the RGB fractional/depth matrix and exhaustive CMYK fractional Decode regression together after this refactor.
+- **Status:** INTERNAL NAMING/DOCUMENTATION CLEANUP COMMITTED; POST-REFACTOR TEST VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5682: DeviceN RGB fractional Decode half-step fix — MATRIX VERIFIED; CMYK RECHECK PENDING
 
 - [x] Read the latest root `debug.log` and confirm the checkout fast-forwarded to the RGB image quantization fix before running tests.
