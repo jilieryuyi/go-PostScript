@@ -40255,3 +40255,10 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Added real `brand-parsinta.eps` PDF selected-page parity coverage, including matching page metadata, byte-identical PDF output, and strict input-size rejection without partial output.
 - Increments 5852–5854 are awaiting a local test run that selects the vector-reader parity and PDF page-selection reader tests; the inspected `debug.log` selected JPEG cases only.
 - **Focused validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
+
+### Increment 5855 — preflight render options across Reader APIs
+
+- Updated the shared Reader input path to call validateRenderOptions before reading any source bytes. This closes the late-validation gap for all Reader-backed conversion APIs while retaining per-read context cancellation checks.
+- Added a public RenderPNGReader regression with invalid DPI; it requires zero source reads and an unchanged output writer.
+- The inspected root debug.log does not contain either the PDF argument-preflight regression or the new shared Reader options regression; both remain unverified locally.
+- Focused validation pending: go test ./render -run '^(TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s.

@@ -14,13 +14,13 @@ import (
 // enforced before appending each chunk; zero preserves the byte-slice APIs'
 // unrestricted input-size behavior.
 func readDocument(reader io.Reader, options Options) ([]byte, error) {
-	if reader == nil || options.MaxInputBytes < 0 {
+	if reader == nil {
 		return nil, ErrInvalidOptions
 	}
-	if options.Context != nil {
-		if err := options.Context.Err(); err != nil {
-			return nil, err
-		}
+	// Validate every render limit before consuming a potentially expensive or
+	// non-rewindable input stream. All Reader APIs share this preflight.
+	if err := validateRenderOptions(options); err != nil {
+		return nil, err
 	}
 
 	const chunkSize = 32 * 1024

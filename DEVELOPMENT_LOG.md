@@ -23728,3 +23728,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a real EPS integration test comparing selected-page PDF metadata and encoded bytes with `RenderPDFPageSelection`; a one-byte-short input budget must fail with `ErrInputTooLarge` before output.
 - Latest root `debug.log` still contains only the JPEG-focused test expression; PNG/SVG/PDF vector reader tests and input-limit assertions remain pending local validation.
 - **Validation pending:** focused real EPS reader parity and input-bound tests.
+
+## 2027-01-01 — Increment 5855: preflight render options across Reader APIs
+
+- Moved complete render-option validation into the shared readDocument entry point, before any bytes are read. All Reader conversion and page-selection APIs use this path, so invalid dimensions, limits, stack settings, or canceled contexts now fail without consuming a non-rewindable stream.
+- Kept the existing context checks around each read to detect cancellation while an underlying Reader is blocked or returns its final chunk.
+- Added a public PNG Reader regression proving invalid DPI causes zero source reads and does not modify an existing output buffer.
+- Inspected root debug.log: the JPEG-focused tests and real Reader/PDF page-selection parity group pass, but neither the PDF argument-preflight test nor the new shared-options regression was selected.
+- Validation pending: go test ./render -run '^(TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s.

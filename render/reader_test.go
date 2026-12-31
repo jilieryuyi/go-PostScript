@@ -377,3 +377,19 @@ func TestPDFPageSelectionReaderValidatesArgumentsBeforeReading(t *testing.T) {
 		})
 	}
 }
+
+
+func TestReaderRenderOptionsValidatedBeforeReading(t *testing.T) {
+	reader := &countingReader{}
+	output := bytes.NewBufferString("preserve")
+	_, err := RenderPNGReader(reader, output, Options{DPI: -1})
+	if !errors.Is(err, ErrInvalidOptions) {
+		t.Fatalf("RenderPNGReader error = %v, want ErrInvalidOptions", err)
+	}
+	if reader.reads != 0 {
+		t.Fatalf("reader was consumed %d times before option validation, want 0", reader.reads)
+	}
+	if output.String() != "preserve" {
+		t.Fatalf("invalid options changed existing output: %q", output.String())
+	}
+}

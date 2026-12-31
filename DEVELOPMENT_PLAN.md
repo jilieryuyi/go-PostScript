@@ -36078,3 +36078,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Verify the reader rejects a source exceeding `MaxInputBytes` by one byte with `ErrInputTooLarge` and writes no PDF bytes.
 - The latest root `debug.log` again ran only JPEG reader tests. PNG/SVG/PDF vector parity and input-bound tests from Increments 5852–5853 remain unverified until the focused command is recorded.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
+
+# Increment 5855 — preflight render options across Reader APIs
+
+- Centralize complete Options validation in readDocument, before the first call to io.Reader.Read. This makes the same preflight apply to surface, page, PNG, JPEG, SVG, PDF, and page-selection Reader entry points instead of validating most options only after buffering the source.
+- Preserve the bounded chunk-reading loop and its repeated context checks so cancellation during an in-flight read remains observable.
+- Add a public PNG Reader regression asserting invalid DPI consumes zero input bytes and leaves pre-existing writer contents unchanged.
+- The latest root debug.log contains passing JPEG reader parity/output-budget tests and a separate reader parity/PDF selection group; it does not select the PDF argument-preflight regression from Increment 5854 or this new cross-API options regression.
+- Validation pending: go test ./render -run '^(TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s.
