@@ -30,6 +30,19 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEG(t *testing.T) {
 		t.Fatalf("input format = %v; want EPS", info.Format)
 	}
 
+	// The reader-based API must preserve the same real-file JPEG output as
+	// the byte-slice entry point, including streamed inline image handling.
+	var readerOutput bytes.Buffer
+	readerInfo, err := RenderJPEGReader(bytes.NewReader(source), &readerOutput, 90, color.White,
+		Options{MaxInputBytes: int64(len(source))})
+	if err != nil {
+		t.Fatalf("RenderJPEGReader brand-parsinta inline image: %v", err)
+	}
+	if readerInfo.Format != info.Format || !bytes.Equal(readerOutput.Bytes(), output.Bytes()) {
+		t.Fatalf("RenderJPEGReader differs from RenderJPEG: info=%+v bytes=%d; want info=%+v bytes=%d",
+			readerInfo, readerOutput.Len(), info, output.Len())
+	}
+
 	decoded, err := jpeg.Decode(bytes.NewReader(output.Bytes()))
 	if err != nil {
 		t.Fatalf("decode rendered JPEG: %v", err)
