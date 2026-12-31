@@ -39426,3 +39426,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` verifies only Increment 5740's graphics-layer test (`go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=120s`, exit 0); it does not run this new render integration regression.
 - **Validation pending:** run `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+
+
+### Increment 5744 — multi-pixel five-colorant 12-bit DeviceN row alignment
+
+- Added a real EPS integration regression for a three-pixel-wide, two-row ImageType 1 image with five 12-bit colorants. Each 180-bit scanline is independently padded to 23 bytes; alternating red/green samples make any row-boundary bit shift observable.
+- PNG and SVG's embedded PNG are checked pixel-by-pixel, JPEG is decoded and checked for dimensions, and the PDF DeviceRGB image stream is checked byte-for-byte with either row order accepted.
+- The latest root `debug.log` only fast-forwards to `7d4fef56d` and verifies Increment 5743; it predates the Increment 5744 test commit. No result is inferred for the new test.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next:** fast-forward to current `main`, then run `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
