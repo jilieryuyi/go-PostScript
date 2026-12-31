@@ -1,10 +1,17 @@
-## 2026-12-31 — Increment 5808: reject overflowing SVG device geometry
+## 2026-12-31 — Increment 5809: add full outline-icon PNG/SVG corpus validation
 
-- The latest root `debug.log` confirms `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s` passed on the pre-change revision (`render 0.221s`, exit code 0).
-- Hardened `svgPageTransform` to reject device/page extents that become non-finite after subtracting otherwise finite endpoints.
-- Added regression subtests for overflowing device width and height.
-- **Validation pending:** the supplied log predates these code and test changes; no pass is claimed for Increment 5808.
-- Focused command: `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s`.
+- Added full same-name EPS/PNG checks for all files in `eps/icons/outline`, reusing the established real-render, dimension, and foreground-overlap comparator.
+- Added full same-name EPS/SVG checks for the outline corpus, reusing generated SVG page-bound and vector-path validation.
+- Repository tree inventory shows 5,750 EPS, 5,750 PNG, 5,750 SVG, and 5,750 PDF files in this directory.
+- **Validation pending:** both new corpus groups must run locally; no pass is claimed.
+- Focused command: `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+
+## 2026-12-31 — Increment 5808: reject overflowing SVG page geometry
+
+- The latest root `debug.log` confirms `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s` passed against the updated implementation and tests (`render 2.890s`, exit code 0).
+- `svgPageTransform` now rejects finite page/device endpoints whose derived width or height overflows to a non-finite value.
+- Added regression cases for device-width and device-height overflow.
+- **Increment 5808: COMPLETE / VERIFIED LOCALLY.**
 
 ## 2026-12-31 — Increment 5807: full filled-icon PNG and SVG corpus verified
 
