@@ -1,3 +1,14 @@
+## Increment 5815 — validate dictionary-index performance and isolate the remaining EPS stream failure
+
+- [x] Read the latest root `debug.log` and confirm the object dictionary-index regression command passed (`object` 2.856s, exit 0).
+- [x] Run the outline SVG corpus independently: all 5,750 same-name EPS/SVG pairs were visited in 126.96s; 5,749 subtests passed and only `brand-parsinta` failed.
+- [x] Confirm the former 600-second timeout no longer occurs in the isolated SVG run; this is a material improvement in corpus completion time, not a claim that the entire corpus passes.
+- [x] Reconfirm the remaining error is lexical: `invalid byte in hexadecimal string at 102:60` while lexing the raw ASCII85 payload after `currentfile /ASCII85Decode filter`.
+- [ ] Implement runtime-aware `currentfile` stream access so image data bytes are consumed by the executing filter rather than eagerly tokenized as PostScript source.
+- [ ] Add focused lexer/parser/VM coverage for stream handoff, ASCII85 termination, nested FlateDecode, and preservation of ordinary hexadecimal-string errors.
+- [ ] Verify `brand-parsinta` across PNG and SVG using its real same-name references.
+- **Status: DICTIONARY INDEX REGRESSION VERIFIED / SVG CORPUS PERFORMANCE IMPROVED / ONE REAL EPS STREAM FAILURE OPEN.**
+
 ## Increment 5812 — handle inline currentfile ASCII85 image data
 
 - [x] Inspect the latest outline corpus log: 5,749/5,750 PNG comparisons passed; `brand-parsinta` failed during eager lexing.

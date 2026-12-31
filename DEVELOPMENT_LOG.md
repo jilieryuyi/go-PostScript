@@ -23359,3 +23359,15 @@ go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryRefer
 ```
 
 Status: dictionary lookup optimization implemented / focused tests pending / corpus performance effect unknown / currentfile ASCII85 parsing still unresolved.
+
+
+## 2027-01-01 — Increment 5815: validate dictionary index and isolate remaining outline EPS failure
+
+- Read the latest root `debug.log`. The tester pulled through commit `fb997e956ec9ffeff305a945550836a6ce80a35a`; the current repository main then advanced to `269d5805ce38e3f9256a45816941e32b187fbfe8` with the debug log.
+- Focused dictionary tests passed: `go test ./object -run '^TestDictionary(LookupIndexTracksScalarAliasesAndMutations|FloatingPointKeys|KeyNormalizationBoundaries)$' -count=1 -timeout=60s`; package result `ok` in 2.856s, shell exit 0.
+- The isolated SVG outline corpus command completed in 129.320s (test body 126.96s), rather than reaching the previous 600s timeout. It visited 5,750 same-name EPS/SVG pairs: 5,749 subtests passed and only `brand-parsinta` failed.
+- The remaining failure is unchanged: `render_test.go:42246` reports `document: parse PostScript source: lexer: invalid byte in hexadecimal string at 102:60`. The offending EPS uses `currentfile /ASCII85Decode filter` followed by raw ASCII85 image bytes and a `/FlateDecode filter`; legal payload characters are being scanned as PostScript syntax before VM execution.
+- This confirms the dictionary index addresses the measured corpus timeout bottleneck in this run. It does not close the corpus: the one EPS stream failure remains.
+- Architecture note: `parser.ParseSourceWithMaxDepthAndSystemNameResolver` currently obtains the complete token slice via `lexer.New(source).All()` before parsing. A correct fix must introduce a runtime source-stream handoff for `currentfile` (and filter composition) rather than merely relaxing hexadecimal-string lexing or skipping payload bytes without making them available to the VM.
+- Next work: trace the existing file object/read operators and execution input ownership, then design a bounded streaming token/source abstraction that can suspend lexical scanning at a runtime data boundary and resume after the filter consumes the payload. Preserve ordinary hex-string validation.
+- **Status: DICTIONARY INDEX FOCUSED TEST PASSED / 5,749 OF 5,750 SVG SUBTESTS PASSED / CURRENTFILE ASCII85 STREAM SUPPORT STILL REQUIRED.**
