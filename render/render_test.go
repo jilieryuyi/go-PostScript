@@ -41984,45 +41984,37 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 // TestRenderEPSRepositoryCorpusFilledIconPNGReferences compares real filled-icon
 // renders with their same-name PNG references using dimensions and foreground IoU.
 func TestRenderEPSRepositoryCorpusFilledIconPNGReferences(t *testing.T) {
-	fixtures := []struct {
-		name, sourcePath, referencePath string
-	}{
-		{name: "accessible", sourcePath: "../eps/icons/filled/accessible.eps", referencePath: "../eps/icons/filled/accessible.png"},
-		{name: "aerial-lift", sourcePath: "../eps/icons/filled/aerial-lift.eps", referencePath: "../eps/icons/filled/aerial-lift.png"},
-		{name: "ad-circle", sourcePath: "../eps/icons/filled/ad-circle.eps", referencePath: "../eps/icons/filled/ad-circle.png"},
-		{name: "adjustments-horizontal", sourcePath: "../eps/icons/filled/adjustments-horizontal.eps", referencePath: "../eps/icons/filled/adjustments-horizontal.png"},
-		{name: "ad", sourcePath: "../eps/icons/filled/ad.eps", referencePath: "../eps/icons/filled/ad.png"},
-		{name: "adjustments", sourcePath: "../eps/icons/filled/adjustments.eps", referencePath: "../eps/icons/filled/adjustments.png"},
-		{name: "affiliate", sourcePath: "../eps/icons/filled/affiliate.eps", referencePath: "../eps/icons/filled/affiliate.png"},
-		{name: "air-balloon", sourcePath: "../eps/icons/filled/air-balloon.eps", referencePath: "../eps/icons/filled/air-balloon.png"},
-		{name: "air-conditioning-disabled", sourcePath: "../eps/icons/filled/air-conditioning-disabled.eps", referencePath: "../eps/icons/filled/air-conditioning-disabled.png"},
-		{name: "alarm-minus", sourcePath: "../eps/icons/filled/alarm-minus.eps", referencePath: "../eps/icons/filled/alarm-minus.png"},
-		{name: "alarm-plus", sourcePath: "../eps/icons/filled/alarm-plus.eps", referencePath: "../eps/icons/filled/alarm-plus.png"},
-		{name: "alarm-snooze", sourcePath: "../eps/icons/filled/alarm-snooze.eps", referencePath: "../eps/icons/filled/alarm-snooze.png"},
-		{name: "alarm", sourcePath: "../eps/icons/filled/alarm.eps", referencePath: "../eps/icons/filled/alarm.png"},
-		{name: "album", sourcePath: "../eps/icons/filled/album.eps", referencePath: "../eps/icons/filled/album.png"},
-		{name: "alert-circle", sourcePath: "../eps/icons/filled/alert-circle.eps", referencePath: "../eps/icons/filled/alert-circle.png"},
-		{name: "alert-hexagon", sourcePath: "../eps/icons/filled/alert-hexagon.eps", referencePath: "../eps/icons/filled/alert-hexagon.png"},
-		{name: "alert-octagon", sourcePath: "../eps/icons/filled/alert-octagon.eps", referencePath: "../eps/icons/filled/alert-octagon.png"},
-		{name: "alert-square-rounded", sourcePath: "../eps/icons/filled/alert-square-rounded.eps", referencePath: "../eps/icons/filled/alert-square-rounded.png"},
-		{name: "alert-square", sourcePath: "../eps/icons/filled/alert-square.eps", referencePath: "../eps/icons/filled/alert-square.png"},
-		{name: "alert-triangle", sourcePath: "../eps/icons/filled/alert-triangle.eps", referencePath: "../eps/icons/filled/alert-triangle.png"},
-		{name: "align-box-bottom-center", sourcePath: "../eps/icons/filled/align-box-bottom-center.eps", referencePath: "../eps/icons/filled/align-box-bottom-center.png"},
-		{name: "align-box-bottom-left", sourcePath: "../eps/icons/filled/align-box-bottom-left.eps", referencePath: "../eps/icons/filled/align-box-bottom-left.png"},
-		{name: "align-box-bottom-right", sourcePath: "../eps/icons/filled/align-box-bottom-right.eps", referencePath: "../eps/icons/filled/align-box-bottom-right.png"},
-		{name: "analyze", sourcePath: "../eps/icons/filled/analyze.eps", referencePath: "../eps/icons/filled/analyze.png"},
-		{name: "aperture", sourcePath: "../eps/icons/filled/aperture.eps", referencePath: "../eps/icons/filled/aperture.png"},
-		{name: "app-window", sourcePath: "../eps/icons/filled/app-window.eps", referencePath: "../eps/icons/filled/app-window.png"},
-		{name: "apple", sourcePath: "../eps/icons/filled/apple.eps", referencePath: "../eps/icons/filled/apple.png"},
-		{name: "apps", sourcePath: "../eps/icons/filled/apps.eps", referencePath: "../eps/icons/filled/apps.png"},
-		{name: "archive", sourcePath: "../eps/icons/filled/archive.eps", referencePath: "../eps/icons/filled/archive.png"},
-		{name: "arrow-autofit-content", sourcePath: "../eps/icons/filled/arrow-autofit-content.eps", referencePath: "../eps/icons/filled/arrow-autofit-content.png"},
+	const corpusDir = "../eps/icons/filled"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
 	}
-	for _, fixture := range fixtures {
-		t.Run(fixture.name, func(t *testing.T) {
-			testRenderEPSRepositoryCorpusPNGReference(t, fixture.sourcePath, fixture.referencePath)
+
+	compared := 0
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, stem+".png")
+		if _, err := os.Stat(referencePath); err != nil {
+			if os.IsNotExist(err) {
+				t.Logf("no same-name PNG reference for %q; conversion comparison unavailable", sourcePath)
+				continue
+			}
+			t.Fatalf("stat same-name PNG reference %q: %v", referencePath, err)
+		}
+
+		compared++
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSRepositoryCorpusPNGReference(t, sourcePath, referencePath)
 		})
 	}
+	if compared == 0 {
+		t.Fatal("no same-name EPS/PNG pairs found in filled-icon corpus")
+	}
+	t.Logf("compared %d same-name EPS/PNG pairs in %q", compared, corpusDir)
 }
 
 func testRenderEPSRepositoryCorpusPNGReference(t *testing.T, sourcePath, referencePath string) {
