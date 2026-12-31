@@ -6,22 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   05651775d..95f62ceb6  main       -> origin/main
-Updating 05651775d..95f62ceb6
+   987be96ff..9be2f74b8  main       -> origin/main
+Updating 987be96ff..9be2f74b8
 Fast-forward
- DEVELOPMENT_LOG.md    | 6 ++++++
- DEVELOPMENT_PLAN.md   | 6 ++++++
- DEVELOPMENT_STATUS.md | 6 ++++++
- graphics/state.go     | 6 ++++++
- 4 files changed, 24 insertions(+)
+ DEVELOPMENT_LOG.md       | 7 +++++++
+ DEVELOPMENT_PLAN.md      | 8 ++++++++
+ DEVELOPMENT_STATUS.md    | 7 +++++++
+ graphics/devicen_test.go | 4 ++--
+ 4 files changed, 24 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s =====
---- FAIL: TestDrawPartialDeviceNImage12BitTruncatedFinalRow (0.00s)
-    devicen_test.go:459: TintTransform calls = 1; want 2 for one complete row
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.080s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.294s
 
-===== exit 1 =====
+===== exit 0 =====
