@@ -10214,6 +10214,56 @@ func TestGraphicsOperatorRelativeLineTo(t *testing.T) {
 	}
 }
 
+func TestGraphicsOperatorRelativeCurveTo(t *testing.T) {
+	surface, err := raster.NewSurface(64, 64)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetCTM(graphics.Matrix{A: 2, D: 3, TX: 10, TY: 20}); err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(16, 8, 256)
+	if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("newpath 1 2 moveto 2 2 3 4 5 6 rcurveto currentpoint"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute rcurveto program: %v", err) }
+	if got := ctx.OperandStack.Len(); got != 2 { t.Fatalf("operand stack depth = %d; want currentpoint pair", got) }
+	x, _ := ctx.OperandStack.Peek(1)
+	y, _ := ctx.OperandStack.Peek(0)
+	if x.Value != float64(6) || y.Value != float64(8) {
+		t.Fatalf("currentpoint after transformed rcurveto = (%v,%v); want user-space (6,8)", x.Value, y.Value)
+	}
+	path := state.Path()
+	if len(path) != 1 || len(path[0].Segments) != 1 || path[0].Segments[0].Command != graphics.PathSegmentCubic {
+		t.Fatalf("path after rcurveto = %+v; want one native cubic segment", path)
+	}
+}
+
+func TestGraphicsOperatorRelativeCurveToPreservesOperandsOnError(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	ctx, err := NewExecutionContext(8, 4, 64)
+	if err != nil { t.Fatal(err) }
+	for i := 1; i <= 6; i++ {
+		if err := ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(i)}); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("rcurveto", ctx); err == nil {
+		t.Fatal("rcurveto without graphics state succeeded")
+	}
+	if got := ctx.OperandStack.Len(); got != 6 { t.Fatalf("operand stack depth after failed rcurveto = %d; want 6", got) }
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	if err := registry.Execute("rcurveto", ctx); !errors.Is(err, ErrNoCurrentPoint) {
+		t.Fatalf("rcurveto without current point = %v; want nocurrentpoint", err)
+	}
+	if got := ctx.OperandStack.Len(); got != 6 { t.Fatalf("operand stack depth after nocurrentpoint = %d; want 6", got) }
+}
+
 func TestGraphicsOperatorRelativeMoveTo(t *testing.T) {
 	surface, err := raster.NewSurface(32, 32)
 	if err != nil { t.Fatal(err) }
