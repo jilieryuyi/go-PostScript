@@ -69,6 +69,61 @@ func TestImageDictionaryReadsBoundedFileDataSourceAndFinishesFilter(t *testing.T
 	}
 }
 
+func TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes(t *testing.T) {
+	current, err := object.NewFile(bytes.NewReader([]byte{0x10, '/', 't', 'a', 'i', 'l'}), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := graphics.NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(64, 16, 512)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context.CurrentFile = current
+	if err := context.AttachGraphicsState(state); err != nil {
+		t.Fatal(err)
+	}
+	source := []byte(`8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put
+dup /ColorSpace /DeviceRGB put dup /MultipleDataSources true put
+dup /DataSource [currentfile { <40> } <50>] put image`)
+	parsed, err := parser.ParseSource(source)
+	if err != nil {
+		t.Fatalf("ParseSource: %v", err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatalf("Convert: %v", err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("Execute mixed file/procedure/string planar image: %v", err)
+	}
+	want := color.RGBA{R: 0x10, G: 0x40, B: 0x50, A: 255}
+	if got := surface.RGBA().RGBAAt(0, 0); got != want {
+		t.Fatalf("surface pixel = %+v; want %+v", got, want)
+	}
+	if got := context.OperandStack.Len(); got != 0 {
+		t.Fatalf("operand stack depth = %d; want 0", got)
+	}
+	if current.IsClosed() {
+		t.Fatal("mixed planar image unexpectedly closed currentfile")
+	}
+	if remaining := string(mustReadAll(t, current)); remaining != "/tail" {
+		t.Fatalf("currentfile remainder = %q; want /tail", remaining)
+	}
+}
+
 func TestImageDictionaryMultipleDataSourcesReadsFileBackedPlanes(t *testing.T) {
 	planes := [][]byte{{255, '/', 'r'}, {64, '/', 'g'}, {0, '/', 'b'}}
 	files := make([]*object.File, len(planes))
