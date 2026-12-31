@@ -23775,4 +23775,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Added a focused regression that routes an SVG string write through svgOutputWriter and svgOutputBudgetWriter to an underlying io.StringWriter that accepts at most two bytes per call.
 - Verified in the test assertions that the retry loop emits the complete string, preserves byte order, and accounts for all three accepted bytes under an exact three-byte budget.
-- **Validation pending:** `go test ./render -run '^TestSVGOutputBudgetWriterAccountsForPartialStringWrites$' -count=1 -timeout=60s`.
+- **Locally verified:** root `debug.log` records the combined output-budget regression command passing: `ok github.com/jilieryuyi/go-PostScript/render 2.203s` (exit 0).
+
+
+## 2027-01-01 — Increment 5862: reject invalid underlying output-writer counts
+
+- Added direct tests for negative and greater-than-requested byte counts from underlying writers.
+- Verify the generic output-budget writer charges no invalid bytes. Verify the SVG byte and string budget writers preserve their first invalid-count error, reject subsequent writes without calling the underlying writer again, and leave the byte counter unchanged.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWritersRejectInvalidCounts$' -count=1 -timeout=60s`.
