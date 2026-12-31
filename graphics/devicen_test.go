@@ -434,3 +434,61 @@ func TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically(t *testing.T) {
 		})
 	}
 }
+
+func TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF(t *testing.T) {
+	tests := []struct {
+		name       string
+		colorants  []string
+		alternate  DeviceNAlternateSpace
+		transform  DeviceNTintTransform
+		wantErr    error
+	}{
+		{name: "empty colorants", colorants: nil, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNColorants},
+		{name: "duplicate colorant", colorants: []string{"Orange", "Orange"}, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNColorants},
+		{name: "All colorant", colorants: []string{"All"}, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNColorants},
+		{name: "invalid alternate", colorants: []string{"Orange"}, alternate: DeviceNAlternateSpace(255), transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNAlternate},
+		{name: "missing transform", colorants: []string{"Orange"}, alternate: DeviceNAlternateRGB, transform: nil, wantErr: ErrInvalidDeviceNTintTransform},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			calls := 0
+			transform := test.transform
+			if transform != nil {
+				original := transform
+				transform = func(tints []float64) ([]float64, error) {
+					calls++
+					return original(tints)
+				}
+			}
+			descriptor := DeviceNColorSpace{
+				Colorants: test.colorants,
+				Alternate: test.alternate,
+				TintTransform: transform,
+			}
+			err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+				1, 1, 8, Identity(), nil, len(test.colorants), nil, false, &descriptor,
+			)
+			if !errors.Is(err, test.wantErr) {
+				t.Fatalf("partial DeviceN descriptor error = %v; want %v", err, test.wantErr)
+			}
+			if calls != 0 {
+				t.Fatalf("TintTransform calls = %d; want 0 before any complete row", calls)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("invalid descriptor recorded %d image operations; want none", got)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+				t.Fatalf("invalid descriptor painted pixel %+v; want transparent", got)
+			}
+		})
+	}
+}
