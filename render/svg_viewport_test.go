@@ -61,7 +61,7 @@ func TestSVGPageTransformMapsPageOriginAndNonUniformViewport(t *testing.T) {
 	if width != 200 || height != 300 {
 		t.Fatalf("SVG viewport = %.4f x %.4f; want 200 x 300", width, height)
 	}
-	if want := "translate(10 -15) scale(2 3)"; transform != want {
+	if want := "translate(10.000000000 -15.000000000) scale(2.000000000 3.000000000)"; transform != want {
 		t.Fatalf("SVG page transform = %q; want %q", transform, want)
 	}
 }
