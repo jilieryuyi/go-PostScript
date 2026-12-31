@@ -1,8 +1,12 @@
-## 2026-12-31 — Increment 5769: validate emitted PDF page content streams
+## 2026-12-31 — Increment 5770: expand PDF geometry corpus to twelve filled icons
 
-- Strengthened the six-fixture EPS-to-PDF test: it now resolves the generated page's `/Contents` indirect reference and asserts the referenced stream is nonempty, rather than accepting the mere presence of the token.
+- Extended the real same-name EPS/PDF geometry and generated-content-stream test from six to twelve fixtures by adding `affiliate`, `air-balloon`, `air-conditioning-disabled`, `alarm-minus`, `alarm-plus`, and `alarm-snooze`.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
 
+## 2026-12-31 — Increment 5769 verified: validate emitted PDF page content streams
+
+- The root `debug.log` checked out `b130dee` and ran the six-fixture test. All six passed with generated page `/Contents` references resolved to nonempty streams; package result: `ok github.com/jilieryuyi/go-PostScript/render 2.391s` (exit 0).
+- This verifies emitted content stream presence, not visual equivalence with the reference PDF.
 ## 2026-12-31 — Increment 5768 verified: expand PDF geometry corpus to six filled icons
 
 - The root `debug.log` checked out `9879931` and ran the six-fixture PDF geometry test. All six fixtures passed; package result: `ok github.com/jilieryuyi/go-PostScript/render 2.493s` (exit 0).
