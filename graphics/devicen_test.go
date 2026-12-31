@@ -2782,3 +2782,63 @@ func TestDrawImageDataPartialDeviceNTintTransformCannotMutateSubsequentImagePixe
 		}
 	}
 }
+
+ 
+// Increment 5729 verifies the partial DeviceN image entry point snapshots
+// caller-owned sample, Decode, and colorant slices before invoking callbacks.
+func TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	data := []byte{64, 192, 128, 32}
+	decode := []float64{0, 1, 0, 1}
+	colorants := []string{"Orange", "Blue"}
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: colorants,
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if calls == 1 {
+				// These are the caller-owned slices captured by the callback.
+				// Mutations must not change the image already being decoded.
+				data[2], data[3] = 0, 0
+				decode[0], decode[1], decode[2], decode[3] = 1, 1, 1, 1
+				colorants[0], colorants[1] = "MutatedA", "MutatedB"
+			}
+			return []float64{tints[0], tints[1], 0}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), data, 2, decode, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw partial DeviceN image: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	wantPixels := []color.RGBA{
+		{R: 64, G: 192, A: 255},
+		{R: 128, G: 32, A: 255},
+	}
+	for x, want := range wantPixels {
+		if got := surface.RGBA().RGBAAt(x, 0); got != want {
+			t.Errorf("pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+	if got, want := data, []byte{64, 192, 0, 0}; !reflect.DeepEqual(got, want) {
+		t.Errorf("callback did not mutate caller data as intended: got %v, want %v", got, want)
+	}
+	if got, want := decode, []float64{1, 1, 1, 1}; !reflect.DeepEqual(got, want) {
+		t.Errorf("callback did not mutate caller Decode as intended: got %v, want %v", got, want)
+	}
+	if got, want := colorants, []string{"MutatedA", "MutatedB"}; !reflect.DeepEqual(got, want) {
+		t.Errorf("callback did not mutate caller colorants as intended: got %v, want %v", got, want)
+	}
+}
