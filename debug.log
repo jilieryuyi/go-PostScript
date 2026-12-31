@@ -6,18 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   192340fc6..73a970fe2  main       -> origin/main
-Updating 192340fc6..73a970fe2
+   e6455dd68..a6f1cca97  main       -> origin/main
+Updating e6455dd68..a6f1cca97
 Fast-forward
- DEVELOPMENT_INCREMENT_5751.md                    | 20 ++++++++++++++++++++
- render/devicen_image_local_lowbit_stream_test.go |  4 ++--
- 2 files changed, 22 insertions(+), 2 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5751.md
+ DEVELOPMENT_INCREMENT_5752.md | 31 ++++++++++++++++++++
+ render/render_test.go         | 68 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 99 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5752.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./render -run '^(TestDeviceNImageProcedureSourcePreservesFiveColorant12BitRowsAcrossSingleByteChunks|TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBackends|TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedTruncatedRowAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.061s
-ok  	github.com/jilieryuyi/go-PostScript/render	0.133s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusGridGoldenRatio$' -count=1 -v -timeout=120s =====
+=== RUN   TestRenderEPSRepositoryCorpusGridGoldenRatio
+--- PASS: TestRenderEPSRepositoryCorpusGridGoldenRatio (0.05s)
+PASS
+ok  	github.com/jilieryuyi/go-PostScript/render	2.686s
 
 ===== exit 0 =====
