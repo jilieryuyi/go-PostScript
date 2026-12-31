@@ -22442,3 +22442,15 @@ Added validateDeviceNColorSpaceDescriptor, which validates 1–16 colorants, rej
 Production fix and focused tests are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5668: shared DeviceN descriptor validation
+
+The latest root debug.log confirms Increment 5667's combined DeviceN descriptor/Decode graphics tests passed (2.943s, exit 0).
+
+The descriptor rules had become duplicated: image entry points used validateDeviceNColorSpaceDescriptor, while SetDeviceNColorSpaceProgram maintained a second copy of colorant, alternate-space, and TintTransform checks. That creates a drift risk as the supported DeviceN contract evolves. SetDeviceNColorSpaceProgram now constructs a descriptor and calls the shared validator, then separately determines the all-None suppression flag. The existing behavior for repeated None positions and all-None spaces is retained.
+
+Added TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically to exercise the same invalid metadata classes at color-space selection time. Each case checks the expected error, zero TintTransform calls, unchanged fill color, and no selected DeviceN color space.
+
+The refactor and regression are committed; local validation is pending.
+
+**Next focused command:** `go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s`.
