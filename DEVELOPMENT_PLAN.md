@@ -13,6 +13,18 @@
 - Re-run the focused DeviceN snapshot and malformed-input regressions; do not mark verified until the local result is available.
 - **Validation pending:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy|TestDrawDeviceNImageBitsInvalidInputIsAtomic)$' -count=1 -timeout=120s`.
 
+## 2026-12-31 — Increment 5750: partial DeviceN rejects excess bytes atomically
+
+- Add a regression for the partial ImageType 1 DeviceN entry point with a one-byte declared image and an extra trailing byte.
+- Verify excess data returns `ErrInvalidImageData` before TintTransform execution, destination mutation, or ImageOperation recording. Existing truncated-final-row behavior remains covered separately.
+- **Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5749 verified: complete DeviceN buffer length validation
+
+- Root `debug.log` fast-forwarded to `0fe20c515` and the focused snapshot/malformed-input command passed: `ok github.com/jilieryuyi/go-PostScript/graphics 0.059s` (exit 0).
+- This verifies exact byte-count validation for complete DeviceN ImageBits calls, including short and excess 8-bit/12-bit data, alongside the descriptor/path snapshot regressions.
+- Partial ImageType 1 truncation semantics are retained; the newly added Increment 5750 regression separately checks excess-data rejection on that entry point.
+
 ## 2026-12-31 — Increment 5748: custom Decode on padded multi-pixel DeviceN rows
 
 - Add a direct graphics ImageBits regression combining three-pixel-wide, two-row five-colorant 12-bit samples, independent 23-byte scanline strides, and a non-default Decode interval (0.25–0.75) for the fifth tint component.
