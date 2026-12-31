@@ -35624,3 +35624,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - Inspected `eps/icons/filled/time-duration-60.eps`: the sample uses the Cairo `/re` helper with `rlineto`, followed by `rectclip`, standard path construction, fills, and grestore. The VM registry already includes both `rlineto` and `rectclip`; this source inspection alone does not prove successful execution.
 - **Status:** targeted real-EPS PNG regression remains unverified. Do not infer a pass from the unrelated SVG test.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s`.
+
+
+## Current priority — outline corpus follow-up (2027-01-01)
+
+- Implement proper PostScript `currentfile` + `ASCII85Decode` inline image-data handling for `eps/icons/outline/brand-parsinta.eps`; do not suppress the sample or weaken ordinary hex-string validation.
+- Investigate semantics-preserving acceleration of `graphics.State.clipContains` for affine stroke rasterization. The latest root `debug.log` timeout stack shows repeated `pointInPath` work from `drawSegmentAffine`; retain exact clip winding/even-odd behavior and existing pixel expectations.
+- Run `TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences` in its own process. The previous combined PNG/SVG command spent 543.28 seconds in PNG before starting SVG and exhausted its shared 600-second deadline at `droplet-flame`.
+- Current evidence: 5,749 outline PNG subtests passed and `brand-parsinta` failed at lexer position 102:60; SVG result unknown. Do not report a complete corpus pass.
