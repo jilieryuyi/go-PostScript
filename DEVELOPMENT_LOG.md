@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5806: verify the previously failing real-EPS PNG sample
+
+- Read the latest repository-root `debug.log`. The local checkout was already up to date.
+- Executed `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s`.
+- The `time-duration-60` EPS-to-PNG comparison passed (subtest 0.04s); the `render` package passed in 2.721s with exit code 0.
+- The test enumerated 1,379 same-name EPS/PNG pairs in `../eps/icons/filled`, but Go's subtest filter selected only `time-duration-60`. Do not count the other 1,378 render comparisons as executed.
+- **Next:** run the full filled-icon PNG comparison and SVG geometry comparison; diagnose any failing source from its exact renderer error or pixel/geometry mismatch.
+
 ## 2026-12-31 — Increment 5803 test-output analysis and correction
 
 - Read root `debug.log`: `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s` failed only in `TestSVGPageTransformMapsPageOriginAndNonUniformViewport`.
