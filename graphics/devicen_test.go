@@ -1590,3 +1590,50 @@ func TestDrawImageDataPartialDeviceNClipSnapshotSurvivesInitClip(t *testing.T) {
 		t.Fatalf("unclipped second draw pixel 0 = %+v; want opaque red", got)
 	}
 }
+
+
+// Increment 5705 verifies callers cannot mutate stored DeviceN image
+// operation pixels or clipping geometry through returned snapshots.
+func TestDrawImageDataPartialDeviceNImageOperationSnapshotsAreDeepCopies(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.RectClip(1, 0, 2, 1); err != nil {
+		t.Fatalf("set image clip: %v", err)
+	}
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Matrix{A: 0.5, D: 1},
+		[]byte{0xff, 0, 0, 0, 0, 0xff}, 3, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image: %v", err)
+	}
+
+	first := state.ImageOperations()
+	if len(first) != 1 || first[0].Pixels == nil || len(first[0].ClipPaths) != 1 {
+		t.Fatalf("initial image snapshot = %+v; want pixels and one clip", first)
+	}
+	if len(first[0].ClipPaths[0].Path) == 0 || len(first[0].ClipPaths[0].Path[0].Points) == 0 {
+		t.Fatalf("initial clip snapshot has no points: %+v", first[0].ClipPaths)
+	}
+	originalPixel := first[0].Pixels.RGBAAt(0, 0)
+	originalPoint := first[0].ClipPaths[0].Path[0].Points[0]
+
+	first[0].Pixels.Pix[0] ^= 0xff
+	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 999, Y: 999}
+	second := state.ImageOperations()
+	if len(second) != 1 { t.Fatalf("image operations after snapshot mutation = %d; want 1", len(second)) }
+	if got := second[0].Pixels.RGBAAt(0, 0); got != originalPixel {
+		t.Fatalf("stored source pixel changed through returned snapshot: %+v; want %+v", got, originalPixel)
+	}
+	if got := second[0].ClipPaths[0].Path[0].Points[0]; got != originalPoint {
+		t.Fatalf("stored clip point changed through returned snapshot: %+v; want %+v", got, originalPoint)
+	}
+}
