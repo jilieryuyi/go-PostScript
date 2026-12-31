@@ -160,6 +160,58 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 	})
 }
 
+// TestEPSRepositoryCorpusSVGReferenceCoverage verifies that every real EPS
+// source has an unambiguous same-directory SVG reference, not only sampled pairs.
+func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
+	const corpusRoot = "../eps"
+
+	namesByDirectory := make(map[string][]string)
+	err := filepath.WalkDir(corpusRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		ext := filepath.Ext(entry.Name())
+		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".svg") {
+			directory := filepath.Dir(path)
+			namesByDirectory[directory] = append(namesByDirectory[directory], entry.Name())
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk EPS corpus %q: %v", corpusRoot, err)
+	}
+
+	var epsCount, svgPairCount int
+	for directory, names := range namesByDirectory {
+		references, err := indexEPSSVGReferences(names)
+		if err != nil {
+			t.Fatalf("index SVG references in %q: %v", directory, err)
+		}
+		for _, name := range names {
+			if !strings.EqualFold(filepath.Ext(name), ".eps") {
+				continue
+			}
+			epsCount++
+			stem := strings.TrimSuffix(name, filepath.Ext(name))
+			if _, exists := references[strings.ToLower(stem)]; !exists {
+				t.Errorf("EPS source %q has no same-directory SVG reference", filepath.Join(directory, name))
+				continue
+			}
+			svgPairCount++
+		}
+	}
+	if epsCount == 0 {
+		t.Fatal("no EPS sources found in repository corpus")
+	}
+	if svgPairCount != epsCount {
+		t.Fatalf("same-name EPS/SVG pairs = %d; want one for each of %d EPS sources", svgPairCount, epsCount)
+	}
+	t.Logf("verified %d same-directory EPS/SVG pairs across %d directories", svgPairCount, len(namesByDirectory))
+}
+
 // TestRenderEPSRepositoryCorpusPDFPageGeometry samples same-name EPS/PDF
 // references from every EPS corpus directory and checks generated page bounds.
 func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
