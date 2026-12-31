@@ -1,3 +1,10 @@
+## Increment 5873 — verify the PDF image stream length
+
+- Extended the real `brand-parsinta.eps` PDF page-selection regression to parse the selected Image XObject's direct `/Length` entry and compare it with the exact byte count before `endstream`.
+- This complements FlateDecode inflation and the Width × Height × channel sample-count assertion: a stream with a correct decoded image but an incorrect PDF byte-length declaration is now rejected.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+- The latest inspected root `debug.log` predates Increment 5872; it does not validate Increment 5872 or this increment. No new test pass is claimed.
+
 ## Increment 5872 — decode the selected PDF image stream
 
 - Strengthened the real `brand-parsinta.eps` page-selection regression to inflate the selected Image XObject's FlateDecode stream, not merely check that compressed bytes exist.

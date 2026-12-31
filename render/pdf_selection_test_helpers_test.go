@@ -134,6 +134,18 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 		if streamEnd <= 0 {
 			t.Fatalf("PDF image object %d has an empty or unterminated data stream", imageObject)
 		}
+		lengthAt := bytes.Index(imageBody[:streamAt], []byte("/Length "))
+		if lengthAt < 0 {
+			t.Fatalf("PDF image object %d has no Length entry", imageObject)
+		}
+		var declaredStreamLength int
+		if _, err := fmt.Sscanf(string(imageBody[lengthAt:]), "/Length %d", &declaredStreamLength); err != nil || declaredStreamLength < 0 {
+			t.Fatalf("parse PDF image object %d Length: value=%d err=%v", imageObject, declaredStreamLength, err)
+		}
+		if declaredStreamLength != streamEnd {
+			t.Fatalf("PDF image object %d Length = %d; actual compressed stream length = %d",
+				imageObject, declaredStreamLength, streamEnd)
+		}
 		if !bytes.Contains(imageBody, []byte("/BitsPerComponent 8")) {
 			t.Fatalf("PDF image object %d does not declare 8-bit samples", imageObject)
 		}
