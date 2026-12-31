@@ -22878,3 +22878,13 @@ go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelR
 - Corrected only the Render test's 46-byte fixture so its fifth colorant matches the declared expected rows. No production rendering code changed.
 - **Validation pending:** rerun the focused Render test. Do not claim cross-backend success until the new result is available.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5761: expose backend pixel values on mismatch
+
+- Read the latest root `debug.log`. It pulls `main` from `c38a26062` through `523eca76c`, which already contains Increment 5760's corrected packed DeviceN fixture.
+- The focused Render test still fails at the PNG pixel assertion. Therefore the fixture correction alone did not resolve the failure; do not classify this as a stale pre-fix result or claim backend success.
+- Updated the assertion to print the complete actual RGBA row matrix alongside the expected rows (including the accepted vertical reversal). This is diagnostic-only; no rendering implementation or expected pixels changed.
+- **Validation pending:** rerun the focused Render test against current `main` and inspect the actual matrix before choosing a production-code or expectation fix.
+- **Next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** Graphics regressions pass; PNG/SVG/JPEG/PDF integration test remains failing pending pixel-level diagnosis; real-EPS corpus comparison remains pending.
