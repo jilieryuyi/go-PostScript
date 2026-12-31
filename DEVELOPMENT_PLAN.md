@@ -1,7 +1,12 @@
-## 2026-12-31 — Increment 5772: expand PDF geometry corpus to twenty-four filled icons
+## 2026-12-31 — Increment 5773: expand PDF geometry corpus to thirty filled icons
 
-- Added six verified same-name EPS/PDF pairs: `alert-square`, `alert-triangle`, `align-box-bottom-center`, `align-box-bottom-left`, `align-box-bottom-right`, and `analyze`.
+- Added six verified same-name EPS/PDF pairs: `aperture`, `app-window`, `apple`, `apps`, `archive`, and `arrow-autofit-content`.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
+
+## 2026-12-31 — Increment 5772 verified: expand PDF geometry corpus to twenty-four filled icons
+
+- The root `debug.log` fast-forwarded to `a83e047579720ef6246e41c6182f7122424ac401` and ran the twenty-four-fixture test. All twenty-four subtests passed; package result: `ok github.com/jilieryuyi/go-PostScript/render 2.375s` (exit 0).
+- This checks PDF signatures, positive reference MediaBoxes, nonempty generated page content streams, and generated page geometry against EPS bounds. It is not pixel-level equivalence.
 
 ## 2026-12-31 — Increment 5771 verified: expand PDF geometry corpus to eighteen filled icons
 
