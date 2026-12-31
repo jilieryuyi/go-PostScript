@@ -36094,3 +36094,12 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Keep the existing byte-identical Reader-versus-byte-slice checks and strict MaxInputBytes checks; this increment adds the missing output-budget coverage on the streaming entry points.
 - The latest debug.log validates only the shared Reader options and PDF selector preflight regressions. Real EPS vector parity, PDF page-selection parity, and JPEG output-budget cases were not selected in that run.
 - Validation pending: go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s.
+
+
+# Increment 5857 — preflight Reader output arguments before consuming input
+
+- Validate required output writers before calling `readDocument` in the PNG, JPEG, SVG, and PDF Reader APIs. This prevents nil-writer calls from consuming non-rewindable or expensive sources before returning the same argument error as the byte-slice API.
+- Validate JPEG quality before reading input in `RenderJPEGReader` and `RenderJPEGPagesReader`; page-selection and callback Reader variants already perform their corresponding quality checks.
+- Add one grouped regression in `render/reader_test.go` covering nil writers for all four backends and invalid JPEG quality for single-page and page-list Reader APIs. Each case asserts zero source reads.
+- **Validation pending:** `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s`.
+- The GitHub editing connection does not provide a local Go execution environment; no test pass is claimed. Root `debug*.log` files were not available on the current `main` tree during this turn.
