@@ -42041,4 +42041,15 @@ func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referenc
 			renderedWidth, renderedHeight, sourceBounds.Width(), sourceBounds.Height())
 	}
 
+	// Geometry-only page checks can pass even if a backend accidentally emits
+	// an empty SVG. These corpus fixtures are vector illustrations, so require
+	// both the reference and rendered documents to retain at least one path.
+	referencePathCount := strings.Count(string(reference), "<path")
+	if referencePathCount == 0 {
+		t.Fatal("same-name SVG reference contains no vector paths")
+	}
+	renderedPathCount := strings.Count(output.String(), "<path")
+	if renderedPathCount == 0 {
+		t.Fatal("rendered EPS SVG contains no vector paths")
+	}
 }
