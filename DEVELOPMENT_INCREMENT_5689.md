@@ -8,10 +8,10 @@ The multi-row test checks row alignment and partial-row EOF behavior, including 
 
 ## Validation
 
-Pending local execution:
+Local validation passed (root `debug.log`, exit 0, `graphics 2.900s`):
 
 ```sh
 go test ./graphics -run '^TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=60s
 ```
 
-The preceding Increment 5688 three-test focused command passed locally according to the latest supplied root `debug.log` (`graphics 2.970s`, exit 0). The modified EOF assertion has not yet been run.
+The supplied root `debug.log` ran the three-test focused command against the Increment 5689 commit, including the modified partial-row EOF assertion.
