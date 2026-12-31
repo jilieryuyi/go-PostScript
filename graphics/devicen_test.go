@@ -492,3 +492,49 @@ func TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF(t *testing.T) 
 		})
 	}
 }
+
+func TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically(t *testing.T) {
+	tests := []struct {
+		name      string
+		colorants []string
+		alternate DeviceNAlternateSpace
+		transform DeviceNTintTransform
+		wantErr   error
+	}{
+		{name: "empty colorants", alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNColorants},
+		{name: "duplicate colorants", colorants: []string{"Orange", "Orange"}, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNColorants},
+		{name: "All colorant", colorants: []string{"All"}, alternate: DeviceNAlternateRGB, transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNColorants},
+		{name: "invalid alternate", colorants: []string{"Orange"}, alternate: DeviceNAlternateSpace(255), transform: func([]float64) ([]float64, error) { return []float64{0, 0, 0}, nil }, wantErr: ErrInvalidDeviceNAlternate},
+		{name: "missing transform", colorants: []string{"Orange"}, alternate: DeviceNAlternateRGB, wantErr: ErrInvalidDeviceNTintTransform},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+			if err := state.SetRGB(0.2, 0.4, 0.6); err != nil { t.Fatal(err) }
+			before := state.FillColor()
+			calls := 0
+			transform := test.transform
+			if transform != nil {
+				original := transform
+				transform = func(tints []float64) ([]float64, error) {
+					calls++
+					return original(tints)
+				}
+			}
+			err = state.SetDeviceNColorSpace(test.colorants, test.alternate, transform)
+			if !errors.Is(err, test.wantErr) {
+				t.Fatalf("SetDeviceNColorSpace error = %v; want %v", err, test.wantErr)
+			}
+			if calls != 0 { t.Fatalf("TintTransform calls = %d; want 0", calls) }
+			if got := state.FillColor(); got != before {
+				t.Fatalf("invalid descriptor changed fill color to %+v; want %+v", got, before)
+			}
+			if _, ok := state.CurrentDeviceNColorSpace(); ok {
+				t.Fatal("invalid descriptor selected a DeviceN color space")
+			}
+		})
+	}
+}
