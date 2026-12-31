@@ -1,10 +1,16 @@
-## 2026-12-31 — Increment 5809: add full outline-icon PNG/SVG corpus validation
+## 2026-12-31 — Increment 5810: allowlist five empty outline SVG fixtures
 
-- Added full same-name EPS/PNG checks for all files in `eps/icons/outline`, reusing the established real-render, dimension, and foreground-overlap comparator.
-- Added full same-name EPS/SVG checks for the outline corpus, reusing generated SVG page-bound and vector-path validation.
-- Repository tree inventory shows 5,750 EPS, 5,750 PNG, 5,750 SVG, and 5,750 PDF files in this directory.
-- **Validation pending:** both new corpus groups must run locally; no pass is claimed.
+- Latest root `debug.log` does not contain the Increment 5809 outline-corpus command; it reruns the SVG transform/viewport group and passes in 2.518s. No outline-corpus pass is claimed.
+- Git tree inventory confirms five zero-byte same-name outline SVG files: `file-diff.svg`, `math-greater.svg`, `message-2-code.svg`, `photo-sensor-3.svg`, and `refresh-off.svg`.
+- Extended the exact-path zero-byte SVG reference allowlist for these five legacy fixtures. The corresponding EPS files are still rendered and generated SVG geometry/path checks still run; unexpected empty references fail.
+- **Validation pending:** rerun both outline PNG and SVG corpus groups on the updated test revision.
 - Focused command: `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+
+## 2026-12-31 — Increment 5809: outline-icon conversion test coverage added
+
+- Added complete same-name EPS/PNG reference comparison and EPS/SVG generation/geometry validation for the outline icon directory (5,750 pairs per format).
+- Inventory review found five zero-byte legacy outline SVG references; Increment 5810 adds these exact paths to the existing placeholder allowlist while still independently validating each generated SVG.
+- **Validation pending:** the outline corpus tests have not yet been run locally.
 
 ## 2026-12-31 — Increment 5808: reject overflowing SVG page geometry
 
