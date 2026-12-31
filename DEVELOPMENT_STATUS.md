@@ -39128,3 +39128,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added a regression that mutates both original slices during initial tint evaluation and verifies the retained colorant order, tint program instruction, and availability flag remain unchanged.
 - **Validation pending:** focused setter/image snapshot tests have not yet been run locally.
 - **Next:** go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
+
+### Increment 5671 — DeviceN save/restore and accessor isolation
+
+- Root debug.log confirms Increment 5670's setter input snapshot regression passed (graphics 0.048s, exit 0); Increment 5669's image snapshot group passed again (graphics 3.062s, exit 0).
+- Save and Restore already clone the DeviceN descriptor, including Colorants and TintProgram; CurrentDeviceNColorSpace also returns a defensive copy. Added direct regression coverage for these ownership boundaries.
+- The test switches descriptors across Save/Restore, verifies the original ordered colorants and tint program return, mutates both slices from the accessor, and confirms subsequent reads and SetColor behavior remain intact.
+- **Validation pending:** focused DeviceN save/restore and snapshot tests have not yet been run locally.
+- **Next:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
