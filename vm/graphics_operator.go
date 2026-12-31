@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"image/color"
+	"io"
 	"math"
 
 	"github.com/jilieryuyi/go-PostScript/graphics"
@@ -1656,6 +1657,17 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 		if !valid || source == nil { return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource is malformed") }
 		data, err = source.Bytes()
 		if err != nil { return postScriptLanguageError(ErrInvalidAccess, err.Error()) }
+	} else if sourceObject.Kind == psobject.FileKind {
+		rowBits := width * bits * int64(channels)
+		rowBytes := (rowBits + 7) / 8
+		required := rowBytes * height
+		if required <= 0 || required > int64(raster.DefaultMaxPixels) {
+			return postScriptLanguageError(ErrLimitCheck, "image dictionary data source exceeds the raster byte limit")
+		}
+		data, err = readImageFileSource(context, sourceObject, int(required))
+		if err != nil {
+			return err
+		}
 	} else if sourceObject.Kind == psobject.ProcedureKind {
 		if sourceObject.Children == nil {
 			return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource procedure is malformed")
@@ -1664,7 +1676,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			return postScriptLanguageError(ErrInvalidAccess, "image dictionary /DataSource procedure is not executable")
 		}
 	} else {
-		return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be a string or procedure")
+		return postScriptLanguageError(ErrTypeCheck, "image dictionary /DataSource must be a string, procedure, or readable file")
 	}
 	interpolate := false
 	interpolateObject, hasInterpolate, err := get("Interpolate")
@@ -1790,6 +1802,32 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 	}
 	_, _ = context.OperandStack.Pop()
 	return nil
+}
+
+// readImageFileSource reads only the bounded packed image payload. Filter
+// files are drained to their own EOF after the payload so ASCII85 terminators
+// are consumed; ordinary currentfile streams are never drained past the image.
+func readImageFileSource(context *ExecutionContext, sourceObject psobject.Object, required int) ([]byte, error) {
+	if context == nil || required <= 0 || required > raster.DefaultMaxPixels {
+		return nil, postScriptLanguageError(ErrLimitCheck, "image file data source exceeds the raster byte limit")
+	}
+	source, err := fileOperand(sourceObject, "image")
+	if err != nil {
+		return nil, err
+	}
+	if !source.CanRead() {
+		return nil, postScriptLanguageError(ErrInvalidAccess, "image data-source file is not readable")
+	}
+	data := make([]byte, required)
+	if _, err := io.ReadFull(source, data); err != nil {
+		return nil, postScriptLanguageErrorWithCause(ErrIOError, err, "image data-source file ended before the packed image payload was complete")
+	}
+	if kind := context.filterKinds[source]; kind == "ASCII85Decode" || kind == "FlateDecode" {
+		if _, err := io.Copy(io.Discard, source); err != nil {
+			return nil, postScriptLanguageErrorWithCause(ErrIOError, err, "image data-source filter failed while reaching its end")
+		}
+	}
+	return data, nil
 }
 
 // scheduleImageSource places a continuation below the source procedure so the

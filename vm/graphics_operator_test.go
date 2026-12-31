@@ -1,11 +1,15 @@
 package vm
 
 import (
+	"bytes"
+	"compress/zlib"
 	"context"
+	"encoding/ascii85"
 	"errors"
 	"fmt"
 	"image"
 	"image/color"
+	"io"
 	"math"
 	"reflect"
 	"strings"
@@ -17,6 +21,60 @@ import (
 	"github.com/jilieryuyi/go-PostScript/parser"
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
+
+func TestImageDictionaryReadsBoundedFileDataSourceAndFinishesFilter(t *testing.T) {
+	plain := []byte{0x80}
+	var compressed bytes.Buffer
+	writer := zlib.NewWriter(&compressed)
+	if _, err := writer.Write(plain); err != nil { t.Fatal(err) }
+	if err := writer.Close(); err != nil { t.Fatal(err) }
+	encoded := make([]byte, ascii85.MaxEncodedLen(compressed.Len()))
+	n := ascii85.Encode(encoded, compressed.Bytes())
+	payload := append(append([]byte(nil), encoded[:n]...), []byte("~>/following")...)
+	current, err := object.NewFile(bytes.NewReader(payload), nil, nil, object.FileReadOnly)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(64, 16, 4096)
+	if err != nil { t.Fatal(err) }
+	context.CurrentFile = current
+	for _, filter := range []string{"ASCII85Decode", "FlateDecode"} {
+		if err := context.OperandStack.Push(object.Object{Kind: object.FileKind, Value: context.CurrentFile}); err != nil { t.Fatal(err) }
+		if err := context.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: filter}); err != nil { t.Fatal(err) }
+		if err := operatorFilter(context); err != nil { t.Fatalf("%s filter: %v", filter, err) }
+		value, err := context.OperandStack.Pop()
+		if err != nil { t.Fatal(err) }
+		context.CurrentFile = value.Value.(*object.File)
+	}
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := context.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil { t.Fatal(err) }
+	source := "8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /ColorSpace /DeviceGray put dup /DataSource currentfile put image"
+	parsed, err := parser.ParseSource([]byte(source))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute file-backed image: %v", err) }
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R:128,G:128,B:128,A:255}) {
+		t.Fatalf("rendered pixel = %+v; want opaque gray 128", got)
+	}
+	if got := len(state.ImageOperations()); got != 1 { t.Fatalf("image operations = %d; want 1", got) }
+	if got := context.CurrentFile; got == nil || got.IsClosed() { t.Fatal("image source unexpectedly closed its currentfile") }
+	if remaining := string(mustReadAll(t, current)); remaining != "/following" {
+		t.Fatalf("currentfile remainder = %q; want /following", remaining)
+	}
+}
+
+func mustReadAll(t *testing.T, reader io.Reader) []byte {
+	t.Helper()
+	data, err := io.ReadAll(reader)
+	if err != nil { t.Fatal(err) }
+	return data
+}
 
 func TestGraphicsOperatorsRenderFilledRectangle(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
