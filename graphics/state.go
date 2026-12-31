@@ -123,8 +123,47 @@ const (
 
 // ClipRegion is an immutable clipping path and its winding rule.
 type ClipRegion struct {
-	Path []Subpath
-	Rule ClipRule
+	Path   []Subpath
+	Rule   ClipRule
+	bounds clipBounds
+}
+
+// clipBounds is a conservative device-space extent for a clipping path.
+// It only rejects points that cannot be inside the path; exact edge and
+// winding decisions remain in pointInPath.
+type clipBounds struct {
+	minX, minY float64
+	maxX, maxY float64
+	valid      bool
+}
+
+func newClipRegion(path []Subpath, rule ClipRule) ClipRegion {
+	return ClipRegion{Path: path, Rule: rule, bounds: boundsForClipPath(path)}
+}
+
+func boundsForClipPath(path []Subpath) clipBounds {
+	var bounds clipBounds
+	for _, subpath := range path {
+		for _, point := range subpath.Points {
+			if !finite(point.X, point.Y) {
+				// A malformed path must retain the original exact predicate
+				// rather than being rejected by an incomplete bound.
+				return clipBounds{}
+			}
+			if !bounds.valid {
+				bounds = clipBounds{
+					minX: point.X, minY: point.Y,
+					maxX: point.X, maxY: point.Y, valid: true,
+				}
+				continue
+			}
+			bounds.minX = math.Min(bounds.minX, point.X)
+			bounds.minY = math.Min(bounds.minY, point.Y)
+			bounds.maxX = math.Max(bounds.maxX, point.X)
+			bounds.maxY = math.Max(bounds.maxY, point.Y)
+		}
+	}
+	return bounds
 }
 
 // TextOperation is an immutable text-show snapshot in device coordinates.
@@ -2423,7 +2462,12 @@ func TransformSubpaths(path []Subpath, matrix Matrix) ([]Subpath, bool) {
 
 func cloneClipPaths(paths []ClipRegion) []ClipRegion {
 	out := make([]ClipRegion, len(paths))
-	for i, region := range paths { out[i] = ClipRegion{Path: cloneSubpaths(region.Path), Rule: region.Rule} }
+	for i, region := range paths {
+		out[i] = ClipRegion{
+			Path: cloneSubpaths(region.Path), Rule: region.Rule,
+			bounds: region.bounds,
+		}
+	}
 	return out
 }
 
@@ -2483,7 +2527,7 @@ func (s *State) RectClipMany(rectangles [][4]float64) error {
 		path = append(path, Subpath{Points: points, Closed: true})
 	}
 	// An empty rectangle array is an empty clipping region, not a no-op.
-	s.clipPaths = append(s.clipPaths, ClipRegion{Path: path, Rule: ClipNonZero})
+	s.clipPaths = append(s.clipPaths, newClipRegion(path, ClipNonZero))
 	// PLRM rectclip has an implicit newpath after updating the clipping path.
 	s.NewPath()
 	return nil
@@ -2491,7 +2535,7 @@ func (s *State) RectClipMany(rectangles [][4]float64) error {
 
 func (s *State) clip(rule ClipRule) error {
 	if s == nil || s.surface == nil || s.surface.RGBA() == nil { return ErrNilSurface }
-	s.clipPaths = append(s.clipPaths, ClipRegion{Path: cloneSubpaths(s.path), Rule: rule})
+	s.clipPaths = append(s.clipPaths, newClipRegion(cloneSubpaths(s.path), rule))
 	return nil
 }
 
@@ -2501,6 +2545,11 @@ func (s *State) clipContains(x, y float64) bool {
 
 func clipContainsPaths(paths []ClipRegion, x, y float64) bool {
 	for _, region := range paths {
+		bounds := region.bounds
+		if bounds.valid && (x < bounds.minX || x > bounds.maxX ||
+			y < bounds.minY || y > bounds.maxY) {
+			return false
+		}
 		if !pointInPath(region.Path, x, y, region.Rule) {
 			return false
 		}

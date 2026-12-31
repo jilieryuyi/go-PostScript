@@ -489,6 +489,39 @@ func TestPaintOperationsPreserveVectorDashSnapshots(t *testing.T) {
 	}
 }
 
+func TestClipContainsPathsBoundsPreserveExactWindingResults(t *testing.T) {
+	path := []Subpath{
+		{Points: []Point{{X: 2, Y: 2}, {X: 18, Y: 2}, {X: 18, Y: 18}, {X: 2, Y: 18}}, Closed: true},
+		{Points: []Point{{X: 6, Y: 6}, {X: 14, Y: 6}, {X: 14, Y: 14}, {X: 6, Y: 14}}, Closed: true},
+	}
+	for _, rule := range []ClipRule{ClipNonZero, ClipEvenOdd} {
+		region := newClipRegion(path, rule)
+		if !region.bounds.valid || region.bounds.minX != 2 || region.bounds.minY != 2 ||
+			region.bounds.maxX != 18 || region.bounds.maxY != 18 {
+			t.Fatalf("unexpected cached clip bounds: %+v", region.bounds)
+		}
+		for y := -1.0; y <= 21; y += 0.5 {
+			for x := -1.0; x <= 21; x += 0.5 {
+				want := pointInPath(path, x, y, rule)
+				if got := clipContainsPaths([]ClipRegion{region}, x, y); got != want {
+					t.Fatalf("clip result at (%g,%g), rule %d = %v, want %v", x, y, rule, got, want)
+				}
+			}
+		}
+	}
+}
+
+func TestClipContainsPathsUncachedAndEmptyRegions(t *testing.T) {
+	path := []Subpath{{Points: []Point{{X: 1, Y: 1}, {X: 9, Y: 1}, {X: 9, Y: 9}, {X: 1, Y: 9}}}}
+	uncached := ClipRegion{Path: path, Rule: ClipNonZero}
+	if !clipContainsPaths([]ClipRegion{uncached}, 5, 5) {
+		t.Fatal("uncached clip region should retain exact point-in-path behavior")
+	}
+	if clipContainsPaths([]ClipRegion{newClipRegion(nil, ClipNonZero)}, 5, 5) {
+		t.Fatal("empty clip region must reject every point")
+	}
+}
+
 func TestClipRestrictsPaintingAndIsSavedByGraphicsState(t *testing.T) {
 	surface, err := raster.NewSurface(12, 12)
 	if err != nil { t.Fatal(err) }
