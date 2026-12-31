@@ -9290,14 +9290,11 @@ func TestImageDecodeQuantizationAcrossSupportedSampleDepths(t *testing.T) {
 	for _, bits := range []int{1, 2, 4, 8, 12} {
 		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
 			maxSample := (1 << uint(bits)) - 1
-			candidates := []int{0, 1, maxSample / 2, maxSample - 1, maxSample}
-			samples := make([]int, 0, len(candidates))
-			seen := make(map[int]bool)
-			for _, sample := range candidates {
-				if !seen[sample] {
-					seen[sample] = true
-					samples = append(samples, sample)
-				}
+			// Exercise every packed sample value so all output rounding
+			// boundaries are covered at each supported component depth.
+			samples := make([]int, maxSample+1)
+			for sample := range samples {
+				samples[sample] = sample
 			}
 			data := make([]byte, (len(samples)*bits+7)/8)
 			for i, sample := range samples {
