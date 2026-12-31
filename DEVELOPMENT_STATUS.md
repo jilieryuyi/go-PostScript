@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5682 implemented; validation pending
+
+- Latest root `debug.log` reports the shared fractional Decode matrix failed at six exact half-step cases in DeviceN RGB, all at 8-bit samples; Gray and the identity/reversed supported-depth matrix produced no reported failures.
+- The DeviceN RGB alternate conversion previously delegated to ordinary SetRGB rounding. Decode interpolation can put mathematically exact half-steps one ULP below the tie.
+- Added a one-ULP adjustment after scaling the final RGB alternate channels, scoped only to DeviceN image conversion. Ordinary DeviceN paint setting and SetRGB remain unchanged.
+- **Validation pending:** rerun the fractional Decode matrix, supported-depth matrix, and exhaustive DeviceN CMYK image regression.
+- **Next:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5681 verified
 
 - The latest root `debug.log` records a fast-forward to the DeviceN three-ULP fix and a successful focused run:
