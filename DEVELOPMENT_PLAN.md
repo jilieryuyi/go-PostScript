@@ -4,9 +4,9 @@
 - [x] Avoid overflow in Decode interpolation for opposite-sign finite endpoints by using a convex weighted sum; retain the existing component clipping.
 - [x] Apply the helper to both ordinary image channels and DeviceN tint channels.
 - [x] Add a focused 2-bit Gray regression using `-MaxFloat64` and `+MaxFloat64` endpoints.
-- [ ] Run the focused graphics regression locally.
-- **Status:** CODE + TEST ADDED / LOCAL VALIDATION PENDING.
-- **Next:** `go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s`.
+- [x] Run the focused graphics regression locally; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/graphics 2.946s`, exit 0.
+- **Status:** INCREMENT 5663 VERIFIED.
+- **Next:** review adjacent image Decode quantization and DeviceN call-site coverage for a concrete gap before changing production code.
 
 ---
 
