@@ -784,7 +784,7 @@ func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.
 
 
 func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.T) {
-	surface, err := raster.NewSurface(1, 2)
+	surface, err := raster.NewSurface(1, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -811,6 +811,8 @@ func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.
 			}
 		}
 	}
+	// The third row contains only one byte and must be discarded atomically.
+	data = append(data, 0xff)
 
 	transformCalls := 0
 	descriptor := &DeviceNColorSpace{
@@ -825,7 +827,7 @@ func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.
 		},
 	}
 	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
-		1, 2, 12, Identity(), data, 5, nil, false, descriptor,
+		1, 3, 12, Identity(), data, 5, nil, false, descriptor,
 	); err != nil {
 		t.Fatalf("draw two-row five-colorant 12-bit DeviceN image: %v", err)
 	}
@@ -835,6 +837,7 @@ func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.
 	want := []color.RGBA{
 		{R: 255, A: 255},
 		{G: 255, A: 255},
+		color.RGBA{},
 	}
 	for y, expected := range want {
 		if got := surface.RGBA().RGBAAt(0, y); got != expected {
