@@ -1,25 +1,24 @@
 
 ===== git checkout . =====
-error: unable to unlink old 'eps/ps-samples/00dingens__Postscript__Postscript-master__Sierpinsky iterativ kleinst.svg': Invalid argument
-Updated 0 paths from the index
+Updated 1 path from the index
 
-===== exit 255 =====
+===== exit 0 =====
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c9281241b..49e80ac02  main       -> origin/main
-Updating c9281241b..49e80ac02
-Fast-forward
- DEVELOPMENT_INCREMENT_5744.md                      |  22 +++++
- DEVELOPMENT_PLAN.md                                |   7 ++
- DEVELOPMENT_STATUS.md                              |   7 ++
- render/devicen_12bit_odd_component_row_eof_test.go | 103 +++++++++++++++++++++
- 4 files changed, 139 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5744.md
+   49e80ac02..d0a27f8f5  main       -> origin/main
+Merge made by the 'ort' strategy.
+ DEVELOPMENT_PLAN.md   | 11 +++++++++++
+ DEVELOPMENT_STATUS.md |  9 +++++++++
+ 2 files changed, 20 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitTruncatedRowAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.583s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
+    devicen_12bit_odd_component_row_eof_test.go:356: PNG pixels do not match independently padded rows
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.126s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
