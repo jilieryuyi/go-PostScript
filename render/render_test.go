@@ -42685,3 +42685,68 @@ func TestOutputBudgetWritersRejectInvalidCounts(t *testing.T) {
 		})
 	}
 }
+
+
+func TestOutputBudgetWritersAccountForFullWritesWithErrors(t *testing.T) {
+	underlyingErr := errors.New("underlying output failure")
+
+	t.Run("generic Write", func(t *testing.T) {
+		underlying := &outputBudgetErrorTestWriter{err: underlyingErr}
+		writer := &outputBudgetWriter{writer: underlying, limit: 3}
+		n, err := writer.Write([]byte("abc"))
+		if n != 3 || !errors.Is(err, underlyingErr) {
+			t.Fatalf("Write() = (%d, %v); want (3, underlying error)", n, err)
+		}
+		if writer.written != 3 || underlying.output.String() != "abc" {
+			t.Fatalf("written = %d, output = %q; want 3 and %q", writer.written, underlying.output.String(), "abc")
+		}
+	})
+
+	for _, method := range []string{"Write", "WriteString"} {
+		t.Run("SVG "+method, func(t *testing.T) {
+			underlying := &outputBudgetErrorTestWriter{err: underlyingErr}
+			budget := &svgOutputBudgetWriter{writer: underlying, limit: 3}
+			var n int
+			var err error
+			if method == "WriteString" {
+				n, err = budget.WriteString("abc")
+			} else {
+				n, err = budget.Write([]byte("abc"))
+			}
+			if n != 3 || !errors.Is(err, underlyingErr) {
+				t.Fatalf("%s() = (%d, %v); want (3, underlying error)", method, n, err)
+			}
+			if budget.written != 3 || underlying.output.String() != "abc" {
+				t.Fatalf("written = %d, output = %q; want 3 and %q", budget.written, underlying.output.String(), "abc")
+			}
+			if method == "WriteString" {
+				if _, retryErr := budget.WriteString("x"); retryErr != err {
+					t.Fatalf("subsequent WriteString() error = %v; want sticky %v", retryErr, err)
+				}
+			} else if _, retryErr := budget.Write([]byte("x")); retryErr != err {
+				t.Fatalf("subsequent Write() error = %v; want sticky %v", retryErr, err)
+			}
+			if underlying.calls != 1 {
+				t.Fatalf("underlying writer called %d times; want 1", underlying.calls)
+			}
+		})
+	}
+}
+
+type outputBudgetErrorTestWriter struct {
+	output bytes.Buffer
+	err error
+	calls int
+}
+
+func (writer *outputBudgetErrorTestWriter) Write(data []byte) (int, error) {
+	writer.calls++
+	n, _ := writer.output.Write(data)
+	return n, writer.err
+}
+
+func (writer *outputBudgetErrorTestWriter) WriteString(value string) (int, error) {
+	writer.calls++
+	n, _ := writer.output.WriteString(value)
+	return n, writer.err
+}
