@@ -14,6 +14,19 @@
 - Updated `drawImageChannelsWithPartialData` so complete calls require exact `rowBytes * height` length; partial ImageType 1 calls still accept a final incomplete row and paint only complete rows.
 - **Validation pending:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy|TestDrawDeviceNImageBitsInvalidInputIsAtomic)$' -count=1 -timeout=120s`. The new commit has not yet been exercised by the local test log.
 
+## 2026-12-31 — Increment 5750: partial DeviceN rejects excess bytes atomically
+
+- Added `TestDrawPartialDeviceNImageRejectsExcessDataAtomically`: a partial ImageType 1 DeviceN call with more bytes than the declared image extent must return `ErrInvalidImageData`.
+- The regression checks that TintTransform is not invoked, the pre-existing destination pixel is unchanged, and no ImageOperation is recorded.
+- **Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5749 verified: complete DeviceN buffer length validation
+
+- Root `debug.log` fast-forwarded to `0fe20c515`; the focused snapshot and malformed complete-buffer regression passed (`graphics 0.059s`, exit 0).
+- The verified command covered the descriptor snapshot, deep-copy path snapshot, and malformed DeviceN ImageBits inputs. Both 8-bit and 12-bit excess-data cases now reject as expected.
+- The earlier strict-length edit had initially targeted the image-mask path; the packed-channel validator was subsequently corrected in commit `4bea142`.
+- The partial ImageType 1 path still accepts a truncated final row and rejects data extending beyond the declared image size; Increment 5750 adds an explicit atomicity regression for the latter.
+
 ## 2026-12-31 — Increment 5748: custom Decode on padded multi-pixel DeviceN rows
 
 - Add a direct graphics ImageBits regression combining three-pixel-wide, two-row five-colorant 12-bit samples, independent 23-byte scanline strides, and a non-default Decode interval (0.25–0.75) for the fifth tint component.
