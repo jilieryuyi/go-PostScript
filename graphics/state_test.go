@@ -9172,3 +9172,53 @@ func TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds(t *te
 		t.Fatalf("interpolated transparent-to-blue sample = %+v, want premultiplied %+v", got, want)
 	}
 }
+
+// TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically verifies that
+// DeviceN image decoding applies the same finite, correctly-sized Decode
+// validation as ordinary image channels before invoking the tint transform.
+func TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically(t *testing.T) {
+	tests := []struct {
+		name   string
+		decode []float64
+	}{
+		{name: "wrong component count", decode: []float64{0, 1, 0, 1}},
+		{name: "NaN low endpoint", decode: []float64{math.NaN(), 1}},
+		{name: "positive infinity high endpoint", decode: []float64{0, math.Inf(1)}},
+		{name: "negative infinity low endpoint", decode: []float64{math.Inf(-1), 1}},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			transformCalls := 0
+			descriptor := DeviceNColorSpace{
+				Colorants: []string{"Red"},
+				Alternate: DeviceNAlternateRGB,
+				TintTransform: func(tints []float64) ([]float64, error) {
+					transformCalls++
+					return []float64{tints[0], 0, 0}, nil
+				},
+			}
+			err = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+				1, 1, 8, Identity(), []byte{0x80}, test.decode, false, descriptor,
+			)
+			if !errors.Is(err, ErrInvalidImageDecode) {
+				t.Fatalf("DeviceN Decode %v error = %v; want ErrInvalidImageDecode", test.decode, err)
+			}
+			if transformCalls != 0 {
+				t.Fatalf("TintTransform calls = %d; want 0 for invalid Decode", transformCalls)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("invalid Decode recorded %d image operations; want none", got)
+			}
+		})
+	}
+}
