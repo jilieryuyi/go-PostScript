@@ -1,3 +1,15 @@
+## 2026-12-31 — Increment 5729 implemented; validation pending
+
+- Added a two-pixel partial DeviceN image regression that mutates the original caller-owned sample bytes, Decode slice, and colorant-name slice from the first TintTransform callback.
+- The test verifies the second pixel still uses the image descriptor and source data captured before callback execution.
+- **Validation pending:** run the focused caller-input snapshot regression.
+- **Next:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5728 verified
+
+- Latest root `debug.log` confirms the focused TintTransform input-isolation regression passed (`graphics 3.068s`, exit 0).
+- Callback mutation of one pixel's tint slice does not affect subsequent pixel decoding.
+
 ## 2026-12-31 — Increment 5728 implemented; validation pending
 
 - Added a two-pixel DeviceN image regression in which TintTransform mutates the input tint slice it receives.
