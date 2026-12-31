@@ -2214,3 +2214,54 @@ func TestDrawImageDataPartialDeviceNVectorOperationSnapshotsAreDeepCopies(t *tes
 		t.Fatalf("stored vector clip point changed through returned snapshot: %+v; want %+v", got, originalClipPoint)
 	}
 }
+
+// Increment 5715 verifies Path returns independent point and native-segment
+// slices without changing the State's current path or current point.
+func TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(2, 3); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.CurveTo(4, 5, 6, 7, 8, 9); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.ClosePath(); err != nil {
+		t.Fatal(err)
+	}
+
+	first := state.Path()
+	if len(first) != 1 || len(first[0].Points) == 0 || len(first[0].Segments) != 2 || !first[0].Closed {
+		t.Fatalf("initial path snapshot = %+v; want closed path with cubic and close segments", first)
+	}
+	originalPoint := first[0].Points[0]
+	originalSegments := append([]PathSegment(nil), first[0].Segments...)
+	first[0].Points[0] = Point{X: 910, Y: 911}
+	first[0].Segments[0].Control1 = Point{X: 912, Y: 913}
+	first[0].Segments[0].Control2 = Point{X: 914, Y: 915}
+	first[0].Segments[0].End = Point{X: 916, Y: 917}
+	first[0].Segments[1].End = Point{X: 918, Y: 919}
+	first[0].Closed = false
+
+	second := state.Path()
+	if len(second) != 1 || len(second[0].Segments) != len(originalSegments) || !second[0].Closed {
+		t.Fatalf("path snapshot after caller mutation = %+v; want original closed path", second)
+	}
+	if got := second[0].Points[0]; got != originalPoint {
+		t.Fatalf("stored path point changed through returned snapshot: %+v; want %+v", got, originalPoint)
+	}
+	for i, want := range originalSegments {
+		if got := second[0].Segments[i]; got != want {
+			t.Fatalf("stored path segment %d changed through returned snapshot: %+v; want %+v", i, got, want)
+		}
+	}
+	if got, err := state.CurrentPoint(); err != nil || got != originalSegments[0].End {
+		t.Fatalf("current point after snapshot mutation = %+v, %v; want %+v", got, err, originalSegments[0].End)
+	}
+}
