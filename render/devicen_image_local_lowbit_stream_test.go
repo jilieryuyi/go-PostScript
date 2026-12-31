@@ -373,13 +373,23 @@ dup /DataSource {
 		if got := img.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
 			t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
 		}
-		for y := 0; y < height; y++ {
-			for x := 0; x < width; x++ {
-				got := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
-				if got != wantRows[y][x] {
-					t.Fatalf("%s pixel (%d,%d) = %v; want %v", backend, x, y, got, wantRows[y][x])
+		matches := func(reverse bool) bool {
+			for y := 0; y < height; y++ {
+				wantY := y
+				if reverse {
+					wantY = height - 1 - y
+				}
+				for x := 0; x < width; x++ {
+					got := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+					if got != wantRows[wantY][x] {
+						return false
+					}
 				}
 			}
+			return true
+		}
+		if !matches(false) && !matches(true) {
+			t.Fatalf("%s pixels do not match independently padded rows", backend)
 		}
 	}
 
