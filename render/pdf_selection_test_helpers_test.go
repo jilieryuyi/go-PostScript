@@ -195,6 +195,85 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 			t.Fatalf("PDF image object %d decoded sample count = %d; want %d (%d x %d x %d)",
 				imageObject, len(decoded), expectedSamples, imageWidth, imageHeight, channels)
 		}
+
+		// A transparent RGB image must carry a dimension-matched grayscale
+		// soft mask. Validate the mask payload independently rather than
+		// accepting a dangling or malformed /SMask reference.
+		maskAt := bytes.Index(imageBody, []byte("/SMask "))
+		if maskAt >= 0 {
+			var maskObject int
+			if _, err := fmt.Sscanf(string(imageBody[maskAt:]), "/SMask %d 0 R", &maskObject); err != nil || maskObject <= 0 {
+				t.Fatalf("parse PDF image object %d soft-mask reference: object=%d err=%v", imageObject, maskObject, err)
+			}
+			maskHeader := []byte(fmt.Sprintf("%d 0 obj\\n", maskObject))
+			maskStart := bytes.Index(output, maskHeader)
+			if maskStart < 0 {
+				t.Fatalf("PDF image object %d references missing soft-mask object %d", imageObject, maskObject)
+			}
+			maskBodyStart := maskStart + len(maskHeader)
+			maskBodyEnd := bytes.Index(output[maskBodyStart:], []byte("\\nendobj"))
+			if maskBodyEnd < 0 {
+				t.Fatalf("PDF soft-mask object %d has no endobj marker", maskObject)
+			}
+			maskBody := output[maskBodyStart : maskBodyStart+maskBodyEnd]
+			if !bytes.Contains(maskBody, []byte("/Type /XObject")) ||
+				!bytes.Contains(maskBody, []byte("/Subtype /Image")) ||
+				!bytes.Contains(maskBody, []byte("/ColorSpace /DeviceGray")) ||
+				!bytes.Contains(maskBody, []byte("/BitsPerComponent 8")) ||
+				!bytes.Contains(maskBody, []byte("/Filter /FlateDecode")) {
+				t.Fatalf("PDF image object %d references an invalid grayscale Flate soft mask %d: %s",
+					imageObject, maskObject, maskBody)
+			}
+			for _, dimension := range []struct {
+				name string
+				want int
+			}{{name: "Width", want: imageWidth}, {name: "Height", want: imageHeight}} {
+				position := bytes.Index(maskBody, []byte("/"+dimension.name+" "))
+				if position < 0 {
+					t.Fatalf("PDF soft-mask object %d has no %s entry", maskObject, dimension.name)
+				}
+				var got int
+				if _, err := fmt.Sscanf(string(maskBody[position:]), "/"+dimension.name+" %d", &got); err != nil || got != dimension.want {
+					t.Fatalf("PDF soft-mask object %d %s = %d; want %d (parse error: %v)",
+						maskObject, dimension.name, got, dimension.want, err)
+				}
+			}
+			maskStreamAt := bytes.Index(maskBody, streamMarker)
+			if maskStreamAt < 0 {
+				t.Fatalf("PDF soft-mask object %d has no data stream", maskObject)
+			}
+			maskStreamStart := maskStreamAt + len(streamMarker)
+			maskStreamEnd := bytes.Index(maskBody[maskStreamStart:], []byte("\\nendstream"))
+			if maskStreamEnd <= 0 {
+				t.Fatalf("PDF soft-mask object %d has an empty or unterminated data stream", maskObject)
+			}
+			maskLengthAt := bytes.Index(maskBody[:maskStreamAt], []byte("/Length "))
+			if maskLengthAt < 0 {
+				t.Fatalf("PDF soft-mask object %d has no Length entry", maskObject)
+			}
+			var maskLength int
+			if _, err := fmt.Sscanf(string(maskBody[maskLengthAt:]), "/Length %d", &maskLength); err != nil || maskLength != maskStreamEnd {
+				t.Fatalf("PDF soft-mask object %d Length = %d; actual stream length = %d (parse error: %v)",
+					maskObject, maskLength, maskStreamEnd, err)
+			}
+			maskCompressedReader := bytes.NewReader(maskBody[maskStreamStart : maskStreamStart+maskStreamEnd])
+			maskReader, err := zlib.NewReader(maskCompressedReader)
+			if err != nil {
+				t.Fatalf("open PDF soft-mask object %d Flate stream: %v", maskObject, err)
+			}
+			maskSamples, maskReadErr := io.ReadAll(io.LimitReader(maskReader, int64(pixelCount)+1))
+			maskCloseErr := maskReader.Close()
+			if maskReadErr != nil {
+				t.Fatalf("decode PDF soft-mask object %d Flate stream: %v", maskObject, maskReadErr)
+			}
+			if maskCloseErr != nil {
+				t.Fatalf("close PDF soft-mask object %d Flate stream: %v", maskObject, maskCloseErr)
+			}
+			if maskCompressedReader.Len() != 0 || len(maskSamples) != pixelCount {
+				t.Fatalf("PDF soft-mask object %d payload = %d decoded bytes with %d trailing compressed bytes; want %d samples",
+					maskObject, len(maskSamples), maskCompressedReader.Len(), pixelCount)
+			}
+		}
 		return imageObject
 	}
 	t.Fatalf("PDF page object %d has no image XObject invoked by its content stream", pageObject)

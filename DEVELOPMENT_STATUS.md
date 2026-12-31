@@ -1,3 +1,10 @@
+## Increment 5875 — validate PDF image soft masks
+
+- Extended the real `brand-parsinta.eps` PDF page-selection regression to validate an image's optional `/SMask` indirect object: it must be a grayscale 8-bit FlateDecode Image XObject with matching dimensions, an exact stream `/Length`, and exactly one decoded alpha sample per image pixel.
+- The check rejects dangling mask references, mismatched mask geometry, malformed streams, truncated payloads, and trailing compressed bytes. It remains conditional because opaque PDF images legitimately omit `/SMask`.
+- The latest root `debug.log` confirms Increment 5874's focused real-EPS regression passes (`render 2.859s`, exit 0); this result predates the new soft-mask checks.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5874 — reject trailing bytes in PDF image streams
 
 - Tightened the real EPS PDF image regression to ensure the FlateDecode stream consumes the complete byte range declared by `/Length`; trailing bytes after the zlib member are rejected.
