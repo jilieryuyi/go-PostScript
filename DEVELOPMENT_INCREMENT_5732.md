@@ -14,7 +14,9 @@ The partial ImageType 1 entry point already snapshots these inputs before invoki
 
 ## Validation
 
-The regression is committed but has not yet been run locally.
+The latest root `debug.log` was reviewed before this increment. It confirms the preceding combined callback-isolation command passed on the synchronized main checkout (`graphics 3.044s`, exit 0), covering Increments 5729–5731.
+
+The new complete-image regression and source fix are committed but have not yet been run locally.
 
 **Focused command:**
 
