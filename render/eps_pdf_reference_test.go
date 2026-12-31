@@ -31,6 +31,60 @@ func indexEPSPDFReferences(names []string) (map[string]string, error) {
 	return references, nil
 }
 
+// evenlySpacedEPSPDFSampleIndices returns at most maxSamples unique indices
+// spanning the sorted candidate list. The first and last candidates are kept
+// whenever more than one sample is requested.
+func evenlySpacedEPSPDFSampleIndices(candidateCount, maxSamples int) []int {
+	if candidateCount <= 0 || maxSamples <= 0 {
+		return nil
+	}
+	sampleCount := candidateCount
+	if sampleCount > maxSamples {
+		sampleCount = maxSamples
+	}
+	indices := make([]int, sampleCount)
+	if sampleCount == 1 {
+		return indices
+	}
+	for index := range indices {
+		indices[index] = index * (candidateCount - 1) / (sampleCount - 1)
+	}
+	return indices
+}
+
+func TestEvenlySpacedEPSPDFSampleIndices(t *testing.T) {
+	tests := []struct {
+		name           string
+		candidateCount int
+		maxSamples     int
+		want           []int
+	}{
+		{name: "empty candidates", candidateCount: 0, maxSamples: 4},
+		{name: "zero sample limit", candidateCount: 4, maxSamples: 0},
+		{name: "negative sample limit", candidateCount: 4, maxSamples: -1},
+		{name: "all candidates fit", candidateCount: 3, maxSamples: 4, want: []int{0, 1, 2}},
+		{name: "single sample keeps first candidate", candidateCount: 9, maxSamples: 1, want: []int{0}},
+		{name: "evenly spans larger corpus", candidateCount: 9, maxSamples: 4, want: []int{0, 2, 5, 8}},
+		{name: "four of five remain unique", candidateCount: 5, maxSamples: 4, want: []int{0, 1, 2, 4}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := evenlySpacedEPSPDFSampleIndices(test.candidateCount, test.maxSamples)
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("sample indices = %v, want %v", got, test.want)
+			}
+			for index, candidate := range got {
+				if candidate < 0 || candidate >= test.candidateCount {
+					t.Fatalf("sample index %d = %d, outside candidate count %d", index, candidate, test.candidateCount)
+				}
+				if index > 0 && candidate <= got[index-1] {
+					t.Fatalf("sample indices are not strictly increasing: %v", got)
+				}
+			}
+		})
+	}
+}
+
 func TestIndexEPSPDFReferences(t *testing.T) {
 	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
 		references, err := indexEPSPDFReferences([]string{"icon.EPS", "Icon.PDF", "ignored.svg"})
@@ -129,15 +183,7 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 		// Select evenly spaced, deterministic samples so every directory is
 		// represented without turning the full repository corpus into a
 		// thousands-of-renders test.
-		limit := len(candidates)
-		if limit > maxPairsPerDirectory {
-			limit = maxPairsPerDirectory
-		}
-		for index := 0; index < limit; index++ {
-			candidateIndex := 0
-			if limit > 1 {
-				candidateIndex = index * (len(candidates) - 1) / (limit - 1)
-			}
+		for _, candidateIndex := range evenlySpacedEPSPDFSampleIndices(len(candidates), maxPairsPerDirectory) {
 			fixtures = append(fixtures, candidates[candidateIndex])
 		}
 	}
