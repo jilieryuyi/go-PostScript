@@ -1,4 +1,14 @@
-## 2026-12-31 — Increment 5677 implemented; validation pending
+## 2026-12-31 — Increment 5677 corrective interpolation fix committed; validation pending
+
+- The latest supplied root `debug.log` ran the focused fractional Decode and packed-depth quantization pair but exited 1. Reversed fractional endpoints failed in Gray as well as DeviceN, showing the previous DeviceN-only diagnosis was incomplete.
+- Root cause: same-sign Decode endpoints used cancellation-prone `low + sample*(high-low)`; at the maximum sample the computed high endpoint fell below 0.1, and one-ULP output correction could not restore the expected 8-bit half-step.
+- Replaced the interpolation formula with a convex weighted sum for all endpoints. This also keeps opposite-sign extreme endpoints overflow-safe.
+- Source correction: `fddb163e487d202b83e32f1df6d4029df02129cc`.
+- **Validation remains pending:** rerun `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
+
+---
+
+026-12-31 — Increment 5677 implemented; validation pending
 
 - Fixed the DeviceN image alternate-color quantization path to match the ordinary image path's half-step correction for fractional Decode mappings.
 - The correction is applied to finite normalized TintTransform outputs immediately before 8-bit paint-color conversion; source tint values and out-of-range alternate values are preserved.
