@@ -162,6 +162,65 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 
 // TestEPSRepositoryCorpusSVGReferenceCoverage verifies that every real EPS
 // source has an unambiguous same-directory SVG reference, not only sampled pairs.
+func validateEPSCorpusSVGReference(data []byte) error {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	rootSeen, drawableSeen := false, false
+	for {
+		token, err := decoder.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return fmt.Errorf("parse SVG XML: %w", err)
+		}
+		start, ok := token.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		if !rootSeen {
+			if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
+				return fmt.Errorf("root element is {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
+			}
+			rootSeen = true
+		}
+		switch start.Name.Local {
+		case "path", "text", "image", "rect", "circle", "ellipse", "line", "polyline", "polygon", "use":
+			drawableSeen = true
+		}
+	}
+	if !rootSeen {
+		return fmt.Errorf("SVG document has no root element")
+	}
+	if !drawableSeen {
+		return fmt.Errorf("SVG document has no drawable element")
+	}
+	return nil
+}
+
+func TestValidateEPSCorpusSVGReference(t *testing.T) {
+	t.Run("valid SVG", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate valid SVG: %v", err)
+		}
+	})
+	t.Run("rejects malformed XML", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference([]byte(`<svg xmlns="http://www.w3.org/2000/svg"><path>`)); err == nil {
+			t.Fatal("malformed SVG XML was accepted")
+		}
+	})
+	t.Run("rejects non-SVG root", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference([]byte(`<html xmlns="http://www.w3.org/1999/xhtml"><path/></html>`)); err == nil {
+			t.Fatal("non-SVG root was accepted")
+		}
+	})
+	t.Run("rejects empty artwork", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference([]byte(`<svg xmlns="http://www.w3.org/2000/svg"><metadata/></svg>`)); err == nil {
+			t.Fatal("SVG without drawable elements was accepted")
+		}
+	})
+}
+
 func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 	const corpusRoot = "../eps"
 
@@ -196,8 +255,19 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 			}
 			epsCount++
 			stem := strings.TrimSuffix(name, filepath.Ext(name))
-			if _, exists := references[strings.ToLower(stem)]; !exists {
+			svgName, exists := references[strings.ToLower(stem)]
+			if !exists {
 				t.Errorf("EPS source %q has no same-directory SVG reference", filepath.Join(directory, name))
+				continue
+			}
+			svgPath := filepath.Join(directory, svgName)
+			svgData, err := os.ReadFile(svgPath)
+			if err != nil {
+				t.Errorf("read same-name SVG reference %q: %v", svgPath, err)
+				continue
+			}
+			if err := validateEPSCorpusSVGReference(svgData); err != nil {
+				t.Errorf("validate same-name SVG reference %q: %v", svgPath, err)
 				continue
 			}
 			svgPairCount++
