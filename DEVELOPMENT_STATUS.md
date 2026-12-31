@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5675 added; validation pending
+
+- The latest root `debug.log` reran Increment 5665's reversed/equal Decode regression (`graphics 2.922s`, exit 0); it did not run the quantization matrix.
+- Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to test every possible packed sample value at 1-, 2-, 4-, 8-, and 12-bit depths.
+- Each value is checked exactly through both Gray and DeviceN paths with identity and reversed Decode mappings.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5674 added; validation pending
 
 - The latest root `debug.log` reran Increment 5665's reversed/equal Decode test and passed (`graphics 3.077s`, exit 0); it did not run Increment 5673's new quantization matrix.
