@@ -382,3 +382,55 @@ func TestDrawPartialDeviceNImageDecodes12BitCompleteRows(t *testing.T) {
 		t.Fatalf("partial 12-bit DeviceN image snapshot pixel = %+v; want opaque green", got)
 	}
 }
+
+func TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically(t *testing.T) {
+	tests := []struct {
+		name   string
+		decode []float64
+	}{
+		{name: "wrong component count", decode: []float64{0, 1}},
+		{name: "NaN endpoint", decode: []float64{0, 1, math.NaN(), 1}},
+		{name: "positive infinity endpoint", decode: []float64{0, 1, 0, math.Inf(1)}},
+		{name: "negative infinity endpoint", decode: []float64{0, 1, math.Inf(-1), 1}},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			transformCalls := 0
+			descriptor := DeviceNColorSpace{
+				Colorants: []string{"Orange", "Blue"},
+				Alternate: DeviceNAlternateRGB,
+				TintTransform: func(tints []float64) ([]float64, error) {
+					transformCalls++
+					return []float64{tints[0], tints[1], 0}, nil
+				},
+			}
+			// One complete two-component row plus a truncated second row
+			// exercises the partial-data path without weakening Decode checks.
+			err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+				1, 2, 8, Identity(), []byte{0xff, 0x00, 0xff}, 2, test.decode, false, &descriptor,
+			)
+			if !errors.Is(err, ErrInvalidImageDecode) {
+				t.Fatalf("partial DeviceN Decode %v error = %v; want ErrInvalidImageDecode", test.decode, err)
+			}
+			if transformCalls != 0 {
+				t.Fatalf("TintTransform calls = %d; want 0 for invalid Decode", transformCalls)
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("invalid Decode recorded %d partial image operations; want none", got)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{}) {
+				t.Fatalf("invalid Decode painted pixel %+v; want transparent", got)
+			}
+		})
+	}
+}
