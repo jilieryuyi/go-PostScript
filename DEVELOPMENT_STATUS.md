@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5783: bounded PDF sampling across the EPS corpus
+
+- Expanded PDF reference discovery from `eps/icons/filled` to the complete `eps` tree. The test pairs same-directory, same-stem `.eps`/`.pdf` files and renders up to four deterministic, evenly spaced samples per directory, bounding runtime while covering icon, sample, and themed collections.
+- Existing source parsing, reference PDF signature/MediaBox, generated PDF content-stream, and generated page-bounds checks remain in place.
+- Latest supplied root `debug.log` ran only focused VM `rlineto` tests (`vm 0.053s`, exit 0); PDF indexing and rendering remain unverified.
+- **Validation pending:** `go test ./render -run '^(TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=120s`.
+
 ## 2026-12-31 — Increment 5782: regression-test EPS/PDF reference indexing
 
 - Extracted case-insensitive PDF reference indexing into `indexEPSPDFReferences` and added focused tests for mixed-case stems/extensions, duplicate normalized stems, and non-PDF filtering. The real corpus test uses this helper directly.
