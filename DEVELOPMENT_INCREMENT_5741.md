@@ -28,3 +28,11 @@ go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossB
 The supplied root `debug.log` showed the focused Render test failed at compile time because the EPS raw-string `[]byte` declaration was missing its closing `)`. The fixture declaration has been corrected in a follow-up commit. This is a test-source syntax repair only; the cross-backend behavior remains unverified until the focused test is rerun.
 
 **Next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+## Follow-up: use only supported TintTransform operators
+
+The latest root `debug.log` shows the corrected fixture compiles, but its TintTransform failed because `array` is not in the VM's intentionally restricted numeric TintTransform subset. Replaced the array-building expression with stack-only `exch`/`pop` operations followed by the supported arithmetic expression. The intended mapping (fifth tint to red, its complement to green, blue zero) is retained.
+
+The cross-backend regression must be rerun; no pass is claimed yet.
+
+**Next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
