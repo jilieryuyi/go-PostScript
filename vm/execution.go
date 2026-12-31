@@ -518,8 +518,8 @@ func pushDictionaryLiteralScopeAtDepth(stack *ExecutionStack, children []object.
 	if stack == nil {
 		return fmt.Errorf("vm: nil execution stack")
 	}
-	if operandDepth < 0 || len(children)%2 != 0 {
-		return fmt.Errorf("vm: dictionary literal requires a valid operand boundary and key/value pairs")
+	if operandDepth < 0 {
+		return fmt.Errorf("vm: dictionary literal requires a valid operand boundary")
 	}
 	if len(children)+1 > stack.limit-stack.Len() {
 		return ErrStackOverflow
