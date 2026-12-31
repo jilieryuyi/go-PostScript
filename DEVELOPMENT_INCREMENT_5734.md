@@ -13,7 +13,7 @@ The shared image decoder computes the image/device transforms before invoking De
 
 ## Validation
 
-The latest root `debug.log` confirms the five Increment 5732/5733 callback-isolation tests pass (`graphics 3.291s`, exit 0). The new CTM regression is not included in that run and remains pending local execution.
+The latest root `debug.log` confirms all six focused callback-isolation tests, including `TestDrawDeviceNImageBitsCallbackCannotChangeImageCTM`, pass (`graphics 3.774s`, exit 0). The CTM snapshot regression is locally verified.
 
 **Focused command:**
 
@@ -21,4 +21,4 @@ The latest root `debug.log` confirms the five Increment 5732/5733 callback-isola
 go test ./graphics -run '^(TestDrawDeviceNImageBitsCallbackCannotChangeImageCTM|TestDrawDeviceNImageBitsCallbackCannotChangeImageClip|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageClip|TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace)$' -count=1 -timeout=120s
 ```
 
-**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND LOCALLY VERIFIED.**
