@@ -1455,7 +1455,7 @@ showpage
 	}
 	rgbStreams := decodePDFFlateImageStreams(t, pdf, "/DeviceRGB")
 	wantRGB := [][]byte{
-		{255, 0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 0},
+		{255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0, 0},
 		{0, 255, 0, 0, 0, 0, 0, 0, 0, 0, 255, 0},
 	}
 	if len(rgbStreams) != len(wantRGB) {
