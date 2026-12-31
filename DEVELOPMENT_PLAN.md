@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5747: complete multi-pixel five-colorant 12-bit DeviceN row padding
+
+- Extend the complete graphics ImageBits entry-point regression beyond one pixel per row to a three-pixel-wide, two-row five-colorant 12-bit image.
+- Each scanline contains 180 meaningful sample bits and is independently padded to 23 bytes; alternating fifth-colorant tints make row-boundary shifts visible.
+- Verify six TintTransform calls, exact surface pixels, and the ImageOperation pixel snapshot.
+- **Validation pending:** `go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitMultiPixelRowsKeepPadding$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5746: truncated multi-pixel DeviceN row across one-byte chunks
 
 - Combine the three-pixel-wide, two-row five-colorant 12-bit fixture with a procedure-backed DataSource that returns only the first 27 bytes, one byte per call: the complete 23-byte first row plus four bytes of the second row.
