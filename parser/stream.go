@@ -7,7 +7,10 @@ import (
 // Stream incrementally parses one top-level PostScript object at a time.
 // Unlike ParseSource, it does not tokenize bytes beyond the returned object.
 // A caller may execute that object (and consume raw currentfile data through
-// the same Source) before asking Stream for the next object.
+// the same Source) before asking Stream for the next object. Resolver callbacks
+// are preflighted within each object, not across the not-yet-read remainder of
+// the source; a later malformed object therefore cannot prevent callbacks for
+// an earlier successfully parsed object.
 type Stream struct {
 	source   *lexer.Source
 	lexer    *lexer.Lexer
@@ -56,6 +59,7 @@ func (s *Stream) NextObject() (node Node, ok bool, err error) {
 	for {
 		token, lexErr := s.lexer.Next()
 		if lexErr != nil {
+			s.done = true
 			return Node{}, false, lexErr
 		}
 		if token.Kind == lexer.EOF {
@@ -95,9 +99,11 @@ func (s *Stream) NextObject() (node Node, ok bool, err error) {
 	}
 	program, parseErr := NewWithMaxDepthAndSystemNameResolver(tokens, s.maxDepth, s.resolver).Parse()
 	if parseErr != nil {
+		s.done = true
 		return Node{}, false, parseErr
 	}
 	if program == nil || len(program.Nodes) != 1 {
+		s.done = true
 		return Node{}, false, &SyntaxError{Position: end, Message: "incremental parser did not produce exactly one object"}
 	}
 	return program.Nodes[0], true, nil
