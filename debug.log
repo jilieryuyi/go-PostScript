@@ -1,9 +1,8 @@
 
 ===== git checkout . =====
-error: unable to unlink old 'eps/ps-samples/00dingens__Postscript__Postscript-master__Winter.svg': Invalid argument
 Updated 0 paths from the index
 
-===== exit 255 =====
+===== exit 0 =====
 
 ===== git pull =====
 Already up to date.
@@ -11,10 +10,10 @@ Already up to date.
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
     devicen_12bit_odd_component_row_eof_test.go:356: PNG pixels do not match independently padded rows
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.161s
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.109s
 FAIL
 
 ===== exit 1 =====
