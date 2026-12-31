@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -56,49 +57,95 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 	})
 }
 
-// TestRenderEPSRepositoryCorpusPDFPageGeometry compares real EPS renders with
-// their same-name PDF references and the source EPS page bounds.
+// TestRenderEPSRepositoryCorpusPDFPageGeometry samples same-name EPS/PDF
+// references from every EPS corpus directory and checks generated page bounds.
 func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
-	const corpusDir = "../eps/icons/filled"
-	entries, err := os.ReadDir(corpusDir)
+	const corpusRoot = "../eps"
+	const maxPairsPerDirectory = 4
+
+	namesByDirectory := make(map[string][]string)
+	err := filepath.WalkDir(corpusRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		ext := filepath.Ext(entry.Name())
+		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".pdf") {
+			directory := filepath.Dir(path)
+			namesByDirectory[directory] = append(namesByDirectory[directory], entry.Name())
+		}
+		return nil
+	})
 	if err != nil {
-		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
+		t.Fatalf("walk EPS corpus %q: %v", corpusRoot, err)
 	}
 
-	entryNames := make([]string, 0, len(entries))
-	for _, entry := range entries {
-		if !entry.IsDir() {
-			entryNames = append(entryNames, entry.Name())
-		}
+	directories := make([]string, 0, len(namesByDirectory))
+	for directory := range namesByDirectory {
+		directories = append(directories, directory)
 	}
-	pdfReferences, err := indexEPSPDFReferences(entryNames)
-	if err != nil {
-		t.Fatalf("index same-name PDF references: %v", err)
-	}
+	sort.Strings(directories)
 
 	fixtures := make([]struct {
 		name, sourcePath, referencePath string
 	}, 0)
-	for _, entry := range entries {
-		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
-			continue
+	directoriesWithPairs := 0
+	for _, directory := range directories {
+		names := namesByDirectory[directory]
+		sort.Strings(names)
+		pdfReferences, err := indexEPSPDFReferences(names)
+		if err != nil {
+			t.Fatalf("index PDF references in %q: %v", directory, err)
 		}
-		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
-		sourcePath := filepath.Join(corpusDir, entry.Name())
-		pdfName, exists := pdfReferences[strings.ToLower(stem)]
-		if !exists {
-			t.Logf("no same-name PDF reference for %q; page-geometry comparison unavailable", sourcePath)
-			continue
-		}
-		referencePath := filepath.Join(corpusDir, pdfName)
-		fixtures = append(fixtures, struct {
+
+		candidates := make([]struct {
 			name, sourcePath, referencePath string
-		}{name: stem, sourcePath: sourcePath, referencePath: referencePath})
+		}, 0)
+		for _, name := range names {
+			if !strings.EqualFold(filepath.Ext(name), ".eps") {
+				continue
+			}
+			stem := strings.TrimSuffix(name, filepath.Ext(name))
+			pdfName, exists := pdfReferences[strings.ToLower(stem)]
+			if !exists {
+				continue
+			}
+			sourcePath := filepath.Join(directory, name)
+			referencePath := filepath.Join(directory, pdfName)
+			relativeName, err := filepath.Rel(corpusRoot, sourcePath)
+			if err != nil {
+				t.Fatalf("make corpus-relative EPS path for %q: %v", sourcePath, err)
+			}
+			candidates = append(candidates, struct {
+				name, sourcePath, referencePath string
+			}{name: filepath.ToSlash(relativeName), sourcePath: sourcePath, referencePath: referencePath})
+		}
+		if len(candidates) == 0 {
+			continue
+		}
+		directoriesWithPairs++
+		// Select evenly spaced, deterministic samples so every directory is
+		// represented without turning the full repository corpus into a
+		// thousands-of-renders test.
+		limit := len(candidates)
+		if limit > maxPairsPerDirectory {
+			limit = maxPairsPerDirectory
+		}
+		for index := 0; index < limit; index++ {
+			candidateIndex := 0
+			if limit > 1 {
+				candidateIndex = index * (len(candidates) - 1) / (limit - 1)
+			}
+			fixtures = append(fixtures, candidates[candidateIndex])
+		}
 	}
 	if len(fixtures) == 0 {
-		t.Fatal("no same-name EPS/PDF pairs found in filled-icon corpus")
+		t.Fatal("no same-name EPS/PDF pairs found in EPS corpus")
 	}
-	t.Logf("comparing %d same-name EPS/PDF pairs in %q", len(fixtures), corpusDir)
+	t.Logf("rendering %d deterministic EPS/PDF reference samples across %d directories under %q",
+		len(fixtures), directoriesWithPairs, corpusRoot)
 
 	for _, fixture := range fixtures {
 		t.Run(fixture.name, func(t *testing.T) {
