@@ -3,6 +3,7 @@ package graphics
 import (
 	"errors"
 	"fmt"
+	"image/color"
 	"math"
 )
 
@@ -226,14 +227,22 @@ func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate D
 	case DeviceNAlternateCMYK:
 		if correctCMYKImageRounding {
 			black := output[3]
-			convert := func(component float64) float64 {
+			quantize := func(component float64) uint8 {
 				value := 1 - (component*(1-black) + black)
-				if value > 0 && value < 1 {
-					value = math.Nextafter(value, math.Inf(1))
-				}
-				return value
+				// The subtractive conversion can leave an exact half-step
+				// several ULPs below its mathematical value. Correct after
+				// scaling, in the same numeric domain used by SetRGB's
+				// half-away-from-zero quantizer.
+				return uint8(math.Round(math.Nextafter(value*255, math.Inf(1))))
 			}
-			paintErr = s.SetRGB(convert(output[0]), convert(output[1]), convert(output[2]))
+			paint := color.RGBA{
+				R: quantize(output[0]),
+				G: quantize(output[1]),
+				B: quantize(output[2]),
+				A: 255,
+			}
+			s.strokeColor = paint
+			s.fillColor = paint
 		} else {
 			paintErr = s.SetCMYK(output[0], output[1], output[2], output[3])
 		}
