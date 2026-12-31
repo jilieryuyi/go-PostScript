@@ -6,21 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d67545ba2..825d2b521  main       -> origin/main
-Updating d67545ba2..825d2b521
+   1edc4cf8b..f93a89268  main       -> origin/main
+Updating 1edc4cf8b..f93a89268
 Fast-forward
- DEVELOPMENT_INCREMENT_5758.md | 22 +++++++++++++
- render/render_test.go         | 73 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 95 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5758.md
+ DEVELOPMENT_INCREMENT_5759.md | 24 ++++++++++++++++++++++++
+ render/render_test.go         |  9 +--------
+ 2 files changed, 25 insertions(+), 8 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5759.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusGridGoldenRatio$' -count=1 -v -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\render_test.go:41972:18: no new variables on left side of :=
-render\render_test.go:41976:19: no new variables on left side of :=
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
-FAIL
+=== RUN   TestRenderEPSRepositoryCorpusGridGoldenRatio
+--- PASS: TestRenderEPSRepositoryCorpusGridGoldenRatio (0.07s)
+PASS
+ok  	github.com/jilieryuyi/go-PostScript/render	2.719s
 
-===== exit 1 =====
+===== exit 0 =====
