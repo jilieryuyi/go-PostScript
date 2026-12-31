@@ -22761,3 +22761,20 @@ This corrects the test's observable expectation without changing production code
 The supplied root `debug.log` shows the Increment 5752 production fix is active: the destination pixel mapped to the incomplete final scanline is skipped. The new Increment 5751 test still expected two TintTransform calls for a one-pixel-wide, two-row image with only one complete row. Since the incomplete row must not be decoded, the correct count is one. Updated only the test expectation and its failure message; retained the pixel-preservation and full declared operation-bounds assertions. This is a test correction, not a production behavior change.
 
 **Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5753 verified; Increment 5754 queued
+
+The latest repository-root `debug.log` fast-forwards the checkout from `987be96ff` to `9be2f74b8` and runs the exact focused graphics group for the corrected partial DeviceN regression:
+
+```text
+go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s
+ok  github.com/jilieryuyi/go-PostScript/graphics 3.294s
+===== exit 0 =====
+```
+
+Increment 5753 is verified by this local result. The test confirms that a single complete one-pixel row invokes TintTransform once, while the incomplete final row remains unpainted; the excess-data, complete-row, and malformed-Decode atomicity cases pass in the same run.
+
+The log does not run the already-committed three-pixel/two-row five-colorant 12-bit cross-backend Render regression. That test remains pending; do not infer Render coverage from the Graphics package result.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.

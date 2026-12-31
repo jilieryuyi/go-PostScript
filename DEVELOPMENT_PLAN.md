@@ -35127,3 +35127,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - The production paint loop correctly skips the incomplete second row; for a one-pixel-wide image, the one complete row requires exactly one TintTransform call. Correct the regression expectation rather than reintroducing painting of incomplete data.
 - Keep the existing checks that the first pixel is painted, the pre-populated second-row pixel remains unchanged, and the ImageOperation snapshot retains the declared 1×2 dimensions.
 - **Validation pending:** rerun the focused graphics group recorded below; do not infer success from this assertion correction.
+
+
+## Increment 5754 — validate five-colorant 12-bit cross-backend row alignment
+
+- [x] Read the latest root `debug.log`: Increment 5753's focused partial-DeviceN graphics group passes (graphics 3.294s, exit 0).
+- [ ] Run the committed three-pixel/two-row five-colorant 12-bit EPS regression across PNG, JPEG, SVG, and PDF.
+- [ ] After that result, expand real-input coverage from `/eps`, pairing each selected source with any same-name PNG/SVG/PDF references that actually exist.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** graphics regression group verified; cross-backend render regression pending.

@@ -39519,3 +39519,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **PARTIAL / validation pending:** corrected the test to expect one TintTransform invocation for one complete one-pixel row; incomplete trailing bytes do not produce a second callback or paint.
 - Production behavior remains unchanged. The latest supplied `debug.log` is a failing run from before this test-only correction.
 - **Next focused command:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+
+### Increment 5754 — five-colorant 12-bit cross-backend row alignment
+
+- The latest root `debug.log` verifies Increment 5753's four-test graphics group passed (graphics 3.294s, exit 0), including the corrected truncated-final-row callback count.
+- The existing three-pixel/two-row five-colorant 12-bit EPS integration test remains unverified by this log. It checks per-pixel PNG and SVG-embedded PNG output, JPEG decode/dimensions, and PDF DeviceRGB bytes with independent 23-byte scanline strides.
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status: GRAPHICS GROUP VERIFIED / RENDER INTEGRATION PENDING.**
