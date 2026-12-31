@@ -49,3 +49,39 @@ func TestSVGPageViewportRejectsDegeneratePageGeometry(t *testing.T) {
 		})
 	}
 }
+
+func TestSVGPageTransformMapsPageOriginAndNonUniformViewport(t *testing.T) {
+	deviceBounds := document.Box{LLX: -5, LLY: 5, URX: 95, URY: 105}
+	pageBounds := document.Box{LLX: -10, LLY: 0, URX: 90, URY: 100}
+
+	width, height, transform, err := svgPageTransform(1, 1, 100, 200, 300, deviceBounds, pageBounds)
+	if err != nil {
+		t.Fatalf("svgPageTransform() error = %v", err)
+	}
+	if width != 200 || height != 300 {
+		t.Fatalf("SVG viewport = %.4f x %.4f; want 200 x 300", width, height)
+	}
+	if want := "translate(10 -15) scale(2 3)"; transform != want {
+		t.Fatalf("SVG page transform = %q; want %q", transform, want)
+	}
+}
+
+func TestSVGPageTransformRejectsNonFinitePageCoordinates(t *testing.T) {
+	deviceBounds := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
+	tests := []struct {
+		name string
+		page document.Box
+	}{
+		{name: "infinite lower-left x", page: document.Box{LLX: math.Inf(-1), LLY: 0, URX: 10, URY: 10}},
+		{name: "NaN upper-right y", page: document.Box{LLX: 0, LLY: 0, URX: 10, URY: math.NaN()}},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, _, _, err := svgPageTransform(1, 1, 10, 10, 10, deviceBounds, test.page)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("svgPageTransform() error = %v; want %v", err, ErrInvalidOptions)
+			}
+		})
+	}
+}
