@@ -35666,3 +35666,16 @@ After every commit that adds or changes code, the developer must tell the user t
 - A lazy scalar-key hash index has been added to Dictionary while retaining insertion order and PostScript key aliases. Validate with go test ./object -run '^TestDictionary(LookupIndexTracksScalarAliasesAndMutations|FloatingPointKeys|KeyNormalizationBoundaries)$' -count=1.
 - If focused tests pass, rerun SVG corpus in a separate process. Do not claim a speedup until measured.
 - The independent brand-parsinta currentfile ASCII85 inline image-stream parsing defect remains a high-priority functional issue; do not skip or allowlist the real EPS sample.
+
+
+## Increment 5819 — reduce unnecessary affine-stroke clip checks (2027-01-01)
+
+- [x] Review latest root `debug.log`: the full `go test ./... -timeout=300s` run fails in parser, render, and vm; Graphics passes. Render times out at 304.333s in the outline PNG corpus, with the active stack in affine stroke rasterization and clip containment.
+- [x] Change `drawSegmentAffine` to perform inverse-mapped stroke coverage checks before calling the clip predicate. Only candidate pixels that actually hit the stroke now pay for exact clipping.
+- [x] Commit the implementation and record the findings in `DEVELOPMENT_INCREMENT_5819.md`.
+- [ ] Run the focused Graphics regressions:
+  `go test ./graphics -run '^(TestRasterAffineStrokeMatchesInverseMappedCoverage|TestAffineSubpixelStrokePreservesSquareCapLength|TestRasterAffineStrokeJoinsRespectDeviceSpaceClip|TestClipContainsPathsBoundsPreserveExactWindingResults)$' -count=1`
+- [ ] Re-run the isolated outline PNG corpus to measure the performance effect:
+  `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIconPNGReferences$' -count=1 -v -timeout=600s`
+- [ ] Resume the independent `brand-parsinta.eps` currentfile/ASCII85 runtime-stream implementation.
+- **Status:** implementation committed; focused correctness and corpus performance validation pending. No test pass or speedup is claimed.
