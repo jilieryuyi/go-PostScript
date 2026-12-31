@@ -116,3 +116,48 @@ func TestFilterOperatorFlateDecodeDefersCurrentFileRead(t *testing.T) {
 	_ = flateFile.Close()
 	_ = asciiFile.Close()
 }
+
+func TestStatusOperatorReportsOpenAndClosedFiles(t *testing.T) {
+	file, err := object.NewFile(bytes.NewBufferString("data"), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctx, err := NewExecutionContext(4, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorStatus(ctx); err != nil {
+		t.Fatalf("status open file: %v", err)
+	}
+	value, err := ctx.OperandStack.Peek(0)
+	if err != nil || value.Kind != object.BooleanKind || value.Value != true {
+		t.Fatalf("open file status = %#v, %v; want true", value, err)
+	}
+	if err := file.Close(); err != nil {
+		t.Fatal(err)
+	}
+	if err := operatorStatus(ctx); err != nil {
+		t.Fatalf("status closed file: %v", err)
+	}
+	value, err = ctx.OperandStack.Peek(0)
+	if err != nil || value.Kind != object.BooleanKind || value.Value != false {
+		t.Fatalf("closed file status = %#v, %v; want false", value, err)
+	}
+}
+
+func TestStatusOperatorRejectsNonFileWithoutConsumingOperand(t *testing.T) {
+	ctx, err := NewExecutionContext(4, 4, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
+	if err := operatorStatus(ctx); !errors.Is(err, ErrTypeCheck) {
+		t.Fatalf("status error = %v, want typecheck", err)
+	}
+	if ctx.OperandStack.Len() != 1 {
+		t.Fatalf("operand count = %d, want 1", ctx.OperandStack.Len())
+	}
+}

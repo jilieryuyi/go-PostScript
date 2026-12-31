@@ -23603,3 +23603,9 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Changed FlateDecode to defer zlib initialization until its first read, after the image operator has executed.
 - Added focused tests for computed dictionary values, lazy filter initialization, and preservation of the PostScript source cursor.
 - Local tests remain pending; no pass is claimed.
+
+## Increment 5841 — file status operator for EPS cleanup
+
+- The latest root `debug.log` shows the focused dictionary and filter regressions passing while `brand-parsinta.eps` stops at the undefined `status` name in `cairo_flush_ascii85_file`.
+- Registered `status` to report whether a file object remains open, returning a boolean while preserving type errors and stack atomicity.
+- Added focused open/closed and invalid-operand VM regressions. Real EPS validation is pending.

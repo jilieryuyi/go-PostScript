@@ -366,6 +366,9 @@ func newStandardOperatorRegistryWithError(registry *OperatorRegistry) (*Operator
 	if err := registry.Register("closefile", operatorCloseFile); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("status", operatorStatus); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("flushfile", operatorFlushFile); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -4887,6 +4890,25 @@ func operatorCloseFile(c *ExecutionContext) error {
 		return fmt.Errorf("vm: closefile: %w", err)
 	}
 	_, _ = c.OperandStack.Pop()
+	return nil
+}
+
+// operatorStatus replaces a file operand with whether the file remains open.
+// A closed file is a normal false result, not an I/O error.
+func operatorStatus(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: status requires an available execution context and operand stack")
+	}
+	stack := c.OperandStack
+	value, err := stack.Peek(0)
+	if err != nil {
+		return err
+	}
+	file, err := fileOperand(value, "status")
+	if err != nil {
+		return err
+	}
+	stack.values[stack.Len()-1] = object.Object{Kind: object.BooleanKind, Value: !file.IsClosed()}
 	return nil
 }
 
