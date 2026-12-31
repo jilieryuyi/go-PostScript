@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5766: compare filled-icon PNGs against real references
+
+- Add same-name PNG foreground-overlap checks for `eps/icons/filled/accessible.eps` / `.png` and `eps/icons/filled/aerial-lift.eps` / `.png`.
+- Render at 144 DPI, decode both PNGs, require exact dimensions, and require dark non-transparent foreground intersection-over-union (IoU) of at least 0.70 using the existing `rasterForegroundIoU` helper.
+- Confirmed reference PNG IHDR dimensions: accessible 302 × 302 pixels (EPS BoundingBox 151 × 151 pt); aerial-lift 272 × 288 pixels (EPS BoundingBox 136 × 144 pt). Same-name SVG and PDF references also exist for these icon stems, but this increment compares PNG only.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`. The current root `debug.log` is stale and does not include this change or Increment 5765.
+- The IoU threshold is a coarse geometry/coverage comparison that tolerates antialiasing; it is not exact pixel or color-fidelity equivalence.
+
 ## 2026-12-31 — Increment 5765: expand EPS/SVG geometry corpus with aerial-lift
 
 - Add the real `eps/icons/filled/aerial-lift.eps` and same-name `.svg` pair to `TestRenderEPSRepositoryCorpusAdCircleSVGGeometry`.
