@@ -6,51 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   37b29d08e..1c2492aab  main       -> origin/main
-Updating 37b29d08e..1c2492aab
+   e2d154d30..cccc67316  main       -> origin/main
+Updating e2d154d30..cccc67316
 Fast-forward
- DEVELOPMENT_LOG.md    | 10 ++++++++++
- DEVELOPMENT_PLAN.md   | 15 +++++++++++++--
- DEVELOPMENT_STATUS.md | 18 ++++++++++++++++++
- graphics/devicen.go   | 21 ++++++++++++++++++++-
- graphics/state.go     | 30 ++++--------------------------
- 5 files changed, 65 insertions(+), 29 deletions(-)
+ DEVELOPMENT_LOG.md    | 20 ++++++++++++++++++++
+ DEVELOPMENT_PLAN.md   | 28 ++++++++++++++++++++++++++--
+ DEVELOPMENT_STATUS.md | 27 +++++++++++++++++++++++++++
+ graphics/devicen.go   | 28 +++++++++++++++++++++++-----
+ 4 files changed, 96 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1 -timeout=60s =====
---- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization (0.00s)
-    --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/1-bit (0.00s)
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/1-bit/fractional (0.00s)
-            state_test.go:9405: sample 1/1 with fractional Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/1-bit/fractional-reversed (0.00s)
-            state_test.go:9405: sample 0/1 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-    --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/2-bit (0.00s)
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/2-bit/fractional (0.00s)
-            state_test.go:9405: sample 3/3 with fractional Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/2-bit/fractional-reversed (0.00s)
-            state_test.go:9405: sample 0/3 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-    --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/4-bit (0.00s)
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/4-bit/fractional (0.00s)
-            state_test.go:9405: sample 15/15 with fractional Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/4-bit/fractional-reversed (0.00s)
-            state_test.go:9405: sample 0/15 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-    --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/8-bit (0.00s)
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/8-bit/fractional (0.00s)
-            state_test.go:9405: sample 205/255 with fractional Decode = {R:65 G:65 B:65 A:255}; want {R:66 G:66 B:66 A:255}
-            state_test.go:9405: sample 210/255 with fractional Decode = {R:61 G:61 B:61 A:255}; want {R:62 G:62 B:62 A:255}
-            state_test.go:9405: sample 255/255 with fractional Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/8-bit/fractional-reversed (0.00s)
-            state_test.go:9405: sample 0/255 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-            state_test.go:9405: sample 45/255 with fractional-reversed Decode = {R:61 G:61 B:61 A:255}; want {R:62 G:62 B:62 A:255}
-            state_test.go:9405: sample 50/255 with fractional-reversed Decode = {R:65 G:65 B:65 A:255}; want {R:66 G:66 B:66 A:255}
-    --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/12-bit (0.00s)
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/12-bit/fractional (0.00s)
-            state_test.go:9405: sample 4095/4095 with fractional Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-        --- FAIL: TestDeviceNImageDecodeFractionalCMYKAlternateQuantization/12-bit/fractional-reversed (0.00s)
-            state_test.go:9405: sample 0/4095 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	2.958s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/graphics	7.149s
 
-===== exit 1 =====
+===== exit 0 =====
