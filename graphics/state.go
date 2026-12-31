@@ -1058,9 +1058,17 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 						return nil, err
 					}
 					adjusted := append([]float64(nil), alternate...)
+					// Gray/RGB alternate components map monotonically to paint
+					// channels, while CMYK components map inversely through
+					// SetCMYK. Bias the latter toward zero so the final RGB
+					// half-step is corrected in the same direction.
+					direction := math.Inf(1)
+					if deviceN.Alternate == DeviceNAlternateCMYK {
+						direction = math.Inf(-1)
+					}
 					for index, value := range adjusted {
-						if finite(value) && value >= 0 && value < 1 {
-							adjusted[index] = math.Nextafter(value, math.Inf(1))
+						if finite(value) && value >= 0 && value < 1 && !(direction < 0 && value == 0) {
+							adjusted[index] = math.Nextafter(value, direction)
 						}
 					}
 					return adjusted, nil
