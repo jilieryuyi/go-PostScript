@@ -6,25 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e4072656d..42bfe30a7  main       -> origin/main
-Updating e4072656d..42bfe30a7
+   b663bdd43..134a329e4  main       -> origin/main
+Updating b663bdd43..134a329e4
 Fast-forward
- DEVELOPMENT_INCREMENT_5802.md | 12 ++++++------
- DEVELOPMENT_INCREMENT_5803.md | 23 +++++++++++++++++++++++
- DEVELOPMENT_LOG.md            | 18 ++++++++++++++++++
- DEVELOPMENT_PLAN.md           | 24 ++++++++++++++++++++++++
- DEVELOPMENT_STATUS.md         | 15 +++++++++++++++
- render/svg_viewport_test.go   | 36 ++++++++++++++++++++++++++++++++++++
- 6 files changed, 122 insertions(+), 6 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5803.md
+ DEVELOPMENT_INCREMENT_5803.md | 4 +++-
+ DEVELOPMENT_LOG.md            | 8 ++++++++
+ DEVELOPMENT_PLAN.md           | 8 +++++---
+ DEVELOPMENT_STATUS.md         | 7 +++++++
+ render/svg_viewport_test.go   | 2 +-
+ 5 files changed, 24 insertions(+), 5 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s =====
---- FAIL: TestSVGPageTransformMapsPageOriginAndNonUniformViewport (0.00s)
-    svg_viewport_test.go:65: SVG page transform = "translate(10.000000000 -15.000000000) scale(2.000000000 3.000000000)"; want "translate(10 -15) scale(2 3)"
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	3.185s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.632s
 
-===== exit 1 =====
+===== exit 0 =====
