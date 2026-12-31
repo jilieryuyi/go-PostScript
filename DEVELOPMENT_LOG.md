@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5800: normalize line endings in known SVG placeholders
+
+- Read the newest root `debug.log` from the Increment 5799 revision. The helper/index tests passed and all 44 deterministic EPS/PDF geometry samples passed. The complete SVG corpus check failed because the Windows working tree exposed CRLF for the 38-byte XML-declaration-only placeholder, while the allowlist stored its canonical LF form.
+- Corrected the known-placeholder byte comparison to normalize CRLF pairs to LF before comparing against the exact tracked content. This keeps the placeholder allowlist strict against content changes while avoiding a platform-dependent false failure.
+- The six zero-byte files remain exact empty-content matches; the seventh still must contain only the expected XML declaration after line-ending normalization and must still produce the expected missing-root error.
+- **Validation pending:** rerun the focused SVG corpus/helper/PDF geometry command on the new revision. The prior log does not validate this correction.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestIndexEPSSVGReferences|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5798: explicitly track seven incomplete legacy SVG references
 
 - Read the latest root `debug.log`. The Increment 5797 full-corpus check failed: 7,816 of 7,823 matched SVG references were valid; seven files had no SVG root. The 44 deterministic EPS/PDF render samples still passed. The logged regex omitted the standalone `TestValidateEPSCorpusSVGReference` helper test.
