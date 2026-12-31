@@ -34674,3 +34674,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused render integration test locally.
 - **Validation boundary:** source/test change is committed; the newly added integration test has not yet been run locally.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5665: DeviceN Decode validation parity
+
+- [x] Review the shared image Decode path after the extreme finite-endpoint fix.
+- [x] Confirm production validation already rejects incorrect Decode pair counts and all NaN/Inf endpoints before image allocation or TintTransform execution.
+- [x] Add a focused DeviceN regression for wrong component count, NaN, positive infinity, and negative infinity; assert ErrInvalidImageDecode, zero TintTransform calls, and no recorded image operation.
+- [ ] Run the focused graphics test locally.
+- **Status:** TEST ADDED / LOCAL VALIDATION PENDING; no production behavior change is indicated.
+- **Next focused command:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
