@@ -184,3 +184,43 @@ func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRenderEPSBrandParsintaPDFPageSelectionReaderParity verifies the
+// reader-based PDF page-selection API against the byte-slice entry point.
+func TestRenderEPSBrandParsintaPDFPageSelectionReaderParity(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.eps"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
+	}
+
+	var expected bytes.Buffer
+	expectedInfo, err := RenderPDFPageSelection(source, &expected, Options{}, "1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelection: %v", err)
+	}
+
+	var actual bytes.Buffer
+	actualInfo, err := RenderPDFPageSelectionReader(bytes.NewReader(source), &actual,
+		Options{MaxInputBytes: int64(len(source))}, "1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelectionReader: %v", err)
+	}
+	if actualInfo.Format != expectedInfo.Format || actualInfo.Pages != expectedInfo.Pages {
+		t.Fatalf("reader info = %+v; want %+v", actualInfo, expectedInfo)
+	}
+	if !bytes.Equal(actual.Bytes(), expected.Bytes()) {
+		t.Fatalf("reader PDF selection differs from byte-slice output: %d bytes; want %d",
+			actual.Len(), expected.Len())
+	}
+
+	var limited bytes.Buffer
+	_, err = RenderPDFPageSelectionReader(bytes.NewReader(source), &limited,
+		Options{MaxInputBytes: int64(len(source) - 1)}, "1")
+	if !errors.Is(err, ErrInputTooLarge) {
+		t.Fatalf("undersized reader input budget error = %v; want ErrInputTooLarge", err)
+	}
+	if limited.Len() != 0 {
+		t.Fatalf("reader wrote %d PDF bytes before rejecting oversized input", limited.Len())
+	}
+}
