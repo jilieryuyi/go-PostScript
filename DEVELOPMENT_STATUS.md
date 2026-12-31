@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5683 implemented; validation pending
+
+- The latest root `debug.log` again ran only the RGB fractional Decode and supported-depth matrix; both passed, but the requested CMYK regression was absent.
+- Clarified the private `setDeviceNColor` flag name: it controls image-local quantization correction for both RGB and CMYK alternates, not CMYK alone.
+- Updated the DeviceN implementation and image-decoder comments; the actual RGB one-ULP and CMYK three-ULP quantization behavior is unchanged.
+- **Validation pending:** run the RGB matrices and exhaustive CMYK regression together after the naming/comment refactor.
+- **Next:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5682 matrix verified; CMYK recheck pending
 
 - Latest root `debug.log` confirms the local checkout fast-forwarded to `e4eac118f`, including the DeviceN RGB image-local one-ULP quantization fix.
