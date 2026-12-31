@@ -14,9 +14,9 @@ The partial ImageType 1 entry point already snapshots these inputs before invoki
 
 ## Validation
 
-The latest root `debug.log` was reviewed before this increment. It confirms the preceding combined callback-isolation command passed on the synchronized main checkout (`graphics 3.044s`, exit 0), covering Increments 5729–5731.
+The latest root `debug.log` was reviewed after the complete-image fix was committed. It runs only the two partial-image callback regressions; both pass (`graphics 3.312s`, exit 0). It does not include `TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs`.
 
-The new complete-image regression and source fix are committed but have not yet been run locally.
+The complete-image regression and source fix remain committed but locally unverified.
 
 **Focused command:**
 
