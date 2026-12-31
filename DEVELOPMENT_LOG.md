@@ -8,13 +8,13 @@ Updated the image-local correction to bias DeviceN CMYK alternate components tow
 
 ---
 
-## 2## 2026-12-31 — Increment 5677: fractional Decode regression diagnosis and correction
+## ## 2026-12-31 — Increment 5677: fractional Decode regression diagnosis and correction
 
 The supplied root `debug.log` ran the focused pair and exited 1. Reversed 0.9→0.1 cases failed at exact half-step outputs in both Gray and DeviceN: for example the 1/2/4/12-bit maximum sample produced 25 instead of 26, and 8-bit samples 220 and 230 produced 53/45 instead of 54/46. The failure disproves the earlier assumption that only DeviceN alternate-color quantization was affected.
 
 The shared interpolation helper used `low + sample*(high-low)` for same-sign endpoints. Cancellation at the high endpoint turned the represented 0.1 endpoint into approximately 0.09999999999999998; one `Nextafter` after multiplying by 255 was insufficient to recover the intended half-step. The helper now evaluates the convex weighted sum `low*(1-sample)+high*sample` for all endpoints. This preserves exact endpoint values (including 0.1 at sample 1), retains overflow-safe interpolation for opposite-sign extremes, and leaves the existing one-ULP quantization correction in place for interior ties.
 
-Correction committed in `fddb163e487d202b83e32f1df6d4029df02129cc`. The focused regression has not yet been rerun against this correction; no pass is claimed.
+Correction committed in `fddb163e487d202b83e32f1df6d4029df02129cc`. The focused regression was subsequently rerun after the checkout fast-forwarded to the correction and passed (`graphics 3.067s`, exit 0), as recorded in the latest supplied root `debug.log`.
 
 **Next validation:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
 
@@ -30,7 +30,7 @@ Updated the image-local DeviceN conversion path to apply the same narrowly scope
 
 ---
 
-## 2## 2026-12-31 — Increment 5676: fractional Decode quantization parity
+## ## 2026-12-31 — Increment 5676: fractional Decode quantization parity
 
 The latest supplied root `debug.log` only reran Increment 5665's reversed/equal Decode test (`graphics 2.922s`, exit 0); it did not execute the packed-depth quantization matrix.
 
@@ -40,7 +40,7 @@ Added `TestImageDecodeFractionalIntervalsQuantizeConsistently`: all samples at 1
 
 ---
 
-## 2## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
+## ## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
 
 The supplied root `debug.log` was inspected: it ran the older Increment 5665 reversed/equal Decode test successfully (`graphics 2.922s`, exit 0), but did not execute the quantization regression.
 
@@ -50,7 +50,7 @@ Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to exercise th
 
 ---
 
-## 2## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
+## ## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
 
 The latest supplied root `debug.log` was inspected. It reruns `TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray` successfully (`graphics 3.077s`, exit 0), but does not execute the new quantization matrix.
 
@@ -60,7 +60,7 @@ Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to compare exa
 
 ---
 
-## 2## 2026-12-31 — Increment 5673: Decode quantization coverage
+## ## 2026-12-31 — Increment 5673: Decode quantization coverage
 
 The latest root `debug.log` was inspected. The focused Increment 5665 test for reversed and equal-endpoint Decode intervals passed (`ok github.com/jilieryuyi/go-PostScript/graphics 3.029s`, exit 0).
 
@@ -70,7 +70,7 @@ Added `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to compare identi
 
 ---
 
-## 2## 2026-12-31 — Increment 5664 verified
+## ## 2026-12-31 — Increment 5664 verified
 
 The latest root `debug.log` contains the paired command `go test ./graphics -run '^(TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow|TestDeviceNImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow)$' -count=1 -timeout=120s`. Both tests passed with `ok github.com/jilieryuyi/go-PostScript/graphics 3.046s` and exit 0.
 
@@ -80,7 +80,7 @@ The new DeviceN regression verifies that the tint-decoding call site also handle
 
 ---
 
-## 2## 2026-12-31 — Increment 5663 verified
+## ## 2026-12-31 — Increment 5663 verified
 
 The latest root `debug.log` contains the exact focused command `go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s`. It passed with `ok github.com/jilieryuyi/go-PostScript/graphics 2.946s` and exit 0.
 
@@ -90,7 +90,7 @@ This verifies the regression for 2-bit Gray samples interpolated between finite 
 
 ---
 
-## 2## 2026-12-31 — Increment 5663: stable image Decode interpolation
+## ## 2026-12-31 — Increment 5663: stable image Decode interpolation
 
 The latest root `debug.log` was checked first. Increment 5662's cross-backend DeviceN Decode clipping regression passed again on checkout `d304ec94d` (`ok github.com/jilieryuyi/go-PostScript/render 0.099s`, exit 0).
 
@@ -105,7 +105,7 @@ Regression commit: `23c2b30e41450db5cb1d181c1eb97487aabea52d`.
 
 ---
 
-## 2## 2026-12-31 — Increment 5662: DeviceN image Decode tint clipping
+## ## 2026-12-31 — Increment 5662: DeviceN image Decode tint clipping
 
 The latest root `debug.log` was checked first. Increment 5661 passed its expanded row-boundary EOF matrix across all supported packed depths (1, 2, 4, 8, and 12 bits), with `ok github.com/jilieryuyi/go-PostScript/render 2.376s` and exit 0.
 
@@ -122,7 +122,7 @@ Regression commit: `9a1d5122242f67ab423ea6f49a713280d694c1e1`.
 
 ---
 
-## 2## 2026-12-31 — Increment 5660 verified; Increment 5661 added
+## ## 2026-12-31 — Increment 5660 verified; Increment 5661 added
 
 - The latest root `debug.log` reports the focused partial-row EOF regression passed (`render 2.496s`, exit 0).
 - Increment 5660's exact row-boundary case is verified: after two complete rows, the next DataSource chunk is empty; all complete rows remain opaque and the final row remains transparent.
@@ -132,7 +132,7 @@ Regression commit: `9a1d5122242f67ab423ea6f49a713280d694c1e1`.
 
 ---
 
-## 2## 2026-12-31 — Increment 5659 verified; Increment 5660 added
+## ## 2026-12-31 — Increment 5659 verified; Increment 5660 added
 
 - Latest root `debug.log` confirms both focused tests passed: Increment 5657 chunked rows (`2.110s`) and the expanded Increment 5659 partial-row EOF matrix (`0.204s`), exit 0.
 - Increment 5659 near-complete truncation cases for 2-, 4-, 8-, and 12-bit samples passed through PNG, JPEG, SVG, and PDF assertions.
@@ -142,7 +142,7 @@ Regression commit: `9a1d5122242f67ab423ea6f49a713280d694c1e1`.
 
 ---
 
-## 2## 2026-12-31 — Increment 5658 verified; Increment 5659 added
+## ## 2026-12-31 — Increment 5658 verified; Increment 5659 added
 
 - Latest root `debug.log` confirms both Increment 5657 and Increment 5658 focused render tests passed on the pulled revision. The partial-row EOF test passed in `0.188s` (exit 0), including 1-, 2-, 4-, 8-, and 12-bit cases and the immediate-empty DataSource case, across PNG, JPEG, SVG, and PDF assertions.
 - Increment 5658 is **VERIFIED**.
@@ -152,7 +152,7 @@ Regression commit: `9a1d5122242f67ab423ea6f49a713280d694c1e1`.
 
 ---
 
-## 2## 2026-12-31 — Increment 5658 focused run: test-fixture correction
+## ## 2026-12-31 — Increment 5658 focused run: test-fixture correction
 
 - The latest root `debug.log` finally executes `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`. The 1-, 2-, 4-, 8-, and 12-bit subtests pass; the `empty-first-chunk` subtest fails at the PNG pixel-map comparison.
 - The failure is in the expected-value fixture, not the renderer: for zero complete rows, the expected map included an opaque-pixel key with count zero, while the actual all-transparent image correctly omits that key.
@@ -162,7 +162,7 @@ Regression commit: `9a1d5122242f67ab423ea6f49a713280d694c1e1`.
 
 ---
 
-## 2## 2026-12-31 — latest root debug.log review
+## ## 2026-12-31 — latest root debug.log review
 
 - The checkout fast-forwarded from `a38396525` to `69428ec8e`.
 - The only test command in the supplied log is `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`; it passed (`render 0.112s`, exit 0).
@@ -172,7 +172,7 @@ Regression commit: `9a1d5122242f67ab423ea6f49a713280d694c1e1`.
 
 ---
 
-## 2## 2026-12-31 — Increment 5657 verified from latest root debug.log
+## ## 2026-12-31 — Increment 5657 verified from latest root debug.log
 
 The latest supplied root `debug.log` shows the checkout fast-forwarded from `cf6a9329e` to `029becf29` and then ran:
 
@@ -186,7 +186,7 @@ Result: `ok github.com/jilieryuyi/go-PostScript/render 2.265s` (exit 0). This ve
 
 ---
 
-## 2## 2026-12-31 — Increment 5656 verified from latest root debug.log
+## ## 2026-12-31 — Increment 5656 verified from latest root debug.log
 
 The latest supplied root `debug.log` shows the checkout fast-forwarded to `d83fe26dc` and then ran:
 
@@ -198,7 +198,7 @@ Result: `ok github.com/jilieryuyi/go-PostScript/render 3.774s` (exit 0). This ve
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5640 — Separation ImageType 1 interpolation
+## ## 2026-12-31 — Increment 5640 — Separation ImageType 1 interpolation
 
 Added `TestRenderEPSImageType1SeparationInterpolateAcrossBackends` with a 2x2 Separation ImageType 1 fixture and tint transform to DeviceRGB. The regression checks decoded PNG/JPEG raster differences between interpolation modes, SVG's decoded 2x2 embedded PNG and sample variation, the SVG interpolation hint, and PDF /Interpolate output.
 
@@ -206,15 +206,15 @@ Implementation is committed; local validation is pending.
 
 **Focused command:** `go test ./render -run '^TestRenderEPSImageType1SeparationInterpolateAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5639 verified
+## ## 2026-12-31 — Increment 5639 verified
 
 The root `debug.log` confirms `go test ./render -run '^TestRenderEPSImageType1DeviceNInterpolateAcrossBackends$' -count=1 -timeout=120s` passed (`render 0.118s`, exit 0). DeviceN PNG/JPEG raster differences, SVG's decoded 2x2 embedded image and sample variation, SVG interpolation hint, and PDF /Interpolate checks all passed.
 
-## 2## 2026-12-31 — Increment 5638 revalidated
+## ## 2026-12-31 — Increment 5638 revalidated
 
 The root `debug.log` confirms `go test ./render -run '^TestRenderEPSImageType1CMYKInterpolateAcrossBackends$' -count=1 -timeout=120s` passed again (`render 2.190s`, exit 0).
 
-## 2## 2026-12-31 — Increment 5636
+## ## 2026-12-31 — Increment 5636
 
 - Extended the ImageType 1 interpolation integration test to decode JPEG and require /Interpolate true to affect raster pixels.
 - Decoded the PNG data URI embedded in SVG and compared every pixel with standalone PNG output.
@@ -222,7 +222,7 @@ The root `debug.log` confirms `go test ./render -run '^TestRenderEPSImageType1CM
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1InterpolateAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5635
+## ## 2026-12-31 — Increment 5635
 
 Added `TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds` to `graphics/state_test.go`. The test uses an RGBA image with a non-zero rectangle origin, interpolates between transparent and opaque blue pixels, and checks the premultiplied midpoint result. The existing sampler already satisfies the behavior, so no production code change was necessary.
 
@@ -22278,7 +22278,7 @@ Repository history contains a proven fixture pattern (Increment 5359): build the
 
 
 
-## 2## 2026-12-31 — Increment 5642: accept active Separation color-space arrays in ImageType 1
+## ## 2026-12-31 — Increment 5642: accept active Separation color-space arrays in ImageType 1
 
 The latest root `debug.log` was read before this change. Both Separation interpolation integration tests failed because ImageType 1 rejected the explicit four-element `/ColorSpace [/Separation ...]` array as an unsupported color-space array. The same unsupported-array error occurred before raster decoding for both direct string and procedure-backed sources.
 
@@ -22290,7 +22290,7 @@ This is a production VM fix. The two existing focused render regressions now cov
 
 
 
-## 2## 2026-12-31 — Increment 5643: parse self-contained Separation image color spaces
+## ## 2026-12-31 — Increment 5643: parse self-contained Separation image color spaces
 
 The latest root `debug.log` confirms Increment 5642's active-state assumption was wrong for the existing EPS fixtures: ImageType 1 carries its own explicit `/ColorSpace [/Separation ...]` array and does not first execute `setcolorspace`. Both render tests therefore failed with `image /Separation requires an active Separation color space`.
 
@@ -22303,7 +22303,7 @@ Post-fix local validation has not yet been supplied.
 **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5644: enforce TintTransform execute access
+## ## 2026-12-31 — Increment 5644: enforce TintTransform execute access
 
 The latest root `debug.log` confirms the Increment 5643 fix: both direct-string and procedure-backed Separation ImageType 1 interpolation tests pass across PNG, JPEG, SVG, and PDF (`render 2.326s`, exit 0).
 
@@ -22314,7 +22314,7 @@ The new focused VM regression has not yet been run locally.
 **Next focused command:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5645: cover DeviceN TintTransform execute access
+## ## 2026-12-31 — Increment 5645: cover DeviceN TintTransform execute access
 
 The latest root `debug.log` contains only the two Increment 5643 Separation interpolation render tests, which pass across PNG, JPEG, SVG, and PDF (`render 2.054s`, exit 0). It does not run the Increment 5644 VM regression, so execute-access validation remains pending.
 
@@ -22322,7 +22322,7 @@ Added a parallel DeviceN ImageType 1 regression. It selects a valid two-colorant
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5646: execute-only TintTransform coverage
+## ## 2026-12-31 — Increment 5646: execute-only TintTransform coverage
 
 The current root debug.log was checked before this change. It confirms only the Increment 5643 Separation interpolation render tests passed (render 0.142s, exit 0); it does not contain the pending Increment 5644/5645 VM access-control tests.
 
@@ -22332,7 +22332,7 @@ Added a table-driven VM regression for ImageType 1 explicit Separation and Devic
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5646 fixture repair
+## ## 2026-12-31 — Increment 5646 fixture repair
 
 The latest root `debug.log` reports failures in both noaccess regressions and both executeonly acceptance subtests. The errors occur while constructing the test objects, before `operatorImageDictionary` validates TintTransform access: the executable name `tint` was invoked instead of loading the procedure object. In the DeviceN fixtures this executed the transform at setup time and produced an `exch` stack underflow; in the Separation fixtures the access operator received the wrong operand type.
 
@@ -22340,7 +22340,7 @@ Corrected the fixtures to use `/tint load` before applying `noaccess` or `execut
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5647: accept executable-array TintTransforms
+## ## 2026-12-31 — Increment 5647: accept executable-array TintTransforms
 
 The latest root `debug.log` records the Increment 5646 focused VM group after the fixture correction. All four test paths fail with `TintTransform must be a procedure`: both noaccess cases fail to classify the restricted object as `invalidaccess`, and both executeonly cases are rejected as the wrong type. The runtime object stored/retrieved from the dictionary is an executable `ArrayKind`, not an inline `ProcedureKind`.
 
@@ -22350,7 +22350,7 @@ The implementation is committed, but the focused local VM group has not yet been
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5647 follow-up: array-backed procedure bodies
+## ## 2026-12-31 — Increment 5647 follow-up: array-backed procedure bodies
 
 The latest root `debug.log` still records the original four failures on checkout `27db750`; that checkout includes the first Increment 5647 patch but predates this follow-up. The failure message was still `TintTransform must be a procedure`.
 
@@ -22360,7 +22360,7 @@ The follow-up is committed; the focused VM tests have not yet been run against i
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5647: explicitly load TintTransform fixture values
+## ## 2026-12-31 — Increment 5647: explicitly load TintTransform fixture values
 
 The latest root `debug.log` executed the four focused TintTransform access cases against checkout `b4b4fde`; all four failed with `TintTransform must be a procedure`. Source tracing identified a test fixture issue: the explicit ColorSpace array contained the executable name `restrictedTint` instead of the actual restricted procedure object. The VM's literal array construction path did not resolve that name into the expected procedure value.
 
@@ -22370,7 +22370,7 @@ The test-only correction is committed; local validation against this commit is p
 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5647: repair DeviceN fixture compilation
+## ## 2026-12-31 — Increment 5647: repair DeviceN fixture compilation
 
 The latest root `debug.log` pulled commit `b47c637` and attempted the focused VM access group. Go compilation failed before tests ran: the DeviceN noaccess fixture's source-string concatenation had lost its `source :=` declaration, leaving an unused string constant and an undefined `source` at the parser call.
 
@@ -22379,7 +22379,7 @@ Restored `source :=` in that fixture. This is a test-only compile repair; produc
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5648: verify ImageType 1 TintTransform access semantics
+## ## 2026-12-31 — Increment 5648: verify ImageType 1 TintTransform access semantics
 
 The latest root `debug.log` confirms the focused command passed: `go test ./vm -run '^(TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s` → `ok github.com/jilieryuyi/go-PostScript/vm 1.540s` (exit 0). Both Separation and DeviceN noaccess cases and both executeonly acceptance cases are covered. This verifies the Increment 5647 implementation and fixture repair; no further production change was necessary.
 
@@ -22388,7 +22388,7 @@ The next implementation task is to make an explicit ImageType 1 DeviceN ColorSpa
 **Next focused command after implementation:** `go test ./vm -run '^(TestImageDictionaryAcceptsExecuteOnlyTintTransforms|TestImageDictionaryDeviceNColorSpaceIsSelfContained)$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5649: self-contained ImageType 1 DeviceN ColorSpace
+## ## 2026-12-31 — Increment 5649: self-contained ImageType 1 DeviceN ColorSpace
 
 The latest root `debug.log` was read first. It records the Increment 5648 access-control tests passing on the previous checkout (`vm 0.052s`, exit 0); it does not include execution of this increment's new code.
 
@@ -22399,7 +22399,7 @@ Implemented an image-local parser for the four-element `[/DeviceN colorants alte
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryDeviceNColorSpaceIsSelfContained|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5651: restore active DeviceN image-name references
+## ## 2026-12-31 — Increment 5651: restore active DeviceN image-name references
 
 The latest root `debug.log` showed that the TintTransform access group passed, but four existing cases in `TestImageDictionaryUsesActiveDeviceNColorSpace` failed with `unsupported image color space /DeviceN`. The failure affected dictionary `/ColorSpace /DeviceN` references that intentionally reuse a DeviceN color space selected earlier with `setcolorspace`; the new self-contained array-descriptor branch had not preserved that name-form compatibility.
 
@@ -22410,7 +22410,7 @@ Fix commit: `324355a301147b8f7d75ce14c8d54f5e338ecc34`. Local validation of the 
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5652: self-contained DeviceN alternate-space coverage
+## ## 2026-12-31 — Increment 5652: self-contained DeviceN alternate-space coverage
 
 The latest root `debug.log` confirms the active DeviceN name-reference compatibility fix passed the focused VM group: `ok github.com/jilieryuyi/go-PostScript/vm 1.486s` (exit 0). The run included the DeviceN active-state cases, invalid explicit descriptor cases, and TintTransform access regressions.
 
@@ -22421,7 +22421,7 @@ Test commit: `d07b27520b542d9176dbf8422a4fbb3e794bcabb`. Validation of the newly
 **Next focused command:** `go test ./vm -run '^(TestImageDictionaryUsesActiveDeviceNColorSpace|TestImageDictionaryRejectsInvalidExplicitDeviceNColorSpace|TestImageDictionaryRejectsInaccessible(Separation|DeviceN)TintTransform|TestImageDictionaryAcceptsExecuteOnlyTintTransforms)$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5653: image-local DeviceN None semantics
+## ## 2026-12-31 — Increment 5653: image-local DeviceN None semantics
 
 The latest root `debug.log` records the focused Increment 5651 VM regression group passing after the Increment 5652 alternate-space tests were pulled: `ok github.com/jilieryuyi/go-PostScript/vm 1.493s` (exit 0). The run predates the new None-semantics fix and does not validate it.
 
@@ -22433,7 +22433,7 @@ Fix commit: `521e2c8b98ca55ed66556e94a44789b229ef246c`. Test commit: `cf4b0cb022
 
 
 The VM regression fixture was subsequently corrected so the three-colorant all-`/None` case supplies a complete three-sample row. Fixture correction commit: `0dd025e3665bbd89fe96db2dba1f2e78cc53ae91`. Current focused validation remains pending.
-## 2## 2026-12-31 — Increment 5654: image-local DeviceN conversion across backends
+## ## 2026-12-31 — Increment 5654: image-local DeviceN conversion across backends
 
 The latest root `debug.log` confirms the preceding ImageType 1 DeviceN None-semantics VM and graphics regressions pass. The next integration gap was that self-contained DeviceN image color spaces were tested at VM level, while the public render tests exercised DeviceN images selected through the surrounding graphics state.
 
@@ -22445,7 +22445,7 @@ Commit: `3e25756e8b5e0f942a6348201add1a85163a89e2`.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5655: chunked image-local DeviceN 12-bit decoding
+## ## 2026-12-31 — Increment 5655: chunked image-local DeviceN 12-bit decoding
 
 Added `TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends` as a follow-up to the passing single-pixel image-local DeviceN integration test. The new EPS fixture keeps its complete DeviceN descriptor inside the ImageType 1 dictionary and deliberately omits graphics-state `setcolorspace`. Its procedure DataSource returns irregular byte chunks that split a packed 12-bit sample row and cross the row boundary. The second tint component uses a non-default Decode interval.
 
@@ -22456,7 +22456,7 @@ The test checks exact decoded pixel multiplicities in PNG and SVG's embedded PNG
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5655 test-log review and fixture correction
+## ## 2026-12-31 — Increment 5655 test-log review and fixture correction
 
 The repository-root `debug.log` contains the focused command for `TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends`, and it failed at the PNG pixel assertion. The actual raster had one opaque pixel and three transparent pixels. Inspection of the EPS fixture showed its `ImageMatrix [2 0 0 -2 0 2]` scaled a 2x2 sample image to a 1x1 user-space area. This was a test-fixture geometry error; the failure did not establish a defect in the packed 12-bit chunk reader.
 
@@ -22464,7 +22464,7 @@ Corrected the fixture matrix to `[1 0 0 -1 0 2]`, preserving the two-row 12-bit 
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5655 verified; Increment 5656 added
+## ## 2026-12-31 — Increment 5655 verified; Increment 5656 added
 
 The root `debug.log` confirms the corrected `TestRenderEPSImageLocalDeviceNChunked12BitDecodeAcrossBackends` passed (`render 0.102s`, exit 0). The irregular procedure DataSource chunks, packed 12-bit sample alignment, non-default Decode interval, and PNG/JPEG/SVG/PDF checks all completed successfully.
 
@@ -22475,7 +22475,7 @@ Added `TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends` for direct
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitDepthStringAcrossBackends$' -count=1 -timeout=120s`.
 
 
-## 2## 2026-12-31 — Increment 5656 log review; Increment 5657 added
+## ## 2026-12-31 — Increment 5656 log review; Increment 5657 added
 
 The latest root `debug.log` was read in full. It contains the prior Increment 5655 12-bit chunked DeviceN regression passing (`render 2.222s`, exit 0), but it does not contain the Increment 5656 low-bit direct-string test command. Therefore Increment 5656 remains unvalidated; no pass is inferred from the older log.
 
@@ -22485,7 +22485,7 @@ Added `TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends` for 1-bit 
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5665: DeviceN malformed Decode regression
+## ## 2026-12-31 — Increment 5665: DeviceN malformed Decode regression
 
 Reviewed the shared image Decode implementation after the finite extreme-endpoint interpolation work. The decoder already rejects Decode arrays with the wrong component-pair count and rejects NaN or infinite endpoints before image allocation and before invoking a DeviceN TintTransform. This increment adds a DeviceN-specific regression for wrong component count, NaN, positive infinity, and negative infinity; each case asserts ErrInvalidImageDecode, zero TintTransform calls, and no image-operation side effect. No production change was justified.
 
@@ -22493,7 +22493,7 @@ The test is committed, but no local execution environment is available through t
 
 **Next focused command:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
 
-## 2## 2026-12-31 — Increment 5666: partial DeviceN Decode atomicity
+## ## 2026-12-31 — Increment 5666: partial DeviceN Decode atomicity
 
 The root debug.log was read. It confirms Increment 5665's TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically passed locally (graphics 2.897s, exit 0).
 
@@ -22503,7 +22503,7 @@ No production code change was justified. The new test is committed but remains u
 
 **Next focused command:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s.
 
-## 2## 2026-12-31 — Increment 5667: early DeviceN image descriptor validation
+## ## 2026-12-31 — Increment 5667: early DeviceN image descriptor validation
 
 The latest root debug.log confirms both preceding focused tests passed: complete-image malformed Decode (graphics 3.175s) and partial-data malformed Decode (graphics 0.044s), each with exit 0.
 
@@ -22515,7 +22515,7 @@ Production fix and focused tests are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5668: shared DeviceN descriptor validation
+## ## 2026-12-31 — Increment 5668: shared DeviceN descriptor validation
 
 The latest root debug.log confirms Increment 5667's combined DeviceN descriptor/Decode graphics tests passed (2.943s, exit 0).
 
@@ -22527,7 +22527,7 @@ The refactor and regression are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5669: snapshot image-local DeviceN descriptors
+## ## 2026-12-31 — Increment 5669: snapshot image-local DeviceN descriptors
 
 The latest root debug.log confirms Increment 5668's shared DeviceN descriptor validation tests passed (graphics 0.051s, exit 0), and the prior Increment 5667 malformed descriptor/Decode group passed again (graphics 2.925s, exit 0).
 
@@ -22539,7 +22539,7 @@ The production change and regression are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5670: snapshot DeviceN setter inputs
+## ## 2026-12-31 — Increment 5670: snapshot DeviceN setter inputs
 
 The latest root debug.log confirms Increment 5669's complete and partial image-entry descriptor snapshot regression passed (graphics 1.681s, exit 0), with the shared descriptor validation group also passing again (graphics 3.060s, exit 0).
 
@@ -22551,7 +22551,7 @@ The fix and regression are committed; local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5671: verify DeviceN save/restore and accessor isolation
+## ## 2026-12-31 — Increment 5671: verify DeviceN save/restore and accessor isolation
 
 The latest root debug.log confirms Increment 5670's focused setter/image snapshot group passed (graphics 0.048s, exit 0). Increment 5669's image descriptor snapshot group passed again (graphics 3.062s, exit 0).
 
@@ -22565,7 +22565,7 @@ Local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5672: correct DeviceN SetColor regression assertion
+## ## 2026-12-31 — Increment 5672: correct DeviceN SetColor regression assertion
 
 The latest root debug.log reports that Increment 5671's focused test group failed in TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive. The failure occurred after the test had already verified restoration of the original Colorants/TintProgram and verified that mutating slices returned by CurrentDeviceNColorSpace did not corrupt subsequent reads.
 
