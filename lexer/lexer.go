@@ -261,7 +261,7 @@ func (l *Lexer) scanWord(start Position) (Token, error) {
 		}
 		return Token{}, &LexError{Position: start, Message: fmt.Sprintf("unexpected byte 0x%02x", l.peek())}
 	}
-	raw := string(l.data[begin:l.off])
+	raw := string(l.src[begin:l.off])
 	// Boolean values are reached through executable names in systemdict.
 	// The scanner therefore leaves "true" and "false" as ordinary names.
 	if v, ok := parseNumber(raw); ok {
@@ -295,7 +295,7 @@ func (l *Lexer) scanName(start Position) (Token, error) {
 	}
 	// The PostScript syntax explicitly permits / as an empty literal name.
 	// The // prefix similarly represents an immediately evaluated empty name.
-	value := string(l.data[nameStart:l.off])
+	value := string(l.src[nameStart:l.off])
 	return l.token(kind, start, value), nil
 }
 
@@ -402,7 +402,7 @@ func (l *Lexer) scanASCII85(start Position) (Token, error) {
 	if l.eof() {
 		return Token{}, &LexError{Position: start, Message: "unterminated ASCII85 string"}
 	}
-	encoded := l.data[begin:l.off]
+	encoded := l.src[begin:l.off]
 	l.advanceN(2)
 	// PostScript permits all scanner whitespace inside ASCII85 data.
 	// The standard library decoder only skips CR and LF, so normalize
@@ -706,12 +706,12 @@ func realSyntax(s string) bool {
 }
 
 func (l *Lexer) token(k Kind, start Position, value any) Token {
-	return Token{Kind: k, Text: string(l.data[start.Offset:l.off]), Value: value, Start: start, End: l.position()}
+	return Token{Kind: k, Text: string(l.src[start.Offset:l.off]), Value: value, Start: start, End: l.position()}
 }
 func (l *Lexer) position() Position      { return Position{Offset: l.off, Line: l.line, Column: l.col} }
-func (l *Lexer) eof() bool               { return l.off >= len(l.data) }
-func (l *Lexer) peek() byte              { return l.data[l.off] }
-func (l *Lexer) hasPrefix(s string) bool { return bytes.HasPrefix(l.data[l.off:], []byte(s)) }
+func (l *Lexer) eof() bool               { return l.off >= len(l.src) }
+func (l *Lexer) peek() byte              { return l.src[l.off] }
+func (l *Lexer) hasPrefix(s string) bool { return bytes.HasPrefix(l.src[l.off:], []byte(s)) }
 
 // advanceN consumes exactly n source bytes. It preserves CRLF accounting even
 // when the requested byte boundary falls between the CR and LF.
@@ -725,7 +725,7 @@ func (l *Lexer) advance() {
 	if l.eof() {
 		return
 	}
-	b := l.data[l.off]
+	b := l.src[l.off]
 	if l.pendingCR {
 		l.pendingCR = false
 		if b == '\n' {
@@ -739,7 +739,7 @@ func (l *Lexer) advance() {
 		l.col = 1
 	} else if b == '\r' {
 		// CR is a line ending; CRLF is treated as one line break.
-		if !l.eof() && l.data[l.off] == '\n' {
+		if !l.eof() && l.src[l.off] == '\n' {
 			l.off++
 		}
 		l.line++
