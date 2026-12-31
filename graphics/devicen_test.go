@@ -3305,3 +3305,99 @@ func TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace(t *tes
 		}
 	}
 }
+
+// Increment 5738 covers interpolation through the complete packed DeviceN
+// image entry point for every supported alternate color space.
+func TestDrawDeviceNImageBitsInterpolatesConvertedAlternatePixels(t *testing.T) {
+	tests := []struct {
+		name      string
+		alternate DeviceNAlternateSpace
+		transform DeviceNTintTransform
+		want      []color.RGBA
+	}{
+		{
+			name: "RGB", alternate: DeviceNAlternateRGB,
+			transform: func(tints []float64) ([]float64, error) {
+				return []float64{tints[0], 0, 0}, nil
+			},
+			want: []color.RGBA{
+				{A: 255},
+				{R: 64, A: 255},
+				{R: 191, A: 255},
+				{R: 255, A: 255},
+			},
+		},
+		{
+			name: "Gray", alternate: DeviceNAlternateGray,
+			transform: func(tints []float64) ([]float64, error) {
+				return []float64{tints[0]}, nil
+			},
+			want: []color.RGBA{
+				{A: 255},
+				{R: 64, G: 64, B: 64, A: 255},
+				{R: 191, G: 191, B: 191, A: 255},
+				{R: 255, G: 255, B: 255, A: 255},
+			},
+		},
+		{
+			name: "CMYK", alternate: DeviceNAlternateCMYK,
+			transform: func(tints []float64) ([]float64, error) {
+				return []float64{tints[0], 0, 0, 0}, nil
+			},
+			want: []color.RGBA{
+				{R: 255, G: 255, B: 255, A: 255},
+				{R: 191, G: 255, B: 255, A: 255},
+				{R: 64, G: 255, B: 255, A: 255},
+				{G: 255, B: 255, A: 255},
+			},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(4, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			calls := 0
+			descriptor := DeviceNColorSpace{
+				Colorants: []string{"Process"},
+				Alternate: test.alternate,
+				TintTransform: func(tints []float64) ([]float64, error) {
+					calls++
+					return test.transform(tints)
+				},
+			}
+			if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+				2, 1, 8, Matrix{A: 0.5, D: 1},
+				[]byte{0, 0xff}, nil, true, descriptor,
+			); err != nil {
+				t.Fatalf("draw interpolated complete %s DeviceN image: %v", test.name, err)
+			}
+			if calls != 2 {
+				t.Fatalf("TintTransform calls = %d; want once per source pixel (2)", calls)
+			}
+			for x, want := range test.want {
+				if got := surface.RGBA().RGBAAt(x, 0); got != want {
+					t.Errorf("interpolated %s surface pixel %d = %+v; want %+v", test.name, x, got, want)
+				}
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations = %d; want 1", len(operations))
+			}
+			op := operations[0]
+			if !op.Interpolate || op.ColorSpace != ImageColorSpaceRGB {
+				t.Fatalf("image operation metadata = %+v; want interpolated RGB snapshot", op)
+			}
+			for x, want := range []color.RGBA{test.want[0], test.want[3]} {
+				if got := op.Pixels.RGBAAt(x, 0); got != want {
+					t.Errorf("source snapshot pixel %d = %+v; want %+v", x, got, want)
+				}
+			}
+		})
+	}
+}
