@@ -23691,3 +23691,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Each reader API is compared with the corresponding byte-slice API for document format and byte-identical encoded output; `MaxInputBytes` is set to the exact source length.
 - The JPEG reader parity regression from Increment 5851 remains separate because JPEG requires explicit quality and background parameters.
 - **Validation pending:** focused real EPS vector/JPEG reader parity and JPEG output-budget tests. No pass is claimed until the next root `debug*.log` is inspected.
+
+
+## 2027-01-01 — Increment 5853: reject oversized real EPS reader input
+
+- Extended the PNG/SVG/PDF real-file reader parity table to rerun each reader API with `MaxInputBytes` one byte below the fixture length.
+- Each case must return `ErrInputTooLarge` and leave the output writer empty, demonstrating that an oversized source is rejected before backend encoding.
+- Inspected the latest root `debug.log`: JPEG reader parity and JPEG output-budget tests pass. The recorded regular expression did not select `TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity`, so Increment 5852's PNG/SVG/PDF parity and this increment's strict input-bound assertions remain pending.
+- **Validation pending:** focused real EPS vector/JPEG reader tests.
