@@ -23748,25 +23748,18 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 ## 2027-01-01 — Increment 5857: preflight Reader output arguments
 
-- Found an argument-validation ordering gap in the public Reader APIs: nil PNG/JPEG/SVG/PDF writers and invalid JPEG quality could be discovered only after the entire input Reader had been consumed.
-- Moved these checks ahead of `readDocument` for the affected APIs. This aligns Reader behavior with the byte-slice renderers and protects non-rewindable sources from avoidable consumption.
-- Added grouped zero-read regressions in `render/reader_test.go` for all four nil-writer cases and invalid JPEG quality in single-image and multi-page Reader APIs.
-- Local validation passed: `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)
+- Validated nil output writers for PNG/JPEG/SVG/PDF Reader APIs and invalid JPEG quality before consuming the input stream.
+- Added grouped zero-read regressions for single-image and multi-page JPEG Reader calls.
+- **Local validation passed:** the focused Reader argument/options/PDF selector preflight command; root debug.log reports `ok github.com/jilieryuyi/go-PostScript/render 2.080s` (exit 0).
 
+## 2027-01-01 — Increment 5858: preserve caller output under real EPS Reader output budgets
 
-## Increment 5858 — preserve caller output under real EPS Reader output budgets
+- Strengthened real brand-parsinta.eps JPEG, PNG, SVG, and PDF Reader budget tests with writers preloaded with `prefix`.
+- Require ErrOutputTooLarge, preserve the prefix, and append no more than one new byte.
+- **Local validation passed:** the focused real EPS Reader suite; root debug.log reports `ok github.com/jilieryuyi/go-PostScript/render 0.886s` (exit 0). This confirms the Increment 5856 output-budget checks across all four backends as well as Reader parity and input-limit checks.
 
-- Strengthened the real `brand-parsinta.eps` JPEG, PNG, SVG, and PDF Reader budget regressions with writers that already contain `prefix`.
-- Require the prefix to remain intact, `ErrOutputTooLarge` to be returned, and at most one new byte to be appended.
-- Validation pending: `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
-- The latest root `debug.log` passed the Increment 5857 Reader argument-preflight selection; it does not cover these real EPS budget cases.
- -count=1 -timeout=60s` (`debug.log`: `ok github.com/jilieryuyi/go-PostScript/render 2.262s`, exit 0).
-- This log confirms Increment 5857 only; it does not select the real EPS Reader output-budget regressions from Increment 5856.
+## 2027-01-01 — Increment 5859: direct output-budget writer accounting test
 
-
-## Increment 5858 — preserve caller output under real EPS Reader output budgets
-
-- Strengthened the real `brand-parsinta.eps` JPEG, PNG, SVG, and PDF Reader budget regressions with writers that already contain `prefix`.
-- Require the prefix to remain intact, `ErrOutputTooLarge` to be returned, and at most one new byte to be appended.
-- Validation pending: `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
-- The latest root `debug.log` passed the Increment 5857 Reader argument-preflight selection; it does not cover these real EPS budget cases.
+- Added a direct unit test proving pre-existing caller output is excluded from the current operation's byte budget.
+- The test verifies an exact-limit write succeeds, the next byte is rejected with ErrOutputTooLarge, and existing plus accepted bytes remain unchanged.
+- **Validation pending:** `go test ./render -run '^TestOutputBudgetWriterCountsOnlyCurrentRenderBytes$' -count=1 -timeout=60s`.
