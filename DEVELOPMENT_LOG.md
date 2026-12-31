@@ -22827,3 +22827,24 @@ This confirms the Graphics regressions pass again. The log does not run `TestRen
 Also rechecked the real EPS corpus guidance and representative files `eps/ps-samples/00dingens__Postscript__Postscript-master__Dragon3.eps`, `Graphs.eps`, and `Keltisch.eps`. These inputs have same-stem reference assets in the corpus inventory; future tests must compare only references actually present, using decoded pixels for PNG and rendered/parsed visible content for SVG/PDF. No conversion or reference comparison is claimed in this increment.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5758: latest Graphics-only log and Render test source review
+
+The root `debug.log` was read. It fast-forwards `main` from `e4d2db6c9` to `675d3f96a`. It then runs only:
+
+```text
+go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s
+ok  github.com/jilieryuyi/go-PostScript/graphics 0.063s
+===== exit 0 =====
+```
+
+The four Graphics regressions pass. No Render test appears in the log. Re-read `render/devicen_12bit_odd_component_row_eof_test.go` and verified the exact target test `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends`: it validates independently padded three-pixel/five-colorant 12-bit rows through PNG pixel assertions, SVG embedded-PNG pixel assertions, JPEG decode/dimensions, and PDF DeviceRGB stream bytes. This is source inspection only, not a test execution result.
+
+**Next focused command:**
+
+```bash
+go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s
+```
+
+Real EPS corpus conversions and same-stem reference comparisons remain pending; no corpus comparison is claimed.

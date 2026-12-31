@@ -39553,3 +39553,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Reconfirmed representative real inputs under `eps/ps-samples`: `Dragon3.eps`, `Graphs.eps`, and `Keltisch.eps`. Existing same-stem references must be compared by decoded/visible content, not byte equality; no corpus conversion/comparison was run this round.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status: GRAPHICS VERIFIED / RENDER AND CORPUS COMPARISON PENDING.**
+
+
+### Increment 5758 — Render integration remains unexecuted
+
+- Latest root `debug.log` pulls from `e4d2db6c9` to `675d3f96a`; only the four focused Graphics tests ran and passed (`0.063s`, exit 0).
+- Inspected the exact Render test source. `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends` exists and checks row-wise pixels in PNG and SVG's embedded PNG, JPEG decoding/dimensions, and exact PDF DeviceRGB row bytes (allowing vertical reversal).
+- The latest log does not execute this test; no cross-backend success is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status: GRAPHICS VERIFIED / RENDER AND CORPUS COMPARISON PENDING.**

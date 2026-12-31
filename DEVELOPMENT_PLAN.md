@@ -35167,3 +35167,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Execute the focused Render test before broadening corpus comparisons.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** Graphics group verified; Render integration and corpus output/reference comparisons pending.
+
+
+## Increment 5758 — Render test command still absent from local log
+
+- [x] Read root `debug.log`: pulls `main` from `e4d2db6c9` to `675d3f96a`; the four focused Graphics tests pass in 0.063s (exit 0).
+- [x] Inspect `render/devicen_12bit_odd_component_row_eof_test.go`; confirmed the exact multi-pixel test name and its PNG/SVG row-pixel, JPEG decode/dimension, and PDF DeviceRGB row-byte assertions.
+- [ ] Run the Render test. It is still absent from the latest log.
+- [ ] Continue with real EPS corpus conversion/reference checks after the Render integration result is available.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** Graphics verified; Render integration and corpus comparison pending.
