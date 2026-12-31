@@ -6,23 +6,55 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b896432f9..6e9073b39  main       -> origin/main
-Updating b896432f9..6e9073b39
+   df08597c4..25e999ef1  main       -> origin/main
+Updating df08597c4..25e999ef1
 Fast-forward
- DEVELOPMENT_LOG.md     | 10 ++++++++
- DEVELOPMENT_PLAN.md    | 10 ++++++++
- DEVELOPMENT_STATUS.md  |  8 ++++++
- graphics/state_test.go | 66 ++++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 94 insertions(+)
+ DEVELOPMENT_LOG.md    | 10 ++++++++++
+ DEVELOPMENT_PLAN.md   | 10 ++++++++++
+ DEVELOPMENT_STATUS.md |  9 +++++++++
+ graphics/state.go     | 19 ++++++++++++++++++-
+ 4 files changed, 47 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.043s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1 -timeout=60s =====
+--- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently (0.01s)
+    --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/1-bit (0.00s)
+        --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/1-bit/fractional-reversed (0.00s)
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/1-bit/fractional-reversed/gray (0.00s)
+                state_test.go:9344: sample 1/1 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/1-bit/fractional-reversed/devicen (0.00s)
+                state_test.go:9344: sample 1/1 with fractional-reversed Decode = {R:25 G:0 B:0 A:255}; want {R:26 G:0 B:0 A:255}
+    --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/2-bit (0.00s)
+        --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/2-bit/fractional-reversed (0.00s)
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/2-bit/fractional-reversed/gray (0.00s)
+                state_test.go:9344: sample 3/3 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/2-bit/fractional-reversed/devicen (0.00s)
+                state_test.go:9344: sample 3/3 with fractional-reversed Decode = {R:25 G:0 B:0 A:255}; want {R:26 G:0 B:0 A:255}
+    --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/4-bit (0.00s)
+        --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/4-bit/fractional-reversed (0.00s)
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/4-bit/fractional-reversed/gray (0.00s)
+                state_test.go:9344: sample 15/15 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/4-bit/fractional-reversed/devicen (0.00s)
+                state_test.go:9344: sample 15/15 with fractional-reversed Decode = {R:25 G:0 B:0 A:255}; want {R:26 G:0 B:0 A:255}
+    --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/8-bit (0.00s)
+        --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/8-bit/fractional-reversed (0.00s)
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/8-bit/fractional-reversed/gray (0.00s)
+                state_test.go:9344: sample 220/255 with fractional-reversed Decode = {R:53 G:53 B:53 A:255}; want {R:54 G:54 B:54 A:255}
+                state_test.go:9344: sample 230/255 with fractional-reversed Decode = {R:45 G:45 B:45 A:255}; want {R:46 G:46 B:46 A:255}
+                state_test.go:9344: sample 255/255 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/8-bit/fractional-reversed/devicen (0.00s)
+                state_test.go:9344: sample 220/255 with fractional-reversed Decode = {R:53 G:0 B:0 A:255}; want {R:54 G:0 B:0 A:255}
+                state_test.go:9344: sample 230/255 with fractional-reversed Decode = {R:45 G:0 B:0 A:255}; want {R:46 G:0 B:0 A:255}
+                state_test.go:9344: sample 255/255 with fractional-reversed Decode = {R:25 G:0 B:0 A:255}; want {R:26 G:0 B:0 A:255}
+    --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/12-bit (0.01s)
+        --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/12-bit/fractional-reversed (0.00s)
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/12-bit/fractional-reversed/gray (0.00s)
+                state_test.go:9344: sample 4095/4095 with fractional-reversed Decode = {R:25 G:25 B:25 A:255}; want {R:26 G:26 B:26 A:255}
+            --- FAIL: TestImageDecodeFractionalIntervalsQuantizeConsistently/12-bit/fractional-reversed/devicen (0.00s)
+                state_test.go:9344: sample 4095/4095 with fractional-reversed Decode = {R:25 G:0 B:0 A:255}; want {R:26 G:0 B:0 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.038s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.061s
-
-===== exit 0 =====
+===== exit 1 =====
