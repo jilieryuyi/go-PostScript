@@ -1026,6 +1026,10 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 		}
 	}
 
+	// TintTransform is caller code and may mutate the graphics state. An
+	// in-flight image must retain the clipping region selected when its image
+	// operator began, just as it retains its matrix and DeviceN descriptor.
+	imageClipPaths := cloneClipPaths(s.clipPaths)
 	pixels := image.NewRGBA(image.Rect(0, 0, width, height))
 	maxSample := (1 << uint(bitsPerComponent)) - 1
 	for y := 0; y < rowsToDecode; y++ {
@@ -1119,7 +1123,7 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 		ColorSpace: colorSpace,
 		Interpolate: interpolate,
 		Matrix: imageToDevice,
-		ClipPaths: cloneClipPaths(s.clipPaths),
+		ClipPaths: imageClipPaths,
 	}
 	s.imageOperations = append(s.imageOperations, operation)
 	s.nextOperationSequence++
@@ -1133,7 +1137,7 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 			if !finite(point.X, point.Y) || point.X < 0 || point.X >= float64(width) || point.Y < 0 || point.Y >= float64(height) {
 				continue
 			}
-			if !s.clipContains(float64(x)+0.5, float64(y)+0.5) {
+			if !clipContainsPaths(imageClipPaths, float64(x)+0.5, float64(y)+0.5) {
 				continue
 			}
 			if interpolate {
@@ -2391,7 +2395,11 @@ func (s *State) clip(rule ClipRule) error {
 }
 
 func (s *State) clipContains(x, y float64) bool {
-	for _, region := range s.clipPaths {
+	return clipContainsPaths(s.clipPaths, x, y)
+}
+
+func clipContainsPaths(paths []ClipRegion, x, y float64) bool {
+	for _, region := range paths {
 		if !pointInPath(region.Path, x, y, region.Rule) {
 			return false
 		}
