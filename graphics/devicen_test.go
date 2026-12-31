@@ -1473,7 +1473,7 @@ func TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation(t *testing.T)
 	if !op.Interpolate || op.ColorSpace != ImageColorSpaceRGB {
 		t.Fatalf("non-square image operation metadata = %+v; want interpolated RGB snapshot", op)
 	}
-	for x, expected := range []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}} {
+	for x, expected := range []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}} {
 		if got := op.Pixels.RGBAAt(x, 0); got != expected {
 			t.Errorf("non-square source snapshot pixel %d = %+v; want %+v", x, got, expected)
 		}
