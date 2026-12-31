@@ -6,18 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1ba6ce460..fbdf7e88d  main       -> origin/main
-Updating 1ba6ce460..fbdf7e88d
+   e4931d0d0..7cf58f88f  main       -> origin/main
+Updating e4931d0d0..7cf58f88f
 Fast-forward
- DEVELOPMENT_LOG.md     |  8 ++++++++
- DEVELOPMENT_PLAN.md    | 11 +++++++++++
- DEVELOPMENT_STATUS.md  |  8 ++++++++
- graphics/state_test.go |  6 +++---
- 4 files changed, 30 insertions(+), 3 deletions(-)
+ DEVELOPMENT_LOG.md     | 12 +++++++++
+ DEVELOPMENT_PLAN.md    | 12 +++++++++
+ DEVELOPMENT_STATUS.md  |  8 ++++++
+ graphics/devicen.go    | 11 ++++++++-
+ graphics/state_test.go | 66 +++++++++++++++++++++++++++++++++++++++++++++++++-
+ 5 files changed, 107 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.167s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDeviceNImageDecodeFractionalGrayAlternateQuantization|TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.056s
 
 ===== exit 0 =====
