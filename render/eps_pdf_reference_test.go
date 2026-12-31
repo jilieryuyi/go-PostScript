@@ -36,6 +36,24 @@ func indexEPSPDFReferences(names []string) (map[string]string, error) {
 	return references, nil
 }
 
+// indexEPSSVGReferences indexes SVG filenames by a case-insensitive stem.
+// Duplicate stems are rejected so corpus pairing never depends on directory order.
+func indexEPSSVGReferences(names []string) (map[string]string, error) {
+	references := make(map[string]string)
+	for _, name := range names {
+		if !strings.EqualFold(filepath.Ext(name), ".svg") {
+			continue
+		}
+		stem := strings.TrimSuffix(name, filepath.Ext(name))
+		key := strings.ToLower(stem)
+		if previous, exists := references[key]; exists {
+			return nil, fmt.Errorf("ambiguous same-name SVG references %q and %q", previous, name)
+		}
+		references[key] = name
+	}
+	return references, nil
+}
+
 // evenlySpacedEPSPDFSampleIndices returns at most maxSamples unique indices
 // spanning the sorted candidate list. The first and last candidates are kept
 // whenever more than one sample is requested.
@@ -90,6 +108,32 @@ func TestEvenlySpacedEPSPDFSampleIndices(t *testing.T) {
 	}
 }
 
+func TestIndexEPSSVGReferences(t *testing.T) {
+	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
+		references, err := indexEPSSVGReferences([]string{"icon.EPS", "Icon.SVG", "ignored.pdf"})
+		if err != nil {
+			t.Fatalf("index EPS/SVG references: %v", err)
+		}
+		if got := references["icon"]; got != "Icon.SVG" {
+			t.Fatalf("reference for icon = %q, want Icon.SVG", got)
+		}
+	})
+	t.Run("rejects duplicate normalized stems", func(t *testing.T) {
+		if _, err := indexEPSSVGReferences([]string{"icon.svg", "ICON.SVG"}); err == nil {
+			t.Fatal("duplicate case-insensitive SVG stems were accepted")
+		}
+	})
+	t.Run("ignores non-SVG files", func(t *testing.T) {
+		references, err := indexEPSSVGReferences([]string{"icon.eps", "icon.pdf"})
+		if err != nil {
+			t.Fatalf("index non-SVG files: %v", err)
+		}
+		if len(references) != 0 {
+			t.Fatalf("indexed references = %v, want none", references)
+		}
+	})
+}
+
 func TestIndexEPSPDFReferences(t *testing.T) {
 	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
 		references, err := indexEPSPDFReferences([]string{"icon.EPS", "Icon.PDF", "ignored.svg"})
@@ -131,7 +175,7 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			return nil
 		}
 		ext := filepath.Ext(entry.Name())
-		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".pdf") {
+		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".pdf") || strings.EqualFold(ext, ".svg") {
 			directory := filepath.Dir(path)
 			namesByDirectory[directory] = append(namesByDirectory[directory], entry.Name())
 		}
@@ -148,7 +192,7 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 	sort.Strings(directories)
 
 	fixtures := make([]struct {
-		name, sourcePath, referencePath string
+		name, sourcePath, referencePath, svgReferencePath string
 	}, 0)
 	directoriesWithPairs := 0
 	for _, directory := range directories {
@@ -158,9 +202,13 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 		if err != nil {
 			t.Fatalf("index PDF references in %q: %v", directory, err)
 		}
+		svgReferences, err := indexEPSSVGReferences(names)
+		if err != nil {
+			t.Fatalf("index SVG references in %q: %v", directory, err)
+		}
 
 		candidates := make([]struct {
-			name, sourcePath, referencePath string
+			name, sourcePath, referencePath, svgReferencePath string
 		}, 0)
 		for _, name := range names {
 			if !strings.EqualFold(filepath.Ext(name), ".eps") {
@@ -173,13 +221,18 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			}
 			sourcePath := filepath.Join(directory, name)
 			referencePath := filepath.Join(directory, pdfName)
+			svgName := svgReferences[strings.ToLower(stem)]
+			svgReferencePath := ""
+			if svgName != "" {
+				svgReferencePath = filepath.Join(directory, svgName)
+			}
 			relativeName, err := filepath.Rel(corpusRoot, sourcePath)
 			if err != nil {
 				t.Fatalf("make corpus-relative EPS path for %q: %v", sourcePath, err)
 			}
 			candidates = append(candidates, struct {
-				name, sourcePath, referencePath string
-			}{name: filepath.ToSlash(relativeName), sourcePath: sourcePath, referencePath: referencePath})
+				name, sourcePath, referencePath, svgReferencePath string
+			}{name: filepath.ToSlash(relativeName), sourcePath: sourcePath, referencePath: referencePath, svgReferencePath: svgReferencePath})
 		}
 		if len(candidates) == 0 {
 			continue
@@ -195,8 +248,14 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 	if len(fixtures) == 0 {
 		t.Fatal("no same-name EPS/PDF pairs found in EPS corpus")
 	}
-	t.Logf("rendering %d deterministic EPS/PDF reference samples across %d directories under %q",
-		len(fixtures), directoriesWithPairs, corpusRoot)
+	svgReferenceCount := 0
+	for _, fixture := range fixtures {
+		if fixture.svgReferencePath != "" {
+			svgReferenceCount++
+		}
+	}
+	t.Logf("rendering %d deterministic EPS/PDF samples (%d with same-name SVG references) across %d directories under %q",
+		len(fixtures), svgReferenceCount, directoriesWithPairs, corpusRoot)
 
 	for _, fixture := range fixtures {
 		t.Run(fixture.name, func(t *testing.T) {
@@ -210,6 +269,40 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			}
 			if !bytes.HasPrefix(reference, []byte("%PDF-")) {
 				t.Fatalf("same-name PDF reference %q has no PDF signature", fixture.referencePath)
+			}
+			if fixture.svgReferencePath != "" {
+				svgReference, err := os.ReadFile(fixture.svgReferencePath)
+				if err != nil {
+					t.Fatalf("read same-name SVG reference %q: %v", fixture.svgReferencePath, err)
+				}
+				decoder := xml.NewDecoder(bytes.NewReader(svgReference))
+				var rootSeen, drawableSeen bool
+				for {
+					token, err := decoder.Token()
+					if err == io.EOF {
+						break
+					}
+					if err != nil {
+						t.Fatalf("parse same-name SVG reference %q: %v", fixture.svgReferencePath, err)
+					}
+					start, ok := token.(xml.StartElement)
+					if !ok {
+						continue
+					}
+					if !rootSeen {
+						if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
+							t.Fatalf("same-name SVG reference root = {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
+						}
+						rootSeen = true
+					}
+					switch start.Name.Local {
+					case "path", "text", "image", "rect", "circle", "ellipse", "line", "polyline", "polygon", "use":
+						drawableSeen = true
+					}
+				}
+				if !rootSeen || !drawableSeen {
+					t.Fatalf("same-name SVG reference %q has root=%t drawable=%t", fixture.svgReferencePath, rootSeen, drawableSeen)
+				}
 			}
 
 			info, err := document.Parse(source)
