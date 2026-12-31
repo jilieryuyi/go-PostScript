@@ -1,4 +1,16 @@
-## 2026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
+## 2026-12-31 — Increment 5677: fractional Decode regression diagnosis and correction
+
+The supplied root `debug.log` ran the focused pair and exited 1. Reversed 0.9→0.1 cases failed at exact half-step outputs in both Gray and DeviceN: for example the 1/2/4/12-bit maximum sample produced 25 instead of 26, and 8-bit samples 220 and 230 produced 53/45 instead of 54/46. The failure disproves the earlier assumption that only DeviceN alternate-color quantization was affected.
+
+The shared interpolation helper used `low + sample*(high-low)` for same-sign endpoints. Cancellation at the high endpoint turned the represented 0.1 endpoint into approximately 0.09999999999999998; one `Nextafter` after multiplying by 255 was insufficient to recover the intended half-step. The helper now evaluates the convex weighted sum `low*(1-sample)+high*sample` for all endpoints. This preserves exact endpoint values (including 0.1 at sample 1), retains overflow-safe interpolation for opposite-sign extremes, and leaves the existing one-ULP quantization correction in place for interior ties.
+
+Correction committed in `fddb163e487d202b83e32f1df6d4029df02129cc`. The focused regression has not yet been rerun against this correction; no pass is claimed.
+
+**Next validation:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
+
+---
+
+026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
 
 Review of the Increment 5676 test matrix identified a concrete numerical mismatch: DeviceGray applies a one-ULP correction before half-away 8-bit quantization, while DeviceN passed fractional TintTransform output directly to color quantization. For reversed 0.9→0.1 Decode, this can round exact half-step values one channel value too low (for example 8-bit samples 180, 215, 225, 235, and 245).
 
