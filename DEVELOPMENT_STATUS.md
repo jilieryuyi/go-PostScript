@@ -1,3 +1,9 @@
+## 2026-12-31 — Increment 5739 implemented; validation pending
+
+- Added a complete packed DeviceN invalid-input atomicity regression for short and excess 8-bit/12-bit sample buffers, invalid Decode length, and non-finite Decode values.
+- Verifies malformed input is rejected before TintTransform runs, leaves destination pixels unchanged, and records no ImageOperation.
+- **Next:** `go test ./graphics -run '^TestDrawDeviceNImageBitsInvalidInputIsAtomic$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5738 implemented; validation pending
 
 - Added complete packed DeviceN interpolation coverage for RGB, Gray, and CMYK alternate spaces at 8-bit and packed 12-bit sample depths.
