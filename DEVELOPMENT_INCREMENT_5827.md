@@ -20,7 +20,7 @@ Added tests for persistent dictionary/operand state, currentfile availability, a
 ## Validation pending
 
 ```sh
-go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)$' -count=1 -timeout=60s
+go test ./document -run '^TestProgramStreamExecuteAll|^TestNilProgramStreamExecuteAll' -count=1 -timeout=60s
 ```
 
 ## Known limitations
