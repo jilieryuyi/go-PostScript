@@ -245,3 +245,101 @@ dup /DataSource { n chunks length ge { <> } { chunks n get /n n 1 add def } ifel
 		})
 	}
 }
+
+// TestRenderEPSCompleteDeviceNFiveColorant12BitChunkedRowsAcrossBackends
+// verifies that byte-sized procedure chunks can split five-colorant 12-bit
+// rows without losing their independent four-bit row padding.
+func TestRenderEPSCompleteDeviceNFiveColorant12BitChunkedRowsAcrossBackends(t *testing.T) {
+	const width, height = 1, 2
+	// The 16-byte source is deliberately delivered one byte at a time. Each
+	// row has 60 meaningful bits followed by four padding bits.
+	const chunks = "[<00> <00> <00> <00> <00> <00> <ff> <f0> " +
+		"<00> <00> <00> <00> <00> <00> <00> <00>]"
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 1 2
+[/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
+ { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] setcolorspace
+/chunks ` + chunks + ` def
+/n 0 def
+8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /Decode [0 1 0 1 0 1 0 1 0 1] put
+dup /DataSource {
+  n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
+} put image
+%%EOF
+`)
+	wantPixels := map[color.RGBA]int{
+		{R: 255, A: 255}: 1,
+		{G: 255, A: 255}: 1,
+	}
+	assertPixels := func(t *testing.T, backend string, img image.Image) {
+		t.Helper()
+		if got := img.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+			t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
+		}
+		gotPixels := make(map[color.RGBA]int)
+		for y := 0; y < height; y++ {
+			pixel := color.RGBAModel.Convert(img.At(0, y)).(color.RGBA)
+			gotPixels[pixel]++
+		}
+		if !reflect.DeepEqual(gotPixels, wantPixels) {
+			t.Fatalf("%s pixels = %v; want %v", backend, gotPixels, wantPixels)
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG chunked five-colorant DeviceN: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertPixels(t, "PNG", pngImage)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG chunked five-colorant DeviceN: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width, height)
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG chunked five-colorant DeviceN: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode embedded PNG: %v", err)
+	}
+	assertPixels(t, "SVG embedded PNG", embeddedPNG)
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF chunked five-colorant DeviceN: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	forward := []byte{255, 0, 0, 0, 255, 0}
+	reverse := []byte{0, 255, 0, 255, 0, 0}
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forward) && !bytes.Equal(rgbStreams[0], reverse)) {
+		t.Fatalf("PDF DeviceN RGB stream = %v; want %v (or reversed %v)", rgbStreams, forward, reverse)
+	}
+}
