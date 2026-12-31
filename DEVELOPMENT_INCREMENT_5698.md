@@ -85,3 +85,14 @@ go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterp
 ```
 
 Validation is pending local execution.
+
+
+## Increment 5702 — validation follow-up
+
+The first local run exposed incorrect test expectations. The second source pixel in the test data is blue (the third DeviceN component is set), not green. In addition, with the horizontal scale of 0.25, the second destination pixel still samples the first source pixel's edge-clamped region; subsequent destination pixels blend toward blue. Corrected the expected destination colors and source snapshot accordingly. The implementation and transform-call expectation are unchanged.
+
+The corrected test is pending local execution:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s
+```
