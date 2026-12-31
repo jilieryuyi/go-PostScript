@@ -1,3 +1,10 @@
+## Increment 5883 — exact output-budget boundary for vector byte-slice backends
+
+- Extend the real `brand-parsinta.eps` PNG/SVG/PDF cross-backend regression so each byte-slice renderer receives `MaxOutputBytes` equal to the unlimited output length.
+- Require the exact-budget byte-slice call to succeed and reproduce the unlimited output byte-for-byte. Keep the existing Reader exact-budget, one-byte rejection, strict input-budget, prefix-preservation, and Reader/byte-slice parity checks.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity$' -count=1 -timeout=120s`.
+- The GitHub editing session cannot execute Go tests; no pass is claimed.
+
 ## 2027-01-01 — Increment 5882 test-log inspection and development-log recovery
 
 - Inspected the latest root `debug.log`. It records a successful run of `go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s` (`render 2.669s`, exit 0).
