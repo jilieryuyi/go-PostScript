@@ -6,17 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a3f657bdb..670f7c04d  main       -> origin/main
-Updating a3f657bdb..670f7c04d
-Fast-forward
- DEVELOPMENT_INCREMENT_5715.md | 17 +++++++++++++++
- graphics/devicen_test.go      | 51 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 68 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5715.md
+   f639cbcef..d3fce8b84  main       -> origin/main
+Merge made by the 'ort' strategy.
+ DEVELOPMENT_INCREMENT_5716.md | 19 +++++++++++++++++++
+ graphics/devicen_test.go      | 21 +++++++++++++++++++++
+ 2 files changed, 40 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5716.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNVectorOperationSnapshotsAreDeepCopies$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.038s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNImageOperationSnapshotsAreDeepCopies$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.071s
 
 ===== exit 0 =====
