@@ -684,3 +684,61 @@ func TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive(t *testing.T) {
 		t.Fatalf("restored DeviceN SetColor fill color = %+v; want %+v", got, want)
 	}
 }
+
+
+func TestDrawImageDataPartialRejectsDeviceNChannelMismatch(t *testing.T) {
+	tests := []struct {
+		name      string
+		colorants []string
+		channels  int
+		data      []byte
+	}{
+		{
+			name:      "three image channels with two colorants",
+			colorants: []string{"Orange", "Blue"},
+			channels:  3,
+			data:      []byte{0x00, 0x80, 0xff},
+		},
+		{
+			name:      "one image channel with three colorants",
+			colorants: []string{"Cyan", "Magenta", "Yellow"},
+			channels:  1,
+			data:      []byte{0x80},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			transformCalled := false
+			descriptor := &DeviceNColorSpace{
+				Colorants: test.colorants,
+				Alternate: DeviceNAlternateRGB,
+				TintTransform: func([]float64) ([]float64, error) {
+					transformCalled = true
+					return []float64{0, 0, 0}, nil
+				},
+			}
+			err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+				1, 1, 8, Identity(), test.data, test.channels, nil, false, descriptor,
+			)
+			if !errors.Is(err, ErrInvalidImageData) {
+				t.Fatalf("channel mismatch error = %v; want %v", err, ErrInvalidImageData)
+			}
+			if transformCalled {
+				t.Fatal("DeviceN TintTransform was called for a channel-count mismatch")
+			}
+			if got := len(state.ImageOperations()); got != 0 {
+				t.Fatalf("image operations = %d; want none after rejected input", got)
+			}
+		})
+	}
+}
