@@ -1,3 +1,21 @@
+## 2026-12-31 — Increment 5680 implemented; validation pending
+
+- The supplied root `debug.log` shows Increment 5679 still fails at fractional Decode endpoints across 1-, 2-, 4-, and 12-bit depths, and at selected 8-bit half-step samples.
+- A single ULP applied to the unscaled RGB channel is not sufficient: the CMYK subtractive conversion can leave the channel several representable steps below its exact mathematical value.
+- The image-only CMYK path now advances the scaled value `RGB*255` by one ULP immediately before half-away rounding, then stores the quantized opaque RGB color directly.
+- The special path remains private to DeviceN image decoding; public DeviceN and CMYK setters are unchanged.
+- **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
+## 2026-12-31 — Increment 5679 correction insufficient
+
+- Moved the image-local one-ULP correction after CMYK-to-RGB conversion to avoid cancellation in the subtractive conversion.
+- The next supplied root `debug.log` still failed at Decode endpoints and selected exact half-steps. Increment 5680 moves the correction into the scaled 8-bit quantization domain.
+- Do not mark Increment 5679 as verified.
+
+---
+
 ## 2026-12-31 — Increment 5679 implemented; validation pending
 
 - The supplied root `debug.log` confirms Increment 5678's focused test failed for three 8-bit reversed fractional Decode samples (155, 195, 235), each one RGB value below the exact rational expectation.
