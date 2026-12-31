@@ -8,8 +8,4 @@ This is a structural check that ensures the renderer emitted page content bytes.
 
 ## Validation
 
-**Pending local execution.** Run:
-
-```sh
-go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s
-```
+**Verified.** The root `debug.log` checked out `b130dee` and ran the six-fixture test. All six subtests passed with the additional indirect-object and nonempty-stream assertions; package result `ok github.com/jilieryuyi/go-PostScript/render 2.391s` (exit 0).
