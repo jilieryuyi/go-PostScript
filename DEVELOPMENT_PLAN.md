@@ -1,3 +1,10 @@
+## Increment 5878 — verify shared soft masks across selected color images
+
+- Extend the real three-page PostScript imagemask page-selection regression so the two selected pages have different RGB color planes but identical alpha samples, while the omitted page retains the original RGB plane with a distinct alpha mask.
+- Require two selected RGB Image XObjects to reference the same single grayscale soft-mask object; decode and verify both selected color planes and the exact shared alpha samples. This checks mask deduplication across distinct selected images and exclusion of the omitted page's distinct mask.
+- Exercise both byte-slice and Reader APIs and retain byte-for-byte output parity.
+- **Validation pending:** `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
+
 ## Increment 5877 — verify Reader parity for selected PDF soft masks
 
 - Extend the three-page real PostScript `imagemask` regression for unselected soft-mask exclusion to exercise both `RenderPDFPageSelection` and `RenderPDFPageSelectionReader`.
