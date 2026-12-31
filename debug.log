@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ae69011fb..74e151575  main       -> origin/main
-Updating ae69011fb..74e151575
+   73338d09b..95fedd2eb  main       -> origin/main
+Updating 73338d09b..95fedd2eb
 Fast-forward
- DEVELOPMENT_INCREMENT_5724.md | 19 +++++++++++++++++++
- graphics/devicen_test.go      |  1 +
- 2 files changed, 20 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5724.md
+ DEVELOPMENT_INCREMENT_5725.md | 21 +++++++++++++
+ graphics/devicen_test.go      | 70 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 91 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5725.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNQuantizesIndependentFractionalDecodeChannels$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.254s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNDecodesAllSixteenColorantsInOrder$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.204s
 
 ===== exit 0 =====
