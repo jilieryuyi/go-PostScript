@@ -1,3 +1,18 @@
+## 2026-12-31 — Increment 5682: DeviceN RGB Decode matrix passes
+
+The latest root `debug.log` shows the local checkout fast-forwarded from `94d79dce2` to `e4eac118f`, which includes the image-local DeviceN RGB half-step correction. The focused command
+
+```text
+go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1 -timeout=60s
+ok  github.com/jilieryuyi/go-PostScript/graphics 3.085s
+```
+
+completed successfully (exit 0). This verifies the fractional Decode matrix and supported-depth matrix, including the DeviceN RGB cases that failed before the fix. The current log does not include the exhaustive DeviceN CMYK regression after the RGB-path change, so that regression remains the sole focused recheck before closing this quantization follow-up.
+
+**Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5682: correct DeviceN RGB fractional Decode half-steps
 
 The latest root `debug.log` finally contains the queued shared Decode matrix. The run fails in `TestImageDecodeFractionalIntervalsQuantizeConsistently` only for DeviceN RGB, at 8-bit fractional and reversed-fractional mappings. The failures are exact half-step outputs one code value below the rational expectation (for example, sample 145/255 yields 141 rather than 142). No failures are reported for the ordinary Gray path or the supported-depth identity/reversed matrix.
