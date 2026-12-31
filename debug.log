@@ -6,22 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c38a26062..523eca76c  main       -> origin/main
-Updating c38a26062..523eca76c
+   5c0ceaa4d..a911bc05d  main       -> origin/main
+Updating 5c0ceaa4d..a911bc05d
 Fast-forward
- DEVELOPMENT_LOG.md                                 | 9 +++++++++
- DEVELOPMENT_PLAN.md                                | 9 +++++++++
- DEVELOPMENT_STATUS.md                              | 9 +++++++++
- render/devicen_12bit_odd_component_row_eof_test.go | 2 +-
- 4 files changed, 28 insertions(+), 1 deletion(-)
+ DEVELOPMENT_LOG.md                                 | 10 ++++++++++
+ DEVELOPMENT_PLAN.md                                | 10 ++++++++++
+ DEVELOPMENT_STATUS.md                              | 10 ++++++++++
+ render/devicen_12bit_odd_component_row_eof_test.go |  9 ++++++++-
+ 4 files changed, 38 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.01s)
-    devicen_12bit_odd_component_row_eof_test.go:356: PNG pixels do not match independently padded rows
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
+    devicen_12bit_odd_component_row_eof_test.go:363: PNG pixels = [[{0 0 0 0} {0 0 0 0} {0 0 0 0}] [{255 0 0 255} {0 0 0 0} {0 0 0 0}]]; want rows [[{255 0 0 255} {0 255 0 255} {255 0 0 255}] [{0 255 0 255} {255 0 0 255} {0 255 0 255}]] (or vertically reversed)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.099s
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.889s
 FAIL
 
 ===== exit 1 =====
