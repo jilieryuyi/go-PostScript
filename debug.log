@@ -6,16 +6,26 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   0686d028f..433299f91  main       -> origin/main
-Updating 0686d028f..433299f91
+   f4d08fd90..d6bfbf89c  main       -> origin/main
+Updating f4d08fd90..d6bfbf89c
 Fast-forward
- DEVELOPMENT_INCREMENT_5698.md | 12 +++++++++
- graphics/devicen_test.go      | 58 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 70 insertions(+)
+ DEVELOPMENT_INCREMENT_5698.md | 13 ++++++++
+ graphics/devicen_test.go      | 74 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 87 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNBilinearAlternateInterpolation$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.266s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInterpolation$' -count=1 -timeout=60s =====
+--- FAIL: TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInterpolation (0.00s)
+    --- FAIL: TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInterpolation/Gray (0.00s)
+        devicen_test.go:1363: interpolated Gray pixel 0 = {R:0 G:0 B:0 A:255}; want {R:255 G:255 B:255 A:255}
+        devicen_test.go:1363: interpolated Gray pixel 1 = {R:64 G:64 B:64 A:255}; want {R:191 G:191 B:191 A:255}
+        devicen_test.go:1363: interpolated Gray pixel 2 = {R:191 G:191 B:191 A:255}; want {R:64 G:64 B:64 A:255}
+        devicen_test.go:1363: interpolated Gray pixel 3 = {R:255 G:255 B:255 A:255}; want {R:0 G:0 B:0 A:255}
+        devicen_test.go:1374: source snapshot pixel 0 = {R:0 G:0 B:0 A:255}; want {R:255 G:255 B:255 A:255}
+        devicen_test.go:1374: source snapshot pixel 1 = {R:255 G:255 B:255 A:255}; want {R:0 G:0 B:0 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.152s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
