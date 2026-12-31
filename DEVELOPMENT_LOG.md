@@ -23699,3 +23699,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Each case must return `ErrInputTooLarge` and leave the output writer empty, demonstrating that an oversized source is rejected before backend encoding.
 - Inspected the latest root `debug.log`: JPEG reader parity and JPEG output-budget tests pass. The recorded regular expression did not select `TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity`, so Increment 5852's PNG/SVG/PDF parity and this increment's strict input-bound assertions remain pending.
 - **Validation pending:** focused real EPS vector/JPEG reader tests.
+
+
+## 2027-01-01 — Increment 5854: PDF page-selection reader API
+
+- Added `RenderPDFPageSelectionReader`, completing the reader-based counterpart for PDF page-selection rendering.
+- The API validates the writer and selection syntax before consuming the reader, then applies the same bounded-input path as other reader APIs.
+- Added a real EPS integration test comparing selected-page PDF metadata and encoded bytes with `RenderPDFPageSelection`; a one-byte-short input budget must fail with `ErrInputTooLarge` before output.
+- Latest root `debug.log` still contains only the JPEG-focused test expression; PNG/SVG/PDF vector reader tests and input-limit assertions remain pending local validation.
+- **Validation pending:** focused real EPS reader parity and input-bound tests.
