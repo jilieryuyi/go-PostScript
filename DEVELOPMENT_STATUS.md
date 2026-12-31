@@ -40093,3 +40093,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added tests for filter chaining, exact preservation of following PostScript bytes, close ownership, unsupported filters, and literal-name validation.
 - **Validation pending:** `go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s`. The GitHub editing environment cannot execute Go tests.
 - **Status: VM FILTER OPERATOR IMPLEMENTED / LOCAL VALIDATION PENDING / IMAGE FILE DATASOURCE OPEN.**
+
+
+## 2027-01-01 — Increment 5838
+
+- **IN_PROGRESS:** render pipeline now executes through the incremental `ProgramStream` so top-level `currentfile` image payloads are consumed before lexing resumes.
+- **Added:** VM execution-option forwarding for streamed execution; real `brand-parsinta.eps` PNG regression.
+- **Validation:** pending local focused Document and Render tests. GitHub source editing cannot execute Go tests; no pass is claimed.
+- **Remaining boundary:** `currentfile` nested inside procedure bodies still requires deferred procedure parsing. The real EPS acceptance test is not yet locally verified.

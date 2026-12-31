@@ -35897,3 +35897,13 @@ Validate filter primitives, then expose them through a VM filter operator return
 - [ ] Run `go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s` locally.
 - [ ] Extend image DataSource to consume readable File objects and validate the real `brand-parsinta.eps` fixture.
 - **Status: FILTER OPERATOR IMPLEMENTED / LOCAL VALIDATION PENDING / IMAGE STREAM INTEGRATION OPEN.**
+
+
+## 2027-01-01 — Increment 5838: route rendering through the incremental source stream
+
+- The real `eps/icons/outline/brand-parsinta.eps` uses top-level `currentfile /ASCII85Decode filter` and a subsequent ImageType 1 `/DataSource` wrapped in `/FlateDecode`. Eager `document.LoadProgram` tokenizes the opaque payload before VM execution and therefore cannot render this valid input.
+- Added `ProgramStream.ExecuteAllWithOptions`, preserving one interpreter and the shared lexer/currentfile cursor while forwarding the VM's per-object cancellation options.
+- Changed the common render execution path to parse DSC metadata separately, extract the validated PS section, and execute through `ProgramStream`. All raster, SVG, and PDF backends share this path, so the streaming behavior is not backend-specific.
+- Added a real-corpus PNG regression for `brand-parsinta.eps`, including EPS classification, PNG decoding, and a painted-page pixel threshold.
+- This closes the eager-lexing boundary for top-level currentfile payloads. `currentfile` inside eagerly parsed procedure bodies remains unsupported; do not claim full Level 3 file/filter semantics.
+- **Local validation pending:** `go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)' -count=1 -timeout=60s` and `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.

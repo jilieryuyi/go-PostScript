@@ -90,6 +90,13 @@ func (s *ProgramStream) CurrentFile() (*object.File, error) {
 // interpreter. Interpreter stacks and dictionaries therefore persist across
 // objects, while currentfile reads share the parser's source cursor.
 func (s *ProgramStream) ExecuteAll(interpreter *vm.Interpreter) error {
+	return s.ExecuteAllWithOptions(interpreter, vm.ExecuteOptions{})
+}
+
+// ExecuteAllWithOptions is ExecuteAll with the VM's normal per-object execution
+// options. In particular, cancellation is checked before each streamed object
+// is executed, without sacrificing the shared currentfile source cursor.
+func (s *ProgramStream) ExecuteAllWithOptions(interpreter *vm.Interpreter, options vm.ExecuteOptions) error {
 	if s == nil {
 		return fmt.Errorf("document: nil program stream")
 	}
@@ -114,7 +121,7 @@ func (s *ProgramStream) ExecuteAll(interpreter *vm.Interpreter) error {
 		if !ok {
 			return nil
 		}
-		if err := interpreter.Execute(program); err != nil {
+		if err := interpreter.ExecuteWithOptions(program, options); err != nil {
 			return fmt.Errorf("document: execute stream object %d: %w", index, err)
 		}
 	}

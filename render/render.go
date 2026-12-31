@@ -118,10 +118,14 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 	if err := validateRenderOptions(options); err != nil {
 		return nil, document.Info{}, nil, err
 	}
-	info, program, err := document.LoadProgram(data)
+	info, err := document.Parse(data)
 	if err != nil {
 		return nil, info, nil, err
 	}
+	source, err := document.ExtractPostScript(data)
+	if err != nil {
+		return nil, info, nil, err
+}
 
 	bounds, ok := info.PageBounds()
 	if !ok || !finite(bounds.LLX, bounds.LLY, bounds.URX, bounds.URY) ||
@@ -235,7 +239,11 @@ func renderWithPageDeliveryBoundsForSurface(data []byte, options Options, pageHa
 	if err != nil {
 		return nil, info, nil, err
 	}
-	if err := interpreter.ExecuteWithOptions(program, vm.ExecuteOptions{Context: options.Context}); err != nil {
+	// Execute one top-level object at a time so currentfile and filter-backed
+	// image DataSources can consume opaque payload bytes before the parser
+	// resumes at the following PostScript token.
+	stream := document.NewProgramStream(source)
+	if err := stream.ExecuteAllWithOptions(interpreter, vm.ExecuteOptions{Context: options.Context}); err != nil {
 		return nil, info, nil, fmt.Errorf("render: execute PostScript: %w", err)
 	}
 	return surface, info, state, nil

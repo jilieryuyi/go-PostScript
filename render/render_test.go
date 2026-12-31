@@ -42263,3 +42263,43 @@ func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referenc
 		t.Fatal("rendered EPS SVG contains no painted vector paths")
 	}
 }
+
+
+// TestRenderEPSBrandParsintaInlineASCII85Image exercises the real Cairo EPS
+// sample whose ImageType 1 DataSource is a currentfile ASCII85Decode/FlateDecode
+// chain. Rendering must execute each top-level object before lexing the opaque
+// inline image payload.
+func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.eps"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
+	}
+	var output bytes.Buffer
+	info, err := RenderPNG(source, &output, Options{})
+	if err != nil {
+		t.Fatalf("RenderPNG brand-parsinta inline image: %v", err)
+	}
+	if info.Format != document.FormatEPS {
+		t.Fatalf("input format = %v; want EPS", info.Format)
+	}
+	decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered PNG: %v", err)
+	}
+	bounds := decoded.Bounds()
+	if bounds.Empty() {
+		t.Fatalf("rendered PNG has empty bounds: %v", bounds)
+	}
+	opaque := 0
+	for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+		for x := bounds.Min.X; x < bounds.Max.X; x++ {
+			_, _, _, alpha := decoded.At(x, y).RGBA()
+			if alpha != 0 {
+				opaque++
+			}
+		}
+	}
+	if opaque < bounds.Dx()*bounds.Dy()/2 {
+		t.Fatalf("rendered PNG has %d opaque pixels in %v; want at least half the page painted", opaque, bounds)
+	}
+}
