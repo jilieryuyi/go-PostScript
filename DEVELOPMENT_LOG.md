@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
+
+Review of the Increment 5676 test matrix identified a concrete numerical mismatch: DeviceGray applies a one-ULP correction before half-away 8-bit quantization, while DeviceN passed fractional TintTransform output directly to color quantization. For reversed 0.9→0.1 Decode, this can round exact half-step values one channel value too low (for example 8-bit samples 180, 215, 225, 235, and 245).
+
+Updated the image-local DeviceN conversion path to apply the same narrowly scoped correction to finite normalized alternate-space components before converting them to 8-bit paint colors. TintTransform inputs, non-finite values, and values outside the normalized range are not altered.
+
+**Validation pending:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5676: fractional Decode quantization parity
 
 The latest supplied root `debug.log` only reran Increment 5665's reversed/equal Decode test (`graphics 2.922s`, exit 0); it did not execute the packed-depth quantization matrix.
