@@ -9,7 +9,14 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.616s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s =====
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/time-duration-60
+=== NAME  TestRenderEPSRepositoryCorpusFilledIconPNGReferences
+    render_test.go:42017: compared 1379 same-name EPS/PNG pairs in "../eps/icons/filled"
+--- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences (0.63s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/time-duration-60 (0.03s)
+PASS
+ok  	github.com/jilieryuyi/go-PostScript/render	0.774s
 
 ===== exit 0 =====
