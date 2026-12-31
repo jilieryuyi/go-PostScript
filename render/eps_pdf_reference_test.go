@@ -25,6 +25,26 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			sourcePath: "../eps/icons/filled/aerial-lift.eps",
 			referencePath: "../eps/icons/filled/aerial-lift.pdf",
 		},
+		{
+			name: "ad-circle",
+			sourcePath: "../eps/icons/filled/ad-circle.eps",
+			referencePath: "../eps/icons/filled/ad-circle.pdf",
+		},
+		{
+			name: "adjustments-horizontal",
+			sourcePath: "../eps/icons/filled/adjustments-horizontal.eps",
+			referencePath: "../eps/icons/filled/adjustments-horizontal.pdf",
+		},
+		{
+			name: "ad",
+			sourcePath: "../eps/icons/filled/ad.eps",
+			referencePath: "../eps/icons/filled/ad.pdf",
+		},
+		{
+			name: "adjustments",
+			sourcePath: "../eps/icons/filled/adjustments.eps",
+			referencePath: "../eps/icons/filled/adjustments.pdf",
+		},
 	}
 
 	for _, fixture := range fixtures {
