@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5808: guard SVG page-geometry extent overflow
+
+- Read root `debug.log`: the previous focused SVG transform/viewport regression group passed (`render 0.221s`, exit code 0).
+- Code review found that `svgPageTransform` validated finite bounding-box endpoints but did not validate the derived width and height of `deviceBounds`. Subtracting opposite-sign finite extreme coordinates can overflow to positive infinity.
+- Added explicit finiteness validation for derived device/page extents and regression cases for device-width and device-height overflow.
+- The passing debug log predates these changes. Increment 5808 is implemented but awaits the focused local Go test.
+- **Next:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s`.
+
 ## 2026-12-31 — Increment 5807: full filled-icon PNG and SVG corpus verification
 
 - Read the latest repository-root `debug.log`; local checkout pulled `main` through Increment 5806 before running the focused corpus command.
