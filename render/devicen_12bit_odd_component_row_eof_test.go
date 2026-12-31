@@ -121,7 +121,7 @@ func TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends(t *testing.
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 1 2
 [/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
- { 5 array astore 4 get dup 1 exch sub 0 }] setcolorspace
+ { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] setcolorspace
 /samples <000000000000fff00000000000000000> def
 8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put
 dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
