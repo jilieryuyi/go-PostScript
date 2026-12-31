@@ -23667,3 +23667,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - The regression decodes the JPEG, checks its aspect ratio against the same-name PNG reference, and requires non-uniform pixel content.
 - Existing Increment 5848 validation is confirmed by the latest root `debug.log`: `TestRenderEPSBrandParsintaInlineASCII85Image` passes and covers PNG, SVG, and PDF. JPEG is now covered by a separate focused regression.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG$' -count=1 -timeout=120s`. No pass is claimed until the local result is available.
+
+
+## 2027-01-01 — Increment 5850: real EPS JPEG output-budget regression
+
+- Extended the existing JPEG integration test file with a real-file `RenderJPEG` output-limit regression.
+- A one-byte `MaxOutputBytes` limit must return `ErrOutputTooLarge` and must not forward more than one byte to the caller's writer.
+- This protects bounded output behavior for the JPEG encoder while exercising the same embedded-image EPS fixture.
+- **Validation pending:** focused JPEG integration and output-budget tests; no pass is claimed.
