@@ -1750,3 +1750,79 @@ func TestDrawImageDataPartialDeviceNResetPaintOperationsUpdatesHasImages(t *test
 		t.Fatal("state does not report image after paint following reset")
 	}
 }
+
+// Increment 5708 verifies ResetPaintOperations clears both vector and image
+// paint snapshots without discarding the caller's unfinished current path.
+func TestDrawImageDataPartialDeviceNResetPaintOperationsClearsVectorSnapshots(t *testing.T) {
+	surface, err := raster.NewSurface(4, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	if err := state.MoveTo(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(2, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(2, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Fill(); err != nil {
+		t.Fatalf("record vector fill: %v", err)
+	}
+	if got := len(state.Operations()); got != 1 {
+		t.Fatalf("vector paint operations before reset = %d; want 1", got)
+	}
+
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Matrix{A: 1, D: 1},
+		[]byte{0, 0xff, 0}, 3, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("record DeviceN image paint: %v", err)
+	}
+	if got := len(state.ImageOperations()); got != 1 {
+		t.Fatalf("image paint operations before reset = %d; want 1", got)
+	}
+
+	// Leave a new path in progress; resetting paint history must not behave
+	// like newpath or otherwise alter the current graphics construction state.
+	if err := state.MoveTo(1, 1); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.LineTo(3, 1); err != nil {
+		t.Fatal(err)
+	}
+	pathBefore := state.Path()
+	if len(pathBefore) != 1 || len(pathBefore[0].Points) != 2 {
+		t.Fatalf("unfinished path before reset = %+v; want one two-point subpath", pathBefore)
+	}
+
+	state.ResetPaintOperations()
+	if got := len(state.Operations()); got != 0 {
+		t.Fatalf("vector paint operations after reset = %d; want 0", got)
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Fatalf("image paint operations after reset = %d; want 0", got)
+	}
+	pathAfter := state.Path()
+	if len(pathAfter) != 1 || len(pathAfter[0].Points) != 2 {
+		t.Fatalf("unfinished path after reset = %+v; want preserved two-point subpath", pathAfter)
+	}
+	for i, point := range pathBefore[0].Points {
+		if pathAfter[0].Points[i] != point {
+			t.Fatalf("unfinished path point %d after reset = %+v; want %+v", i, pathAfter[0].Points[i], point)
+		}
+	}
+}
