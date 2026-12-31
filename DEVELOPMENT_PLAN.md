@@ -35735,3 +35735,18 @@ After every commit that adds or changes code, the developer must tell the user t
 - Root `debug.log`: focused affine-stroke Graphics regressions pass in 0.059s, exit 0.
 - No repository-root alternate debug log was found on `main`; the Render EPS corpus outline PNG test result is not present. Keep its performance verification unchecked.
 - Next implementation design gate for inline encoded image streams: establish a single source cursor shared by lazy lexing and a bounded read-only VM file capability; define the exact lexer suspension/resumption boundary; only then wire `currentfile` and filter chains. Eager full-source tokenization must not inspect opaque payload bytes.
+
+
+## Increment 5824 — document-to-runtime incremental program handoff (2027-01-01)
+
+- The latest root `debug.log` at main commit `ac65360` confirms Increment 5823's three parser stream terminal-state regressions passed (`parser 2.400s`, exit 0).
+- Added `document.ProgramStream`, adapting one `parser.Stream` top-level node at a time into a one-object `object.Program` using the existing structural converter.
+- Exposed the exact shared `lexer.Source` cursor from the document stream. A runtime can now execute each returned object and read opaque bytes from that same cursor before requesting the next object.
+- Added tests for interleaving a converted object, an exact raw read, and resumed object conversion; also covered terminal parse errors and a nil receiver.
+- This is a document-layer handoff API only. The render pipeline still uses eager `document.LoadProgram`; VM execution is not yet driven from ProgramStream, and `currentfile`, ASCII85/Flate filter chains, and file-backed image DataSource are not implemented by this increment.
+- **Validation pending:** run `go test ./document -run '^(TestProgramStreamAllowsRuntimeRawReadBetweenObjects|TestProgramStreamStopsAfterParseError|TestNilProgramStreamNextProgramReturnsError)$' -count=1 -timeout=60s`.
+- **Status: DOCUMENT STREAM ADAPTER IMPLEMENTED / LOCAL TESTING PENDING / VM AND FILTER INTEGRATION OPEN.**
+
+## Next implementation gate
+
+Integrate `document.ProgramStream` with an execution entry point that preserves interpreter state across top-level objects and binds `currentfile` to the stream's shared source via a bounded read-only file capability. Then implement streaming ASCII85Decode and FlateDecode, file-backed image DataSource consumption, and a focused end-to-end conversion of `eps/icons/outline/brand-parsinta.eps`. Preserve strict hexadecimal-string validation. Procedure bodies containing currentfile require deferred procedure parsing/execution rather than eager composite parsing.
