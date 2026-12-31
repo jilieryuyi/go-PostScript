@@ -1625,13 +1625,34 @@ func TestDrawImageDataPartialDeviceNImageOperationSnapshotsAreDeepCopies(t *test
 	}
 	originalPixel := first[0].Pixels.RGBAAt(0, 0)
 	originalPoint := first[0].ClipPaths[0].Path[0].Points[0]
+	originalStride := first[0].Pixels.Stride
+	originalRect := first[0].Pixels.Rect
+	originalColorSpace := first[0].ColorSpace
+	originalInterpolate := first[0].Interpolate
+	originalMatrix := first[0].Matrix
 
+	// Pixel storage and the RGBA value metadata must be detached, while
+	// image-operation metadata remains unchanged in the State-owned record.
 	first[0].Pixels.Pix[0] ^= 0xff
+	first[0].Pixels.Stride = 999
+	first[0].Pixels.Rect.Min.X = 999
+	first[0].Pixels.Rect.Max.Y = 999
+	first[0].ColorSpace = ImageColorSpaceUnknown
+	first[0].Interpolate = !originalInterpolate
+	first[0].Matrix = Matrix{A: 999, D: 999, TX: 999, TY: 999}
 	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 999, Y: 999}
 	second := state.ImageOperations()
 	if len(second) != 1 { t.Fatalf("image operations after snapshot mutation = %d; want 1", len(second)) }
 	if got := second[0].Pixels.RGBAAt(0, 0); got != originalPixel {
 		t.Fatalf("stored source pixel changed through returned snapshot: %+v; want %+v", got, originalPixel)
+	}
+	if second[0].Pixels.Stride != originalStride || second[0].Pixels.Rect != originalRect {
+		t.Fatalf("stored RGBA metadata changed through returned snapshot: stride=%d rect=%+v; want stride=%d rect=%+v",
+			second[0].Pixels.Stride, second[0].Pixels.Rect, originalStride, originalRect)
+	}
+	if second[0].ColorSpace != originalColorSpace || second[0].Interpolate != originalInterpolate ||
+		second[0].Matrix != originalMatrix {
+		t.Fatalf("stored image operation metadata changed through returned snapshot: %+v", second[0])
 	}
 	if got := second[0].ClipPaths[0].Path[0].Points[0]; got != originalPoint {
 		t.Fatalf("stored clip point changed through returned snapshot: %+v; want %+v", got, originalPoint)
