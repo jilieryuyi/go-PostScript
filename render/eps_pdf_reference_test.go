@@ -46,6 +46,36 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			sourcePath: "../eps/icons/filled/adjustments.eps",
 			referencePath: "../eps/icons/filled/adjustments.pdf",
 		},
+		{
+			name: "affiliate",
+			sourcePath: "../eps/icons/filled/affiliate.eps",
+			referencePath: "../eps/icons/filled/affiliate.pdf",
+		},
+		{
+			name: "air-balloon",
+			sourcePath: "../eps/icons/filled/air-balloon.eps",
+			referencePath: "../eps/icons/filled/air-balloon.pdf",
+		},
+		{
+			name: "air-conditioning-disabled",
+			sourcePath: "../eps/icons/filled/air-conditioning-disabled.eps",
+			referencePath: "../eps/icons/filled/air-conditioning-disabled.pdf",
+		},
+		{
+			name: "alarm-minus",
+			sourcePath: "../eps/icons/filled/alarm-minus.eps",
+			referencePath: "../eps/icons/filled/alarm-minus.pdf",
+		},
+		{
+			name: "alarm-plus",
+			sourcePath: "../eps/icons/filled/alarm-plus.eps",
+			referencePath: "../eps/icons/filled/alarm-plus.pdf",
+		},
+		{
+			name: "alarm-snooze",
+			sourcePath: "../eps/icons/filled/alarm-snooze.eps",
+			referencePath: "../eps/icons/filled/alarm-snooze.pdf",
+		},
 	}
 
 	for _, fixture := range fixtures {
