@@ -1377,3 +1377,49 @@ func TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInterpolation(t *testing
 		})
 	}
 }
+
+
+// Increment 5701 verifies that bilinear sampling clamps to the sole source
+// pixel when a one-pixel DeviceN image is enlarged beyond its pixel center.
+func TestDrawImageDataPartialDeviceNInterpolatesSinglePixelWithEdgeClamping(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	want := color.RGBA{R: 64, G: 128, B: 191, A: 255}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Matrix{A: 0.25, D: 0.25},
+		[]byte{0x40, 0x80, 0xbf}, 3, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw enlarged single-pixel DeviceN image: %v", err)
+	}
+	if transformCalls != 1 {
+		t.Fatalf("TintTransform calls = %d; want once for the sole source pixel", transformCalls)
+	}
+	for y := 0; y < 4; y++ {
+		for x := 0; x < 4; x++ {
+			if got := surface.RGBA().RGBAAt(x, y); got != want {
+				t.Errorf("edge-clamped DeviceN pixel (%d,%d) = %+v; want %+v", x, y, got, want)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 { t.Fatalf("image operations = %d; want 1", len(operations)) }
+	op := operations[0]
+	if !op.Interpolate || op.ColorSpace != ImageColorSpaceRGB {
+		t.Fatalf("single-pixel image operation metadata = %+v; want interpolated RGB snapshot", op)
+	}
+	if got := op.Pixels.RGBAAt(0, 0); got != want {
+		t.Fatalf("single source snapshot pixel = %+v; want %+v", got, want)
+	}
+}
