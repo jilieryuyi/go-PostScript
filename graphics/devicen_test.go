@@ -538,3 +538,51 @@ func TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically(t *testing.T) {
 		})
 	}
 }
+
+func TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform(t *testing.T) {
+	for _, partial := range []bool{false, true} {
+		name := "complete"
+		if partial { name = "partial" }
+		t.Run(name, func(t *testing.T) {
+			surface, err := raster.NewSurface(2, 1)
+			if err != nil { t.Fatal(err) }
+			state, err := NewState(surface)
+			if err != nil { t.Fatal(err) }
+
+			descriptor := DeviceNColorSpace{
+				Colorants: []string{"Orange", "Blue"},
+				Alternate: DeviceNAlternateRGB,
+			}
+			calls := 0
+			descriptor.TintTransform = func(tints []float64) ([]float64, error) {
+				calls++
+				if calls == 1 {
+					// Mutating the caller-owned slice must not change the
+					// descriptor already captured for this image operation.
+					descriptor.Colorants[1] = "Orange"
+				}
+				return []float64{tints[0], tints[1], 0}, nil
+			}
+			data := []byte{0xff, 0x00, 0x00, 0xff}
+			if partial {
+				err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+					2, 1, 8, Identity(), data, 2, nil, false, &descriptor,
+				)
+			} else {
+				err = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+					2, 1, 8, Identity(), data, nil, false, descriptor,
+				)
+			}
+			if err != nil {
+				t.Fatalf("draw image with caller-mutated DeviceN descriptor: %v", err)
+			}
+			if calls != 2 { t.Fatalf("TintTransform calls = %d; want 2", calls) }
+			want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
+			for x := range want {
+				if got := surface.RGBA().RGBAAt(x, 0); got != want[x] {
+					t.Fatalf("pixel %d = %+v; want %+v", x, got, want[x])
+				}
+			}
+		})
+	}
+}
