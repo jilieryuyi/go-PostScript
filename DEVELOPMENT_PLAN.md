@@ -1,16 +1,27 @@
-## 2026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
+## 2026-12-31 — Increment 5678: DeviceN CMYK alternate Decode quantization
+
+- [x] Inspect alternate-space quantization direction: CMYK components map inversely to RGB, unlike Gray/RGB components.
+- [x] Correct the image-local one-ULP bias direction for DeviceN CMYK alternate components while preserving Gray/RGB behavior and normalized-range guards.
+- [x] Add exhaustive fractional Decode pixel coverage for every sample at 1-, 2-, 4-, 8-, and 12-bit depths, for both 0.1→0.9 and 0.9→0.1 intervals.
+- [ ] Run the focused CMYK alternate regression locally.
+- **Status:** IMPLEMENTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
+## 2## 2026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
 
 - [x] Trace the fractional Decode matrix and identify the DeviceN alternate-color quantization path as one source of rounding mismatch.
 - [x] Apply the one-ULP half-step correction to finite normalized DeviceN alternate-space outputs before 8-bit paint conversion.
 - [x] Inspect the supplied failing run: the Gray path also missed exact half-step values because same-sign interpolation used cancellation-prone `low + sample*(high-low)` arithmetic.
 - [x] Change Decode interpolation to a convex weighted sum for all finite endpoints, preserving exact endpoints while avoiding overflow for opposite-sign extremes.
-- [ ] Rerun the focused fractional Decode matrix and adjacent quantization regression locally.
-- **Status:** CORRECTIVE FIX COMMITTED / LOCAL VALIDATION PENDING; the supplied run failed before the interpolation correction.
+- [x] Rerun the focused fractional Decode matrix and adjacent quantization regression locally; latest root `debug.log` reports exit 0 (`graphics 3.067s`).
+- **Status:** VERIFIED BY LOCAL TESTS.
 - **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
 
 ---
 
-026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
+## 2026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
 
 - [x] Trace the exhaustive fractional Decode matrix and identify the DeviceN alternate-color quantization path as the mismatch point.
 - [x] Apply the same one-ULP half-step correction used by ordinary image component quantization to finite normalized alternate-space outputs before 8-bit paint conversion.
@@ -20,7 +31,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5676: fractional Decode quantization parity
+## 2## 2026-12-31 — Increment 5676: fractional Decode quantization parity
 
 - [x] Add exact integer-rational expectations for fractional Decode endpoints 0.1→0.9 and 0.9→0.1.
 - [x] Exhaust every sample at 1-, 2-, 4-, 8-, and 12-bit depths through Gray and DeviceN paths.
@@ -30,7 +41,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
+## 2## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
 
 - [x] Exercise every packed sample value rather than only endpoint and representative samples.
 - [x] Retain exact-pixel checks for identity/reversed Decode through Gray and DeviceN at 1, 2, 4, 8, and 12 bits.
@@ -40,7 +51,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
+## 2## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
 
 - [x] Extend the packed-depth identity/reversed Decode matrix to both DeviceGray and DeviceN tint decoding.
 - [x] Cover 1-, 2-, 4-, 8-, and 12-bit packed samples, with endpoint and representative interior values.
@@ -50,7 +61,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5673: Decode quantization across packed sample depths
+## 2## 2026-12-31 — Increment 5673: Decode quantization across packed sample depths
 
 - [x] Read the latest root `debug.log`: Increment 5665's reversed/equal Decode regression passed (`graphics 3.029s`, exit 0).
 - [x] Extend exact-pixel Decode quantization coverage to every supported packed depth: 1, 2, 4, 8, and 12 bits.
@@ -61,7 +72,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5665: reversed and degenerate Decode intervals
+## 2## 2026-12-31 — Increment 5665: reversed and degenerate Decode intervals
 
 - [x] Review shared image Decode interpolation after the extreme finite-endpoint fix.
 - [x] Confirm NaN and positive/negative infinity endpoints are rejected before image operations are recorded in both ordinary-image and DeviceN paths.
@@ -72,7 +83,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5664 verified: DeviceN extreme Decode coverage
+## 2## 2026-12-31 — Increment 5664 verified: DeviceN extreme Decode coverage
 
 - [x] Add a DeviceN-specific 2-bit image regression for opposite-sign `-MaxFloat64` / `+MaxFloat64` Decode endpoints.
 - [x] Run the paired ordinary-image and DeviceN graphics regressions locally; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/graphics 3.046s`, exit 0.
@@ -81,7 +92,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5663: stable image Decode interpolation
+## 2## 2026-12-31 — Increment 5663: stable image Decode interpolation
 
 - [x] Confirm the Increment 5662 cross-backend DeviceN Decode clipping test passed again (`render 0.099s`, exit 0).
 - [x] Avoid overflow in Decode interpolation for opposite-sign finite endpoints by using a convex weighted sum; retain the existing component clipping.
@@ -93,7 +104,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5662 verified; next numerical edge under review
+## 2## 2026-12-31 — Increment 5662 verified; next numerical edge under review
 
 - [x] Read root `debug.log`; `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed (`render 2.161s`, exit 0).
 - [x] Verify finite out-of-range DeviceN Decode values are clipped before TintTransform evaluation across PNG, JPEG, SVG, and PDF.
@@ -103,7 +114,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5660 verified; Increment 5661 added
+## 2## 2026-12-31 — Increment 5660 verified; Increment 5661 added
 
 - [x] Read the latest root `debug.log`; Increment 5660 focused cross-backend EOF test passed (`render 2.496s`, exit 0).
 - [x] Confirmed row-boundary EOF preserves the two completed rows and leaves the final row transparent.
@@ -114,7 +125,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5659 verified; Increment 5660 added
+## 2## 2026-12-31 — Increment 5659 verified; Increment 5660 added
 
 - Latest root `debug.log` confirms both focused tests passed: Increment 5657 chunked rows (`2.110s`) and the expanded Increment 5659 partial-row EOF matrix (`0.204s`), exit 0.
 - Increment 5659 near-complete truncation cases for 2-, 4-, 8-, and 12-bit samples passed through PNG, JPEG, SVG, and PDF assertions.
@@ -124,7 +135,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5658 verified; Increment 5659 added
+## 2## 2026-12-31 — Increment 5658 verified; Increment 5659 added
 
 - Latest root `debug.log` confirms both Increment 5657 and Increment 5658 focused render tests passed on the pulled revision. The partial-row EOF test passed in `0.188s` (exit 0), including 1-, 2-, 4-, 8-, and 12-bit cases and the immediate-empty DataSource case, across PNG, JPEG, SVG, and PDF assertions.
 - Increment 5658 is **VERIFIED**.
@@ -134,7 +145,7 @@
 
 ---
 
-## 2026-12-31 — Increment 5658 focused run: test-fixture correction
+## 2## 2026-12-31 — Increment 5658 focused run: test-fixture correction
 
 - The latest root `debug.log` finally executes `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`. The 1-, 2-, 4-, 8-, and 12-bit subtests pass; the `empty-first-chunk` subtest fails at the PNG pixel-map comparison.
 - The failure is in the expected-value fixture, not the renderer: for zero complete rows, the expected map included an opaque-pixel key with count zero, while the actual all-transparent image correctly omits that key.
@@ -34647,7 +34658,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Next focused command:** `go test ./vm -run '^(TestImageDictionaryValidatesDecodeAndInterpolate|TestImageDictionaryMultipleDataSourcesValidatesComponentSourcesBeforeScheduling)$' -count=1 -timeout=120s`.
 
 
-## 2026-12-31 — Increment 5641: Separation procedure-backed ImageType 1 interpolation
+## 2## 2026-12-31 — Increment 5641: Separation procedure-backed ImageType 1 interpolation
 
 - [x] Extend the existing Separation ImageType 1 interpolation integration coverage to use a PostScript procedure as `/DataSource`, returning the complete 2x2 sample payload.
 - [x] Verify PNG and JPEG decoded pixels differ between nearest-neighbor and interpolated rendering.
@@ -34657,7 +34668,7 @@ After every commit that adds or changes code, the developer must tell the user t
 
 
 
-## 2026-12-31 — Increment 5642: Separation ImageType 1 color-space arrays
+## 2## 2026-12-31 — Increment 5642: Separation ImageType 1 color-space arrays
 
 - [x] Read the latest root `debug.log`: both direct-string and procedure-backed Separation ImageType 1 interpolation tests fail at image dictionary parsing with `unsupported image color-space array`.
 - [x] Trace the failure to `operatorImageDictionary`: explicit four-element Separation arrays were not handled, although the active Separation descriptor and TintTransform were already supported by `setcolorspace`.
@@ -34668,7 +34679,7 @@ After every commit that adds or changes code, the developer must tell the user t
 
 
 
-## 2026-12-31 — Increment 5643: self-contained Separation ImageType 1 color space
+## 2## 2026-12-31 — Increment 5643: self-contained Separation ImageType 1 color space
 
 - [x] Read the latest root `debug.log`: both direct-string and procedure-backed tests fail because the explicit image `/Separation` array incorrectly requires a previously selected graphics-state Separation color space.
 - [x] Make ImageType 1 parse the colorant, alternate space, and bounded TintTransform directly from its own explicit Separation array; do not require or mutate current graphics-state color-space selection.
@@ -34678,7 +34689,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSImageType1SeparationInterpolateAcrossBackends|TestRenderEPSImageType1SeparationInterpolateProcedureSourceAcrossBackends)$' -count=1 -timeout=120s`.
 
 
-## 2026-12-31 — Increment 5644: enforce TintTransform execute access
+## 2## 2026-12-31 — Increment 5644: enforce TintTransform execute access
 
 - [x] Confirm the latest root `debug.log` passes both direct-string and procedure-backed Separation interpolation integration tests across PNG, JPEG, SVG, and PDF (`render 2.326s`, exit 0).
 - [x] Enforce execute access for explicit ImageType 1 Separation and DeviceN TintTransform procedures before accepting the image dictionary.
@@ -34688,7 +34699,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryRejectsInaccessibleSeparationTintTransform$' -count=1 -timeout=120s`.
 
 
-## 2026-12-31 — Increment 5645: complete DeviceN TintTransform access regression
+## 2## 2026-12-31 — Increment 5645: complete DeviceN TintTransform access regression
 
 - [x] Read root `debug.log`: the only command in this upload reruns the Increment 5643 cross-backend Separation render tests (`render 2.054s`, exit 0); it does not execute the Increment 5644 VM access regression.
 - [x] Add a DeviceN ImageType 1 regression with an otherwise matching active DeviceN color space but a `noaccess` procedure in the image's explicit color-space array.
@@ -34749,7 +34760,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Validation boundary:** source/test change is committed; the newly added integration test has not yet been run locally.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2026-12-31 — Increment 5665: DeviceN Decode validation parity
+## 2## 2026-12-31 — Increment 5665: DeviceN Decode validation parity
 
 - [x] Review the shared image Decode path after the extreme finite-endpoint fix.
 - [x] Confirm production validation already rejects incorrect Decode pair counts and all NaN/Inf endpoints before image allocation or TintTransform execution.
@@ -34758,7 +34769,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status:** TEST ADDED / LOCAL VALIDATION PENDING; no production behavior change is indicated.
 - **Next focused command:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
 
-## 2026-12-31 — Increment 5666: partial DeviceN Decode validation
+## 2## 2026-12-31 — Increment 5666: partial DeviceN Decode validation
 
 - [x] Read repository-root debug.log and verify Increment 5665 passed locally (graphics, 2.897s, exit 0).
 - [x] Extend malformed Decode validation to the partial-row DeviceN image API.
@@ -34768,7 +34779,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status:** TEST ADDED / LOCAL VALIDATION PENDING; shared production validation remains unchanged.
 - **Next focused command:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s.
 
-## 2026-12-31 — Increment 5667: validate image-local DeviceN descriptors before EOF
+## 2## 2026-12-31 — Increment 5667: validate image-local DeviceN descriptors before EOF
 
 - [x] Read root debug.log and verify Increment 5666 passed locally (graphics, 0.044s, exit 0); Increment 5665 also passed (graphics, 3.175s, exit 0).
 - [x] Reproduce the validation gap in the partial-data API: an empty data slice can bypass per-pixel TintTransform validation and still record an image operation for malformed DeviceN metadata.
@@ -34779,7 +34790,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status:** FIX IMPLEMENTED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s.
 
-## 2026-12-31 — Increment 5668: shared DeviceN descriptor validation
+## 2## 2026-12-31 — Increment 5668: shared DeviceN descriptor validation
 
 - [x] Read root debug.log: Increment 5667 focused graphics group passed (2.943s, exit 0).
 - [x] Reuse the same structural DeviceN descriptor validator in SetDeviceNColorSpaceProgram and both image decoding entry points.
@@ -34789,7 +34800,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status:** VALIDATION REFACTOR AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s.
 
-## 2026-12-31 — Increment 5669: snapshot image-local DeviceN descriptors
+## 2## 2026-12-31 — Increment 5669: snapshot image-local DeviceN descriptors
 
 - [x] Read root debug.log: Increment 5668 focused setter/image tests passed (graphics 0.051s, exit 0); Increment 5667 group also passed (graphics 2.925s, exit 0).
 - [x] Capture a defensive DeviceN descriptor copy at both complete and partial image API boundaries before validation and TintTransform execution.
@@ -34799,7 +34810,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status:** SNAPSHOT FIX AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
 
-## 2026-12-31 — Increment 5670: snapshot DeviceN setter inputs
+## 2## 2026-12-31 — Increment 5670: snapshot DeviceN setter inputs
 
 - [x] Read root debug.log: Increment 5669 image-entry snapshot regression passed (graphics 1.681s, exit 0); Increment 5668 shared validation group passed again (graphics 3.060s, exit 0).
 - [x] Snapshot caller-owned Colorants and TintProgram slices at SetDeviceNColorSpaceProgram entry, before invoking the TintTransform callback.
@@ -34809,7 +34820,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status:** SETTER OWNERSHIP FIX AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
 
-## 2026-12-31 — Increment 5671: verify DeviceN save/restore and accessor isolation
+## 2## 2026-12-31 — Increment 5671: verify DeviceN save/restore and accessor isolation
 
 - [x] Read root debug.log: Increment 5670 focused setter/image snapshot group passed (graphics 0.048s, exit 0); Increment 5669 image snapshot group passed again (graphics 3.062s, exit 0).
 - [x] Confirm Save and Restore clone DeviceN descriptors, including Colorants and TintProgram slices.
@@ -34819,7 +34830,7 @@ After every commit that adds or changes code, the developer must tell the user t
 - **Status:** SAVE/RESTORE AND ACCESSOR ISOLATION REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
 
-## 2026-12-31 — Increment 5672: correct DeviceN SetColor regression assertion
+## 2## 2026-12-31 — Increment 5672: correct DeviceN SetColor regression assertion
 
 - [x] Read root debug.log: Increment 5671 test failed only at its final pixel assertion (graphics 2.918s, exit 1); Save/Restore and defensive accessor assertions preceding it passed.
 - [x] Confirm SetColor updates the current paint color for subsequent drawing and does not paint the surface immediately.
