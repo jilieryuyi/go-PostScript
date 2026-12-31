@@ -41735,6 +41735,36 @@ func countSVGPaintPathElements(data []byte) (int, error) {
 	}
 }
 
+// rasterForegroundIoU compares dark foreground coverage while ignoring
+// transparent and white backgrounds, allowing small antialiasing differences.
+func rasterForegroundIoU(a, b image.Image) float64 {
+	if a == nil || b == nil || a.Bounds().Size() != b.Bounds().Size() {
+		return 0
+	}
+	intersection, union := 0, 0
+	ab, bb := a.Bounds(), b.Bounds()
+	for y := 0; y < ab.Dy(); y++ {
+		for x := 0; x < ab.Dx(); x++ {
+			isForeground := func(img image.Image, bounds image.Rectangle) bool {
+				r, g, blue, alpha := img.At(bounds.Min.X+x, bounds.Min.Y+y).RGBA()
+				return alpha != 0 && r+g+blue < 3*alpha*9/10
+			}
+			af := isForeground(a, ab)
+			bf := isForeground(b, bb)
+			if af || bf {
+				union++
+			}
+			if af && bf {
+				intersection++
+			}
+		}
+	}
+	if union == 0 {
+		return 0
+	}
+	return float64(intersection) / float64(union)
+}
+
 // TestRenderEPSRepositoryCorpusGridGoldenRatio exercises a checked-in real
 // EPS sample and verifies its same-name PNG reference dimensions while
 // smoke-testing the SVG and PDF conversion backends.
@@ -41767,6 +41797,9 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	}
 	if got, want := renderedImage.Bounds().Size(), referenceImage.Bounds().Size(); got != want {
 		t.Fatalf("rendered PNG dimensions = %v; same-name reference dimensions = %v", got, want)
+	}
+	if similarity := rasterForegroundIoU(renderedImage, referenceImage); similarity < 0.70 {
+		t.Fatalf("rendered PNG foreground overlap with same-name reference = %.3f; want at least 0.700", similarity)
 	}
 	visiblePixels := 0
 	for y := renderedImage.Bounds().Min.Y; y < renderedImage.Bounds().Max.Y; y++ {
