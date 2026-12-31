@@ -9,14 +9,18 @@ Added `TestRenderEPSRepositoryCorpusPDFPageGeometry` in `render/eps_pdf_referenc
 | `eps/icons/filled/accessible.eps` | `eps/icons/filled/accessible.pdf` |
 | `eps/icons/filled/aerial-lift.eps` | `eps/icons/filled/aerial-lift.pdf` |
 
-For each pair, the test parses the EPS page bounds, checks the reference PDF signature and MediaBox, renders the EPS to PDF, checks the rendered PDF signature and page content reference, and compares both PDF MediaBox dimensions against the EPS page width and height with a 0.01 pt tolerance.
+The test parses the EPS page bounds, validates the same-name PDF signature and positive MediaBox dimensions, renders the EPS to PDF, checks the rendered PDF signature and page content reference, and compares the generated PDF MediaBox dimensions against the EPS page width and height with a 0.01 pt tolerance.
 
-This is a page-geometry and basic page-structure regression. It does not claim full PDF visual equivalence, page-content semantic equivalence, or byte-for-byte matching.
+## Validation history and correction
 
-## Validation
+The first local run failed for both fixtures because the test incorrectly required the same-name reference PDF's full-page MediaBox to equal the EPS artwork bounds. The log showed both reference PDFs use a 595 × 842 pt (A4) page, while the EPS bounds are 151 × 151 pt and 136 × 144 pt. This is a test-assumption defect: the reference PDF page includes margins and must not be treated as the EPS artwork's page box.
 
-**Pending local execution.** Run:
+The test was corrected: reference PDF MediaBox is now checked only for valid positive dimensions; only the newly rendered PDF is compared with the EPS bounds. This retains the reference PDF as a real, inspected fixture without making a false page-size equivalence claim.
+
+**Validation pending after correction.** Run:
 
 ```sh
 go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s
 ```
+
+This remains page-geometry/basic-structure coverage, not full PDF visual equivalence.
