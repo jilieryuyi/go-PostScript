@@ -4133,6 +4133,43 @@ func TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow(t *testing.
 	}
 }
 
+
+func TestDeviceNImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	descriptor := DeviceNColorSpace{
+		Colorants: []string{"Red"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			if len(tints) != 1 {
+				t.Fatalf("DeviceN tint count = %d; want 1", len(tints))
+			}
+			return []float64{tints[0], 0, 0}, nil
+		},
+	}
+	decode := []float64{-math.MaxFloat64, math.MaxFloat64}
+	// Packed 2-bit samples 1 and 2 interpolate to opposite sides of zero.
+	// Both results must remain finite and then clip to the tint interval.
+	if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(2, 1, 2, Identity(), []byte{0x60}, decode, false, descriptor); err != nil {
+		t.Fatal(err)
+	}
+	want := []color.RGBA{
+		{R: 0, G: 0, B: 0, A: 255},
+		{R: 255, G: 0, B: 0, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("extreme DeviceN Decode pixel %d = %+v; want %+v", x, got, expected)
+		}
+	}
+}
+
 func TestImageDecodeRejectsMalformedPairsAtomically(t *testing.T) {
 	for _, decode := range [][]float64{
 		{0, 1, 0, 1},
