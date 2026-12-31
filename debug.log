@@ -6,18 +6,18 @@ Updated 1 path from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   716353e67..f654505ad  main       -> origin/main
-Updating 716353e67..f654505ad
-Fast-forward
- DEVELOPMENT_INCREMENT_5732.md | 27 ++++++++++++++++++++
- graphics/devicen_test.go      | 57 +++++++++++++++++++++++++++++++++++++++++++
- graphics/state.go             |  5 ++++
- 3 files changed, 89 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5732.md
+   4f2455c9c..f65fb3904  main       -> origin/main
+Merge made by the 'ort' strategy.
+ DEVELOPMENT_INCREMENT_5732.md |  4 ++--
+ DEVELOPMENT_INCREMENT_5733.md | 24 +++++++++++++++++++++
+ graphics/devicen_test.go      | 49 +++++++++++++++++++++++++++++++++++++++++++
+ graphics/state.go             | 14 ++++++++++---
+ 4 files changed, 86 insertions(+), 5 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5733.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.312s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.615s
 
 ===== exit 0 =====
