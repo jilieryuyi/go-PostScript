@@ -424,6 +424,7 @@ func svgPageTransform(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight 
 	if !finite(scaleX, scaleY, clipHeight, viewportWidth, viewportHeight, deviceBounds.LLX, deviceBounds.LLY, deviceBounds.URX, deviceBounds.URY,
 		pageBounds.LLX, pageBounds.LLY, pageBounds.URX, pageBounds.URY) ||
 		scaleX <= 0 || scaleY <= 0 || clipHeight <= 0 || viewportWidth <= 0 || viewportHeight <= 0 ||
+		!finite(deviceBounds.Width(), deviceBounds.Height(), pageBounds.Width(), pageBounds.Height()) ||
 		deviceBounds.Width() <= 0 || deviceBounds.Height() <= 0 ||
 		pageBounds.Width() <= 0 || pageBounds.Height() <= 0 {
 		return 0, 0, "", ErrInvalidOptions
