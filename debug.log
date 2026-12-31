@@ -6,25 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e5b77732f..ed1d0599a  main       -> origin/main
-Updating e5b77732f..ed1d0599a
+   192340fc6..73a970fe2  main       -> origin/main
+Updating 192340fc6..73a970fe2
 Fast-forward
- DEVELOPMENT_INCREMENT_5750.md                    | 28 ++++++++++++++++++++++++
+ DEVELOPMENT_INCREMENT_5751.md                    | 20 ++++++++++++++++++++
  render/devicen_image_local_lowbit_stream_test.go |  4 ++--
- vm/devicen_five_colorant_12bit_chunks_test.go    |  2 +-
- 3 files changed, 31 insertions(+), 3 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5750.md
+ 2 files changed, 22 insertions(+), 2 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5751.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm ./render -run '^(TestDeviceNImageProcedureSourcePreservesFiveColorant12BitRowsAcrossSingleByteChunks|TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBackends|TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedTruncatedRowAcrossBackends)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	1.839s
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBackends (0.01s)
-    devicen_image_local_lowbit_stream_test.go:411: PNG pixels = [[{0 0 0 0} {0 0 0 0} {0 0 0 0}] [{255 0 0 255} {0 0 0 0} {0 0 0 0}]]; want independently padded rows [[{255 0 0 255} {0 255 0 255} {255 0 0 255}] [{0 255 0 255} {255 0 0 255} {0 255 0 255}]] (or reversed)
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedTruncatedRowAcrossBackends (0.00s)
-    devicen_image_local_lowbit_stream_test.go:520: PNG pixels do not preserve the complete row and discard the partial row
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.140s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.061s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.133s
 
-===== exit 1 =====
+===== exit 0 =====
