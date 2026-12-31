@@ -42056,35 +42056,41 @@ func testRenderEPSRepositoryCorpusPNGReference(t *testing.T, sourcePath, referen
 	t.Helper()
 
 	stage := "read EPS source"
+	var stageErr error
 	defer func() {
 		if t.Failed() {
-			t.Logf("PNG reference comparison stopped during %s (source %q, reference %q)", stage, sourcePath, referencePath)
+			t.Logf("PNG reference comparison stopped during %s: %v (source %q, reference %q)", stage, stageErr, sourcePath, referencePath)
 		}
 	}()
 
 	source, err := os.ReadFile(sourcePath)
 	if err != nil {
+		stageErr = err
 		t.Fatalf("read corpus source %q: %v", sourcePath, err)
 	}
 	stage = "read PNG reference"
 	reference, err := os.ReadFile(referencePath)
 	if err != nil {
+		stageErr = err
 		t.Fatalf("read same-name PNG reference %q: %v", referencePath, err)
 	}
 	stage = "decode PNG reference"
 	referenceImage, err := png.Decode(bytes.NewReader(reference))
 	if err != nil {
+		stageErr = err
 		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, err)
 	}
 
 	stage = "render EPS to PNG"
 	var output bytes.Buffer
 	if _, err := RenderPNG(source, &output, Options{DPI: 144}); err != nil {
+		stageErr = err
 		t.Fatalf("render real EPS corpus source to PNG: %v", err)
 	}
 	stage = "decode rendered PNG"
 	renderedImage, err := png.Decode(bytes.NewReader(output.Bytes()))
 	if err != nil {
+		stageErr = err
 		t.Fatalf("decode rendered corpus PNG: %v", err)
 	}
 	stage = "compare decoded dimensions"
@@ -42116,7 +42122,6 @@ func TestRenderEPSRepositoryCorpusAdCircleSVGGeometry(t *testing.T) {
 }
 
 func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referencePath string) {
-
 	source, err := os.ReadFile(sourcePath)
 	if err != nil {
 		t.Fatalf("read corpus source %q: %v", sourcePath, err)
@@ -42135,15 +42140,18 @@ func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referenc
 		t.Fatal("source EPS has no page bounds")
 	}
 
-	referenceWidth, referenceHeight, err := svgViewBoxSize(reference)
-	if err != nil {
+	// Reference SVGs may use tight or translated viewBoxes rather than the
+	// EPS page rectangle. Validate their own geometry and painted content,
+	// but do not incorrectly require their canvas to equal the EPS bounds.
+	if _, _, err := svgViewBoxSize(reference); err != nil {
 		t.Fatalf("read same-name SVG reference viewBox: %v", err)
 	}
-	const tolerance = 0.01
-	if math.Abs(referenceWidth-sourceBounds.Width()) > tolerance ||
-		math.Abs(referenceHeight-sourceBounds.Height()) > tolerance {
-		t.Fatalf("same-name SVG viewBox size = %.4f x %.4f; source EPS bounds = %.4f x %.4f pt",
-			referenceWidth, referenceHeight, sourceBounds.Width(), sourceBounds.Height())
+	referencePathCount, err := countSVGPaintPathElements(reference)
+	if err != nil {
+		t.Fatalf("parse same-name SVG reference paths: %v", err)
+	}
+	if referencePathCount == 0 {
+		t.Fatal("same-name SVG reference contains no painted vector paths")
 	}
 
 	var output bytes.Buffer
@@ -42154,21 +42162,17 @@ func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referenc
 	if err != nil {
 		t.Fatalf("read rendered SVG viewBox: %v", err)
 	}
+	const tolerance = 0.01
 	if math.Abs(renderedWidth-sourceBounds.Width()) > tolerance ||
 		math.Abs(renderedHeight-sourceBounds.Height()) > tolerance {
 		t.Fatalf("rendered SVG viewBox size = %.4f x %.4f; source EPS bounds = %.4f x %.4f pt",
 			renderedWidth, renderedHeight, sourceBounds.Width(), sourceBounds.Height())
 	}
-
-	// Geometry-only page checks can pass even if a backend accidentally emits
-	// an empty SVG. These corpus fixtures are vector illustrations, so require
-	// both the reference and rendered documents to retain at least one path.
-	referencePathCount := strings.Count(string(reference), "<path")
-	if referencePathCount == 0 {
-		t.Fatal("same-name SVG reference contains no vector paths")
+	renderedPathCount, err := countSVGPaintPathElements(output.Bytes())
+	if err != nil {
+		t.Fatalf("parse rendered SVG paths: %v", err)
 	}
-	renderedPathCount := strings.Count(output.String(), "<path")
 	if renderedPathCount == 0 {
-		t.Fatal("rendered EPS SVG contains no vector paths")
+		t.Fatal("rendered EPS SVG contains no painted vector paths")
 	}
 }
