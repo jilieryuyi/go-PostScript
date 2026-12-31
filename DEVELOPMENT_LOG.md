@@ -22492,3 +22492,13 @@ No production change was needed for these paths; this increment adds regression 
 Local validation is pending.
 
 **Next focused command:** `go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5672: correct DeviceN SetColor regression assertion
+
+The latest root debug.log reports that Increment 5671's focused test group failed in TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive. The failure occurred after the test had already verified restoration of the original Colorants/TintProgram and verified that mutating slices returned by CurrentDeviceNColorSpace did not corrupt subsequent reads.
+
+The final assertion incorrectly expected SetColor to immediately modify the surface pixel. In this graphics API, SetColor updates the current paint color for subsequent drawing; it does not issue a paint operation. The production behavior is correct. Changed the assertion to inspect State.FillColor, which directly verifies that the restored DeviceN descriptor remains usable and that its TintTransform produces the expected red paint color.
+
+This corrects the test's observable expectation without changing production code. Local rerun is pending.
+
+**Next focused command:** `go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s`.
