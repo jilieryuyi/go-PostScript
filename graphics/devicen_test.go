@@ -783,6 +783,55 @@ func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.
 }
 
 
+func TestDrawImageDataPartialDeviceNTransformErrorIsAtomic(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := color.RGBA{R: 17, G: 34, B: 51, A: 255}
+	surface.RGBA().SetRGBA(0, 0, original)
+	surface.RGBA().SetRGBA(1, 0, original)
+
+	transformErr := errors.New("synthetic tint transform failure")
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			if transformCalls == 2 {
+				return nil, transformErr
+			}
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	data := []byte{
+		0xff, 0x00, 0x00, 0x00, 0x00,
+		0x00, 0xff, 0x00, 0x00, 0x00,
+	}
+	err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), data, 5, nil, false, descriptor,
+	)
+	if !errors.Is(err, ErrInvalidDeviceNTintTransform) || !errors.Is(err, transformErr) {
+		t.Fatalf("draw error = %v; want invalid tint transform wrapping callback error %v", err, transformErr)
+	}
+	if transformCalls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", transformCalls)
+	}
+	for x := 0; x < 2; x++ {
+		if got := surface.RGBA().RGBAAt(x, 0); got != original {
+			t.Fatalf("surface pixel %d changed after transform failure: %+v; want %+v", x, got, original)
+		}
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Fatalf("image operations = %d; want none after transform failure", got)
+	}
+}
+
 func TestDrawImageDataPartialDeviceNFiveColorant12BitBeforeFirstRowEOF(t *testing.T) {
 	surface, err := raster.NewSurface(1, 1)
 	if err != nil {
