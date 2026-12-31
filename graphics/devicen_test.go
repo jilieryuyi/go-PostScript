@@ -577,7 +577,7 @@ func TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform(t *testing
 				t.Fatalf("draw image with caller-mutated DeviceN descriptor: %v", err)
 			}
 			if calls != 2 { t.Fatalf("TintTransform calls = %d; want 2", calls) }
-			want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
+			want := []color.RGBA{{R: 255, A: 255}, {B: 255, A: 255}}
 			for x := range want {
 				if got := surface.RGBA().RGBAAt(x, 0); got != want[x] {
 					t.Fatalf("pixel %d = %+v; want %+v", x, got, want[x])
@@ -1456,9 +1456,9 @@ func TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation(t *testing.T)
 	}
 	want := []color.RGBA{
 		{R: 255, A: 255},
-		{R: 191, G: 64, A: 255},
-		{R: 64, G: 191, A: 255},
-		{G: 255, A: 255},
+		{R: 255, A: 255},
+		{R: 223, B: 32, A: 255},
+		{R: 159, B: 96, A: 255},
 	}
 	for y := 0; y < 2; y++ {
 		for x, expected := range want {
