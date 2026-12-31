@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5800: cross-platform SVG placeholder comparison
+
+- Fixed the SVG corpus allowlist's Windows CRLF false negative by canonicalizing CRLF pairs to LF before exact content comparison.
+- The preceding local log confirms all 44 sampled EPS/PDF page-geometry checks passed; full SVG corpus validation failed only because one known placeholder was read with CRLF.
+- **Validation pending:** rerun the focused six-test command from `DEVELOPMENT_INCREMENT_5800.md`. Do not treat the prior failing run as a pass.
+- Latest source change: `db78b613ec374e51914d507eb065816bc5ac556f`.
+
 ## 2026-12-31 — Increment 5798: explicitly track seven incomplete legacy SVG references
 
 - Read the latest root `debug.log`. The Increment 5797 full-corpus check failed: 7,816 of 7,823 matched SVG references were valid; seven files had no SVG root. The 44 deterministic EPS/PDF render samples still passed. The logged regex omitted the standalone `TestValidateEPSCorpusSVGReference` helper test.
