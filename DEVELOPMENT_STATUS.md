@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5685 implemented; validation pending
+
+- Latest root `debug.log` fast-forwarded through Increment 5684 and passed the two RGB Decode matrices (`graphics 3.167s`, exit 0); the exhaustive CMYK regression was not run.
+- Fixed image-local DeviceN Gray quantization to use the same one-ULP half-step correction as the shared DeviceGray Decode path. The ordinary DeviceN Gray paint path is unchanged.
+- Added `TestDeviceNImageDecodeFractionalGrayAlternateQuantization`, checking all packed samples at 1-, 2-, 4-, 8-, and 12-bit depths for forward and reversed fractional Decode intervals against exact integer-rational expectations.
+- **Validation pending:** run the new Gray regression, both existing RGB matrices, and the exhaustive CMYK fractional Decode regression together.
+- **Next:** `go test ./graphics -run '^(TestDeviceNImageDecodeFractionalGrayAlternateQuantization|TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5684 implemented; validation pending
 
 - Latest root `debug.log` fast-forwarded through `ad7d5e330` and passed the two RGB Decode matrix tests (`graphics 0.060s`, exit 0).
