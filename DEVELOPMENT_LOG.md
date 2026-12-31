@@ -23744,3 +23744,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Retained byte-identical Reader/byte-slice parity and the one-byte-short MaxInputBytes checks so the tests cover both sides of the bounded streaming contract.
 - Latest root debug.log passes the shared options and PDF selector preflight regressions, but does not select these real EPS output-budget assertions.
 - Validation pending: go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s.
+
+
+## 2027-01-01 — Increment 5857: preflight Reader output arguments
+
+- Found an argument-validation ordering gap in the public Reader APIs: nil PNG/JPEG/SVG/PDF writers and invalid JPEG quality could be discovered only after the entire input Reader had been consumed.
+- Moved these checks ahead of `readDocument` for the affected APIs. This aligns Reader behavior with the byte-slice renderers and protects non-rewindable sources from avoidable consumption.
+- Added grouped zero-read regressions in `render/reader_test.go` for all four nil-writer cases and invalid JPEG quality in single-image and multi-page Reader APIs.
+- **Validation pending:** `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s`. The current GitHub editing connection cannot execute Go locally; no pass is claimed. No root `debug*.log` file was available on the current `main` tree during this turn.
