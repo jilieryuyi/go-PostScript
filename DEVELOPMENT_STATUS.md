@@ -1,3 +1,9 @@
+## 2026-12-31 — Increment 5803: SVG page transform regression coverage
+
+- Added direct tests for page-origin translation, independent X/Y viewport scaling, and rejection of non-finite page coordinates.
+- **Validation pending:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1`.
+- Source commit: `d241956fbd0838bb5881f7885dbdf0f65a9e45cd`.
+
 ## 2026-12-31 — Increment 5802: real-corpus SVG page geometry verified
 
 - Latest root `debug.log` ran against commit `3bf8484309fdc863f1f6d3e716c71ec56e40eeb4` and exited 0.
