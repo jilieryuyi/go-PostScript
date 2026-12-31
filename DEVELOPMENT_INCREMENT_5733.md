@@ -13,7 +13,7 @@ The image decoder computed its transform before invoking TintTransform, but clon
 
 ## Validation
 
-The latest supplied root `debug.log` validates the preceding partial DeviceN callback-isolation pair only (`graphics 3.312s`, exit 0). It does not run Increment 5732's complete-image input snapshot regression or either clip-snapshot regression. All three remain pending local execution.
+The latest root `debug.log` runs the five focused regressions listed below and passes (`graphics 3.291s`, exit 0). This verifies both complete/partial image clip snapshots, complete/partial caller-input snapshots, and partial-image current-color-space isolation.
 
 **Focused command:**
 
@@ -21,4 +21,4 @@ The latest supplied root `debug.log` validates the preceding partial DeviceN cal
 go test ./graphics -run '^(TestDrawDeviceNImageBitsCallbackCannotChangeImageClip|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageClip|TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace)$' -count=1 -timeout=120s
 ```
 
-**Status: IMPLEMENTED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND LOCALLY VERIFIED.**
