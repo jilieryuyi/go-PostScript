@@ -3,6 +3,8 @@ package document
 import (
 	"fmt"
 
+	"github.com/jilieryuyi/go-PostScript/object"
+
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 	"github.com/jilieryuyi/go-PostScript/parser"
@@ -15,6 +17,7 @@ type ProgramStream struct {
 	source *lexer.Source
 	parser *parser.Stream
 	done   bool
+	file   *object.File
 }
 
 // NewProgramStream creates an incremental object stream over PostScript source
@@ -63,4 +66,22 @@ func (s *ProgramStream) NextProgram() (*object.Program, bool, error) {
 		return nil, false, fmt.Errorf("document: convert PostScript stream object: %w", err)
 	}
 	return program, true, nil
+}
+
+
+// CurrentFile returns a stable read-only runtime file backed by the exact
+// source cursor used by the parser. Repeated calls return the same file object.
+func (s *ProgramStream) CurrentFile() (*object.File, error) {
+	if s == nil || s.source == nil {
+		return nil, fmt.Errorf("document: nil program stream")
+	}
+	if s.file != nil {
+		return s.file, nil
+	}
+	file, err := object.NewFile(s.source, nil, nil, object.FileReadOnly)
+	if err != nil {
+		return nil, fmt.Errorf("document: create current input file: %w", err)
+	}
+	s.file = file
+	return file, nil
 }
