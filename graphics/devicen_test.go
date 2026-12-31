@@ -742,3 +742,42 @@ func TestDrawImageDataPartialRejectsDeviceNChannelMismatch(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	transformCalled := false
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalled = true
+			if len(tints) != 5 {
+				t.Fatalf("TintTransform received %d tints; want 5", len(tints))
+			}
+			return []float64{1, 0.5, 0}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Identity(), []byte{0, 0, 0, 0, 0}, 5, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("five-colorant DeviceN image: %v", err)
+	}
+	if !transformCalled {
+		t.Fatal("TintTransform was not called for a valid five-colorant image")
+	}
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R: 255, G: 128, A: 255}); got != want {
+		t.Fatalf("five-colorant DeviceN image pixel = %+v; want %+v", got, want)
+	}
+	if got := len(state.ImageOperations()); got != 1 {
+		t.Fatalf("image operations = %d; want 1", got)
+	}
+}
