@@ -2,9 +2,11 @@
 
 - [x] Add a direct transform regression for negative/non-zero page origins and explicit non-uniform viewport scaling.
 - [x] Add invalid-coordinate cases for infinite and NaN page bounds.
-- [ ] Run the focused SVG viewport/transform tests on the current revision.
-- **Status: REGRESSION TESTS ADDED / LOCAL VALIDATION PENDING.**
-- **Next:** inspect the focused test output; then use the real corpus to select additional geometry edge cases only when the existing 44 deterministic samples do not cover them.
+- [x] Read the focused test output: page-origin translation and non-uniform scaling values were correct, but the expected transform string omitted the canonical nine decimal places emitted by the SVG formatter.
+- [x] Correct the test expectation to match the established SVG numeric serialization; no production rendering code was changed.
+- [ ] Rerun the focused SVG viewport/transform tests after the expectation correction.
+- **Status: TEST EXPECTATION CORRECTED / LOCAL REVALIDATION PENDING.**
+- **Next:** verify the corrected focused tests, then use the real corpus to select additional geometry edge cases only when the existing 44 deterministic samples do not cover them.
 
 ## Increment 5802 — compare generated SVG dimensions with EPS page bounds
 
