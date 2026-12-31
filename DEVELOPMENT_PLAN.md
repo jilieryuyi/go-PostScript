@@ -35188,3 +35188,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Only after the focused Render test is verified, proceed to bounded real-EPS conversions and same-stem reference comparisons.
 - **Required next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** Graphics tests pass; Render integration and real-corpus comparisons remain unverified.
+
+
+## 2026-12-31 — Increment 5760: correct five-colorant 12-bit render fixture
+
+- Read the latest root `debug.log`: the focused four-test Graphics group passes (`graphics 0.062s`, exit 0), but `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends` fails at its PNG pixel assertion.
+- Compared the Render fixture's packed 12-bit samples with the already passing Graphics-layer multi-pixel fixture. The Render test's Orange tint samples were inverted relative to its TintTransform and expected red/green row pattern; the row-stride decoder itself uses the independently padded 23-byte stride.
+- Corrected only the Render test's 46-byte fixture so its fifth colorant matches the declared expected rows. No production rendering code changed.
+- **Validation pending:** rerun the focused Render test. Do not claim cross-backend success until the new result is available.
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
