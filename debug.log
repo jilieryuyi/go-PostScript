@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e72f6c3b9..a83e04757  main       -> origin/main
-Updating e72f6c3b9..a83e04757
+   a0c50755f..333b2549c  main       -> origin/main
+Updating a0c50755f..333b2549c
 Fast-forward
- DEVELOPMENT_INCREMENT_5771.md    |  6 ++++--
- DEVELOPMENT_INCREMENT_5772.md    | 24 ++++++++++++++++++++++++
+ DEVELOPMENT_INCREMENT_5772.md    |  4 +++-
+ DEVELOPMENT_INCREMENT_5773.md    | 24 ++++++++++++++++++++++++
  DEVELOPMENT_PLAN.md              |  9 +++++++--
  render/eps_pdf_reference_test.go | 30 ++++++++++++++++++++++++++++++
- 4 files changed, 65 insertions(+), 4 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5772.md
+ 4 files changed, 64 insertions(+), 3 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5773.md
 
 ===== exit 0 =====
 
@@ -44,7 +44,13 @@ Fast-forward
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-left
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-right
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/analyze
---- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.18s)
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/aperture
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/app-window
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/apple
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/apps
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/archive
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/arrow-autofit-content
+--- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.23s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ad-circle (0.01s)
@@ -59,7 +65,7 @@ Fast-forward
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-snooze (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/album (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-circle (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-circle (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-hexagon (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-octagon (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-square-rounded (0.01s)
@@ -69,7 +75,13 @@ Fast-forward
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-left (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-right (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/analyze (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aperture (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/app-window (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/apple (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/apps (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/archive (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/arrow-autofit-content (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.375s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.644s
 
 ===== exit 0 =====
