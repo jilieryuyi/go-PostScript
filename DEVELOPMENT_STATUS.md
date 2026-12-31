@@ -39094,3 +39094,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - No production code changed.
 - **Validation pending:** the new focused test has not yet been run locally.
 - **Next:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1.
+
+### Increment 5667 — early validation of image-local DeviceN descriptors
+
+- Root debug.log confirms Increment 5666's partial-data malformed Decode test passed (graphics 0.044s, exit 0), and Increment 5665 passed (graphics 3.175s, exit 0).
+- Found a production gap: partial image data with no complete rows never invokes SetDeviceNColor, so malformed colorants, alternate space, or a missing TintTransform could escape validation and produce an empty image operation.
+- Added a non-executing descriptor validator and applied it before decoding in both complete and partial DeviceN image APIs.
+- Added tests for empty/duplicate/All colorants, unsupported alternate, and absent TintTransform with immediate EOF; assert the expected error, no callback, no operation, and no paint.
+- **Validation pending:** focused graphics group has not yet been run locally.
+- **Next:** go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s.
