@@ -69,6 +69,52 @@ func TestImageDictionaryReadsBoundedFileDataSourceAndFinishesFilter(t *testing.T
 	}
 }
 
+func TestReadImageFileSourcePreservesUnfilteredCurrentFileTail(t *testing.T) {
+	payload := []byte{0x12, 0x34, '/', 'n', 'e', 'x', 't'}
+	current, err := object.NewFile(bytes.NewReader(payload), nil, nil, object.FileReadOnly)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	got, err := readImageFileSource(context, object.Object{Kind: object.FileKind, Value: current}, 2)
+	if err != nil {
+		t.Fatalf("readImageFileSource() error = %v", err)
+	}
+	if !bytes.Equal(got, payload[:2]) {
+		t.Fatalf("image payload = %x; want %x", got, payload[:2])
+	}
+	if remaining := string(mustReadAll(t, current)); remaining != "/next" {
+		t.Fatalf("unfiltered currentfile remainder = %q; want %q", remaining, "/next")
+	}
+	if current.IsClosed() {
+		t.Fatal("readImageFileSource unexpectedly closed caller-owned currentfile")
+	}
+}
+
+func TestReadImageFileSourceRejectsInvalidBounds(t *testing.T) {
+	tests := []struct {
+		name     string
+		context  *ExecutionContext
+		required int
+	}{
+		{name: "nil execution context", required: 1},
+		{name: "zero payload", context: func() *ExecutionContext { ctx, _ := NewExecutionContext(8, 4, 64); return ctx }(), required: 0},
+		{name: "payload exceeds byte limit", context: func() *ExecutionContext { ctx, _ := NewExecutionContext(8, 4, 64); return ctx }(), required: int(raster.DefaultMaxPixels) + 1},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, err := readImageFileSource(test.context, object.Object{}, test.required)
+			if !errors.Is(err, ErrLimitCheck) {
+				t.Fatalf("readImageFileSource() error = %v; want %v", err, ErrLimitCheck)
+			}
+		})
+	}
+}
+
 func mustReadAll(t *testing.T, reader io.Reader) []byte {
 	t.Helper()
 	data, err := io.ReadAll(reader)
