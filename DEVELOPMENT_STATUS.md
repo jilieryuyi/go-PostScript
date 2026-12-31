@@ -40199,3 +40199,10 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - The test decodes the JPEG, compares its page aspect ratio with the same-name PNG reference, and requires non-uniform pixel content.
 - Existing root `debug.log` evidence confirms the same sample's PNG/SVG/PDF test passes. The new JPEG test has not yet been run locally.
 - **Focused validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG$' -count=1 -timeout=120s`.
+
+
+### Increment 5850 — JPEG output budget on real EPS
+
+- Added a regression for `RenderJPEG` using `brand-parsinta.eps` with `MaxOutputBytes: 1`.
+- The test requires `ErrOutputTooLarge` and verifies that no more than the configured byte limit reaches the output writer.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s`.
