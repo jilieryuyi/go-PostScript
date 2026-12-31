@@ -2369,3 +2369,65 @@ func TestDrawImageDataPartialDeviceNRejectsExcessDataAtomically(t *testing.T) {
 		t.Fatalf("image operations = %d; want none after excess image data", got)
 	}
 }
+
+
+// Increment 5719 verifies the image decoder snapshots its DeviceN descriptor
+// before calling user code that may mutate the caller-owned descriptor.
+func TestDrawImageDataPartialDeviceNSnapshotsDescriptorBeforeTintTransform(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+	}
+	descriptor.TintTransform = func(tints []float64) ([]float64, error) {
+		calls++
+		if len(tints) != 2 {
+			t.Fatalf("TintTransform call %d received %d tints; want 2", calls, len(tints))
+		}
+		if calls == 1 {
+			// Simulate caller-owned metadata mutation from inside a callback.
+			descriptor.Colorants[0] = "Changed"
+			descriptor.Colorants[1] = "Changed"
+			descriptor.Alternate = DeviceNAlternateGray
+			descriptor.TintTransform = func([]float64) ([]float64, error) {
+				return []float64{0}, nil
+			}
+			return []float64{1, 0, 0}, nil
+		}
+		return []float64{0, 1, 0}, nil
+	}
+
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), []byte{0xff, 0x00, 0x00, 0xff}, 2, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image with callback-mutated caller descriptor: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2 using the captured transform", calls)
+	}
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+	}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Fatalf("surface pixel %d = %+v; want %+v after caller descriptor mutation", x, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if operations[0].ColorSpace != ImageColorSpaceRGB {
+		t.Fatalf("image operation color space = %v; want captured RGB alternate", operations[0].ColorSpace)
+	}
+}
