@@ -7,12 +7,8 @@
 - Kept Reader API parity and exact decoded soft-mask sample validation.
 
 ## Validation and correction
-- Initial focused run failed because the expected RGB planes incorrectly assumed imagemask painted the color into every pixel. Actual unpainted RGB samples are zero; expected arrays have now been corrected to match the exact painted-pixel positions.
-- The next local run showed the red plane's second painted pixel at RGB sample offset 9 (not offset 6); corrected that exact position from the observed decoded stream. Revalidation pending: `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask
-
-## Next
-- Inspect the next root `debug*.log`; if green, continue with real EPS/PDF resource fidelity.
- -count=1 -timeout=120s`.
+- Initial focused run failed because the expected RGB planes incorrectly assumed imagemask painted the color into every pixel. Actual unpainted RGB samples are zero.
+- The next local run showed the red plane's second painted pixel at RGB sample offset 9 (not offset 6); corrected the expected plane to match the observed decoded stream. Revalidation is pending: `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
 
 ## Next
 - Inspect the next root `debug*.log`; if green, continue with real EPS/PDF resource fidelity.
