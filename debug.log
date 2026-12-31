@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   f5ff074a5..0ba39698d  main       -> origin/main
-Updating f5ff074a5..0ba39698d
+   e72f6c3b9..a83e04757  main       -> origin/main
+Updating e72f6c3b9..a83e04757
 Fast-forward
- DEVELOPMENT_INCREMENT_5770.md    |  6 +-----
- DEVELOPMENT_INCREMENT_5771.md    | 24 ++++++++++++++++++++++++
- DEVELOPMENT_PLAN.md              |  8 ++++++--
+ DEVELOPMENT_INCREMENT_5771.md    |  6 ++++--
+ DEVELOPMENT_INCREMENT_5772.md    | 24 ++++++++++++++++++++++++
+ DEVELOPMENT_PLAN.md              |  9 +++++++--
  render/eps_pdf_reference_test.go | 30 ++++++++++++++++++++++++++++++
- 4 files changed, 61 insertions(+), 7 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5771.md
+ 4 files changed, 65 insertions(+), 4 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5772.md
 
 ===== exit 0 =====
 
@@ -38,7 +38,13 @@ Fast-forward
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-hexagon
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-octagon
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-square-rounded
---- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.15s)
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-square
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-triangle
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-center
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-left
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-right
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/analyze
+--- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.18s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ad-circle (0.01s)
@@ -53,11 +59,17 @@ Fast-forward
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-snooze (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/album (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-circle (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-circle (0.02s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-hexagon (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-octagon (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-square-rounded (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-square (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alert-triangle (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-center (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-left (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/align-box-bottom-right (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/analyze (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	6.556s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.375s
 
 ===== exit 0 =====
