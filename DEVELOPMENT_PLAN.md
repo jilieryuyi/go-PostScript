@@ -34693,3 +34693,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused graphics regression locally.
 - **Status:** TEST ADDED / LOCAL VALIDATION PENDING; shared production validation remains unchanged.
 - **Next focused command:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5667: validate image-local DeviceN descriptors before EOF
+
+- [x] Read root debug.log and verify Increment 5666 passed locally (graphics, 0.044s, exit 0); Increment 5665 also passed (graphics, 3.175s, exit 0).
+- [x] Reproduce the validation gap in the partial-data API: an empty data slice can bypass per-pixel TintTransform validation and still record an image operation for malformed DeviceN metadata.
+- [x] Add shared structural validation for colorant count/names, alternate color space, and TintTransform presence without invoking the transform.
+- [x] Apply validation to both complete and partial DeviceN image entry points.
+- [x] Add EOF-before-first-row regressions for empty/duplicate/All colorants, unsupported alternate, and missing TintTransform.
+- [ ] Run focused graphics tests locally.
+- **Status:** FIX IMPLEMENTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s.
