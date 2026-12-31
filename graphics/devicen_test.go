@@ -625,3 +625,62 @@ func TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform(t *testing.T) {
 		t.Fatal("retained TintProgramAvailable = false; want true")
 	}
 }
+
+func TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	originalTransform := func(tints []float64) ([]float64, error) {
+		return []float64{tints[0], tints[1], 0}, nil
+	}
+	originalProgram := []SeparationTintInstruction{
+		{IsNumber: true, Number: 0.25},
+		{IsNumber: false, Operator: "mul"},
+	}
+	if err := state.SetDeviceNColorSpaceProgram(
+		[]string{"Orange", "Blue"}, DeviceNAlternateRGB,
+		originalTransform, originalProgram, true,
+	); err != nil { t.Fatal(err) }
+
+	if err := state.Save(); err != nil { t.Fatal(err) }
+	replacementTransform := func([]float64) ([]float64, error) {
+		return []float64{0, 0, 1}, nil
+	}
+	if err := state.SetDeviceNColorSpaceProgram(
+		[]string{"Cyan"}, DeviceNAlternateRGB,
+		replacementTransform, []SeparationTintInstruction{{IsNumber: true, Number: 0.75}}, true,
+	); err != nil { t.Fatal(err) }
+	if err := state.Restore(); err != nil { t.Fatal(err) }
+
+	got, ok := state.CurrentDeviceNColorSpace()
+	if !ok { t.Fatal("Restore did not reinstate DeviceN color space") }
+	if want := []string{"Orange", "Blue"}; !reflect.DeepEqual(got.Colorants, want) {
+		t.Fatalf("restored colorants = %v; want %v", got.Colorants, want)
+	}
+	if got.TintTransform == nil || !got.TintProgramAvailable ||
+		len(got.TintProgram) != 2 || got.TintProgram[0].Number != 0.25 ||
+		got.TintProgram[1].Operator != "mul" {
+		t.Fatalf("restored DeviceN descriptor = %+v", got)
+	}
+
+	// The accessor must return independent backing arrays. Mutating either
+	// returned slice must not corrupt the active descriptor.
+	got.Colorants[0] = "Corrupted"
+	got.TintProgram[0].Number = 99
+	again, ok := state.CurrentDeviceNColorSpace()
+	if !ok { t.Fatal("DeviceN color space disappeared after accessor mutation") }
+	if want := []string{"Orange", "Blue"}; !reflect.DeepEqual(again.Colorants, want) {
+		t.Fatalf("accessor mutation changed internal colorants: %v; want %v", again.Colorants, want)
+	}
+	if again.TintProgram[0].Number != 0.25 {
+		t.Fatalf("accessor mutation changed internal TintProgram: %+v", again.TintProgram)
+	}
+	if err := state.SetColor([]float64{1, 0}); err != nil {
+		t.Fatalf("SetColor through restored DeviceN descriptor: %v", err)
+	}
+	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R: 255, A: 255}); got != want {
+		t.Fatalf("restored DeviceN setcolor pixel = %+v; want %+v", got, want)
+	}
+}
