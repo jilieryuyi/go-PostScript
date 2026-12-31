@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5677 implemented; validation pending
+
+- Fixed the DeviceN image alternate-color quantization path to match the ordinary image path's half-step correction for fractional Decode mappings.
+- The correction is applied to finite normalized TintTransform outputs immediately before 8-bit paint-color conversion; source tint values and out-of-range alternate values are preserved.
+- Increment 5676's exhaustive Gray/DeviceN fractional Decode test is the primary regression oracle.
+- **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5676 added; validation pending
 
 - Latest root `debug.log` reran only Increment 5665; its reversed/equal Decode test passed (`graphics 2.922s`, exit 0). It did not run the exhaustive quantization regression.
