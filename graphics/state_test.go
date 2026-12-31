@@ -9222,3 +9222,61 @@ func TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically(t *testing.T) {
 		})
 	}
 }
+
+
+// TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray
+// verifies valid Decode pairs that reverse or collapse the component range.
+func TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray(t *testing.T) {
+	tests := []struct {
+		name   string
+		decode []float64
+		want   []uint8
+	}{
+		{name: "reversed", decode: []float64{1, 0}, want: []uint8{255, 170, 85, 0}},
+		{name: "equal endpoints", decode: []float64{0.5, 0.5}, want: []uint8{128, 128, 128, 128}},
+	}
+
+	for _, test := range tests {
+		for _, deviceN := range []bool{false, true} {
+			name := "gray"
+			if deviceN {
+				name = "DeviceN"
+			}
+			t.Run(test.name+"/"+name, func(t *testing.T) {
+				surface, err := raster.NewSurface(4, 1)
+				if err != nil {
+					t.Fatal(err)
+				}
+				state, err := NewState(surface)
+				if err != nil {
+					t.Fatal(err)
+				}
+				data := []byte{0x1b} // Four packed 2-bit samples: 0, 1, 2, 3.
+				if deviceN {
+					descriptor := DeviceNColorSpace{
+						Colorants: []string{"Red"},
+						Alternate: DeviceNAlternateRGB,
+						TintTransform: func(tints []float64) ([]float64, error) {
+							return []float64{tints[0], 0, 0}, nil
+						},
+					}
+					err = state.DrawDeviceNImageBitsWithDecodeAndInterpolation(4, 1, 2, Identity(), data, test.decode, false, descriptor)
+				} else {
+					err = state.DrawImageWithDecode(4, 1, 2, Identity(), data, test.decode)
+				}
+				if err != nil {
+					t.Fatalf("draw image with Decode %v: %v", test.decode, err)
+				}
+				for x, component := range test.want {
+					want := color.RGBA{R: component, G: component, B: component, A: 255}
+					if deviceN {
+						want = color.RGBA{R: component, A: 255}
+					}
+					if got := surface.RGBA().RGBAAt(x, 0); got != want {
+						t.Errorf("pixel %d = %+v, want %+v", x, got, want)
+					}
+				}
+			})
+		}
+	}
+}
