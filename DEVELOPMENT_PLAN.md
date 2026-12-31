@@ -35985,3 +35985,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Verify each embedded image's declared dimensions match the decoded pixel dimensions and that the resource contains visible samples.
 - This closes the gap between checking an SVG `<image>` marker and proving the vector document carries a usable raster resource.
 - **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.
+
+
+## Increment 5846 — inflate real EPS PDF image XObject
+
+- Extend the real streamed EPS regression to locate the first PDF RGB Image XObject, parse its dimensions and declared stream length, and inflate its FlateDecode payload.
+- Verify the decoded sample count matches width × height × 3 and that the image contains non-uniform RGB samples.
+- Use the dictionary's declared stream length to isolate binary data; do not scan compressed bytes for `endstream`.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.

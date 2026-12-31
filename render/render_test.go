@@ -42395,6 +42395,23 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 			t.Fatalf("rendered PDF is missing expected page/image content marker %q", marker)
 		}
 	}
+	pdfImageWidth, pdfImageHeight, pdfImageSamples := decodePDFImageXObjectSamples(t, pdfOutput.Bytes())
+	if pdfImageWidth <= 0 || pdfImageHeight <= 0 ||
+		len(pdfImageSamples) != pdfImageWidth*pdfImageHeight*3 {
+		t.Fatalf("decoded PDF image sample size = %d for %dx%d DeviceRGB image",
+			len(pdfImageSamples), pdfImageWidth, pdfImageHeight)
+	}
+	firstSample := pdfImageSamples[:3]
+	hasDistinctSample := false
+	for offset := 3; offset < len(pdfImageSamples); offset += 3 {
+		if !bytes.Equal(firstSample, pdfImageSamples[offset:offset+3]) {
+			hasDistinctSample = true
+			break
+		}
+	}
+	if !hasDistinctSample {
+		t.Fatal("decoded PDF image stream contains only one repeated RGB sample")
+	}
 	referencePDF, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.pdf"))
 	if err != nil {
 		t.Fatalf("read brand-parsinta PDF reference: %v", err)
@@ -42422,4 +42439,79 @@ func hasVisiblePixelsInImage(pixels image.Image) bool {
 		}
 	}
 	return false
+}
+
+
+// decodePDFImageXObjectSamples extracts and inflates the first RGB image XObject.
+// It validates the stream's declared byte length instead of searching for an
+// endstream token inside compressed binary data.
+func decodePDFImageXObjectSamples(t *testing.T, pdf []byte) (int, int, []byte) {
+	t.Helper()
+	imageMarker := []byte("/Subtype /Image")
+	imageIndex := bytes.Index(pdf, imageMarker)
+	if imageIndex < 0 {
+		t.Fatal("PDF contains no image XObject")
+	}
+	objectStart := bytes.LastIndex(pdf[:imageIndex], []byte(" obj\n"))
+	if objectStart < 0 {
+		t.Fatal("PDF image XObject has no enclosing indirect object")
+	}
+	objectStart += len(" obj\n")
+	streamMarker := []byte("\nstream\n")
+	streamRelative := bytes.Index(pdf[imageIndex:], streamMarker)
+	if streamRelative < 0 {
+		t.Fatal("PDF image XObject has no stream")
+	}
+	streamStart := imageIndex + streamRelative + len(streamMarker)
+	dictionary := pdf[objectStart : imageIndex+streamRelative]
+	readDimension := func(name string) int {
+		t.Helper()
+		marker := []byte(name)
+		index := bytes.Index(dictionary, marker)
+		if index < 0 {
+			t.Fatalf("PDF image dictionary is missing %s", name)
+		}
+		value := strings.TrimSpace(string(dictionary[index+len(marker):]))
+		field := strings.Fields(value)
+		if len(field) == 0 {
+			t.Fatalf("PDF image dictionary has no value for %s", name)
+		}
+		parsed, err := strconv.Atoi(field[0])
+		if err != nil || parsed <= 0 {
+			t.Fatalf("invalid PDF image %s value %q: %v", name, field[0], err)
+		}
+		return parsed
+	}
+	width, height := readDimension("/Width "), readDimension("/Height ")
+	if !bytes.Contains(dictionary, []byte("/ColorSpace /DeviceRGB")) ||
+		!bytes.Contains(dictionary, []byte("/Filter /FlateDecode")) {
+		t.Fatalf("PDF image dictionary does not describe a FlateDecode DeviceRGB image: %s", dictionary)
+	}
+	lengthMarker := []byte("/Length ")
+	lengthIndex := bytes.Index(dictionary, lengthMarker)
+	if lengthIndex < 0 {
+		t.Fatal("PDF image dictionary has no stream length")
+	}
+	lengthFields := strings.Fields(string(dictionary[lengthIndex+len(lengthMarker):]))
+	if len(lengthFields) == 0 {
+		t.Fatal("PDF image dictionary has an empty stream length")
+	}
+	streamLength, err := strconv.Atoi(lengthFields[0])
+	if err != nil || streamLength <= 0 || streamLength > len(pdf)-streamStart {
+		t.Fatalf("invalid PDF image stream length %q: %v", lengthFields[0], err)
+	}
+	compressed := pdf[streamStart : streamStart+streamLength]
+	decoder, err := zlib.NewReader(bytes.NewReader(compressed))
+	if err != nil {
+		t.Fatalf("open PDF image FlateDecode stream: %v", err)
+	}
+	samples, readErr := io.ReadAll(decoder)
+	closeErr := decoder.Close()
+	if readErr != nil {
+		t.Fatalf("inflate PDF image samples: %v", readErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("finish PDF image FlateDecode stream: %v", closeErr)
+	}
+	return width, height, samples
 }

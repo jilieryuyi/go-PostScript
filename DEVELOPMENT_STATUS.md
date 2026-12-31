@@ -40176,3 +40176,8 @@ Local validation pending. Run only the focused real EPS integration test in the 
 
 - **IMPLEMENTED / LOCAL VALIDATION PENDING:** generated SVG image elements are parsed and their PNG data URIs are base64-decoded and PNG-decoded; declared dimensions and visible pixel content are checked.
 - The focused real EPS test now validates the embedded raster resource itself, not only SVG structure.
+
+
+### Increment 5846 — PDF image stream decoding
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** the real EPS PDF regression extracts the FlateDecode RGB Image XObject, inflates it, validates dimensions and exact RGB sample length, and rejects a uniform payload.

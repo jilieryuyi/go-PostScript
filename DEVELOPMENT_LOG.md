@@ -23636,3 +23636,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Strengthened the real `brand-parsinta.eps` cross-backend regression to parse SVG image elements, decode embedded PNG data URIs, verify declared dimensions against decoded pixels, and require visible image samples.
 - This checks actual SVG raster payload integrity rather than only the presence of an `<image>` tag.
 - **Validation pending:** focused `TestRenderEPSBrandParsintaInlineASCII85Image` in package `render`.
+
+
+## Increment 5846 — inflate real EPS PDF image XObject
+
+- Added a regression helper that extracts the first RGB Image XObject using its declared stream length, inflates the zlib/FlateDecode stream, and validates image dimensions against the decoded RGB sample count.
+- The real `brand-parsinta.eps` PDF test now also requires non-uniform decoded pixel samples, proving the image stream contains actual image data.
+- **Validation pending:** focused real EPS render test.
