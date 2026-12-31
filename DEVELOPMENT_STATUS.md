@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5781: case-insensitive EPS/PDF reference matching
+
+- Hardened the dynamic filled-icon PDF corpus discovery: index PDF references by lower-cased stem, pair EPS sources using the normalized stem, and fail explicitly on duplicate PDF references with the same normalized stem. This handles `.PDF`/`.pdf` differences on case-sensitive filesystems.
+- Latest root `debug.log` only verifies the focused VM `rlineto` tests (`vm 0.096s`, exit 0); it does not run the PDF corpus test.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
+
+## 2026-12-31 — Increment 5780: discover same-name EPS/PDF corpus pairs automatically
+
+- Replaced the manually maintained PDF fixture list with discovery of EPS sources and same-stem PDF references under `eps/icons/filled`. Existing generated PDF structure/content and page geometry assertions are retained.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
+
 ## 2026-12-31 — Increment 5780: discover same-name EPS/PDF corpus pairs automatically
 
 - Replaced the fixed 30-fixture PDF geometry list with discovery of every `.eps` source in `eps/icons/filled` and its same-stem `.pdf` reference. Missing reference pairs are logged and skipped; an empty pair set fails.
