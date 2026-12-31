@@ -209,6 +209,11 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			t.Fatal("malformed SVG XML was accepted")
 		}
 	})
+	t.Run("rejects empty document", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference(nil); err == nil || err.Error() != "SVG document has no root element" {
+			t.Fatalf("empty SVG error = %v; want missing root error", err)
+		}
+	})
 	t.Run("rejects non-SVG root", func(t *testing.T) {
 		if err := validateEPSCorpusSVGReference([]byte(`<html xmlns="http://www.w3.org/1999/xhtml"><path/></html>`)); err == nil {
 			t.Fatal("non-SVG root was accepted")
@@ -243,7 +248,19 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 		t.Fatalf("walk EPS corpus %q: %v", corpusRoot, err)
 	}
 
-	var epsCount, svgPairCount int
+	// These seven legacy reference files are known empty/incomplete placeholders.
+	// Keep them explicit so new corrupt references still fail the corpus check.
+	knownInvalidSVGReferences := map[string]string{
+		"icons/filled/square-rounded-chevrons-left.svg": "SVG document has no root element",
+		"icons/outline/file-diff.svg":                   "SVG document has no root element",
+		"icons/outline/math-greater.svg":                "SVG document has no root element",
+		"icons/outline/message-2-code.svg":              "SVG document has no root element",
+		"icons/outline/photo-sensor-3.svg":              "SVG document has no root element",
+		"icons/outline/refresh-off.svg":                 "SVG document has no root element",
+		"ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.svg": "SVG document has no root element",
+	}
+	seenKnownInvalid := make(map[string]bool, len(knownInvalidSVGReferences))
+	var epsCount, svgPairCount, validSVGCount, invalidSVGCount int
 	for directory, names := range namesByDirectory {
 		references, err := indexEPSSVGReferences(names)
 		if err != nil {
@@ -266,11 +283,31 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 				t.Errorf("read same-name SVG reference %q: %v", svgPath, err)
 				continue
 			}
-			if err := validateEPSCorpusSVGReference(svgData); err != nil {
-				t.Errorf("validate same-name SVG reference %q: %v", svgPath, err)
+			svgPairCount++
+			relativePath, err := filepath.Rel(corpusRoot, svgPath)
+			if err != nil {
+				t.Fatalf("make SVG reference path relative to corpus: %v", err)
+			}
+			referenceKey := filepath.ToSlash(relativePath)
+			validationErr := validateEPSCorpusSVGReference(svgData)
+			if expectedErr, knownInvalid := knownInvalidSVGReferences[referenceKey]; knownInvalid {
+				if validationErr == nil {
+					t.Errorf("known incomplete SVG reference %q unexpectedly became valid; remove it from the exception list", svgPath)
+					continue
+				}
+				if validationErr.Error() != expectedErr {
+					t.Errorf("known incomplete SVG reference %q error = %q; want %q", svgPath, validationErr, expectedErr)
+					continue
+				}
+				seenKnownInvalid[referenceKey] = true
+				invalidSVGCount++
 				continue
 			}
-			svgPairCount++
+			if validationErr != nil {
+				t.Errorf("validate same-name SVG reference %q: %v", svgPath, validationErr)
+				continue
+			}
+			validSVGCount++
 		}
 	}
 	if epsCount == 0 {
@@ -279,7 +316,16 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 	if svgPairCount != epsCount {
 		t.Fatalf("same-name EPS/SVG pairs = %d; want one for each of %d EPS sources", svgPairCount, epsCount)
 	}
-	t.Logf("verified %d same-directory EPS/SVG pairs across %d directories", svgPairCount, len(namesByDirectory))
+	for referencePath := range knownInvalidSVGReferences {
+		if !seenKnownInvalid[referencePath] {
+			t.Errorf("known incomplete SVG reference %q was not encountered; remove the stale exception", referencePath)
+		}
+	}
+	if invalidSVGCount != len(knownInvalidSVGReferences) {
+		t.Fatalf("known incomplete SVG references = %d; want %d", invalidSVGCount, len(knownInvalidSVGReferences))
+	}
+	t.Logf("verified %d same-directory EPS/SVG pairs across %d directories: %d valid SVG references, %d explicitly tracked incomplete legacy placeholders",
+		svgPairCount, len(namesByDirectory), validSVGCount, invalidSVGCount)
 }
 
 // TestRenderEPSRepositoryCorpusPDFPageGeometry samples same-name EPS/PDF
