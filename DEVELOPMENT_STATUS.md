@@ -7,6 +7,14 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5749: complete packed DeviceN length check — VALIDATION PENDING
+
+- Fixed the shared packed-channel validator to reject excess bytes as well as truncated buffers for complete ImageBits calls.
+- The previous `debug.log` showed the two snapshot tests passing and only the 8-bit/12-bit excess-data cases failing; those failures exposed that the earlier exact-length change had targeted the image-mask path instead of the packed-channel path.
+- Partial ImageType 1 input behavior remains unchanged: only complete rows are decoded.
+- **Status:** CODE COMMITTED; LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy|TestDrawDeviceNImageBitsInvalidInputIsAtomic)$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5748: custom Decode on padded multi-pixel DeviceN rows
 
 - Add a direct graphics ImageBits regression combining three-pixel-wide, two-row five-colorant 12-bit samples, independent 23-byte scanline strides, and a non-default Decode interval (0.25–0.75) for the fifth tint component.
