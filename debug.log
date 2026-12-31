@@ -6,22 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   efab6ec5b..b278b7eda  main       -> origin/main
-Updating efab6ec5b..b278b7eda
+   40e978820..c15d09a0f  main       -> origin/main
+Updating 40e978820..c15d09a0f
 Fast-forward
- DEVELOPMENT_INCREMENT_5695.md | 17 ++++++++++++
- graphics/devicen_test.go      | 62 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 79 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5695.md
+ DEVELOPMENT_INCREMENT_5696.md | 17 ++++++++++++
+ graphics/devicen_test.go      | 63 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 80 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5696.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNTransformErrorIsAtomic$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.157s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNGrayAndCMYKAlternatesKeepPartialRows$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.467s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNDecodeMapsAndClampsTintValues$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.104s
 
 ===== exit 0 =====
