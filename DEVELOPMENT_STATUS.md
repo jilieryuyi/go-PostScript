@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5736 implemented; validation pending
+
+- Added complete packed DeviceN image transform-error atomicity coverage for Gray, RGB, and CMYK alternate spaces.
+- Each case fails on the second pixel and asserts the destination remains unchanged, no ImageOperation is recorded, and both the wrapper and original callback error are preserved.
+- The latest root `debug.log` predates this test; local validation is pending.
+- **Next:** run the focused graphics command in `DEVELOPMENT_INCREMENT_5736.md`.
+
 ## 2026-12-31 — Increment 5735 verified
 
 - Latest root `debug.log` confirms the seven focused DeviceN callback-isolation regressions passed (`graphics 3.202s`, exit 0).
