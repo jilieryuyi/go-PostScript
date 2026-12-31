@@ -1,10 +1,21 @@
+## 2026-12-31 — Increment 5679: CMYK image quantization after subtractive conversion
+
+- [x] Read the supplied root `debug.log`: Increment 5678's new regression fails for 8-bit reversed fractional Decode samples 155, 195, and 235, each one output value too dark.
+- [x] Trace the remaining error to cancellation in CMYK-to-RGB conversion: biasing a CMYK component by one ULP toward zero can be swallowed by the subsequent `1-x` operation.
+- [x] Move the image-only half-step correction to the final RGB channels after CMYK conversion; preserve ordinary `SetDeviceNColor` behavior and keep the correction scoped to image decoding.
+- [ ] Run the focused CMYK fractional Decode regression locally.
+- **Status:** FIX AND TEST COMMITTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5678: DeviceN CMYK alternate Decode quantization
 
 - [x] Inspect alternate-space quantization direction: CMYK components map inversely to RGB, unlike Gray/RGB components.
 - [x] Correct the image-local one-ULP bias direction for DeviceN CMYK alternate components while preserving Gray/RGB behavior and normalized-range guards.
 - [x] Add exhaustive fractional Decode pixel coverage for every sample at 1-, 2-, 4-, 8-, and 12-bit depths, for both 0.1→0.9 and 0.9→0.1 intervals.
-- [ ] Run the focused CMYK alternate regression locally.
-- **Status:** IMPLEMENTED / LOCAL VALIDATION PENDING.
+- [x] Run the focused regression from the supplied root `debug.log`; the 8-bit reversed cases failed at samples 155, 195, and 235, exposing a second rounding issue.
+- **Status:** INITIAL CORRECTION INCOMPLETE; superseded by Increment 5679.
 - **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
 
 ---
