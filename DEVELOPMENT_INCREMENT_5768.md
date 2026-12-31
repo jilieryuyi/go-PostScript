@@ -17,7 +17,7 @@ The reference PDF's full-page MediaBox is deliberately not required to match the
 
 ## Validation
 
-**Pending local execution.** Run:
+**Verified.** The root `debug.log` checked out `9879931` and ran the six-fixture test. All six subtests (`accessible`, `aerial-lift`, `ad-circle`, `adjustments-horizontal`, `ad`, `adjustments`) passed; package result `ok github.com/jilieryuyi/go-PostScript/render 2.493s` (exit 0).
 
 ```sh
 go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s
