@@ -42531,3 +42531,21 @@ func decodePDFImageXObjectSamples(t *testing.T, pdf []byte) (int, int, []byte) {
 	}
 	return width, height, samples
 }
+
+func TestOutputBudgetWriterCountsOnlyCurrentRenderBytes(t *testing.T) {
+	var output bytes.Buffer
+	output.WriteString("existing")
+	writer := &outputBudgetWriter{writer: &output, limit: 3}
+
+	n, err := writer.Write([]byte("abc"))
+	if err != nil || n != 3 {
+		t.Fatalf("write at exact budget = (%d, %v), want (3, nil)", n, err)
+	}
+	n, err = writer.Write([]byte("d"))
+	if n != 0 || !errors.Is(err, ErrOutputTooLarge) {
+		t.Fatalf("write beyond budget = (%d, %v), want (0, ErrOutputTooLarge)", n, err)
+	}
+	if got, want := output.String(), "existingabc"; got != want {
+		t.Fatalf("output = %q, want %q", got, want)
+	}
+}
