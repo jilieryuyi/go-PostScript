@@ -1,3 +1,9 @@
+## 2026-12-31 — Increment 5782: regression-test EPS/PDF reference indexing
+
+- Extracted case-insensitive PDF reference indexing into `indexEPSPDFReferences` and added focused tests for mixed-case stems/extensions, duplicate normalized stems, and non-PDF filtering. The real corpus test uses this helper directly.
+- Latest supplied root `debug.log` ran only the focused VM `rlineto` tests (`vm 0.073s`, exit 0); it did not execute the PDF corpus or new index tests.
+- **Validation pending:** `go test ./render -run '^(TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=120s`.
+
 ## 2026-12-31 — Increment 5781: case-insensitive EPS/PDF reference matching
 
 - Hardened the dynamic filled-icon PDF corpus discovery: index PDF references by lower-cased stem, pair EPS sources using the normalized stem, and fail explicitly on duplicate PDF references with the same normalized stem. This handles `.PDF`/`.pdf` differences on case-sensitive filesystems.
