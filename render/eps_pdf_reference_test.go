@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"fmt"
 	"math"
 	"os"
 	"testing"
@@ -83,6 +84,18 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			}
 			if !bytes.Contains(output.Bytes(), []byte("/Contents")) {
 				t.Fatal("rendered PDF page has no content reference")
+			}
+			contentsAt := bytes.Index(output.Bytes(), []byte("/Contents "))
+			if contentsAt < 0 {
+				t.Fatal("rendered PDF page has no parseable content reference")
+			}
+			var contentObject int
+			if _, err := fmt.Sscanf(string(output.Bytes()[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+				t.Fatalf("parse rendered PDF content object reference: object=%d err=%v", contentObject, err)
+			}
+			contentStream := pdfPageContentForSelectionTest(t, output.Bytes(), contentObject)
+			if len(bytes.TrimSpace(contentStream)) == 0 {
+				t.Fatal("rendered PDF page content stream is empty")
 			}
 			renderedWidth, renderedHeight, err := pdfMediaBoxSize(output.Bytes())
 			if err != nil {
