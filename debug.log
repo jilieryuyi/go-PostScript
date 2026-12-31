@@ -6,16 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6c98f4fc1..605888981  main       -> origin/main
-Updating 6c98f4fc1..605888981
+   8a67ec222..a458104a3  main       -> origin/main
+Updating 8a67ec222..a458104a3
 Fast-forward
- DEVELOPMENT_INCREMENT_5698.md | 11 +++++++++++
- graphics/devicen_test.go      |  2 +-
- 2 files changed, 12 insertions(+), 1 deletion(-)
+ DEVELOPMENT_INCREMENT_5698.md | 13 ++++++++++
+ graphics/devicen_test.go      | 56 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 69 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.046s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip$' -count=1 -timeout=60s =====
+--- FAIL: TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip (0.00s)
+    devicen_test.go:1521: clipped DeviceN pixel 1 = {R:191 G:0 B:64 A:255}; want {R:255 G:0 B:0 A:255}
+    devicen_test.go:1521: clipped DeviceN pixel 2 = {R:64 G:0 B:191 A:255}; want {R:223 G:0 B:32 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.091s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
