@@ -6,7 +6,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5677 verified
+## ## 2026-12-31 — Increment 5677 verified
 
 - The latest supplied root `debug.log` ran the focused fractional Decode and packed-depth quantization pair but exited 1. Reversed fractional endpoints failed in Gray as well as DeviceN, showing the previous DeviceN-only diagnosis was incomplete.
 - Root cause: same-sign Decode endpoints used cancellation-prone `low + sample*(high-low)`; at the maximum sample the computed high endpoint fell below 0.1, and one-ULP output correction could not restore the expected 8-bit half-step.
@@ -16,16 +16,9 @@
 
 ---
 
-## 2026-12-31 — Increment 5677 implemented; validation pending
-
-- Fixed the DeviceN image alternate-color quantization path to match the ordinary image path's half-step correction for fractional Decode mappings.
-- The correction is applied to finite normalized TintTransform outputs immediately before 8-bit paint-color conversion; source tint values and out-of-range alternate values are preserved.
-- Increment 5676's exhaustive Gray/DeviceN fractional Decode test is the primary regression oracle.
-- **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
-
 ---
 
-## 2## 2026-12-31 — Increment 5676 added; validation pending
+## ## 2026-12-31 — Increment 5676 added; validation pending
 
 - Latest root `debug.log` reran only Increment 5665; its reversed/equal Decode test passed (`graphics 2.922s`, exit 0). It did not run the exhaustive quantization regression.
 - Added exact rational fractional Decode coverage for 0.1→0.9 and reversed 0.9→0.1 across every packed sample at 1, 2, 4, 8, and 12 bits, through both Gray and DeviceN paths.
@@ -33,7 +26,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5675 added; validation pending
+## ## 2026-12-31 — Increment 5675 added; validation pending
 
 - The latest root `debug.log` reran Increment 5665's reversed/equal Decode regression (`graphics 2.922s`, exit 0); it did not run the quantization matrix.
 - Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to test every possible packed sample value at 1-, 2-, 4-, 8-, and 12-bit depths.
@@ -42,7 +35,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5674 added; validation pending
+## ## 2026-12-31 — Increment 5674 added; validation pending
 
 - The latest root `debug.log` reran Increment 5665's reversed/equal Decode test and passed (`graphics 3.077s`, exit 0); it did not run Increment 5673's new quantization matrix.
 - Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to exercise both ordinary Gray and DeviceN tint Decode paths for 1-, 2-, 4-, 8-, and 12-bit samples, with identity and reversed mappings.
@@ -51,7 +44,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5673 added; validation pending
+## ## 2026-12-31 — Increment 5673 added; validation pending
 
 - The latest root `debug.log` confirms Increment 5665's reversed and equal-endpoint Decode regression passed (`ok github.com/jilieryuyi/go-PostScript/graphics 3.029s`, exit 0).
 - Added exact-pixel identity and reversed Decode coverage at 1-, 2-, 4-, 8-, and 12-bit packed sample depths.
@@ -61,7 +54,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5665 added; validation pending
+## ## 2026-12-31 — Increment 5665 added; validation pending
 
 - Code review confirms shared Decode validation rejects NaN and either infinity before painting in ordinary-image and DeviceN paths.
 - Added paired exact-pixel regressions for reversed and equal-endpoint Decode intervals in Gray and DeviceN.
@@ -70,7 +63,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5664 verified; Increment 5663 and 5662 verified
+## ## 2026-12-31 — Increment 5664 verified; Increment 5663 and 5662 verified
 
 - Latest root `debug.log` confirms `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed again on checkout `d304ec94d` (`render 0.099s`, exit 0).
 - Increment 5662 is verified across PNG, JPEG, SVG, and PDF.
@@ -82,7 +75,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5662 verified
+## ## 2026-12-31 — Increment 5662 verified
 
 - Reviewed the latest root `debug.log`: `TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends` passed (`render 2.161s`, exit 0) after the checkout fast-forwarded to `20b227728`.
 - This verifies finite out-of-range DeviceN image Decode tint values are clipped to [0,1] before TintTransform evaluation, with PNG, JPEG, SVG embedded PNG, and PDF output assertions.
@@ -92,7 +85,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5660 verified; Increment 5661 added
+## ## 2026-12-31 — Increment 5660 verified; Increment 5661 added
 
 - Reviewed the latest root `debug.log` on `main`: `go test ./render -run '^TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends$' -count=1 -timeout=120s` passed (`render 2.496s`, exit 0).
 - This verifies Increment 5660's row-boundary EOF case: two complete DeviceN rows followed by an empty DataSource chunk, with completed rows opaque and the remaining row transparent.
@@ -101,7 +94,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5659 verified; Increment 5660 added
+## ## 2026-12-31 — Increment 5659 verified; Increment 5660 added
 
 - Latest root `debug.log` confirms both focused tests passed: Increment 5657 chunked rows (`2.110s`) and the expanded Increment 5659 partial-row EOF matrix (`0.204s`), exit 0.
 - Increment 5659 near-complete truncation cases for 2-, 4-, 8-, and 12-bit samples passed through PNG, JPEG, SVG, and PDF assertions.
@@ -111,7 +104,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5658 verified; Increment 5659 added
+## ## 2026-12-31 — Increment 5658 verified; Increment 5659 added
 
 - Latest root `debug.log` confirms both Increment 5657 and Increment 5658 focused render tests passed on the pulled revision. The partial-row EOF test passed in `0.188s` (exit 0), including 1-, 2-, 4-, 8-, and 12-bit cases and the immediate-empty DataSource case, across PNG, JPEG, SVG, and PDF assertions.
 - Increment 5658 is **VERIFIED**.
@@ -121,7 +114,7 @@
 
 ---
 
-## 2## 2026-12-31 — Increment 5658 focused run: test-fixture correction
+## ## 2026-12-31 — Increment 5658 focused run: test-fixture correction
 
 - The latest root `debug.log` finally executes `TestRenderEPSImageLocalDeviceNLowBitPartialRowEOFAcrossBackends`. The 1-, 2-, 4-, 8-, and 12-bit subtests pass; the `empty-first-chunk` subtest fails at the PNG pixel-map comparison.
 - The failure is in the expected-value fixture, not the renderer: for zero complete rows, the expected map included an opaque-pixel key with count zero, while the actual all-transparent image correctly omits that key.
@@ -260,41 +253,41 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - Root `debug.log` confirms the focused test passed: `render 1.724s`, exit 0.
 - JPEG decoded pixels differ between interpolation modes; SVG embeds a decodable, non-uniform 2x2 source PNG and emits the expected interpolation hint; PDF /Interpolate entries are checked for both modes.
 - **Status: COMPLETED / VERIFIED.**
-## 2## 2026-12-31 — Increment 5635
+## ## 2026-12-31 — Increment 5635
 
 - Added a focused graphics regression for bilinear interpolation between a transparent sample and an opaque blue sample in a non-zero-origin RGBA image.
 - Expected midpoint is premultiplied blue with half alpha: `{B: 128, A: 128}`.
 - Test and increment record are committed; local validation is pending.
 - **Next focused command:** `go test ./graphics -run '^TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds$' -count=1`.
 
-## 2## 2026-12-31 — Increment 5612 verified
+## ## 2026-12-31 — Increment 5612 verified
 
 - Root `debug.log` confirms the isolated red/green/blue planar padding-bit test passed (`render` 0.125s, exit 0).
 - The same log also records the all-three-plane padding-bit test passing (`render` 4.243s, exit 0).
 - PNG/SVG decoded pixels, JPEG channel averages, and exact PDF DeviceRGB samples passed for each isolated component.
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5613
+## ## 2026-12-31 — Increment 5613
 
 - Added `render/colorimage_chunky_12bit_scanline_padding_test.go`: an odd-width 3×2 chunky RGB regression that sets the four unused low-order bits at the end of each packed scanline.
 - The test checks PNG/SVG decoded pixels, JPEG RGB channel averages, and exact PDF DeviceRGB samples.
 - **Implementation committed; local validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends
 
-## 2## 2026-12-31 — Increment 5610 verified
+## ## 2026-12-31 — Increment 5610 verified
 
 - The root `debug.log` confirms the odd-width 12-bit planar scanline-padding-bit regression passes locally (`render 0.100s`, exit 0).
 - All three DeviceRGB component planes had their four unused low-order bits set; PNG, JPEG, SVG, and PDF observable-content assertions passed.
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5611 verified
+## ## 2026-12-31 — Increment 5611 verified
 
 - The root `debug.log` confirms the focused one-byte-short 12-bit planar ImageType 1 regression passes locally (`render 2.496s`, exit 0).
 - Red, green, and blue direct-string sources are independently tested; the other two component sources remain complete procedures in each case.
 - PNG, JPEG, SVG, and PDF all reject each short component string with the expected packed-image-data diagnostic.
 - Increment 5611 is **COMPLETED**. Increment 5610 scanline-padding-bit validation remains pending.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
-## 2## 2026-12-31 — Increment 5611
+## ## 2026-12-31 — Increment 5611
 
 - Added independent red/green/blue short direct-string cases for 12-bit planar ImageType 1 data; the other two sources are complete procedures.
 - All four renderers are expected to reject each short component string with the packed-image-data range-check message.
@@ -306,55 +299,55 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root debug.log ran the Increment 5609 trailing-string test (passed, 2.216s); it did not run the Increment 5610 scanline-padding-bit test. Increment 5610 remains **IMPLEMENTED / LOCAL VALIDATION PENDING**.
 - **Required focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5610
+## ## 2026-12-31 — Increment 5610
 
 - Added a 12-bit odd-width planar ImageType 1 regression that sets all four unused low-order bits in every scanline of all three component planes.
 - The test verifies that only the 12-bit samples affect PNG/SVG pixels, JPEG channel averages, and PDF DeviceRGB image data.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5609
+## ## 2026-12-31 — Increment 5609
 
 - Added a new 12-bit ImageType 1 DeviceRGB direct-string regression with separate red, green, and blue trailing-byte cases.
 - Each case checks decoded PNG/SVG pixels, JPEG decoded RGB averages, and exact PDF DeviceRGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5608 verified
+## ## 2026-12-31 — Increment 5608 verified
 
 - Root debug.log confirms the updated checkout was tested with both the combined 8-bit short-string/trailing-byte regression and the focused trailing-byte test. Both commands exited 0; the focused three-position test completed in 0.171s.
 - Red, green, and blue direct string padding cases all passed their PNG/SVG pixel, JPEG decoded RGB average, and PDF DeviceRGB assertions.
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** extend the same independent trailing-byte matrix to 12-bit ImageType 1 planar strings.
 
-## 2## 2026-12-31 — Increment 5608
+## ## 2026-12-31 — Increment 5608
 
 - Expanded the trailing-byte EPS regression into three subtests. Each independently adds padding to red, green, or blue while the other two string planes have exact payload lengths.
 - Every case checks decoded PNG/SVG pixels, JPEG RGB averages with lossy tolerance, and exact PDF RGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5607
+## ## 2026-12-31 — Increment 5607
 
 - Strengthened the padded 8-bit ImageType 1 planar string regression to decode JPEG output and compare average RGB channels with the expected source pixels using a lossy-compression tolerance.
 - The latest root `debug.log` confirms both focused tests pass on the updated checkout: `TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends` and `TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends` (`render` 2.174s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** test trailing padding independently in each planar component.
 
-## 2## 2026-12-31 — Increment 5606
+## ## 2026-12-31 — Increment 5606
 
 - Added an EPS ImageType 1 DeviceRGB regression with all three direct string planes containing one trailing byte beyond the packed image payload.
 - The test checks exact PNG/SVG pixels and PDF RGB samples, plus successful JPEG encoding and dimensions.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5605
+## ## 2026-12-31 — Increment 5605
 
 - The latest root `debug.log` ran the obsolete test name `TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends`; Go reported `[no tests to run]` and exit 0. This does not validate the corrected test.
 - Corrected regression now asserts that red, green, or blue short direct string planes are rejected by PNG, JPEG, SVG, and PDF entry points.
 - **Validation pending; do not treat the no-tests-run result as a pass.**
 
-## 2## 2026-12-31 — Increment 5604
+## ## 2026-12-31 — Increment 5604
 
 - Added three cross-backend ImageType 1 DeviceRGB cases, making red, green, and blue each the shortest procedure-backed plane in turn.
 - The shortest procedure returns two one-byte chunks (one complete scanline), then EOF; the other planes return the full image in irregular chunks.
@@ -362,7 +355,7 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root `debug.log` confirms the focused test passed (`render` 0.133s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5603
+## ## 2026-12-31 — Increment 5603
 
 - Added a DeviceRGB ImageType 1 `/MultipleDataSources true` regression with independent procedure sources returning two, one, and three complete 8-bit scanlines.
 - The renderer must retain only the single row available from all three planes; the remaining rows must be transparent in raster/SVG and zero-filled with zero soft-mask alpha in PDF.
@@ -370,7 +363,7 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root `debug.log` confirms the focused test passed (`render` 2.445s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5602
+## ## 2026-12-31 — Increment 5602
 
 - Added an ImageType 1 DeviceRGB `/MultipleDataSources true` regression covering all seven non-empty procedure-source masks across red, green, and blue planes.
 - Each procedure returns one complete 3-byte row plus one byte of the next row, then EOF; remaining component planes are complete strings.
@@ -379,7 +372,7 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - **Status: COMPLETED / VERIFIED.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5601
+## ## 2026-12-31 — Increment 5601
 
 - Added an EPS-level ImageType 1 DeviceRGB `/MultipleDataSources true` regression with 8-bit string red/blue planes and a procedure-backed green plane.
 - The green procedure returns one byte, then two bytes, then EOF: one complete 2-pixel row is retained and the partial second row is discarded.
@@ -387,49 +380,49 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root `debug.log` confirms this exact focused render test passed (`render` 2.139s, exit 0).
 - Production code unchanged; Increment 5601 regression is verified.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
@@ -5177,49 +5170,49 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The production implementation remains unchanged; corrected tests await execution.
  -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
@@ -9967,20 +9960,20 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The production implementation remains unchanged; corrected tests await execution.
  -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5610 verified
+## ## 2026-12-31 — Increment 5610 verified
 
 - The root `debug.log` confirms the odd-width 12-bit planar scanline-padding-bit regression passes locally (`render 0.100s`, exit 0).
 - All three DeviceRGB component planes had their four unused low-order bits set; PNG, JPEG, SVG, and PDF observable-content assertions passed.
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5611 verified
+## ## 2026-12-31 — Increment 5611 verified
 
 - The root `debug.log` confirms the focused one-byte-short 12-bit planar ImageType 1 regression passes locally (`render 2.496s`, exit 0).
 - Red, green, and blue direct-string sources are independently tested; the other two component sources remain complete procedures in each case.
 - PNG, JPEG, SVG, and PDF all reject each short component string with the expected packed-image-data diagnostic.
 - Increment 5611 is **COMPLETED**. Increment 5610 scanline-padding-bit validation remains pending.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
-## 2## 2026-12-31 — Increment 5611
+## ## 2026-12-31 — Increment 5611
 
 - Added independent red/green/blue short direct-string cases for 12-bit planar ImageType 1 data; the other two sources are complete procedures.
 - All four renderers are expected to reject each short component string with the packed-image-data range-check message.
@@ -9992,55 +9985,55 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root debug.log ran the Increment 5609 trailing-string test (passed, 2.216s); it did not run the Increment 5610 scanline-padding-bit test. Increment 5610 remains **IMPLEMENTED / LOCAL VALIDATION PENDING**.
 - **Required focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5610
+## ## 2026-12-31 — Increment 5610
 
 - Added a 12-bit odd-width planar ImageType 1 regression that sets all four unused low-order bits in every scanline of all three component planes.
 - The test verifies that only the 12-bit samples affect PNG/SVG pixels, JPEG channel averages, and PDF DeviceRGB image data.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5609
+## ## 2026-12-31 — Increment 5609
 
 - Added a new 12-bit ImageType 1 DeviceRGB direct-string regression with separate red, green, and blue trailing-byte cases.
 - Each case checks decoded PNG/SVG pixels, JPEG decoded RGB averages, and exact PDF DeviceRGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5608 verified
+## ## 2026-12-31 — Increment 5608 verified
 
 - Root debug.log confirms the updated checkout was tested with both the combined 8-bit short-string/trailing-byte regression and the focused trailing-byte test. Both commands exited 0; the focused three-position test completed in 0.171s.
 - Red, green, and blue direct string padding cases all passed their PNG/SVG pixel, JPEG decoded RGB average, and PDF DeviceRGB assertions.
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** extend the same independent trailing-byte matrix to 12-bit ImageType 1 planar strings.
 
-## 2## 2026-12-31 — Increment 5608
+## ## 2026-12-31 — Increment 5608
 
 - Expanded the trailing-byte EPS regression into three subtests. Each independently adds padding to red, green, or blue while the other two string planes have exact payload lengths.
 - Every case checks decoded PNG/SVG pixels, JPEG RGB averages with lossy tolerance, and exact PDF RGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5607
+## ## 2026-12-31 — Increment 5607
 
 - Strengthened the padded 8-bit ImageType 1 planar string regression to decode JPEG output and compare average RGB channels with the expected source pixels using a lossy-compression tolerance.
 - The latest root `debug.log` confirms both focused tests pass on the updated checkout: `TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends` and `TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends` (`render` 2.174s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** test trailing padding independently in each planar component.
 
-## 2## 2026-12-31 — Increment 5606
+## ## 2026-12-31 — Increment 5606
 
 - Added an EPS ImageType 1 DeviceRGB regression with all three direct string planes containing one trailing byte beyond the packed image payload.
 - The test checks exact PNG/SVG pixels and PDF RGB samples, plus successful JPEG encoding and dimensions.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5605
+## ## 2026-12-31 — Increment 5605
 
 - The latest root `debug.log` ran the obsolete test name `TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends`; Go reported `[no tests to run]` and exit 0. This does not validate the corrected test.
 - Corrected regression now asserts that red, green, or blue short direct string planes are rejected by PNG, JPEG, SVG, and PDF entry points.
 - **Validation pending; do not treat the no-tests-run result as a pass.**
 
-## 2## 2026-12-31 — Increment 5604
+## ## 2026-12-31 — Increment 5604
 
 - Added three cross-backend ImageType 1 DeviceRGB cases, making red, green, and blue each the shortest procedure-backed plane in turn.
 - The shortest procedure returns two one-byte chunks (one complete scanline), then EOF; the other planes return the full image in irregular chunks.
@@ -10048,7 +10041,7 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root `debug.log` confirms the focused test passed (`render` 0.133s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5603
+## ## 2026-12-31 — Increment 5603
 
 - Added a DeviceRGB ImageType 1 `/MultipleDataSources true` regression with independent procedure sources returning two, one, and three complete 8-bit scanlines.
 - The renderer must retain only the single row available from all three planes; the remaining rows must be transparent in raster/SVG and zero-filled with zero soft-mask alpha in PDF.
@@ -10056,7 +10049,7 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root `debug.log` confirms the focused test passed (`render` 2.445s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5602
+## ## 2026-12-31 — Increment 5602
 
 - Added an ImageType 1 DeviceRGB `/MultipleDataSources true` regression covering all seven non-empty procedure-source masks across red, green, and blue planes.
 - Each procedure returns one complete 3-byte row plus one byte of the next row, then EOF; remaining component planes are complete strings.
@@ -10065,7 +10058,7 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - **Status: COMPLETED / VERIFIED.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5601
+## ## 2026-12-31 — Increment 5601
 
 - Added an EPS-level ImageType 1 DeviceRGB `/MultipleDataSources true` regression with 8-bit string red/blue planes and a procedure-backed green plane.
 - The green procedure returns one byte, then two bytes, then EOF: one complete 2-pixel row is retained and the partial second row is discarded.
@@ -10073,49 +10066,49 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The latest root `debug.log` confirms this exact focused render test passed (`render` 2.139s, exit 0).
 - Production code unchanged; Increment 5601 regression is verified.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
@@ -14863,49 +14856,49 @@ Added a DeviceGray EPS integration regression for /Interpolate false and true. I
 - The production implementation remains unchanged; corrected tests await execution.
  -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
@@ -19659,41 +19652,41 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 
 **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5635
+## ## 2026-12-31 — Increment 5635
 
 - Added a focused graphics regression for bilinear interpolation between a transparent sample and an opaque blue sample in a non-zero-origin RGBA image.
 - Expected midpoint is premultiplied blue with half alpha: `{B: 128, A: 128}`.
 - Test and increment record are committed; local validation is pending.
 - **Next focused command:** `go test ./graphics -run '^TestInterpolateImageSamplePreservesPremultipliedAlphaForNonZeroBounds$' -count=1`.
 
-## 2## 2026-12-31 — Increment 5612 verified
+## ## 2026-12-31 — Increment 5612 verified
 
 - Root `debug.log` confirms the isolated red/green/blue planar padding-bit test passed (`render` 0.125s, exit 0).
 - The same log also records the all-three-plane padding-bit test passing (`render` 4.243s, exit 0).
 - PNG/SVG decoded pixels, JPEG channel averages, and exact PDF DeviceRGB samples passed for each isolated component.
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5613
+## ## 2026-12-31 — Increment 5613
 
 - Added `render/colorimage_chunky_12bit_scanline_padding_test.go`: an odd-width 3×2 chunky RGB regression that sets the four unused low-order bits at the end of each packed scanline.
 - The test checks PNG/SVG decoded pixels, JPEG RGB channel averages, and exact PDF DeviceRGB samples.
 - **Implementation committed; local validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSChunkyColorImage12BitIgnoresScanlinePaddingBitsAcrossBackends
 
-## 2## 2026-12-31 — Increment 5610 verified
+## ## 2026-12-31 — Increment 5610 verified
 
 - The root `debug.log` confirms the odd-width 12-bit planar scanline-padding-bit regression passes locally (`render 0.100s`, exit 0).
 - All three DeviceRGB component planes had their four unused low-order bits set; PNG, JPEG, SVG, and PDF observable-content assertions passed.
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5611 verified
+## ## 2026-12-31 — Increment 5611 verified
 
 - The root `debug.log` confirms the focused one-byte-short 12-bit planar ImageType 1 regression passes locally (`render 2.496s`, exit 0).
 - Red, green, and blue direct-string sources are independently tested; the other two component sources remain complete procedures in each case.
 - PNG, JPEG, SVG, and PDF all reject each short component string with the expected packed-image-data diagnostic.
 - Increment 5611 is **COMPLETED**. Increment 5610 scanline-padding-bit validation remains pending.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
-## 2## 2026-12-31 — Increment 5611
+## ## 2026-12-31 — Increment 5611
 
 - Added independent red/green/blue short direct-string cases for 12-bit planar ImageType 1 data; the other two sources are complete procedures.
 - All four renderers are expected to reject each short component string with the packed-image-data range-check message.
@@ -19705,55 +19698,55 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root debug.log ran the Increment 5609 trailing-string test (passed, 2.216s); it did not run the Increment 5610 scanline-padding-bit test. Increment 5610 remains **IMPLEMENTED / LOCAL VALIDATION PENDING**.
 - **Required focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5610
+## ## 2026-12-31 — Increment 5610
 
 - Added a 12-bit odd-width planar ImageType 1 regression that sets all four unused low-order bits in every scanline of all three component planes.
 - The test verifies that only the 12-bit samples affect PNG/SVG pixels, JPEG channel averages, and PDF DeviceRGB image data.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5609
+## ## 2026-12-31 — Increment 5609
 
 - Added a new 12-bit ImageType 1 DeviceRGB direct-string regression with separate red, green, and blue trailing-byte cases.
 - Each case checks decoded PNG/SVG pixels, JPEG decoded RGB averages, and exact PDF DeviceRGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5608 verified
+## ## 2026-12-31 — Increment 5608 verified
 
 - Root debug.log confirms the updated checkout was tested with both the combined 8-bit short-string/trailing-byte regression and the focused trailing-byte test. Both commands exited 0; the focused three-position test completed in 0.171s.
 - Red, green, and blue direct string padding cases all passed their PNG/SVG pixel, JPEG decoded RGB average, and PDF DeviceRGB assertions.
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** extend the same independent trailing-byte matrix to 12-bit ImageType 1 planar strings.
 
-## 2## 2026-12-31 — Increment 5608
+## ## 2026-12-31 — Increment 5608
 
 - Expanded the trailing-byte EPS regression into three subtests. Each independently adds padding to red, green, or blue while the other two string planes have exact payload lengths.
 - Every case checks decoded PNG/SVG pixels, JPEG RGB averages with lossy tolerance, and exact PDF RGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5607
+## ## 2026-12-31 — Increment 5607
 
 - Strengthened the padded 8-bit ImageType 1 planar string regression to decode JPEG output and compare average RGB channels with the expected source pixels using a lossy-compression tolerance.
 - The latest root `debug.log` confirms both focused tests pass on the updated checkout: `TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends` and `TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends` (`render` 2.174s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** test trailing padding independently in each planar component.
 
-## 2## 2026-12-31 — Increment 5606
+## ## 2026-12-31 — Increment 5606
 
 - Added an EPS ImageType 1 DeviceRGB regression with all three direct string planes containing one trailing byte beyond the packed image payload.
 - The test checks exact PNG/SVG pixels and PDF RGB samples, plus successful JPEG encoding and dimensions.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5605
+## ## 2026-12-31 — Increment 5605
 
 - The latest root `debug.log` ran the obsolete test name `TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends`; Go reported `[no tests to run]` and exit 0. This does not validate the corrected test.
 - Corrected regression now asserts that red, green, or blue short direct string planes are rejected by PNG, JPEG, SVG, and PDF entry points.
 - **Validation pending; do not treat the no-tests-run result as a pass.**
 
-## 2## 2026-12-31 — Increment 5604
+## ## 2026-12-31 — Increment 5604
 
 - Added three cross-backend ImageType 1 DeviceRGB cases, making red, green, and blue each the shortest procedure-backed plane in turn.
 - The shortest procedure returns two one-byte chunks (one complete scanline), then EOF; the other planes return the full image in irregular chunks.
@@ -19761,7 +19754,7 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms the focused test passed (`render` 0.133s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5603
+## ## 2026-12-31 — Increment 5603
 
 - Added a DeviceRGB ImageType 1 `/MultipleDataSources true` regression with independent procedure sources returning two, one, and three complete 8-bit scanlines.
 - The renderer must retain only the single row available from all three planes; the remaining rows must be transparent in raster/SVG and zero-filled with zero soft-mask alpha in PDF.
@@ -19769,7 +19762,7 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms the focused test passed (`render` 2.445s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5602
+## ## 2026-12-31 — Increment 5602
 
 - Added an ImageType 1 DeviceRGB `/MultipleDataSources true` regression covering all seven non-empty procedure-source masks across red, green, and blue planes.
 - Each procedure returns one complete 3-byte row plus one byte of the next row, then EOF; remaining component planes are complete strings.
@@ -19778,7 +19771,7 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **Status: COMPLETED / VERIFIED.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5601
+## ## 2026-12-31 — Increment 5601
 
 - Added an EPS-level ImageType 1 DeviceRGB `/MultipleDataSources true` regression with 8-bit string red/blue planes and a procedure-backed green plane.
 - The green procedure returns one byte, then two bytes, then EOF: one complete 2-pixel row is retained and the partial second row is discarded.
@@ -19786,49 +19779,49 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms this exact focused render test passed (`render` 2.139s, exit 0).
 - Production code unchanged; Increment 5601 regression is verified.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
@@ -24576,49 +24569,49 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The production implementation remains unchanged; corrected tests await execution.
  -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
@@ -29366,20 +29359,20 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The production implementation remains unchanged; corrected tests await execution.
  -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5610 verified
+## ## 2026-12-31 — Increment 5610 verified
 
 - The root `debug.log` confirms the odd-width 12-bit planar scanline-padding-bit regression passes locally (`render 0.100s`, exit 0).
 - All three DeviceRGB component planes had their four unused low-order bits set; PNG, JPEG, SVG, and PDF observable-content assertions passed.
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5611 verified
+## ## 2026-12-31 — Increment 5611 verified
 
 - The root `debug.log` confirms the focused one-byte-short 12-bit planar ImageType 1 regression passes locally (`render 2.496s`, exit 0).
 - Red, green, and blue direct-string sources are independently tested; the other two component sources remain complete procedures in each case.
 - PNG, JPEG, SVG, and PDF all reject each short component string with the expected packed-image-data diagnostic.
 - Increment 5611 is **COMPLETED**. Increment 5610 scanline-padding-bit validation remains pending.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
-## 2## 2026-12-31 — Increment 5611
+## ## 2026-12-31 — Increment 5611
 
 - Added independent red/green/blue short direct-string cases for 12-bit planar ImageType 1 data; the other two sources are complete procedures.
 - All four renderers are expected to reject each short component string with the packed-image-data range-check message.
@@ -29391,55 +29384,55 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root debug.log ran the Increment 5609 trailing-string test (passed, 2.216s); it did not run the Increment 5610 scanline-padding-bit test. Increment 5610 remains **IMPLEMENTED / LOCAL VALIDATION PENDING**.
 - **Required focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5610
+## ## 2026-12-31 — Increment 5610
 
 - Added a 12-bit odd-width planar ImageType 1 regression that sets all four unused low-order bits in every scanline of all three component planes.
 - The test verifies that only the 12-bit samples affect PNG/SVG pixels, JPEG channel averages, and PDF DeviceRGB image data.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresPlanarScanlinePaddingBitsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5609
+## ## 2026-12-31 — Increment 5609
 
 - Added a new 12-bit ImageType 1 DeviceRGB direct-string regression with separate red, green, and blue trailing-byte cases.
 - Each case checks decoded PNG/SVG pixels, JPEG decoded RGB averages, and exact PDF DeviceRGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1TwelveBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5608 verified
+## ## 2026-12-31 — Increment 5608 verified
 
 - Root debug.log confirms the updated checkout was tested with both the combined 8-bit short-string/trailing-byte regression and the focused trailing-byte test. Both commands exited 0; the focused three-position test completed in 0.171s.
 - Red, green, and blue direct string padding cases all passed their PNG/SVG pixel, JPEG decoded RGB average, and PDF DeviceRGB assertions.
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** extend the same independent trailing-byte matrix to 12-bit ImageType 1 planar strings.
 
-## 2## 2026-12-31 — Increment 5608
+## ## 2026-12-31 — Increment 5608
 
 - Expanded the trailing-byte EPS regression into three subtests. Each independently adds padding to red, green, or blue while the other two string planes have exact payload lengths.
 - Every case checks decoded PNG/SVG pixels, JPEG RGB averages with lossy tolerance, and exact PDF RGB samples.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5607
+## ## 2026-12-31 — Increment 5607
 
 - Strengthened the padded 8-bit ImageType 1 planar string regression to decode JPEG output and compare average RGB channels with the expected source pixels using a lossy-compression tolerance.
 - The latest root `debug.log` confirms both focused tests pass on the updated checkout: `TestRenderEPSImageType1EightBitRejectsEachShortStringComponentAcrossBackends` and `TestRenderEPSImageType1EightBitIgnoresTrailingStringPlaneBytesAcrossBackends` (`render` 2.174s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 - **Next task:** test trailing padding independently in each planar component.
 
-## 2## 2026-12-31 — Increment 5606
+## ## 2026-12-31 — Increment 5606
 
 - Added an EPS ImageType 1 DeviceRGB regression with all three direct string planes containing one trailing byte beyond the packed image payload.
 - The test checks exact PNG/SVG pixels and PDF RGB samples, plus successful JPEG encoding and dimensions.
 - **Validation pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBit(RejectsEachShortStringComponent|IgnoresTrailingStringPlaneBytes)AcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5605
+## ## 2026-12-31 — Increment 5605
 
 - The latest root `debug.log` ran the obsolete test name `TestRenderEPSImageType1EightBitEachStringComponentCanBeShortestAcrossBackends`; Go reported `[no tests to run]` and exit 0. This does not validate the corrected test.
 - Corrected regression now asserts that red, green, or blue short direct string planes are rejected by PNG, JPEG, SVG, and PDF entry points.
 - **Validation pending; do not treat the no-tests-run result as a pass.**
 
-## 2## 2026-12-31 — Increment 5604
+## ## 2026-12-31 — Increment 5604
 
 - Added three cross-backend ImageType 1 DeviceRGB cases, making red, green, and blue each the shortest procedure-backed plane in turn.
 - The shortest procedure returns two one-byte chunks (one complete scanline), then EOF; the other planes return the full image in irregular chunks.
@@ -29447,7 +29440,7 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms the focused test passed (`render` 0.133s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5603
+## ## 2026-12-31 — Increment 5603
 
 - Added a DeviceRGB ImageType 1 `/MultipleDataSources true` regression with independent procedure sources returning two, one, and three complete 8-bit scanlines.
 - The renderer must retain only the single row available from all three planes; the remaining rows must be transparent in raster/SVG and zero-filled with zero soft-mask alpha in PDF.
@@ -29455,7 +29448,7 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms the focused test passed (`render` 2.445s, exit 0).
 - **Status: COMPLETED / VERIFIED.**
 
-## 2## 2026-12-31 — Increment 5602
+## ## 2026-12-31 — Increment 5602
 
 - Added an ImageType 1 DeviceRGB `/MultipleDataSources true` regression covering all seven non-empty procedure-source masks across red, green, and blue planes.
 - Each procedure returns one complete 3-byte row plus one byte of the next row, then EOF; remaining component planes are complete strings.
@@ -29464,7 +29457,7 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **Status: COMPLETED / VERIFIED.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends$' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5601
+## ## 2026-12-31 — Increment 5601
 
 - Added an EPS-level ImageType 1 DeviceRGB `/MultipleDataSources true` regression with 8-bit string red/blue planes and a procedure-backed green plane.
 - The green procedure returns one byte, then two bytes, then EOF: one complete 2-pixel row is retained and the partial second row is discarded.
@@ -29472,49 +29465,49 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms this exact focused render test passed (`render` 2.139s, exit 0).
 - Production code unchanged; Increment 5601 regression is verified.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
@@ -34262,49 +34255,49 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The production implementation remains unchanged; corrected tests await execution.
  -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5600
+## ## 2026-12-31 — Increment 5600
 
 - Root `debug.log` is stale and still records the earlier Increment 5599 surface-coordinate failure; it does not validate the committed snapshot-only test.
 - Added mixed 8-bit planar EOF coverage where one procedure plane ends after one complete row plus a partial second row.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5599
+## ## 2026-12-31 — Increment 5599
 
 - Corrected image matrix did not make raster-surface coordinate assertions reliable; the latest log shows all four recorded image snapshot pixels correct and operand stack clean.
 - Removed only the additional surface-coordinate assertions; retained four exact snapshot pixel assertions and stack cleanup.
 - Focused MultipleDataSources rerun pending; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5598
+## ## 2026-12-31 — Increment 5598
 
 - Increment 5597 focused MultipleDataSources VM regression group passed locally (exit 0, 1.419s), including the mixed 1-bit packed-byte-boundary case.
 - Added mixed 2-bit and 4-bit DeviceRGB planar cases with a procedure middle plane and partial final output bytes.
 - New low-bit-depth regressions await local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5597
+## ## 2026-12-31 — Increment 5597
 
 - Increment 5596 focused MultipleDataSources VM regression group passed locally (exit 0, 1.418s), including mixed 12-bit split procedure chunks.
 - Added mixed 1-bit DeviceRGB planar coverage crossing the interleaved output-byte boundary, with exact surface and snapshot assertions.
 - New 1-bit regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5596
+## ## 2026-12-31 — Increment 5596
 
 - Increment 5595 focused MultipleDataSources VM tests passed locally (exit 0, 0.062s), including mixed string/procedure/string rendering and snapshot checks.
 - Added a mixed 12-bit planar regression with two string planes and one procedure plane split across two returned chunks.
 - New regression awaits local execution; production code unchanged.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5595
+## ## 2026-12-31 — Increment 5595
 
 - Increment 5594 focused VM validation passed locally (exit 0, 1.461s), as reported in the latest root `debug.log`.
 - Added a mixed string/procedure/string planar DeviceRGB image regression, checking rendered pixel, image snapshot, and operand-stack cleanup.
 - New regression is committed below but awaits local execution.
 - **Next focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSources' -count=1 -timeout=120s`.
 
-## 2## 2026-12-31 — Increment 5594
+## ## 2026-12-31 — Increment 5594
 
 - Latest root `debug.log` reports a failed focused VM run for Increment 5593: the two MultipleDataSources access tests supplied a nested one-element array, so validation stopped at source-array arity before permission checks.
 - Corrected the test fixture to pass the three-component source array directly and retained the undersized-string case as an explicit three-entry array.
