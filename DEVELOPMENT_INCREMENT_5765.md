@@ -12,10 +12,4 @@ This is structural geometry coverage, not a claim of pixel-level or path-by-path
 
 ## Validation
 
-**Pending local execution.** Run:
-
-```sh
-go test ./render -run '^TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift$' -count=1 -v -timeout=120s
-```
-
-Do not mark this increment verified until the actual local output is reviewed.
+**Verified by local test.** The root `debug.log` fast-forwarded to `28cad603` and ran the combined SVG/PNG corpus command. The `aerial-lift` SVG subtest passed alongside `ad-circle`, `adjustments-horizontal`, `ad`, and `adjustments`; the package result was `ok github.com/jilieryuyi/go-PostScript/render 2.398s` (exit 0).
