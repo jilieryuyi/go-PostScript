@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5737 implemented; validation pending
+
+- Added complete packed DeviceN invalid TintTransform output coverage, mirroring partial ImageType 1 cases across RGB, Gray, and CMYK.
+- Cases cover malformed component counts, NaN/infinity, and out-of-range components; every case asserts the existing destination pixel is unchanged and no ImageOperation is recorded.
+- The latest root `debug.log` predates both Increment 5736 and 5737; local validation remains pending.
+- **Next:** run the focused graphics command in `DEVELOPMENT_INCREMENT_5737.md`.
+
 ## 2026-12-31 — Increment 5736 implemented; validation pending
 
 - Added complete packed DeviceN image transform-error atomicity coverage for Gray, RGB, and CMYK alternate spaces.
