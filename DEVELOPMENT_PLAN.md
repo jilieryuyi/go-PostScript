@@ -1,3 +1,11 @@
+## Increment 5803 — protect SVG page transform geometry
+
+- [x] Add a direct transform regression for negative/non-zero page origins and explicit non-uniform viewport scaling.
+- [x] Add invalid-coordinate cases for infinite and NaN page bounds.
+- [ ] Run the focused SVG viewport/transform tests on the current revision.
+- **Status: REGRESSION TESTS ADDED / LOCAL VALIDATION PENDING.**
+- **Next:** inspect the focused test output; then use the real corpus to select additional geometry edge cases only when the existing 44 deterministic samples do not cover them.
+
 ## Increment 5802 — compare generated SVG dimensions with EPS page bounds
 
 - [x] Extend the deterministic real-EPS corpus render test to compare generated SVG root width and height against parsed EPS page-bound dimensions, with a 0.01-point tolerance.
