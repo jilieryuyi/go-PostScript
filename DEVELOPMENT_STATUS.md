@@ -1,3 +1,11 @@
+## Increment 5866 — compare inline-image EPS JPEG pixels with its PNG reference
+
+- Re-read the repository-root `debug.log`: both output-budget writer regression commands pass (the current run reports `render 2.123s` and `render 0.091s`, exit 0). The log still does not run the Increment 5865 PNG-reference comparison.
+- Added a real-file JPEG regression for `eps/icons/outline/brand-parsinta.eps`. It renders at the same-name PNG reference dimensions, decodes the lossy JPEG, and checks foreground intersection-over-union against the reference.
+- The check complements the PNG pixel-overlap regression and independently covers JPEG rasterization of the streamed ASCII85/Flate inline image without requiring lossy byte or pixel equality.
+- **Local validation pending:** `go test ./render -run '^(TestRenderEPSBrandParsintaInlineASCII85(ImageMatchesPNGReference|JPEGMatchesPNGReference))$' -count=1 -timeout=120s`.
+- No Go tests were executed by the GitHub editing environment; the two writer results above are the only tests confirmed by the inspected log.
+
 ## Increment 5865 — compare inline-image EPS pixels with its PNG reference
 
 - Read the latest root `debug.log`: the two output-budget writer regression commands both pass (`render 0.088s` and `render 0.092s`, exit 0). No inline-image reference-comparison test was run in that log.
