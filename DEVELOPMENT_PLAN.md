@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5676: fractional Decode quantization parity
+
+- [x] Add exact integer-rational expectations for fractional Decode endpoints 0.1→0.9 and 0.9→0.1.
+- [x] Exhaust every sample at 1-, 2-, 4-, 8-, and 12-bit depths through Gray and DeviceN paths.
+- [ ] Run the focused fractional Decode regression locally.
+- **Status:** TEST ADDED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeFractionalIntervalsQuantizeConsistently$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
 
 - [x] Exercise every packed sample value rather than only endpoint and representative samples.
