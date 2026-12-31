@@ -5,16 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   26f2d9fdb..b343e75f9  main       -> origin/main
-Updating 26f2d9fdb..b343e75f9
-Fast-forward
- DEVELOPMENT_LOG.md         |  9 +++++++++
- DEVELOPMENT_PLAN.md        |  9 +++++++++
- DEVELOPMENT_STATUS.md      |  9 +++++++++
- docs/EPS_CORPUS_TESTING.md | 38 ++++++++++++++++++++++++++++++++++++++
- 4 files changed, 65 insertions(+)
- create mode 100644 docs/EPS_CORPUS_TESTING.md
+Already up to date.
 
 ===== exit 0 =====
 
@@ -32,7 +23,7 @@ Fast-forward
     --- FAIL: TestDrawDeviceNImageBitsInvalidInputIsAtomic/12-bit_excess_data (0.00s)
         devicen_test.go:3414: draw error = <nil>; want graphics: image data is shorter than the required samples
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	0.204s
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	0.144s
 FAIL
 
 ===== exit 1 =====
