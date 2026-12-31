@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d3c8c5190..012e47e70  main       -> origin/main
-Updating d3c8c5190..012e47e70
+   73561ecee..b367d5c99  main       -> origin/main
+Updating 73561ecee..b367d5c99
 Fast-forward
  DEVELOPMENT_LOG.md    | 17 +++++++++++++++++
- DEVELOPMENT_PLAN.md   |  9 +++++++++
- DEVELOPMENT_STATUS.md |  8 ++++++++
- 3 files changed, 34 insertions(+)
+ DEVELOPMENT_PLAN.md   | 11 +++++++++++
+ DEVELOPMENT_STATUS.md |  9 +++++++++
+ 3 files changed, 37 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.130s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.054s
 
 ===== exit 0 =====
