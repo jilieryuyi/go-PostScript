@@ -23683,3 +23683,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Extended the same real EPS JPEG test to render through `RenderJPEGReader` with an exact `MaxInputBytes` bound and require byte-identical output and matching EPS format versus `RenderJPEG`.
 - This covers reader-based ingestion of the real inline ASCII85 image payload through the JPEG backend.
 - **Validation pending:** focused JPEG integration, reader-parity, and output-budget test run.
+
+
+## 2027-01-01 — Increment 5852: real EPS vector-backend reader parity
+
+- Added a table-driven integration regression for PNG, SVG, and PDF using the real `brand-parsinta.eps` inline-image fixture.
+- Each reader API is compared with the corresponding byte-slice API for document format and byte-identical encoded output; `MaxInputBytes` is set to the exact source length.
+- The JPEG reader parity regression from Increment 5851 remains separate because JPEG requires explicit quality and background parameters.
+- **Validation pending:** focused real EPS vector/JPEG reader parity and JPEG output-budget tests. No pass is claimed until the next root `debug*.log` is inspected.
