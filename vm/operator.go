@@ -347,6 +347,9 @@ func newStandardOperatorRegistryWithError(registry *OperatorRegistry) (*Operator
 	if err := registry.Register("token", operatorToken); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
+	if err := registry.Register("currentfile", operatorCurrentFile); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
 	if err := registry.Register("read", operatorRead); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
@@ -5387,4 +5390,16 @@ func operatorReadLine(c *ExecutionContext) error {
 	stack.values[base] = object.Object{Kind: object.StringKind, Value: substring}
 	stack.values[base+1] = object.Object{Kind: object.BooleanKind, Value: terminated}
 	return nil
+}
+
+
+// operatorCurrentFile pushes the active input stream as a read-only file.
+func operatorCurrentFile(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil {
+		return fmt.Errorf("vm: currentfile requires an available execution context and operand stack")
+	}
+	if c.CurrentFile == nil || !c.CurrentFile.CanRead() {
+		return fmt.Errorf("vm: currentfile has no active readable input stream")
+	}
+	return c.OperandStack.Push(object.Object{Kind: object.FileKind, Value: c.CurrentFile})
 }
