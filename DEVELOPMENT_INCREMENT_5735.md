@@ -13,7 +13,7 @@ Increment 5734 verified that a complete DeviceN image retains its image/device t
 
 ## Validation
 
-The latest root `debug.log` confirms the six focused Increment 5732/5733/5734 regressions pass (`graphics 3.774s`, exit 0). This new partial ImageType 1 CTM regression was added after that run and remains pending local execution.
+The latest root `debug.log` confirms all seven focused regressions, including this partial ImageType 1 CTM test, pass (`graphics 3.202s`, exit 0).
 
 **Focused command:**
 
@@ -21,4 +21,4 @@ The latest root `debug.log` confirms the six focused Increment 5732/5733/5734 re
 go test ./graphics -run '^(TestDrawDeviceNImageBitsCallbackCannotChangeImageCTM|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageCTM|TestDrawDeviceNImageBitsCallbackCannotChangeImageClip|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageClip|TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace)$' -count=1 -timeout=120s
 ```
 
-**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+**Status: IMPLEMENTED AND LOCALLY VERIFIED.**
