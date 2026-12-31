@@ -474,7 +474,7 @@ dup /DataSource {
 `)
 	red := color.RGBA{R: 255, A: 255}
 	green := color.RGBA{G: 255, A: 255}
-	black := color.RGBA{A: 255}
+	black := color.RGBA{}
 	completeRow := []color.RGBA{red, green, red}
 	blankRow := []color.RGBA{black, black, black}
 	assertRows := func(t *testing.T, backend string, img image.Image) {
