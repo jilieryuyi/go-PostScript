@@ -23513,3 +23513,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a bounded terminator reader that strips exactly `~>` before the Go decoder sees it. It consumes no bytes after the marker and passes malformed tilde sequences through for rejection.
 - Added a malformed-terminator regression. No VM or render behavior is claimed.
 - Local Go tests are unavailable in the repository-editing session; focused validation remains pending: `go test ./filters -count=1 -timeout=60s`.
+
+
+## 2027-01-01 — Increment 5830: expose ASCII85Decode and FlateDecode through VM filter
+
+- Root `debug.log` confirms Increment 5829 filter tests pass; the combined run passes `filters` and `document` but still reports independent VM image, DeviceN, and planar colorimage failures.
+- Registered VM `filter` for readable File objects and literal `/ASCII85Decode` and `/FlateDecode` names. Both produce read-only File wrappers backed by streaming decoders.
+- Close ownership is deliberately layered: closing a filter closes only that decoder and never closes the caller's source File. Added tests for chain composition, tail preservation, and ownership.
+- Local validation remains pending: `go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s`.
+- Image DataSource File support and real `brand-parsinta.eps` conversion remain open.

@@ -14,6 +14,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/jilieryuyi/go-PostScript/filters"
 	"github.com/jilieryuyi/go-PostScript/lexer"
 	"github.com/jilieryuyi/go-PostScript/object"
 	"github.com/jilieryuyi/go-PostScript/parser"
@@ -348,6 +349,9 @@ func newStandardOperatorRegistryWithError(registry *OperatorRegistry) (*Operator
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("currentfile", operatorCurrentFile); err != nil {
+		return nil, fmt.Errorf("vm: register standard operator: %w", err)
+	}
+	if err := registry.Register("filter", operatorFilter); err != nil {
 		return nil, fmt.Errorf("vm: register standard operator: %w", err)
 	}
 	if err := registry.Register("read", operatorRead); err != nil {
@@ -5392,6 +5396,42 @@ func operatorReadLine(c *ExecutionContext) error {
 	return nil
 }
 
+
+// operatorFilter constructs a read-only file over a streaming decoder.
+// Closing the returned file closes only its decoder, never the caller-owned source.
+func operatorFilter(c *ExecutionContext) error {
+	if c == nil || c.OperandStack == nil { return fmt.Errorf("vm: filter requires an available execution context and operand stack") }
+	if c.OperandStack.Len() < 2 { return ErrStackUnderflow }
+	nameValue, _ := c.OperandStack.Peek(0)
+	sourceValue, _ := c.OperandStack.Peek(1)
+	if nameValue.Kind != object.LiteralNameKind { return postScriptLanguageError(ErrTypeCheck, "filter requires a literal filter name") }
+	name, ok := nameValue.Value.(string)
+	if !ok || name == "" { return postScriptLanguageError(ErrTypeCheck, "filter name is malformed") }
+	source, err := fileOperand(sourceValue, "filter")
+	if err != nil { return err }
+	if !source.CanRead() { return postScriptLanguageError(ErrInvalidAccess, "filter source file is not readable") }
+	var reader io.Reader
+	var closer io.Closer
+	switch name {
+	case "ASCII85Decode":
+		reader, err = filters.NewASCII85Reader(source)
+	case "FlateDecode":
+		var decoded io.ReadCloser
+		decoded, err = filters.NewFlateReader(source)
+		if err == nil { reader, closer = decoded, decoded }
+	default:
+		return fmt.Errorf("%w: filter %q", ErrUndefinedName, name)
+	}
+	if err != nil { return fmt.Errorf("vm: filter %s: %w", name, err) }
+	filtered, err := object.NewFile(reader, nil, closer, object.FileReadOnly)
+	if err != nil {
+		if closer != nil { _ = closer.Close() }
+		return fmt.Errorf("vm: filter %s: create filtered file: %w", name, err)
+	}
+	_, _ = c.OperandStack.Pop()
+	_, _ = c.OperandStack.Pop()
+	return c.OperandStack.Push(object.Object{Kind: object.FileKind, Value: filtered})
+}
 
 // operatorCurrentFile pushes the active input stream as a read-only file.
 func operatorCurrentFile(c *ExecutionContext) error {

@@ -40012,3 +40012,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added a malformed-terminator regression.
 - **Validation pending:** `go test ./filters -count=1 -timeout=60s`. The GitHub editing environment cannot execute Go tests.
 - **Status: ASCII85 TERMINATOR HANDLING IMPLEMENTED / LOCAL VALIDATION PENDING / VM FILTER INTEGRATION OPEN.**
+
+
+### Increment 5830 — expose ASCII85Decode and FlateDecode through VM filter
+
+- Added the standard VM `filter` operator for readable File inputs and literal names `/ASCII85Decode` and `/FlateDecode`.
+- Filter results are read-only File objects. Decoder close ownership is isolated: closing FlateDecode closes the zlib decoder but does not close its ASCII85 source; closing ASCII85 does not close the original currentfile.
+- Added tests for filter chaining, exact preservation of following PostScript bytes, close ownership, unsupported filters, and literal-name validation.
+- **Validation pending:** `go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s`. The GitHub editing environment cannot execute Go tests.
+- **Status: VM FILTER OPERATOR IMPLEMENTED / LOCAL VALIDATION PENDING / IMAGE FILE DATASOURCE OPEN.**

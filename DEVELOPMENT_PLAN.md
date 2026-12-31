@@ -35814,3 +35814,13 @@ Validate filter primitives, then expose them through a VM filter operator return
 - [ ] Run `go test ./filters -count=1 -timeout=60s` locally.
 - [ ] Integrate the filter readers with VM `filter`, readable File ownership, and image DataSource.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING / END-TO-END EPS STREAM OPEN.**
+
+
+## Increment 5830 — VM streaming filter operator
+
+- [x] Register PostScript `filter` for readable File inputs and literal `/ASCII85Decode` and `/FlateDecode` names.
+- [x] Return read-only File wrappers with layered close ownership; do not close the caller-owned source when a filter closes.
+- [x] Add VM tests for ASCII85 and Flate chaining, source-tail preservation, close ownership, and invalid filter operands.
+- [ ] Run `go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s` locally.
+- [ ] Extend image DataSource to consume readable File objects and validate the real `brand-parsinta.eps` fixture.
+- **Status: FILTER OPERATOR IMPLEMENTED / LOCAL VALIDATION PENDING / IMAGE STREAM INTEGRATION OPEN.**
