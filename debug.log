@@ -6,21 +6,85 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   25b9cccc0..324a0a593  main       -> origin/main
-Updating 25b9cccc0..324a0a593
+   e114d609a..9e44d2cae  main       -> origin/main
+Updating e114d609a..9e44d2cae
 Fast-forward
- DEVELOPMENT_INCREMENT_5827.md | 28 +++++++++++++++++++
- DEVELOPMENT_LOG.md            | 10 +++++++
- DEVELOPMENT_PLAN.md           | 13 +++++++++
- DEVELOPMENT_STATUS.md         | 10 +++++++
- document/stream.go            | 36 +++++++++++++++++++++++++
- document/stream_test.go       | 63 +++++++++++++++++++++++++++++++++++++++++++
- 6 files changed, 160 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5827.md
+ DEVELOPMENT_INCREMENT_5828.md | 24 +++++++++++++++++++
+ DEVELOPMENT_LOG.md            | 11 +++++++++
+ DEVELOPMENT_PLAN.md           | 14 +++++++++++
+ DEVELOPMENT_STATUS.md         | 11 +++++++++
+ filters/ascii85.go            | 32 +++++++++++++++++++++++++
+ filters/ascii85_test.go       | 37 +++++++++++++++++++++++++++++
+ filters/flate.go              | 20 ++++++++++++++++
+ filters/flate_test.go         | 54 +++++++++++++++++++++++++++++++++++++++++++
+ 8 files changed, 203 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5828.md
+ create mode 100644 filters/ascii85.go
+ create mode 100644 filters/ascii85_test.go
+ create mode 100644 filters/flate.go
+ create mode 100644 filters/flate_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./document -run '^(TestProgramStreamAllowsRuntimeRawReadBetweenObjects|TestProgramStreamStopsAfterParseError|TestNilProgramStreamNextProgramReturnsError)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/document	3.047s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./filters -timeout=60s =====
+--- FAIL: TestASCII85ReaderStopsAtTerminatorWithoutConsumingFollowingTokens (0.00s)
+    ascii85_test.go:23: ReadAll: illegal ascii85 data at input byte 3
+--- FAIL: TestASCII85ThenFlateReadersPreservePostScriptTail (0.00s)
+    flate_test.go:37: ReadAll FlateDecode: illegal ascii85 data at input byte 2
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/filters	2.534s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./filters ./document ./vm -count=1 -timeout=120s =====
+--- FAIL: TestASCII85ReaderStopsAtTerminatorWithoutConsumingFollowingTokens (0.00s)
+    ascii85_test.go:23: ReadAll: illegal ascii85 data at input byte 3
+--- FAIL: TestASCII85ThenFlateReadersPreservePostScriptTail (0.00s)
+    flate_test.go:37: ReadAll FlateDecode: illegal ascii85 data at input byte 2
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/filters	0.049s
+ok  	github.com/jilieryuyi/go-PostScript/document	0.164s
+--- FAIL: TestImageOperatorSupportsProcedureDataSources (0.00s)
+    --- FAIL: TestImageOperatorSupportsProcedureDataSources/execution_budget (0.00s)
+        graphics_operator_test.go:1798: Execute() error = <nil>; want vm: execution budget exhausted
+--- FAIL: TestColorImageOperatorSupportsProcedureDataSource (0.00s)
+    --- FAIL: TestColorImageOperatorSupportsProcedureDataSource/repeated_short_chunks (0.00s)
+        graphics_operator_test.go:2080: pixel = {R:128 G:128 B:128 A:255}; want {R:127 G:127 B:127 A:255}
+--- FAIL: TestDeviceNSetColorRequiresEveryTintOperand (0.00s)
+    graphics_operator_test.go:5383: setcolor error = vm: runtime error at 1:50 (bytes 49:62): vm: operator setcolorspace: graphics: invalid DeviceN tint transform; want stackunderflow
+--- FAIL: TestDeviceNColorSpaceGSaveGRestoreAndInvalidColorants (0.00s)
+    graphics_operator_test.go:5396: execute state restore: vm: runtime error at 1:49 (bytes 48:61): vm: operator setcolorspace: graphics: invalid DeviceN tint transform
+--- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd (0.00s)
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/first_component (0.00s)
+        graphics_operator_test.go:6389: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/middle_component (0.00s)
+        graphics_operator_test.go:6389: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd/last_component (0.00s)
+        graphics_operator_test.go:6389: execute incomplete planar colorimage = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd (0.00s)
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/first_component (0.00s)
+        graphics_operator_test.go:7269: execute partial planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/middle_component (0.00s)
+        graphics_operator_test.go:7269: execute partial planar colorimage = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd/last_component (0.00s)
+        graphics_operator_test.go:7269: execute partial planar colorimage = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks (0.00s)
+    graphics_operator_test.go:7327: execute incomplete sub-byte planar component = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks (0.00s)
+    --- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks/green_component (0.00s)
+        graphics_operator_test.go:7404: execute incomplete sub-byte green component plane = <nil>; want ErrRangeCheck
+    --- FAIL: TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks/blue_component (0.00s)
+        graphics_operator_test.go:7404: execute incomplete sub-byte blue component plane = <nil>; want ErrRangeCheck
+--- FAIL: TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks (0.00s)
+    graphics_operator_test.go:7466: execute incomplete multi-chunk sub-byte green plane = <nil>; want ErrRangeCheck
+--- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor (0.00s)
+    --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/reversed_colorants (0.00s)
+        graphics_operator_test.go:9466: image with reversed colorants error = <nil>; want vm: rangecheck
+    --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/different_tint_transform (0.00s)
+        graphics_operator_test.go:9466: image with different tint transform error = <nil>; want vm: rangecheck
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	111.084s
+FAIL
+
+===== exit 1 =====
