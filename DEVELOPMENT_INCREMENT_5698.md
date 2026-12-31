@@ -142,3 +142,14 @@ Validation is pending local execution:
 ```sh
 go test ./graphics -run '^TestDrawImageDataPartialDeviceNClipSnapshotSurvivesInitClip$' -count=1 -timeout=60s
 ```
+
+
+## Increment 5705 — immutable DeviceN image operation snapshots
+
+Added `TestDrawImageDataPartialDeviceNImageOperationSnapshotsAreDeepCopies`. After recording a clipped DeviceN image, the test mutates both the returned source pixel buffer and a point in the returned clip geometry. A fresh `ImageOperations` read must still return the original pixel and clip point, proving the accessor does not expose mutable internal snapshot storage.
+
+Validation is pending local execution:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNImageOperationSnapshotsAreDeepCopies$' -count=1 -timeout=60s
+```
