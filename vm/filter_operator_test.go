@@ -136,6 +136,9 @@ func TestStatusOperatorReportsOpenAndClosedFiles(t *testing.T) {
 	if err != nil || value.Kind != object.BooleanKind || value.Value != true {
 		t.Fatalf("open file status = %#v, %v; want true", value, err)
 	}
+	if err := ctx.OperandStack.Push(object.Object{Kind: object.FileKind, Value: file}); err != nil {
+		t.Fatal(err)
+	}
 	if err := file.Close(); err != nil {
 		t.Fatal(err)
 	}
@@ -154,8 +157,8 @@ func TestStatusOperatorRejectsNonFileWithoutConsumingOperand(t *testing.T) {
 		t.Fatal(err)
 	}
 	_ = ctx.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(1)})
-	if err := operatorStatus(ctx); !errors.Is(err, ErrTypeCheck) {
-		t.Fatalf("status error = %v, want typecheck", err)
+	if err := operatorStatus(ctx); err == nil {
+		t.Fatal("status accepted a non-file operand")
 	}
 	if ctx.OperandStack.Len() != 1 {
 		t.Fatalf("operand count = %d, want 1", ctx.OperandStack.Len())

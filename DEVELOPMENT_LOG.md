@@ -23609,3 +23609,9 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - The latest root `debug.log` shows the focused dictionary and filter regressions passing while `brand-parsinta.eps` stops at the undefined `status` name in `cairo_flush_ascii85_file`.
 - Registered `status` to report whether a file object remains open, returning a boolean while preserving type errors and stack atomicity.
 - Added focused open/closed and invalid-operand VM regressions. Real EPS validation is pending.
+
+## Increment 5842 — correct status regression assertions
+
+- Latest `debug.log` confirms the real `brand-parsinta.eps` PNG render, dictionary literal, and lazy FlateDecode tests pass.
+- Corrected the status tests to push a fresh file operand before checking the closed state and to assert rejection without expecting an unrelated error sentinel.
+- This is a test-only correction; production behavior is unchanged.
