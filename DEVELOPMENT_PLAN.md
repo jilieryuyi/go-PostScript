@@ -7,6 +7,12 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5752: do not paint incomplete partial-image rows
+
+- Fix the partial ImageType 1 paint loop so destination pixels whose inverse-mapped image-space Y coordinate falls in the incomplete scanline tail are skipped. Transparent storage in the full-size operation snapshot is padding, not decoded source data.
+- The Increment 5751 regression's pre-populated second-row pixel checks that truncated rows do not erase existing content.
+- **Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5751: partial 12-bit DeviceN row-boundary coverage
 
 - Add a two-row, one-pixel, two-colorant 12-bit partial ImageType 1 regression. Each row occupies three independently byte-aligned bytes; provide one complete row plus one trailing byte.
