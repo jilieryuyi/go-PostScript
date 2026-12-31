@@ -1,3 +1,9 @@
+## Increment 5879 — real EPS PDF page-selection Reader output budget
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** the `brand-parsinta.eps` selected-page PDF Reader regression now checks `MaxOutputBytes=1`, preserves a pre-existing destination prefix, and limits newly written bytes to the configured budget.
+- Existing Reader/byte-slice byte parity and one-byte-short input-budget rejection remain covered.
+- Focused validation: `go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s`.
+
 ## Increment 5878 — shared PDF soft-mask regression verified
 
 - Latest root `debug.log` confirms `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s` passes (`render 0.134s`, exit 0).
