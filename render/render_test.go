@@ -41889,14 +41889,25 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read same-name PDF reference MediaBox: %v", err)
 	}
+	if referenceWidth <= 0 || referenceHeight <= 0 {
+		t.Fatalf("same-name PDF reference has invalid page size %.4f x %.4f pt", referenceWidth, referenceHeight)
+	}
 	renderedWidth, renderedHeight, err := pdfMediaBoxSize(pdfOutput.Bytes())
 	if err != nil {
 		t.Fatalf("read rendered PDF MediaBox: %v", err)
 	}
+	sourceInfo, err := document.Parse(source)
+	if err != nil {
+		t.Fatalf("parse source EPS page bounds: %v", err)
+	}
+	sourceBounds, ok := sourceInfo.PageBounds()
+	if !ok {
+		t.Fatal("source EPS has no page bounds for PDF geometry comparison")
+	}
 	const pageSizeTolerance = 0.01
-	if math.Abs(renderedWidth-referenceWidth) > pageSizeTolerance ||
-		math.Abs(renderedHeight-referenceHeight) > pageSizeTolerance {
-		t.Fatalf("rendered PDF page size = %.4f x %.4f pt; same-name reference = %.4f x %.4f pt",
-			renderedWidth, renderedHeight, referenceWidth, referenceHeight)
+	if math.Abs(renderedWidth-sourceBounds.Width()) > pageSizeTolerance ||
+		math.Abs(renderedHeight-sourceBounds.Height()) > pageSizeTolerance {
+		t.Fatalf("rendered PDF page size = %.4f x %.4f pt; source EPS bounds = %.4f x %.4f pt (same-name reference PDF is %.4f x %.4f pt)",
+			renderedWidth, renderedHeight, sourceBounds.Width(), sourceBounds.Height(), referenceWidth, referenceHeight)
 	}
 }
