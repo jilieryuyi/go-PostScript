@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5674 added; validation pending
+
+- The latest root `debug.log` reran Increment 5665's reversed/equal Decode test and passed (`graphics 3.077s`, exit 0); it did not run Increment 5673's new quantization matrix.
+- Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to exercise both ordinary Gray and DeviceN tint Decode paths for 1-, 2-, 4-, 8-, and 12-bit samples, with identity and reversed mappings.
+- Expected pixels are checked exactly using integer-rational quantization.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5673 added; validation pending
 
 - The latest root `debug.log` confirms Increment 5665's reversed and equal-endpoint Decode regression passed (`ok github.com/jilieryuyi/go-PostScript/graphics 3.029s`, exit 0).
