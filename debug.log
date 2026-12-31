@@ -6,24 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1af70fbe9..7368f4b08  main       -> origin/main
-Updating 1af70fbe9..7368f4b08
+   ac65360de..c4b3903bb  main       -> origin/main
+Updating ac65360de..c4b3903bb
 Fast-forward
- DEVELOPMENT_INCREMENT_5823.md |  25 ++++++++++
- DEVELOPMENT_LOG.md            |  22 +++++++++
- DEVELOPMENT_PLAN.md           |  20 ++++++++
- DEVELOPMENT_STATUS.md         |   8 +++
- parser/parser_test.go         |  61 +++++++++++++++++++++++
- parser/stream.go              | 110 ++++++++++++++++++++++++++++++++++++++++++
- parser/stream_test.go         |  53 ++++++++++++++++++++
- 7 files changed, 299 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5823.md
- create mode 100644 parser/stream.go
- create mode 100644 parser/stream_test.go
+ DEVELOPMENT_INCREMENT_5824.md | 27 ++++++++++++++++++
+ DEVELOPMENT_LOG.md            | 11 ++++++++
+ DEVELOPMENT_PLAN.md           | 15 ++++++++++
+ DEVELOPMENT_STATUS.md         | 10 +++++++
+ document/stream.go            | 66 +++++++++++++++++++++++++++++++++++++++++++
+ document/stream_test.go       | 62 ++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 191 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5824.md
+ create mode 100644 document/stream.go
+ create mode 100644 document/stream_test.go
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./parser -run '^(TestStreamBecomesTerminalAfterLexicalError|TestStreamBecomesTerminalAfterStructuralError|TestNilStreamNextObjectReturnsSyntaxError)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/parser	2.400s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./document -run '^(TestProgramStreamAllowsRuntimeRawReadBetweenObjects|TestProgramStreamStopsAfterParseError|TestNilProgramStreamNextProgramReturnsError)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/document	3.148s
 
 ===== exit 0 =====
