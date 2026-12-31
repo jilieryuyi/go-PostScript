@@ -39606,3 +39606,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Corrected only the test fixture matrix from `[3 0 0 -2 0 2]` to `[1 0 0 -1 0 2]` so each raster pixel maps to one page unit. Production decoding and color conversion are unchanged.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** fixture correction committed; cross-backend validation and real-EPS corpus comparison remain pending.
+
+
+### Increment 5774 — 30-sample filled-icon PNG visual regression
+
+- Root `debug.log` confirms Increment 5773's 30-sample PDF geometry test passes (2.644s, exit 0).
+- Confirmed the 30 EPS fixtures also have same-name PNG references.
+- Added decoded PNG dimension and foreground IoU checks for all 30 fixtures (threshold 0.70); existing two-fixture visual comparison is now a 30-fixture corpus regression.
+- **Validation pending:** expanded PNG comparison has not yet been run locally. The PDF test result does not validate PNG output.
+- **Next:** `go test ./render -run '^(TestRenderEPSRepositoryCorpus(FilledIconPNGReferences|PDFPageGeometry))$' -count=1 -v -timeout=120s`.

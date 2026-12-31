@@ -35280,3 +35280,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - Corrected the fixture matrix to `[1 0 0 -1 0 2]`, matching the one-user-unit-per-pixel geometry used by the neighboring 1×2 cases. No production rendering code changed.
 - **Validation pending:** rerun the focused Render cross-backend test; only its new local result can establish whether PNG, SVG, JPEG, and PDF checks pass.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## Increment 5774 — expand real EPS-to-PNG visual comparison to thirty filled icons
+
+- [x] Read the latest root `debug.log`: Increment 5773's focused PDF geometry test passes for all 30 same-name EPS/PDF pairs (2.644s, exit 0).
+- [x] Confirmed all 30 selected filled-icon stems have same-name EPS, PNG, SVG, and PDF files under `eps/icons/filled/`.
+- [x] Expanded `TestRenderEPSRepositoryCorpusFilledIconPNGReferences` from 2 to 30 fixtures. It compares decoded PNG dimensions and foreground IoU (minimum 0.70), rather than encoded bytes.
+- [ ] Run the expanded PNG visual comparisons and re-run the 30-sample PDF geometry test locally.
+- **Next focused command:** `go test ./render -run '^(TestRenderEPSRepositoryCorpus(FilledIconPNGReferences|PDFPageGeometry))$' -count=1 -v -timeout=120s`.
+- **Status:** 30-sample PDF geometry verified; expanded 30-sample PNG visual comparison pending.

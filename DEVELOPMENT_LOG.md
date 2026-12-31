@@ -22916,3 +22916,12 @@ go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelR
 ```
 
 Real EPS corpus conversions and same-stem reference comparisons remain pending; this focused regression has not yet been verified.
+
+
+## 2026-12-31 — Increment 5774: expand filled-icon PNG reference comparisons
+
+- Read root `debug.log`: all 30 real EPS/PDF geometry fixtures pass (2.644s, exit 0).
+- Verified same-stem PNG/SVG/PDF references exist for all 30 selected filled icons.
+- Expanded the existing filled-icon PNG visual comparison from two fixtures to thirty. Each comparison decodes both images, checks identical dimensions, and requires foreground IoU ≥ 0.70.
+- The new PNG checks are **pending local validation**; no visual pass is claimed yet. Existing PDF coverage remains structural/page-geometry only.
+- Focused command: `go test ./render -run '^(TestRenderEPSRepositoryCorpus(FilledIconPNGReferences|PDFPageGeometry))$' -count=1 -v -timeout=120s`.
