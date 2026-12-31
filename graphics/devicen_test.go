@@ -2119,6 +2119,21 @@ func TestDrawImageDataPartialDeviceNTextOperationSnapshotsAreDeepCopies(t *testi
 		t.Fatalf("initial text clip has no path points: %+v", first[0].ClipPaths)
 	}
 	original := points[0].Points[0]
+	originalText := first[0].Text
+	originalEncoding := first[0].Encoding[65]
+	originalOrigin := first[0].Origin
+	originalMatrix := first[0].Matrix
+	originalColor := first[0].Color
+	originalEncodingSet := first[0].EncodingSet
+
+	// Every mutable or value-bearing field in the returned operation is
+	// detached from the state-owned snapshot.
+	first[0].Text = "mutated"
+	first[0].Encoding[65] = "mutated-encoding"
+	first[0].Origin = Point{X: 999, Y: 999}
+	first[0].Matrix = Matrix{A: 999, D: 999}
+	first[0].Color = color.RGBA{R: 1, G: 2, B: 3, A: 4}
+	first[0].EncodingSet = !originalEncodingSet
 	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 999, Y: 999}
 
 	second := state.TextOperations()
@@ -2127,5 +2142,10 @@ func TestDrawImageDataPartialDeviceNTextOperationSnapshotsAreDeepCopies(t *testi
 	}
 	if got := second[0].ClipPaths[0].Path[0].Points[0]; got != original {
 		t.Fatalf("stored text clip point changed through returned snapshot: %+v; want %+v", got, original)
+	}
+	if second[0].Text != originalText || second[0].Encoding[65] != originalEncoding ||
+		second[0].Origin != originalOrigin || second[0].Matrix != originalMatrix ||
+		second[0].Color != originalColor || second[0].EncodingSet != originalEncodingSet {
+		t.Fatalf("stored text operation metadata changed through returned snapshot: %+v", second[0])
 	}
 }
