@@ -1,10 +1,16 @@
-## 2026-12-31 — Increment 5766: compare filled-icon PNGs against real references
+## 2026-12-31 — Increment 5767: compare EPS-to-PDF page geometry against real references
 
-- Add same-name PNG foreground-overlap checks for `eps/icons/filled/accessible.eps` / `.png` and `eps/icons/filled/aerial-lift.eps` / `.png`.
-- Render at 144 DPI, decode both PNGs, require exact dimensions, and require dark non-transparent foreground intersection-over-union (IoU) of at least 0.70 using the existing `rasterForegroundIoU` helper.
-- Confirmed reference PNG IHDR dimensions: accessible 302 × 302 pixels (EPS BoundingBox 151 × 151 pt); aerial-lift 272 × 288 pixels (EPS BoundingBox 136 × 144 pt). Same-name SVG and PDF references also exist for these icon stems, but this increment compares PNG only.
-- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`. The current root `debug.log` is stale and does not include this change or Increment 5765.
-- The IoU threshold is a coarse geometry/coverage comparison that tolerates antialiasing; it is not exact pixel or color-fidelity equivalence.
+- Added `TestRenderEPSRepositoryCorpusPDFPageGeometry` for the real `accessible.eps/pdf` and `aerial-lift.eps/pdf` pairs.
+- The initial local run failed because both same-name reference PDFs use a 595 × 842 pt A4 MediaBox, while the EPS artwork bounds are 151 × 151 pt and 136 × 144 pt. The initial test incorrectly equated the full reference page size with the EPS artwork bounds.
+- Corrected the test: validate the reference PDF signature and positive MediaBox dimensions, then compare the newly rendered PDF MediaBox with EPS page bounds at 0.01 pt tolerance. The generated PDF also must have a PDF signature and page content reference.
+- **Validation pending after correction:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
+- This checks page geometry/basic structure only; it does not claim full PDF visual equivalence.
+
+## 2026-12-31 — Increment 5766 verified: compare filled-icon PNGs against real references
+
+- The root `debug.log` fast-forwarded to `28cad603` and ran the combined SVG/PNG corpus command. Both PNG fixtures (`accessible`, `aerial-lift`) passed exact-dimension and foreground IoU >= 0.70 checks; all five SVG geometry fixtures passed.
+- Final package result: `ok github.com/jilieryuyi/go-PostScript/render 2.398s` (exit 0).
+- The IoU threshold is a coarse geometry/coverage comparison, not exact pixel or color-fidelity equivalence.
 
 ## 2026-12-31 — Increment 5765: expand EPS/SVG geometry corpus with aerial-lift
 
