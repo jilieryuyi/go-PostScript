@@ -6,24 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   eec566083..bc0a92124  main       -> origin/main
-Updating eec566083..bc0a92124
+   b679c7d95..e7018627c  main       -> origin/main
+Updating b679c7d95..e7018627c
 Fast-forward
  DEVELOPMENT_LOG.md       | 12 ++++++++++++
  DEVELOPMENT_PLAN.md      | 10 ++++++++++
  DEVELOPMENT_STATUS.md    |  8 ++++++++
- graphics/devicen_test.go | 48 ++++++++++++++++++++++++++++++++++++++++++++++++
- graphics/state.go        |  6 ++++--
- 5 files changed, 82 insertions(+), 2 deletions(-)
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically|TestSetDeviceNColorSpacePreservesNoneTintPositions|TestSetDeviceNColorSpaceAllNoneSuppressesPaintAndTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.060s
+ graphics/devicen.go      | 11 ++++++++---
+ graphics/devicen_test.go | 39 +++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 77 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	1.681s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.062s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.048s
 
 ===== exit 0 =====
