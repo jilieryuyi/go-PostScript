@@ -1,3 +1,12 @@
+## Increment 5807 — verify complete filled-icon PNG and SVG conversion corpus
+
+- [x] Read the latest root `debug.log` and confirm the exact focused command ran: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=300s`.
+- [x] Verify all 1,379 same-name EPS/PNG pairs completed the actual PNG conversion/reference comparison; no failing subtests.
+- [x] Verify all 1,379 same-name EPS/SVG pairs completed SVG generation and geometry validation; no failing subtests.
+- [x] Verify `time-duration-60` passed in both groups. The full run ended `PASS`, `render 68.873s`, exit code 0.
+- **Status: COMPLETE / VERIFIED LOCALLY.** This closes the filled-icon real-corpus PNG and SVG validation gap for all 1,379 paired fixtures.
+- **Next:** rerun the direct SVG page viewport/transform regression group on the current revision; then select the next real EPS corpus area with useful same-name references rather than repeating the already completed filled-icon set.
+
 ## Increment 5806 — close the targeted filled-icon PNG regression
 
 - [x] Read the latest root `debug.log` and confirm the exact command executed: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s`.
