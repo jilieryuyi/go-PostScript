@@ -6,20 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   e35561ffb..18de89752  main       -> origin/main
-Updating e35561ffb..18de89752
+   02d8f0303..212c4abd8  main       -> origin/main
+Updating 02d8f0303..212c4abd8
 Fast-forward
- DEVELOPMENT_INCREMENT_5720.md | 21 +++++++++++++++++++
- DEVELOPMENT_INCREMENT_5721.md | 30 ++++++++++++++++++++++++++
- graphics/devicen_test.go      | 49 +++++++++++++++++++++++++++++++++++++++++++
- graphics/state.go             |  5 +++++
- 4 files changed, 105 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5720.md
- create mode 100644 DEVELOPMENT_INCREMENT_5721.md
+ DEVELOPMENT_INCREMENT_5722.md | 21 ++++++++++
+ graphics/state_test.go        | 96 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 117 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5722.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawImageDataPartialDeviceNSnapshotsInputSlicesBeforeTintTransform|TestDrawImageDataPartialDeviceNSnapshotsDescriptorBeforeTintTransform|TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.496s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.098s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDeviceNImageDecodeQuantizationAcrossFractionalIntervals$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.071s
 
 ===== exit 0 =====
