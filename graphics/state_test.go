@@ -9636,3 +9636,56 @@ func TestDeviceNImageDecodeQuantizationAcrossFractionalIntervals(t *testing.T) {
 		})
 	}
 }
+
+func TestRLineToUsesCurrentPointAndLinearTransform(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetCTM(Matrix{A: 2, B: 0, C: 0, D: 3, TX: 10, TY: 20}); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 2); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RLineTo(4, 5); err != nil {
+		t.Fatal(err)
+	}
+	path := state.Path()
+	if len(path) != 1 || len(path[0].Points) != 2 || len(path[0].Segments) != 1 {
+		t.Fatalf("relative line path = %+v; want one subpath with two points and one segment", path)
+	}
+	if got, want := path[0].Points[1], (Point{X: 20, Y: 41}); got != want {
+		t.Fatalf("relative line endpoint = %+v; want %+v", got, want)
+	}
+	if got, want := path[0].Segments[0].End, (Point{X: 20, Y: 41}); got != want {
+		t.Fatalf("relative line segment endpoint = %+v; want %+v", got, want)
+	}
+}
+
+func TestRLineToRejectsMissingCurrentPointAndInvalidNumbers(t *testing.T) {
+	surface, err := raster.NewSurface(4, 4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RLineTo(1, 2); !errors.Is(err, ErrNoCurrentPoint) {
+		t.Fatalf("RLineTo without current point = %v; want %v", err, ErrNoCurrentPoint)
+	}
+	if err := state.MoveTo(0, 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RLineTo(math.Inf(1), 0); !errors.Is(err, ErrInvalidNumber) {
+		t.Fatalf("RLineTo with infinite displacement = %v; want %v", err, ErrInvalidNumber)
+	}
+	if got := len(state.Path()[0].Points); got != 1 {
+		t.Fatalf("failed relative line changed path point count to %d; want 1", got)
+	}
+}

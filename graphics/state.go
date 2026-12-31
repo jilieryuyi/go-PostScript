@@ -664,6 +664,33 @@ func (s *State) LineTo(x,y float64) error {
 	s.path[s.current].Points=append(s.path[s.current].Points,p); s.path[s.current].Segments=append(s.path[s.current].Segments,PathSegment{Command:PathSegmentLine,End:p}); return nil
 }
 
+// RLineTo appends a line using a displacement relative to the current point.
+// The displacement is transformed by the CTM's linear component only; the
+// translation component does not apply to relative coordinates.
+func (s *State) RLineTo(dx, dy float64) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if !finite(dx, dy) {
+		return ErrInvalidNumber
+	}
+	if s.current < 0 || s.current >= len(s.path) || len(s.path[s.current].Points) == 0 {
+		return ErrNoCurrentPoint
+	}
+
+	last := s.path[s.current].Points[len(s.path[s.current].Points)-1]
+	deltaX := s.ctm.A*dx + s.ctm.C*dy
+	deltaY := s.ctm.B*dx + s.ctm.D*dy
+	end := Point{X: last.X + deltaX, Y: last.Y + deltaY}
+	if !finite(deltaX, deltaY, end.X, end.Y) {
+		return ErrInvalidNumber
+	}
+
+	s.path[s.current].Points = append(s.path[s.current].Points, end)
+	s.path[s.current].Segments = append(s.path[s.current].Segments, PathSegment{Command: PathSegmentLine, End: end})
+	return nil
+}
+
 // CurveTo preserves the native cubic command and also adaptively flattens it
 // in device space for raster painting.
 func (s *State) CurveTo(x1, y1, x2, y2, x3, y3 float64) error {

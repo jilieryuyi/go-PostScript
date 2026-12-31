@@ -58,6 +58,7 @@ func registerGraphicsOperators(registry *OperatorRegistry) error {
 		{"reversepath", operatorReversePath},
 		{"moveto", operatorMoveTo},
 		{"lineto", operatorLineTo},
+		{"rlineto", operatorRLineTo},
 		{"curveto", operatorCurveTo},
 		{"arc", operatorArc},
 		{"arcn", operatorArcNegative},
@@ -684,6 +685,38 @@ func graphicsPointOperator(context *ExecutionContext, name string, apply func(*g
 	if err != nil { return err }
 	if err := apply(state, x, y); err != nil {
 		if errors.Is(err, graphics.ErrNoCurrentPoint) { return postScriptLanguageError(ErrNoCurrentPoint, fmt.Sprintf("vm: %s: %v", name, err)) }
+		return err
+	}
+	stack.values = stack.values[:stack.Len()-2]
+	return nil
+}
+
+func operatorRLineTo(context *ExecutionContext) error {
+	if context == nil || context.OperandStack == nil {
+		return fmt.Errorf("vm: rlineto requires an operand stack")
+	}
+	stack := context.OperandStack
+	if stack.Len() < 2 {
+		return ErrStackUnderflow
+	}
+	dxObject, _ := stack.Peek(1)
+	dyObject, _ := stack.Peek(0)
+	dx, dxOK := numeric(dxObject)
+	dy, dyOK := numeric(dyObject)
+	if !dxOK || !dyOK {
+		return postScriptLanguageError(ErrTypeCheck, "vm: rlineto requires two finite numeric operands")
+	}
+	state, err := graphicsState(context, "rlineto")
+	if err != nil {
+		return err
+	}
+	if err := state.RLineTo(dx, dy); err != nil {
+		if errors.Is(err, graphics.ErrNoCurrentPoint) {
+			return postScriptLanguageError(ErrNoCurrentPoint, "vm: rlineto: no current point")
+		}
+		if errors.Is(err, graphics.ErrInvalidNumber) {
+			return postScriptLanguageError(ErrRangeCheck, fmt.Sprintf("vm: rlineto: %v", err))
+		}
 		return err
 	}
 	stack.values = stack.values[:stack.Len()-2]
