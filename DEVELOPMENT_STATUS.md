@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5741 TintTransform fixture correction; validation pending
+
+- Latest root `debug.log` confirms the syntax repair compiled and the test reached PostScript execution, then failed because `5 array astore` uses the unsupported TintTransform `array` operator.
+- Rewrote the fixture transform using only supported `exch`, `pop`, `dup`, and arithmetic operations while preserving the intended fifth-colorant-to-RGB mapping.
+- The Increment 5740 Graphics regression passed again (`graphics 0.058s`, exit 0).
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5741 fixture syntax repair; validation pending
 
 - Root `debug.log` showed the five-colorant Render integration test did not compile: the fixture's `[]byte` raw string was missing its closing `)`.
