@@ -6,16 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a9ccd3384..9aff3cff3  main       -> origin/main
-Updating a9ccd3384..9aff3cff3
+   7b1991933..5502cf2d9  main       -> origin/main
+Updating 7b1991933..5502cf2d9
 Fast-forward
- DEVELOPMENT_INCREMENT_5698.md | 11 +++++++++
- graphics/devicen_test.go      | 55 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 66 insertions(+)
+ DEVELOPMENT_INCREMENT_5698.md | 11 ++++++++++
+ graphics/devicen_test.go      | 47 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 58 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNClipSnapshotSurvivesInitClip$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	4.542s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.061s
 
 ===== exit 0 =====
