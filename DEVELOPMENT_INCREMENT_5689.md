@@ -4,7 +4,7 @@
 
 Extended the five-colorant 12-bit multi-row graphics regression to a three-row image whose source ends one byte into the third row. The first two complete rows contain 60-bit samples padded to eight bytes each; the partial third row must remain fully transparent.
 
-The test checks both row alignment and EOF behavior in the same descriptor-defined five-channel path, including exactly two TintTransform calls for the two complete pixels.
+The multi-row test checks row alignment and partial-row EOF behavior, including exactly two TintTransform calls for the two complete pixels. A companion test ends the stream before the first complete row and verifies that no transform runs while one transparent image operation is retained.
 
 ## Validation
 
