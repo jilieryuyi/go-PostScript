@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5802 verification and Increment 5801 follow-up
+
+- Read the only root `debug.log`. The logged command fast-forwarded from `61138afe6` to `3bf848430` and ran the corpus/index/PDF-geometry group with exit code 0.
+- All sampling, EPS/PDF and EPS/SVG index tests passed; all five SVG-reference validation helper cases passed.
+- The full repository scan verified 7,823 same-directory EPS/SVG pairs across 11 directories: 7,816 valid SVG references and seven explicitly tracked incomplete legacy placeholders.
+- All 44 deterministic real EPS samples passed the strengthened generated-SVG viewport versus parsed EPS page-bounds comparison (0.01-point tolerance), as well as the existing PNG pixel, JPEG, raster visibility, and PDF geometry checks. The render test ended PASS (14.221s).
+- Increment 5802 is **COMPLETE / VERIFIED LOCALLY**.
+- The logged regex did not include `TestSVGPageViewport`; Increment 5801's direct fractional and invalid-geometry unit tests remain pending and are not inferred to pass.
+- **Next focused command:** `go test ./render -run '^TestSVGPageViewport' -count=1`.
+
 ## 2026-12-31 — Increment 5800 verification and Increment 5801 kickoff
 
 - Read the latest root `debug.log`. The focused test command exited 0. Sampling/index helpers and all five SVG validation helper subtests passed.
