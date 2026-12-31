@@ -6,16 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   26cf1ba3f..8a199d8b4  main       -> origin/main
-Updating 26cf1ba3f..8a199d8b4
+   da9740701..02063dffe  main       -> origin/main
+Updating da9740701..02063dffe
 Fast-forward
- DEVELOPMENT_INCREMENT_5785.md    | 10 ++++++++++
- DEVELOPMENT_LOG.md               |  8 ++++++++
- DEVELOPMENT_PLAN.md              |  8 ++++++++
- DEVELOPMENT_STATUS.md            |  8 ++++++++
- render/eps_pdf_reference_test.go |  1 +
- 5 files changed, 35 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5785.md
+ DEVELOPMENT_INCREMENT_5786.md | 11 ++++++++
+ DEVELOPMENT_LOG.md            |  9 +++++++
+ DEVELOPMENT_PLAN.md           |  9 +++++++
+ DEVELOPMENT_STATUS.md         |  9 +++++++
+ graphics/state.go             | 28 +++++++++++++++++++
+ graphics/state_test.go        | 27 +++++++++++++++++++
+ vm/graphics_operator.go       |  5 ++++
+ vm/graphics_operator_test.go  | 62 ++++++++++++++++++++++++++++++++++++++++++-
+ 8 files changed, 159 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5786.md
 
 ===== exit 0 =====
 
@@ -56,11 +59,9 @@ Fast-forward
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/zzz.eps
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__3x3matrgraph_neu.eps
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Graphs.eps
-    eps_pdf_reference_test.go:226: render EPS source to PDF: render: execute PostScript: vm: runtime error at 54:60 (bytes 1772:1779): vm: undefined name: rmoveto
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Ukulele_AkkordeD.eps
-    eps_pdf_reference_test.go:226: render EPS source to PDF: render: execute PostScript: vm: runtime error at 161:47 (bytes 3622:3629): vm: undefined name: rmoveto
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__hmmVorlage.eps
-    eps_pdf_reference_test.go:226: render EPS source to PDF: render: execute PostScript: vm: runtime error at 91:62 (bytes 2316:2323): vm: undefined name: rmoveto
+    eps_pdf_reference_test.go:226: render EPS source to PDF: render: execute PostScript: vm: runtime error at 80:58 (bytes 1936:1944): vm: undefined name: rcurveto
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/atom-2.eps
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/flask-2.eps
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/pill-off.eps
@@ -93,7 +94,7 @@ Fast-forward
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/droplet-bolt.eps
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/moon-waning-gibbous.eps
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/windsock.eps
---- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry (1.08s)
+--- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry (1.61s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/accessible.eps (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/cross.eps (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/oval.eps (0.01s)
@@ -103,27 +104,27 @@ Fast-forward
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/mood-look-left.eps (0.02s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/zzz.eps (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__3x3matrgraph_neu.eps (0.01s)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Graphs.eps (0.00s)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Ukulele_AkkordeD.eps (0.18s)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__hmmVorlage.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/atom-2.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/flask-2.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/pill-off.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/test-pipe.eps (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Graphs.eps (0.23s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Ukulele_AkkordeD.eps (0.22s)
+    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__hmmVorlage.eps (0.04s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/atom-2.eps (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/flask-2.eps (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/pill-off.eps (0.06s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/test-pipe.eps (0.05s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-ammeter.eps (0.03s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-ground-chassis.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-relay.eps (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-relay.eps (0.02s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-wire-crossing.eps (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/cash-banknote-bolt.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/chart-donut-3.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/currency-iranian-rial.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/report.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-bolt.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-minus.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/coffee-off.eps (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/chart-donut-3.eps (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/currency-iranian-rial.eps (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/report.eps (0.05s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-bolt.eps (0.04s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-minus.eps (0.04s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/coffee-off.eps (0.05s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/tools-kitchen.eps (0.02s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/current-location-off.eps (0.04s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/location-plus.eps (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/location-plus.eps (0.02s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/map-pin-up.eps (0.04s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/world.eps (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/bug-off.eps (0.03s)
@@ -136,10 +137,10 @@ Fast-forward
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/train.eps (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/cloud-bitcoin.eps (0.03s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/droplet-bolt.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/moon-waning-gibbous.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/windsock.eps (0.00s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/moon-waning-gibbous.eps (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/windsock.eps (0.01s)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	3.373s
+FAIL	github.com/jilieryuyi/go-PostScript/render	3.910s
 FAIL
 
 ===== exit 1 =====
