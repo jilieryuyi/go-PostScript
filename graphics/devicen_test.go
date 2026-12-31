@@ -1212,7 +1212,7 @@ func TestDrawImageDataPartialDeviceNInterpolatesConvertedAlternatePixels(t *test
 	// Stretch two DeviceN source pixels over four device pixels. Interpolation
 	// must operate on the already converted alternate-space RGB pixels.
 	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
-		2, 1, 8, Matrix{A: 2, D: 1},
+		2, 1, 8, Matrix{A: 0.5, D: 1},
 		[]byte{0xff, 0x00, 0x00, 0xff}, 2, nil, true, descriptor,
 	); err != nil {
 		t.Fatalf("draw interpolated DeviceN image: %v", err)
