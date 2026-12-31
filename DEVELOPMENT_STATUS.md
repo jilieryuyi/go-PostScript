@@ -7,6 +7,14 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5762 verified: DeviceN multi-pixel 12-bit row padding
+
+- The latest root `debug.log` fast-forwarded from `27c6995c5` to `027c987b1` and ran `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`; result: `ok github.com/jilieryuyi/go-PostScript/render 0.203s` (exit 0).
+- This verifies the corrected 3×2 EPS fixture across PNG, JPEG, SVG, and PDF: PNG pixels match the alternating red/green rows (allowing vertical reversal); JPEG decodes at the expected dimensions; SVG's embedded PNG matches those pixels; and the PDF DeviceRGB image stream matches the exact two RGB rows (allowing vertical reversal).
+- The prior failure log was from checkout `a911bc05d`, before the ImageMatrix fixture correction. The successful run includes commit `027c987b1`, which contains the corrected `[1 0 0 -1 0 2]` matrix.
+- No renderer production code or packed sample data changed; this increment fixes the test fixture geometry only.
+- **Status: VERIFIED BY LOCAL TEST.**
+
 ## 2026-12-31 — Increment 5752: skip painting incomplete partial-image rows — VALIDATION PENDING
 
 - Fixed a correctness issue: partial image decoding retained only complete rows, but the paint loop still painted the full image rectangle and could erase destination pixels with transparent padding.
