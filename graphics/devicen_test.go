@@ -1135,3 +1135,56 @@ func TestDrawImageDataPartialDeviceNDecodeMapsAndClampsTintValues(t *testing.T) 
 		t.Fatalf("decoded DeviceN image snapshot contains an unexpected transparent pixel: %v", operations[0].Pixels.Pix)
 	}
 }
+
+
+func TestDrawImageDataPartialDeviceNReusedTransformOutputDoesNotAliasPixels(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// A procedure may reuse its output buffer for every invocation. Image
+	// pixels must be quantized immediately rather than retaining that slice.
+	output := make([]float64, 3)
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			output[0] = tints[0]
+			output[1] = tints[1]
+			output[2] = 0
+			return output, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), []byte{0xff, 0x00, 0x00, 0xff}, 2, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image with reused TintTransform output: %v", err)
+	}
+	if transformCalls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", transformCalls)
+	}
+
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	for x, expected := range want {
+		if got := operations[0].Pixels.RGBAAt(x, 0); got != expected {
+			t.Fatalf("snapshot pixel %d = %+v; want %+v after output buffer reuse", x, got, expected)
+		}
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Fatalf("surface pixel %d = %+v; want %+v after output buffer reuse", x, got, expected)
+		}
+	}
+}
