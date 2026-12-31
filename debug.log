@@ -6,31 +6,39 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8b8c8827a..6963b2ac0  main       -> origin/main
-Updating 8b8c8827a..6963b2ac0
+   bc4da5d6b..28cad6039  main       -> origin/main
+Updating bc4da5d6b..28cad6039
 Fast-forward
- DEVELOPMENT_INCREMENT_5763.md | 30 ++++++++++++++++++++++++++++++
- DEVELOPMENT_INCREMENT_5764.md | 21 +++++++++++++++++++++
- DEVELOPMENT_PLAN.md           |  8 ++++++++
- render/render_test.go         | 17 +++++++++++++++++
- 4 files changed, 76 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5763.md
- create mode 100644 DEVELOPMENT_INCREMENT_5764.md
+ DEVELOPMENT_INCREMENT_5765.md | 21 +++++++++++++++
+ DEVELOPMENT_INCREMENT_5766.md | 25 ++++++++++++++++++
+ DEVELOPMENT_PLAN.md           | 16 ++++++++++++
+ render/render_test.go         | 59 +++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 121 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5765.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5766.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusAdCircleSVGGeometry$' -count=1 -v -timeout=120s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSRepositoryCorpusAdCircleSVGGeometry|TestRenderEPSRepositoryCorpusFilledIconPNGReferences)$' -count=1 -v -timeout=120s =====
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/accessible
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aerial-lift
+--- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences (0.05s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/accessible (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aerial-lift (0.02s)
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad
 === RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments
+=== RUN   TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift
 --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry (0.03s)
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad-circle (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments-horizontal (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/ad (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.405s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.398s
 
 ===== exit 0 =====
