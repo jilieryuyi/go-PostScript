@@ -35764,3 +35764,16 @@ Integrate `document.ProgramStream` with an execution entry point that preserves 
 ## Next gate
 
 Add an execution driver that interleaves `ProgramStream.NextProgram` and VM execution while preserving the same interpreter/context, then make filter objects consume the currentfile stream incrementally. Prioritize ASCII85Decode → FlateDecode and file-backed image DataSource on the real `brand-parsinta.eps` fixture. Keep strict hex-string lexer validation and defer procedure parsing if currentfile occurs inside procedure bodies.
+
+
+## Increment 5826 — repair currentfile adapter build failure (2027-01-01)
+
+- Reviewed the latest root `debug.log` at commit `0515076`. Increment 5825's local run failed before tests: `document/stream.go` imported package `object` twice (duplicate declaration; second import unused).
+- Fixed the import block in `document/stream.go`; no runtime behavior changed.
+- The log does not contain VM test results because the Document compile failure stopped the combined verification sequence. Increment 5825's VM and shared-cursor tests remain unverified.
+- **Validation pending:** rerun the focused Document stream tests, then the VM currentfile and Document shared-cursor tests.
+- **Status: BUILD ERROR IDENTIFIED AND PATCHED / LOCAL REVALIDATION PENDING.**
+
+## Next implementation gate
+
+Once the focused tests pass, add a VM execution driver that preserves one Interpreter and ExecutionContext while consuming ProgramStream one top-level program at a time. Then add incremental ASCII85Decode/FlateDecode and file-backed image DataSource handling. The real `brand-parsinta.eps` sample remains the end-to-end acceptance case; do not loosen hexadecimal-string validation or add a fixture-specific exception.
