@@ -1,32 +1,33 @@
 
 ===== git checkout . =====
-Updated 1 path from the index
+error: unable to unlink old 'eps/ps-samples/00dingens__Postscript__Postscript-master__Kantorschwamm.svg': Invalid argument
+Updated 0 paths from the index
 
-===== exit 0 =====
+===== exit 255 =====
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   3344ae1c8..ac83e8edc  main       -> origin/main
-Updating 3344ae1c8..ac83e8edc
+   d1f576d54..45efa4dda  main       -> origin/main
+Updating d1f576d54..45efa4dda
 Fast-forward
- DEVELOPMENT_INCREMENT_5741.md                      | 24 ++++++
- DEVELOPMENT_PLAN.md                                |  9 +++
- DEVELOPMENT_STATUS.md                              |  9 +++
- render/devicen_12bit_odd_component_row_eof_test.go | 91 ++++++++++++++++++++++
- 4 files changed, 133 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5741.md
+ DEVELOPMENT_INCREMENT_5741.md                      | 6 ++++++
+ DEVELOPMENT_PLAN.md                                | 5 +++++
+ DEVELOPMENT_STATUS.md                              | 7 +++++++
+ render/devicen_12bit_odd_component_row_eof_test.go | 2 +-
+ 4 files changed, 19 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	1.794s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.058s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/render
-render\devicen_12bit_odd_component_row_eof_test.go:131:3: missing ',' before newline in argument list
-FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends (0.00s)
+    devicen_12bit_odd_component_row_eof_test.go:134: RenderPNG complete five-colorant 12-bit DeviceN: render: execute PostScript: vm: runtime error at 4:45 (bytes 152:165): vm: operator setcolorspace: TintTransform operator "array" is not permitted
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	2.703s
 FAIL
 
 ===== exit 1 =====
