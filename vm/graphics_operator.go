@@ -1808,7 +1808,7 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 // files are drained to their own EOF after the payload so ASCII85 terminators
 // are consumed; ordinary currentfile streams are never drained past the image.
 func readImageFileSource(context *ExecutionContext, sourceObject psobject.Object, required int) ([]byte, error) {
-	if context == nil || required <= 0 || required > raster.DefaultMaxPixels {
+	if context == nil || required <= 0 || int64(required) > raster.DefaultMaxPixels {
 		return nil, postScriptLanguageError(ErrLimitCheck, "image file data source exceeds the raster byte limit")
 	}
 	source, err := fileOperand(sourceObject, "image")
