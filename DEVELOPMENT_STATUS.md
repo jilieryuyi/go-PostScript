@@ -39881,3 +39881,13 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Source inspection confirms `time-duration-60.eps` exercises the Cairo `/re` helper and `rectclip`; both `rlineto` and `rectclip` are registered in the current VM. No execution result can be inferred from static inspection.
 - **Status: SVG TRANSFORM VERIFIED / TARGETED REAL-EPS PNG REGRESSION STILL PENDING.**
 - **Next:** run the single `time-duration-60` PNG corpus subtest; only then proceed to the full 1,379-pair corpus.
+
+
+## 2026-12-31 — Increment 5805: handle the already allowlisted empty SVG reference in filled-icon render validation
+
+- Read the latest root `debug.log`: the five-sample `TestRenderEPSRepositoryCorpusAdCircleSVGGeometry` check passed. The complete 1,379-pair filled-icon SVG geometry test then ran and failed only for `square-rounded-chevrons-left.svg`, which is a zero-byte file; the other 1,378 same-name references passed.
+- Cross-checked `render/eps_pdf_reference_test.go`: this exact zero-byte path is already one of the seven explicitly tracked incomplete legacy SVG references in the repository-wide corpus integrity test. It is not a newly discovered renderer defect or an untracked corrupt fixture.
+- Updated the filled-icon render helper to recognize only this exact path when its content is still zero bytes. For that one known placeholder, reference-SVG geometry checks are reported as unavailable, while the EPS source is still parsed and rendered and the generated SVG must still satisfy the strict EPS page-size and non-empty path assertions. Any other invalid reference, or any changed non-empty content at this path that is invalid, continues to fail.
+- No production renderer code, source EPS, reference SVG, or comparison thresholds were changed.
+- **Validation pending:** rerun `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences$' -count=1 -timeout=300s` to verify all 1,379 EPS conversions and the narrowly scoped placeholder handling.
+- **Status:** 1,378 reference SVGs passed in the preceding full run; the remaining EPS conversion for the zero-byte reference was not validated because the test stopped at reference parsing. The new generated-SVG validation for that sample is pending local execution.

@@ -23222,3 +23222,20 @@ go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^t
 ```
 
 Do not start the expensive full-corpus run until this focused regression produces a result.
+
+
+## 2026-12-31 — Increment 5805: account for one pre-existing zero-byte SVG placeholder without skipping EPS rendering
+
+The latest root `debug.log` shows the five-case SVG smoke test passing, followed by the complete 1,379-pair filled-icon SVG geometry test failing on exactly one reference: `eps/icons/filled/square-rounded-chevrons-left.svg`. GitHub reports that file as a zero-byte blob. The other 1,378 SVG reference checks passed.
+
+The failure is consistent with the repository-wide SVG corpus validator's existing seven-entry allowlist, which already pins this exact path as a zero-byte legacy placeholder. The filled-icon render test previously did not apply that allowlist and therefore rejected the known placeholder before rendering its EPS source.
+
+Adjusted only the test helper: it recognizes this one exact path only while its content remains empty, logs that reference geometry is unavailable, and still renders the corresponding EPS and validates the generated SVG's viewBox against the EPS page bounds and its non-empty painted paths. No other reference errors are exempted; no production code or reference fixture is changed.
+
+**Validation pending:**
+
+```sh
+go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences$' -count=1 -timeout=300s
+```
+
+The preceding full run established 1,378 passing reference checks; it did not validate the generated SVG for the one sample because the helper failed before rendering it. No full-corpus pass is claimed until the new command completes.
