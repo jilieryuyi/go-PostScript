@@ -106,6 +106,36 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			sourcePath: "../eps/icons/filled/alert-square-rounded.eps",
 			referencePath: "../eps/icons/filled/alert-square-rounded.pdf",
 		},
+		{
+			name: "alert-square",
+			sourcePath: "../eps/icons/filled/alert-square.eps",
+			referencePath: "../eps/icons/filled/alert-square.pdf",
+		},
+		{
+			name: "alert-triangle",
+			sourcePath: "../eps/icons/filled/alert-triangle.eps",
+			referencePath: "../eps/icons/filled/alert-triangle.pdf",
+		},
+		{
+			name: "align-box-bottom-center",
+			sourcePath: "../eps/icons/filled/align-box-bottom-center.eps",
+			referencePath: "../eps/icons/filled/align-box-bottom-center.pdf",
+		},
+		{
+			name: "align-box-bottom-left",
+			sourcePath: "../eps/icons/filled/align-box-bottom-left.eps",
+			referencePath: "../eps/icons/filled/align-box-bottom-left.pdf",
+		},
+		{
+			name: "align-box-bottom-right",
+			sourcePath: "../eps/icons/filled/align-box-bottom-right.eps",
+			referencePath: "../eps/icons/filled/align-box-bottom-right.pdf",
+		},
+		{
+			name: "analyze",
+			sourcePath: "../eps/icons/filled/analyze.eps",
+			referencePath: "../eps/icons/filled/analyze.pdf",
+		},
 	}
 
 	for _, fixture := range fixtures {
