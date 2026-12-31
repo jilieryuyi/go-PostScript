@@ -257,6 +257,22 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 				t.Fatalf("encoded PNG bounds = %v; raster surface bounds = %v", encodedImage.Bounds(), surface.Bounds())
 			}
 
+			// PNG is lossless: compare every decoded output pixel with the
+			// in-memory raster surface, not just the encoded dimensions. PNG
+			// coordinates start at zero even when the source image bounds do not.
+			for y := surface.Bounds().Min.Y; y < surface.Bounds().Max.Y; y++ {
+				for x := surface.Bounds().Min.X; x < surface.Bounds().Max.X; x++ {
+					wantR, wantG, wantB, wantA := surface.RGBA().At(x, y).RGBA()
+					pngX := encodedImage.Bounds().Min.X + x - surface.Bounds().Min.X
+					pngY := encodedImage.Bounds().Min.Y + y - surface.Bounds().Min.Y
+					gotR, gotG, gotB, gotA := encodedImage.At(pngX, pngY).RGBA()
+					if gotR != wantR || gotG != wantG || gotB != wantB || gotA != wantA {
+						t.Fatalf("PNG pixel at source (%d,%d) = (%d,%d,%d,%d); raster surface = (%d,%d,%d,%d)",
+							x, y, gotR, gotG, gotB, gotA, wantR, wantG, wantB, wantA)
+					}
+				}
+			}
+
 			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
 			if err != nil {
 				t.Fatalf("read same-name PDF MediaBox: %v", err)
