@@ -1,15 +1,22 @@
 
 ===== git checkout . =====
-Updated 0 paths from the index
+Updated 1 path from the index
 
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   ddcad1d9f..28470ca5c  main       -> origin/main
+Updating ddcad1d9f..28470ca5c
+Fast-forward
+ DEVELOPMENT_INCREMENT_5708.md | 21 ++++++++++++
+ graphics/devicen_test.go      | 76 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 97 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5708.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.039s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.160s
 
 ===== exit 0 =====
