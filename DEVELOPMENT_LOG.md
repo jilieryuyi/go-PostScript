@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5676: fractional Decode quantization parity
+
+The latest supplied root `debug.log` only reran Increment 5665's reversed/equal Decode test (`graphics 2.922s`, exit 0); it did not execute the packed-depth quantization matrix.
+
+Added `TestImageDecodeFractionalIntervalsQuantizeConsistently`: all samples at 1-, 2-, 4-, 8-, and 12-bit depths are checked through Gray and DeviceN for fractional Decode intervals 0.1→0.9 and 0.9→0.1. Expected 8-bit output is computed using integer rational arithmetic, avoiding a floating-point oracle.
+
+**Validation pending:** `go test ./graphics -run '^TestImageDecodeFractionalIntervalsQuantizeConsistently$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
 
 The supplied root `debug.log` was inspected: it ran the older Increment 5665 reversed/equal Decode test successfully (`graphics 2.922s`, exit 0), but did not execute the quantization regression.
