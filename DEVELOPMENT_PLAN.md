@@ -1,4 +1,4 @@
-## 2026-12-31 — Increment 5768: expand PDF geometry corpus to five filled icons
+## 2026-12-31 — Increment 5768: expand PDF geometry corpus to six filled icons
 
 - Expanded `TestRenderEPSRepositoryCorpusPDFPageGeometry` from two to six same-name EPS/PDF pairs: `accessible`, `aerial-lift`, `ad-circle`, `adjustments-horizontal`, `ad`, and `adjustments`.
 - Reuses the corrected comparison: same-name reference PDFs must have a valid signature and positive MediaBox; generated PDFs must have valid signature, a page content reference, and MediaBox dimensions matching EPS page bounds within 0.01 pt.
@@ -10,12 +10,6 @@
 - The original failure was a test assumption error: the reference PDFs use A4 pages, so their full-page MediaBoxes are not EPS artwork bounds. The corrected test validates reference page dimensions independently and compares generated PDF MediaBoxes against EPS page bounds.
 - Coverage is page geometry/basic PDF structure, not full visual equivalence.
 
-
-- Added `TestRenderEPSRepositoryCorpusPDFPageGeometry` for the real `accessible.eps/pdf` and `aerial-lift.eps/pdf` pairs.
-- The initial local run failed because both same-name reference PDFs use a 595 × 842 pt A4 MediaBox, while the EPS artwork bounds are 151 × 151 pt and 136 × 144 pt. The initial test incorrectly equated the full reference page size with the EPS artwork bounds.
-- Corrected the test: validate the reference PDF signature and positive MediaBox dimensions, then compare the newly rendered PDF MediaBox with EPS page bounds at 0.01 pt tolerance. The generated PDF also must have a PDF signature and page content reference.
-- **Validation pending after correction:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
-- This checks page geometry/basic structure only; it does not claim full PDF visual equivalence.
 
 ## 2026-12-31 — Increment 5766 verified: compare filled-icon PNGs against real references
 
