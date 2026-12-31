@@ -1420,6 +1420,17 @@ showpage
 		t.Fatalf("selected PDF pages = %d; want 2", info.Pages)
 	}
 	pdf := output.Bytes()
+	var readerOutput bytes.Buffer
+	readerInfo, err := RenderPDFPageSelectionReader(bytes.NewReader(source), &readerOutput, Options{}, "3,1")
+	if err != nil {
+		t.Fatalf("RenderPDFPageSelectionReader(3,1): %v", err)
+	}
+	if readerInfo.Pages != info.Pages {
+		t.Fatalf("Reader-selected PDF pages = %d; byte-slice selected pages = %d", readerInfo.Pages, info.Pages)
+	}
+	if !bytes.Equal(readerOutput.Bytes(), pdf) {
+		t.Fatal("Reader-based PDF page selection differs from byte-slice output")
+	}
 	if count := bytes.Count(pdf, []byte("/Subtype /Image")); count != 2 {
 		t.Fatalf("selected PDF Image XObjects = %d; want one shared RGB image and one shared soft mask", count)
 	}
