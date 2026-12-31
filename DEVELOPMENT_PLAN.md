@@ -7,6 +7,17 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5751: partial 12-bit DeviceN row-boundary coverage
+
+- Add a two-row, one-pixel, two-colorant 12-bit partial ImageType 1 regression. Each row occupies three independently byte-aligned bytes; provide one complete row plus one trailing byte.
+- Verify only the complete row invokes TintTransform and paints, the truncated second row leaves the destination unchanged, and the recorded image operation retains the declared dimensions.
+- **Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5750 verified: partial DeviceN rejects excess bytes atomically
+
+- Root `debug.log` fast-forwarded to `acbbefdd`; the focused partial DeviceN regression command passed: `ok github.com/jilieryuyi/go-PostScript/graphics 3.368s` (exit 0).
+- This verifies excess partial-source bytes are rejected before TintTransform, destination mutation, or ImageOperation recording. The existing 12-bit complete-row and malformed-Decode regressions passed in the same run.
+
 ## 2026-12-31 — Increment 5749: reject excess bytes in complete DeviceN image buffers
 
 - Fix the complete packed-image validation in `drawImageChannelsWithPartialData`: complete ImageBits calls now require the input length to equal the computed row-stride total, rejecting both truncated and excess buffers. Partial ImageType 1 calls retain their complete-row truncation behavior.
