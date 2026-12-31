@@ -2082,3 +2082,50 @@ func TestDrawImageDataPartialDeviceNResetPreservesTextVectorImageSequence(t *tes
 			afterReset, beforeReset)
 	}
 }
+
+// Increment 5712 verifies TextOperations returns independent clipping geometry.
+func TestDrawImageDataPartialDeviceNTextOperationSnapshotsAreDeepCopies(t *testing.T) {
+	surface, err := raster.NewSurface(32, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.RectClip(0, 0, 16, 16); err != nil {
+		t.Fatalf("set text clip: %v", err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatalf("record clipped text: %v", err)
+	}
+
+	first := state.TextOperations()
+	if len(first) != 1 || len(first[0].ClipPaths) != 1 {
+		t.Fatalf("initial text snapshot = %+v; want one operation with one clip", first)
+	}
+	points := first[0].ClipPaths[0].Path
+	if len(points) == 0 || len(points[0].Points) == 0 {
+		t.Fatalf("initial text clip has no path points: %+v", first[0].ClipPaths)
+	}
+	original := points[0].Points[0]
+	first[0].ClipPaths[0].Path[0].Points[0] = Point{X: 999, Y: 999}
+
+	second := state.TextOperations()
+	if len(second) != 1 || len(second[0].ClipPaths) != 1 {
+		t.Fatalf("text snapshot after caller mutation = %+v; want one clipped operation", second)
+	}
+	if got := second[0].ClipPaths[0].Path[0].Points[0]; got != original {
+		t.Fatalf("stored text clip point changed through returned snapshot: %+v; want %+v", got, original)
+	}
+}
