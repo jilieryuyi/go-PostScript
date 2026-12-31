@@ -6,19 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a60594d61..7299786d3  main       -> origin/main
-Updating a60594d61..7299786d3
+   5adb38c4c..afecfa52f  main       -> origin/main
+Updating 5adb38c4c..afecfa52f
 Fast-forward
- DEVELOPMENT_INCREMENT_5819.md | 39 +++++++++++++++++++++++++++++++++++++++
- DEVELOPMENT_LOG.md            | 11 +++++++++++
- DEVELOPMENT_PLAN.md           | 13 +++++++++++++
- graphics/state.go             | 21 +++++++++++++--------
- 4 files changed, 76 insertions(+), 8 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5819.md
+ DEVELOPMENT_INCREMENT_5819.md | 13 +++++++++++++
+ DEVELOPMENT_LOG.md            |  3 +++
+ DEVELOPMENT_PLAN.md           |  4 ++--
+ 3 files changed, 18 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestRasterAffineStrokeMatchesInverseMappedCoverage|TestAffineSubpixelStrokePreservesSquareCapLength|TestRasterAffineStrokeJoinsRespectDeviceSpaceClip|TestClipContainsPathsBoundsPreserveExactWindingResults)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	2.997s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.056s
 
 ===== exit 0 =====
