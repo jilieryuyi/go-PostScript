@@ -82,3 +82,37 @@ func TestFilterOperatorRequiresReadableFileAndLiteralName(t *testing.T) {
 	_ = ctx.OperandStack.Push(object.Object{Kind: object.NameKind, Value: "ASCII85Decode"})
 	if err := operatorFilter(ctx); !errors.Is(err, ErrTypeCheck) { t.Fatalf("filter name error = %v", err) }
 }
+
+
+func TestFilterOperatorFlateDecodeDefersCurrentFileRead(t *testing.T) {
+	plain := []byte("image bytes after cairo_image")
+	var compressed bytes.Buffer
+	zw := zlib.NewWriter(&compressed)
+	if _, err := zw.Write(plain); err != nil { t.Fatal(err) }
+	if err := zw.Close(); err != nil { t.Fatal(err) }
+	encoded := make([]byte, ascii85.MaxEncodedLen(compressed.Len()))
+	n := ascii85.Encode(encoded, compressed.Bytes())
+	prefix := []byte("cairo_image\\n")
+	input := append(append(append([]byte(nil), prefix...), encoded[:n]...), []byte("~>/after")...)
+	source := bytes.NewBuffer(input)
+	current, err := object.NewFile(source, nil, nil, object.FileReadOnly)
+	if err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(8, 4, 64)
+	if err != nil { t.Fatal(err) }
+	_ = ctx.OperandStack.Push(object.Object{Kind: object.FileKind, Value: current})
+	_ = ctx.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "ASCII85Decode"})
+	if err := operatorFilter(ctx); err != nil { t.Fatal(err) }
+	asciiValue, _ := ctx.OperandStack.Peek(0)
+	asciiFile := asciiValue.Value.(*object.File)
+	_ = ctx.OperandStack.Push(object.Object{Kind: object.LiteralNameKind, Value: "FlateDecode"})
+	if err := operatorFilter(ctx); err != nil { t.Fatalf("create lazy FlateDecode: %v", err) }
+	flateValue, _ := ctx.OperandStack.Peek(0)
+	flateFile := flateValue.Value.(*object.File)
+	if _, err := io.ReadFull(source, make([]byte, len(prefix))); err != nil { t.Fatal(err) }
+	got, err := io.ReadAll(flateFile)
+	if err != nil { t.Fatalf("read deferred FlateDecode: %v", err) }
+	if !bytes.Equal(got, plain) { t.Fatalf("decoded = %q, want %q", got, plain) }
+	if remaining := source.String(); remaining != "/after" { t.Fatalf("source remainder = %q, want %q", remaining, "/after") }
+	_ = flateFile.Close()
+	_ = asciiFile.Close()
+}

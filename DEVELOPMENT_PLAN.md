@@ -35907,3 +35907,12 @@ Validate filter primitives, then expose them through a VM filter operator return
 - Added a real-corpus PNG regression for `brand-parsinta.eps`, including EPS classification, PNG decoding, and a painted-page pixel threshold.
 - This closes the eager-lexing boundary for top-level currentfile payloads. `currentfile` inside eagerly parsed procedure bodies remains unsupported; do not claim full Level 3 file/filter semantics.
 - **Local validation pending:** `go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)' -count=1 -timeout=60s` and `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85Image$' -count=1 -v -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5840: lazy FlateDecode and runtime dictionary pair accounting
+
+- Latest root `debug.log` identifies two independent issues: dictionary completion incorrectly assumes two parsed children always produce two runtime operands, and eager zlib initialization reads the intervening `cairo_image` PostScript operator rather than the later image payload.
+- Dictionary literals now derive their key/value count from the actual operand-stack delta after evaluating all dictionary children; an odd operand count is rejected.
+- FlateDecode now defers zlib header parsing until the first read, preserving the shared currentfile cursor while intervening PostScript operators execute.
+- Added focused VM and filters regressions for computed dictionary values and lazy ASCII85→Flate chaining.
+- **Validation pending:** focused VM/filter tests and the real `brand-parsinta.eps` PNG regression.

@@ -23594,3 +23594,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Close ownership is deliberately layered: closing a filter closes only that decoder and never closes the caller's source File. Added tests for chain composition, tail preservation, and ownership.
 - Local validation remains pending: `go test ./vm -run '^TestFilterOperator' -count=1 -timeout=60s`.
 - Image DataSource File support and real `brand-parsinta.eps` conversion remain open.
+
+
+## 2027-01-01 — Increment 5840: correct dictionary evaluation and lazy FlateDecode
+
+- Read the latest root `debug.log`: the dictionary continuation expected too many operands because it counted parsed children instead of evaluated stack results; the EPS Flate filter initialized too early and consumed `cairo_image` syntax.
+- Changed dictionary completion to use the operand-stack delta and validate an even number of operands.
+- Changed FlateDecode to defer zlib initialization until its first read, after the image operator has executed.
+- Added focused tests for computed dictionary values, lazy filter initialization, and preservation of the PostScript source cursor.
+- Local tests remain pending; no pass is claimed.

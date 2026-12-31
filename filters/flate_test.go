@@ -52,3 +52,37 @@ func TestFlateReaderRejectsNilSource(t *testing.T) {
 		t.Fatal("NewFlateReader(nil) succeeded")
 	}
 }
+
+
+func TestFlateReaderDefersSourceReadUntilFirstRead(t *testing.T) {
+	plain := []byte("payload after later PostScript operators")
+	var compressed bytes.Buffer
+	zw := zlib.NewWriter(&compressed)
+	if _, err := zw.Write(plain); err != nil {
+		t.Fatal(err)
+	}
+	if err := zw.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	source := bytes.NewBufferString("cairo_image\n")
+	reader, err := NewFlateReader(source)
+	if err != nil {
+		t.Fatalf("NewFlateReader: %v", err)
+	}
+	if got := source.String(); got != "cairo_image\n" {
+		t.Fatalf("constructor consumed source bytes: %q", got)
+	}
+	// The interpreter executes cairo_image before the image DataSource reads.
+	source.Reset(compressed.Bytes())
+	got, err := io.ReadAll(reader)
+	if err != nil {
+		t.Fatalf("ReadAll: %v", err)
+	}
+	if !bytes.Equal(got, plain) {
+		t.Fatalf("decoded = %q, want %q", got, plain)
+	}
+	if err := reader.Close(); err != nil {
+		t.Fatalf("Close: %v", err)
+	}
+}

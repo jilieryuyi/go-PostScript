@@ -40101,3 +40101,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - **Added:** VM execution-option forwarding for streamed execution; real `brand-parsinta.eps` PNG regression.
 - **Validation:** pending local focused Document and Render tests. GitHub source editing cannot execute Go tests; no pass is claimed.
 - **Remaining boundary:** `currentfile` nested inside procedure bodies still requires deferred procedure parsing. The real EPS acceptance test is not yet locally verified.
+
+
+## 2027-01-01 — Increment 5840
+
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** dictionary literal pair count is derived from evaluated operand count, not parser child count.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** FlateDecode initialization is lazy, so dictionary construction does not consume the shared currentfile before the image operator reaches its opaque payload.
+- Added regressions for evaluated dictionary values and deferred Flate source reads.
+- Latest observed failures from root `debug.log` are addressed in source; real EPS PNG remains pending local verification.
