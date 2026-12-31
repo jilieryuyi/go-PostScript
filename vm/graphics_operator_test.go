@@ -76,7 +76,7 @@ func TestGraphicsOperatorsStrokeAndValidateOperands(t *testing.T) {
 
 func TestGraphicsOperatorNamesAreRegistered(t *testing.T) {
 	registry := NewStandardOperatorRegistry()
-	for _, name := range []string{"gsave","grestore","newpath","moveto","lineto","rlineto","arc","arcn","arcto","flattenpath","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show","glyphshow","charpath"} {
+	for _, name := range []string{"gsave","grestore","newpath","moveto","rmoveto","lineto","rlineto","arc","arcn","arcto","flattenpath","closepath","stroke","fill","setrgbcolor","setgray","rectfill","rectclip","setlinewidth","findfont","scalefont","setfont","selectfont","currentfont","stringwidth","show","glyphshow","charpath"} {
 		if !registry.Has(name) { t.Errorf("standard registry missing %q", name) }
 	}
 }
@@ -10211,6 +10211,66 @@ func TestGraphicsOperatorRelativeLineTo(t *testing.T) {
 	}
 	if got, want := path[0].Segments[0].End, (graphics.Point{X: 20, Y: 41}); got != want {
 		t.Fatalf("device-space rlineto endpoint = %+v; want %+v", got, want)
+	}
+}
+
+func TestGraphicsOperatorRelativeMoveTo(t *testing.T) {
+	surface, err := raster.NewSurface(32, 32)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.SetCTM(graphics.Matrix{A: 2, D: 3, TX: 10, TY: 20}); err != nil { t.Fatal(err) }
+	ctx, err := NewExecutionContext(16, 8, 256)
+	if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(ctx, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	parsed, err := parser.ParseSource([]byte("newpath 1 2 moveto 4 5 rmoveto currentpoint"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute rmoveto program: %v", err) }
+	if got := ctx.OperandStack.Len(); got != 2 { t.Fatalf("operand stack depth = %d; want currentpoint pair", got) }
+	x, _ := ctx.OperandStack.Peek(1)
+	y, _ := ctx.OperandStack.Peek(0)
+	if x.Value != float64(5) || y.Value != float64(7) {
+		t.Fatalf("currentpoint after transformed rmoveto = (%v,%v); want user-space (5,7)", x.Value, y.Value)
+	}
+	path := state.Path()
+	if len(path) != 2 || len(path[0].Points) != 1 || len(path[1].Points) != 1 {
+		t.Fatalf("path after rmoveto = %+v; want two one-point subpaths", path)
+	}
+	if got, want := path[1].Points[0], (graphics.Point{X: 20, Y: 41}); got != want {
+		t.Fatalf("device-space rmoveto point = %+v; want %+v", got, want)
+	}
+}
+
+func TestGraphicsOperatorRelativeMoveToPreservesOperandsOnError(t *testing.T) {
+	registry := NewStandardOperatorRegistry()
+	ctx, err := NewExecutionContext(8, 4, 64)
+	if err != nil { t.Fatal(err) }
+	for _, value := range []object.Object{
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+	} {
+		if err := ctx.OperandStack.Push(value); err != nil { t.Fatal(err) }
+	}
+	if err := registry.Execute("rmoveto", ctx); err == nil {
+		t.Fatal("rmoveto without graphics state succeeded")
+	}
+	if got := ctx.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand stack depth after failed rmoveto = %d; want 2", got)
+	}
+	surface, err := raster.NewSurface(8, 8)
+	if err != nil { t.Fatal(err) }
+	state, err := graphics.NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := ctx.AttachGraphicsState(state); err != nil { t.Fatal(err) }
+	if err := registry.Execute("rmoveto", ctx); !errors.Is(err, ErrNoCurrentPoint) {
+		t.Fatalf("rmoveto without current point = %v; want nocurrentpoint", err)
+	}
+	if got := ctx.OperandStack.Len(); got != 2 {
+		t.Fatalf("operand stack depth after nocurrentpoint = %d; want 2", got)
 	}
 }
 
