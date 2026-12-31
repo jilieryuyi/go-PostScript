@@ -1,25 +1,16 @@
 
 ===== git checkout . =====
+error: unable to unlink old 'eps/ps-samples/00dingens__Postscript__Postscript-master__Gitter.svg': Invalid argument
 Updated 0 paths from the index
 
-===== exit 0 =====
+===== exit 255 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   78b046774..8d180a8e1  main       -> origin/main
-Updating 78b046774..8d180a8e1
-Fast-forward
- DEVELOPMENT_INCREMENT_5736.md |  4 +-
- DEVELOPMENT_INCREMENT_5737.md |  4 +-
- DEVELOPMENT_INCREMENT_5738.md | 22 ++++++++++
- DEVELOPMENT_STATUS.md         | 21 +++++-----
- graphics/devicen_test.go      | 96 +++++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 133 insertions(+), 14 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5738.md
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawDeviceNImageBitsInvalidTransformOutputIsAtomic|TestDrawDeviceNImageBitsTransformErrorIsAtomic|TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic|TestDrawImageDataPartialDeviceNTransformErrorIsAtomic)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.118s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.084s
 
 ===== exit 0 =====
