@@ -1,11 +1,18 @@
+## Increment 5810 — explicitly account for empty outline SVG references
+
+- [x] Inspect the latest root `debug.log`; it contains only the previous SVG transform/viewport command (`render 2.518s`, exit code 0), not the Increment 5809 outline corpus command.
+- [x] Inspect the Git tree inventory: all 5,750 outline EPS/PNG/SVG/PDF files exist, but five same-name outline SVG references are zero-byte legacy placeholders.
+- [x] Extend the SVG corpus reference allowlist for exactly those five zero-byte outline SVG paths; generated SVG output remains fully validated for each corresponding EPS.
+- [ ] Run the complete outline PNG/SVG corpus groups against this updated test revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The five empty SVG reference files are fixture limitations, not renderer output failures; unexpected empty references remain failures.
+- **Next:** `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+
 ## Increment 5809 — expand real icon conversion checks to the outline corpus
 
-- [x] Confirm Increment 5808's exact focused command passed on the updated source and test revision (`render 2.890s`, exit code 0).
 - [x] Add full-corpus same-name EPS/PNG conversion and foreground-overlap checks for `eps/icons/outline`.
 - [x] Add full-corpus same-name EPS/SVG generation, page-geometry, and vector-path checks for `eps/icons/outline`.
-- [ ] Run both outline-icon corpus groups; no local pass is claimed yet.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The outline directory contains 5,750 EPS, 5,750 PNG, 5,750 SVG, and 5,750 PDF files.
-- **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+- [x] Confirm the tree contains 5,750 same-name EPS/PNG/SVG/PDF entries in the outline directory.
+- **Status: TESTS IMPLEMENTED / REFERENCE INVENTORY REVIEWED.** The five zero-byte SVG references are explicitly accounted for in Increment 5810; the corpus tests still require local execution.
 
 ## Increment 5808 — reject overflowing SVG page geometry
 
