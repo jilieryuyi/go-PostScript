@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
+
+The latest supplied root `debug.log` was inspected. It reruns `TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray` successfully (`graphics 3.077s`, exit 0), but does not execute the new quantization matrix.
+
+Expanded `TestImageDecodeQuantizationAcrossSupportedSampleDepths` to compare exact identity and reversed Decode output for ordinary Gray and DeviceN tint decoding at 1-, 2-, 4-, 8-, and 12-bit packed depths.
+
+**Validation pending:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5673: Decode quantization coverage
 
 The latest root `debug.log` was inspected. The focused Increment 5665 test for reversed and equal-endpoint Decode intervals passed (`ok github.com/jilieryuyi/go-PostScript/graphics 3.029s`, exit 0).
