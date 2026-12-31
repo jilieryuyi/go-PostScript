@@ -36118,3 +36118,10 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Assert that accepted bytes are charged against the remaining budget even when the underlying writer returns a short write or an error, and that a subsequent write cannot exceed the remaining allowance.
 - Keep the production behavior unchanged; this increment hardens the observable contract around partial writes and error propagation.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWriter(CountsOnlyCurrentRenderBytes|AccountsForPartialWrites)$' -count=1 -timeout=60s`.
+
+
+# Increment 5861 — verify SVG output-budget accounting across partial string writes
+
+- Add a focused regression for the SVG io.StringWriter path using an underlying writer that accepts only a prefix per call.
+- Exercise the actual svgOutputWriter retry loop through svgOutputBudgetWriter, and assert the complete string is emitted within the exact byte budget and all accepted bytes are accounted.
+- **Validation pending:** `go test ./render -run '^TestSVGOutputBudgetWriterAccountsForPartialStringWrites$' -count=1 -timeout=60s`.
