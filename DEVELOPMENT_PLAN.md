@@ -35177,3 +35177,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Continue with real EPS corpus conversion/reference checks after the Render integration result is available.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** Graphics verified; Render integration and corpus comparison pending.
+
+
+## Increment 5759 — repeat log audit; stop treating Graphics reruns as Render progress
+
+- [x] Read current root `debug.log`: pulls `main` from `421cff3fb` to `9c8618ee2`; the focused four-test Graphics group passes in 0.053s (exit 0).
+- [x] Confirm the log contains no Render package command and no execution of the multi-pixel DeviceN cross-backend test.
+- [x] Reconfirm the real EPS reference corpus and documented per-format comparison rules.
+- [ ] Obtain a local execution result for the focused Render test. Repeated Graphics-only logs are not evidence for this item.
+- [ ] Only after the focused Render test is verified, proceed to bounded real-EPS conversions and same-stem reference comparisons.
+- **Required next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** Graphics tests pass; Render integration and real-corpus comparisons remain unverified.

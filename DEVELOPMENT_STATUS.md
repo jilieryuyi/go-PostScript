@@ -39562,3 +39562,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest log does not execute this test; no cross-backend success is claimed.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status: GRAPHICS VERIFIED / RENDER AND CORPUS COMPARISON PENDING.**
+
+
+### Increment 5759 — repeated Graphics-only result
+
+- Latest `debug.log` fast-forwards from `421cff3fb` to `9c8618ee2` and runs only the four focused Graphics regressions; they pass in `0.053s` (exit 0).
+- The log has no `go test ./render` command. The multi-pixel five-colorant DeviceN integration test remains unexecuted in the supplied evidence.
+- Real EPS sources and same-stem references are present in `eps/ps-samples`; corpus conversion/comparison has not been performed. Follow `docs/EPS_CORPUS_TESTING.md` and distinguish missing references from failed conversions.
+- **Required next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status: GRAPHICS VERIFIED / RENDER AND CORPUS COMPARISON PENDING.**

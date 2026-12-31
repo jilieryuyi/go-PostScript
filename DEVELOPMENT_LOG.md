@@ -22848,3 +22848,24 @@ go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelR
 ```
 
 Real EPS corpus conversions and same-stem reference comparisons remain pending; no corpus comparison is claimed.
+
+
+## 2026-12-31 — Increment 5759: repeated Graphics-only local test log
+
+Read the repository-root `debug.log`. The worktree checkout was unchanged; `git pull` advanced from `421cff3fb` to `9c8618ee2`. The log then ran only:
+
+```text
+go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s
+ok  github.com/jilieryuyi/go-PostScript/graphics 0.053s
+===== exit 0 =====
+```
+
+This is a successful Graphics regression run only. It contains no Render package command, so it does not validate the multi-pixel five-colorant 12-bit DeviceN test. The test exists in `render/devicen_12bit_odd_component_row_eof_test.go`; its source checks PNG and SVG embedded-PNG pixels, JPEG decode/dimensions, and PDF RGB row bytes. Source inspection is not a substitute for executing it.
+
+The real EPS reference corpus and format-specific comparison policy were rechecked. No corpus conversion or reference comparison is claimed. Avoid spending further iterations repeating the same Graphics test when the pending integration check is the Render test below.
+
+**Required next command:**
+
+```bash
+go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s
+```
