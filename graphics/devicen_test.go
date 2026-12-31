@@ -785,14 +785,21 @@ func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.
 
 func TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic(t *testing.T) {
 	tests := []struct {
-		name   string
-		output []float64
+		name      string
+		alternate DeviceNAlternateSpace
+		output    []float64
 	}{
-		{name: "wrong component count", output: []float64{0.1, 0.2}},
-		{name: "NaN component", output: []float64{0.1, math.NaN(), 0.3}},
-		{name: "infinite component", output: []float64{0.1, math.Inf(1), 0.3}},
-		{name: "component below zero", output: []float64{0.1, -0.01, 0.3}},
-		{name: "component above one", output: []float64{0.1, 0.3, 1.01}},
+		{name: "RGB wrong component count", alternate: DeviceNAlternateRGB, output: []float64{0.1, 0.2}},
+		{name: "RGB NaN component", alternate: DeviceNAlternateRGB, output: []float64{0.1, math.NaN(), 0.3}},
+		{name: "RGB infinite component", alternate: DeviceNAlternateRGB, output: []float64{0.1, math.Inf(1), 0.3}},
+		{name: "RGB component below zero", alternate: DeviceNAlternateRGB, output: []float64{0.1, -0.01, 0.3}},
+		{name: "RGB component above one", alternate: DeviceNAlternateRGB, output: []float64{0.1, 0.3, 1.01}},
+		{name: "Gray wrong component count", alternate: DeviceNAlternateGray, output: []float64{0.1, 0.2}},
+		{name: "Gray non-finite component", alternate: DeviceNAlternateGray, output: []float64{math.Inf(-1)}},
+		{name: "Gray component above one", alternate: DeviceNAlternateGray, output: []float64{1.01}},
+		{name: "CMYK wrong component count", alternate: DeviceNAlternateCMYK, output: []float64{0.1, 0.2, 0.3}},
+		{name: "CMYK NaN component", alternate: DeviceNAlternateCMYK, output: []float64{0.1, 0.2, math.NaN(), 0.4}},
+		{name: "CMYK component below zero", alternate: DeviceNAlternateCMYK, output: []float64{0.1, 0.2, 0.3, -0.01}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -810,7 +817,7 @@ func TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic(t *testing.T)
 			calls := 0
 			descriptor := &DeviceNColorSpace{
 				Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
-				Alternate: DeviceNAlternateRGB,
+				Alternate: test.alternate,
 				TintTransform: func([]float64) ([]float64, error) {
 					calls++
 					return test.output, nil
