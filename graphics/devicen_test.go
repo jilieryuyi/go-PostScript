@@ -1535,3 +1535,58 @@ func TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip(t *testing.T) 
 		t.Fatalf("clipped operation source snapshot pixel = %+v; want opaque blue", got)
 	}
 }
+
+
+// Increment 5704 verifies image-operation clipping snapshots survive later
+// graphics-state changes and subsequent unclipped image draws.
+func TestDrawImageDataPartialDeviceNClipSnapshotSurvivesInitClip(t *testing.T) {
+	surface, err := raster.NewSurface(4, 1)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+	if err := state.RectClip(1, 0, 2, 1); err != nil {
+		t.Fatalf("set initial clip: %v", err)
+	}
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	draw := func() {
+		t.Helper()
+		if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+			2, 1, 8, Matrix{A: 0.5, D: 1},
+			[]byte{0xff, 0, 0, 0, 0, 0xff}, 3, nil, true, descriptor,
+		); err != nil {
+			t.Fatalf("draw DeviceN image: %v", err)
+		}
+	}
+	draw()
+	before := state.ImageOperations()
+	if len(before) != 1 || len(before[0].ClipPaths) != 1 {
+		t.Fatalf("initial image operation clip snapshot = %+v; want one clip path", before)
+	}
+
+	if err := state.InitClip(); err != nil {
+		t.Fatalf("restore device clip: %v", err)
+	}
+	draw()
+	operations := state.ImageOperations()
+	if len(operations) != 2 {
+		t.Fatalf("image operations = %d; want 2", len(operations))
+	}
+	if len(operations[0].ClipPaths) != 1 {
+		t.Fatalf("first operation clip paths after initclip = %d; want retained 1", len(operations[0].ClipPaths))
+	}
+	if len(operations[1].ClipPaths) != 0 {
+		t.Fatalf("second operation clip paths = %d; want 0 after initclip", len(operations[1].ClipPaths))
+	}
+	if len(before[0].ClipPaths) != 1 {
+		t.Fatalf("previously returned clip snapshot changed after initclip: %+v", before[0].ClipPaths)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{R: 255, A: 255}) {
+		t.Fatalf("unclipped second draw pixel 0 = %+v; want opaque red", got)
+	}
+}
