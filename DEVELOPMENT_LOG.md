@@ -22888,3 +22888,23 @@ go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelR
 - **Validation pending:** rerun the focused Render test against current `main` and inspect the actual matrix before choosing a production-code or expectation fix.
 - **Next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** Graphics regressions pass; PNG/SVG/JPEG/PDF integration test remains failing pending pixel-level diagnosis; real-EPS corpus comparison remains pending.
+
+
+## 2026-12-31 — Increment 5762: correct DeviceN multi-pixel image matrix
+
+The latest root `debug.log` pulled `main` through `a911bc05d` and ran:
+
+```text
+go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends
+PNG pixels = [[transparent transparent transparent] [opaque-red transparent transparent]]```
+
+The pixel matrix localizes the observed failure to image geometry: the 3×2 test fixture declared `ImageMatrix [3 0 0 -2 0 2]`, which maps a 3×2 image extent to 9×4 user units, then clips it to the 3×2 EPS page. The fixture intended one user unit per pixel. Changed only that matrix to `[1 0 0 -1 0 2]`; no rendering implementation, packed samples, or expected pixels were changed.
+
+**Validation pending:**
+
+```bash
+go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s
+```
+
+Real EPS corpus conversions and same-stem reference comparisons remain pending; this focused regression has not yet been verified.
