@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5801: fractional SVG page geometry regression
+
+- Increment 5800's latest local debug log passed: 7,823 EPS/SVG pairs verified (7,816 valid and seven known incomplete placeholders), plus all 44 sampled EPS/PDF page-geometry cases.
+- Added focused tests for fractional SVG viewport dimensions with negative page origin and for zero/non-finite page geometry.
+- **Validation pending:** `go test ./render -run '^TestSVGPageViewport' -count=1`.
+- Source commit: `f19136d11e1a4364042db7e071fcdef636fd904b`.
+
 ## 2026-12-31 — Increment 5800: cross-platform SVG placeholder comparison
 
 - Fixed the SVG corpus allowlist's Windows CRLF false negative by canonicalizing CRLF pairs to LF before exact content comparison.
