@@ -23675,3 +23675,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - A one-byte `MaxOutputBytes` limit must return `ErrOutputTooLarge` and must not forward more than one byte to the caller's writer.
 - This protects bounded output behavior for the JPEG encoder while exercising the same embedded-image EPS fixture.
 - **Validation pending:** focused JPEG integration and output-budget tests; no pass is claimed.
+
+
+## 2027-01-01 — Increment 5851: real EPS JPEG reader parity
+
+- The latest root `debug.log` confirms the Increment 5849 JPEG decode/aspect-ratio/content test and Increment 5850 one-byte output-budget test both pass.
+- Extended the same real EPS JPEG test to render through `RenderJPEGReader` with an exact `MaxInputBytes` bound and require byte-identical output and matching EPS format versus `RenderJPEG`.
+- This covers reader-based ingestion of the real inline ASCII85 image payload through the JPEG backend.
+- **Validation pending:** focused JPEG integration, reader-parity, and output-budget test run.
