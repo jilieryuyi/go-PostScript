@@ -14,7 +14,7 @@ The partial ImageType 1 DeviceN path already has regression coverage proving a T
 
 ## Validation
 
-The latest root `debug.log` confirms the seven Increment 5734/5735 callback-isolation tests pass (`graphics 3.202s`, exit 0). The new complete-image transform-error test was added after that run and remains pending local execution.
+The latest root `debug.log` confirms the focused Increment 5736/5737 validation command passed (`graphics 3.353s`, exit 0), including this complete-image transform-error regression.
 
 **Focused command:**
 
@@ -22,4 +22,4 @@ The latest root `debug.log` confirms the seven Increment 5734/5735 callback-isol
 go test ./graphics -run '^(TestDrawDeviceNImageBitsTransformErrorIsAtomic|TestDrawImageDataPartialDeviceNTransformErrorIsAtomic|TestDrawDeviceNImageBitsCallbackCannotChangeImageCTM|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageCTM|TestDrawDeviceNImageBitsCallbackCannotChangeImageClip|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageClip|TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace)$' -count=1 -timeout=120s
 ```
 
-**Status: REGRESSION ADDED; LOCAL VALIDATION PENDING.**
+**Status: VERIFIED.**
