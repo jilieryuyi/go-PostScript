@@ -22420,3 +22420,13 @@ Reviewed the shared image Decode implementation after the finite extreme-endpoin
 The test is committed, but no local execution environment is available through the GitHub connection, so validation remains pending.
 
 **Next focused command:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5666: partial DeviceN Decode atomicity
+
+The root debug.log was read. It confirms Increment 5665's TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically passed locally (graphics 2.897s, exit 0).
+
+Added a complementary regression for DrawImageDataPartialWithDecodeAndInterpolation. It covers a wrong Decode pair count and NaN / positive-infinity / negative-infinity endpoints with one complete row followed by a truncated row. Every case requires ErrInvalidImageDecode, zero DeviceN TintTransform calls, zero recorded image operations, and an untouched transparent destination pixel. This verifies Decode validation remains atomic on the procedure-backed partial-data route as well as the complete-image route.
+
+No production code change was justified. The new test is committed but remains unvalidated locally.
+
+**Next focused command:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s.
