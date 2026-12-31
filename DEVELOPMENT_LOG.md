@@ -1,10 +1,18 @@
+## 2026-12-31 — Increment 5809: expand icon conversion verification to outline corpus
+
+- Read root `debug.log`: Increment 5808's focused SVG page transform/viewport tests passed against the changed source and regression tests (`render 2.890s`, exit code 0).
+- The repository outline-icon directory contains 5,750 same-name EPS/PNG/SVG/PDF files.
+- Added two full-corpus test groups: EPS-to-PNG rendering compared with PNG references (dimensions and foreground IoU), and EPS-to-SVG generation checked for page geometry and non-empty vector paths against SVG references.
+- New tests fail on a missing same-name PNG or SVG instead of silently skipping an incomplete pair.
+- **Validation pending:** the new outline corpus test groups have not been run locally.
+- **Next:** `go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIcon(PNGReferences|SVGGeometryReferences)$' -count=1 -v -timeout=600s`.
+
 ## 2026-12-31 — Increment 5808: guard SVG page-geometry extent overflow
 
-- Read root `debug.log`: the previous focused SVG transform/viewport regression group passed (`render 0.221s`, exit code 0).
-- Code review found that `svgPageTransform` validated finite bounding-box endpoints but did not validate the derived width and height of `deviceBounds`. Subtracting opposite-sign finite extreme coordinates can overflow to positive infinity.
-- Added explicit finiteness validation for derived device/page extents and regression cases for device-width and device-height overflow.
-- The passing debug log predates these changes. Increment 5808 is implemented but awaits the focused local Go test.
-- **Next:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s`.
+- Read root `debug.log`: the focused SVG transform/viewport tests passed against the updated Increment 5808 source and tests (`render 2.890s`, exit code 0).
+- Finite endpoints can still produce an infinite derived bounding-box width or height through floating-point subtraction.
+- Added explicit finiteness validation for derived extents and regression subtests for overflowing device width and height.
+- **Increment 5808: COMPLETE / VERIFIED LOCALLY.**
 
 ## 2026-12-31 — Increment 5807: full filled-icon PNG and SVG corpus verification
 
