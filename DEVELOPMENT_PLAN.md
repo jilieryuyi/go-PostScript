@@ -34734,3 +34734,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the focused setter/image snapshot regression group locally.
 - **Status:** SETTER OWNERSHIP FIX AND REGRESSION ADDED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestSetDeviceNColorSpaceRejectsInvalidDescriptorAtomically)$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5671: verify DeviceN save/restore and accessor isolation
+
+- [x] Read root debug.log: Increment 5670 focused setter/image snapshot group passed (graphics 0.048s, exit 0); Increment 5669 image snapshot group passed again (graphics 3.062s, exit 0).
+- [x] Confirm Save and Restore clone DeviceN descriptors, including Colorants and TintProgram slices.
+- [x] Add a regression that selects DeviceN, saves, selects a replacement, restores, and checks the original descriptor and tint program are reinstated.
+- [x] Verify CurrentDeviceNColorSpace returns defensive slices by mutating both returned slices and checking subsequent reads and SetColor behavior.
+- [ ] Run the focused DeviceN save/restore and setter snapshot regressions locally.
+- **Status:** SAVE/RESTORE AND ACCESSOR ISOLATION REGRESSION ADDED / LOCAL VALIDATION PENDING.
+- **Next focused command:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
