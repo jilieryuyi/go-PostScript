@@ -85,3 +85,29 @@ func TestSVGPageTransformRejectsNonFinitePageCoordinates(t *testing.T) {
 		})
 	}
 }
+
+
+func TestSVGPageTransformRejectsOverflowingDeviceBounds(t *testing.T) {
+	pageBounds := document.Box{LLX: 0, LLY: 0, URX: 10, URY: 10}
+	tests := []struct {
+		name   string
+		device document.Box
+	}{
+		{
+			name:   "width overflow",
+			device: document.Box{LLX: -math.MaxFloat64, LLY: 0, URX: math.MaxFloat64, URY: 10},
+		},
+		{
+			name:   "height overflow",
+			device: document.Box{LLX: 0, LLY: -math.MaxFloat64, URX: 10, URY: math.MaxFloat64},
+		},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			_, _, _, err := svgPageTransform(1, 1, 10, 10, 10, test.device, pageBounds)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("svgPageTransform() error = %v; want %v", err, ErrInvalidOptions)
+			}
+		})
+	}
+}
