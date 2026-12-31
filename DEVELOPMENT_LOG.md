@@ -7,6 +7,17 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5751: partial 12-bit DeviceN row-boundary coverage
+
+- Added `TestDrawPartialDeviceNImage12BitTruncatedFinalRow` for a two-row, one-pixel, two-colorant 12-bit source containing one full three-byte row and one trailing byte.
+- The test checks that only the complete row is transformed and painted, the incomplete row preserves its previous destination pixel, and the operation snapshot keeps the declared image dimensions.
+- **Validation pending:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5750 verified: partial DeviceN rejects excess bytes atomically
+
+- Root `debug.log` fast-forwarded to `acbbefdd`; the focused partial DeviceN command passed (`graphics 3.368s`, exit 0).
+- The run verified that excess partial-source bytes fail atomically, while the existing 12-bit complete-row and malformed-Decode cases also pass.
+
 ## 2026-12-31 — Increment 5749: reject excess bytes in complete DeviceN image buffers
 
 - The latest root `debug.log` fast-forwarded to `a6d31db` and showed that both snapshot regressions passed, while the 8-bit and 12-bit excess-data subtests still returned nil.
