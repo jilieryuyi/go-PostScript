@@ -33,6 +33,6 @@ The supplied root `debug.log` showed the focused Render test failed at compile t
 
 The latest root `debug.log` shows the corrected fixture compiles, but its TintTransform failed because `array` is not in the VM's intentionally restricted numeric TintTransform subset. Replaced the array-building expression with stack-only `exch`/`pop` operations followed by the supported arithmetic expression. The intended mapping (fifth tint to red, its complement to green, blue zero) is retained.
 
-The cross-backend regression must be rerun; no pass is claimed yet.
+The corrected cross-backend regression subsequently passed locally (`render 2.716s`, exit 0), as recorded in the root `debug.log`.
 
 **Next command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
