@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5744: multi-pixel five-colorant 12-bit DeviceN row-padding regression added
+
+- Extend the ImageType 1 cross-backend matrix from one pixel per row to three pixels per row, with five 12-bit colorants (180 sample bits per row).
+- Each row occupies 23 bytes after four padding bits; alternating red/green source pixels make a row-boundary shift observable.
+- Check exact PNG and SVG embedded-PNG pixel positions, PDF DeviceRGB row bytes (allowing vertical row reversal), and JPEG decode/dimensions.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5743 verified; five-colorant 12-bit EOF regression passes
 
 - Root `debug.log` fast-forwarded `main` to `423363ebeb992f100e495c582303abbe7274ee8e`, which contains the Increment 5743 regression.
