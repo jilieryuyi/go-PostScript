@@ -1,11 +1,12 @@
-## 2026-12-31 — Increment 5681 implemented; validation pending
+## 2026-12-31 — Increment 5681 verified
 
-- Increment 5680's available root `debug.log` still reports one-level under-rounding in the exhaustive fractional DeviceN CMYK Decode test. That log was produced by an earlier checkout and does not validate the current change.
-- Increased the image-only scaled RGB correction from one to three ULPs. This covers the observed endpoint and selected 8-bit tie cases requiring up to three representable steps.
-- Scope remains limited to DeviceN CMYK image decoding; public CMYK and DeviceN color setters are unchanged.
-- **Validation required:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+- The latest root `debug.log` records a fast-forward to the DeviceN three-ULP fix and a successful focused run:
+  `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1 -timeout=60s`.
+- Result: `ok github.com/jilieryuyi/go-PostScript/graphics 7.149s` (exit 0).
+- The regression exhausts fractional CMYK Decode samples across supported packed depths and both Decode directions.
+- The correction remains scoped to DeviceN CMYK image quantization; ordinary CMYK and DeviceN paint setters are unchanged.
+- **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
 
----
 
 ## 2026-12-31 — Increment 5680 implemented; validation pending
 
