@@ -12,6 +12,50 @@ import (
 	"github.com/jilieryuyi/go-PostScript/document"
 )
 
+// indexEPSPDFReferences indexes PDF filenames by a case-insensitive stem.
+// Duplicate stems are rejected so corpus pairing never depends on directory order.
+func indexEPSPDFReferences(names []string) (map[string]string, error) {
+	references := make(map[string]string)
+	for _, name := range names {
+		if !strings.EqualFold(filepath.Ext(name), ".pdf") {
+			continue
+		}
+		stem := strings.TrimSuffix(name, filepath.Ext(name))
+		key := strings.ToLower(stem)
+		if previous, exists := references[key]; exists {
+			return nil, fmt.Errorf("ambiguous same-name PDF references %q and %q", previous, name)
+		}
+		references[key] = name
+	}
+	return references, nil
+}
+
+func TestIndexEPSPDFReferences(t *testing.T) {
+	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
+		references, err := indexEPSPDFReferences([]string{"icon.EPS", "Icon.PDF", "ignored.svg"})
+		if err != nil {
+			t.Fatalf("index EPS/PDF references: %v", err)
+		}
+		if got := references["icon"]; got != "Icon.PDF" {
+			t.Fatalf("reference for icon = %q, want Icon.PDF", got)
+		}
+	})
+	t.Run("rejects duplicate normalized stems", func(t *testing.T) {
+		if _, err := indexEPSPDFReferences([]string{"icon.pdf", "ICON.PDF"}); err == nil {
+			t.Fatal("duplicate case-insensitive PDF stems were accepted")
+		}
+	})
+	t.Run("ignores non-PDF files", func(t *testing.T) {
+		references, err := indexEPSPDFReferences([]string{"icon.eps", "icon.svg"})
+		if err != nil {
+			t.Fatalf("index non-PDF files: %v", err)
+		}
+		if len(references) != 0 {
+			t.Fatalf("indexed references = %v, want none", references)
+		}
+	})
+}
+
 // TestRenderEPSRepositoryCorpusPDFPageGeometry compares real EPS renders with
 // their same-name PDF references and the source EPS page bounds.
 func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
@@ -21,17 +65,15 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
 	}
 
-	pdfReferences := make(map[string]string)
+	entryNames := make([]string, 0, len(entries))
 	for _, entry := range entries {
-		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".pdf") {
-			continue
+		if !entry.IsDir() {
+			entryNames = append(entryNames, entry.Name())
 		}
-		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
-		key := strings.ToLower(stem)
-		if previous, exists := pdfReferences[key]; exists {
-			t.Fatalf("ambiguous same-name PDF references %q and %q", previous, entry.Name())
-		}
-		pdfReferences[key] = entry.Name()
+	}
+	pdfReferences, err := indexEPSPDFReferences(entryNames)
+	if err != nil {
+		t.Fatalf("index same-name PDF references: %v", err)
 	}
 
 	fixtures := make([]struct {
