@@ -1,33 +1,23 @@
 
 ===== git checkout . =====
-error: unable to unlink old 'eps/ps-samples/00dingens__Postscript__Postscript-master__Kantorschwamm.svg': Invalid argument
-Updated 0 paths from the index
-
-===== exit 255 =====
-
-===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   d1f576d54..45efa4dda  main       -> origin/main
-Updating d1f576d54..45efa4dda
-Fast-forward
- DEVELOPMENT_INCREMENT_5741.md                      | 6 ++++++
- DEVELOPMENT_PLAN.md                                | 5 +++++
- DEVELOPMENT_STATUS.md                              | 7 +++++++
- render/devicen_12bit_odd_component_row_eof_test.go | 2 +-
- 4 files changed, 19 insertions(+), 1 deletion(-)
+Updated 1 path from the index
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.058s
+===== git pull =====
+From https://github.com/jilieryuyi/go-PostScript
+   83f6f8080..bcbaa54ae  main       -> origin/main
+Updating 83f6f8080..bcbaa54ae
+Fast-forward
+ DEVELOPMENT_INCREMENT_5741.md                      | 8 ++++++++
+ DEVELOPMENT_PLAN.md                                | 4 ++++
+ DEVELOPMENT_STATUS.md                              | 7 +++++++
+ render/devicen_12bit_odd_component_row_eof_test.go | 2 +-
+ 4 files changed, 20 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends (0.00s)
-    devicen_12bit_odd_component_row_eof_test.go:134: RenderPNG complete five-colorant 12-bit DeviceN: render: execute PostScript: vm: runtime error at 4:45 (bytes 152:165): vm: operator setcolorspace: TintTransform operator "array" is not permitted
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.703s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.716s
 
-===== exit 1 =====
+===== exit 0 =====
