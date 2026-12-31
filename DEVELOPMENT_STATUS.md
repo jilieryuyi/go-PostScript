@@ -1,3 +1,10 @@
+## Increment 5874 — reject trailing bytes in PDF image streams
+
+- Tightened the real EPS PDF image regression to ensure the FlateDecode stream consumes the complete byte range declared by `/Length`; trailing bytes after the zlib member are rejected.
+- The decoder uses a byte-aware reader so the test can distinguish bytes consumed by the zlib member from trailing stream data without accepting buffered read-ahead as payload.
+- The root `debug.log` confirms the focused page-selection regression passed after Increment 5873 (`render 2.525s`, exit 0). This result does not yet cover the new trailing-byte assertion.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5873 — verify the PDF image stream length
 
 - Extended the real `brand-parsinta.eps` PDF page-selection regression to parse the selected Image XObject's direct `/Length` entry and compare it with the exact byte count before `endstream`.

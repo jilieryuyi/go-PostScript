@@ -174,7 +174,8 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 			t.Fatalf("PDF image object %d does not declare FlateDecode", imageObject)
 		}
 		compressed := imageBody[streamStart : streamStart+streamEnd]
-		reader, err := zlib.NewReader(bytes.NewReader(compressed))
+		compressedReader := bytes.NewReader(compressed)
+		reader, err := zlib.NewReader(compressedReader)
 		if err != nil {
 			t.Fatalf("open PDF image object %d Flate stream: %v", imageObject, err)
 		}
@@ -185,6 +186,10 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 		}
 		if closeErr != nil {
 			t.Fatalf("close PDF image object %d Flate stream: %v", imageObject, closeErr)
+		}
+		if compressedReader.Len() != 0 {
+			t.Fatalf("PDF image object %d Flate stream has %d trailing compressed bytes",
+				imageObject, compressedReader.Len())
 		}
 		if len(decoded) != expectedSamples {
 			t.Fatalf("PDF image object %d decoded sample count = %d; want %d (%d x %d x %d)",
