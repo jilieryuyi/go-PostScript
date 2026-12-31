@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"encoding/png"
 	"fmt"
 	"math"
 	"reflect"
@@ -240,6 +241,20 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			}
 			if visiblePixels == 0 {
 				t.Fatal("rendered EPS raster contains no visible pixels")
+			}
+
+			// Also exercise the public PNG encoder, not only the in-memory
+			// raster surface. Decode the result to validate a real PNG stream.
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("encode EPS source as PNG: %v", err)
+			}
+			encodedImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode rendered EPS PNG: %v", err)
+			}
+			if encodedImage.Bounds().Empty() || encodedImage.Bounds().Size() != surface.Bounds().Size() {
+				t.Fatalf("encoded PNG bounds = %v; raster surface bounds = %v", encodedImage.Bounds(), surface.Bounds())
 			}
 
 			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
