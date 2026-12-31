@@ -1319,10 +1319,10 @@ func TestDrawImageDataPartialDeviceNGrayAndCMYKAlternateInterpolation(t *testing
 			name: "Gray", alternate: DeviceNAlternateGray,
 			transform: func(tints []float64) ([]float64, error) { return []float64{tints[0]}, nil },
 			want: []color.RGBA{
-				{R: 255, G: 255, B: 255, A: 255},
-				{R: 191, G: 191, B: 191, A: 255},
-				{R: 64, G: 64, B: 64, A: 255},
 				{A: 255},
+				{R: 64, G: 64, B: 64, A: 255},
+				{R: 191, G: 191, B: 191, A: 255},
+				{R: 255, G: 255, B: 255, A: 255},
 			},
 		},
 		{
