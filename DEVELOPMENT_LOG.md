@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5803 test-output analysis and correction
+
+- Read root `debug.log`: `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s` failed only in `TestSVGPageTransformMapsPageOriginAndNonUniformViewport`.
+- The actual transform values were correct. The assertion expected compact numbers (`10`, `-15`, `2`, `3`), while the existing SVG formatter deliberately serializes page-transform numbers with nine decimal places.
+- Updated the assertion to expect the canonical output `translate(10.000000000 -15.000000000) scale(2.000000000 3.000000000)`. No production code changed.
+- **Revalidation pending:** the corrected test has not yet been run locally.
+- **Focused command:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1`.
+
 ## 2026-12-31 — Increment 5803: direct SVG page transform regressions
 
 - Added direct `svgPageTransform` coverage for translation from a negative/non-zero page origin and explicit non-uniform viewport scaling.
