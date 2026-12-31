@@ -39077,3 +39077,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - This closes the output-level gap between the VM's self-contained descriptor tests and the public conversion APIs.
 - **Validation pending:** the test was added after the latest supplied local debug run; no result for this new render regression is available yet.
 - **Next:** `go test ./render -run '^TestRenderEPSImageLocalDeviceNColorSpaceAcrossBackends$' -count=1 -timeout=120s`.
+
+### Increment 5665 — DeviceN malformed Decode validation
+
+- Added regression coverage for wrong Decode component count and NaN / positive-infinity / negative-infinity endpoints.
+- The shared graphics decoder already validates pair count and finite endpoints before running DeviceN TintTransform or recording an image operation; this increment locks that contract with a DeviceN-specific test.
+- No production code changed.
+- **Validation pending:** focused local graphics test has not yet been run.
+- **Next:** go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s.
