@@ -1,3 +1,15 @@
+## Increment 5822 — incremental top-level parsing for source handoff
+
+- [x] Confirm the previous shared-cursor regression command passed in the latest root `debug.log` (lexer package 3.292s).
+- [x] Add `parser.Stream`, which lexes and parses exactly one top-level PostScript object per `NextObject` call and does not tokenize later source bytes.
+- [x] Share the exact `lexer.Source` with the stream so a caller can execute a returned top-level object, consume raw bytes through that cursor, then resume parsing.
+- [x] Preserve the existing parser grammar, structural preflight, resolver panic handling, and maximum composite-depth checks by delegating each completed object to the established parser.
+- [x] Add regressions for the `currentfile`-shaped handoff (stop after the name, raw-read payload, resume at the following literal name) and nested composite boundaries.
+- [ ] Run focused parser stream tests on Go 1.26.x.
+- [ ] Integrate object-at-a-time conversion/execution in document/render so a `currentfile` operator can consume bytes before subsequent lexing.
+- [ ] Support deferred parsing inside executable procedures, then implement currentfile, ASCII85Decode/FlateDecode, and File-backed image DataSource.
+- **Status: INCREMENTAL TOP-LEVEL PARSER COMMITTED / TESTS ADDED / VM AND RENDER INTEGRATION PENDING.**
+
 ## Increment 5821 — establish a shared lexer/runtime source cursor
 
 - [x] Add `lexer.Source` as the owner of source bytes, byte offset, line/column state, and split-CRLF tracking.
