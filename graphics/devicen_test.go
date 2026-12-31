@@ -1694,3 +1694,59 @@ func TestDrawImageDataPartialDeviceNResetPaintOperationsPreservesClip(t *testing
 		t.Fatalf("pixel inside retained clip after reset = %+v; want opaque", got)
 	}
 }
+
+// Increment 5707 verifies HasImages follows the retained image-operation
+// snapshots across reset and subsequent DeviceN paints.
+func TestDrawImageDataPartialDeviceNResetPaintOperationsUpdatesHasImages(t *testing.T) {
+	var nilState *State
+	if nilState.HasImages() {
+		t.Fatal("nil state reports raster images")
+	}
+	nilState.ResetPaintOperations()
+
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.HasImages() {
+		t.Fatal("new state reports raster images before drawing")
+	}
+
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	draw := func() {
+		t.Helper()
+		if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+			1, 1, 8, Matrix{A: 1, D: 1},
+			[]byte{0xff, 0, 0}, 3, nil, false, descriptor,
+		); err != nil {
+			t.Fatalf("draw DeviceN image: %v", err)
+		}
+	}
+
+	draw()
+	if !state.HasImages() {
+		t.Fatal("state does not report image after DeviceN paint")
+	}
+	state.ResetPaintOperations()
+	if state.HasImages() {
+		t.Fatal("state still reports image after paint-operation reset")
+	}
+	if got := state.ImageOperations(); len(got) != 0 {
+		t.Fatalf("image operations after reset = %d; want 0", len(got))
+	}
+
+	draw()
+	if !state.HasImages() {
+		t.Fatal("state does not report image after paint following reset")
+	}
+}
