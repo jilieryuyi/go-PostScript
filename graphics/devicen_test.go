@@ -2480,3 +2480,66 @@ func TestDrawImageDataPartialDeviceNSnapshotsInputSlicesBeforeTintTransform(t *t
 		}
 	}
 }
+
+
+// TestDrawImageDataPartialDeviceNQuantizesIndependentFractionalDecodeChannels
+// verifies that each DeviceN colorant uses its own fractional Decode pair
+// before a multi-input TintTransform, at every supported packed sample depth.
+func TestDrawImageDataPartialDeviceNQuantizesIndependentFractionalDecodeChannels(t *testing.T) {
+	for _, bits := range []int{1, 2, 4, 8, 12} {
+		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
+			maxSample := (1 << uint(bits)) - 1
+			width := maxSample + 1
+			data := make([]byte, (width*2*bits+7)/8)
+			for x := 0; x < width; x++ {
+				for channel := 0; channel < 2; channel++ {
+					for bit := 0; bit < bits; bit++ {
+						if x&(1<<uint(bits-1-bit)) == 0 {
+							continue
+						}
+						offset := (x*2+channel)*bits + bit
+						data[offset/8] |= byte(1 << uint(7-offset%8))
+					}
+				}
+			}
+			surface, err := raster.NewSurface(width, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			descriptor := &DeviceNColorSpace{
+				Colorants: []string{"Orange", "Blue"},
+				Alternate: DeviceNAlternateRGB,
+				TintTransform: func(tints []float64) ([]float64, error) {
+					return []float64{tints[0], tints[1], (tints[0] + tints[1]) / 2}, nil
+				},
+			}
+			decode := []float64{1.0 / 20, 19.0 / 20, 17.0 / 20, 3.0 / 20}
+			if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+				width, 1, bits, Identity(), data, 2, decode, false, descriptor,
+			); err != nil {
+				t.Fatalf("draw two-colorant DeviceN image: %v", err)
+			}
+			for sample := 0; sample <= maxSample; sample++ {
+				numerator0 := 1*(maxSample-sample) + 19*sample
+				numerator1 := 17*(maxSample-sample) + 3*sample
+				denominator := 20 * maxSample
+				quantize := func(numerator, denominator int) uint8 {
+					return uint8((2*255*numerator + denominator) / (2 * denominator))
+				}
+				expected := color.RGBA{
+					R: quantize(numerator0, denominator),
+					G: quantize(numerator1, denominator),
+					B: quantize(numerator0+numerator1, 2*denominator),
+					A: 255,
+				}
+				if got := surface.RGBA().RGBAAt(sample, 0); got != expected {
+					t.Errorf("sample %d/%d = %+v; want %+v", sample, maxSample, got, expected)
+				}
+			}
+		})
+	}
+}
