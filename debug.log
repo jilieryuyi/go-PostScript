@@ -6,20 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d67b87e88..dadd647b8  main       -> origin/main
-Updating d67b87e88..dadd647b8
+   b351da918..48f37b260  main       -> origin/main
+Updating b351da918..48f37b260
 Fast-forward
- DEVELOPMENT_INCREMENT_5782.md    | 11 ++++++++
- DEVELOPMENT_LOG.md               |  6 ++++
- DEVELOPMENT_PLAN.md              |  6 ++++
- DEVELOPMENT_STATUS.md            |  6 ++++
- render/eps_pdf_reference_test.go | 60 ++++++++++++++++++++++++++++++++++------
- 5 files changed, 80 insertions(+), 9 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5782.md
+ DEVELOPMENT_INCREMENT_5783.md    |  11 +++
+ DEVELOPMENT_INCREMENT_5784.md    |  11 +++
+ DEVELOPMENT_LOG.md               |  16 +++++
+ DEVELOPMENT_PLAN.md              |  16 +++++
+ DEVELOPMENT_STATUS.md            |  16 +++++
+ render/eps_pdf_reference_test.go | 149 +++++++++++++++++++++++++++++++--------
+ 6 files changed, 191 insertions(+), 28 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5783.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5784.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorRelativeLineToPreservesOperandsOnError|TestGraphicsOperatorNamesAreRegistered)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.053s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=120s =====
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\eps_pdf_reference_test.go:73:8: undefined: reflect
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
