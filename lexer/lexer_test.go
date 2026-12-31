@@ -3,10 +3,10 @@ package lexer
 import (
 	"bytes"
 	"encoding/ascii85"
-	"io"
 	"encoding/binary"
 	"errors"
 	"fmt"
+	"io"
 	"math"
 	"math/big"
 	"reflect"
