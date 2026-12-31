@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5730: snapshot DeviceN descriptor fields across image callbacks — VALIDATION PENDING
+
+- [x] Review the latest root `debug.log`: it still runs Increment 5728's test, not Increment 5729's newly added caller-input snapshot test.
+- [x] Extend the two-pixel regression so the first callback mutates the original descriptor's alternate space and replaces its TintTransform function pointer.
+- [x] Assert the second pixel still uses the captured RGB descriptor and original transform; the replacement transform must never execute.
+- [ ] Run the focused descriptor/input snapshot regression locally.
+- **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5729: snapshot caller inputs before DeviceN image callbacks — VALIDATION PENDING
 
 - [x] Read the latest root `debug.log`: Increment 5728's callback-owned tint-slice isolation regression passed (`graphics 3.068s`, exit 0).
