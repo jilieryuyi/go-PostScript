@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"image/color"
 	"image/jpeg"
 	"image/png"
 	"os"
@@ -9,8 +10,6 @@ import (
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/document"
-
-	"image/color"
 )
 
 // TestRenderEPSBrandParsintaInlineASCII85JPEG verifies that the real streamed
