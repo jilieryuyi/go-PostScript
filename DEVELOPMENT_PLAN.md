@@ -34992,3 +34992,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Rerun the focused save/restore and DeviceN snapshot regression group locally.
 - **Status:** TEST EXPECTATION CORRECTED / LOCAL VALIDATION PENDING.
 - **Next focused command:** go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s.
+
+
+## 2026-12-31 — Increment 5741: complete five-colorant 12-bit DeviceN backend parity
+
+- [x] Extend the existing consolidated DeviceN 12-bit render regression file with a complete, string-backed EPS ImageType 1 fixture using five colorants and two independently byte-aligned rows (60 sample bits plus four padding bits per row).
+- [x] Assert converted pixel values through PNG and SVG's embedded PNG, verify JPEG decodes at the requested page dimensions, and inspect the PDF DeviceRGB image stream.
+- [ ] Run the focused render regression locally; do not infer its result from the preceding graphics-only test.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** regression added; validation pending.
