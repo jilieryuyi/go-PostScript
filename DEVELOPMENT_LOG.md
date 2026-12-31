@@ -7,6 +7,13 @@
 - When adding corpus coverage, record the source path, which same-name references were found, the comparison method/tolerance, and the focused Go test command. Never claim coverage of a reference format that was not present or checked.
 - See `docs/EPS_CORPUS_TESTING.md` for the repeatable workflow and comparison guidance.
 
+## 2026-12-31 — Increment 5749: reject excess bytes in complete DeviceN image buffers
+
+- The latest root `debug.log` fast-forwarded to `a6d31db` and showed that both snapshot regressions passed, while the 8-bit and 12-bit excess-data subtests still returned nil.
+- Root cause: the earlier strict-length edit changed the image-mask validator, not the shared packed-channel validator used by `DrawDeviceNImageBitsWithDecodeAndInterpolation`.
+- Updated `drawImageChannelsWithPartialData` so complete calls require exact `rowBytes * height` length; partial ImageType 1 calls still accept a final incomplete row and paint only complete rows.
+- **Validation pending:** `go test ./graphics -run '^(TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform|TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy|TestDrawDeviceNImageBitsInvalidInputIsAtomic)$' -count=1 -timeout=120s`. The new commit has not yet been exercised by the local test log.
+
 ## 2026-12-31 — Increment 5748: custom Decode on padded multi-pixel DeviceN rows
 
 - Add a direct graphics ImageBits regression combining three-pixel-wide, two-row five-colorant 12-bit samples, independent 23-byte scanline strides, and a non-default Decode interval (0.25–0.75) for the fifth tint component.
