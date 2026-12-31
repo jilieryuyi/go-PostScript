@@ -103,3 +103,72 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEGHonorsOutputBudget(t *testing.T)
 		t.Fatalf("RenderJPEG wrote %d bytes before enforcing 1-byte output limit", output.Len())
 	}
 }
+
+
+// TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity verifies that
+// reader-based PNG, SVG, and PDF entry points preserve the exact output of
+// their byte-slice counterparts for the real streamed inline-image EPS.
+func TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity(t *testing.T) {
+	source, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.eps"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
+	}
+
+	tests := []struct {
+		name string
+		renderBytes func([]byte, *bytes.Buffer) (document.Info, error)
+		renderReader func(*bytes.Reader, *bytes.Buffer, Options) (document.Info, error)
+	}{
+		{
+			name: "PNG",
+			renderBytes: func(data []byte, output *bytes.Buffer) (document.Info, error) {
+				return RenderPNG(data, output, Options{})
+			},
+			renderReader: func(reader *bytes.Reader, output *bytes.Buffer, options Options) (document.Info, error) {
+				return RenderPNGReader(reader, output, options)
+			},
+		},
+		{
+			name: "SVG",
+			renderBytes: func(data []byte, output *bytes.Buffer) (document.Info, error) {
+				return RenderSVG(data, output, Options{})
+			},
+			renderReader: func(reader *bytes.Reader, output *bytes.Buffer, options Options) (document.Info, error) {
+				return RenderSVGReader(reader, output, options)
+			},
+		},
+		{
+			name: "PDF",
+			renderBytes: func(data []byte, output *bytes.Buffer) (document.Info, error) {
+				return RenderPDF(data, output, Options{})
+			},
+			renderReader: func(reader *bytes.Reader, output *bytes.Buffer, options Options) (document.Info, error) {
+				return RenderPDFReader(reader, output, options)
+			},
+		},
+	}
+
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			var expected bytes.Buffer
+			expectedInfo, err := test.renderBytes(source, &expected)
+			if err != nil {
+				t.Fatalf("byte-slice render: %v", err)
+			}
+
+			var actual bytes.Buffer
+			actualInfo, err := test.renderReader(bytes.NewReader(source), &actual,
+				Options{MaxInputBytes: int64(len(source))})
+			if err != nil {
+				t.Fatalf("reader render: %v", err)
+			}
+			if actualInfo.Format != expectedInfo.Format {
+				t.Fatalf("reader format = %v; want %v", actualInfo.Format, expectedInfo.Format)
+			}
+			if !bytes.Equal(actual.Bytes(), expected.Bytes()) {
+				t.Fatalf("reader output differs from byte-slice output: %d bytes; want %d",
+					actual.Len(), expected.Len())
+			}
+		})
+	}
+}
