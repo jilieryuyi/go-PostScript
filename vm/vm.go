@@ -272,6 +272,9 @@ type saveToken struct {
 }
 
 type ExecutionContext struct {
+	// CurrentFile is the active input file exposed by the current execution stream.
+	// It is nil for ordinary in-memory programs without an input-file context.
+	CurrentFile            *object.File
 	OperandStack           *OperandStack
 	DictionaryStack        *DictionaryStack
 	ExecutionStack         *ExecutionStack
