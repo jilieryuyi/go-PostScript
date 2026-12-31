@@ -35777,3 +35777,16 @@ Add an execution driver that interleaves `ProgramStream.NextProgram` and VM exec
 ## Next implementation gate
 
 Once the focused tests pass, add a VM execution driver that preserves one Interpreter and ExecutionContext while consuming ProgramStream one top-level program at a time. Then add incremental ASCII85Decode/FlateDecode and file-backed image DataSource handling. The real `brand-parsinta.eps` sample remains the end-to-end acceptance case; do not loosen hexadecimal-string validation or add a fixture-specific exception.
+
+
+## Increment 5827 — execute ProgramStream through one persistent VM interpreter (2027-01-01)
+
+- The latest root `debug.log` at commit `21a1e02` confirms the focused Document stream parser tests passed (`document 3.007s`, exit 0). It does not contain the VM currentfile or shared-cursor tests from Increment 5825/5826; those remain unverified.
+- Added `ProgramStream.ExecuteAll(*vm.Interpreter)`. It binds the stream's stable source-backed CurrentFile to the interpreter context, then alternates `NextProgram` and `Interpreter.Execute` for each top-level object. The same interpreter is retained across calls, preserving operand/dictionary state. The previous CurrentFile binding is restored on return.
+- Added Document tests for dictionary/operand state across separate top-level objects, VM currentfile binding, and nil stream handling.
+- This is a top-level stream driver only. Procedure bodies are still eagerly parsed; currentfile from inside procedure payloads, streaming ASCII85Decode/FlateDecode, and image DataSource integration remain open. No real EPS inline-image conversion is claimed.
+- **Validation pending:** `go test ./document -run '^(TestProgramStreamExecuteAll|TestNilProgramStreamExecuteAll)$' -count=1 -timeout=60s`.
+
+## Next gate
+
+Validate the new driver and the outstanding VM currentfile/shared-cursor tests. Then implement incremental filter readers (ASCII85Decode followed by FlateDecode) and image DataSource consumption without allowing lexer read-ahead into opaque payload bytes. Use `eps/icons/outline/brand-parsinta.eps` as the end-to-end acceptance fixture and retain strict hex-string validation.
