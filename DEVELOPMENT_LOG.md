@@ -1,3 +1,9 @@
+## 2026-12-31 — Increment 5746: truncated multi-pixel DeviceN row across one-byte chunks
+
+- Combine the three-pixel-wide, two-row five-colorant 12-bit fixture with a procedure-backed DataSource that returns only the first 27 bytes, one byte per call: the complete 23-byte first row plus four bytes of the second row.
+- Verify that PNG and SVG preserve the complete red/green/red row and leave the incomplete row transparent (accepting vertical row reversal); verify the PDF DeviceRGB stream contains exactly the complete row and a discarded blank row, and JPEG remains decodable at the expected dimensions.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedTruncatedRowAcrossBackends$' -count=1 -timeout=120s`.
+
 ## Increment 5745 — multi-pixel DeviceN rows with one-byte DataSource chunks
 
 - Added a three-pixel-wide, two-row, five-colorant 12-bit EPS regression. Its 46-byte source is returned one byte per DataSource call, splitting both packed samples and the four padding bits at each 23-byte scanline boundary.
