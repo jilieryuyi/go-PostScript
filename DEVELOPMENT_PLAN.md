@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5742 verified; Increment 5743 truncated-row coverage added
+
+- Root `debug.log` confirms Increment 5741's complete string-backed five-colorant 12-bit cross-backend test passed (`render 2.417s`, exit 0).
+- Root `debug.log` confirms Increment 5742's one-byte-chunked five-colorant 12-bit cross-backend test passed (`render 0.120s`, exit 0).
+- Added Increment 5743 coverage for EOF after a complete first five-colorant row and only four bytes of the next eight-byte row; checks PNG/SVG pixels and PDF RGB samples, plus JPEG decoding/dimensions.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitTruncatedRowAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5741 verified; Increment 5742 chunked-row coverage added
 
 - Root `debug.log` confirms `TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends` passed (`render 2.716s`, exit 0) after the stack-only TintTransform fixture correction.
