@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5675: exhaustive Decode quantization domains
+
+- [x] Exercise every packed sample value rather than only endpoint and representative samples.
+- [x] Retain exact-pixel checks for identity/reversed Decode through Gray and DeviceN at 1, 2, 4, 8, and 12 bits.
+- [ ] Run the focused graphics regression locally; the supplied log only ran Increment 5665.
+- **Status:** TEST ADDED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5674: DeviceN Decode quantization parity
 
 - [x] Extend the packed-depth identity/reversed Decode matrix to both DeviceGray and DeviceN tint decoding.
