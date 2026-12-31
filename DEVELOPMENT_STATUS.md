@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5684 implemented; validation pending
+
+- Latest root `debug.log` fast-forwarded through `ad7d5e330` and passed the two RGB Decode matrix tests (`graphics 0.060s`, exit 0).
+- The log again does not execute `TestDeviceNImageDecodeFractionalCMYKAlternateQuantization`; CMYK revalidation remains outstanding.
+- Corrected `graphics/state_test.go` documentation placement: the supported-sample-depth test comment now documents that test, while the fractional Decode comment documents only its own test.
+- **Validation pending:** run the two RGB matrix tests plus the exhaustive CMYK fractional Decode regression together.
+- **Next:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5683 implemented; validation pending
 
 - The latest root `debug.log` again ran only the RGB fractional Decode and supported-depth matrix; both passed, but the requested CMYK regression was absent.
