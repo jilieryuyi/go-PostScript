@@ -6,23 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7daf81c56..1b5659e57  main       -> origin/main
-Updating 7daf81c56..1b5659e57
+   a99bdfae7..9e6b1f2c1  main       -> origin/main
+Updating a99bdfae7..9e6b1f2c1
 Fast-forward
- DEVELOPMENT_LOG.md                 |  9 ++++++++
+ DEVELOPMENT_LOG.md                 |  8 +++++++
  DEVELOPMENT_PLAN.md                |  8 +++++++
  DEVELOPMENT_STATUS.md              |  8 +++++++
- render/brand_parsinta_jpeg_test.go | 43 ++++++++++++++++++++++++++++++++++++++
+ render/brand_parsinta_jpeg_test.go | 44 ++++++++++++++++++++++++++++++++++++++
  4 files changed, 68 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^Test(OutputBudgetWriter(CountsOnlyCurrentRenderBytes|AccountsForPartialWrites)|SVGOutputBudgetWriterAccountsForPartialStringWrites)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.123s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestOutputBudgetWriters(RejectInvalidCounts|AccountForFullWritesWithErrors)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.091s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSBrandParsintaInlineASCII85(ImageMatchesPNGReference|JPEGMatchesPNGReference))$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.303s
 
 ===== exit 0 =====
