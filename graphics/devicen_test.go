@@ -384,6 +384,46 @@ func TestDrawPartialDeviceNImageDecodes12BitCompleteRows(t *testing.T) {
 	}
 }
 
+// Increment 5750 verifies partial ImageType 1 input rejects bytes beyond the
+// declared image extent without invoking TintTransform or mutating the target.
+func TestDrawPartialDeviceNImageRejectsExcessDataAtomically(t *testing.T) {
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := color.RGBA{R: 29, G: 47, B: 83, A: 255}
+	surface.RGBA().SetRGBA(0, 0, original)
+	calls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Spot"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func([]float64) ([]float64, error) {
+			calls++
+			return []float64{1, 0, 0}, nil
+		},
+	}
+
+	err = state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 1, 8, Identity(), []byte{0x80, 0x00}, 1, nil, false, descriptor,
+	)
+	if !errors.Is(err, ErrInvalidImageData) {
+		t.Fatalf("partial DeviceN excess-data error = %v; want %v", err, ErrInvalidImageData)
+	}
+	if calls != 0 {
+		t.Fatalf("TintTransform calls = %d; want 0 for excess data", calls)
+	}
+	if got := surface.RGBA().RGBAAt(0, 0); got != original {
+		t.Errorf("destination pixel = %+v; want unchanged %+v", got, original)
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Errorf("image operations = %d; want none for excess data", got)
+	}
+}
+
 func TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically(t *testing.T) {
 	tests := []struct {
 		name   string
