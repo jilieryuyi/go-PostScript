@@ -2857,6 +2857,63 @@ func TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs(t *testing.
 }
 
 
+
+ // Increment 5732 verifies the complete DeviceN image entry point snapshots
+ // caller-owned sample and Decode slices before invoking TintTransform.
+func TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	data := []byte{64, 192, 128, 32}
+	decode := []float64{0, 1, 0, 1}
+	calls := 0
+	descriptor := DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if calls == 1 {
+				// The callback closes over the caller's buffers. The second
+				// pixel must still be decoded from the pre-callback snapshot.
+				data[2], data[3] = 0, 0
+				decode[0], decode[1], decode[2], decode[3] = 1, 1, 1, 1
+			}
+			return []float64{tints[0], tints[1], 0}, nil
+		},
+	}
+
+	if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), data, decode, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw DeviceN image with mutating TintTransform: %v", err)
+	}
+	if calls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2", calls)
+	}
+	wantPixels := []color.RGBA{
+		{R: 64, G: 192, A: 255},
+		{R: 128, G: 32, A: 255},
+	}
+	for x, want := range wantPixels {
+		if got := surface.RGBA().RGBAAt(x, 0); got != want {
+			t.Errorf("pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+	if got, want := data, []byte{64, 192, 0, 0}; !reflect.DeepEqual(got, want) {
+		t.Errorf("callback did not mutate caller data as intended: got %v, want %v", got, want)
+	}
+	if got, want := decode, []float64{1, 1, 1, 1}; !reflect.DeepEqual(got, want) {
+		t.Errorf("callback did not mutate caller Decode as intended: got %v, want %v", got, want)
+	}
+}
+
+
 // Increment 5731 verifies an in-flight partial DeviceN image keeps its
 // captured descriptor even when TintTransform changes the graphics state's
 // current DeviceN color space.
