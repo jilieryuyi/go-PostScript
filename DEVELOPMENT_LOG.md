@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5790: verify PNG corpus pixels losslessly
+
+- Strengthened the deterministic real EPS/PDF corpus test after the PNG encoder round-trip was added in Increment 5789.
+- For every sampled EPS fixture, compare every decoded PNG pixel (RGBA) with the corresponding in-memory raster-surface pixel. The comparison accounts for the PNG decoder's zero-based bounds and reports the first mismatching source coordinate and both pixel values.
+- This verifies actual lossless pixel preservation, rather than accepting a PNG solely because it decodes and has matching dimensions.
+- The existing corpus remains bounded to four evenly spaced same-name EPS/PDF pairs per directory; no source fixtures are skipped or rewritten.
+- **Validation pending:** the available root `debug.log` ends with the successful Increment 5788 run and does not execute the Increment 5789 PNG encoder assertion or this new pixel comparison. No test pass is claimed for Increment 5790.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5789: validate PNG encoding on real EPS samples
 
 - Reviewed the latest root `debug.log`: all three focused render tests pass, and all 44 sampled EPS/PDF pairs across 11 directories pass the new raster-surface non-empty checks. This log validates Increment 5788.
