@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5764: require non-empty vector geometry in EPS/SVG corpus checks
+
+- Strengthen the shared real-EPS SVG geometry helper: in addition to matching reference and rendered SVG viewBox dimensions to the EPS BoundingBox, require both the same-name SVG reference and newly rendered SVG to contain at least one vector `<path>` element.
+- This closes a false-positive gap where an empty SVG page could pass solely because its viewBox dimensions were correct. The check is intentionally limited to the path-based icon corpus; it does not claim path-by-path visual equivalence.
+- Applies to `ad-circle`, `adjustments-horizontal`, `ad`, and `adjustments` fixtures.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusAdCircleSVGGeometry$' -count=1 -v -timeout=120s`.
+- The latest root `debug.log` predates this change and does not validate Increment 5763's two additional fixtures or this new non-empty-path assertion.
+
 ## EPS corpus and same-name reference files (required testing practice)
 
 - Treat repository-root `/eps/` as a first-class real-world regression corpus. Discover and use its `.es` and `.eps` files as actual PostScript/EPS inputs for rendering and format-conversion tests; do not rely exclusively on hand-written miniature fixtures.
