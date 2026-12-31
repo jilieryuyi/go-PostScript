@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   73338d09b..95fedd2eb  main       -> origin/main
-Updating 73338d09b..95fedd2eb
+   4e04407e3..e8335ab3a  main       -> origin/main
+Updating 4e04407e3..e8335ab3a
 Fast-forward
- DEVELOPMENT_INCREMENT_5725.md | 21 +++++++++++++
- graphics/devicen_test.go      | 70 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 91 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5725.md
+ DEVELOPMENT_INCREMENT_5726.md | 25 ++++++++++++++++++++++++
+ graphics/devicen_test.go      | 45 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 70 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5726.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNDecodesAllSixteenColorantsInOrder$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.204s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawImageDataPartialDeviceNDecodesAllSixteenColorantsInOrder|TestDrawImageDataPartialDeviceNRejectsSeventeenColorantsBeforeEOF)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.195s
 
 ===== exit 0 =====
