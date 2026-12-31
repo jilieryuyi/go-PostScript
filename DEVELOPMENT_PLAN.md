@@ -1,3 +1,19 @@
+## Increment 5802 — compare generated SVG dimensions with EPS page bounds
+
+- [x] Extend the deterministic real-EPS corpus render test to compare generated SVG root width and height against parsed EPS page-bound dimensions, with a 0.01-point tolerance.
+- [x] Read the latest root `debug.log`: the exact corpus test group ran against commit `3bf8484309fdc863f1f6d3e716c71ec56e40eeb4` and exited 0. All 44 real EPS samples passed the SVG/EPS page-size comparison alongside PNG/JPEG/PDF checks; all 7,823 EPS/SVG pairs were also validated.
+- **Status: COMPLETE / VERIFIED LOCALLY.**
+- **Remaining:** Increment 5801's direct `TestSVGPageViewport` tests were not included in the logged test regex and remain pending.
+- **Next:** run the direct viewport regression tests, then extend page-geometry coverage to additional EPS samples only where it provides new edge-case coverage.
+
+## Increment 5801 — protect fractional SVG page-space geometry
+
+- [x] Add a focused regression test proving that SVG's default vector viewport preserves fractional HiResBoundingBox dimensions and is independent of a negative/non-zero page origin.
+- [x] Add invalid-geometry cases for zero width, zero height, infinite coordinates, and NaN coordinates.
+- [ ] Run the focused SVG viewport test on the current revision.
+- **Status: REGRESSION TEST ADDED / LOCAL VALIDATION PENDING.** Increment 5802's corpus validation does not execute these direct tests.
+- **Next:** run `go test ./render -run '^TestSVGPageViewport' -count=1`; once it passes, select further real-corpus geometry cases only if they cover bounds not represented by the current deterministic sample.
+
 ## Increment 5800 — make SVG placeholder checks line-ending independent
 
 - [x] Read the latest root `debug.log`: the exact-content guard rejected the XML-declaration-only legacy SVG because Windows checked it out with CRLF while the tracked canonical bytes use LF.
