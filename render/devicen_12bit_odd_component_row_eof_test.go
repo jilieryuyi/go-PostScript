@@ -341,7 +341,14 @@ dup /DataSource samples put image
 			return true
 		}
 		if !matches(false) && !matches(true) {
-			t.Fatalf("%s pixels do not match independently padded rows", backend)
+			gotRows := make([][]color.RGBA, height)
+			for y := 0; y < height; y++ {
+				gotRows[y] = make([]color.RGBA, width)
+				for x := 0; x < width; x++ {
+					gotRows[y][x] = color.RGBAModel.Convert(img.At(x, y)).(color.RGBA)
+				}
+			}
+			t.Fatalf("%s pixels = %v; want rows %v (or vertically reversed)", backend, gotRows, wantRows)
 		}
 	}
 
