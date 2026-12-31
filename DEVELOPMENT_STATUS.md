@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5745: multi-pixel five-colorant 12-bit DeviceN with one-byte DataSource chunks
+
+- Extend Increment 5744's three-pixel, two-row fixture to a procedure-backed DataSource that returns the 46-byte image one byte per call.
+- This makes chunk boundaries split packed 12-bit samples and the four padding bits at the end of each 180-bit scanline.
+- Check exact PNG and SVG embedded-PNG pixel positions, PDF DeviceRGB sample rows (allowing vertical row reversal), and JPEG decoding/dimensions.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5744: multi-pixel five-colorant 12-bit DeviceN row-padding regression added
 
 - Extend the ImageType 1 cross-backend matrix from one pixel per row to three pixels per row, with five 12-bit colorants (180 sample bits per row).
