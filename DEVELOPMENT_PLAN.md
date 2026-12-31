@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5684: repair Decode quantization test documentation — VALIDATION PENDING
+
+- [x] Read the newest root `debug.log`: it fast-forwards through the DeviceN quantization naming cleanup, then runs only the two RGB Decode matrix tests; both pass (`graphics 0.060s`).
+- [x] Confirm the exhaustive DeviceN CMYK regression is still absent from the executed test command.
+- [x] Move the supported-sample-depth test's documentation comment directly above its own test function; keep the fractional-Decode test comment attached only to its corresponding test.
+- [ ] Run both RGB matrices and the exhaustive CMYK fractional Decode regression together after the latest commits.
+- **Status:** TEST DOCUMENTATION FIX COMMITTED; COMBINED REGRESSION VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s`.
+
+---
+
 ## 2026-12-31 — Increment 5683: clarify DeviceN image quantization scope — VALIDATION PENDING
 
 - [x] Inspect the newest root `debug.log`: it still reruns only the RGB Decode matrix; it does not execute the requested CMYK regression.
