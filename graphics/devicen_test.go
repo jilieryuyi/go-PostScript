@@ -781,3 +781,67 @@ func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.
 		t.Fatalf("image operations = %d; want 1", got)
 	}
 }
+
+
+func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Five 12-bit components make a 60-bit row. Each row occupies eight
+	// bytes, with four padding bits that must not shift the next row.
+	samples := [][]uint16{
+		{0, 0, 0, 0, 0x0fff},
+		{0, 0, 0, 0, 0},
+	}
+	data := make([]byte, 16)
+	for row, rowSamples := range samples {
+		for channel, sample := range rowSamples {
+			for bit := 0; bit < 12; bit++ {
+				if sample&(1<<uint(11-bit)) == 0 {
+					continue
+				}
+				bitOffset := channel*12 + bit
+				data[row*8+bitOffset/8] |= byte(1 << uint(7-bitOffset%8))
+			}
+		}
+	}
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			if len(tints) != 5 {
+				t.Fatalf("TintTransform received %d tints; want 5", len(tints))
+			}
+			return []float64{tints[4], 1 - tints[4], 0}, nil
+		},
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 2, 12, Identity(), data, 5, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw two-row five-colorant 12-bit DeviceN image: %v", err)
+	}
+	if transformCalls != 2 {
+		t.Fatalf("TintTransform calls = %d; want one per complete row pixel", transformCalls)
+	}
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+	}
+	for y, expected := range want {
+		if got := surface.RGBA().RGBAAt(0, y); got != expected {
+			t.Fatalf("12-bit DeviceN pixel at row %d = %+v; want %+v", y, got, expected)
+		}
+	}
+	if got := len(state.ImageOperations()); got != 1 {
+		t.Fatalf("image operations = %d; want 1", got)
+	}
+}
