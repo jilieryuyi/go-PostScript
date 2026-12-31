@@ -6,23 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   085b1420c..d5e45c120  main       -> origin/main
-Updating 085b1420c..d5e45c120
+   572665a91..1adcddb17  main       -> origin/main
+Updating 572665a91..1adcddb17
 Fast-forward
- DEVELOPMENT_LOG.md       | 10 ++++++++++
- DEVELOPMENT_PLAN.md      | 10 ++++++++++
- DEVELOPMENT_STATUS.md    |  9 +++++++++
- graphics/devicen_test.go | 52 ++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 81 insertions(+)
+ DEVELOPMENT_LOG.md       | 12 ++++++++++
+ DEVELOPMENT_PLAN.md      | 11 +++++++++
+ DEVELOPMENT_STATUS.md    |  9 ++++++++
+ graphics/devicen.go      | 32 ++++++++++++++++++++++++++
+ graphics/devicen_test.go | 58 ++++++++++++++++++++++++++++++++++++++++++++++++
+ graphics/state.go        |  9 +++++++-
+ 6 files changed, 130 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.175s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.044s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.943s
 
 ===== exit 0 =====
