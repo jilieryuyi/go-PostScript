@@ -3613,3 +3613,79 @@ func TestDrawDeviceNImageBitsFiveColorant12BitMultiPixelRowsKeepPadding(t *testi
 		}
 	}
 }
+
+
+// Increment 5748 combines odd-width packed row padding with a non-default
+// Decode interval on the fifth DeviceN tint component.
+func TestDrawDeviceNImageBitsFiveColorant12BitMultiPixelRowsApplyDecode(t *testing.T) {
+	const width, height, colorants, bits = 3, 2, 5, 12
+	const rowBytes = (width * colorants * bits + 7) / 8
+	data := make([]byte, rowBytes*height)
+	want := [][]color.RGBA{
+		{{R: 64, G: 191, A: 255}, {R: 191, G: 64, A: 255}, {R: 64, G: 191, A: 255}},
+		{{R: 191, G: 64, A: 255}, {R: 64, G: 191, A: 255}, {R: 191, G: 64, A: 255}},
+	}
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			sample := uint16(0)
+			if want[y][x].R == 191 {
+				sample = 0x0fff
+			}
+			for bit := 0; bit < bits; bit++ {
+				if sample&(1<<uint(bits-1-bit)) == 0 {
+					continue
+				}
+				bitOffset := y*rowBytes*8 + x*colorants*bits + (colorants-1)*bits + bit
+				data[bitOffset/8] |= byte(1 << uint(7-bitOffset%8))
+			}
+		}
+	}
+
+	surface, err := raster.NewSurface(width, height)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	calls := 0
+	descriptor := DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			calls++
+			if len(tints) != colorants {
+				t.Fatalf("TintTransform received %d components; want %d", len(tints), colorants)
+			}
+			return []float64{tints[4], 1 - tints[4], 0}, nil
+		},
+	}
+	decode := []float64{0, 1, 0, 1, 0, 1, 0, 1, 0.25, 0.75}
+	if err := state.DrawDeviceNImageBitsWithDecodeAndInterpolation(
+		width, height, bits, Identity(), data, decode, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw multi-pixel five-colorant 12-bit DeviceN image with non-default Decode: %v", err)
+	}
+	if calls != width*height {
+		t.Fatalf("TintTransform calls = %d; want %d", calls, width*height)
+	}
+	for y := 0; y < height; y++ {
+		for x, expected := range want[y] {
+			if got := surface.RGBA().RGBAAt(x, y); got != expected {
+				t.Errorf("surface pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	for y := 0; y < height; y++ {
+		for x, expected := range want[y] {
+			if got := operations[0].Pixels.RGBAAt(x, y); got != expected {
+				t.Errorf("image snapshot pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
+		}
+	}
+}
