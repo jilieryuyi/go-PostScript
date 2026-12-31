@@ -261,6 +261,7 @@ const (
 	markerForall
 	markerErrorHandler
 	markerImageSource
+	markerDictionaryLiteral
 )
 
 type executionMarker struct {
@@ -296,6 +297,8 @@ type executionMarker struct {
 	imageSourceIndex int
 	imagePlaneBytes int
 	imagePrematureEnd bool
+	dictionaryOperandDepth int
+	dictionaryPairCount int
 }
 
 func markerObject(marker *executionMarker) object.Object {
@@ -330,6 +333,11 @@ func validateExecutionMarker(marker *executionMarker) error {
 		if len(marker.values)%marker.width != 0 || marker.index < 1 || marker.index > len(marker.values)/marker.width {
 			return fmt.Errorf("vm: forall marker has invalid snapshot index %d", marker.index)
 		}
+	case markerDictionaryLiteral:
+		if marker.dictionaryOperandDepth < 0 || marker.dictionaryPairCount < 0 || marker.dictionaryPairCount > int(^uint(0)>>1)/2 {
+			return fmt.Errorf("vm: malformed dictionary literal continuation")
+		}
+		return nil
 	case markerImageSource:
 		if marker.imageWidth <= 0 || marker.imageHeight <= 0 || marker.imageBits != 1 && marker.imageBits != 2 && marker.imageBits != 4 && marker.imageBits != 8 && marker.imageBits != 12 || marker.imageChannels != 1 && marker.imageChannels != 3 && marker.imageChannels != 4 && (marker.imageDeviceN == nil || marker.imageChannels != len(marker.imageDeviceN.Colorants)) || marker.imageBytes <= 0 || marker.imageOperandDepth < 0 || len(marker.imageData) > marker.imageBytes {
 			return fmt.Errorf("vm: malformed image source continuation")
@@ -464,6 +472,10 @@ func pushExecutionObjects(stack *ExecutionStack, values []object.Object) error {
 // scheduleObject schedules an object for execution. Procedures and executable
 // arrays expand onto the execution stack; other objects are dispatched normally.
 func scheduleObject(stack *ExecutionStack, value object.Object) error {
+	return scheduleObjectWithContext(nil, stack, value)
+}
+
+func scheduleObjectWithContext(context *ExecutionContext, stack *ExecutionStack, value object.Object) error {
 	switch value.Kind {
 	case object.ProcedureKind:
 		if value.Children == nil {
@@ -473,6 +485,11 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 			return fmt.Errorf("vm: procedure is not executable")
 		}
 		return pushExecutionObjects(stack, value.Children)
+	case object.DictionaryKind:
+		if dictionary, ok := value.Value.(*object.Dictionary); ok && dictionary != nil { return stack.Push(value) }
+		if value.Value != nil || value.Children == nil { return fmt.Errorf("vm: dictionary has malformed contents") }
+		if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: dictionary literal requires an active execution context") }
+		return pushDictionaryLiteralScopeAtDepth(stack, value.Children, context.OperandStack.Len())
 	case object.ArrayKind:
 		if !value.Executable {
 			return stack.Push(normalizeRuntimeObject(value))
@@ -494,6 +511,34 @@ func scheduleObject(stack *ExecutionStack, value object.Object) error {
 	default:
 		return stack.Push(normalizeRuntimeObject(value))
 	}
+}
+
+
+func pushDictionaryLiteralScopeAtDepth(stack *ExecutionStack, children []object.Object, operandDepth int) error {
+	if stack == nil { return fmt.Errorf("vm: nil execution stack") }
+	if operandDepth < 0 || len(children)%2 != 0 { return fmt.Errorf("vm: dictionary literal requires a valid operand boundary and key/value pairs") }
+	if len(children)+1 > stack.limit-stack.Len() { return ErrStackOverflow }
+	marker := &executionMarker{kind: markerDictionaryLiteral, dictionaryOperandDepth: operandDepth, dictionaryPairCount: len(children)/2}
+	stack.values = append(stack.values, markerObject(marker))
+	for index := len(children)-1; index >= 0; index-- { stack.values = append(stack.values, children[index]) }
+	return nil
+}
+
+func finishDictionaryLiteral(context *ExecutionContext, marker *executionMarker) error {
+	if context == nil || context.OperandStack == nil || marker == nil { return fmt.Errorf("vm: incomplete dictionary literal continuation") }
+	depth, count := marker.dictionaryOperandDepth, marker.dictionaryPairCount*2
+	if depth < 0 || depth > context.OperandStack.Len() || context.OperandStack.Len()-depth != count { return fmt.Errorf("vm: dictionary literal produced an unexpected operand count") }
+	dictionary, err := object.NewDictionary(marker.dictionaryPairCount)
+	if err != nil { return err }
+	for index := 0; index < marker.dictionaryPairCount; index++ {
+		key := context.OperandStack.values[depth+index*2]
+		value := context.OperandStack.values[depth+index*2+1]
+		key, err = normalizeRuntimeDictionaryKey(key)
+		if err != nil { return fmt.Errorf("vm: dictionary literal key %d: %w", index, err) }
+		if err := dictionary.Put(key, value); err != nil { return fmt.Errorf("vm: dictionary literal entry %d: %w", index, err) }
+	}
+	context.OperandStack.values = context.OperandStack.values[:depth]
+	return context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
 }
 
 // scheduleExecObject applies the explicit PostScript exec operator semantics.
@@ -1325,9 +1370,9 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 					handlingError = false
 					originalLanguageError = nil
 				case markerImageSource:
-					if err := resumeImageSource(context, executionStack, marker); err != nil {
-						return err
-					}
+					if err := resumeImageSource(context, executionStack, marker); err != nil { return err }
+				case markerDictionaryLiteral:
+					if err := finishDictionaryLiteral(context, marker); err != nil { return err }
 				default:
 					return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 				}
@@ -1370,7 +1415,7 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 				if err := context.Tick(); err != nil {
 					return err
 				}
-				if err := scheduleObject(executionStack, resolved); err != nil {
+				if err := scheduleObjectWithContext(context, executionStack, resolved); err != nil {
 					return err
 				}
 				continue
@@ -1405,6 +1450,10 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 				}
 				return err
 			}
+			continue
+		}
+		if current.Kind == object.DictionaryKind {
+			if err := scheduleObjectWithContext(context, executionStack, current); err != nil { return err }
 			continue
 		}
 		// Procedure syntax constructs an executable procedure object; it does
