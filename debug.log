@@ -6,20 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   de893baaf..257425951  main       -> origin/main
-Updating de893baaf..257425951
+   e3e530c59..8b8aaea40  main       -> origin/main
+Updating e3e530c59..8b8aaea40
 Fast-forward
- DEVELOPMENT_INCREMENT_5780.md    |  13 +++
- DEVELOPMENT_LOG.md               |  15 +++-
- DEVELOPMENT_PLAN.md              |  15 +++-
- DEVELOPMENT_STATUS.md            |  15 +++-
- render/eps_pdf_reference_test.go | 183 +++++++--------------------------------
- 5 files changed, 77 insertions(+), 164 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5780.md
+ DEVELOPMENT_INCREMENT_5781.md    | 11 +++++++++++
+ DEVELOPMENT_LOG.md               | 11 +++++++++++
+ DEVELOPMENT_PLAN.md              | 11 +++++++++++
+ DEVELOPMENT_STATUS.md            | 11 +++++++++++
+ render/eps_pdf_reference_test.go | 25 ++++++++++++++++++-------
+ 5 files changed, 62 insertions(+), 7 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5781.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorRelativeLineToPreservesOperandsOnError|TestGraphicsOperatorNamesAreRegistered)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.096s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.073s
 
 ===== exit 0 =====
