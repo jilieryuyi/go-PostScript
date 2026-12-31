@@ -41981,6 +41981,62 @@ func TestRenderEPSRepositoryCorpusGridGoldenRatio(t *testing.T) {
 
 
 
+// TestRenderEPSRepositoryCorpusFilledIconPNGReferences compares real filled-icon
+// renders with their same-name PNG references using dimensions and foreground IoU.
+func TestRenderEPSRepositoryCorpusFilledIconPNGReferences(t *testing.T) {
+	fixtures := []struct {
+		name, sourcePath, referencePath string
+	}{
+		{
+			name: "accessible",
+			sourcePath: "../eps/icons/filled/accessible.eps",
+			referencePath: "../eps/icons/filled/accessible.png",
+		},
+		{
+			name: "aerial-lift",
+			sourcePath: "../eps/icons/filled/aerial-lift.eps",
+			referencePath: "../eps/icons/filled/aerial-lift.png",
+		},
+	}
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			testRenderEPSRepositoryCorpusPNGReference(t, fixture.sourcePath, fixture.referencePath)
+		})
+	}
+}
+
+func testRenderEPSRepositoryCorpusPNGReference(t *testing.T, sourcePath, referencePath string) {
+	t.Helper()
+
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read corpus source %q: %v", sourcePath, err)
+	}
+	reference, err := os.ReadFile(referencePath)
+	if err != nil {
+		t.Fatalf("read same-name PNG reference %q: %v", referencePath, err)
+	}
+	referenceImage, err := png.Decode(bytes.NewReader(reference))
+	if err != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{DPI: 144}); err != nil {
+		t.Fatalf("render real EPS corpus source to PNG: %v", err)
+	}
+	renderedImage, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered corpus PNG: %v", err)
+	}
+	if got, want := renderedImage.Bounds().Size(), referenceImage.Bounds().Size(); got != want {
+		t.Fatalf("rendered PNG dimensions = %v; same-name reference dimensions = %v", got, want)
+	}
+	if similarity := rasterForegroundIoU(renderedImage, referenceImage); similarity < 0.70 {
+		t.Fatalf("rendered PNG foreground overlap with same-name reference = %.3f; want at least 0.700", similarity)
+	}
+}
+
 func TestRenderEPSRepositoryCorpusAdCircleSVGGeometry(t *testing.T) {
 	t.Run("ad-circle", func(t *testing.T) {
 		testRenderEPSRepositoryCorpusSVGGeometry(t, "../eps/icons/filled/ad-circle.eps", "../eps/icons/filled/ad-circle.svg")
