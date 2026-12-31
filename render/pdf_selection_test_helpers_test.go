@@ -106,6 +106,32 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 			!bytes.Contains(imageBody, []byte("/Subtype /Image")) {
 			t.Fatalf("PDF page resource %s object %d is not an image XObject", name, imageObject)
 		}
+		widthAt := bytes.Index(imageBody, []byte("/Width "))
+		if widthAt < 0 {
+			t.Fatalf("PDF image object %d has no Width entry", imageObject)
+		}
+		var imageWidth int
+		if _, err := fmt.Sscanf(string(imageBody[widthAt:]), "/Width %d", &imageWidth); err != nil || imageWidth <= 0 {
+			t.Fatalf("parse PDF image object %d Width: value=%d err=%v", imageObject, imageWidth, err)
+		}
+		heightAt := bytes.Index(imageBody, []byte("/Height "))
+		if heightAt < 0 {
+			t.Fatalf("PDF image object %d has no Height entry", imageObject)
+		}
+		var imageHeight int
+		if _, err := fmt.Sscanf(string(imageBody[heightAt:]), "/Height %d", &imageHeight); err != nil || imageHeight <= 0 {
+			t.Fatalf("parse PDF image object %d Height: value=%d err=%v", imageObject, imageHeight, err)
+		}
+		streamMarker := []byte("\nstream\n")
+		streamAt := bytes.Index(imageBody, streamMarker)
+		if streamAt < 0 {
+			t.Fatalf("PDF image object %d has no data stream", imageObject)
+		}
+		streamStart := streamAt + len(streamMarker)
+		streamEnd := bytes.Index(imageBody[streamStart:], []byte("\nendstream"))
+		if streamEnd <= 0 {
+			t.Fatalf("PDF image object %d has an empty or unterminated data stream", imageObject)
+		}
 		return imageObject
 	}
 	t.Fatalf("PDF page object %d has no image XObject invoked by its content stream", pageObject)

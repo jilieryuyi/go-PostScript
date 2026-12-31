@@ -1,3 +1,11 @@
+## Increment 5871 — validate the selected PDF image payload
+
+- Extended the real brand-parsinta.eps PDF page-selection regression's page-local XObject check to require positive image pixel dimensions and a non-empty, terminated image data stream.
+- This closes a gap where a page could reference and invoke an Image XObject whose dictionary exists but whose raster payload is absent or unusable.
+- The check remains scoped to the image resource named by the selected page and actually invoked by its content stream.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+- The GitHub editing environment cannot execute the local Go toolchain; no new test pass is claimed.
+
 ## Increment 5870 — tie page paint calls to the referenced image XObject
 
 - Inspected the latest root `debug.log`: Increment 5869's focused real-EPS PDF page-selection test passes (`render 2.223s`, exit 0).
