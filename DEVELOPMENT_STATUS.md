@@ -40220,3 +40220,11 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Added real-file reader-versus-byte-slice parity coverage for PNG, SVG, and PDF using `brand-parsinta.eps` with its streamed inline ASCII85 image.
 - The test requires identical output bytes and matching EPS format metadata, while bounding reader input to the exact fixture size.
 - **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)$' -count=1 -timeout=120s`.
+
+
+### Increment 5853 — reject oversized real EPS reader input
+
+- Added one-byte-short `MaxInputBytes` checks to the real EPS PNG/SVG/PDF Reader API parity test.
+- Every backend must return `ErrInputTooLarge` without writing encoded output when the source exceeds its configured input limit.
+- The latest `debug.log` command only selected JPEG tests; PNG/SVG/PDF reader parity (Increment 5852) and the new strict-bound checks are not yet locally validated.
+- **Focused validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)$' -count=1 -timeout=120s`.
