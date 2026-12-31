@@ -1,3 +1,10 @@
+## Increment 5864 — validate output-budget writer edge cases
+
+- Read the latest repository-root `debug.log` at main commit `826dad26cf2568ed8dd95239ce96b6a4847f164f`.
+- Confirmed the focused output-budget regressions for partial writes, invalid underlying writer counts, and full writes accompanied by errors all pass. The latest commands report `render 4.712s` and `render 0.277s`, both exit code 0.
+- This closes the local-validation gaps recorded for Increments 5860, 5862, and 5863; no failures appear in the inspected log.
+- **Next:** continue real EPS backend compatibility work, using the repository's same-name reference outputs where available. Do not infer parity beyond the test assertions actually run.
+
 ## Increment 5856 — preflight PDF Reader render options
 
 - Latest root `debug.log` confirms the real EPS JPEG/output-budget tests pass (`render 2.306s`) and Reader parity/PDF page-selection tests pass (`render 0.724s`). The log does not run the new argument-validation unit test.

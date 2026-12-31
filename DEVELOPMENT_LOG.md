@@ -23790,3 +23790,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added regression coverage for underlying writers that accept every requested byte and also return a non-nil error.
 - Verify generic and SVG budget counters include all accepted bytes, the original error is propagated, and SVG byte/string paths retain the error without retrying the underlying writer.
 - **Validation pending:** `go test ./render -run '^TestOutputBudgetWritersAccountForFullWritesWithErrors$' -count=1 -timeout=60s`.
+
+## 2027-01-01 — Increment 5864: validate output-budget writer edge cases
+
+- Inspected the complete repository-root `debug.log` on main commit `826dad26cf2568ed8dd95239ce96b6a4847f164f`.
+- The focused command for current-render byte accounting, partial writes, and SVG partial string writes passes: `ok github.com/jilieryuyi/go-PostScript/render 4.712s` (exit 0).
+- The focused command for invalid underlying writer counts and full writes returned with an underlying error passes: `ok github.com/jilieryuyi/go-PostScript/render 0.277s` (exit 0).
+- These results close the pending validation entries for Increments 5860, 5862, and 5863. No new code behavior is claimed in this documentation-only increment.
+- Next development remains focused on real EPS cross-backend conversion parity and same-name reference comparisons.
+
