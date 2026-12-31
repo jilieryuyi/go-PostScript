@@ -13,7 +13,7 @@ Partial ImageType 1 DeviceN already rejects malformed TintTransform outputs atom
 
 ## Validation
 
-The latest root `debug.log` still contains only the seven Increment 5734/5735 callback-isolation tests (`graphics 3.202s`, exit 0). It does not include the Increment 5736 or 5737 tests. Both remain pending local execution.
+The latest root `debug.log` confirms the focused Increment 5736/5737 validation command passed (`graphics 3.353s`, exit 0), including this complete-image invalid-output regression and its partial-image counterpart.
 
 **Focused command:**
 
@@ -21,4 +21,4 @@ The latest root `debug.log` still contains only the seven Increment 5734/5735 ca
 go test ./graphics -run '^(TestDrawDeviceNImageBitsInvalidTransformOutputIsAtomic|TestDrawDeviceNImageBitsTransformErrorIsAtomic|TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic|TestDrawImageDataPartialDeviceNTransformErrorIsAtomic)$' -count=1 -timeout=120s
 ```
 
-**Status: REGRESSIONS ADDED; LOCAL VALIDATION PENDING.**
+**Status: VERIFIED.**
