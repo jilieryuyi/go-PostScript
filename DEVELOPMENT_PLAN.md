@@ -1,3 +1,14 @@
+## 2026-12-31 — Increment 5673: Decode quantization across packed sample depths
+
+- [x] Read the latest root `debug.log`: Increment 5665's reversed/equal Decode regression passed (`graphics 3.029s`, exit 0).
+- [x] Extend exact-pixel Decode quantization coverage to every supported packed depth: 1, 2, 4, 8, and 12 bits.
+- [x] Compare identity and reversed Decode mappings against integer-rational expected 8-bit values, including endpoint and near-endpoint samples.
+- [ ] Run the focused graphics regression locally.
+- **Status:** TEST ADDED / LOCAL VALIDATION PENDING; no production change indicated by review.
+- **Next focused command:** `go test ./graphics -run '^TestImageDecodeQuantizationAcrossSupportedSampleDepths$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5665: reversed and degenerate Decode intervals
 
 - [x] Review shared image Decode interpolation after the extreme finite-endpoint fix.
