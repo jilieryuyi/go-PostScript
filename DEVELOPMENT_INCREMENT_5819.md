@@ -37,3 +37,16 @@ go test ./render -run '^TestRenderEPSRepositoryCorpusOutlineIconPNGReferences$' 
 1. Verify this clipping-call-order optimization with the focused Graphics tests and isolated outline PNG corpus.
 2. Continue investigating the independent `brand-parsinta.eps` `currentfile /ASCII85Decode filter` runtime input-stream defect. Do not weaken hexadecimal-string validation or skip the real sample.
 3. Triage the parser fixture-manifest mismatch and the failing Render/VM tests separately; do not treat the complete-suite failure as one root cause.
+
+
+## Validation update (2027-01-01)
+
+The latest root `debug.log` confirms the focused Graphics regression command completed successfully:
+
+```
+go test ./graphics -run '^(TestRasterAffineStrokeMatchesInverseMappedCoverage|TestAffineSubpixelStrokePreservesSquareCapLength|TestRasterAffineStrokeJoinsRespectDeviceSpaceClip|TestClipContainsPathsBoundsPreserveExactWindingResults)$' -count=1 -timeout=60s
+ok github.com/jilieryuyi/go-PostScript/graphics 2.997s
+exit 0
+```
+
+This verifies the selected affine coverage, cap, join/clip, and winding-bound regressions. It does not yet establish a corpus performance improvement. The next required measurement is the isolated real-EPS outline PNG corpus command below.
