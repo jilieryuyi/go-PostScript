@@ -18,7 +18,7 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 	if l == nil {
 		return Token{}, &LexError{Position: start, Message: "nil lexer"}
 	}
-	if l.off < 0 || l.off > len(l.data) {
+	if l.off < 0 || l.off > len(l.src) {
 		return Token{}, &LexError{Position: start, Message: fmt.Sprintf("lexer offset %d is outside input bounds", l.off)}
 	}
 	if l.eof() {
@@ -33,10 +33,10 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		return Token{}, &LexError{Position: start, Message: message}
 	}
 	read := func(n int) ([]byte, error) {
-		if len(l.data)-l.off < n {
+		if len(l.src)-l.off < n {
 			return nil, fmt.Errorf("truncated binary token %d: need %d payload bytes", typ, n)
 		}
-		p := l.data[l.off : l.off+n]
+		p := l.src[l.off : l.off+n]
 		l.advanceOpaque(n)
 		return p, nil
 	}
@@ -217,13 +217,13 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 		default:
 			return fail(fmt.Sprintf("invalid homogeneous-array representation %d", r))
 		}
-		if count > (len(l.data)-l.off)/size {
+		if count > (len(l.src)-l.off)/size {
 			return fail("truncated homogeneous number array payload")
 		}
 		// The bounds check above proves this exact payload range exists;
 		// read() would repeat the same check without adding a reachable error.
 		payloadEnd := l.off + count*size
-		payload := l.data[l.off:payloadEnd]
+		payload := l.src[l.off:payloadEnd]
 		l.advanceOpaque(count * size)
 		values := make([]any, count)
 		for i := 0; i < count; i++ {
@@ -269,18 +269,18 @@ func (l *Lexer) scanBinary(start Position) (Token, error) {
 // advanceOpaque consumes exactly n bytes while preserving physical line
 // accounting. Unlike advanceN, it never crosses the payload boundary.
 func (l *Lexer) advanceOpaque(n int) {
-	if l == nil || n <= 0 || l.off < 0 || l.off >= len(l.data) {
+	if l == nil || n <= 0 || l.off < 0 || l.off >= len(l.src) {
 		return
 	}
 	// Clamp before adding so an oversized count cannot overflow int and
 	// accidentally turn a forward advance into a no-op.
-	remaining := len(l.data) - l.off
+	remaining := len(l.src) - l.off
 	if n > remaining {
 		n = remaining
 	}
 	end := l.off + n
 	for l.off < end {
-		b := l.data[l.off]
+		b := l.src[l.off]
 		if l.pendingCR {
 			// pendingCR is set only when the next input byte is LF;
 			// consume that half of the CRLF pair unconditionally.
@@ -291,9 +291,9 @@ func (l *Lexer) advanceOpaque(n int) {
 		l.off++
 		switch b {
 		case '\r':
-			if l.off < end && l.data[l.off] == '\n' {
+			if l.off < end && l.src[l.off] == '\n' {
 				l.off++
-			} else if l.off == end && l.off < len(l.data) && l.data[l.off] == '\n' {
+			} else if l.off == end && l.off < len(l.src) && l.src[l.off] == '\n' {
 				// Defer the CRLF decision when the opaque chunk ends at CR.
 				l.pendingCR = true
 			}
@@ -361,21 +361,21 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 	if typ < 128 || typ > 131 {
 		return fail(fmt.Sprintf("invalid binary object sequence token type %d", typ))
 	}
-	if l.off < 0 || l.off > len(l.data) {
+	if l.off < 0 || l.off > len(l.src) {
 		return fail(fmt.Sprintf("lexer offset %d is outside input bounds", l.off))
 	}
 	little := typ == 129 || typ == 131
 	read := func(n int) ([]byte, error) {
-		if n < 0 || len(l.data)-l.off < n {
+		if n < 0 || len(l.src)-l.off < n {
 			return nil, fmt.Errorf("truncated header: need %d bytes", n)
 		}
-		p := l.data[l.off : l.off+n]
+		p := l.src[l.off : l.off+n]
 		// BOS header fields are binary metadata, but an actual CRLF pair
 		// may straddle the staged normal/extended header reads. Count that
 		// pair once while treating isolated CR/LF-valued fields as data.
 		end := l.off + n
 		for l.off < end {
-			b := l.data[l.off]
+			b := l.src[l.off]
 			if l.pendingCR {
 				l.pendingCR = false
 				if b == '\n' {
@@ -384,7 +384,7 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 				}
 			}
 			l.off++
-			if b == '\r' && l.off < len(l.data) && l.data[l.off] == '\n' {
+			if b == '\r' && l.off < len(l.src) && l.src[l.off] == '\n' {
 				if l.off < end {
 					l.off++
 				} else {
@@ -427,7 +427,7 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 			return fail("top-level object count must be non-zero")
 		}
 		totalSize32 := u32(extended)
-		if !binarySequenceLengthFits(totalSize32, uint64(len(l.data))) {
+		if !binarySequenceLengthFits(totalSize32, uint64(len(l.src))) {
 			return fail("extended sequence length exceeds input size")
 		}
 		totalSize = int(totalSize32)
@@ -437,13 +437,13 @@ func (l *Lexer) scanBinaryObjectSequence(start Position, typ byte) (Token, error
 		return fail("sequence length is smaller than its header")
 	}
 	payloadSize := totalSize - headerSize
-	if payloadSize > len(l.data)-l.off {
+	if payloadSize > len(l.src)-l.off {
 		// Both normal and extended headers declare the total sequence size.
 		// Keep one diagnostic for a declared sequence whose payload is not
 		// fully present, regardless of which header width carried the length.
 		return fail("extended sequence length exceeds input size")
 	}
-	payload := l.data[l.off : l.off+payloadSize]
+	payload := l.src[l.off : l.off+payloadSize]
 	seq, decodeErr := decodeBinaryObjectSequence(typ, topCount, totalSize, payload, little, l.systemNames)
 	if decodeErr != nil {
 		return fail(decodeErr.Error())
