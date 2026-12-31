@@ -6,23 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   66a1e30d1..b34d3a6d3  main       -> origin/main
-Updating 66a1e30d1..b34d3a6d3
+   f7cb9df94..0f2b33677  main       -> origin/main
+Updating f7cb9df94..0f2b33677
 Fast-forward
- DEVELOPMENT_LOG.md                 | 20 +++++++++++++++++++-
- DEVELOPMENT_PLAN.md                | 20 +++++++++++++++++++-
- DEVELOPMENT_STATUS.md              | 17 ++++++++++++++++-
- render/brand_parsinta_jpeg_test.go | 18 ++++++++++++++----
- 4 files changed, 68 insertions(+), 7 deletions(-)
+ DEVELOPMENT_LOG.md    |  46 +++++++++++++----------
+ DEVELOPMENT_PLAN.md   |  46 ++++++++++++-----------
+ DEVELOPMENT_STATUS.md |  30 ++++++---------
+ render/render_test.go | 102 ++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 165 insertions(+), 59 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.080s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.886s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^Test(OutputBudgetWriter(CountsOnlyCurrentRenderBytes|AccountsForPartialWrites)|SVGOutputBudgetWriterAccountsForPartialStringWrites)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.203s
 
 ===== exit 0 =====
