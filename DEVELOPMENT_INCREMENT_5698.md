@@ -107,3 +107,16 @@ Validation is pending:
 ```sh
 go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s
 ```
+
+
+## Increment 5703 — clipping during DeviceN interpolation
+
+Added `TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip`. The test clips a four-pixel destination to its middle two pixels, draws a two-pixel RGB-alternate DeviceN image with interpolation enabled, and checks that only the clipped destination pixels are painted. It also verifies per-source-pixel tint conversion, RGB/interpolation metadata, retained clip paths, and that the recorded source snapshot remains un-clipped.
+
+Validation command:
+
+```sh
+go test ./graphics -run '^TestDrawImageDataPartialDeviceNInterpolationRespectsRectClip$' -count=1 -timeout=60s
+```
+
+Validation is pending local execution.
