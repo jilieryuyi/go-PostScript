@@ -358,7 +358,7 @@ func TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBac
 /chunks [` + chunks + `] def
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
-dup /BitsPerComponent 12 put dup /ImageMatrix [3 0 0 -2 0 2] put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /Decode [0 1 0 1 0 1 0 1 0 1] put
 dup /DataSource {
   n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
@@ -472,7 +472,7 @@ func TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedTruncatedRowA
 /chunks [` + chunks + `] def
 /n 0 def
 8 dict dup /ImageType 1 put dup /Width 3 put dup /Height 2 put
-dup /BitsPerComponent 12 put dup /ImageMatrix [3 0 0 -2 0 2] put
+dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /Decode [0 1 0 1 0 1 0 1 0 1] put
 dup /DataSource {
   n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
