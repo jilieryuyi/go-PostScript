@@ -6,18 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   4f1af5682..3159dbb1c  main       -> origin/main
-Updating 4f1af5682..3159dbb1c
+   4e68312d4..68e165aaa  main       -> origin/main
+Updating 4e68312d4..68e165aaa
 Fast-forward
- DEVELOPMENT_LOG.md    |  9 ++++++++-
- DEVELOPMENT_PLAN.md   | 10 +++++++++-
- DEVELOPMENT_STATUS.md |  9 +++++++++
- render/render_test.go | 52 +++++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 78 insertions(+), 2 deletions(-)
+ DEVELOPMENT_LOG.md    |  7 ++++++
+ DEVELOPMENT_PLAN.md   |  7 ++++++
+ DEVELOPMENT_STATUS.md |  5 ++++
+ render/render_test.go | 65 +++++++++++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 84 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^Test(OutputBudgetWriter(CountsOnlyCurrentRenderBytes|AccountsForPartialWrites)|SVGOutputBudgetWriterAccountsForPartialStringWrites)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.093s
+ok  	github.com/jilieryuyi/go-PostScript/render	4.712s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestOutputBudgetWriters(RejectInvalidCounts|AccountForFullWritesWithErrors)$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.277s
 
 ===== exit 0 =====
