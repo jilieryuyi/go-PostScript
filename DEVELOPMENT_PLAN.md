@@ -36101,7 +36101,17 @@ Local validation pending. Run only the focused real EPS integration test in the 
 - Validate required output writers before calling `readDocument` in the PNG, JPEG, SVG, and PDF Reader APIs. This prevents nil-writer calls from consuming non-rewindable or expensive sources before returning the same argument error as the byte-slice API.
 - Validate JPEG quality before reading input in `RenderJPEGReader` and `RenderJPEGPagesReader`; page-selection and callback Reader variants already perform their corresponding quality checks.
 - Add one grouped regression in `render/reader_test.go` covering nil writers for all four backends and invalid JPEG quality for single-page and page-list Reader APIs. Each case asserts zero source reads.
-- **Validation pending:** `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)$' -count=1 -timeout=60s`.
+- **Locally verified:** `go test ./render -run '^(TestReaderOutputArgumentsValidatedBeforeReading|TestReaderRenderOptionsValidatedBeforeReading|TestPDFPageSelectionReaderValidatesArgumentsBeforeReading)
+- The GitHub editing connection does not provide a local Go execution environment; no test pass is claimed. Root `debug*.log` files were not available on the current `main` tree during this turn.
+
+
+# Increment 5858 — preserve caller output while enforcing real EPS Reader budgets
+
+- Strengthen the real `brand-parsinta.eps` JPEG, PNG, SVG, and PDF Reader output-budget regressions by seeding each caller writer with existing bytes before rendering.
+- Require `ErrOutputTooLarge`, preserve the pre-existing `prefix`, and assert that no more than one newly encoded byte is appended. This verifies the output limit counts this render's bytes rather than treating the caller's existing writer contents as part of the budget.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(JPEG(HonorsOutputBudget)?|VectorReaderParity)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s`.
+- The inspected root `debug.log` confirms Increment 5857 Reader argument-preflight tests passed; it does not select these real EPS output-budget tests.
+ -count=1 -timeout=60s` (`debug.log`: `ok github.com/jilieryuyi/go-PostScript/render 2.262s`, exit 0).
 - The GitHub editing connection does not provide a local Go execution environment; no test pass is claimed. Root `debug*.log` files were not available on the current `main` tree during this turn.
 
 
