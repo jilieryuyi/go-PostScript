@@ -23453,3 +23453,14 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - No VM, runtime, filter, or rendering behavior changed in this increment.
 - Validation command: `go test ./parser -run '^(TestStreamBecomesTerminalAfterLexicalError|TestStreamBecomesTerminalAfterStructuralError|TestNilStreamNextObjectReturnsSyntaxError)$' -count=1 -timeout=60s`.
 - **Local validation pending; no passing result is claimed.**
+
+
+## 2027-01-01 — Increment 5824: add document-layer incremental program handoff
+
+- Reviewed the latest repository-root `debug.log` from commit `ac65360de253667d9d71246dce2ab4943e940651`. It pulls `main` through `7368f4b` and reports Increment 5823's focused Parser regression command passed: `parser 2.400s`, exit 0. No other root debug log names were found among the expected alternates.
+- Added `document.ProgramStream`, which asks `parser.Stream` for one top-level node and converts that node to a one-object `object.Program`. The caller can execute the object before asking for the next one.
+- Exposed the exact shared `lexer.Source` cursor to permit raw currentfile-style reads between parser calls without a second cursor or lexer read-ahead.
+- Added regressions for a literal-name object followed by an exact raw-byte read and a resumed second object; added terminal parse-error and nil receiver cases.
+- This increment does not yet connect the stream to `vm.Interpreter` or the render entry point. No currentfile operator, streaming ASCII85/Flate filter, or file-backed image DataSource behavior is claimed. The real `brand-parsinta.eps` conversion remains unresolved.
+- **Validation pending:** `go test ./document -run '^(TestProgramStreamAllowsRuntimeRawReadBetweenObjects|TestProgramStreamStopsAfterParseError|TestNilProgramStreamNextProgramReturnsError)$' -count=1 -timeout=60s`.
+- **Status: DOCUMENT STREAM ADAPTER COMMITTED / LOCAL VALIDATION PENDING / END-TO-END INLINE IMAGE STREAM OPEN.**
