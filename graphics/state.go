@@ -739,6 +739,46 @@ func (s *State) CurveTo(x1, y1, x2, y2, x3, y3 float64) error {
 	return nil
 }
 
+// RCurveTo appends a cubic Bézier curve whose control points and endpoint
+// are displacements from the current point. The CTM translation is excluded.
+func (s *State) RCurveTo(dx1, dy1, dx2, dy2, dx3, dy3 float64) error {
+	if s == nil {
+		return ErrNilSurface
+	}
+	if !finite(dx1, dy1, dx2, dy2, dx3, dy3) {
+		return ErrInvalidNumber
+	}
+	if s.current < 0 || s.current >= len(s.path) || len(s.path[s.current].Points) == 0 {
+		return ErrNoCurrentPoint
+	}
+
+	start := s.path[s.current].Points[len(s.path[s.current].Points)-1]
+	transformDelta := func(dx, dy float64) Point {
+		return Point{X: s.ctm.A*dx + s.ctm.C*dy, Y: s.ctm.B*dx + s.ctm.D*dy}
+	}
+	delta1 := transformDelta(dx1, dy1)
+	delta2 := transformDelta(dx2, dy2)
+	delta3 := transformDelta(dx3, dy3)
+	control1 := Point{X: start.X + delta1.X, Y: start.Y + delta1.Y}
+	control2 := Point{X: start.X + delta2.X, Y: start.Y + delta2.Y}
+	end := Point{X: start.X + delta3.X, Y: start.Y + delta3.Y}
+	if !finite(delta1.X, delta1.Y, delta2.X, delta2.Y, delta3.X, delta3.Y,
+		control1.X, control1.Y, control2.X, control2.Y, end.X, end.Y) {
+		return ErrInvalidNumber
+	}
+
+	var points []Point
+	if err := flattenCubic(start, control1, control2, end, 0, &points); err != nil {
+		return err
+	}
+	s.path[s.current].Points = append(s.path[s.current].Points, points...)
+	s.path[s.current].Segments = append(s.path[s.current].Segments, PathSegment{
+		Command: PathSegmentCubic, Control1: control1, Control2: control2, End: end,
+	})
+	return nil
+}
+
+
 
 // flattenCubic adaptively subdivides a cubic Bézier until its control points
 // are within a quarter device pixel of the endpoint chord. The depth bound
