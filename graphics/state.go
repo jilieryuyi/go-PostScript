@@ -1049,7 +1049,24 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 					tints[channel] = math.Max(0, math.Min(1, sample))
 				}
 				converted := State{}
-				if err := converted.SetDeviceNColor(deviceN.Colorants, tints, deviceN.Alternate, deviceN.TintTransform); err != nil { return err }
+				// Match the ordinary image path's half-step correction when the
+				// alternate-space components are quantized to 8-bit paint colors.
+				// Fractional Decode arithmetic can otherwise leave an exact tie one
+				// ULP below the boundary and make DeviceN disagree with DeviceGray.
+				imageTintTransform := func(values []float64) ([]float64, error) {
+					alternate, err := deviceN.TintTransform(values)
+					if err != nil {
+						return nil, err
+					}
+					adjusted := append([]float64(nil), alternate...)
+					for index, value := range adjusted {
+						if finite(value) && value >= 0 && value < 1 {
+							adjusted[index] = math.Nextafter(value, math.Inf(1))
+						}
+					}
+					return adjusted, nil
+				}
+				if err := converted.SetDeviceNColor(deviceN.Colorants, tints, deviceN.Alternate, imageTintTransform); err != nil { return err }
 				pixels.SetRGBA(x, y, converted.FillColor())
 			} else if channels == 1 {
 				value, err := sampleAt(0)
