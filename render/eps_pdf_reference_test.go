@@ -250,14 +250,20 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 
 	// These seven legacy reference files are known empty/incomplete placeholders.
 	// Keep them explicit so new corrupt references still fail the corpus check.
-	knownInvalidSVGReferences := map[string]string{
-		"icons/filled/square-rounded-chevrons-left.svg": "SVG document has no root element",
-		"icons/outline/file-diff.svg":                   "SVG document has no root element",
-		"icons/outline/math-greater.svg":                "SVG document has no root element",
-		"icons/outline/message-2-code.svg":              "SVG document has no root element",
-		"icons/outline/photo-sensor-3.svg":              "SVG document has no root element",
-		"icons/outline/refresh-off.svg":                 "SVG document has no root element",
-		"ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.svg": "SVG document has no root element",
+	knownInvalidSVGReferences := map[string]struct {
+		content string
+		err     string
+	}{
+		"icons/filled/square-rounded-chevrons-left.svg": {content: "", err: "SVG document has no root element"},
+		"icons/outline/file-diff.svg":                   {content: "", err: "SVG document has no root element"},
+		"icons/outline/math-greater.svg":                {content: "", err: "SVG document has no root element"},
+		"icons/outline/message-2-code.svg":              {content: "", err: "SVG document has no root element"},
+		"icons/outline/photo-sensor-3.svg":              {content: "", err: "SVG document has no root element"},
+		"icons/outline/refresh-off.svg":                 {content: "", err: "SVG document has no root element"},
+		"ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.svg": {
+			content: "<?xml version=\"1.0\" standalone=\"no\"?>\n",
+			err:     "SVG document has no root element",
+		},
 	}
 	seenKnownInvalid := make(map[string]bool, len(knownInvalidSVGReferences))
 	var epsCount, svgPairCount, validSVGCount, invalidSVGCount int
@@ -290,13 +296,17 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 			}
 			referenceKey := filepath.ToSlash(relativePath)
 			validationErr := validateEPSCorpusSVGReference(svgData)
-			if expectedErr, knownInvalid := knownInvalidSVGReferences[referenceKey]; knownInvalid {
+			if expected, knownInvalid := knownInvalidSVGReferences[referenceKey]; knownInvalid {
+				if !bytes.Equal(svgData, []byte(expected.content)) {
+					t.Errorf("known incomplete SVG reference %q content = %q; want exact tracked placeholder %q", svgPath, svgData, expected.content)
+					continue
+				}
 				if validationErr == nil {
 					t.Errorf("known incomplete SVG reference %q unexpectedly became valid; remove it from the exception list", svgPath)
 					continue
 				}
-				if validationErr.Error() != expectedErr {
-					t.Errorf("known incomplete SVG reference %q error = %q; want %q", svgPath, validationErr, expectedErr)
+				if validationErr.Error() != expected.err {
+					t.Errorf("known incomplete SVG reference %q error = %q; want %q", svgPath, validationErr, expected.err)
 					continue
 				}
 				seenKnownInvalid[referenceKey] = true
