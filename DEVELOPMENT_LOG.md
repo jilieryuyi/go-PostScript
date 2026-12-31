@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5798: explicitly track seven incomplete legacy SVG references
+
+- Read the latest root `debug.log`. The Increment 5797 full-corpus check failed: 7,816 of 7,823 matched SVG references were valid; seven files had no SVG root. The 44 deterministic EPS/PDF render samples still passed. The logged regex omitted the standalone `TestValidateEPSCorpusSVGReference` helper test.
+- Inspected all seven failing files through GitHub: six are zero-byte SVG files; `ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.svg` contains only an XML declaration. These are existing incomplete repository fixtures, not renderer output failures.
+- Updated the corpus test to maintain an explicit seven-path exception list with the expected missing-root validation error. The test still fails on any new invalid SVG, missing EPS/SVG pair, changed/removed known placeholder, or a placeholder that unexpectedly becomes valid (which should then be removed from the exception list).
+- The test reports total paired references, valid SVG count, and explicitly tracked incomplete placeholders separately. Added a unit test for an empty SVG document.
+- **Validation pending:** the exception handling and complete 7,823-file scan have not yet been run locally. The previous failing debug log predates this correction.
+- **Focused command:** `go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestIndexEPSSVGReferences|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s`.
+
 ## 2026-12-31 — Increment 5797: validate SVG reference XML across the complete EPS corpus
 
 - Read the latest root `debug.log`: Increment 5796's full focused command exited 0. The SVG index tests passed, and the corpus test confirmed 7,823 same-directory EPS/SVG pairs across 11 directories. The 44 selected EPS/PDF/SVG render fixtures also passed.
