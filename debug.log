@@ -5,24 +5,21 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Merge made by the 'ort' strategy.
- DEVELOPMENT_INCREMENT_5698.md | 13 ++++++++++
- graphics/devicen_test.go      | 56 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 69 insertions(+)
+From https://github.com/jilieryuyi/go-PostScript
+   c4bf494b3..03e57f242  main       -> origin/main
+Updating c4bf494b3..03e57f242
+Fast-forward
+ DEVELOPMENT_INCREMENT_5698.md | 11 +++++++++++
+ graphics/devicen_test.go      |  8 ++++----
+ 2 files changed, 15 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s =====
 --- FAIL: TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation (0.00s)
-    devicen_test.go:1466: non-square DeviceN pixel (1,0) = {R:255 G:0 B:0 A:255}; want {R:191 G:64 B:0 A:255}
-    devicen_test.go:1466: non-square DeviceN pixel (2,0) = {R:223 G:0 B:32 A:255}; want {R:64 G:191 B:0 A:255}
-    devicen_test.go:1466: non-square DeviceN pixel (3,0) = {R:159 G:0 B:96 A:255}; want {R:0 G:255 B:0 A:255}
-    devicen_test.go:1466: non-square DeviceN pixel (1,1) = {R:255 G:0 B:0 A:255}; want {R:191 G:64 B:0 A:255}
-    devicen_test.go:1466: non-square DeviceN pixel (2,1) = {R:223 G:0 B:32 A:255}; want {R:64 G:191 B:0 A:255}
-    devicen_test.go:1466: non-square DeviceN pixel (3,1) = {R:159 G:0 B:96 A:255}; want {R:0 G:255 B:0 A:255}
     devicen_test.go:1478: non-square source snapshot pixel 1 = {R:0 G:0 B:255 A:255}; want {R:0 G:255 B:0 A:255}
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.773s
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.074s
 FAIL
 
 ===== exit 1 =====
