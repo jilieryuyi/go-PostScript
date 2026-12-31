@@ -6,18 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   566278d23..87bb23e92  main       -> origin/main
-Updating 566278d23..87bb23e92
+   3a619aae7..aeaeba5af  main       -> origin/main
+Updating 3a619aae7..aeaeba5af
 Fast-forward
- DEVELOPMENT_INCREMENT_5739.md | 22 ++++++++++++++++
+ DEVELOPMENT_INCREMENT_5740.md | 22 +++++++++++++++
  DEVELOPMENT_STATUS.md         |  6 +++++
- graphics/devicen_test.go      | 58 +++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 86 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5739.md
+ graphics/devicen_test.go      | 62 +++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 90 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5740.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawDeviceNImageBitsInvalidTransformOutputIsAtomic|TestDrawDeviceNImageBitsTransformErrorIsAtomic|TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic|TestDrawImageDataPartialDeviceNTransformErrorIsAtomic)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.482s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawDeviceNImageBitsFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.469s
 
 ===== exit 0 =====
