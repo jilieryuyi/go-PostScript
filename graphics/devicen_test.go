@@ -2286,3 +2286,42 @@ func TestDrawImageDataPartialDeviceNPathSnapshotIsDeepCopy(t *testing.T) {
 		t.Fatalf("current point after snapshot mutation = %+v, %v; want %+v", got, err, originalSegments[0].End)
 	}
 }
+
+// Increment 5717 verifies snapshot accessors are nil-safe and distinguish a
+// nil State from an initialized State with no recorded paint or current path.
+func TestDrawImageDataPartialDeviceNNilStateSnapshotAccessors(t *testing.T) {
+	var nilState *State
+	if nilState.Path() != nil {
+		t.Fatal("nil State Path() must return nil")
+	}
+	if nilState.Operations() != nil {
+		t.Fatal("nil State Operations() must return nil")
+	}
+	if nilState.TextOperations() != nil {
+		t.Fatal("nil State TextOperations() must return nil")
+	}
+	if nilState.ImageOperations() != nil {
+		t.Fatal("nil State ImageOperations() must return nil")
+	}
+
+	surface, err := raster.NewSurface(1, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if state.Path() == nil {
+		t.Fatal("initialized empty State Path() must return an empty slice, not nil")
+	}
+	if state.Operations() == nil {
+		t.Fatal("initialized empty State Operations() must return an empty slice, not nil")
+	}
+	if state.TextOperations() == nil {
+		t.Fatal("initialized empty State TextOperations() must return an empty slice, not nil")
+	}
+	if state.ImageOperations() == nil {
+		t.Fatal("initialized empty State ImageOperations() must return an empty slice, not nil")
+	}
+}
