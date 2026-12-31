@@ -6,18 +6,21 @@ Updated 1 path from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9adb8183f..76b87cde6  main       -> origin/main
-Updating 9adb8183f..76b87cde6
+   342398683..13d43efae  main       -> origin/main
+Updating 342398683..13d43efae
 Fast-forward
- DEVELOPMENT_INCREMENT_5734.md |  4 ++--
- DEVELOPMENT_INCREMENT_5735.md | 24 ++++++++++++++++++++
- graphics/devicen_test.go      | 52 +++++++++++++++++++++++++++++++++++++++++++
- 3 files changed, 78 insertions(+), 2 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5735.md
+ DEVELOPMENT_INCREMENT_5735.md |   4 +-
+ DEVELOPMENT_INCREMENT_5736.md |  25 +++++++++
+ DEVELOPMENT_INCREMENT_5737.md |  24 +++++++++
+ DEVELOPMENT_STATUS.md         |  21 ++++++++
+ graphics/devicen_test.go      | 121 ++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 193 insertions(+), 2 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5736.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5737.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawDeviceNImageBitsCallbackCannotChangeImageCTM|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageCTM|TestDrawDeviceNImageBitsCallbackCannotChangeImageClip|TestDrawImageDataPartialDeviceNCallbackCannotChangeImageClip|TestDrawDeviceNImageBitsCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs|TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.202s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawDeviceNImageBitsInvalidTransformOutputIsAtomic|TestDrawDeviceNImageBitsTransformErrorIsAtomic|TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic|TestDrawImageDataPartialDeviceNTransformErrorIsAtomic)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.353s
 
 ===== exit 0 =====
