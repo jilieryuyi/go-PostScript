@@ -911,14 +911,13 @@ func readPackedImageSample(data []byte, bitOffset int64, bitsPerComponent int) (
 	return sample, true
 }
 
-// interpolateImageDecode evaluates a normalized sample between finite Decode
-// endpoints without overflowing their difference when the endpoints have
-// opposite signs. The caller clips the result to the image component range.
+// interpolateImageDecode evaluates a normalized sample as a convex
+// combination of finite Decode endpoints. Besides avoiding overflow when
+// opposite-sign endpoints have an unrepresentable difference, this preserves
+// exact endpoint values and reduces cancellation near either endpoint. The
+// caller clips the result to the image component range.
 func interpolateImageDecode(low, high, sample float64) float64 {
-	if math.Signbit(low) != math.Signbit(high) {
-		return low*(1-sample) + high*sample
-	}
-	return low + sample*(high-low)
+	return low*(1-sample) + high*sample
 }
 
 func (s *State) drawImageChannels(width, height, bitsPerComponent int, imageMatrix Matrix, data []byte, channels int, decode []float64, interpolate bool, deviceN *DeviceNColorSpace) error {
