@@ -23239,3 +23239,23 @@ go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconSVGGeometryRefere
 ```
 
 The preceding full run established 1,378 passing reference checks; it did not validate the generated SVG for the one sample because the helper failed before rendering it. No full-corpus pass is claimed until the new command completes.
+
+
+## 2026-12-31 — Increment 5806: add full filled-icon EPS-to-PDF geometry coverage
+
+The latest root `debug.log` verifies that the complete filled-icon EPS/SVG geometry test passed after the narrowly scoped zero-byte reference exception:
+
+```text
+go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences$' -count=1 -timeout=300s
+ok github.com/jilieryuyi/go-PostScript/render 17.342s
+```
+
+Added a matching full-corpus PDF conversion test for all same-name EPS/PDF pairs in `eps/icons/filled`. For each pair it validates the reference PDF signature and positive MediaBox, parses EPS page bounds, renders through `RenderPDF`, checks the generated PDF MediaBox against the EPS dimensions with a 0.01 pt tolerance, and verifies that the generated page content stream is non-empty. The reference PDF page size is validated independently because it may be larger than the EPS page.
+
+**Required local validation:**
+
+```sh
+go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=300s
+```
+
+The new test has not yet been run locally. No PDF corpus pass is claimed.

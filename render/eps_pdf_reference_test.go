@@ -717,3 +717,98 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 		})
 	}
 }
+
+
+// TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences renders every
+// filled-icon EPS with a same-name PDF reference and validates the generated
+// PDF page geometry and non-empty page content.
+func TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences(t *testing.T) {
+	const corpusDir = "../eps/icons/filled"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
+	}
+
+	compared := 0
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, stem+".pdf")
+		if _, err := os.Stat(referencePath); err != nil {
+			if os.IsNotExist(err) {
+				t.Logf("no same-name PDF reference for %q; geometry comparison unavailable", sourcePath)
+				continue
+			}
+			t.Fatalf("stat same-name PDF reference %q: %v", referencePath, err)
+		}
+
+		compared++
+		t.Run(stem, func(t *testing.T) {
+			source, err := os.ReadFile(sourcePath)
+			if err != nil {
+				t.Fatalf("read EPS source %q: %v", sourcePath, err)
+			}
+			reference, err := os.ReadFile(referencePath)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference %q: %v", referencePath, err)
+			}
+			if !bytes.HasPrefix(reference, []byte("%PDF-")) {
+				t.Fatalf("same-name PDF reference %q has no PDF signature", referencePath)
+			}
+			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference MediaBox: %v", err)
+			}
+			if referenceWidth <= 0 || referenceHeight <= 0 {
+				t.Fatalf("same-name PDF reference MediaBox = %.4f x %.4f pt; want positive dimensions", referenceWidth, referenceHeight)
+			}
+
+			info, err := document.Parse(source)
+			if err != nil {
+				t.Fatalf("parse EPS page bounds: %v", err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok {
+				t.Fatal("EPS source has no page bounds")
+			}
+
+			var output bytes.Buffer
+			if _, err := RenderPDF(source, &output, Options{}); err != nil {
+				t.Fatalf("render EPS source to PDF: %v", err)
+			}
+			if !bytes.HasPrefix(output.Bytes(), []byte("%PDF-")) {
+				t.Fatal("rendered PDF has no PDF signature")
+			}
+			renderedWidth, renderedHeight, err := pdfMediaBoxSize(output.Bytes())
+			if err != nil {
+				t.Fatalf("read rendered PDF MediaBox: %v", err)
+			}
+			const tolerance = 0.01
+			if math.Abs(renderedWidth-bounds.Width()) > tolerance ||
+				math.Abs(renderedHeight-bounds.Height()) > tolerance {
+				t.Fatalf("rendered PDF MediaBox = %.4f x %.4f pt; EPS bounds = %.4f x %.4f pt (same-name reference page = %.4f x %.4f pt)",
+					renderedWidth, renderedHeight, bounds.Width(), bounds.Height(), referenceWidth, referenceHeight)
+			}
+
+			contentsAt := bytes.Index(output.Bytes(), []byte("/Contents "))
+			if contentsAt < 0 {
+				t.Fatal("rendered PDF page has no content reference")
+			}
+			var contentObject int
+			if _, err := fmt.Sscanf(string(output.Bytes()[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+				t.Fatalf("parse rendered PDF content object reference: object=%d err=%v", contentObject, err)
+			}
+			contentStream := pdfPageContentForSelectionTest(t, output.Bytes(), contentObject)
+			if len(bytes.TrimSpace(contentStream)) == 0 {
+				t.Fatal("rendered PDF page content stream is empty")
+			}
+		})
+	}
+	if compared == 0 {
+		t.Fatal("no same-name EPS/PDF pairs found in filled-icon corpus")
+	}
+	t.Logf("rendered and checked %d same-name EPS/PDF pairs in %q", compared, corpusDir)
+}

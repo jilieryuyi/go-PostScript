@@ -39891,3 +39891,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - No production renderer code, source EPS, reference SVG, or comparison thresholds were changed.
 - **Validation pending:** rerun `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences$' -count=1 -timeout=300s` to verify all 1,379 EPS conversions and the narrowly scoped placeholder handling.
 - **Status:** 1,378 reference SVGs passed in the preceding full run; the remaining EPS conversion for the zero-byte reference was not validated because the test stopped at reference parsing. The new generated-SVG validation for that sample is pending local execution.
+
+
+### Increment 5806 — add full filled-icon EPS-to-PDF page-geometry regression
+
+- The latest root `debug.log` confirms the corrected filled-icon SVG geometry test passed for the complete 1,379-pair corpus (17.342s), and the five-case SVG smoke test passed.
+- Added a complementary full-corpus PDF regression for every same-name EPS/PDF pair in `eps/icons/filled`. It validates the reference PDF signature and positive MediaBox, parses each EPS page bounds, renders the EPS through the public PDF backend, checks generated MediaBox dimensions against EPS bounds (0.01 pt tolerance), and requires a non-empty page content stream.
+- The new test does not equate reference PDF page dimensions with EPS bounds; reference PDFs may use a larger page. It does not modify production rendering behavior or reference assets.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=300s`.
+- **Status:** SVG full-corpus geometry verified; the new 1,379-pair PDF conversion regression awaits local execution.
