@@ -1914,3 +1914,78 @@ func TestDrawImageDataPartialDeviceNResetPreservesCrossTypeSequence(t *testing.T
 			vectorAfter[0].Sequence, imageAfter[0].Sequence)
 	}
 }
+
+// Increment 5710 verifies ResetPaintOperations clears text-paint snapshots
+// while retaining the active font and text position for subsequent Show calls.
+func TestDrawImageDataPartialDeviceNResetPaintOperationsClearsTextSnapshots(t *testing.T) {
+	surface, err := raster.NewSurface(32, 16)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	font, err := NewFont("Helvetica", Matrix{A: 0.01, D: 0.01})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := state.SetFont(font); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.MoveTo(1, 8); err != nil {
+		t.Fatal(err)
+	}
+	if err := state.Show([]byte("A")); err != nil {
+		t.Fatalf("record initial text paint: %v", err)
+	}
+	before := state.TextOperations()
+	if len(before) != 1 {
+		t.Fatalf("text operations before reset = %d; want 1", len(before))
+	}
+	positionBefore, err := state.TextPosition()
+	if err != nil {
+		t.Fatalf("read text position before reset: %v", err)
+	}
+	fontBefore, hasFont := state.CurrentFont()
+	if !hasFont {
+		t.Fatal("font missing before reset")
+	}
+
+	state.ResetPaintOperations()
+	if got := len(state.TextOperations()); got != 0 {
+		t.Fatalf("text operations after reset = %d; want 0", got)
+	}
+	if got := len(state.Operations()); got != 0 {
+		t.Fatalf("vector operations after reset = %d; want 0", got)
+	}
+	if got := len(state.ImageOperations()); got != 0 {
+		t.Fatalf("image operations after reset = %d; want 0", got)
+	}
+	positionAfter, err := state.TextPosition()
+	if err != nil {
+		t.Fatalf("read text position after reset: %v", err)
+	}
+	if positionAfter != positionBefore {
+		t.Fatalf("text position after reset = %+v; want preserved %+v", positionAfter, positionBefore)
+	}
+	fontAfter, hasFont := state.CurrentFont()
+	if !hasFont || fontAfter.Name != fontBefore.Name || fontAfter.Matrix != fontBefore.Matrix {
+		t.Fatalf("font after reset = %+v (present %t); want preserved %+v", fontAfter, hasFont, fontBefore)
+	}
+
+	if err := state.Show([]byte("B")); err != nil {
+		t.Fatalf("paint text after reset: %v", err)
+	}
+	after := state.TextOperations()
+	if len(after) != 1 {
+		t.Fatalf("text operations after subsequent Show = %d; want 1", len(after))
+	}
+	if after[0].Text != "B" {
+		t.Fatalf("post-reset text snapshot = %q; want B", after[0].Text)
+	}
+	if after[0].Sequence <= before[0].Sequence {
+		t.Fatalf("post-reset text sequence = %d; want greater than prior sequence %d",
+			after[0].Sequence, before[0].Sequence)
+	}
+}
