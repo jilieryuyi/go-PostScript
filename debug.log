@@ -6,25 +6,19 @@ Updated 1 path from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9b85ac3ad..45f0f32eb  main       -> origin/main
-Updating 9b85ac3ad..45f0f32eb
+   0f7635ea4..423363ebe  main       -> origin/main
+Updating 0f7635ea4..423363ebe
 Fast-forward
- DEVELOPMENT_INCREMENT_5741.md                    |  2 +-
- DEVELOPMENT_INCREMENT_5742.md                    | 24 ++++++
- DEVELOPMENT_PLAN.md                              |  7 ++
- DEVELOPMENT_STATUS.md                            |  7 ++
- render/devicen_image_local_lowbit_stream_test.go | 98 ++++++++++++++++++++++++
- 5 files changed, 137 insertions(+), 1 deletion(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5742.md
+ DEVELOPMENT_INCREMENT_5743.md                      | 23 +++++
+ DEVELOPMENT_PLAN.md                                |  7 ++
+ DEVELOPMENT_STATUS.md                              |  7 ++
+ render/devicen_12bit_odd_component_row_eof_test.go | 97 ++++++++++++++++++++++
+ 4 files changed, 134 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5743.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.417s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitChunkedRowsAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.120s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitTruncatedRowAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.587s
 
 ===== exit 0 =====
