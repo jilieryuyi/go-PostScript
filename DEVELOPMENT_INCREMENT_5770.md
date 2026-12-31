@@ -15,6 +15,6 @@ Each fixture checks the reference PDF signature and positive MediaBox, renders t
 
 ## Validation
 
-**Verified.** The root `debug.log` checked out `49abaa77` and ran the eighteen? No — the twelve-fixture version of this test. All twelve subtests passed; package result `ok github.com/jilieryuyi/go-PostScript/render 2.804s` (exit 0).
+**Verified.** The root `debug.log` checked out `49abaa77` and ran the twelve-fixture version of this test. All twelve subtests passed; package result `ok github.com/jilieryuyi/go-PostScript/render 2.804s` (exit 0).
 
 This is structural and page-geometry coverage, not pixel-level equivalence.
