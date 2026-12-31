@@ -1423,3 +1423,59 @@ func TestDrawImageDataPartialDeviceNInterpolatesSinglePixelWithEdgeClamping(t *t
 		t.Fatalf("single source snapshot pixel = %+v; want %+v", got, want)
 	}
 }
+
+
+// Increment 5702 covers bilinear interpolation when horizontal and vertical
+// scaling differ and the source image is non-square.
+func TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation(t *testing.T) {
+	surface, err := raster.NewSurface(4, 2)
+	if err != nil { t.Fatal(err) }
+	state, err := NewState(surface)
+	if err != nil { t.Fatal(err) }
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Red", "Green", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[0], tints[1], tints[2]}, nil
+		},
+	}
+	// A 2×1 source is stretched fourfold horizontally and twofold vertically.
+	// The output's top row samples a 50/50 horizontal blend; the lower row
+	// samples the same source colors because the source has only one row.
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Matrix{A: 0.25, D: 0.5},
+		[]byte{0xff, 0, 0, 0, 0, 0xff}, 3, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw non-square interpolated DeviceN image: %v", err)
+	}
+	if transformCalls != 2 {
+		t.Fatalf("TintTransform calls = %d; want once per source pixel (2)", transformCalls)
+	}
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{R: 191, G: 64, A: 255},
+		{R: 64, G: 191, A: 255},
+		{G: 255, A: 255},
+	}
+	for y := 0; y < 2; y++ {
+		for x, expected := range want {
+			if got := surface.RGBA().RGBAAt(x, y); got != expected {
+				t.Errorf("non-square DeviceN pixel (%d,%d) = %+v; want %+v", x, y, got, expected)
+			}
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 { t.Fatalf("image operations = %d; want 1", len(operations)) }
+	op := operations[0]
+	if !op.Interpolate || op.ColorSpace != ImageColorSpaceRGB {
+		t.Fatalf("non-square image operation metadata = %+v; want interpolated RGB snapshot", op)
+	}
+	for x, expected := range []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}} {
+		if got := op.Pixels.RGBAAt(x, 0); got != expected {
+			t.Errorf("non-square source snapshot pixel %d = %+v; want %+v", x, got, expected)
+		}
+	}
+}
