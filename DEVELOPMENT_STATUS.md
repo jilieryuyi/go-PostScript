@@ -1,3 +1,10 @@
+## 2026-12-31 — Increment 5741 fixture syntax repair; validation pending
+
+- Root `debug.log` showed the five-colorant Render integration test did not compile: the fixture's `[]byte` raw string was missing its closing `)`.
+- Fixed the test fixture declaration; no production code change.
+- Increment 5740's Graphics test passed in the same log (1.794s, exit 0).
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitRowsAcrossBackends$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5740 implemented; validation pending
 
 - Added complete packed DeviceN coverage for a two-row, odd-width, five-colorant 12-bit image.
