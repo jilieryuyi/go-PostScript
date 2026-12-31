@@ -6,18 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   eeb8126bf..6bdaf00ac  main       -> origin/main
-Updating eeb8126bf..6bdaf00ac
+   0e24dbda7..aafc0fdc4  main       -> origin/main
+Updating 0e24dbda7..aafc0fdc4
 Fast-forward
- DEVELOPMENT_INCREMENT_5686.md | 32 ++++++++++++++++++++++++
- graphics/devicen_test.go      | 58 +++++++++++++++++++++++++++++++++++++++++++
- graphics/state.go             |  6 ++++-
- 3 files changed, 95 insertions(+), 1 deletion(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5686.md
+ DEVELOPMENT_INCREMENT_5687.md | 19 +++++++++++++++++++
+ graphics/devicen_test.go      | 39 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 58 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5687.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDeviceNImageDecodeFractionalGrayAlternateQuantization|TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths|TestDeviceNImageDecodeFractionalCMYKAlternateQuantization)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.125s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.086s
 
 ===== exit 0 =====
