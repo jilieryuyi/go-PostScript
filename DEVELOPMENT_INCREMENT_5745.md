@@ -8,7 +8,7 @@ Increment 5744 covers a three-pixel-wide, two-row five-colorant 12-bit DeviceN i
 
 - Add `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBackends`.
 - Reuse the 46-byte, three-pixel-wide, two-row fixture from Increment 5744, but return each byte as a separate procedure-backed DataSource string.
-- Verify exact PNG and SVG embedded-PNG pixel positions, JPEG decoding and dimensions, and PDF DeviceRGB row bytes (allowing vertical row reversal).
+- Verify exact PNG and SVG embedded-PNG pixel patterns (allowing vertical row reversal), JPEG decoding and dimensions, and PDF DeviceRGB row bytes (also allowing vertical row reversal).
 
 ## Validation
 
