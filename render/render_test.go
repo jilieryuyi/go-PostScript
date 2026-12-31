@@ -41988,6 +41988,12 @@ func TestRenderEPSRepositoryCorpusAdCircleSVGGeometry(t *testing.T) {
 	t.Run("adjustments-horizontal", func(t *testing.T) {
 		testRenderEPSRepositoryCorpusSVGGeometry(t, "../eps/icons/filled/adjustments-horizontal.eps", "../eps/icons/filled/adjustments-horizontal.svg")
 	})
+	t.Run("ad", func(t *testing.T) {
+		testRenderEPSRepositoryCorpusSVGGeometry(t, "../eps/icons/filled/ad.eps", "../eps/icons/filled/ad.svg")
+	})
+	t.Run("adjustments", func(t *testing.T) {
+		testRenderEPSRepositoryCorpusSVGGeometry(t, "../eps/icons/filled/adjustments.eps", "../eps/icons/filled/adjustments.svg")
+	})
 }
 
 func testRenderEPSRepositoryCorpusSVGGeometry(t *testing.T, sourcePath, referencePath string) {
