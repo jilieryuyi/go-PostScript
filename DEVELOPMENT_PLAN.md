@@ -1,3 +1,15 @@
+## 2026-12-31 — Increment 5681: DeviceN CMYK half-step follow-up
+
+- [x] Read the available root `debug.log` and confirm Increment 5680 still fails its exhaustive fractional CMYK Decode regression; do not treat that older checkout's result as validation of this change.
+- [x] Trace the residual under-rounding to accumulated floating-point rounding: the observed scaled RGB values can remain as many as three representable values below the exact half-step.
+- [x] Advance the scaled channel by three ULPs only in the DeviceN image CMYK quantizer before half-away rounding.
+- [x] Keep ordinary CMYK and DeviceN paint setters unchanged.
+- [ ] Run the exhaustive fractional CMYK Decode regression against the new main revision.
+- **Status:** FOLLOW-UP FIX COMMITTED / LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5680: DeviceN CMYK scaled-domain quantization
 
 - [x] Read the supplied root `debug.log`: Increment 5679 still misses exact half-steps at Decode endpoints and selected 8-bit samples because a one-ULP adjustment before RGB scaling is insufficient.
