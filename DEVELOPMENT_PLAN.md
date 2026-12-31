@@ -35750,3 +35750,17 @@ After every commit that adds or changes code, the developer must tell the user t
 ## Next implementation gate
 
 Integrate `document.ProgramStream` with an execution entry point that preserves interpreter state across top-level objects and binds `currentfile` to the stream's shared source via a bounded read-only file capability. Then implement streaming ASCII85Decode and FlateDecode, file-backed image DataSource consumption, and a focused end-to-end conversion of `eps/icons/outline/brand-parsinta.eps`. Preserve strict hexadecimal-string validation. Procedure bodies containing currentfile require deferred procedure parsing/execution rather than eager composite parsing.
+
+
+## Increment 5825 — bind VM currentfile to the shared parser source (2027-01-01)
+
+- Latest root `debug.log` at commit `b5ad28a` confirms the Increment 5824 focused Document tests passed (`document 3.148s`, exit 0).
+- Added a stable read-only `ProgramStream.CurrentFile()` capability backed by the exact `lexer.Source` cursor. Repeated calls return the same `object.File` instance; reading it advances the parser's cursor without read-ahead from a second stream.
+- Added `ExecutionContext.CurrentFile` and registered the VM `currentfile` operator. It pushes the active readable file object and rejects contexts without one.
+- Added VM and Document regressions for `currentfile read`, stable file identity, raw-byte consumption, and resumed parsing after the read.
+- This does not yet provide a high-level VM loop over `ProgramStream`; callers must request one program, install the stream file in the execution context, execute the program, and only then request the next program. Procedure bodies remain eagerly parsed composites. ASCII85Decode/FlateDecode and image DataSource integration are still open.
+- **Validation pending:** `go test ./vm -run '^TestCurrentFileOperator' -count=1 -timeout=60s` and `go test ./document -run '^TestProgramStreamCurrentFileSharesParserCursor$' -count=1 -timeout=60s`.
+
+## Next gate
+
+Add an execution driver that interleaves `ProgramStream.NextProgram` and VM execution while preserving the same interpreter/context, then make filter objects consume the currentfile stream incrementally. Prioritize ASCII85Decode → FlateDecode and file-backed image DataSource on the real `brand-parsinta.eps` fixture. Keep strict hex-string lexer validation and defer procedure parsing if currentfile occurs inside procedure bodies.
