@@ -223,7 +223,26 @@ func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate D
 	case DeviceNAlternateGray:
 		paintErr = s.SetGray(output[0])
 	case DeviceNAlternateRGB:
-		paintErr = s.SetRGB(output[0], output[1], output[2])
+		if correctCMYKImageRounding {
+			// Decode interpolation can place an exact RGB half-step one ULP
+			// below the tie. Bias only the image-local DeviceN result, not
+			// ordinary SetDeviceNColor/SetRGB paint operations.
+			quantize := func(component float64) uint8 {
+				scaled := component * 255
+				scaled = math.Nextafter(scaled, math.Inf(1))
+				return uint8(math.Round(scaled))
+			}
+			paint := color.RGBA{
+				R: quantize(output[0]),
+				G: quantize(output[1]),
+				B: quantize(output[2]),
+				A: 255,
+			}
+			s.strokeColor = paint
+			s.fillColor = paint
+		} else {
+			paintErr = s.SetRGB(output[0], output[1], output[2])
+		}
 	case DeviceNAlternateCMYK:
 		if correctCMYKImageRounding {
 			black := output[3]
