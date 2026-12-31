@@ -2855,3 +2855,73 @@ func TestDrawImageDataPartialDeviceNCallbackCannotMutateCallerInputs(t *testing.
 		t.Errorf("callback did not mutate caller colorants as intended: got %v, want %v", got, want)
 	}
 }
+
+
+// Increment 5731 verifies an in-flight partial DeviceN image keeps its
+// captured descriptor even when TintTransform changes the graphics state's
+// current DeviceN color space.
+func TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace(t *testing.T) {
+	surface, err := raster.NewSurface(2, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	originalCalls := 0
+	replacementCalls := 0
+	replacementTransform := func(tints []float64) ([]float64, error) {
+		replacementCalls++
+		return []float64{1, 0, 1}, nil
+	}
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Orange", "Blue"},
+		Alternate: DeviceNAlternateRGB,
+	}
+	descriptor.TintTransform = func(tints []float64) ([]float64, error) {
+		originalCalls++
+		if originalCalls == 1 {
+			if err := state.SetDeviceNColorSpace(
+				[]string{"Replacement"}, DeviceNAlternateRGB, replacementTransform,
+			); err != nil {
+				return nil, err
+			}
+		}
+		return []float64{tints[0], tints[1], 0}, nil
+	}
+
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 1, 8, Identity(), []byte{64, 192, 128, 32}, 2, nil, false, descriptor,
+	); err != nil {
+		t.Fatalf("draw partial DeviceN image while callback changes current color space: %v", err)
+	}
+	if originalCalls != 2 {
+		t.Fatalf("captured TintTransform calls = %d; want 2", originalCalls)
+	}
+	if replacementCalls != 1 {
+		t.Fatalf("replacement TintTransform calls = %d; want 1 initial-color evaluation", replacementCalls)
+	}
+
+	current, ok := state.CurrentDeviceNColorSpace()
+	if !ok {
+		t.Fatal("replacement DeviceN color space was not selected")
+	}
+	if !reflect.DeepEqual(current.Colorants, []string{"Replacement"}) {
+		t.Fatalf("current colorants = %v; want [Replacement]", current.Colorants)
+	}
+	if current.Alternate != DeviceNAlternateRGB {
+		t.Fatalf("current alternate = %v; want RGB", current.Alternate)
+	}
+
+	wantPixels := []color.RGBA{
+		{R: 64, G: 192, A: 255},
+		{R: 128, G: 32, A: 255},
+	}
+	for x, want := range wantPixels {
+		if got := surface.RGBA().RGBAAt(x, 0); got != want {
+			t.Errorf("pixel %d = %+v; want %+v", x, got, want)
+		}
+	}
+}

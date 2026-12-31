@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5731 implemented; validation pending
+
+- Added a two-pixel partial DeviceN image regression where the first TintTransform selects a different current DeviceN color space through `SetDeviceNColorSpace`.
+- The test verifies the replacement descriptor is selected for subsequent graphics-state operations, but the already-running image continues using its captured original RGB descriptor and callback for its second pixel.
+- Latest root `debug.log` still runs Increment 5728's test; Increment 5729/5730's caller-input snapshot regression remains locally unverified.
+- **Validation pending:** run the focused in-flight color-space mutation regression.
+- **Next:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNCallbackCannotChangeCurrentColorSpace$' -count=1 -timeout=120s`.
+
 ## 2026-12-31 — Increment 5730 implemented; validation pending
 
 - Extended the partial DeviceN callback-mutation regression to change the caller-owned descriptor's alternate space from RGB to CMYK and replace its TintTransform function pointer during the first pixel.
