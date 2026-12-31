@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"math"
 	"os"
+	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/document"
@@ -13,160 +15,37 @@ import (
 // TestRenderEPSRepositoryCorpusPDFPageGeometry compares real EPS renders with
 // their same-name PDF references and the source EPS page bounds.
 func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
-	fixtures := []struct {
-		name, sourcePath, referencePath string
-	}{
-		{
-			name: "accessible",
-			sourcePath: "../eps/icons/filled/accessible.eps",
-			referencePath: "../eps/icons/filled/accessible.pdf",
-		},
-		{
-			name: "aerial-lift",
-			sourcePath: "../eps/icons/filled/aerial-lift.eps",
-			referencePath: "../eps/icons/filled/aerial-lift.pdf",
-		},
-		{
-			name: "ad-circle",
-			sourcePath: "../eps/icons/filled/ad-circle.eps",
-			referencePath: "../eps/icons/filled/ad-circle.pdf",
-		},
-		{
-			name: "adjustments-horizontal",
-			sourcePath: "../eps/icons/filled/adjustments-horizontal.eps",
-			referencePath: "../eps/icons/filled/adjustments-horizontal.pdf",
-		},
-		{
-			name: "ad",
-			sourcePath: "../eps/icons/filled/ad.eps",
-			referencePath: "../eps/icons/filled/ad.pdf",
-		},
-		{
-			name: "adjustments",
-			sourcePath: "../eps/icons/filled/adjustments.eps",
-			referencePath: "../eps/icons/filled/adjustments.pdf",
-		},
-		{
-			name: "affiliate",
-			sourcePath: "../eps/icons/filled/affiliate.eps",
-			referencePath: "../eps/icons/filled/affiliate.pdf",
-		},
-		{
-			name: "air-balloon",
-			sourcePath: "../eps/icons/filled/air-balloon.eps",
-			referencePath: "../eps/icons/filled/air-balloon.pdf",
-		},
-		{
-			name: "air-conditioning-disabled",
-			sourcePath: "../eps/icons/filled/air-conditioning-disabled.eps",
-			referencePath: "../eps/icons/filled/air-conditioning-disabled.pdf",
-		},
-		{
-			name: "alarm-minus",
-			sourcePath: "../eps/icons/filled/alarm-minus.eps",
-			referencePath: "../eps/icons/filled/alarm-minus.pdf",
-		},
-		{
-			name: "alarm-plus",
-			sourcePath: "../eps/icons/filled/alarm-plus.eps",
-			referencePath: "../eps/icons/filled/alarm-plus.pdf",
-		},
-		{
-			name: "alarm-snooze",
-			sourcePath: "../eps/icons/filled/alarm-snooze.eps",
-			referencePath: "../eps/icons/filled/alarm-snooze.pdf",
-		},
-		{
-			name: "alarm",
-			sourcePath: "../eps/icons/filled/alarm.eps",
-			referencePath: "../eps/icons/filled/alarm.pdf",
-		},
-		{
-			name: "album",
-			sourcePath: "../eps/icons/filled/album.eps",
-			referencePath: "../eps/icons/filled/album.pdf",
-		},
-		{
-			name: "alert-circle",
-			sourcePath: "../eps/icons/filled/alert-circle.eps",
-			referencePath: "../eps/icons/filled/alert-circle.pdf",
-		},
-		{
-			name: "alert-hexagon",
-			sourcePath: "../eps/icons/filled/alert-hexagon.eps",
-			referencePath: "../eps/icons/filled/alert-hexagon.pdf",
-		},
-		{
-			name: "alert-octagon",
-			sourcePath: "../eps/icons/filled/alert-octagon.eps",
-			referencePath: "../eps/icons/filled/alert-octagon.pdf",
-		},
-		{
-			name: "alert-square-rounded",
-			sourcePath: "../eps/icons/filled/alert-square-rounded.eps",
-			referencePath: "../eps/icons/filled/alert-square-rounded.pdf",
-		},
-		{
-			name: "alert-square",
-			sourcePath: "../eps/icons/filled/alert-square.eps",
-			referencePath: "../eps/icons/filled/alert-square.pdf",
-		},
-		{
-			name: "alert-triangle",
-			sourcePath: "../eps/icons/filled/alert-triangle.eps",
-			referencePath: "../eps/icons/filled/alert-triangle.pdf",
-		},
-		{
-			name: "align-box-bottom-center",
-			sourcePath: "../eps/icons/filled/align-box-bottom-center.eps",
-			referencePath: "../eps/icons/filled/align-box-bottom-center.pdf",
-		},
-		{
-			name: "align-box-bottom-left",
-			sourcePath: "../eps/icons/filled/align-box-bottom-left.eps",
-			referencePath: "../eps/icons/filled/align-box-bottom-left.pdf",
-		},
-		{
-			name: "align-box-bottom-right",
-			sourcePath: "../eps/icons/filled/align-box-bottom-right.eps",
-			referencePath: "../eps/icons/filled/align-box-bottom-right.pdf",
-		},
-		{
-			name: "analyze",
-			sourcePath: "../eps/icons/filled/analyze.eps",
-			referencePath: "../eps/icons/filled/analyze.pdf",
-		},
-		{
-			name: "aperture",
-			sourcePath: "../eps/icons/filled/aperture.eps",
-			referencePath: "../eps/icons/filled/aperture.pdf",
-		},
-		{
-			name: "app-window",
-			sourcePath: "../eps/icons/filled/app-window.eps",
-			referencePath: "../eps/icons/filled/app-window.pdf",
-		},
-		{
-			name: "apple",
-			sourcePath: "../eps/icons/filled/apple.eps",
-			referencePath: "../eps/icons/filled/apple.pdf",
-		},
-		{
-			name: "apps",
-			sourcePath: "../eps/icons/filled/apps.eps",
-			referencePath: "../eps/icons/filled/apps.pdf",
-		},
-		{
-			name: "archive",
-			sourcePath: "../eps/icons/filled/archive.eps",
-			referencePath: "../eps/icons/filled/archive.pdf",
-		},
-		{
-			name: "arrow-autofit-content",
-			sourcePath: "../eps/icons/filled/arrow-autofit-content.eps",
-			referencePath: "../eps/icons/filled/arrow-autofit-content.pdf",
-		},
+	const corpusDir = "../eps/icons/filled"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
 	}
+
+	fixtures := make([]struct {
+		name, sourcePath, referencePath string
+	}, 0)
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, stem+".pdf")
+		if _, err := os.Stat(referencePath); err != nil {
+			if os.IsNotExist(err) {
+				t.Logf("no same-name PDF reference for %q; page-geometry comparison unavailable", sourcePath)
+				continue
+			}
+			t.Fatalf("stat same-name PDF reference %q: %v", referencePath, err)
+		}
+		fixtures = append(fixtures, struct {
+			name, sourcePath, referencePath string
+		}{name: stem, sourcePath: sourcePath, referencePath: referencePath})
+	}
+	if len(fixtures) == 0 {
+		t.Fatal("no same-name EPS/PDF pairs found in filled-icon corpus")
+	}
+	t.Logf("comparing %d same-name EPS/PDF pairs in %q", len(fixtures), corpusDir)
 
 	for _, fixture := range fixtures {
 		t.Run(fixture.name, func(t *testing.T) {
