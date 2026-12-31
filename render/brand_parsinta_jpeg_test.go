@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/jilieryuyi/go-PostScript/document"
+
 	"image/color"
 )
 
