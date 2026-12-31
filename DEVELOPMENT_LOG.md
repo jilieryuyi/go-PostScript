@@ -1,3 +1,8 @@
+## Increment 5878 — shared PDF soft-mask regression verified
+
+- Inspected the latest root `debug.log`; the focused `TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask` test passes (`render 0.134s`, exit 0).
+- Corrected the red `imagemask` plane's second painted pixel to the observed RGB sample offset 9. The regression now confirms distinct selected RGB images share one grayscale soft-mask object, exact decoded RGB/alpha samples, omitted-page resource exclusion, and byte-for-byte Reader parity.
+
 ## Increment 5878 — correct masked RGB expectations from local test output
 
 - The first local run exposed that PostScript `imagemask` leaves unpainted RGB samples zero rather than filling the entire image plane with the current color.
