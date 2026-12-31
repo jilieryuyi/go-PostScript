@@ -22778,3 +22778,20 @@ Increment 5753 is verified by this local result. The test confirms that a single
 The log does not run the already-committed three-pixel/two-row five-colorant 12-bit cross-backend Render regression. That test remains pending; do not infer Render coverage from the Graphics package result.
 
 **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5755: recheck debug.log and inventory real EPS references
+
+The latest root `debug.log` was read from current `main`. It fast-forwards the working checkout from `d3c8c5190` to `012e47e70`, then repeats the four-test Increment 5753 Graphics command:
+
+```text
+go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsExcessDataAtomically|TestDrawPartialDeviceNImage12BitTruncatedFinalRow|TestDrawPartialDeviceNImageDecodes12BitCompleteRows|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically)$' -count=1 -timeout=120s
+ok  github.com/jilieryuyi/go-PostScript/graphics 0.130s
+===== exit 0 =====
+```
+
+The log does not execute `TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends`; the Render test is still pending. No backend parity result is inferred from the Graphics run.
+
+A recursive repository-tree inventory of `eps/ps-samples` found 18 EPS sources with same-stem references. Seventeen have all three reference formats (PNG, SVG, PDF). `eps/ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.eps` has matching PDF and SVG references, but no matching PNG. This inventory does not claim that any source was converted or visually compared.
+
+**Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.

@@ -39527,3 +39527,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The existing three-pixel/two-row five-colorant 12-bit EPS integration test remains unverified by this log. It checks per-pixel PNG and SVG-embedded PNG output, JPEG decode/dimensions, and PDF DeviceRGB bytes with independent 23-byte scanline strides.
 - **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status: GRAPHICS GROUP VERIFIED / RENDER INTEGRATION PENDING.**
+
+
+### Increment 5755 — refreshed debug log and EPS corpus inventory
+
+- The latest root `debug.log` again runs the Increment 5753 Graphics group and passes: `ok github.com/jilieryuyi/go-PostScript/graphics 0.130s`, exit 0.
+- The log fast-forwards the local checkout only through commit `012e47e70`; it contains no execution of the Increment 5754 Render test. Cross-backend DeviceN validation remains pending.
+- Repository tree inventory under `eps/ps-samples` found 18 same-stem EPS/reference groups: 17 have PNG+SVG+PDF references; `Optische1 Kopie.eps` has PDF+SVG and no PNG. This is an inventory only; no conversion or visual comparison is claimed.
+- **Next:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`, then add bounded real-corpus comparisons.
+- **Status: GRAPHICS VERIFIED / RENDER AND CORPUS COMPARISON PENDING.**

@@ -35136,3 +35136,14 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] After that result, expand real-input coverage from `/eps`, pairing each selected source with any same-name PNG/SVG/PDF references that actually exist.
 - **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
 - **Status:** graphics regression group verified; cross-backend render regression pending.
+
+
+## Increment 5755 — refresh local validation record and inventory real EPS references
+
+- [x] Read the latest root `debug.log`: the focused Increment 5753 Graphics group passes again (0.130s, exit 0).
+- [x] Confirm the log does not contain the Increment 5754 Render integration command; do not mark the five-colorant multi-pixel backend test as passed.
+- [x] Inventory `eps/ps-samples`: 18 EPS source files have same-stem references; 17 have PNG, SVG, and PDF, while `Optische1 Kopie.eps` has PDF and SVG but no PNG.
+- [ ] Run the focused Render integration test before claiming cross-backend parity.
+- [ ] Build a bounded corpus regression using the listed real inputs and compare only the references present for each source.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s`.
+- **Status:** Graphics group reverified; Render integration and corpus conversion comparisons remain pending.
