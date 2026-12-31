@@ -1,4 +1,15 @@
-## 2026-12-31 — Increment 5767: compare EPS-to-PDF page geometry against real references
+## 2026-12-31 — Increment 5768: expand PDF geometry corpus to five filled icons
+
+- Expanded `TestRenderEPSRepositoryCorpusPDFPageGeometry` from two to six same-name EPS/PDF pairs: `accessible`, `aerial-lift`, `ad-circle`, `adjustments-horizontal`, `ad`, and `adjustments`.
+- Reuses the corrected comparison: same-name reference PDFs must have a valid signature and positive MediaBox; generated PDFs must have valid signature, a page content reference, and MediaBox dimensions matching EPS page bounds within 0.01 pt.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s`.
+
+## 2026-12-31 — Increment 5767 verified: EPS-to-PDF page geometry against real references
+
+- The root `debug.log` checked out `714ffb8` and ran the corrected PDF geometry test. Both `accessible` and `aerial-lift` passed; package result: `ok github.com/jilieryuyi/go-PostScript/render 2.257s` (exit 0).
+- The original failure was a test assumption error: the reference PDFs use A4 pages, so their full-page MediaBoxes are not EPS artwork bounds. The corrected test validates reference page dimensions independently and compares generated PDF MediaBoxes against EPS page bounds.
+- Coverage is page geometry/basic PDF structure, not full visual equivalence.
+
 
 - Added `TestRenderEPSRepositoryCorpusPDFPageGeometry` for the real `accessible.eps/pdf` and `aerial-lift.eps/pdf` pairs.
 - The initial local run failed because both same-name reference PDFs use a 595 × 842 pt A4 MediaBox, while the EPS artwork bounds are 151 × 151 pt and 136 × 144 pt. The initial test incorrectly equated the full reference page size with the EPS artwork bounds.
