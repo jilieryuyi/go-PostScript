@@ -22430,3 +22430,15 @@ Added a complementary regression for DrawImageDataPartialWithDecodeAndInterpolat
 No production code change was justified. The new test is committed but remains unvalidated locally.
 
 **Next focused command:** go test ./graphics -run '^TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically$' -count=1 -timeout=120s.
+
+## 2026-12-31 — Increment 5667: early DeviceN image descriptor validation
+
+The latest root debug.log confirms both preceding focused tests passed: complete-image malformed Decode (graphics 3.175s) and partial-data malformed Decode (graphics 0.044s), each with exit 0.
+
+Code inspection found a separate EOF edge case. DrawImageDataPartialWithDecodeAndInterpolation accepted a DeviceN descriptor whose colorant list or alternate space was malformed, or whose TintTransform was nil, if the source ended before yielding a complete row. Since SetDeviceNColor is called only while converting pixels, that path could record an empty image operation without validating the descriptor. The complete-image entry point also performed only partial structural checks.
+
+Added validateDeviceNColorSpaceDescriptor, which validates 1–16 colorants, rejects empty names, All, and duplicate non-None names, validates the Gray/RGB/CMYK alternate, and requires a TintTransform without executing it. Both complete and partial DeviceN image entry points now use it. Added EOF-before-first-row tests for empty and invalid descriptors; they assert error identity, zero TintTransform calls, no image operation, and no raster paint.
+
+Production fix and focused tests are committed; local validation is pending.
+
+**Next focused command:** `go test ./graphics -run '^(TestDrawPartialDeviceNImageRejectsInvalidDescriptorBeforeEOF|TestDrawPartialDeviceNImageRejectsMalformedDecodeAtomically|TestDeviceNImageDecodeRejectsMalformedDecodePairsAtomically)$' -count=1 -timeout=120s`.
