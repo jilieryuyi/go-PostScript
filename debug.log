@@ -1,20 +1,26 @@
 
 ===== git checkout . =====
-error: unable to unlink old 'eps/ps-samples/00dingens__Postscript__Postscript-master__Mandala3.svg': Invalid argument
-Updated 6 paths from the index
+fatal: Unable to create 'D:/github/go-PostScript/.git/index.lock': File exists.
 
-===== exit 255 =====
+Another git process seems to be running in this repository, or the lock file may be stale
+
+===== exit 128 =====
 
 ===== git pull =====
 Already up to date.
 
 ===== exit 0 =====
 
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitTruncatedRowAcrossBackends$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.133s
+
+===== exit 0 =====
+
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
+--- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.01s)
     devicen_12bit_odd_component_row_eof_test.go:356: PNG pixels do not match independently padded rows
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.149s
+FAIL	github.com/jilieryuyi/go-PostScript/render	0.126s
 FAIL
 
 ===== exit 1 =====
