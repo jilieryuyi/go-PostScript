@@ -23184,3 +23184,21 @@ Real EPS corpus conversions and same-stem reference comparisons remain pending; 
 - Added graphics-state and VM tests for transformed relative coordinates, currentpoint integration, operator registration, and failure behavior.
 - The debug log's 547 SVG subtest failures include the old `same-name SVG viewBox size` assertion and were generated against the pre-5777 helper. The current main helper no longer compares reference SVG dimensions to EPS bounds; rerun after this increment before interpreting SVG results.
 - **Validation pending:** `go test ./vm -run 'TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorNamesAreRegistered' -count=1` and `go test ./graphics -run 'TestRLineTo' -count=1`; then rerun the focused filled-icon PNG case.
+
+
+## 2026-12-31 — Increment 5803: SVG page-transform regression verified
+
+The latest root `debug.log` records:
+
+```text
+go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s
+ok  github.com/jilieryuyi/go-PostScript/render  2.632s
+```
+
+This verifies the corrected SVG transform expectation with fixed-nine-decimal formatting, page-origin translation, non-uniform scaling, and non-finite coordinate rejection. No production code changed in this validation step.
+
+The next targeted check isolates the previously failing real EPS sample after the `rlineto` operator implementation:
+
+```sh
+go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s
+```

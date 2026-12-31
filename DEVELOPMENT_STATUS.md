@@ -39864,3 +39864,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added graphics-state and VM tests for transformed relative coordinates, currentpoint integration, operator registration, and failure behavior.
 - The debug log's 547 SVG subtest failures include the old `same-name SVG viewBox size` assertion and were generated against the pre-5777 helper. The current main helper no longer compares reference SVG dimensions to EPS bounds; rerun after this increment before interpreting SVG results.
 - **Validation pending:** `go test ./vm -run 'TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorNamesAreRegistered' -count=1` and `go test ./graphics -run 'TestRLineTo' -count=1`; then rerun the focused filled-icon PNG case.
+
+
+### Increment 5803 — SVG page-transform regression VERIFIED
+
+- Latest root `debug.log` records the corrected focused command exiting 0: `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1 -timeout=60s` (`render 2.632s`).
+- The fixed-nine-decimal transform expectation is confirmed; page-origin translation, non-uniform scaling, and non-finite coordinate rejection pass.
+- **Next:** isolate the formerly failing `eps/icons/filled/time-duration-60.eps` PNG conversion as a single corpus subtest after the `rlineto` implementation.
+- **Status: SVG TRANSFORM VERIFIED / REAL-EPS PNG REGRESSION RECHECK PENDING.**

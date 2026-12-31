@@ -35555,3 +35555,12 @@ After every commit that adds or changes code, the developer must tell the user t
 - Added graphics-state and VM tests for transformed relative coordinates, currentpoint integration, operator registration, and failure behavior.
 - The debug log's 547 SVG subtest failures include the old `same-name SVG viewBox size` assertion and were generated against the pre-5777 helper. The current main helper no longer compares reference SVG dimensions to EPS bounds; rerun after this increment before interpreting SVG results.
 - **Validation pending:** `go test ./vm -run 'TestGraphicsOperatorRelativeLineTo|TestGraphicsOperatorNamesAreRegistered' -count=1` and `go test ./graphics -run 'TestRLineTo' -count=1`; then rerun the focused filled-icon PNG case.
+
+
+## 2026-12-31 — Increment 5803: SVG page-transform regression verified
+
+- Read the latest root `debug.log`: after pulling `main` through `134a329e4`, the focused SVG page transform/viewport command exits 0 (`render 2.632s`).
+- The corrected fixed-nine-decimal transform expectation now matches the renderer output. The non-zero page-origin translation, independent X/Y viewport scaling, and non-finite coordinate rejection tests all pass.
+- This closes Increment 5803 validation; no production renderer change was needed.
+- **Next:** isolate the previously unresolved real-EPS `time-duration-60` PNG conversion failure now that `rlineto` is implemented. Run only that corpus subtest before spending time on the full 1,379-file set.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$/^time-duration-60$' -count=1 -v -timeout=120s`.
