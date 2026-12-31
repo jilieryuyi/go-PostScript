@@ -42332,6 +42332,9 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 	if renderedSVG.XMLName.Local != "svg" {
 		t.Fatalf("rendered SVG root = %q; want svg", renderedSVG.XMLName.Local)
 	}
+	if !bytes.Contains(svgOutput.Bytes(), []byte("viewBox=")) || !bytes.Contains(svgOutput.Bytes(), []byte("<image ")) {
+		t.Fatalf("rendered SVG is missing page geometry or its embedded image resource")
+	}
 	referenceSVG, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.svg"))
 	if err != nil {
 		t.Fatalf("read brand-parsinta SVG reference: %v", err)
@@ -42342,6 +42345,9 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 	if err := xml.Unmarshal(referenceSVG, &parsedReferenceSVG); err != nil || parsedReferenceSVG.XMLName.Local != "svg" {
 		t.Fatalf("parse brand-parsinta SVG reference: root=%q err=%v", parsedReferenceSVG.XMLName.Local, err)
 	}
+	if !bytes.Contains(referenceSVG, []byte("viewBox=")) {
+		t.Fatalf("brand-parsinta SVG reference has no viewBox geometry")
+	}
 
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
@@ -42350,11 +42356,19 @@ func TestRenderEPSBrandParsintaInlineASCII85Image(t *testing.T) {
 	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) {
 		t.Fatalf("rendered PDF has no PDF signature")
 	}
+	for _, marker := range [][]byte{[]byte("/MediaBox ["), []byte("/Subtype /Image"), []byte(" Do")} {
+		if !bytes.Contains(pdfOutput.Bytes(), marker) {
+			t.Fatalf("rendered PDF is missing expected page/image content marker %q", marker)
+		}
+	}
 	referencePDF, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.pdf"))
 	if err != nil {
 		t.Fatalf("read brand-parsinta PDF reference: %v", err)
 	}
 	if !bytes.HasPrefix(referencePDF, []byte("%PDF-")) {
 		t.Fatalf("brand-parsinta PDF reference has no PDF signature")
+	}
+	if !bytes.Contains(referencePDF, []byte("/MediaBox [")) {
+		t.Fatalf("brand-parsinta PDF reference has no page geometry")
 	}
 }
