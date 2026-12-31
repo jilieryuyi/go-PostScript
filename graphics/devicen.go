@@ -233,7 +233,16 @@ func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate D
 				// several ULPs below its mathematical value. Correct after
 				// scaling, in the same numeric domain used by SetRGB's
 				// half-away-from-zero quantizer.
-				return uint8(math.Round(math.Nextafter(value*255, math.Inf(1))))
+				scaled := value * 255
+				// Decode interpolation and the subtractive CMYK conversion each
+				// introduce rounding. A mathematically exact half-step can
+				// therefore land several representable values below the tie.
+				// Nudge only this image-local quantization path by three ULPs;
+				// ordinary CMYK/DeviceN color setting keeps standard rounding.
+				for range 3 {
+					scaled = math.Nextafter(scaled, math.Inf(1))
+				}
+				return uint8(math.Round(scaled))
 			}
 			paint := color.RGBA{
 				R: quantize(output[0]),
