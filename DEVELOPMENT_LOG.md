@@ -23431,3 +23431,15 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - **Validation pending:** no Go runtime is available in the repository-editing tool session. Run the focused lexer regression command locally before treating the new API as verified.
 - **Status: SHARED CURSOR FOUNDATION COMMITTED / TESTS ADDED / RUNTIME INTEGRATION AND LOCAL TESTING STILL OPEN.**
 
+
+ 
+## 2027-01-01 — Increment 5822: add incremental top-level parser
+
+- Latest root `debug.log` confirms the shared-source-cursor tests passed: `go test ./lexer -run '^(TestLexerAndRuntimeReaderShareSourceCursor|TestNewWithSourceAndSystemNameResolverSharesCursor)$' -count=1 -timeout=60s`; result `ok .../lexer 3.292s`, exit 0. The four alternate debug log names were absent.
+- Added `parser.Stream` and `NewStream`. `NextObject` reads only enough tokens to complete one top-level object, then uses the existing parser to apply grammar checks, source-span checks, binary payload validation, depth limits, and per-object resolver preflight. The stream exposes its exact shared `lexer.Source` for runtime raw reads.
+- Added tests that stop after a top-level `currentfile` name, consume the following opaque bytes via the same source, and resume parsing at the next literal name; added nested dictionary/array boundary coverage.
+- A streaming resolver is intentionally preflighted per object, not against unread future input; this difference is documented. Lexical or structural errors make the stream terminal rather than permitting unsafe continuation after a partially consumed object.
+- No VM or render integration is present yet. This first parser increment only enables safe top-level handoff; executable procedures are still parsed as complete composites and therefore require a deferred procedure representation before raw reads from inside procedures can be supported.
+- **Validation pending:** Go tests cannot be executed in this repository-editing tool session. Focused command: `go test ./parser -run '^(TestStreamStopsAtTopLevelObjectAndResumesAfterRawRead|TestStreamParsesCompositeAsOneTopLevelObject)$' -count=1`.
+- **Status: INCREMENTAL TOP-LEVEL PARSER COMMITTED / TESTS ADDED / RUNTIME INTEGRATION AND LOCAL TESTING OPEN.**
+
