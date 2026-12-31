@@ -6,22 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   f5c7f4765..9a51c6590  main       -> origin/main
-Updating f5c7f4765..9a51c6590
+   f5e502a49..ef0aefae3  main       -> origin/main
+Updating f5e502a49..ef0aefae3
 Fast-forward
- DEVELOPMENT_LOG.md       | 14 ++++++++++++
- DEVELOPMENT_PLAN.md      | 10 ++++++++
- DEVELOPMENT_STATUS.md    |  8 +++++++
- graphics/devicen_test.go | 59 ++++++++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 91 insertions(+)
+ DEVELOPMENT_LOG.md       | 10 +++++++++
+ DEVELOPMENT_PLAN.md      | 20 +++++++++++++++++
+ DEVELOPMENT_STATUS.md    | 16 +++++++++++++
+ graphics/devicen_test.go |  4 ++--
+ graphics/state_test.go   | 58 ++++++++++++++++++++++++++++++++++++++++++++++++
+ 5 files changed, 106 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive|TestSetDeviceNColorSpaceSnapshotsInputsBeforeTintTransform|TestDeviceNImageEntryPointsSnapshotDescriptorBeforeTintTransform)$' -count=1 -timeout=120s =====
---- FAIL: TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive (0.00s)
-    devicen_test.go:684: restored DeviceN setcolor pixel = {R:0 G:0 B:0 A:0}; want {R:255 G:0 B:0 A:255}
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	2.918s
-FAIL
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestImageDecodeSupportsReversedAndDegenerateIntervalsAcrossDeviceNAndGray$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.029s
 
-===== exit 1 =====
+===== exit 0 =====
