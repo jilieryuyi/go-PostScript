@@ -1,3 +1,16 @@
+## 2026-12-31 — Increment 5728 implemented; validation pending
+
+- Added a two-pixel DeviceN image regression in which TintTransform mutates the input tint slice it receives.
+- The test checks that callback mutation cannot corrupt the decoder's next pixel, and verifies both resulting RGB pixels.
+- **Validation pending:** run the focused callback-isolation image regression.
+- **Next:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNTintTransformCannotMutateSubsequentImagePixels$' -count=1 -timeout=120s`.
+
+## 2026-12-31 — Increment 5727 verified
+
+- Latest root `debug.log` confirms `git pull` completed with `Already up to date.` (exit 0).
+- `TestDrawImageDataPartialDeviceNRepeatedNoneColorantsPreserveImageTintPositions` passed (`graphics 3.110s`, exit 0).
+- The 16-channel regression verifies repeated `None` colorants retain all original tint positions and expected output pixel values.
+
 ## 2026-12-31 — Increment 5727 implemented; validation pending
 
 - Latest root `debug.log` confirms Increment 5726's 16-colorant acceptance and 17-colorant rejection tests passed (`graphics 3.195s`, exit 0).
