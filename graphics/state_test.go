@@ -9514,7 +9514,7 @@ func TestDeviceNImageDecodeFractionalGrayAlternateQuantization(t *testing.T) {
 					}
 					descriptor := DeviceNColorSpace{
 						Colorants: []string{"Gray"},
-							Alternate: DeviceNAlternateGray,
+						Alternate: DeviceNAlternateGray,
 						TintTransform: func(tints []float64) ([]float64, error) {
 							return []float64{tints[0]}, nil
 						},
@@ -9529,7 +9529,7 @@ func TestDeviceNImageDecodeFractionalGrayAlternateQuantization(t *testing.T) {
 						}
 						numerator := 255 * decodedNumerator
 						denominator := 10 * maxSample
-							want := uint8((2*numerator + denominator) / (2 * denominator))
+						want := uint8((2*numerator + denominator) / (2 * denominator))
 						expected := color.RGBA{R: want, G: want, B: want, A: 255}
 						if got := surface.RGBA().RGBAAt(x, 0); got != expected {
 							t.Errorf("sample %d/%d with %s Decode = %+v; want %+v", sample, maxSample, mapping.name, got, expected)
