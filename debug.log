@@ -6,30 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   89fdfa06c..7f7296bbf  main       -> origin/main
-Updating 89fdfa06c..7f7296bbf
+   f8e9dbcd3..714ffb8a3  main       -> origin/main
+Updating f8e9dbcd3..714ffb8a3
 Fast-forward
- DEVELOPMENT_INCREMENT_5765.md    |  8 +---
- DEVELOPMENT_INCREMENT_5766.md    |  2 +-
- DEVELOPMENT_INCREMENT_5767.md    | 22 ++++++++++
- render/eps_pdf_reference_test.go | 88 ++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 112 insertions(+), 8 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5767.md
- create mode 100644 render/eps_pdf_reference_test.go
+ DEVELOPMENT_INCREMENT_5767.md    | 12 ++++++++----
+ DEVELOPMENT_PLAN.md              | 18 ++++++++++++------
+ render/eps_pdf_reference_test.go | 22 ++++++++++------------
+ 3 files changed, 30 insertions(+), 22 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s =====
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible
-    eps_pdf_reference_test.go:82: same-name reference PDF MediaBox = 595.0000 x 842.0000 pt; EPS bounds = 151.0000 x 151.0000 pt
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift
-    eps_pdf_reference_test.go:82: same-name reference PDF MediaBox = 595.0000 x 842.0000 pt; EPS bounds = 136.0000 x 144.0000 pt
---- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.02s)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.452s
-FAIL
+--- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
+PASS
+ok  	github.com/jilieryuyi/go-PostScript/render	2.257s
 
-===== exit 1 =====
+===== exit 0 =====
