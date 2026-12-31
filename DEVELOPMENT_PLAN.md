@@ -35686,3 +35686,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - The latest root `debug.log` again contains only the focused Graphics regressions (pass, 0.056s); the isolated outline PNG corpus command/output is absent.
 - Keep the corpus performance checkbox open. Do not infer performance improvement from the package-level Graphics pass.
 - Parser architecture trace confirms eager `lexer.New(source).All()` over the full byte slice before VM execution. A `currentfile` operator without shared source-cursor ownership and deferred lexing would not solve inline encoded image streams.
+
+
+### Latest verification and next gate (2027-01-01)
+
+- Root `debug.log`: focused affine-stroke Graphics regressions pass in 0.059s, exit 0.
+- No repository-root alternate debug log was found on `main`; the Render EPS corpus outline PNG test result is not present. Keep its performance verification unchecked.
+- Next implementation design gate for inline encoded image streams: establish a single source cursor shared by lazy lexing and a bounded read-only VM file capability; define the exact lexer suspension/resumption boundary; only then wire `currentfile` and filter chains. Eager full-source tokenization must not inspect opaque payload bytes.
