@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5679: correct CMYK image rounding after RGB conversion
+
+The latest supplied root `debug.log` was read first. The previous Increment 5678 correction did not fully solve reversed fractional Decode rounding: the focused test failed for 8-bit samples 155, 195, and 235, producing RGB values 149, 181, and 213 where exact integer-rational expectations are 150, 182, and 214.
+
+The one-ULP adjustment had been applied to CMYK alternate components before calling `SetCMYK`. That is numerically insufficient: the subtractive-to-additive expression `1 - (component*(1-black)+black)` can absorb the adjustment through cancellation. The image decoder now uses a private DeviceN conversion path that applies the half-step correction to the resulting RGB channels, after CMYK conversion and immediately before 8-bit quantization. This correction is enabled only for DeviceN image decoding; the public DeviceN setter and ordinary CMYK color conversion remain unchanged. The existing exhaustive regression exercises every sample at 1-, 2-, 4-, 8-, and 12-bit depths in both fractional Decode directions.
+
+**Validation pending:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5678: DeviceN CMYK alternate quantization direction
 
 After the fractional Decode Gray/DeviceN matrix passed, inspection of the alternate-space conversion found a directionality defect not covered by the RGB alternate test. The existing image-local one-ULP correction advanced every normalized TintTransform output toward positive infinity. That is correct for Gray and RGB because their components map monotonically to output intensity, but CMYK components map inversely through `SetCMYK` (`RGB = 1 - (component*(1-black)+black)`). Advancing CMYK values can therefore move a final RGB half-step in the wrong direction.
