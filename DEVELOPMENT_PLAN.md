@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5765: expand EPS/SVG geometry corpus with aerial-lift
+
+- Add the real `eps/icons/filled/aerial-lift.eps` and same-name `.svg` pair to `TestRenderEPSRepositoryCorpusAdCircleSVGGeometry`.
+- Reuse the existing shared assertions for source EPS BoundingBox dimensions, reference SVG viewBox dimensions, rendered SVG viewBox dimensions, and non-empty vector path content. The fixture's EPS bounds are 22 22 158 166 (136 × 144 pt), matching the reference SVG viewBox size.
+- This adds one more independently authored, multi-subpath vector icon to the real repository corpus; it does not claim pixel-perfect or path-by-path equivalence.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift$' -count=1 -v -timeout=120s`.
+- The prior root `debug*.log` predates this fixture addition and cannot verify Increment 5765.
+
 ## 2026-12-31 — Increment 5764: require non-empty vector geometry in EPS/SVG corpus checks
 
 - Strengthen the shared real-EPS SVG geometry helper: in addition to matching reference and rendered SVG viewBox dimensions to the EPS BoundingBox, require both the same-name SVG reference and newly rendered SVG to contain at least one vector `<path>` element.
