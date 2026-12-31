@@ -150,6 +150,13 @@ func (s *State) SetSeparationColor(colorant string, tint float64, alternate Devi
 // transform. Other duplicate names and "All" are rejected. The receiver's
 // paint colors are changed only after the complete transform output validates.
 func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate DeviceNAlternateSpace, transform DeviceNTintTransform) error {
+	return s.setDeviceNColor(colorants, tints, alternate, transform, false)
+}
+
+// setDeviceNColor optionally corrects CMYK image quantization after the
+// subtractive-to-additive conversion. Applying the correction in RGB space
+// avoids losing a one-ULP CMYK adjustment in the cancellation-prone 1-x step.
+func (s *State) setDeviceNColor(colorants []string, tints []float64, alternate DeviceNAlternateSpace, transform DeviceNTintTransform, correctCMYKImageRounding bool) error {
 	if s == nil {
 		return ErrNilSurface
 	}
@@ -217,7 +224,19 @@ func (s *State) SetDeviceNColor(colorants []string, tints []float64, alternate D
 	case DeviceNAlternateRGB:
 		paintErr = s.SetRGB(output[0], output[1], output[2])
 	case DeviceNAlternateCMYK:
-		paintErr = s.SetCMYK(output[0], output[1], output[2], output[3])
+		if correctCMYKImageRounding {
+			black := output[3]
+			convert := func(component float64) float64 {
+				value := 1 - (component*(1-black) + black)
+				if value > 0 && value < 1 {
+					value = math.Nextafter(value, math.Inf(1))
+				}
+				return value
+			}
+			paintErr = s.SetRGB(convert(output[0]), convert(output[1]), convert(output[2]))
+		} else {
+			paintErr = s.SetCMYK(output[0], output[1], output[2], output[3])
+		}
 	default:
 		return ErrInvalidDeviceNAlternate
 	}
