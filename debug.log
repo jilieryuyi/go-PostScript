@@ -9,7 +9,7 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageLocalDeviceNDecodeClipsTintRangeAcrossBackends$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.102s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	2.946s
 
 ===== exit 0 =====
