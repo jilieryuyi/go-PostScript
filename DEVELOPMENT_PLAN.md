@@ -1,3 +1,23 @@
+## 2026-12-31 — Increment 5728: isolate DeviceN image tint callback inputs — VALIDATION PENDING
+
+- [x] Read the latest root `debug.log`: Increment 5727's repeated-`None` 16-channel image regression passed (`graphics 3.110s`, exit 0).
+- [x] Review the image decoder's per-pixel tint handling and confirm `setDeviceNColor` must keep callback-owned input slices separate from the decoder's reusable channel buffer.
+- [x] Add a two-pixel regression whose TintTransform deliberately mutates its input; verify the next pixel still receives its independently decoded channel values and both output pixels are correct.
+- [ ] Run the new callback-isolation image regression locally.
+- **Status:** TEST COMMITTED; LOCAL VALIDATION PENDING.
+- **Next focused command:** `go test ./graphics -run '^TestDrawImageDataPartialDeviceNTintTransformCannotMutateSubsequentImagePixels$' -count=1 -timeout=120s`.
+
+---
+
+## 2026-12-31 — Increment 5727: preserve repeated DeviceN /None image channels — VERIFIED
+
+- [x] Read the latest root `debug.log`: Git synchronization completed with `Already up to date.` (exit 0).
+- [x] Run `TestDrawImageDataPartialDeviceNRepeatedNoneColorantsPreserveImageTintPositions`; it passed (`graphics 3.110s`, exit 0).
+- [x] Verify all 16 tint positions, including repeated `None` entries, reach TintTransform unchanged and produce the expected pixel.
+- **Status:** VERIFIED BY LOCAL TESTS.
+
+---
+
 ## 2026-12-31 — Increment 5727: preserve repeated DeviceN /None image channels — VALIDATION PENDING
 
 - [x] Read the latest root `debug.log`; Increment 5726's 16-colorant acceptance and 17-colorant rejection tests passed (`graphics 3.195s`, exit 0).
