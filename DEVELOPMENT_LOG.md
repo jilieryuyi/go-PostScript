@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5664 verified
+
+The latest root `debug.log` contains the paired command `go test ./graphics -run '^(TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow|TestDeviceNImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow)$' -count=1 -timeout=120s`. Both tests passed with `ok github.com/jilieryuyi/go-PostScript/graphics 3.046s` and exit 0.
+
+The new DeviceN regression verifies that the tint-decoding call site also handles finite opposite-sign extreme Decode endpoints without overflow, then clips the results to the tint domain before the TintTransform. The ordinary DeviceGray regression passed in the same focused run.
+
+**Increment 5664: VERIFIED.**
+
+---
+
 ## 2026-12-31 — Increment 5663 verified
 
 The latest root `debug.log` contains the exact focused command `go test ./graphics -run '^TestImageDecodeClipsExtremeOppositeSignEndpointsWithoutOverflow$' -count=1 -timeout=120s`. It passed with `ok github.com/jilieryuyi/go-PostScript/graphics 2.946s` and exit 0.
