@@ -6,18 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2e1cb4d2f..a1c5ae231  main       -> origin/main
-Updating 2e1cb4d2f..a1c5ae231
+   365a3f9f4..a2e4b7907  main       -> origin/main
+Updating 365a3f9f4..a2e4b7907
 Fast-forward
- DEVELOPMENT_LOG.md                 |  8 ++++++++
- DEVELOPMENT_PLAN.md                |  8 ++++++++
+ DEVELOPMENT_LOG.md                 |  9 +++++++++
+ DEVELOPMENT_PLAN.md                |  9 +++++++++
  DEVELOPMENT_STATUS.md              |  8 ++++++++
- render/brand_parsinta_jpeg_test.go | 12 ++++++++++++
- 4 files changed, 36 insertions(+)
+ render/brand_parsinta_jpeg_test.go | 40 ++++++++++++++++++++++++++++++++++++++
+ render/reader.go                   | 16 +++++++++++++++
+ 5 files changed, 82 insertions(+)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEG(HonorsOutputBudget)?$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.252s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.231s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsinta(InlineASCII85(VectorReaderParity|JPEG(HonorsOutputBudget)?)|PDFPageSelectionReaderParity)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.707s
 
 ===== exit 0 =====
