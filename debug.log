@@ -6,22 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   5c0ceaa4d..a911bc05d  main       -> origin/main
-Updating 5c0ceaa4d..a911bc05d
+   27c6995c5..027c987b1  main       -> origin/main
+Updating 27c6995c5..027c987b1
 Fast-forward
- DEVELOPMENT_LOG.md                                 | 10 ++++++++++
- DEVELOPMENT_PLAN.md                                | 10 ++++++++++
- DEVELOPMENT_STATUS.md                              | 10 ++++++++++
- render/devicen_12bit_odd_component_row_eof_test.go |  9 ++++++++-
+ DEVELOPMENT_LOG.md                                 | 20 ++++++++++++++++++++
+ DEVELOPMENT_PLAN.md                                |  9 +++++++++
+ DEVELOPMENT_STATUS.md                              |  8 ++++++++
+ render/devicen_12bit_odd_component_row_eof_test.go |  2 +-
  4 files changed, 38 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelRowsAcrossBackends (0.00s)
-    devicen_12bit_odd_component_row_eof_test.go:363: PNG pixels = [[{0 0 0 0} {0 0 0 0} {0 0 0 0}] [{255 0 0 255} {0 0 0 0} {0 0 0 0}]]; want rows [[{255 0 0 255} {0 255 0 255} {255 0 0 255}] [{0 255 0 255} {255 0 0 255} {0 255 0 255}]] (or vertically reversed)
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.889s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	0.203s
 
-===== exit 1 =====
+===== exit 0 =====
