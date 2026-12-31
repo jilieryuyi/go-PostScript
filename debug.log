@@ -6,136 +6,27 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   18e08ecd2..006c257d9  main       -> origin/main
-Updating 18e08ecd2..006c257d9
+   ca0283a0e..a4285cd1e  main       -> origin/main
+Updating ca0283a0e..a4285cd1e
 Fast-forward
- DEVELOPMENT_INCREMENT_5788.md    | 10 ++++++++++
- DEVELOPMENT_LOG.md               |  8 ++++++++
- DEVELOPMENT_PLAN.md              |  8 ++++++++
- DEVELOPMENT_STATUS.md            |  8 ++++++++
- render/eps_pdf_reference_test.go | 25 +++++++++++++++++++++++++
- 5 files changed, 59 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5788.md
+ DEVELOPMENT_INCREMENT_5789.md    |  9 +++++
+ DEVELOPMENT_INCREMENT_5790.md    | 19 ++++++++++
+ DEVELOPMENT_INCREMENT_5791.md    | 19 ++++++++++
+ DEVELOPMENT_LOG.md               | 25 +++++++++++++
+ DEVELOPMENT_PLAN.md              | 25 +++++++++++++
+ DEVELOPMENT_STATUS.md            | 25 +++++++++++++
+ render/eps_pdf_reference_test.go | 80 ++++++++++++++++++++++++++++++++++++++++
+ 7 files changed, 202 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5789.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5790.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5791.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=120s =====
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices/empty_candidates
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices/zero_sample_limit
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices/negative_sample_limit
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices/all_candidates_fit
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices/single_sample_keeps_first_candidate
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices/evenly_spans_larger_corpus
-=== RUN   TestEvenlySpacedEPSPDFSampleIndices/four_of_five_remain_unique
---- PASS: TestEvenlySpacedEPSPDFSampleIndices (0.00s)
-    --- PASS: TestEvenlySpacedEPSPDFSampleIndices/empty_candidates (0.00s)
-    --- PASS: TestEvenlySpacedEPSPDFSampleIndices/zero_sample_limit (0.00s)
-    --- PASS: TestEvenlySpacedEPSPDFSampleIndices/negative_sample_limit (0.00s)
-    --- PASS: TestEvenlySpacedEPSPDFSampleIndices/all_candidates_fit (0.00s)
-    --- PASS: TestEvenlySpacedEPSPDFSampleIndices/single_sample_keeps_first_candidate (0.00s)
-    --- PASS: TestEvenlySpacedEPSPDFSampleIndices/evenly_spans_larger_corpus (0.00s)
-    --- PASS: TestEvenlySpacedEPSPDFSampleIndices/four_of_five_remain_unique (0.00s)
-=== RUN   TestIndexEPSPDFReferences
-=== RUN   TestIndexEPSPDFReferences/matches_extension_and_stem_case-insensitively
-=== RUN   TestIndexEPSPDFReferences/rejects_duplicate_normalized_stems
-=== RUN   TestIndexEPSPDFReferences/ignores_non-PDF_files
---- PASS: TestIndexEPSPDFReferences (0.00s)
-    --- PASS: TestIndexEPSPDFReferences/matches_extension_and_stem_case-insensitively (0.00s)
-    --- PASS: TestIndexEPSPDFReferences/rejects_duplicate_normalized_stems (0.00s)
-    --- PASS: TestIndexEPSPDFReferences/ignores_non-PDF_files (0.00s)
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry
-    eps_pdf_reference_test.go:194: rendering 44 deterministic EPS/PDF reference samples across 11 directories under "../eps"
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/accessible.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/cross.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/oval.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/zsh.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/12-hours.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/crane-off.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/mood-look-left.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/zzz.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__3x3matrgraph_neu.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Graphs.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Ukulele_AkkordeD.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__hmmVorlage.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/atom-2.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/flask-2.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/pill-off.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/test-pipe.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-ammeter.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-ground-chassis.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-relay.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-wire-crossing.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/cash-banknote-bolt.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/chart-donut-3.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/currency-iranian-rial.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/report.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-bolt.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-minus.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/coffee-off.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/tools-kitchen.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/current-location-off.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/location-plus.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/map-pin-up.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/world.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/bug-off.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/dog-bowl.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/leaf-2.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/trees.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/bike-off.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/car-pin.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/carousel-horizontal.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/train.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/cloud-bitcoin.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/droplet-bolt.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/moon-waning-gibbous.eps
-=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/windsock.eps
---- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (2.89s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/accessible.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/cross.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/oval.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/zsh.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/12-hours.eps (0.06s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/crane-off.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/mood-look-left.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/outline/zzz.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__3x3matrgraph_neu.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Graphs.eps (0.39s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Ukulele_AkkordeD.eps (0.38s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__hmmVorlage.eps (0.40s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/atom-2.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/flask-2.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/pill-off.eps (0.06s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/test-pipe.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-ammeter.eps (0.06s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-ground-chassis.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-relay.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/circuit/circuit-wire-crossing.eps (0.02s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/cash-banknote-bolt.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/chart-donut-3.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/currency-iranian-rial.eps (0.04s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/report.eps (0.07s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-bolt.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/basket-minus.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/coffee-off.eps (0.06s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/food/tools-kitchen.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/current-location-off.eps (0.08s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/location-plus.eps (0.03s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/map-pin-up.eps (0.07s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/map-flag/world.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/bug-off.eps (0.06s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/dog-bowl.eps (0.09s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/leaf-2.eps (0.07s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/trees.eps (0.06s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/bike-off.eps (0.08s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/car-pin.eps (0.06s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/carousel-horizontal.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/train.eps (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/cloud-bitcoin.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/droplet-bolt.eps (0.04s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/moon-waning-gibbous.eps (0.05s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/weather/windsock.eps (0.01s)
-PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	4.995s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestEvenlySpacedEPSPDFSampleIndices|TestIndexEPSPDFReferences|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -v -timeout=180s =====
+# github.com/jilieryuyi/go-PostScript/render
+render\eps_pdf_reference_test.go:5:2: package encoding/jpeg is not in std (C:\Program Files\Go\src\encoding\jpeg)
+FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
