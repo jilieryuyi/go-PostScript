@@ -1,3 +1,9 @@
+## Increment 5878 — correct masked RGB expectations from local test output
+
+- The first local run exposed that PostScript `imagemask` leaves unpainted RGB samples zero rather than filling the entire image plane with the current color.
+- Correct the two expected decoded RGB planes to assert the exact painted-pixel positions while retaining separate red/green color identity, shared soft-mask identity, Reader parity, and omitted-mask exclusion.
+- The preceding focused test failed at the RGB sample assertion (`render 2.440s`, exit 1); this correction is pending revalidation.
+
 ## Increment 5878 — verify shared soft masks across selected color images
 
 - Extend the real three-page PostScript imagemask page-selection regression so the two selected pages have different RGB color planes but identical alpha samples, while the omitted page retains the original RGB plane with a distinct alpha mask.
