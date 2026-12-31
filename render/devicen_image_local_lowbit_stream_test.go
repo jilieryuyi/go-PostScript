@@ -350,14 +350,7 @@ dup /DataSource {
 // four-bit padding at the end of each three-pixel scanline.
 func TestRenderEPSCompleteDeviceNFiveColorant12BitMultiPixelChunkedRowsAcrossBackends(t *testing.T) {
 	const width, height = 3, 2
-	const chunks = `
-		<00> <00> <00> <00> <00> <00> <00> <00> +
-				<00> <00> <00> <00> <00> <0f> <ff> <00> +
-				<00> <00> <00> <00> <00> <00> <00> <00> +
-				<00> <00> <00> <00> <00> <ff> <f0> <00> +
-				<00> <00> <00> <00> <00> <00> <00> <00> +
-				<00> <00> <00> <00> <ff> <f0>
-		`
+	const chunks = "<00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <0f> <ff> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <ff> <f0> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <00> <ff> <f0>"
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
 %%BoundingBox: 0 0 3 2
 [/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
