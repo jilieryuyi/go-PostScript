@@ -22925,3 +22925,11 @@ Real EPS corpus conversions and same-stem reference comparisons remain pending; 
 - Expanded the existing filled-icon PNG visual comparison from two fixtures to thirty. Each comparison decodes both images, checks identical dimensions, and requires foreground IoU ≥ 0.70.
 - The new PNG checks are **pending local validation**; no visual pass is claimed yet. Existing PDF coverage remains structural/page-geometry only.
 - Focused command: `go test ./render -run '^(TestRenderEPSRepositoryCorpus(FilledIconPNGReferences|PDFPageGeometry))$' -count=1 -v -timeout=120s`.
+
+
+## 2026-12-31 — Increment 5775: discover the complete filled-icon PNG corpus
+
+- Local `debug.log` confirms Increment 5774: all 30 PDF geometry fixtures and all 30 PNG visual fixtures pass; focused command exits 0 in 3.071s.
+- Replaced the manually listed 30 EPS/PNG pairs with deterministic discovery of all same-stem pairs in `eps/icons/filled`.
+- The test explicitly logs missing references as unavailable and reports the number of comparisons actually run; it fails if no matching pairs are found.
+- Full-corpus visual comparison is pending local execution. Focused command: `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`.

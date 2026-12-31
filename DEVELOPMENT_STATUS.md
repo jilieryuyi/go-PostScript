@@ -39615,3 +39615,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Added decoded PNG dimension and foreground IoU checks for all 30 fixtures (threshold 0.70); existing two-fixture visual comparison is now a 30-fixture corpus regression.
 - **Validation pending:** expanded PNG comparison has not yet been run locally. The PDF test result does not validate PNG output.
 - **Next:** `go test ./render -run '^(TestRenderEPSRepositoryCorpus(FilledIconPNGReferences|PDFPageGeometry))$' -count=1 -v -timeout=120s`.
+
+
+### Increment 5775 — expand PNG comparison to the full filled-icon corpus
+
+- Read root `debug.log`: the 30 EPS/PDF geometry checks and 30 EPS/PNG decoded-image comparisons both pass (3.071s, exit 0).
+- Replaced the 30 hard-coded PNG pairs with directory discovery of every `.eps` file and its same-stem `.png` reference in `eps/icons/filled`.
+- Missing PNG references are reported as unavailable; the test reports the actual compared-pair count.
+- **Validation pending:** full corpus PNG comparisons have not yet run locally.
+- **Next:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`.

@@ -35290,3 +35290,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [ ] Run the expanded PNG visual comparisons and re-run the 30-sample PDF geometry test locally.
 - **Next focused command:** `go test ./render -run '^(TestRenderEPSRepositoryCorpus(FilledIconPNGReferences|PDFPageGeometry))$' -count=1 -v -timeout=120s`.
 - **Status:** 30-sample PDF geometry verified; expanded 30-sample PNG visual comparison pending.
+
+
+## Increment 5775 — complete filled-icon PNG corpus discovery
+
+- [x] Increment 5774's 30-sample PNG visual comparison and 30-sample PDF geometry regression both pass locally (3.071s total, exit 0; see root `debug.log`).
+- [x] Replaced the hard-coded 30 PNG fixtures with deterministic discovery of EPS files and same-stem PNG references in `eps/icons/filled`.
+- [x] Missing PNG references are explicitly logged as unavailable; they are not counted as successful comparisons. The test reports its actual pair count and fails if no pairs are found.
+- [ ] Run the newly expanded complete-corpus PNG comparison locally and inspect any failures.
+- **Next focused command:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPNGReferences$' -count=1 -v -timeout=120s`.
+- **Status:** previous 30-pair PNG comparison verified; full filled-icon corpus comparison pending.
