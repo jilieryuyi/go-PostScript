@@ -1,5 +1,17 @@
 ## 2026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
 
+- [x] Trace the fractional Decode matrix and identify the DeviceN alternate-color quantization path as one source of rounding mismatch.
+- [x] Apply the one-ULP half-step correction to finite normalized DeviceN alternate-space outputs before 8-bit paint conversion.
+- [x] Inspect the supplied failing run: the Gray path also missed exact half-step values because same-sign interpolation used cancellation-prone `low + sample*(high-low)` arithmetic.
+- [x] Change Decode interpolation to a convex weighted sum for all finite endpoints, preserving exact endpoints while avoiding overflow for opposite-sign extremes.
+- [ ] Rerun the focused fractional Decode matrix and adjacent quantization regression locally.
+- **Status:** CORRECTIVE FIX COMMITTED / LOCAL VALIDATION PENDING; the supplied run failed before the interpolation correction.
+- **Next focused command:** `go test ./graphics -run '^(TestImageDecodeFractionalIntervalsQuantizeConsistently|TestImageDecodeQuantizationAcrossSupportedSampleDepths)$' -count=1`.
+
+---
+
+026-12-31 — Increment 5677: DeviceN fractional Decode rounding parity
+
 - [x] Trace the exhaustive fractional Decode matrix and identify the DeviceN alternate-color quantization path as the mismatch point.
 - [x] Apply the same one-ULP half-step correction used by ordinary image component quantization to finite normalized alternate-space outputs before 8-bit paint conversion.
 - [ ] Run the focused fractional Decode matrix and adjacent quantization regression locally.
