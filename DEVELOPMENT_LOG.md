@@ -1,3 +1,11 @@
+## 2026-12-31 — Increment 5803: direct SVG page transform regressions
+
+- Added direct `svgPageTransform` coverage for translation from a negative/non-zero page origin and explicit non-uniform viewport scaling.
+- Added rejection cases for infinite and NaN page coordinates.
+- This complements Increment 5801's fractional viewport and invalid-dimension tests and Increment 5802's passing 44-sample EPS-to-generated-SVG page-size comparison.
+- **Validation pending:** the latest supplied `debug.log` predates these new tests.
+- **Focused command:** `go test ./render -run '^TestSVGPage(Transform|Viewport)' -count=1`.
+
 ## 2026-12-31 — Increment 5802 verification and Increment 5801 follow-up
 
 - Read the only root `debug.log`. The logged command fast-forwarded from `61138afe6` to `3bf848430` and ran the corpus/index/PDF-geometry group with exit code 0.
