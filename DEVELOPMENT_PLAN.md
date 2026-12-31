@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5664 verified: DeviceN extreme Decode coverage
+
+- [x] Add a DeviceN-specific 2-bit image regression for opposite-sign `-MaxFloat64` / `+MaxFloat64` Decode endpoints.
+- [x] Run the paired ordinary-image and DeviceN graphics regressions locally; root `debug.log` reports `ok github.com/jilieryuyi/go-PostScript/graphics 3.046s`, exit 0.
+- **Status:** INCREMENT 5664 VERIFIED.
+- **Next:** inspect adjacent image Decode handling for malformed or non-finite endpoints and ensure ordinary-image and DeviceN paths reject invalid ranges consistently.
+
+---
+
 ## 2026-12-31 — Increment 5663: stable image Decode interpolation
 
 - [x] Confirm the Increment 5662 cross-backend DeviceN Decode clipping test passed again (`render 0.099s`, exit 0).
