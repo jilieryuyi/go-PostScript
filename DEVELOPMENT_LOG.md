@@ -23385,3 +23385,14 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - **Status: 5,749/5,750 SVG corpus subtests pass; dictionary index test passes; currentfile + filter + file-backed image data path remains unimplemented.**
 
 - Increment 5818: cache per-subpath clip extents to avoid exact winding traversal for contours that cannot affect the sample point.
+
+
+## 2027-01-01 — Increment 5819: avoid clip traversal for affine-stroke misses
+
+- Reviewed the root `debug.log` from the checkout at `9d9997cff`. The full `go test ./... -timeout=300s` run failed: parser fixture manifest mismatches; numerous Render PDF/image/vector failures and a 304.333s outline PNG corpus timeout; and multiple VM image/DeviceN failures. The graphics package itself passed.
+- The timeout stack enters `clipContainsPaths` from `drawSegmentAffine`.
+- Changed the affine stroke raster loop so it first evaluates inverse-mapped stroke coverage and calls `clipContains` only for pixels that would actually be painted. This removes repeated clip-path winding checks for pixels outside the stroke without changing the clip predicate or stroke geometry.
+- Committed as `56b3abb897f9fa2db918762d46dbce810367dc80`.
+- Added `DEVELOPMENT_INCREMENT_5819.md` with the focused Graphics command and isolated real-EPS outline PNG corpus command.
+- **Validation pending:** no local Go execution was available during authoring. Do not claim the optimization is correct or faster until both focused and corpus commands are run.
+- **Independent open issue:** `brand-parsinta.eps` still needs runtime-owned `currentfile`, streaming `ASCII85Decode`/filter composition, and file-backed image DataSource support.
