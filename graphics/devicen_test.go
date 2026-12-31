@@ -2544,3 +2544,73 @@ func TestDrawImageDataPartialDeviceNQuantizesIndependentFractionalDecodeChannels
 		})
 	}
 }
+
+
+// Increment 5725 verifies the maximum supported DeviceN component count keeps
+// packed sample boundaries, colorant ordering, and per-component Decode pairs
+// independent at every supported image sample depth.
+func TestDrawImageDataPartialDeviceNDecodesAllSixteenColorantsInOrder(t *testing.T) {
+	for _, bits := range []int{1, 2, 4, 8, 12} {
+		t.Run(fmt.Sprintf("%d-bit", bits), func(t *testing.T) {
+			const channels = 16
+			maxSample := (1 << uint(bits)) - 1
+			data := make([]byte, (channels*bits+7)/8)
+			decode := make([]float64, channels*2)
+			wantTints := make([]float64, channels)
+			colorants := make([]string, channels)
+			for channel := 0; channel < channels; channel++ {
+				colorants[channel] = fmt.Sprintf("Ink%02d", channel)
+				sample := (channel*maxSample + (channels-1)/2) / (channels - 1)
+				for bit := 0; bit < bits; bit++ {
+					if sample&(1<<uint(bits-1-bit)) == 0 {
+						continue
+					}
+					offset := channel*bits + bit
+					data[offset/8] |= byte(1 << uint(7-offset%8))
+				}
+				low := float64(channel) / 32
+				high := 1 - float64(channel)/40
+				decode[channel*2], decode[channel*2+1] = low, high
+				wantTints[channel] = math.Max(0, math.Min(1,
+					low*(1-float64(sample)/float64(maxSample))+high*float64(sample)/float64(maxSample)))
+			}
+
+			surface, err := raster.NewSurface(1, 1)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			calls := 0
+			descriptor := &DeviceNColorSpace{
+				Colorants: colorants,
+				Alternate: DeviceNAlternateRGB,
+				TintTransform: func(tints []float64) ([]float64, error) {
+					calls++
+					if len(tints) != channels {
+						t.Fatalf("TintTransform received %d tints; want %d", len(tints), channels)
+					}
+					for i, want := range wantTints {
+						if math.Abs(tints[i]-want) > 1e-12 {
+							t.Errorf("tint %d = %.15g; want %.15g", i, tints[i], want)
+						}
+					}
+					return []float64{0, 0, 0}, nil
+				},
+			}
+			if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+				1, 1, bits, Identity(), data, channels, decode, false, descriptor,
+			); err != nil {
+				t.Fatalf("draw sixteen-colorant DeviceN image: %v", err)
+			}
+			if calls != 1 {
+				t.Fatalf("TintTransform calls = %d; want 1", calls)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != (color.RGBA{A: 255}) {
+				t.Fatalf("pixel = %+v; want opaque black", got)
+			}
+		})
+	}
+}
