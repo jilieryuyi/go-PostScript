@@ -50786,3 +50786,64 @@ func TestParseRepositoryAuthoredMultiPagePSFixture(t *testing.T) {
 		t.Fatalf("multipage.ps executable showpage operators = %d, want 2", showpages)
 	}
 }
+
+
+func TestStreamStopsAtTopLevelObjectAndResumesAfterRawRead(t *testing.T) {
+	source := lexer.NewSource([]byte("/source currentfile\nRAW\r\n/next"))
+	stream := NewStream(source, 0, nil)
+
+	first, ok, err := stream.NextObject()
+	if err != nil || !ok {
+		t.Fatalf("NextObject() = (%#v, %t, %v), want first object", first, ok, err)
+	}
+	if first.Kind != AtomNode || first.Token.Kind != lexer.LiteralName || first.Token.Value != "source" {
+		t.Fatalf("first object = %#v, want literal name /source", first)
+	}
+
+	second, ok, err := stream.NextObject()
+	if err != nil || !ok {
+		t.Fatalf("second NextObject() = (%#v, %t, %v), want currentfile name", second, ok, err)
+	}
+	if second.Kind != AtomNode || second.Token.Kind != lexer.Name || second.Token.Value != "currentfile" {
+		t.Fatalf("second object = %#v, want executable name currentfile", second)
+	}
+
+	// The parser has not scanned the bytes following currentfile. A runtime
+	// reader can consume the separator and opaque payload from this same cursor.
+	raw := make([]byte, 5)
+	n, err := source.Read(raw)
+	if err != nil || n != len(raw) || string(raw) != "\nRAW\r" {
+		t.Fatalf("shared source read = (%d, %q, %v), want five raw bytes", n, raw[:n], err)
+	}
+
+	third, ok, err := stream.NextObject()
+	if err != nil || !ok {
+		t.Fatalf("third NextObject() = (%#v, %t, %v), want /next", third, ok, err)
+	}
+	if third.Kind != AtomNode || third.Token.Kind != lexer.LiteralName || third.Token.Value != "next" {
+		t.Fatalf("third object = %#v, want literal name /next", third)
+	}
+	if _, ok, err := stream.NextObject(); err != nil || ok {
+		t.Fatalf("EOF NextObject() = (ok=%t, err=%v), want (false, nil)", ok, err)
+	}
+}
+
+func TestStreamParsesCompositeAsOneTopLevelObject(t *testing.T) {
+	stream := NewStream(lexer.NewSource([]byte("{ /key [1 2] } /tail")), 8, nil)
+
+	composite, ok, err := stream.NextObject()
+	if err != nil || !ok {
+		t.Fatalf("composite NextObject() = (%#v, %t, %v)", composite, ok, err)
+	}
+	if composite.Kind != DictionaryNode || len(composite.Children) != 2 {
+		t.Fatalf("composite = %#v, want dictionary with two children", composite)
+	}
+
+	tail, ok, err := stream.NextObject()
+	if err != nil || !ok {
+		t.Fatalf("tail NextObject() = (%#v, %t, %v)", tail, ok, err)
+	}
+	if tail.Token.Kind != lexer.LiteralName || tail.Token.Value != "tail" {
+		t.Fatalf("tail = %#v, want literal name /tail", tail)
+	}
+}
