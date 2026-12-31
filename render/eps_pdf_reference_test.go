@@ -4,7 +4,9 @@ import (
 	"bytes"
 	"image/jpeg"
 	"image/png"
+	"encoding/xml"
 	"fmt"
+	"io"
 	"math"
 	"reflect"
 	"os"
@@ -320,6 +322,72 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			meanJPEGChannelError := float64(totalJPEGError) / float64(jpegChannelSamples)
 			if meanJPEGChannelError > maxMeanJPEGChannelError {
 				t.Fatalf("JPEG mean RGB channel error = %.2f; want <= %.2f", meanJPEGChannelError, maxMeanJPEGChannelError)
+			}
+
+			// Validate the vector backend independently of raster and PDF output.
+			// A well-formed SVG root alone is insufficient: require a positive
+			// viewport and at least one drawable element for every raster-visible
+			// corpus fixture.
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("render EPS source to SVG: %v", err)
+			}
+			decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+			var svgRootSeen bool
+			var svgDrawableElements int
+			for {
+				token, err := decoder.Token()
+				if err == io.EOF {
+					break
+				}
+				if err != nil {
+					t.Fatalf("parse rendered EPS SVG XML: %v", err)
+				}
+				start, ok := token.(xml.StartElement)
+				if !ok {
+					continue
+				}
+				if !svgRootSeen {
+					if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
+						t.Fatalf("rendered SVG root = {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
+					}
+					svgRootSeen = true
+					var width, height, viewBox string
+					for _, attribute := range start.Attr {
+						switch attribute.Name.Local {
+						case "width":
+							width = attribute.Value
+						case "height":
+							height = attribute.Value
+						case "viewBox":
+							viewBox = attribute.Value
+						}
+					}
+					var svgWidth, svgHeight float64
+					if _, err := fmt.Sscan(width, &svgWidth); err != nil || svgWidth <= 0 {
+						t.Fatalf("rendered SVG width = %q; want positive number (err %v)", width, err)
+					}
+					if _, err := fmt.Sscan(height, &svgHeight); err != nil || svgHeight <= 0 {
+						t.Fatalf("rendered SVG height = %q; want positive number (err %v)", height, err)
+					}
+					var minX, minY, viewWidth, viewHeight float64
+					if count, err := fmt.Sscan(viewBox, &minX, &minY, &viewWidth, &viewHeight); err != nil || count != 4 ||
+						viewWidth <= 0 || viewHeight <= 0 || math.Abs(viewWidth-svgWidth) > 0.001 || math.Abs(viewHeight-svgHeight) > 0.001 {
+						t.Fatalf("rendered SVG viewBox = %q; want four values matching positive viewport %.4f x %.4f (count %d, err %v)",
+							viewBox, svgWidth, svgHeight, count, err)
+					}
+					continue
+				}
+				switch start.Name.Local {
+				case "path", "text", "image", "rect", "circle", "ellipse", "line", "polyline", "polygon":
+					svgDrawableElements++
+				}
+			}
+			if !svgRootSeen {
+				t.Fatal("rendered SVG has no root element")
+			}
+			if svgDrawableElements == 0 {
+				t.Fatal("rendered SVG contains no drawable elements")
 			}
 
 			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
