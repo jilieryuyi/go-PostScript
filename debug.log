@@ -6,15 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1113da88e..b130dee66  main       -> origin/main
-Updating 1113da88e..b130dee66
+   747e9bbcf..49abaa77d  main       -> origin/main
+Updating 747e9bbcf..49abaa77d
 Fast-forward
- DEVELOPMENT_INCREMENT_5768.md    |  2 +-
- DEVELOPMENT_INCREMENT_5769.md    | 15 +++++++++++++++
- DEVELOPMENT_PLAN.md              |  9 ++++++---
- render/eps_pdf_reference_test.go | 13 +++++++++++++
- 4 files changed, 35 insertions(+), 4 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5769.md
+ DEVELOPMENT_INCREMENT_5769.md    |  6 +-----
+ DEVELOPMENT_INCREMENT_5770.md    | 24 ++++++++++++++++++++++++
+ DEVELOPMENT_PLAN.md              |  8 ++++++--
+ render/eps_pdf_reference_test.go | 30 ++++++++++++++++++++++++++++++
+ 4 files changed, 61 insertions(+), 7 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5770.md
 
 ===== exit 0 =====
 
@@ -26,14 +26,26 @@ Fast-forward
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/adjustments-horizontal
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/ad
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/adjustments
---- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.04s)
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/affiliate
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/air-balloon
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/air-conditioning-disabled
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-minus
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-plus
+=== RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-snooze
+--- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.13s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ad-circle (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/adjustments-horizontal (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ad (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/adjustments (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/affiliate (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/air-balloon (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/air-conditioning-disabled (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-minus (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-plus (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/alarm-snooze (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.391s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.804s
 
 ===== exit 0 =====
