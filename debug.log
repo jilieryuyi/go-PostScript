@@ -23,6 +23,17 @@ Already up to date.
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/adjustments (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusAdCircleSVGGeometry/aerial-lift (0.01s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	0.140s
+ok  	github.com/jilieryuyi/go-PostScript/render	5.769s
 
 ===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences$' -count=1 -timeout=300s =====
+--- FAIL: TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences (11.57s)
+    --- FAIL: TestRenderEPSRepositoryCorpusFilledIconSVGGeometryReferences/square-rounded-chevrons-left (0.00s)
+        render_test.go:42147: read same-name SVG reference viewBox: SVG has no root element
+    render_test.go:42053: compared 1379 same-name EPS/SVG pairs in "../eps/icons/filled"
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	11.688s
+FAIL
+
+===== exit 1 =====
