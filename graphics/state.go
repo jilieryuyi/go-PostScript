@@ -887,6 +887,11 @@ func (s *State) DrawDeviceNImageBitsWithDecodeAndInterpolation(width, height, bi
 	if err := validateDeviceNColorSpaceDescriptor(*captured); err != nil {
 		return err
 	}
+	// TintTransform is caller code and may close over and mutate the source
+	// buffers. Snapshot them before the first callback, just as the partial
+	// ImageType 1 entry point does.
+	data = append([]byte(nil), data...)
+	decode = append([]float64(nil), decode...)
 	return s.drawImageChannels(width, height, bitsPerComponent, imageMatrix, data, len(captured.Colorants), decode, interpolate, captured)
 }
 
