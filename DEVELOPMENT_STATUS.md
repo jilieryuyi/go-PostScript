@@ -1,3 +1,12 @@
+## 2026-12-31 — Increment 5681 implemented; validation pending
+
+- Increment 5680's available root `debug.log` still reports one-level under-rounding in the exhaustive fractional DeviceN CMYK Decode test. That log was produced by an earlier checkout and does not validate the current change.
+- Increased the image-only scaled RGB correction from one to three ULPs. This covers the observed endpoint and selected 8-bit tie cases requiring up to three representable steps.
+- Scope remains limited to DeviceN CMYK image decoding; public CMYK and DeviceN color setters are unchanged.
+- **Validation required:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5680 implemented; validation pending
 
 - The supplied root `debug.log` shows Increment 5679 still fails at fractional Decode endpoints across 1-, 2-, 4-, and 12-bit depths, and at selected 8-bit half-step samples.
