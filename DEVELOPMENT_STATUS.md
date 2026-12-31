@@ -1,3 +1,17 @@
+## Increment 5881 — exact output-budget boundary across vector Readers
+
+- Extend the real `brand-parsinta.eps` PNG/SVG/PDF Reader parity regression with an exact-budget success case for each backend.
+- The configured `MaxOutputBytes` equals the byte-slice output length; the Reader must preserve an existing destination prefix and append output identical to the byte-slice result.
+- Retain the existing one-byte failure and strict input-budget cases.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity$' -count=1 -timeout=120s`.
+- GitHub repository editing cannot execute Go tests; no pass is claimed for this increment.
+
+## Increment 5880 — exact output-budget boundary for selected-page PDF Reader
+
+- **Verified:** root `debug.log` reports `go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s` passed (`render 2.357s`, exit 0).
+- The real `brand-parsinta.eps` selected-page Reader accepts a budget exactly equal to the byte-slice PDF length, preserves caller-owned prefix bytes, and appends byte-identical PDF output.
+- The one-byte budget rejection case remains covered.
+
 ## Increment 5880 — exact output-budget boundary for selected-page PDF Reader
 
 - Extend the real `brand-parsinta.eps` selected-page PDF Reader regression with a success case whose `MaxOutputBytes` exactly equals the byte-slice PDF output length.
