@@ -8,7 +8,7 @@
 
 ## Validation and correction
 - Initial focused run failed because the expected RGB planes incorrectly assumed imagemask painted the color into every pixel. Actual unpainted RGB samples are zero.
-- The next local run showed the red plane's second painted pixel at RGB sample offset 9 (not offset 6); corrected the expected plane to match the observed decoded stream. Revalidation is pending: `go test ./render -run '^TestRenderPDFPageSelectionOmitsUnselectedDistinctSoftMask$' -count=1 -timeout=120s`.
+- The next local run showed the red plane's second painted pixel at RGB sample offset 9 (not offset 6); corrected the expected plane to match the observed decoded stream. The latest root `debug.log` confirms the focused regression passes (`render 0.134s`, exit 0), including the shared-mask object identity, decoded RGB/alpha samples, omitted-page resource exclusion, and byte-for-byte Reader parity.
 
 ## Next
 - Inspect the next root `debug*.log`; if green, continue with real EPS/PDF resource fidelity.
