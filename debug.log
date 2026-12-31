@@ -6,20 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c4bf494b3..03e57f242  main       -> origin/main
-Updating c4bf494b3..03e57f242
+   6c98f4fc1..605888981  main       -> origin/main
+Updating 6c98f4fc1..605888981
 Fast-forward
  DEVELOPMENT_INCREMENT_5698.md | 11 +++++++++++
- graphics/devicen_test.go      |  8 ++++----
- 2 files changed, 15 insertions(+), 4 deletions(-)
+ graphics/devicen_test.go      |  2 +-
+ 2 files changed, 12 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation$' -count=1 -timeout=60s =====
---- FAIL: TestDrawImageDataPartialDeviceNNonSquareBilinearInterpolation (0.00s)
-    devicen_test.go:1478: non-square source snapshot pixel 1 = {R:0 G:0 B:255 A:255}; want {R:0 G:255 B:0 A:255}
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.074s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.046s
 
-===== exit 1 =====
+===== exit 0 =====
