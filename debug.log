@@ -6,19 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a0c50755f..333b2549c  main       -> origin/main
-Updating a0c50755f..333b2549c
+   149a3ae0f..4d177aa3f  main       -> origin/main
+Updating 149a3ae0f..4d177aa3f
 Fast-forward
- DEVELOPMENT_INCREMENT_5772.md    |  4 +++-
- DEVELOPMENT_INCREMENT_5773.md    | 24 ++++++++++++++++++++++++
- DEVELOPMENT_PLAN.md              |  9 +++++++--
- render/eps_pdf_reference_test.go | 30 ++++++++++++++++++++++++++++++
- 4 files changed, 64 insertions(+), 3 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5773.md
+ DEVELOPMENT_INCREMENT_5774.md | 49 +++++++++++++++++++++++++++++++++++++++++++
+ DEVELOPMENT_LOG.md            |  9 ++++++++
+ DEVELOPMENT_PLAN.md           | 10 +++++++++
+ DEVELOPMENT_STATUS.md         |  9 ++++++++
+ render/render_test.go         | 40 ++++++++++++++++++++++++++---------
+ 5 files changed, 107 insertions(+), 10 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5774.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=120s =====
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderEPSRepositoryCorpus(FilledIconPNGReferences|PDFPageGeometry))$' -count=1 -v -timeout=120s =====
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift
@@ -50,7 +51,7 @@ Fast-forward
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/apps
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/archive
 === RUN   TestRenderEPSRepositoryCorpusPDFPageGeometry/arrow-autofit-content
---- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.23s)
+--- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry (0.22s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/accessible (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aerial-lift (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/ad-circle (0.01s)
@@ -78,10 +79,72 @@ Fast-forward
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/aperture (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/app-window (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/apple (0.01s)
-    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/apps (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/apps (0.02s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/archive (0.01s)
     --- PASS: TestRenderEPSRepositoryCorpusPDFPageGeometry/arrow-autofit-content (0.01s)
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/accessible
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aerial-lift
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/ad-circle
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/adjustments-horizontal
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/ad
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/adjustments
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/affiliate
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/air-balloon
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/air-conditioning-disabled
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm-minus
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm-plus
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm-snooze
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/album
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-circle
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-hexagon
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-octagon
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-square-rounded
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-square
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-triangle
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/align-box-bottom-center
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/align-box-bottom-left
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/align-box-bottom-right
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/analyze
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aperture
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/app-window
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/apple
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/apps
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/archive
+=== RUN   TestRenderEPSRepositoryCorpusFilledIconPNGReferences/arrow-autofit-content
+--- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences (0.69s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/accessible (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aerial-lift (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/ad-circle (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/adjustments-horizontal (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/ad (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/adjustments (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/affiliate (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/air-balloon (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/air-conditioning-disabled (0.01s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm-minus (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm-plus (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm-snooze (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alarm (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/album (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-circle (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-hexagon (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-octagon (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-square-rounded (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-square (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/alert-triangle (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/align-box-bottom-center (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/align-box-bottom-left (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/align-box-bottom-right (0.03s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/analyze (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/aperture (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/app-window (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/apple (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/apps (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/archive (0.02s)
+    --- PASS: TestRenderEPSRepositoryCorpusFilledIconPNGReferences/arrow-autofit-content (0.02s)
 PASS
-ok  	github.com/jilieryuyi/go-PostScript/render	2.644s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.071s
 
 ===== exit 0 =====
