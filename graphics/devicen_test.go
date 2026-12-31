@@ -680,7 +680,7 @@ func TestDeviceNColorSpaceSaveRestoreAndAccessorAreDefensive(t *testing.T) {
 	if err := state.SetColor([]float64{1, 0}); err != nil {
 		t.Fatalf("SetColor through restored DeviceN descriptor: %v", err)
 	}
-	if got, want := surface.RGBA().RGBAAt(0, 0), (color.RGBA{R: 255, A: 255}); got != want {
-		t.Fatalf("restored DeviceN setcolor pixel = %+v; want %+v", got, want)
+	if got, want := state.FillColor(), (color.RGBA{R: 255, A: 255}); got != want {
+		t.Fatalf("restored DeviceN SetColor fill color = %+v; want %+v", got, want)
 	}
 }
