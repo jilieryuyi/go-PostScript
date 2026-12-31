@@ -783,6 +783,68 @@ func TestDrawImageDataPartialAcceptsDeviceNWithMoreThanFourColorants(t *testing.
 }
 
 
+func TestDrawImageDataPartialDeviceNGrayAndCMYKAlternatesKeepPartialRows(t *testing.T) {
+	tests := []struct {
+		name      string
+		alternate DeviceNAlternateSpace
+		output    []float64
+		want      color.RGBA
+	}{
+		{name: "Gray", alternate: DeviceNAlternateGray, output: []float64{0.5}, want: color.RGBA{R: 128, G: 128, B: 128, A: 255}},
+		{name: "CMYK", alternate: DeviceNAlternateCMYK, output: []float64{0, 1, 1, 0}, want: color.RGBA{R: 255, A: 255}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			surface, err := raster.NewSurface(1, 2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			state, err := NewState(surface)
+			if err != nil {
+				t.Fatal(err)
+			}
+			transformCalls := 0
+			descriptor := &DeviceNColorSpace{
+				Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+				Alternate: test.alternate,
+				TintTransform: func(tints []float64) ([]float64, error) {
+					transformCalls++
+					if len(tints) != 5 {
+						t.Fatalf("TintTransform received %d tints; want 5", len(tints))
+					}
+					return test.output, nil
+				},
+			}
+			// One complete five-channel row followed by an incomplete row.
+			data := []byte{0, 0, 0, 0, 0, 0xff}
+			if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+				1, 2, 8, Identity(), data, 5, nil, false, descriptor,
+			); err != nil {
+				t.Fatalf("draw partial %s DeviceN image: %v", test.name, err)
+			}
+			if transformCalls != 1 {
+				t.Fatalf("TintTransform calls = %d; want 1 for the complete row only", transformCalls)
+			}
+			if got := surface.RGBA().RGBAAt(0, 0); got != test.want {
+				t.Fatalf("complete-row %s pixel = %+v; want %+v", test.name, got, test.want)
+			}
+			if got := surface.RGBA().RGBAAt(0, 1); got != (color.RGBA{}) {
+				t.Fatalf("incomplete-row %s pixel = %+v; want transparent", test.name, got)
+			}
+			operations := state.ImageOperations()
+			if len(operations) != 1 {
+				t.Fatalf("image operations = %d; want 1", len(operations))
+			}
+			if operations[0].ColorSpace != ImageColorSpaceRGB {
+				t.Fatalf("image operation color space = %v; want RGB converted snapshot", operations[0].ColorSpace)
+			}
+			if got := operations[0].Pixels.RGBAAt(0, 1); got != (color.RGBA{}) {
+				t.Fatalf("incomplete-row snapshot pixel = %+v; want transparent", got)
+			}
+		})
+	}
+}
+
 func TestDrawImageDataPartialDeviceNInvalidTransformOutputIsAtomic(t *testing.T) {
 	tests := []struct {
 		name      string
