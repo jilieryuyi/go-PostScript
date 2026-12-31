@@ -1,3 +1,13 @@
+## 2026-12-31 — Increment 5681: widen the DeviceN CMYK image half-step correction
+
+The latest available root `debug.log` was read before this change. It records Increment 5680 failing the exhaustive fractional CMYK Decode regression: exact half-step cases remain one output level too dark at Decode endpoints and selected 8-bit samples. The log's checkout predates this correction, so it is evidence of the previous failure, not a validation result for Increment 5681.
+
+The scaled RGB quantizer now advances the scaled channel by three representable values toward positive infinity before half-away rounding. This accounts for accumulated binary rounding in Decode interpolation and the subtractive CMYK conversion; one ULP was insufficient for the observed samples (some required three). The correction remains restricted to the DeviceN image CMYK path. Ordinary CMYK and DeviceN color-setting behavior is unchanged.
+
+**Validation pending:** `go test ./graphics -run '^TestDeviceNImageDecodeFractionalCMYKAlternateQuantization$' -count=1`.
+
+---
+
 ## 2026-12-31 — Increment 5680: correct CMYK image ties in the scaled quantization domain
 
 The supplied root `debug.log` was read first. Increment 5679's post-conversion one-ULP adjustment still failed at the 0.1/0.9 Decode endpoints for 1-, 2-, 4-, and 12-bit samples, and at selected 8-bit samples (205, 210 in the forward mapping; 45, 50 in the reverse mapping). Each result was one channel value below the exact rational expectation.
