@@ -88,6 +88,9 @@ func RenderPagesReader(reader io.Reader, options Options) ([]*raster.Surface, do
 
 // RenderPNGReader is the reader-based counterpart of RenderPNG.
 func RenderPNGReader(reader io.Reader, writer io.Writer, options Options) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil PNG writer")
+	}
 	data, err := readDocument(reader, options)
 	if err != nil {
 		return document.Info{}, err
@@ -97,6 +100,12 @@ func RenderPNGReader(reader io.Reader, writer io.Writer, options Options) (docum
 
 // RenderJPEGReader is the reader-based counterpart of RenderJPEG.
 func RenderJPEGReader(reader io.Reader, writer io.Writer, quality int, background color.Color, options Options) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil JPEG writer")
+	}
+	if quality < 1 || quality > 100 {
+		return document.Info{}, raster.ErrInvalidJPEGQuality
+	}
 	data, err := readDocument(reader, options)
 	if err != nil {
 		return document.Info{}, err
@@ -106,6 +115,9 @@ func RenderJPEGReader(reader io.Reader, writer io.Writer, quality int, backgroun
 
 // RenderSVGReader is the reader-based counterpart of RenderSVG.
 func RenderSVGReader(reader io.Reader, writer io.Writer, options Options) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil SVG writer")
+	}
 	data, err := readDocument(reader, options)
 	if err != nil {
 		return document.Info{}, err
@@ -115,6 +127,9 @@ func RenderSVGReader(reader io.Reader, writer io.Writer, options Options) (docum
 
 // RenderPDFReader is the reader-based counterpart of RenderPDF.
 func RenderPDFReader(reader io.Reader, writer io.Writer, options Options) (document.Info, error) {
+	if writer == nil {
+		return document.Info{}, fmt.Errorf("render: nil PDF writer")
+	}
 	data, err := readDocument(reader, options)
 	if err != nil {
 		return document.Info{}, err
@@ -152,6 +167,9 @@ func RenderPNGPagesReader(reader io.Reader, options Options) ([][]byte, document
 
 // RenderJPEGPagesReader is the reader-based counterpart of RenderJPEGPages.
 func RenderJPEGPagesReader(reader io.Reader, quality int, background color.Color, options Options) ([][]byte, document.Info, error) {
+	if quality < 1 || quality > 100 {
+		return nil, document.Info{}, raster.ErrInvalidJPEGQuality
+	}
 	data, err := readDocument(reader, options)
 	if err != nil {
 		return nil, document.Info{}, err
