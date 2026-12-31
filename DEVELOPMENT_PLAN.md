@@ -1,3 +1,11 @@
+## Increment 5823 — terminal parser stream error regressions
+
+- [x] Add parser tests for terminal behavior after lexical and structural errors, plus nil-stream handling.
+- [x] Assert that a repeated call after a lexical failure does not consume more bytes from the shared source.
+- [ ] Run the focused parser tests on the local Go 1.26.x environment.
+- [ ] Proceed to streamed object execution and VM source-cursor handoff only after parser validation.
+- **Status: TESTS COMMITTED / LOCAL VALIDATION PENDING / CURRENTFILE RUNTIME INTEGRATION OPEN.**
+
 ## Increment 5822 — incremental top-level parsing for source handoff
 
 - [x] Confirm the previous shared-cursor regression command passed in the latest root `debug.log` (lexer package 3.292s).
