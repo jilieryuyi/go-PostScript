@@ -23443,3 +23443,13 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - **Validation pending:** Go tests cannot be executed in this repository-editing tool session. Focused command: `go test ./parser -run '^(TestStreamStopsAtTopLevelObjectAndResumesAfterRawRead|TestStreamParsesCompositeAsOneTopLevelObject)$' -count=1`.
 - **Status: INCREMENTAL TOP-LEVEL PARSER COMMITTED / TESTS ADDED / RUNTIME INTEGRATION AND LOCAL TESTING OPEN.**
 
+
+
+## 2027-01-01 — Increment 5823: terminal parser stream error regressions
+
+- Added focused tests for lexical and structural parser-stream errors and nil receiver handling.
+- The lexical regression proves a later call after the error does not consume additional bytes from the shared lexer source.
+- The structural regression proves an unterminated composite transitions the stream to terminal state after its syntax error.
+- No VM, runtime, filter, or rendering behavior changed in this increment.
+- Validation command: `go test ./parser -run '^(TestStreamBecomesTerminalAfterLexicalError|TestStreamBecomesTerminalAfterStructuralError|TestNilStreamNextObjectReturnsSyntaxError)$' -count=1 -timeout=60s`.
+- **Local validation pending; no passing result is claimed.**
