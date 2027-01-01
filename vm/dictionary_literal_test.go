@@ -1756,3 +1756,58 @@ func TestDictionaryCopyUnreadableDestinationPreservesStackAndEntries(t *testing.
 		})
 	}
 }
+
+func TestDictionaryCopyReplacementAtCapacityPreservesEntryPosition(t *testing.T) {
+	key := object.Object{Kind: object.IntegerKind, Value: int64(9)}
+	source, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := object.NewDictionary(1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := source.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(90)}); err != nil {
+		t.Fatalf("populate source dictionary: %v", err)
+	}
+	if err := destination.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatalf("populate destination dictionary: %v", err)
+	}
+
+	context, err := NewExecutionContext(2, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil {
+		t.Fatalf("push source dictionary: %v", err)
+	}
+	if err := context.OperandStack.Push(destinationObject); err != nil {
+		t.Fatalf("push destination dictionary: %v", err)
+	}
+
+	if err := operatorCopy(context); err != nil {
+		t.Fatalf("replace existing dictionary entry at full capacity: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack length after successful copy = %d; want 1", context.OperandStack.Len())
+	}
+	gotObject, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatalf("read destination after successful copy: %v", err)
+	}
+	if gotObject.Kind != object.DictionaryKind || gotObject.Value != destination {
+		t.Fatalf("operand after successful copy = %#v; want destination dictionary", gotObject)
+	}
+	if destination.Len() != 1 {
+		t.Fatalf("destination dictionary length after replacement = %d; want 1", destination.Len())
+	}
+	entries := destination.Entries()
+	if len(entries) != 1 || entries[0].Key.Kind != key.Kind || entries[0].Key.Value != key.Value {
+		t.Fatalf("destination entries after replacement = %#v; want original key at original position", entries)
+	}
+	if entries[0].Value.Kind != object.IntegerKind || entries[0].Value.Value != int64(90) {
+		t.Fatalf("destination replacement value = %#v; want integer 90", entries[0].Value)
+	}
+}
