@@ -30691,4 +30691,5 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - Extend the exact-area grayscale resampler regression with non-square 3×2 to 2×3 fractional scaling, constant-plane upscaling, and source/reference dimension-overflow rejection.
 - These cases cover simultaneous fractional overlap on both axes and ensure the area-weighted average remains stable when increasing output resolution.
-- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+- [x] User-provided root `debug.log` confirms `TestAreaAverageGrayForReference` and the real Parsinta PDF/PNG reference comparison passed (`render 3.028s`, exit 0).
+- **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
