@@ -8,7 +8,7 @@
 
 ## Validation
 
-**Local validation pending:**
+**Verified:** root `debug.log` records the focused test passing after synchronizing `f6c2d32c` (`render 1.118s`, exit 0).
 
 ```sh
 go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s
