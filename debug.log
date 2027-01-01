@@ -6,21 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   653332c3f..17bf4ac52  main       -> origin/main
-Updating 653332c3f..17bf4ac52
+   164d948bd..26d5d263b  main       -> origin/main
+Updating 164d948bd..26d5d263b
 Fast-forward
- DEVELOPMENT_INCREMENT_5975.md | 23 ++++++++++++++++++++++
- vm/dictionary_literal_test.go | 46 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 69 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5975.md
+ DEVELOPMENT_INCREMENT_5975.md | 16 +++++++++-------
+ vm/dictionary_literal_test.go | 16 ++++++----------
+ 2 files changed, 15 insertions(+), 17 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue$' -count=1 -timeout=120s =====
---- FAIL: TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue (0.00s)
-    dictionary_literal_test.go:942: copied delimiter value = object.Object{Kind:0x2, Value:1, Executable:false, ArrayLiteral:false, Identity:(*object.Identity)(nil), Children:[]object.Object(nil), Start:lexer.Position{Offset:5, Line:1, Column:6}, End:lexer.Position{Offset:6, Line:1, Column:7}}, <nil>; want copied mark as the sole additional element
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	2.758s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.742s [no tests to run]
 
-===== exit 1 =====
+===== exit 0 =====
