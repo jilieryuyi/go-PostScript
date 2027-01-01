@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"errors"
 	"image/color"
 	"testing"
 
@@ -10,12 +11,12 @@ import (
 	"github.com/jilieryuyi/go-PostScript/raster"
 )
 
-// TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows
-// verifies every non-empty mixture of string and procedure-backed planes keeps
-// only the complete common rows when procedure sources end mid-row.
-func TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRows(t *testing.T) {
+// TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF verifies
+// that every mixture containing a procedure-backed plane rejects a truncated
+// planar component instead of drawing misaligned component data.
+func TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF(t *testing.T) {
 	names := [3]string{"red", "green", "blue"}
-	for mask := 1; mask < 7; mask++ {
+	for mask := 1; mask < 8; mask++ {
 		t.Run("procedure-mask-"+string(rune('0'+mask)), func(t *testing.T) {
 			planes := make([]string, 3)
 			for channel, name := range names {
@@ -57,8 +58,8 @@ func TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRo
 			if err != nil {
 				t.Fatal(err)
 			}
-			if err := interpreter.Execute(program); err != nil {
-				t.Fatalf("execute mixed planar 12-bit sources (mask %03b): %v", mask, err)
+			if err := interpreter.Execute(program); !errors.Is(err, ErrRangeCheck) {
+				t.Fatalf("execute mixed planar 12-bit sources (mask %03b): %v; want ErrRangeCheck", mask, err)
 			}
 			if got := executionContext.OperandStack.Len(); got != 0 {
 				t.Errorf("operand stack = %d; want 0", got)
@@ -69,27 +70,16 @@ func TestColorImageOperatorPlanar12BitMixedSourcesPartialRowEOFPreservesCommonRo
 			if executionContext.ExecutionStack != nil {
 				t.Errorf("context execution stack = %p; want restored nil entry stack", executionContext.ExecutionStack)
 			}
-			operations := state.ImageOperations()
-			if len(operations) != 1 {
-				t.Fatalf("image operations = %d; want 1", len(operations))
+			if operations := state.ImageOperations(); len(operations) != 0 {
+				t.Errorf("image operations = %d; want 0 for a rejected partial plane", len(operations))
 			}
-			want := color.RGBA{R: 255, G: 255, B: 255, A: 255}
-			for x := 0; x < 2; x++ {
-				if got := operations[0].Pixels.RGBAAt(x, 0); got != want {
-					t.Errorf("snapshot first-row pixel (%d,0) = %+v; want %+v", x, got, want)
-				}
-				if got := operations[0].Pixels.RGBAAt(x, 1); got != (color.RGBA{}) {
-					t.Errorf("snapshot incomplete-row pixel (%d,1) = %+v; want transparent", x, got)
-				}
-				if got := surface.RGBA().RGBAAt(x, 0); got != want {
-					t.Errorf("surface first-row pixel (%d,0) = %+v; want %+v", x, got, want)
-				}
-				if got := surface.RGBA().RGBAAt(x, 1); got != (color.RGBA{}) {
-					t.Errorf("surface incomplete-row pixel (%d,1) = %+v; want transparent", x, got)
+			for y := 0; y < 2; y++ {
+				for x := 0; x < 2; x++ {
+					if got := surface.RGBA().RGBAAt(x, y); got != (color.RGBA{}) {
+						t.Errorf("pixel (%d,%d) = %+v; want unchanged transparent pixel", x, y, got)
+					}
 				}
 			}
 		})
 	}
-
-	t.Run("all-procedure-uneven-chunks-partial-row-eof", testColorImageOperatorPlanar12BitAllProcedureSourcesUnevenChunkPartialRowEOF)
 }
