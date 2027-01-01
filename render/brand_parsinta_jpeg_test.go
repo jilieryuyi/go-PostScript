@@ -2,6 +2,8 @@ package render
 
 import (
 	"bytes"
+	"encoding/base64"
+	"encoding/xml"
 	"fmt"
 	"errors"
 	"image/color"
@@ -10,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"strings"
 
 	"github.com/jilieryuyi/go-PostScript/document"
 )
@@ -492,5 +495,71 @@ func TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds(t *
 	if widthError > tolerance || heightError > tolerance {
 		t.Fatalf("page-selection PDF MediaBox = %.4f x %.4f pt; EPS page bounds = %.4f x %.4f pt (tolerance %.4f)",
 			width, height, bounds.Width(), bounds.Height(), tolerance)
+	}
+}
+
+
+// TestRenderEPSBrandParsintaSVGEmbedsDecodableImage verifies that the real
+// streamed ASCII85/Flate EPS image reaches SVG as a usable PNG payload rather
+// than merely producing an image element with an empty or malformed URI.
+func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
+	const fixtureDir = "../eps/icons/outline"
+	source, err := os.ReadFile(filepath.Join(fixtureDir, "brand-parsinta.eps"))
+	if err != nil {
+		t.Fatalf("read brand-parsinta EPS fixture: %v", err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderSVG(source, &output, Options{}); err != nil {
+		t.Fatalf("render brand-parsinta EPS as SVG: %v", err)
+	}
+
+	var svg svgTestImageDocument
+	if err := xml.Unmarshal(output.Bytes(), &svg); err != nil {
+		t.Fatalf("decode rendered SVG XML: %v", err)
+	}
+	if len(svg.Images) == 0 {
+		t.Fatal("rendered SVG contains no embedded image elements")
+	}
+
+	decodedImages := 0
+	for index, element := range svg.Images {
+		const prefix = "data:image/png;base64,"
+		if !strings.HasPrefix(element.Href, prefix) {
+			continue
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(element.Href, prefix))
+		if err != nil {
+			t.Fatalf("decode SVG image %d data URI: %v", index, err)
+		}
+		decoded, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode SVG image %d PNG payload: %v", index, err)
+		}
+		bounds := decoded.Bounds()
+		if bounds.Empty() || bounds.Dx() != element.Width || bounds.Dy() != element.Height {
+			t.Fatalf("SVG image %d payload bounds = %v; element dimensions = %dx%d",
+				index, bounds, element.Width, element.Height)
+		}
+
+		colors := make(map[color.RGBA]struct{})
+		visible := 0
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				pixel := color.RGBAModel.Convert(decoded.At(x, y)).(color.RGBA)
+				if pixel.A != 0 {
+					visible++
+				}
+				colors[pixel] = struct{}{}
+			}
+		}
+		if visible == 0 || len(colors) < 2 {
+			t.Fatalf("SVG image %d payload has %d visible pixels and %d distinct colors; want visible non-uniform content",
+				index, visible, len(colors))
+		}
+		decodedImages++
+	}
+	if decodedImages == 0 {
+		t.Fatal("rendered SVG has no decodable embedded PNG image payload")
 	}
 }
