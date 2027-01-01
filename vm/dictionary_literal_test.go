@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/jilieryuyi/go-PostScript/object"
@@ -162,6 +163,37 @@ func TestInterpreterArrayLiteralPreservesStackPrefixAndProcedureValues(t *testin
 		t.Fatalf("procedure contents = %#v; want unevaluated integer 99 body", procedure.Children)
 	}
 	prefix, err := context.OperandStack.Peek(2)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
+
+
+func TestInterpreterArrayLiteralUsesOperandMarkBoundary(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ pop ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUnmatchedMark) {
+		t.Fatalf("execute array literal after consuming its mark: %v; want ErrUnmatchedMark", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack length = %d; want preserved prefix length 1", context.OperandStack.Len())
+	}
+	prefix, err := context.OperandStack.Peek(0)
 	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}

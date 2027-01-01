@@ -501,7 +501,7 @@ func scheduleObjectWithContext(context *ExecutionContext, stack *ExecutionStack,
 			if context == nil || context.OperandStack == nil {
 				return fmt.Errorf("vm: array literal requires an active execution context")
 			}
-			return pushArrayLiteralScopeAtDepth(stack, value.Children, context.OperandStack.Len())
+			return pushArrayLiteralScopeAtDepth(stack, context.OperandStack, value.Children, context.OperandStack.Len())
 		}
 		if !value.Executable {
 			return stack.Push(normalizeRuntimeObject(value))
@@ -581,15 +581,21 @@ func finishDictionaryLiteral(context *ExecutionContext, marker *executionMarker)
 
 // pushArrayLiteralScopeAtDepth evaluates the contents of source-level [ ... ]
 // syntax before its closing continuation snapshots the produced operands.
-func pushArrayLiteralScopeAtDepth(stack *ExecutionStack, children []object.Object, operandDepth int) error {
-	if stack == nil {
-		return fmt.Errorf("vm: nil execution stack")
+func pushArrayLiteralScopeAtDepth(stack *ExecutionStack, operands *OperandStack, children []object.Object, operandDepth int) error {
+	if stack == nil || operands == nil {
+		return fmt.Errorf("vm: array literal requires execution and operand stacks")
 	}
-	if operandDepth < 0 {
+	if operandDepth < 0 || operandDepth != operands.Len() {
 		return fmt.Errorf("vm: array literal requires a valid operand boundary")
 	}
 	if len(children)+1 > stack.limit-stack.Len() {
 		return ErrStackOverflow
+	}
+	// PostScript [ is a mark-producing operator. Keeping the real mark on
+	// the operand stack gives pop/counttomark/cleartomark their normal
+	// semantics while the continuation retains the mark's expected index.
+	if err := operands.Push(object.Object{Kind: object.MarkKind}); err != nil {
+		return err
 	}
 	marker := &executionMarker{
 		kind: markerArrayLiteral,
@@ -609,10 +615,10 @@ func finishArrayLiteral(context *ExecutionContext, marker *executionMarker) erro
 		return fmt.Errorf("vm: incomplete array literal continuation")
 	}
 	depth := marker.arrayOperandDepth
-	if depth < 0 || depth > context.OperandStack.Len() {
-		return fmt.Errorf("%w: array literal boundary was consumed", ErrUnmatchedMark)
+	if depth < 0 || depth >= context.OperandStack.Len() || context.OperandStack.values[depth].Kind != object.MarkKind {
+		return fmt.Errorf("%w: array literal has no matching mark", ErrUnmatchedMark)
 	}
-	values := context.OperandStack.values[depth:]
+	values := context.OperandStack.values[depth+1:]
 	array := object.ArrayFrom(values)
 	for index := depth; index < len(context.OperandStack.values); index++ {
 		context.OperandStack.values[index] = object.Object{}

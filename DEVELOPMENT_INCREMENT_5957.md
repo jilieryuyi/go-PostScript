@@ -22,3 +22,10 @@ Focused command:
 ```bash
 go test ./vm -run '^(TestInterpreterEvaluatesArrayLiteralElements|TestInterpreterBuildsNestedAndEmptyArrayLiterals|TestInterpreterArrayLiteralPreservesStackPrefixAndProcedureValues)$' -count=1 -timeout=120s
 ```
+
+
+## Follow-up — use a real operand-stack mark
+
+The bracket-array continuation now places an actual PostScript mark on the operand stack when `[` begins and requires that exact boundary mark when `]` completes. This aligns array construction with the language's mark-based stack behavior: `pop`, `counttomark`, and `cleartomark` observe the boundary rather than an invisible depth counter. A regression covers `41 [ pop ]`: consuming the array mark must report `ErrUnmatchedMark` without consuming the caller's pre-existing operand.
+
+The prior root `debug.log` still does not include the VM test run, so both the new mark-boundary regression and the existing array-literal tests remain pending local validation.
