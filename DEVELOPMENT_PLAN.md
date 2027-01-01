@@ -30685,3 +30685,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - Add focused helper coverage for identity mapping, fractional horizontal footprints, two-dimensional averaging, invalid dimensions, and incomplete source planes.
 - [x] User-provided root `debug.log` confirms both focused tests passed on the committed revision (`render 4.175s`, exit 0).
 - **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
+
+
+## Increment 5905 — cover fractional two-axis and upscaling resampler cases
+
+- Extend the exact-area grayscale resampler regression with non-square 3×2 to 2×3 fractional scaling, constant-plane upscaling, and source/reference dimension-overflow rejection.
+- These cases cover simultaneous fractional overlap on both axes and ensure the area-weighted average remains stable when increasing output resolution.
+- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
