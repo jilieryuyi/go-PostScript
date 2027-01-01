@@ -30303,3 +30303,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms both focused SVG validator and EPS repository SVG reference coverage tests pass after syncing `2917d26f4` (`render 68.703s`, exit 0).
 - The explicit NaN/Infinity regular-expression correction is verified; no remaining SVG validation failure is reported.
 - **Next focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`.
+
+
+## 2027-01-01 — Increment 5938: SVG point-list coordinate validation
+
+- SVG `polyline` and `polygon` elements now use the same finite-number guard as path data before they count as drawable artwork.
+- Added rejection cases for NaN, Infinity, and exponent overflow, plus finite signed/scientific-notation acceptance cases.
+- Local validation is pending.
+- **Next focused command:** `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1`.
