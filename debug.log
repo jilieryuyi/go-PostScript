@@ -6,16 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   54e7cbaa6..634a655ff  main       -> origin/main
-Updating 54e7cbaa6..634a655ff
+   acb332226..fed2b689e  main       -> origin/main
+Updating acb332226..fed2b689e
 Fast-forward
- DEVELOPMENT_INCREMENT_5941.md |  2 +-
- DEVELOPMENT_INCREMENT_5942.md | 19 +++++++++++++++++++
- DEVELOPMENT_PLAN.md           |  2 ++
- DEVELOPMENT_STATUS.md         |  2 ++
- render/render_test.go         |  2 +-
- 5 files changed, 25 insertions(+), 2 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5942.md
+ DEVELOPMENT_INCREMENT_5942.md          |  7 +++++++
+ DEVELOPMENT_INCREMENT_5943.md          | 19 +++++++++++++++++++
+ DEVELOPMENT_PLAN.md                    |  2 ++
+ DEVELOPMENT_STATUS.md                  |  2 ++
+ render/image_type1_interpolate_test.go |  2 +-
+ 5 files changed, 31 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5943.md
 
 ===== exit 0 =====
 
@@ -23,7 +23,7 @@ Fast-forward
 --- FAIL: TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque (0.00s)
     image_type1_interpolate_test.go:744: complete-row pixel at y=0 = {R:0 G:0 B:0 A:0}; want opaque red
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	3.005s
+FAIL	github.com/jilieryuyi/go-PostScript/render	3.097s
 FAIL
 
 ===== exit 1 =====
