@@ -6,36 +6,31 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a73306b9b..5fd36ed5b  main       -> origin/main
-Updating a73306b9b..5fd36ed5b
+   c04722be2..e0990b12a  main       -> origin/main
+Updating c04722be2..e0990b12a
 Fast-forward
- DEVELOPMENT_INCREMENT_5924.md | 21 +++++++++++++++++++++
- DEVELOPMENT_STATUS.md         | 12 ++++++++++++
- vm/graphics_operator_test.go  |  2 +-
- 3 files changed, 34 insertions(+), 1 deletion(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5924.md
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestImageOperatorSupportsProcedureDataSources|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks|TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.936s
+ DEVELOPMENT_INCREMENT_5925.md | 25 +++++++++++++++++++++++++
+ DEVELOPMENT_STATUS.md         | 14 ++++++++++++++
+ parser/parser_test.go         | 17 ++++++++++++++---
+ 3 files changed, 53 insertions(+), 3 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5925.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1 -timeout=60s =====
 --- FAIL: TestParseSourcePublicDomainSimpleEPSCorpus (0.01s)
-    parser_test.go:50458: test-simple.eps size = 195, want 183 bytes
---- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.05s)
-    parser_test.go:50627: testdata/postscript/doretree.ps size = 139796, manifest says 137311
-    parser_test.go:50633: testdata/postscript/doretree.ps Git blob SHA-1 = b4f6f5ea176286a5dc3636116743c2aa360874d0, manifest says 63933953385db0083af8860ea06d2b2792efcb4b
-    parser_test.go:50627: testdata/postscript/test-simple.eps size = 195, manifest says 183
-    parser_test.go:50633: testdata/postscript/test-simple.eps Git blob SHA-1 = 9c822792a477450ffdc94030ec1ad877b3cf9290, manifest says 10a06d16543b3f94677b838947a99554b391cb0e
-    parser_test.go:50627: testdata/postscript/multipage.ps size = 306, manifest says 293
-    parser_test.go:50633: testdata/postscript/multipage.ps Git blob SHA-1 = 33a129fa1016f6c657fd829548ceca80360dec9b, manifest says bf17e5d0a491322ee775147d0170b8140cfefea0
-    parser_test.go:50627: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348
-    parser_test.go:50633: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2
+    parser_test.go:50469: test-simple.eps size = 195, want 183 bytes; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+--- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.04s)
+    parser_test.go:50638: testdata/postscript/doretree.ps size = 139796, manifest says 137311 bytes; found 2485 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50644: testdata/postscript/doretree.ps Git blob SHA-1 = b4f6f5ea176286a5dc3636116743c2aa360874d0, manifest says 63933953385db0083af8860ea06d2b2792efcb4b; found 2485 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50638: testdata/postscript/test-simple.eps size = 195, manifest says 183 bytes; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50644: testdata/postscript/test-simple.eps Git blob SHA-1 = 9c822792a477450ffdc94030ec1ad877b3cf9290, manifest says 10a06d16543b3f94677b838947a99554b391cb0e; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50638: testdata/postscript/multipage.ps size = 306, manifest says 293 bytes; found 13 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50644: testdata/postscript/multipage.ps Git blob SHA-1 = 33a129fa1016f6c657fd829548ceca80360dec9b, manifest says bf17e5d0a491322ee775147d0170b8140cfefea0; found 13 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50638: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50644: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	0.397s
+FAIL	github.com/jilieryuyi/go-PostScript/parser	3.618s
 FAIL
 
 ===== exit 1 =====
