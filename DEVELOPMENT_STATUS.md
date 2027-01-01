@@ -1,3 +1,9 @@
+## Increment 5897 — exact soft-mask alpha sample assertion
+
+- The synthetic 2x2 soft-mask test now independently decodes object 4, requires one grayscale channel, and checks the exact four alpha values (`00 40 80 ff`).
+- **Increment 5896 verified:** root `debug.log` confirms `TestPDFPageImageObjectValidatesSoftMaskStream` passed (`render 2.483s`, exit 0).
+- **Increment 5897 validation pending:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+
 ## Increment 5896 — multi-pixel PDF soft-mask regression
 
 - Expanded the synthetic PDF soft-mask fixture to a 2x2 RGB image and a four-sample DeviceGray alpha plane with varying values.
