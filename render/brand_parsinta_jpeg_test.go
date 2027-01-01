@@ -498,6 +498,24 @@ func TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds(t *
 		t.Fatalf("page-selection PDF MediaBox = %.4f x %.4f pt; EPS page bounds = %.4f x %.4f pt (tolerance %.4f)",
 			width, height, bounds.Width(), bounds.Height(), tolerance)
 	}
+
+	// The repository's same-name PDF is an independent reference for the
+	// selected EPS page geometry; compare its physical page size as well.
+	referencePDF, err := os.ReadFile(filepath.Join("..", "eps", "icons", "outline", "brand-parsinta.pdf"))
+	if err != nil {
+		t.Fatalf("read same-name brand-parsinta PDF reference: %v", err)
+	}
+	if !bytes.HasPrefix(referencePDF, []byte("%PDF-")) {
+		t.Fatal("same-name brand-parsinta PDF reference has no PDF signature")
+	}
+	referenceWidth, referenceHeight, err := pdfMediaBoxSize(referencePDF)
+	if err != nil {
+		t.Fatalf("read same-name brand-parsinta PDF reference MediaBox: %v", err)
+	}
+	if math.Abs(width-referenceWidth) > tolerance || math.Abs(height-referenceHeight) > tolerance {
+		t.Fatalf("rendered page-selection PDF MediaBox = %.4f x %.4f pt; same-name PDF reference MediaBox = %.4f x %.4f pt (tolerance %.4f)",
+			width, height, referenceWidth, referenceHeight, tolerance)
+	}
 }
 
 

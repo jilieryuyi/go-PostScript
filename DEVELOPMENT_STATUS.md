@@ -1,3 +1,11 @@
+## Increment 5891 — page-selection PDF reference geometry
+
+- Added a same-name PDF reference MediaBox comparison to the real `brand-parsinta.eps` page-selection regression.
+- Generated PDF page size must match both source EPS bounds and repository PDF reference within 0.01 pt.
+- Existing PDF structure and embedded-image checks remain intact.
+- **Implementation pending local validation.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5890 — cross-resolution SVG/PNG reference comparison
 
 - Replaced the invalid exact-dimension requirement between the 750x750 embedded SVG raster and 360x360 PNG page reference with normalized-grid foreground IoU.

@@ -1,3 +1,9 @@
+## 2027-01-01 — Increment 5891: verify page-selection PDF against repository PDF reference
+
+- Increment 5890 passed in the latest root `debug.log` (`render 2.719s`, exit 0).
+- Extended the real `brand-parsinta.eps` page-selection PDF test to compare generated MediaBox width/height against the same-name `brand-parsinta.pdf`, in addition to EPS page bounds. The assertion uses the existing 0.01 pt tolerance and validates the reference signature and MediaBox.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## 2027-01-01 — Increment 5890: normalize cross-resolution SVG/PNG reference comparison
 
 - The latest root `debug.log` reports Increment 5889 failing only because the SVG payload is 750x750 and the same-name PNG page reference is 360x360; the equality-of-dimensions assertion was invalid for these different raster roles.

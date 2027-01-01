@@ -1,3 +1,10 @@
+## Increment 5891 — compare EPS page-selection PDF geometry with the same-name PDF
+
+- Extend the real `brand-parsinta.eps` PDF page-selection regression to read and validate the same-name `brand-parsinta.pdf` reference.
+- Compare generated page-selection MediaBox dimensions against both parsed EPS bounds and the independent PDF reference within 0.01 pt.
+- Retain PDF signature, non-empty content stream, image XObject, and page geometry checks.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5890 — compare SVG and PNG references across raster resolutions
 
 - Normalize the foreground comparison grid to the smaller raster dimensions and sample both images at corresponding pixel centers.
