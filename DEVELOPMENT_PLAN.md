@@ -1,3 +1,11 @@
+## Increment 5932 — restrict SVG artwork detection to the SVG namespace
+
+- SVG element local names are not sufficient evidence of SVG artwork: foreign namespaces can legally reuse names such as `path` and `text`.
+- Updated `validateEPSCorpusSVGReference` to count drawing primitives and text only when their element namespace is `http://www.w3.org/2000/svg`; foreign metadata remains allowed.
+- Added negative and positive namespace regressions.
+- **Verified:** root `debug.log` records both focused validator and complete EPS/SVG corpus coverage tests passing (`render 100.851s`, exit 0).
+- The same earlier run exposed unrelated parser fixture CRLF expansion; it is not part of this SVG validation result.
+
 ## Increment 5933 — keep real SVG reference parity namespace-aware
 
 - The real `brand-parsinta.eps` SVG parity summarizer previously counted drawing-like element local names without checking their namespace, unlike the now-hardened corpus validator.
