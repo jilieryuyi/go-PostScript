@@ -8,6 +8,4 @@
 
 ## Validation
 
-Local validation is pending. Run:
-
-`go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`
+Verified by the root `debug.log`: `TestAreaAverageGrayForReference` passed (`render 2.946s`, exit 0).
