@@ -1,3 +1,9 @@
+## Increment 5886 — SVG embedded image transform validation verified
+
+- **Verified:** root `debug.log` records `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s` passing (`render 2.566s`, exit 0) after the Increment 5886 code was pulled.
+- The test now rejects non-embedded image URIs and malformed, non-finite, or singular affine transforms, and decodes the PNG payloads to validate dimensions and visible non-uniform pixels.
+- Increment 5887 adds transformed-corner coverage against the SVG viewport; local validation is pending.
+
 ## Increment 5884 — decode streamed EPS image payload in SVG
 
 - Added a real-file regression for `eps/icons/outline/brand-parsinta.eps`: parse SVG image elements, decode their PNG data URIs, validate PNG dimensions against the SVG element, and require visible non-uniform raster content.

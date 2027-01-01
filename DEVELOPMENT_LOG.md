@@ -1,3 +1,9 @@
+## 2027-01-01 — Increment 5886 local SVG image validation
+
+- Inspected the latest root `debug.log`: `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s` passed (`render 2.566s`, exit 0).
+- The successful run occurred after the Increment 5886 affine-transform assertion was synchronized to the local checkout, so the strict embedded-PNG URI, payload, dimensions, visible/non-uniform pixels, and finite/nonsingular transform checks are verified.
+- Increment 5887 adds transformed-corner placement validation; its local result is pending.
+
 ## Increment 5883 — exact output-budget boundary for vector byte-slice backends
 
 - Extend the real `brand-parsinta.eps` PNG/SVG/PDF cross-backend regression so each byte-slice renderer receives `MaxOutputBytes` equal to the unlimited output length.

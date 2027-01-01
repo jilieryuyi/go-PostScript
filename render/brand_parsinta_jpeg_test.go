@@ -523,6 +523,13 @@ func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
 		t.Fatal("rendered SVG contains no embedded image elements")
 	}
 
+	viewWidth, viewHeight, err := svgViewBoxSize(output.Bytes())
+	if err != nil {
+		t.Fatalf("read rendered SVG viewBox: %v", err)
+	}
+	imageMinX, imageMinY := math.Inf(1), math.Inf(1)
+	imageMaxX, imageMaxY := math.Inf(-1), math.Inf(-1)
+
 	decodedImages := 0
 	for index, element := range svg.Images {
 		const prefix = "data:image/png;base64,"
@@ -561,6 +568,22 @@ func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
 			t.Fatalf("SVG image %d transform is singular or invalid: %v (determinant %g)", index, matrix, determinant)
 		}
 
+		// Include all four transformed image corners. This catches finite,
+		// invertible matrices that nevertheless place the raster off-page or
+		// scale it to the wrong physical size.
+		for _, corner := range [][2]float64{
+			{0, 0}, {float64(element.Width), 0},
+			{0, float64(element.Height)}, {float64(element.Width), float64(element.Height)},
+		} {
+			x := matrix[0]*corner[0] + matrix[2]*corner[1] + matrix[4]
+			y := matrix[1]*corner[0] + matrix[3]*corner[1] + matrix[5]
+			if math.IsNaN(x) || math.IsInf(x, 0) || math.IsNaN(y) || math.IsInf(y, 0) {
+				t.Fatalf("SVG image %d transformed corner %v is not finite: (%g, %g)", index, corner, x, y)
+			}
+			imageMinX, imageMinY = math.Min(imageMinX, x), math.Min(imageMinY, y)
+			imageMaxX, imageMaxY = math.Max(imageMaxX, x), math.Max(imageMaxY, y)
+		}
+
 		colors := make(map[color.RGBA]struct{})
 		visible := 0
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
@@ -580,5 +603,11 @@ func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
 	}
 	if decodedImages == 0 {
 		t.Fatal("rendered SVG has no decodable embedded PNG image payload")
+	}
+	const placementTolerance = 0.01
+	if math.Abs(imageMinX) > placementTolerance || math.Abs(imageMinY) > placementTolerance ||
+		math.Abs(imageMaxX-viewWidth) > placementTolerance || math.Abs(imageMaxY-viewHeight) > placementTolerance {
+		t.Fatalf("union of transformed SVG image bounds = [%.4f %.4f %.4f %.4f]; want SVG viewBox [0 0 %.4f %.4f] (tolerance %.2f)",
+			imageMinX, imageMinY, imageMaxX, imageMaxY, viewWidth, viewHeight, placementTolerance)
 	}
 }

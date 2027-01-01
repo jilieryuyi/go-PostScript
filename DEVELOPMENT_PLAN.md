@@ -1,3 +1,9 @@
+## Increment 5887 — verify EPS SVG raster placement against the page viewport
+
+- Transform all four corners of every embedded image with its SVG affine matrix and require the union of image bounds to match the generated viewBox within 0.01 user units.
+- Retain embedded-PNG payload, image dimensions, finite/nonsingular transform, and visible non-uniform content assertions.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s`.
+
 ## Increment 5886 — validate real EPS SVG image placement transforms
 
 - Extend the `brand-parsinta.eps` SVG image regression to parse each image's six affine coefficients and reject malformed, non-finite, or singular placement transforms.
