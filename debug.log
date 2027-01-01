@@ -6,18 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6f4915e38..2917d26f4  main       -> origin/main
-Updating 6f4915e38..2917d26f4
+   6fa50946f..e5e7cc5e9  main       -> origin/main
+Updating 6fa50946f..e5e7cc5e9
 Fast-forward
- DEVELOPMENT_INCREMENT_5937.md    | 2 ++
- DEVELOPMENT_PLAN.md              | 1 +
- DEVELOPMENT_STATUS.md            | 1 +
- render/eps_pdf_reference_test.go | 4 ++--
- 4 files changed, 6 insertions(+), 2 deletions(-)
+ DEVELOPMENT_INCREMENT_5937.md    |  8 ++------
+ DEVELOPMENT_INCREMENT_5938.md    | 15 +++++++++++++++
+ DEVELOPMENT_PLAN.md              | 15 +++++++++++++++
+ DEVELOPMENT_STATUS.md            | 15 +++++++++++++++
+ render/eps_pdf_reference_test.go | 26 +++++++++++++++++++++++++-
+ 5 files changed, 72 insertions(+), 7 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5938.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	68.703s
+ok  	github.com/jilieryuyi/go-PostScript/render	71.549s
 
 ===== exit 0 =====
