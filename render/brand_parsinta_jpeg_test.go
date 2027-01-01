@@ -497,7 +497,18 @@ func TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds(t *
 	if len(bytes.TrimSpace(contentStream)) == 0 {
 		t.Fatal("rendered page-selection PDF has an empty page content stream")
 	}
-	pdfPageImageObjectForSelectionTest(t, output.Bytes(), contentStream)
+	imageObject := pdfPageImageObjectForSelectionTest(t, output.Bytes(), contentStream)
+	imageSamples := pdfImageSamplesForSelectionTest(t, output.Bytes(), imageObject)
+	distinctPixels := make(map[string]struct{})
+	for offset := 0; offset < len(imageSamples); offset += 3 {
+		distinctPixels[string(imageSamples[offset:offset+3])] = struct{}{}
+		if len(distinctPixels) >= 2 {
+			break
+		}
+	}
+	if len(distinctPixels) < 2 {
+		t.Fatalf("rendered PDF image object %d contains only one distinct RGB pixel value across %d samples; want visible non-uniform image content", imageObject, len(imageSamples)/3)
+	}
 	width, height, err := pdfMediaBoxSize(output.Bytes())
 	if err != nil {
 		t.Fatalf("read rendered page-selection PDF MediaBox: %v", err)
