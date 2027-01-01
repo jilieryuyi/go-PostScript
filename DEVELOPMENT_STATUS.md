@@ -1,3 +1,15 @@
+## Increment 5923 — PNG corpus coverage verified; pending VM/parser reruns
+
+- Latest root `debug.log` was produced after pulling `b31073d`; `git checkout .` reported no paths updated.
+- `go test ./render -run '^TestEPSRepositoryCorpusPNGReferenceCoverage$' -count=1 -v -timeout=600s` passed: 7,822 same-directory EPS/PNG pairs, 11 directories, one explicitly tracked EPS without a PNG reference; test time 99.75s, package time 102.846s, exit 0.
+- All three PNG diagnostic markers (before decode, after decode, after close) were present for the corpus scan. The prior close-hang concern is resolved for this test.
+- This log contains no parser or VM test run. The previous planar-procedure VM fix remains unverified; the parser fixture refresh was requested but the parser manifest test has not yet been rerun.
+- **Next focused commands:**
+  ```sh
+  go test ./vm -run '^(TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks|TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks)$' -count=1
+  go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
+  ```
+
 ## Increment 5922 — reject truncated planar procedure image planes
 
 - The latest root `debug.log` confirms the EPS/PNG header-coverage scan reached its close markers; the full render suite instead timed out while reading a PNG in the separate `TestRenderEPSRepositoryCorpusOutlineIconPNGReferences/device-desktop` render test. Its isolated rerun passed in 406.624s, exceeding the full-suite 300s budget.
