@@ -12,6 +12,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"regexp"
 	"reflect"
 	"sort"
 	"strconv"
@@ -163,6 +164,26 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 	})
 }
 
+var (
+	svgPathInvalidNumberPattern = regexp.MustCompile(`(?i)(?:^|[a-z,\\s])[+-]?(?:nan|inf(?:inity)?)(?:$|[\\s,])`)
+	svgPathNumberPattern        = regexp.MustCompile(`[+-]?(?:[0-9]*\\.)?[0-9]+(?:[eE][+-]?[0-9]+)?`)
+)
+
+// validSVGPathNumbers rejects non-finite numeric operands in SVG path data.
+// Path commands and separators are intentionally left to the SVG path parser.
+func validSVGPathNumbers(data string) bool {
+	if svgPathInvalidNumberPattern.MatchString(data) {
+		return false
+	}
+	for _, token := range svgPathNumberPattern.FindAllString(data, -1) {
+		value, err := strconv.ParseFloat(token, 64)
+		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+	}
+	return true
+}
+
 // TestEPSRepositoryCorpusSVGReferenceCoverage verifies that every real EPS
 // source has an unambiguous same-directory SVG reference, not only sampled pairs.
 func validateEPSCorpusSVGReference(data []byte) error {
@@ -227,7 +248,8 @@ func validateEPSCorpusSVGReference(data []byte) error {
 			}
 			switch value.Name.Local {
 			case "path":
-				drawableSeen = drawableSeen || nonEmpty("d")
+				pathData := strings.TrimSpace(attributes["d"])
+				drawableSeen = drawableSeen || (pathData != "" && validSVGPathNumbers(pathData))
 			case "image", "use":
 				drawableSeen = drawableSeen || nonEmpty("href")
 			case "rect":
@@ -301,6 +323,25 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			if err := validateEPSCorpusSVGReference(data); err == nil {
 				t.Errorf("SVG placeholder %s was accepted without drawing data", element)
 			}
+		}
+	})
+	t.Run("rejects non-finite path coordinates", func(t *testing.T) {
+		for _, pathData := range []string{
+			"M0 0 LNaN 2",
+			"M0 0 L+Infinity 2",
+			"M0 0 L1e999 2",
+			"M0 0 L-1e999 2",
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="` + pathData + `"/></svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("non-finite path data %q was accepted as drawable", pathData)
+			}
+		}
+	})
+	t.Run("accepts finite scientific-notation path coordinates", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M1e-3 -2.5E+2 L3 4"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("finite path data was rejected: %v", err)
 		}
 	})
 	t.Run("rejects zero-area numeric shapes", func(t *testing.T) {
