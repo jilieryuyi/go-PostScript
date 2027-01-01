@@ -192,7 +192,12 @@ func validateEPSCorpusSVGReference(data []byte) error {
 			}
 			attributes := make(map[string]string, len(value.Attr))
 			for _, attribute := range value.Attr {
-				attributes[attribute.Name.Local] = attribute.Value
+				// SVG geometry attributes are unqualified. The href attribute
+				// additionally permits the SVG 1.1 XLink namespace.
+				if attribute.Name.Space == "" ||
+					(attribute.Name.Space == "http://www.w3.org/1999/xlink" && attribute.Name.Local == "href") {
+					attributes[attribute.Name.Local] = attribute.Value
+				}
 			}
 			nonEmpty := func(name string) bool {
 				return strings.TrimSpace(attributes[name]) != ""
@@ -291,6 +296,24 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:foreign="urn:example:foreign"><foreign:metadata/><path d="M0 0"/></svg>`)
 		if err := validateEPSCorpusSVGReference(data); err != nil {
 			t.Fatalf("validate SVG with foreign metadata: %v", err)
+		}
+	})
+	t.Run("ignores drawing data in foreign attribute namespaces", func(t *testing.T) {
+		for _, element := range []string{
+			`<path foreign:d="M0 0"/>`,
+			`<image foreign:href="image.png"/>`,
+			`<rect foreign:width="10" foreign:height="10"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:foreign="urn:example:foreign">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("foreign attributes in %s were accepted as SVG drawing data", element)
+			}
+		}
+	})
+	t.Run("accepts XLink href for SVG images", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="image.png"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate SVG with XLink image href: %v", err)
 		}
 	})
 }
@@ -1460,7 +1483,12 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 			}
 			attributes := make(map[string]string, len(start.Attr))
 			for _, attribute := range start.Attr {
-				attributes[attribute.Name.Local] = attribute.Value
+				// SVG geometry attributes are unqualified. Accept href in either
+				// SVG 2 form or the SVG 1.1 XLink namespace, but ignore foreign data.
+				if attribute.Name.Space == "" ||
+					(attribute.Name.Space == "http://www.w3.org/1999/xlink" && attribute.Name.Local == "href") {
+					attributes[attribute.Name.Local] = attribute.Value
+				}
 			}
 			// Count only elements carrying actual drawing data. Empty path/image
 			// placeholders must not make an otherwise blank SVG look meaningful.
