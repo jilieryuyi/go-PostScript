@@ -25033,7 +25033,7 @@ func TestRenderEPSLevelTwoTwelveBitDeviceNProcedureDecodeAcrossBackends(t *testi
 		"%%BoundingBox: 0 0 1 1\n" +
 		"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace\n" +
 		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /DataSource { <800400> } put dup /Decode [0 1 0 1] put image\n%%EOF\n")
 	want := color.RGBA{G: 64, A: 255}
 
@@ -25774,7 +25774,7 @@ func TestRenderEPSLevelTwoTwelveBitCMYKProcedureDecodeAcrossBackends(t *testing.
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 1 1\n" +
 		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceCMYK put dup /DataSource { <123abcfff000> } put " +
 		"dup /Decode [1 0 0 1 0.25 0.75 0 1] put image\n%%EOF\n")
 	want := color.RGBA{R: 18, G: 84, B: 64, A: 255}
@@ -25990,7 +25990,7 @@ func TestRenderEPSLevelTwoTwelveBitRGBProcedureDecodeAcrossBackends(t *testing.T
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 1 1\n" +
 		"8 dict dup /ImageType 1 put dup /Width 1 put dup /Height 1 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceRGB put dup /DataSource { <123abcfff0> } put " +
 		"dup /Decode [1 0 0 1 0.25 0.75] put image\n%%EOF\n")
 	want := color.RGBA{R: 237, G: 171, B: 191, A: 255}
@@ -40987,7 +40987,7 @@ func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
 		"%%BoundingBox: 0 0 2 2\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
-		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceRGB put " +
 		"dup /DataSource { <000fff800fff0004001234> () } put " +
 		"dup /Decode [1 0 0 1 0 1] put image\n%%EOF\n")
@@ -41154,7 +41154,7 @@ func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testi
 		{
 			name: "DeviceCMYK with component Decode",
 			imageSetup: "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
-				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 				"dup /ColorSpace /DeviceCMYK put " +
 				"dup /DataSource { <000fff800000fff00000080012ab> () } put " +
 				"dup /Decode [0 1 0 1 0 1 0 1] put image",
@@ -41167,7 +41167,7 @@ func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testi
 			name: "DeviceN with per-colorant Decode",
 			imageSetup: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
 				"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
-				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 1 0 0] put " +
+				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 				"dup /DataSource { <800fff00040012> () } put " +
 				"dup /Decode [0 1 0 1] put image",
 			want: []color.NRGBA{
