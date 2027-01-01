@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -202,17 +203,39 @@ func validateEPSCorpusSVGReference(data []byte) error {
 			nonEmpty := func(name string) bool {
 				return strings.TrimSpace(attributes[name]) != ""
 			}
+			positiveLength := func(name string) bool {
+				value := strings.TrimSpace(attributes[name])
+				if value == "" {
+					return false
+				}
+				// Reject numeric zero and negative dimensions: these SVG shapes
+				// have no visible area even though their attributes are present.
+				// Preserve non-numeric CSS lengths (for example calc()) for
+				// compatibility with references that use computed dimensions.
+				lower := strings.ToLower(value)
+				for _, unit := range []string{"px", "pt", "pc", "mm", "cm", "in", "em", "ex", "%"} {
+					if strings.HasSuffix(lower, unit) {
+						value = strings.TrimSpace(value[:len(value)-len(unit)])
+						break
+					}
+				}
+				number, err := strconv.ParseFloat(value, 64)
+				if err != nil {
+					return true
+				}
+				return number > 0 && !math.IsNaN(number) && !math.IsInf(number, 0)
+			}
 			switch value.Name.Local {
 			case "path":
 				drawableSeen = drawableSeen || nonEmpty("d")
 			case "image", "use":
 				drawableSeen = drawableSeen || nonEmpty("href")
 			case "rect":
-				drawableSeen = drawableSeen || (nonEmpty("width") && nonEmpty("height"))
+				drawableSeen = drawableSeen || (positiveLength("width") && positiveLength("height"))
 			case "circle":
-				drawableSeen = drawableSeen || nonEmpty("r")
+				drawableSeen = drawableSeen || positiveLength("r")
 			case "ellipse":
-				drawableSeen = drawableSeen || (nonEmpty("rx") && nonEmpty("ry"))
+				drawableSeen = drawableSeen || (positiveLength("rx") && positiveLength("ry"))
 			case "line":
 				drawableSeen = drawableSeen || (nonEmpty("x1") && nonEmpty("y1") && nonEmpty("x2") && nonEmpty("y2"))
 			case "polyline", "polygon":
@@ -277,6 +300,31 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
 				t.Errorf("SVG placeholder %s was accepted without drawing data", element)
+			}
+		}
+	})
+	t.Run("rejects zero-area numeric shapes", func(t *testing.T) {
+		for _, element := range []string{
+			`<rect width="0" height="10"/>`,
+			`<rect width="10px" height="0px"/>`,
+			`<circle r="0"/>`,
+			`<ellipse rx="4" ry="-1"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("zero-area shape %s was accepted as drawable", element)
+			}
+		}
+	})
+	t.Run("accepts positive numeric shape dimensions", func(t *testing.T) {
+		for _, element := range []string{
+			`<rect width="10" height="5"/>`,
+			`<circle r="2.5px"/>`,
+			`<ellipse rx="3" ry="4pt"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err != nil {
+				t.Errorf("positive shape %s was rejected: %v", element, err)
 			}
 		}
 	})
