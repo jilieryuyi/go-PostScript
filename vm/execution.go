@@ -1522,8 +1522,8 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 		if err := context.Tick(); err != nil {
 			return err
 		}
-		if current.Kind == object.ArrayKind && current.Executable {
-			if err := scheduleObject(executionStack, current); err != nil {
+		if current.Kind == object.ArrayKind && (current.Executable || current.ArrayLiteral) {
+			if err := scheduleObjectWithContext(context, executionStack, current); err != nil {
 				// Expansion is atomic: if access validation or capacity checks
 				// reject the array, retain the object on the operand stack so
 				// callers can inspect it or retry after handling the error.
