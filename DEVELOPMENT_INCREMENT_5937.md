@@ -11,11 +11,7 @@ The SVG corpus validator previously treated every non-empty path `d` attribute a
 
 ## Validation
 
-The first focused local run exposed incorrectly escaped regular-expression tokens: explicit NaN and Infinity were accepted. The expressions were corrected in commit `027f093a`; the focused test must be rerun before this increment can be marked verified.
+The first focused local run exposed incorrectly escaped regular-expression tokens: explicit NaN and Infinity were accepted. The expressions were corrected in commit `027f093a`.
 
-Implementation committed to `main`; local Go execution is pending. Do not treat Increment 5937 as verified until this focused command passes:
-
-```sh
-go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s
-```
+The subsequent user-provided root `debug.log` confirms both focused SVG validator and repository EPS/SVG reference coverage tests passed after syncing `2917d26f4` (`render 68.703s`, exit 0). Increment 5937 is locally verified.
 
