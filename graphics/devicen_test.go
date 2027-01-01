@@ -1372,6 +1372,64 @@ func TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque(t *
 }
 
 
+// Increment 5951 covers a partial DeviceN source that ends before one
+// complete packed scanline is available.
+func TestDrawPartialDeviceNImageWithoutCompleteRowsKeepsDestination(t *testing.T) {
+	surface, err := raster.NewSurface(1, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	original := color.RGBA{R: 17, G: 43, B: 89, A: 255}
+	for y := 0; y < 2; y++ {
+		surface.RGBA().SetRGBA(0, y, original)
+	}
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func([]float64) ([]float64, error) {
+			transformCalls++
+			return []float64{1, 0, 0}, nil
+		},
+	}
+	// A five-channel 12-bit pixel needs eight bytes after per-row padding;
+	// this seven-byte prefix cannot provide even one complete source row.
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 2, 12, Matrix{A: 1, D: 1}, []byte{0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff}, 5, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw partial DeviceN image without a complete row: %v", err)
+	}
+	if transformCalls != 0 {
+		t.Fatalf("TintTransform calls = %d; want 0 without a complete pixel row", transformCalls)
+	}
+	for y := 0; y < 2; y++ {
+		if got := surface.RGBA().RGBAAt(0, y); got != original {
+			t.Errorf("destination row %d = %+v; want untouched %+v", y, got, original)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want one transparent partial snapshot", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("image operation lost the Interpolate flag")
+	}
+	if got, want := operations[0].Pixels.Bounds(), image.Rect(0, 0, 1, 2); got != want {
+		t.Errorf("empty partial snapshot bounds = %v; want %v", got, want)
+	}
+	for y := 0; y < 2; y++ {
+		if got := operations[0].Pixels.RGBAAt(0, y); got != (color.RGBA{}) {
+			t.Errorf("snapshot row %d = %+v; want transparent", y, got)
+		}
+	}
+}
+
+
 func TestDrawImageDataPartialDeviceNDecodeMapsAndClampsTintValues(t *testing.T) {
 	surface, err := raster.NewSurface(2, 1)
 	if err != nil {
