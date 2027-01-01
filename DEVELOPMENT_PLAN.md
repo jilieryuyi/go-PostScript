@@ -30714,4 +30714,12 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - Add a non-square 5×3 to 3×2 grayscale fixture with fractional pixel footprints on both axes.
 - Assert exact area-weighted output samples for all six destination pixels, covering fractional two-axis reduction and non-uniform source content.
+- [x] User-provided root `debug.log` confirms `TestAreaAverageGrayForReference` passed (`render 2.946s`, exit 0).
+- **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
+
+
+## Increment 5909 — cover fractional upscaling on both axes
+
+- Add a non-uniform 2×2 grayscale source enlarged to 3×3, exercising fractional source-pixel footprints along both axes.
+- Assert all nine exact area-weighted output samples, including blended intermediate pixels and preserved corner values.
 - **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
