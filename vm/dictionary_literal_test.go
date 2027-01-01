@@ -271,11 +271,13 @@ func TestInterpreterNestedArrayLiteralMarkBoundariesAreIsolated(t *testing.T) {
 	if !ok || outer == nil || outer.Len() != 3 {
 		t.Fatalf("outer array payload = %#v; want three elements", outerObject.Value)
 	}
-	for index, want := range []int64{1, 2} {
-		got, err := outer.Get(index)
-		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-			t.Fatalf("outer array element %d = %#v, %v; want integer %d", index, got, err, want)
-		}
+	firstOuter, err := outer.Get(0)
+	if err != nil || firstOuter.Kind != object.IntegerKind || firstOuter.Value != int64(1) {
+		t.Fatalf("first outer array element = %#v, %v; want integer 1", firstOuter, err)
+	}
+	lastOuter, err := outer.Get(2)
+	if err != nil || lastOuter.Kind != object.IntegerKind || lastOuter.Value != int64(2) {
+		t.Fatalf("last outer array element = %#v, %v; want integer 2", lastOuter, err)
 	}
 	nestedObject, err := outer.Get(1)
 	if err != nil || nestedObject.Kind != object.ArrayKind {

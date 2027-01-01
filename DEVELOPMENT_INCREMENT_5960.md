@@ -12,9 +12,9 @@ Verify that nested source-level array literals use independent operand-stack mar
 
 ## Validation
 
-The root `debug.log` records the six earlier array-literal tests passing, but does not include `TestInterpreterNestedArrayLiteralMarkBoundariesAreIsolated`. The nested-boundary regression therefore remains pending local execution.
+The first focused execution exposed an incorrect assertion in this regression: it treated the nested array at outer index 1 as an integer. The implementation result had the expected array kind; the test now checks integer 1 at index 0, the nested array at index 1, and integer 2 at index 2. The corrected regression still requires local execution.
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+**Status: ASSERTION CORRECTED / LOCAL VALIDATION PENDING.**
 
 Focused command:
 
