@@ -30217,3 +30217,6 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
   go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1
   ```
 - **Parser follow-up after pulling:** run `git checkout-index --force -- testdata/postscript/` before the focused parser corpus command; the new `TestCorpusFixtureLineEndingHint` was omitted from the latest user-provided test command and remains unverified.
+
+
+- Follow-up cleanup: removed the now-unreferenced `vm/colorimage_planar_12bit_all_procedure_eof_test.go` helper, which encoded the same obsolete partial-row success expectation. The replacement mixed-source test includes the all-procedure mask, so all seven combinations remain covered in one active test.
