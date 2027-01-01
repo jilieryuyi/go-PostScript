@@ -641,11 +641,11 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 						}
 					}
 					var svgWidth, svgHeight float64
-					if _, err := fmt.Sscan(width, &svgWidth); err != nil || svgWidth <= 0 {
-						t.Fatalf("rendered SVG width = %q; want positive number (err %v)", width, err)
+					if _, err := fmt.Sscan(width, &svgWidth); err != nil || svgWidth <= 0 || math.IsNaN(svgWidth) || math.IsInf(svgWidth, 0) {
+						t.Fatalf("rendered SVG width = %q; want finite positive number (err %v)", width, err)
 					}
-					if _, err := fmt.Sscan(height, &svgHeight); err != nil || svgHeight <= 0 {
-						t.Fatalf("rendered SVG height = %q; want positive number (err %v)", height, err)
+					if _, err := fmt.Sscan(height, &svgHeight); err != nil || svgHeight <= 0 || math.IsNaN(svgHeight) || math.IsInf(svgHeight, 0) {
+						t.Fatalf("rendered SVG height = %q; want finite positive number (err %v)", height, err)
 					}
 					const svgPageGeometryTolerance = 0.01
 					if math.Abs(svgWidth-bounds.Width()) > svgPageGeometryTolerance ||
@@ -655,8 +655,11 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 					}
 					var minX, minY, viewWidth, viewHeight float64
 					if count, err := fmt.Sscan(viewBox, &minX, &minY, &viewWidth, &viewHeight); err != nil || count != 4 ||
-						viewWidth <= 0 || viewHeight <= 0 || math.Abs(viewWidth-svgWidth) > 0.001 || math.Abs(viewHeight-svgHeight) > 0.001 {
-						t.Fatalf("rendered SVG viewBox = %q; want four values matching positive viewport %.4f x %.4f (count %d, err %v)",
+						math.IsNaN(minX) || math.IsInf(minX, 0) || math.IsNaN(minY) || math.IsInf(minY, 0) ||
+						viewWidth <= 0 || math.IsNaN(viewWidth) || math.IsInf(viewWidth, 0) ||
+						viewHeight <= 0 || math.IsNaN(viewHeight) || math.IsInf(viewHeight, 0) ||
+						math.Abs(viewWidth-svgWidth) > 0.001 || math.Abs(viewHeight-svgHeight) > 0.001 {
+						t.Fatalf("rendered SVG viewBox = %q; want four finite values matching positive viewport %.4f x %.4f (count %d, err %v)",
 							viewBox, svgWidth, svgHeight, count, err)
 					}
 					continue
