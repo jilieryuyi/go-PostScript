@@ -1,3 +1,5 @@
+- Increment 5941: crop partial ImageType 1 paint snapshots to complete source rows for SVG/PDF as well as raster output; preserve the original image matrix and interpolation flag. Extend the existing partial-interpolation regression to inspect embedded SVG and PDF image dimensions. Local validation remains pending because the current root debug.log contains no test invocation. Focused command: `go test ./render -run '^TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque$' -count=1`.
+
 # Increment 5940 — preserve complete rows during partial-image interpolation
 
 - Prevent `/Interpolate true` from blending the last complete row of a procedure-backed partial ImageType 1 image with transparent storage for missing rows.
