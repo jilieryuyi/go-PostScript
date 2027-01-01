@@ -1518,7 +1518,7 @@ func TestRenderAccessibleFilledEPSPNGMatchesReference(t *testing.T) {
 // EPS icons with their same-name PNG references. Keep the sample set small and
 // deterministic so the pixel regression remains fast and reproducible.
 func TestRenderFilledEPSPNGMatchesReferences(t *testing.T) {
-	for _, stem := range []string{"ad-circle", "ad", "adjustments-horizontal", "adjustments", "aerial-lift", "affiliate", "air-balloon"} {
+	for _, stem := range []string{"ad-circle", "ad", "adjustments-horizontal", "adjustments", "aerial-lift", "affiliate", "air-balloon", "air-conditioning-disabled", "alarm-minus", "alarm-plus", "alarm-snooze"} {
 		t.Run(stem, func(t *testing.T) {
 			testRenderEPSPNGMatchesReference(t, "icons/filled", stem)
 		})
