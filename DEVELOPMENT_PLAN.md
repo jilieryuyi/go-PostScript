@@ -1,3 +1,9 @@
+## Increment 5910 — cover half-value grayscale resampling rounding
+
+- Add exact-half area-average cases (0.5 and 1.5) to lock down the helper's round-half-up behavior.
+- Keep the regression in the existing render reference test file.
+- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
 ## Increment 5902 — verify filled-icon PDF reference page containment
 
 - Extend the real filled-icon EPS/PDF corpus regression to compare each same-name reference PDF MediaBox with its source EPS page bounds.
