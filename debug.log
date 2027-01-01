@@ -6,22 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1541f62ba..df6c54d3c  main       -> origin/main
-Updating 1541f62ba..df6c54d3c
+   0b4b6d9fb..53be3bb85  main       -> origin/main
+Updating 0b4b6d9fb..53be3bb85
 Fast-forward
- DEVELOPMENT_INCREMENT_5915.md    |  2 +-
- DEVELOPMENT_INCREMENT_5916.md    | 16 ++++++++++++++++
- render/eps_pdf_reference_test.go |  6 ++++--
- 3 files changed, 21 insertions(+), 3 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5916.md
+ DEVELOPMENT_INCREMENT_5916.md    | 8 ++++----
+ render/eps_pdf_reference_test.go | 8 +++++---
+ 2 files changed, 9 insertions(+), 7 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1 -timeout=120s =====
---- FAIL: TestRenderBrandParsintaEPSSVGMatchesReference (0.14s)
-    eps_pdf_reference_test.go:1418: generated SVG viewBox minY = 0.0000; same-name reference = 612.0000 (tolerance 0.0100)
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	3.975s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	4.654s
 
-===== exit 1 =====
+===== exit 0 =====
