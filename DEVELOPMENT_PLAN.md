@@ -1,18 +1,18 @@
-## Increment 5932 — restrict SVG artwork detection to the SVG namespace
-
-- SVG element local names are not sufficient evidence of SVG artwork: foreign namespaces can legally reuse names such as `path` and `text`.
-- Updated `validateEPSCorpusSVGReference` to count drawing primitives and text only when their element namespace is `http://www.w3.org/2000/svg`; foreign metadata remains allowed.
-- Added regressions proving foreign-namespace path/text elements cannot satisfy the artwork requirement and valid SVG paths still pass beside foreign metadata.
-- **Verified:** the 2027-01-01 root `debug.log` records both `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` passing; render package time 100.851s, exit 0.
-- The same log records separate parser fixture failures caused by Windows CRLF expansion (12/2485/13/22 extra line endings); those are unrelated to this SVG change and require restoring the byte-pinned fixtures from the Git index before parser revalidation.
-- **Next:** make the real EPS SVG parity summarizer apply the same namespace rule, then continue format parity work.
-
 ## Increment 5933 — keep real SVG reference parity namespace-aware
 
 - The real `brand-parsinta.eps` SVG parity summarizer previously counted drawing-like element local names without checking their namespace, unlike the now-hardened corpus validator.
 - Restrict drawable-element counting in the generated/reference SVG comparison to elements in the SVG namespace. Foreign metadata can coexist without being mistaken for artwork.
+- **Verified:** the 2027-01-01 root `debug.log` records the real EPS SVG parity test plus both corpus namespace tests passing (`render 84.002s`, exit 0).
+- **Next:** apply the same strictness to drawing attributes so foreign-namespace attributes cannot impersonate SVG geometry or links.
+
+## Increment 5934 — validate SVG drawing attributes by namespace
+
+- SVG geometry attributes such as `d`, `width`, `height`, `points`, and coordinates are unqualified attributes; accepting any attribute with the same local name lets foreign metadata impersonate drawing data.
+- Restrict geometry/data attributes to the empty attribute namespace in both the repository corpus validator and the real EPS SVG reference summarizer.
+- Preserve compatibility with SVG 1.1 `xlink:href` as well as SVG 2 unqualified `href` for image/use elements.
+- Add negative foreign-attribute cases and a positive XLink image case.
 - **Implementation committed; local validation pending.**
-- **Focused command:** `go test ./render -run '^(TestRenderBrandParsintaEPSSVGMatchesReference|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderBrandParsintaEPSSVGMatchesReference)$' -count=1 -timeout=180s`.
 
 ## Increment 5931 — require actual drawing data in SVG corpus references
 
