@@ -424,13 +424,30 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference(t *testing.T
 		t.Fatalf("same-name PNG reference has empty bounds: %v", referenceBounds)
 	}
 
-	var output bytes.Buffer
-	_, err = RenderJPEG(source, &output, 95, color.White, Options{
+	options := Options{
 		Width:  referenceBounds.Dx(),
 		Height: referenceBounds.Dy(),
-	})
+	}
+	var output bytes.Buffer
+	info, err := RenderJPEG(source, &output, 95, color.White, options)
 	if err != nil {
 		t.Fatalf("render brand-parsinta EPS as JPEG at reference dimensions: %v", err)
+	}
+
+	// Exercise the Reader API with the same explicit output geometry and
+	// quality, not only its default-size parity path.
+	var readerOutput bytes.Buffer
+	readerInfo, err := RenderJPEGReader(bytes.NewReader(source), &readerOutput, 95, color.White,
+		Options{Width: options.Width, Height: options.Height, MaxInputBytes: int64(len(source))})
+	if err != nil {
+		t.Fatalf("render brand-parsinta EPS as JPEG through Reader at reference dimensions: %v", err)
+	}
+	if readerInfo.Format != info.Format || readerInfo.Pages != info.Pages {
+		t.Fatalf("JPEG Reader info = %+v; byte-slice info = %+v", readerInfo, info)
+	}
+	if !bytes.Equal(readerOutput.Bytes(), output.Bytes()) {
+		t.Fatalf("JPEG Reader output differs from byte-slice output at reference dimensions: got %d bytes; want %d",
+			readerOutput.Len(), output.Len())
 	}
 	rendered, err := jpeg.Decode(bytes.NewReader(output.Bytes()))
 	if err != nil {
