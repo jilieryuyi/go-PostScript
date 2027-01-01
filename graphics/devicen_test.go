@@ -1254,6 +1254,8 @@ func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.
 	}
 	// The third row contains only one byte and must be discarded atomically.
 	data = append(data, 0xff)
+	untouched := color.RGBA{R: 19, G: 37, B: 61, A: 255}
+	surface.RGBA().SetRGBA(0, 2, untouched)
 
 	transformCalls := 0
 	descriptor := &DeviceNColorSpace{
@@ -1278,15 +1280,22 @@ func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.
 	want := []color.RGBA{
 		{R: 255, A: 255},
 		{G: 255, A: 255},
-		color.RGBA{},
+		untouched,
 	}
 	for y, expected := range want {
 		if got := surface.RGBA().RGBAAt(0, y); got != expected {
 			t.Fatalf("12-bit DeviceN pixel at row %d = %+v; want %+v", y, got, expected)
 		}
 	}
-	if got := len(state.ImageOperations()); got != 1 {
-		t.Fatalf("image operations = %d; want 1", got)
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want 1", len(operations))
+	}
+	if got, want := operations[0].Pixels.Bounds(), image.Rect(0, 0, 1, 3); got != want {
+		t.Errorf("image operation bounds = %v; want full declared bounds %v", got, want)
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 2); got != (color.RGBA{}) {
+		t.Errorf("incomplete snapshot row = %+v; want transparent storage", got)
 	}
 }
 
