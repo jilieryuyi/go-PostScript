@@ -51,7 +51,7 @@ dup /DataSource {
 			}
 			assertPixels := func(t *testing.T, backend string, decoded image.Image) {
 				t.Helper()
-				if got := decoded.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+				if got := decoded.Bounds().Size(); got != (image.Point{X: width * scale, Y: height * scale}) {
 					t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
 				}
 				gotPixels := make(map[color.RGBA]int)
@@ -574,12 +574,13 @@ dup /DataSource {
 // through all four output backends.
 func TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends(t *testing.T) {
 	const width, height = 2, 2
+	const scale = 10
 	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
-%%BoundingBox: 0 0 2 2
+%%BoundingBox: 0 0 20 20
 /chunks [<00000000ff0000000000ff>] def
 /n 0 def
 12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [0.1 0 0 -0.1 0 2] put
 dup /ColorSpace [/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
  { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] put
 dup /Decode [0 1 0 1 0 1 0 1 0 1] put
@@ -599,9 +600,9 @@ dup /DataSource {
 			x, y int
 			want color.RGBA
 		}{
-			{name: "complete first pixel", x: 0, y: 0, want: color.RGBA{R: 255, A: 255}},
-			{name: "complete second pixel", x: 1, y: 0, want: color.RGBA{G: 255, A: 255}},
-			{name: "missing second row", x: 0, y: 1, want: color.RGBA{}},
+			{name: "complete first pixel", x: 5, y: 5, want: color.RGBA{R: 255, A: 255}},
+			{name: "complete second pixel", x: 15, y: 5, want: color.RGBA{G: 255, A: 255}},
+			{name: "missing second row", x: 5, y: 15, want: color.RGBA{}},
 		}
 		for _, check := range checks {
 			if got := color.RGBAModel.Convert(img.At(check.x, check.y)).(color.RGBA); got != check.want {
@@ -636,9 +637,9 @@ dup /DataSource {
 		x, y int
 		red, green, blue uint32
 	}{
-		{name: "red pixel", x: 0, y: 0, red: 160},
-		{name: "green pixel", x: 1, y: 0, green: 160},
-		{name: "white missing row", x: 0, y: 1, red: 220, green: 220, blue: 220},
+		{name: "red pixel", x: 5, y: 5, red: 160},
+		{name: "green pixel", x: 15, y: 5, green: 160},
+		{name: "white missing row", x: 5, y: 15, red: 220, green: 220, blue: 220},
 	} {
 		r, g, b, _ := jpegImage.At(check.x, check.y).RGBA()
 		if r>>8 < check.red || g>>8 < check.green || b>>8 < check.blue {
