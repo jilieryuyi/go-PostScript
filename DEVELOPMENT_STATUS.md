@@ -1,3 +1,18 @@
+## Increment 5915 — real EPS SVG reference parity
+
+- Planned next: compare generated SVG viewport geometry and drawable content with the same-name SVG reference for the real `brand-parsinta.eps` fixture.
+- **IMPLEMENTATION PENDING.**
+
+## Increment 5914 — real EPS JPEG/PNG reference comparison
+
+- **Verified:** root `debug.log` records `go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s` passing (`render 1.118s`, exit 0).
+- The test renders real `brand-parsinta.eps` through `RenderJPEG` at quality 100 and compares decoded JPEG output against the same-name PNG reference after resolution normalization and white compositing; mean absolute grayscale error is within 28/255.
+
+## Increment 5913 — real EPS PNG reference comparison
+
+- **Verified:** root `debug.log` records the focused PNG reference test passing (`render 3.727s`, exit 0) in the latest run.
+- The real EPS PNG output is compared against the same-name PNG reference after resolution normalization and white compositing; mean absolute grayscale error is within 24/255.
+
 ## Increment 5914 — real EPS JPEG/PNG reference comparison
 
 - Added an end-to-end regression that renders the real `brand-parsinta.eps` through `RenderJPEG` at quality 100 and compares decoded output against the same-name PNG reference after resolution normalization and white compositing.
