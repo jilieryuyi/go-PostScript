@@ -812,3 +812,59 @@ func TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences(t *testing
 	}
 	t.Logf("rendered and checked %d same-name EPS/PDF pairs in %q", compared, corpusDir)
 }
+
+// TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples exercises the
+// repository's real raster-fallback EPS through the PDF backend. It verifies
+// that the page invokes an image XObject whose Flate stream decodes to a
+// non-uniform grayscale pixel plane, rather than accepting a PDF that merely
+// contains a syntactically valid image dictionary.
+func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
+	const sourcePath = "../eps/icons/outline/brand-parsinta.eps"
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS image fixture %q: %v", sourcePath, err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("render real EPS image fixture to PDF: %v", err)
+	}
+	pdf := output.Bytes()
+	if !bytes.HasPrefix(pdf, []byte("%PDF-")) {
+		t.Fatal("rendered real EPS image fixture has no PDF signature")
+	}
+
+	contentsAt := bytes.Index(pdf, []byte("/Contents "))
+	if contentsAt < 0 {
+		t.Fatal("rendered PDF page has no content stream reference")
+	}
+	var contentObject int
+	if _, err := fmt.Sscanf(string(pdf[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+		t.Fatalf("parse rendered PDF content object reference: object=%d err=%v", contentObject, err)
+	}
+	content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+	if len(bytes.TrimSpace(content)) == 0 {
+		t.Fatal("rendered PDF page content stream is empty")
+	}
+
+	imageObject := pdfPageImageObjectForSelectionTest(t, pdf, content)
+	samples, channels := pdfImageSamplesForSelectionTest(t, pdf, imageObject)
+	if channels != 1 {
+		t.Fatalf("real EPS fallback image channels = %d; want DeviceGray", channels)
+	}
+	if len(samples) < 2 {
+		t.Fatalf("real EPS fallback image decoded only %d sample(s); want a pixel plane", len(samples))
+	}
+	minimum, maximum := samples[0], samples[0]
+	for _, sample := range samples[1:] {
+		if sample < minimum {
+			minimum = sample
+		}
+		if sample > maximum {
+			maximum = sample
+		}
+	}
+	if minimum == maximum {
+		t.Fatalf("real EPS fallback image is uniform (all samples %d); want decoded artwork variation", minimum)
+	}
+}
