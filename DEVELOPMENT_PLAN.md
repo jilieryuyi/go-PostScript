@@ -22,7 +22,7 @@
 - Extend the real filled-icon EPS/PDF corpus regression to compare each same-name reference PDF MediaBox with its source EPS page bounds.
 - Require the reference page to be at least as wide and tall as the EPS page (0.01 pt tolerance), while retaining generated-PDF exact EPS geometry checks and non-empty rendered content checks.
 - This rejects structurally valid PDF references whose page geometry cannot contain the corresponding EPS artwork.
-- **Local validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s`.
+- **Verified:** root `debug.log` records `TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences` passing (`render 50.520s`, exit 0), covering the real filled-icon EPS/PDF reference corpus.
 
 ## Increment 5897 — assert decoded PDF soft-mask alpha values
 
