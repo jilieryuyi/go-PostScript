@@ -1560,3 +1560,65 @@ func TestDictionaryCopySelfCopyPreservesDictionaryAndReturnsDestination(t *testi
 		t.Fatalf("dictionary entry after self-copy = %#v, found %v, err %v; want integer 70", gotValue, found, err)
 	}
 }
+
+
+func TestDictionaryCopyUnreadableSourcePreservesStackAndDestination(t *testing.T) {
+	for _, access := range []object.Access{object.ExecuteOnly, object.NoAccess} {
+		t.Run(map[object.Access]string{object.ExecuteOnly: "execute-only", object.NoAccess: "no-access"}[access], func(t *testing.T) {
+			source, err := object.NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			destination, err := object.NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			key := object.Object{Kind: object.IntegerKind, Value: int64(3)}
+			if err := source.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(30)}); err != nil {
+				t.Fatalf("populate source dictionary: %v", err)
+			}
+			if err := destination.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil {
+				t.Fatalf("populate destination dictionary: %v", err)
+			}
+			if err := source.SetAccess(access); err != nil {
+				t.Fatalf("restrict source dictionary access: %v", err)
+			}
+
+			context, err := NewExecutionContext(2, 8, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+			destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+			if err := context.OperandStack.Push(sourceObject); err != nil {
+				t.Fatalf("push source dictionary: %v", err)
+			}
+			if err := context.OperandStack.Push(destinationObject); err != nil {
+				t.Fatalf("push destination dictionary: %v", err)
+			}
+
+			if err := operatorCopy(context); err == nil {
+				t.Fatalf("dictionary copy from %v source succeeded; want an error", access)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("operand stack length after failed copy = %d; want 2", context.OperandStack.Len())
+			}
+			for depth, expected := range []object.Object{destinationObject, sourceObject} {
+				got, err := context.OperandStack.Peek(depth)
+				if err != nil {
+					t.Fatalf("read operand at depth %d: %v", depth, err)
+				}
+				if got.Kind != expected.Kind || got.Value != expected.Value {
+					t.Fatalf("operand at depth %d = %#v; want %#v", depth, got, expected)
+				}
+			}
+			if destination.Len() != 1 {
+				t.Fatalf("destination dictionary length after failed copy = %d; want 1", destination.Len())
+			}
+			gotValue, found, err := destination.Get(key)
+			if err != nil || !found || gotValue.Kind != object.IntegerKind || gotValue.Value != int64(10) {
+				t.Fatalf("destination entry after failed copy = %#v, found %v, err %v; want integer 10", gotValue, found, err)
+			}
+		})
+	}
+}
