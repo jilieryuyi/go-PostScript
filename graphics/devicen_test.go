@@ -1300,6 +1300,78 @@ func TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding(t *testing.
 }
 
 
+// Increment 5950 verifies interpolation never blends the final complete
+// DeviceN row with transparent storage for an unavailable procedure row.
+func TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque(t *testing.T) {
+	surface, err := raster.NewSurface(1, 6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Five 12-bit components occupy one independently padded eight-byte row.
+	// Two complete rows are followed by one byte of an unavailable third row.
+	data := []byte{
+		0x00, 0x00, 0x00, 0x00, 0x0f, 0xff, 0x00, 0x00,
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+		0xff,
+	}
+	untouched := color.RGBA{R: 23, G: 41, B: 67, A: 255}
+	surface.RGBA().SetRGBA(0, 4, untouched)
+	surface.RGBA().SetRGBA(0, 5, untouched)
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[4], 1 - tints[4], 0}, nil
+		},
+	}
+	// The inverse image matrix enlarges each source row to two device rows.
+	// Interpolation at the bottom edge of row two must clamp to that row's
+	// center rather than blending it with the missing transparent third row.
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		1, 3, 12, Matrix{A: 1, D: 0.5}, data, 5, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw interpolated partial DeviceN image: %v", err)
+	}
+	if transformCalls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2 complete-row pixels", transformCalls)
+	}
+	want := []color.RGBA{
+		{R: 255, A: 255},
+		{R: 255, A: 255},
+		{G: 255, A: 255},
+		{G: 255, A: 255},
+		untouched,
+		untouched,
+	}
+	for y, expected := range want {
+		if got := surface.RGBA().RGBAAt(0, y); got != expected {
+			t.Errorf("interpolated DeviceN pixel at row %d = %+v; want %+v", y, got, expected)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want one partial operation", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("image operation lost the Interpolate flag")
+	}
+	if got, want := operations[0].Pixels.Bounds(), image.Rect(0, 0, 1, 3); got != want {
+		t.Errorf("image operation bounds = %v; want %v", got, want)
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 2); got != (color.RGBA{}) {
+		t.Errorf("missing snapshot row = %+v; want transparent storage", got)
+	}
+}
+
+
 func TestDrawImageDataPartialDeviceNDecodeMapsAndClampsTintValues(t *testing.T) {
 	surface, err := raster.NewSurface(2, 1)
 	if err != nil {
