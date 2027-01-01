@@ -563,3 +563,70 @@ func TestInterpreterNestedArrayCleartomarkCannotConsumeOuterBoundary(t *testing.
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+func TestInterpreterArrayLiteralPopCannotConsumeItsDelimiter(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ pop ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUnmatchedMark) {
+		t.Fatalf("execute array after pop consumes its delimiter: %v; want ErrUnmatchedMark", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack length = %d; want only the pre-existing operand", context.OperandStack.Len())
+	}
+	prefix, err := context.OperandStack.Peek(0)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
+
+func TestInterpreterArrayLiteralPopRemovesElementNotDelimiter(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 pop ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute array after pop removes its element: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d; want empty array and prefix", context.OperandStack.Len())
+	}
+	arrayObject, err := context.OperandStack.Peek(0)
+	if err != nil || arrayObject.Kind != object.ArrayKind {
+		t.Fatalf("array result = %#v, %v", arrayObject, err)
+	}
+	array, ok := arrayObject.Value.(*object.Array)
+	if !ok || array == nil || array.Len() != 0 {
+		t.Fatalf("array payload = %#v; want empty runtime array", arrayObject.Value)
+	}
+	prefix, err := context.OperandStack.Peek(1)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
