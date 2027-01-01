@@ -24161,3 +24161,13 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a non-uniform 2×2 grayscale source enlarged to 3×3 to exercise fractional overlap on both axes while upscaling.
 - Exact expected output `[0, 30, 60, 60, 105, 150, 120, 180, 240]` verifies all nine output pixels, including intermediate blends and source-corner preservation.
 - **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
+## Increment 5913 — verify real EPS PNG output against same-name reference
+
+- Root `debug.log` records the focused `TestRenderBrandParsintaEPSPNGMatchesReference` test passing after synchronizing commit `3ab73957` (`render 3.110s`, exit 0).
+- The regression compares decoded real EPS PNG output with the paired PNG reference after white compositing and exact-area resolution normalization.
+
+## Increment 5914 — compare real EPS JPEG output with PNG reference
+
+- Added `TestRenderBrandParsintaEPSJPEGMatchesPNGReference`, rendering the real `brand-parsinta.eps` at JPEG quality 100 and comparing decoded output with the same-name PNG reference.
+- **Local validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s`.
