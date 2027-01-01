@@ -11,10 +11,18 @@ Increase real-document coverage in the bounded cross-backend PDF page-geometry r
 - Each selected real EPS continues through raster, PNG, JPEG, SVG, and PDF validation, including lossless PNG pixel comparison, bounded JPEG error, SVG drawable/viewport validation, and generated PDF page/content checks.
 - Reference files remain read-only.
 
-## Validation
+## Validation result
 
-**IMPLEMENTED / LOCAL VALIDATION PENDING.** Run the focused corpus regression:
+The latest root `debug.log` reports 55 deterministic EPS/PDF samples, including 55 same-name SVG references, across 11 directories. The test fails only for:
 
-```sh
-go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -v -timeout=180s
-```
+`ps-samples/00dingens__Postscript__Postscript-master__Dragon6.eps`
+
+The interpreter reports a `mul` type error at source line 33, column 21 (byte range 910–913): `numeric operator requires integer or real operands`. The other 54 selected samples pass their subtests. The focused DeviceN multi-pixel regression also passes (2.571s, exit 0).
+
+Inspection of Dragon6 shows that its coordinate arrays are initialized from executable procedures such as `w1`, `w2`, and `w3`, then read through `get` and multiplied. The failure points to incomplete PostScript bracket-array construction semantics: executable array elements need to be evaluated when the literal array is constructed, rather than leaving a procedure/name object for later numeric arithmetic. This is a VM semantic issue, not a bad PDF/SVG reference and not a reason to silently exclude the sample.
+
+**Status: IMPLEMENTED / LOCAL VALIDATION FAILED — follow-up VM array-construction fix required.**
+
+## Next
+
+Implement and test evaluation of executable elements during `[ ... ]` array construction while preserving the resulting array's literal (non-executable) attribute and existing stack/error semantics. Keep Dragon6 in the real-corpus regression as the acceptance fixture.
