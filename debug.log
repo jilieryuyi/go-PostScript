@@ -6,19 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   169611cc1..b7de0a9ff  main       -> origin/main
-Updating 169611cc1..b7de0a9ff
+   9f756c6d9..3078f2708  main       -> origin/main
+Updating 9f756c6d9..3078f2708
 Fast-forward
  DEVELOPMENT_INCREMENT_5953.md                    | 2 +-
- render/devicen_image_local_lowbit_stream_test.go | 4 ++--
- 2 files changed, 3 insertions(+), 3 deletions(-)
+ render/devicen_image_local_lowbit_stream_test.go | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends$' -count=1 -timeout=120s =====
-# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
-render\devicen_image_local_lowbit_stream_test.go:54:71: undefined: scale
-FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.715s
 
-===== exit 1 =====
+===== exit 0 =====
