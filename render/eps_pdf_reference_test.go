@@ -870,7 +870,12 @@ func areaAverageGrayForReference(source []byte, sourceWidth, sourceHeight, refer
 					if overlapX <= 0 {
 						continue
 					}
-					weight := overlapX * overlapY
+					// Express overlap in integer destination-grid units before
+					// multiplying. The exact rational weights avoid axis-order
+					// floating-point drift at half-value rounding boundaries.
+					overlapXUnits := math.Round(overlapX * float64(referenceWidth))
+					overlapYUnits := math.Round(overlapY * float64(referenceHeight))
+					weight := overlapXUnits * overlapYUnits
 					weightedTotal += float64(source[sourceY*sourceWidth+sourceX]) * weight
 					totalWeight += weight
 				}
