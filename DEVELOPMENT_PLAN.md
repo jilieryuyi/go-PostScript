@@ -6,7 +6,7 @@
 
 - Increment 5951: add coverage for a five-colorant 12-bit DeviceN source ending before its first complete packed scanline. Verify zero TintTransform calls, unchanged destination pixels, full declared transparent snapshot bounds, and retained interpolation metadata. **VERIFIED:** `debug.log` records the focused graphics regression passing (0.219s, exit 0).
 
-- Increment 5950: add a scaled/interpolated five-colorant 12-bit DeviceN partial-image regression. Verify that the last complete row remains opaque at the scaled lower edge, missing rows do not overwrite prepainted destination pixels, the ImageOperation retains `Interpolate`, and the snapshot retains the declared full dimensions. **Validation pending:** `go test ./graphics -run '^TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque$' -count=1`.
+- Increment 5950: add a scaled/interpolated five-colorant 12-bit DeviceN partial-image regression. Verify that the last complete row remains opaque at the scaled lower edge, missing rows do not overwrite prepainted destination pixels, the ImageOperation retains `Interpolate`, and the snapshot retains the declared full dimensions. **VERIFIED:** root `debug.log` records `TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque` passing (`graphics 0.166s`, exit 0).
 
 - Increment 5949: **VERIFIED.** Root `debug.log` confirms both focused DeviceN partial-row regressions pass: the two-colorant truncated-final-row test (graphics 3.740s) and the five-colorant 12-bit odd-row-padding test (graphics 0.408s). The latter verifies destination immutability, full declared snapshot bounds, and transparent storage for the missing row.
 
