@@ -1,3 +1,16 @@
+## Increment 5926 — disable Git EOL conversion for byte-pinned fixtures
+
+- The latest root `debug.log` still shows the parser tests running without the required forced index checkout; all four pinned fixtures remain CRLF-expanded (12/2485/13/22 CRLF sequences).
+- The existing `text eol=lf` attribute did not repair this already-populated Windows worktree because the test run did not execute `git checkout-index --force -- testdata/postscript/`.
+- Changed the corpus attribute to `-text`. These files are byte-pinned test data, not text requiring normalization; disabling Git's text conversion prevents `core.autocrlf` and EOL filters from rewriting their bytes on future checkouts.
+- This does not retroactively rewrite an existing worktree. After pulling this commit, force checkout once, then run the focused parser tests.
+- **Local validation pending:** no parser pass is claimed from the current log.
+- **Next commands:**
+  ```sh
+  git checkout-index --force -- testdata/postscript/
+  go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
+  ```
+
 ## Increment 5923 — PNG corpus coverage verified; pending VM/parser reruns
 
 - Latest root `debug.log` was produced after pulling `b31073d`; `git checkout .` reported no paths updated.
