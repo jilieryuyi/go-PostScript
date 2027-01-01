@@ -30136,3 +30136,15 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Root `debug.log` confirms the soft-mask regression and combined soft-mask/real-EPS PDF image regression both passed after syncing `f65e567` (3.257s and 3.125s, exit 0).
 - Increment 5900's independent 750×750 PDF image dimensions are verified.
 - Increment 5901 adds normalized grayscale comparison against the same-name PNG reference; focused local validation is pending.
+
+
+## 2027-01-01 — Increment 5924: image-source execution-budget fixture
+
+- The latest root `debug.log` runs only `TestEPSRepositoryCorpusPNGReferenceCoverage`, which passes (80.63s); it contains no VM planar or parser manifest results.
+- Corrected the image procedure execution-budget regression fixture: an empty string is a valid early-EOF signal, so it cannot prove budget exhaustion. The fixture now enters a non-terminating PostScript `loop` and still requires `ErrExecutionLimit` with an empty operand stack.
+- This is a test-fixture correction, not a production execution-budget behavior change. Local VM/parser validation remains pending.
+- **Next focused commands:**
+  ```sh
+  go test ./vm -run '^(TestImageOperatorSupportsProcedureDataSources|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks|TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks)$' -count=1 -timeout=60s
+  go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
+  ```
