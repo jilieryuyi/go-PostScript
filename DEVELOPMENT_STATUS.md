@@ -30051,3 +30051,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Increment 5895 fixes a latent /SMask test-helper delimiter bug and adds a synthetic RGB/grayscale soft-mask regression.
 - The new regression is committed but awaits focused local execution.
 - **Next focused command:** go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s.
+
+
+## 2027-01-01 — Increment 5895 validation update
+
+- The latest root `debug.log` confirms the real Parsinta PDF page-selection regression passed after syncing the Increment 5895 helper changes (`render 2.995s`, exit 0).
+- The dedicated synthetic RGB/DeviceGray soft-mask regression is not present in the log and remains unverified.
+- **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
