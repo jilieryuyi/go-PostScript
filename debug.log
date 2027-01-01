@@ -6,21 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   8e1d4e082..a2139334f  main       -> origin/main
-Updating 8e1d4e082..a2139334f
+   f25ae45bc..25acd3929  main       -> origin/main
+Updating f25ae45bc..25acd3929
 Fast-forward
- DEVELOPMENT_INCREMENT_5915.md | 17 +++++++++++++++++
- 1 file changed, 17 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5915.md
+ DEVELOPMENT_INCREMENT_5915.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	1.741s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.990s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	1.375s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.886s
 
 ===== exit 0 =====
