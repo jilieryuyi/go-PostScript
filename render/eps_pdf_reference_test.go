@@ -547,10 +547,11 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 		svgPairCount, len(namesByDirectory), validSVGCount, invalidSVGCount)
 }
 
-// epsSVGViewBoxAspectRatio extracts the positive SVG viewBox aspect ratio.
-// Comparing ratios avoids false mismatches from reference renderers that use
-// different coordinate origins or absolute units while still detecting
-// stretched or incorrectly oriented page geometry.
+// epsSVGViewBoxAspectRatio validates a same-name SVG reference's viewBox and
+// returns its positive width-to-height ratio. The ratio is useful for parser
+// tests and diagnostics, but reference canvases are not assumed to match the
+// EPS BoundingBox: they may preserve artwork outside the EPS page or a larger
+// clipping viewport.
 func epsSVGViewBoxAspectRatio(data []byte) (float64, error) {
 	decoder := xml.NewDecoder(bytes.NewReader(data))
 	for {
