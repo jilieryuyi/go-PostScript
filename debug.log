@@ -6,18 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   5190d9489..765e4b68b  main       -> origin/main
-Updating 5190d9489..765e4b68b
+   7b6a4751a..92136aaaf  main       -> origin/main
+Updating 7b6a4751a..92136aaaf
 Fast-forward
- DEVELOPMENT_INCREMENT_5960.md |  4 +--
- DEVELOPMENT_INCREMENT_5964.md | 24 +++++++++++++++
- vm/dictionary_literal_test.go | 70 +++++++++++++++++++++++++++++++++++++++----
- 3 files changed, 91 insertions(+), 7 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5964.md
+ DEVELOPMENT_INCREMENT_5960.md |  4 ++--
+ DEVELOPMENT_INCREMENT_5961.md |  4 ++--
+ DEVELOPMENT_INCREMENT_5962.md |  4 ++--
+ DEVELOPMENT_INCREMENT_5963.md |  4 ++--
+ DEVELOPMENT_INCREMENT_5965.md | 23 +++++++++++++++++++++++
+ vm/dictionary_literal_test.go | 38 ++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 69 insertions(+), 8 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5965.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestInterpreterNestedArrayLiteralMarkBoundariesAreIsolated|TestInterpreterArrayLiteralMarkPushOverflowPreservesOperands|TestInterpreterArrayLiteralReplacesMarkAtOperandStackLimit|TestInterpreterArrayLiteralRetainsExplicitInnerMark|TestInterpreterArrayLiteralCleartomarkTargetsExplicitInnerMark)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	5.015s
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.025s
 
 ===== exit 0 =====
