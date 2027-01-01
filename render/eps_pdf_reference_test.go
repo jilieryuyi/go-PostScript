@@ -1526,16 +1526,16 @@ func TestEPSRepositoryCorpusPNGReferenceCoverage(t *testing.T) {
 			}
 
 			pngPath := filepath.Join(directory, pngName)
-			fmt.Printf("validating EPS corpus PNG reference header: %s\\n", pngPath)
+			fmt.Printf("validating EPS corpus PNG reference header: %s\n", pngPath)
 			file, err := os.Open(pngPath)
 			if err != nil {
 				t.Errorf("open same-name PNG reference %q: %v", pngPath, err)
 				continue
 			}
 			config, decodeErr := png.DecodeConfig(file)
-			fmt.Printf("finished decoding EPS corpus PNG reference header: %s\\n", pngPath)
+			fmt.Printf("finished decoding EPS corpus PNG reference header: %s\n", pngPath)
 			closeErr := file.Close()
-			fmt.Printf("closed EPS corpus PNG reference: %s\\n", pngPath)
+			fmt.Printf("closed EPS corpus PNG reference: %s\n", pngPath)
 			if decodeErr != nil {
 				t.Errorf("decode same-name PNG reference header %q: %v", pngPath, decodeErr)
 				continue
