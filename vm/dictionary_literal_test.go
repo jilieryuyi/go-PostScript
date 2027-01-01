@@ -1671,15 +1671,16 @@ func TestDictionaryCopyReadOnlySourceSucceedsAndReturnsDestination(t *testing.T)
 	if gotObject.Kind != object.DictionaryKind || gotObject.Value != destination {
 		t.Fatalf("operand after successful dictionary copy = %#v; want destination dictionary", gotObject)
 	}
-	if destination.Len() != 1 {
-		t.Fatalf("destination dictionary length after copy = %d; want 1", destination.Len())
+	if destination.Len() != 2 {
+		t.Fatalf("destination dictionary length after copy = %d; want 2", destination.Len())
 	}
 	gotValue, found, err := destination.Get(sourceKey)
 	if err != nil || !found || gotValue.Kind != object.IntegerKind || gotValue.Value != int64(10) {
 		t.Fatalf("copied source entry = %#v, found %v, err %v; want integer 10", gotValue, found, err)
 	}
-	if _, found, err := destination.Get(destinationOnlyKey); err != nil || found {
-		t.Fatalf("destination retained destination-only entry after copy: found %v, err %v", found, err)
+	gotValue, found, err = destination.Get(destinationOnlyKey)
+	if err != nil || !found || gotValue.Kind != object.IntegerKind || gotValue.Value != int64(20) {
+		t.Fatalf("destination-only entry after copy = %#v, found %v, err %v; want retained integer 20", gotValue, found, err)
 	}
 	if source.Access() != object.ReadOnly {
 		t.Fatalf("source access after copy = %v; want ReadOnly", source.Access())
