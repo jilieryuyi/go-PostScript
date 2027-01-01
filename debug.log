@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9d20c0570..aebabc4a9  main       -> origin/main
-Updating 9d20c0570..aebabc4a9
+   8e87caa77..cb1584b03  main       -> origin/main
+Updating 8e87caa77..cb1584b03
 Fast-forward
- DEVELOPMENT_INCREMENT_5977.md | 23 +++++++++++++++++++++++
- vm/dictionary_literal_test.go | 26 ++++++++++++++++++++++++++
- 2 files changed, 49 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5977.md
+ DEVELOPMENT_INCREMENT_5978.md | 23 +++++++++++++++++++++++
+ vm/dictionary_literal_test.go | 38 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 61 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5978.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.676s [no tests to run]
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.541s [no tests to run]
 
 ===== exit 0 =====
