@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   2be8873cf..6eba805fe  main       -> origin/main
-Updating 2be8873cf..6eba805fe
+   1422c622c..7a4d8c5c4  main       -> origin/main
+Updating 1422c622c..7a4d8c5c4
 Fast-forward
- DEVELOPMENT_INCREMENT_5995.md | 18 +++++++++++++
- vm/dictionary_literal_test.go | 63 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 81 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5995.md
+ DEVELOPMENT_INCREMENT_5996.md | 17 +++++++++++++
+ vm/dictionary_literal_test.go | 55 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 72 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5996.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyReadOnlySourceSucceedsAndReturnsDestination$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.293s
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.733s
 
 ===== exit 0 =====
