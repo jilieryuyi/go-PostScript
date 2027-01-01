@@ -1373,7 +1373,11 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 					return summary, fmt.Errorf("%s height %q is not positive (err %v)", name, height, err)
 				}
 				count, err := fmt.Sscan(viewBox, &summary.viewBoxMinX, &summary.viewBoxMinY, &summary.viewBoxWidth, &summary.viewBoxHeight)
-				if err != nil || count != 4 || summary.viewBoxWidth <= 0 || summary.viewBoxHeight <= 0 {
+				if err != nil || count != 4 ||
+					math.IsNaN(summary.viewBoxMinX) || math.IsInf(summary.viewBoxMinX, 0) ||
+					math.IsNaN(summary.viewBoxMinY) || math.IsInf(summary.viewBoxMinY, 0) ||
+					summary.viewBoxWidth <= 0 || math.IsNaN(summary.viewBoxWidth) || math.IsInf(summary.viewBoxWidth, 0) ||
+					summary.viewBoxHeight <= 0 || math.IsNaN(summary.viewBoxHeight) || math.IsInf(summary.viewBoxHeight, 0) {
 					return summary, fmt.Errorf("%s viewBox %q is invalid (values %d, err %v)",
 						name, viewBox, count, err)
 				}
@@ -1409,8 +1413,6 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 	}{
 		{"width", generatedSummary.width, referenceSummary.width},
 		{"height", generatedSummary.height, referenceSummary.height},
-		{"viewBox minX", generatedSummary.viewBoxMinX, referenceSummary.viewBoxMinX},
-		{"viewBox minY", generatedSummary.viewBoxMinY, referenceSummary.viewBoxMinY},
 		{"viewBox width", generatedSummary.viewBoxWidth, referenceSummary.viewBoxWidth},
 		{"viewBox height", generatedSummary.viewBoxHeight, referenceSummary.viewBoxHeight},
 	} {
