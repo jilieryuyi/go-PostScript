@@ -7,7 +7,7 @@
 
 ## Validation
 
-Pending local execution on this exact revision:
+The latest root `debug.log` confirms the real Parsinta PDF page-selection regression passed on this revision (`render 2.995s`, exit 0). The dedicated synthetic soft-mask test below has not yet been run:
 
 ```sh
 go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s
