@@ -3,7 +3,7 @@
 - Add deterministic property-style coverage for all source and destination widths/heights from 1 through 6 (1,296 dimension combinations), checking constant-plane preservation and transpose symmetry.
 - The first run exposed one-level grayscale differences at half-value boundaries: floating-point overlap accumulation depended on axis traversal order.
 - Convert each axis overlap to integer destination-grid units before combining weights, eliminating floating-point summation-order drift for these rational pixel footprints.
-- **Verified:** root `debug.log` confirms `TestAreaAverageGrayForReference` passed (`render 4.067s`) and `TestAreaAverageGrayForReferenceProperties` passed (`render 0.739s`), both with exit 0. The property test covers all 1,296 source/destination dimension combinations.
+- **Verified:** root `debug.log` confirms `TestAreaAverageGrayForReference` passed (`render 0.745s` in the latest run) and `TestAreaAverageGrayForReferenceProperties` passed (`render 0.432s` in the latest run), both with exit 0. The property test covers all 1,296 source/destination dimension combinations.
 
 ## 2027-01-01 — Increment 5911
 
