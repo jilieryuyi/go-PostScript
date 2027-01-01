@@ -7,12 +7,12 @@ Exercise the negative-direction operand-stack rotation path and ensure it cannot
 ## Changes
 
 - Add `TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently` using `41 [ 1 2 3 4 5 6 -1 roll ]`.
-- Verify the negative six-element rotation moves the original delimiter behind the five integer elements.
+- Verify the negative six-element rotation moves the original delimiter behind the six integer elements.
 - Require `ErrUnmatchedMark` and assert the complete remaining operand-stack order, including the preserved prefix.
 
 ## Validation
 
-Local Go execution is pending. No pass is claimed.
+The latest user-provided `debug.log` only reran the positive-roll regression. The negative-roll test remains unverified.
 
 **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
 

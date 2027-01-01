@@ -829,22 +829,22 @@ func TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently(t *testi
 	if !errors.Is(err, ErrUnmatchedMark) {
 		t.Fatalf("execute array literal after negative roll moves its delimiter: %v; want ErrUnmatchedMark", err)
 	}
-	// A negative six-element roll rotates the original mark behind the five
-	// integer elements. Closing the literal must detect that displacement.
-	if context.OperandStack.Len() != 7 {
-		t.Fatalf("operand stack length = %d; want five values, displaced mark, and prefix", context.OperandStack.Len())
+	// A negative six-element roll rotates all six integer values while
+	// moving the original mark from the array boundary to depth six.
+	if context.OperandStack.Len() != 8 {
+		t.Fatalf("operand stack length = %d; want six values, displaced mark, and prefix", context.OperandStack.Len())
 	}
-	for depth, want := range []int64{5, 4, 3, 2, 1} {
+	for depth, want := range []int64{1, 6, 5, 4, 3, 2} {
 		got, err := context.OperandStack.Peek(depth)
 		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
 			t.Fatalf("rolled operand at depth %d = %#v, %v; want integer %d", depth, got, err, want)
 		}
 	}
-	movedMark, err := context.OperandStack.Peek(5)
+	movedMark, err := context.OperandStack.Peek(6)
 	if err != nil || movedMark.Kind != object.MarkKind {
 		t.Fatalf("moved array delimiter = %#v, %v; want mark", movedMark, err)
 	}
-	prefix, err := context.OperandStack.Peek(6)
+	prefix, err := context.OperandStack.Peek(7)
 	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
