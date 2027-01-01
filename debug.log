@@ -6,20 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b4b44a404..9bedad370  main       -> origin/main
-Updating b4b44a404..9bedad370
+   eea1e9d29..c1cc798a2  main       -> origin/main
+Updating eea1e9d29..c1cc798a2
 Fast-forward
- DEVELOPMENT_INCREMENT_5882.md      |    18 +
- DEVELOPMENT_LOG.md                 | 23952 +----------------------------------
- DEVELOPMENT_PLAN.md                |     8 +
- DEVELOPMENT_STATUS.md              |     8 +
- render/brand_parsinta_jpeg_test.go |    33 +
- 5 files changed, 73 insertions(+), 23946 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5882.md
+ DEVELOPMENT_INCREMENT_5883.md      |    18 +
+ DEVELOPMENT_INCREMENT_5884.md      |    25 +
+ DEVELOPMENT_INCREMENT_5885.md      |    17 +
+ DEVELOPMENT_LOG.md                 | 23966 ++++++++++++++++++++++++++++++++++-
+ DEVELOPMENT_PLAN.md                |  6897 +---------
+ DEVELOPMENT_STATUS.md              | 10492 +--------------
+ render/brand_parsinta_jpeg_test.go |   101 +-
+ 7 files changed, 24716 insertions(+), 16800 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5883.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5884.md
+ create mode 100644 DEVELOPMENT_INCREMENT_5885.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaPDFPageSelectionReaderParity$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.669s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	2.591s
 
 ===== exit 0 =====
