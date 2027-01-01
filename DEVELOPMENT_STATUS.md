@@ -1,3 +1,12 @@
+## Increment 5938 — correct procedure-backed image test source semantics
+
+- [x] Ensure each incomplete 12-bit RGB/CMYK/DeviceN data-source invocation returns exactly one string.
+- [x] Separate the partial first-image chunk from its subsequent EOF return.
+- [x] Keep the second multi-image data source as one complete returned string.
+- [ ] Run the focused cross-backend render regressions locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No local Go test was run in the GitHub editing environment.
+- **Focused command:** `go test ./render -run '^(TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends|TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends|TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks)$' -count=1 -timeout=180s`.
+
 ## Increment 5937 — SVG path coordinates reject non-finite values
 
 - [x] Correct the raw-string regex escaping identified by the local regression run.
