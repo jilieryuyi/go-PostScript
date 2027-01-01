@@ -1,3 +1,5 @@
+- Increment 5945: debug.log reports y=1 transparent after Increment 5944. The page CTM maps `y_device = 4 - y_user`; the prior ImageMatrix mapped device row 1.5 to unavailable image row 1.5. Corrected to `[1 0 0 -0.5 0 2]`, making `y_image = 0.5*y_device` so the first two device rows map to the one complete source row. Validation pending.
+
 - Increment 5944: debug.log shows the Increment 5943 matrix `[1 0 0 0.5 0 0]` still samples transparent output. Corrected the fixture using the inverse ImageMatrix/page-CTM relationship: `[1 0 0 -1 0 4]` places the two source rows at device rows 0–1 on the 1×4 EPS page. Focused validation remains pending.
 
 - Increment 5943: fix the ImageMatrix in `TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque`. Latest debug.log: the prior syntax error is gone and the test body runs, but its complete-row pixel assertion receives transparent output due to fixture geometry. The fixture now maps the available first source row to the expected top two output rows. Focused render validation remains pending.
