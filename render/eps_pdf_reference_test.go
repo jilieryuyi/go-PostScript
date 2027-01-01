@@ -1426,8 +1426,9 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 // fixture with its paired Cairo PNG reference. The reference is rendered at
 // twice the EPS bounding-box resolution, so area averaging normalizes the
 // generated raster without requiring identical PNG dimensions.
-func TestRenderAccessibleFilledEPSPNGMatchesReference(t *testing.T) {
-	const sourcePath = "../eps/icons/filled/accessible.eps"
+func testRenderEPSPNGMatchesReference(t *testing.T, directory, stem string) {
+	t.Helper()
+	sourcePath := filepath.Join("..", "eps", directory, stem+".eps")
 	source, err := os.ReadFile(sourcePath)
 	if err != nil {
 		t.Fatalf("read real EPS fixture %q: %v", sourcePath, err)
@@ -1446,7 +1447,7 @@ func TestRenderAccessibleFilledEPSPNGMatchesReference(t *testing.T) {
 		t.Fatal("rendered PNG has empty bounds")
 	}
 
-	const referencePath = "../eps/icons/filled/accessible.png"
+	referencePath := filepath.Join("..", "eps", directory, stem+".png")
 	referenceFile, err := os.Open(referencePath)
 	if err != nil {
 		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
@@ -1505,6 +1506,22 @@ func TestRenderAccessibleFilledEPSPNGMatchesReference(t *testing.T) {
 	if meanAbsoluteError > 24 {
 		t.Fatalf("rendered PNG differs from same-name reference: mean absolute error %.2f/255; want <= 24/255",
 			meanAbsoluteError)
+	}
+}
+
+
+func TestRenderAccessibleFilledEPSPNGMatchesReference(t *testing.T) {
+	testRenderEPSPNGMatchesReference(t, "icons/filled", "accessible")
+}
+
+// TestRenderFilledEPSPNGMatchesReferences compares several distinct real filled
+// EPS icons with their same-name PNG references. Keep the sample set small and
+// deterministic so the pixel regression remains fast and reproducible.
+func TestRenderFilledEPSPNGMatchesReferences(t *testing.T) {
+	for _, stem := range []string{"ad-circle", "ad", "adjustments-horizontal"} {
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSPNGMatchesReference(t, "icons/filled", stem)
+		})
 	}
 }
 
