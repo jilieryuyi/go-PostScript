@@ -7,7 +7,7 @@
 
 ## Validation
 
-Pending local execution on this exact revision:
+Verified by the latest root debug.log: the focused test passed (render 2.772s, exit 0).
 
 ```sh
 go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s
