@@ -24091,3 +24091,9 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added focused cases for identity mapping, fractional horizontal footprints, 2D area averaging, invalid dimensions, and incomplete source planes.
 - Increment 5903 validation is confirmed by the user-provided root `debug.log` (focused corpus test passed in 49.981s, exit 0).
 - **Increment 5904 validation pending:** `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5904 validation
+
+- Root `debug.log` confirms `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s` passed (`render 4.175s`, exit 0).
+- This verifies the exact-area resampler unit cases and the real `brand-parsinta.eps` PDF grayscale comparison against its same-name PNG reference.
