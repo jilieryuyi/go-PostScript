@@ -526,7 +526,7 @@ func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
 	for index, element := range svg.Images {
 		const prefix = "data:image/png;base64,"
 		if !strings.HasPrefix(element.Href, prefix) {
-			continue
+			t.Fatalf("SVG image %d href is not an embedded PNG data URI", index)
 		}
 		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(element.Href, prefix))
 		if err != nil {
