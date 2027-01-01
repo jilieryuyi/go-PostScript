@@ -1,7 +1,7 @@
 ## 2027-01-01 — Increment 5894
 
 - Strengthened the real `brand-parsinta.eps` PDF page-selection regression to inspect the referenced Image XObject's decoded pixel samples, not only its PDF dictionary and stream structure.
-- Added decoded Flate sample extraction with width/height/channel-length validation and a non-uniform RGB pixel assertion.
+- Added decoded Flate sample extraction with width/height/channel-length validation and a non-uniform pixel assertion.
 - **Implementation committed to `main`; focused local validation is pending.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
 
