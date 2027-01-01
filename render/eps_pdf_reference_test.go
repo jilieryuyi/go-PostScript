@@ -549,6 +549,49 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 
 // TestRenderEPSRepositoryCorpusPDFPageGeometry samples same-name EPS/PDF
 // references from every EPS corpus directory and checks generated page bounds.
+// epsSVGViewBoxAspectRatio extracts the positive SVG viewBox aspect ratio.
+// Comparing ratios avoids false mismatches from reference renderers that use
+// different coordinate origins or absolute units while still detecting
+// stretched or incorrectly oriented page geometry.
+func epsSVGViewBoxAspectRatio(data []byte) (float64, error) {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	for {
+		token, err := decoder.Token()
+		if err != nil {
+			return 0, fmt.Errorf("read SVG root: %w", err)
+		}
+		start, ok := token.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
+			return 0, fmt.Errorf("root element is {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
+		}
+		for _, attribute := range start.Attr {
+			if attribute.Name.Space != "" || attribute.Name.Local != "viewBox" {
+				continue
+			}
+			fields := strings.Fields(attribute.Value)
+			if len(fields) != 4 {
+				return 0, fmt.Errorf("viewBox %q has %d values; want four", attribute.Value, len(fields))
+			}
+			values := [4]float64{}
+			for index, field := range fields {
+				value, parseErr := strconv.ParseFloat(field, 64)
+				if parseErr != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+					return 0, fmt.Errorf("viewBox %q contains invalid value %q", attribute.Value, field)
+				}
+				values[index] = value
+			}
+			if values[2] <= 0 || values[3] <= 0 {
+				return 0, fmt.Errorf("viewBox %q has non-positive dimensions", attribute.Value)
+			}
+			return values[2] / values[3], nil
+		}
+		return 0, fmt.Errorf("SVG root has no unqualified viewBox attribute")
+	}
+}
+
 func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 	const corpusRoot = "../eps"
 	const maxPairsPerDirectory = 5
@@ -861,6 +904,25 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			}
 			if svgDrawableElements == 0 {
 				t.Fatal("rendered SVG contains no drawable elements")
+			}
+			if fixture.svgReferencePath != "" {
+				svgReference, err := os.ReadFile(fixture.svgReferencePath)
+				if err != nil {
+					t.Fatalf("read same-name SVG reference %q: %v", fixture.svgReferencePath, err)
+				}
+				generatedAspect, err := epsSVGViewBoxAspectRatio(svgOutput.Bytes())
+				if err != nil {
+					t.Fatalf("read generated SVG viewBox aspect ratio: %v", err)
+				}
+				referenceAspect, err := epsSVGViewBoxAspectRatio(svgReference)
+				if err != nil {
+					t.Fatalf("read same-name SVG reference viewBox aspect ratio %q: %v", fixture.svgReferencePath, err)
+				}
+				const aspectRatioTolerance = 0.001
+				if math.Abs(generatedAspect-referenceAspect) > aspectRatioTolerance {
+					t.Errorf("generated SVG viewBox aspect ratio = %.6f; same-name reference %q = %.6f (tolerance %.6f)",
+						generatedAspect, fixture.svgReferencePath, referenceAspect, aspectRatioTolerance)
+				}
 			}
 
 			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
