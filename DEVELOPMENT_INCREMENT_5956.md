@@ -35,3 +35,12 @@ The latest user-provided `debug.log` confirms the focused DeviceN regression pas
 This follow-up is implemented but awaits local validation. It does not alter binary object sequence arrays or executable-array dispatch.
 
 **Follow-up status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+
+
+## Local validation follow-up
+
+The latest root `debug.log` now shows the repaired implementation passing the full deterministic corpus: all 55 selected EPS/PDF samples pass, including `Dragon6.eps`; the focused DeviceN multi-pixel cross-backend test also passes (2.998s, exit 0). This validates the Dragon6 acceptance path that previously failed at `mul`.
+
+The log does not contain the two new VM unit-test names for bracket-array evaluation, so those focused unit tests remain pending. A further regression is being added to verify that array construction preserves pre-existing operand-stack values and stores procedure literals as procedure objects without invoking them.
+
+**Corpus follow-up status: VERIFIED. VM unit-test status: LOCAL VALIDATION PENDING.**

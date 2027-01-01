@@ -117,3 +117,52 @@ func TestInterpreterExecutesDictionaryLiteralValues(t *testing.T) {
 		t.Fatalf("dictionary lookup = %#v, %v; want integer 42", got, err)
 	}
 }
+
+
+func TestInterpreterArrayLiteralPreservesStackPrefixAndProcedureValues(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ { 99 } ] 1 2 add"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(32, 16, 256)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 128)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute array literal with existing operands: %v", err)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack length = %d; want 3", context.OperandStack.Len())
+	}
+	top, err := context.OperandStack.Peek(0)
+	if err != nil || top.Kind != object.IntegerKind || top.Value != int64(3) {
+		t.Fatalf("top operand = %#v, %v; want integer 3", top, err)
+	}
+	arrayObject, err := context.OperandStack.Peek(1)
+	if err != nil || arrayObject.Kind != object.ArrayKind {
+		t.Fatalf("array operand = %#v, %v", arrayObject, err)
+	}
+	array, ok := arrayObject.Value.(*object.Array)
+	if !ok || array == nil || array.Len() != 1 {
+		t.Fatalf("array payload = %#v; want one-element runtime array", arrayObject.Value)
+	}
+	procedure, err := array.Get(0)
+	if err != nil || procedure.Kind != object.ProcedureKind {
+		t.Fatalf("array procedure element = %#v, %v; want procedure object", procedure, err)
+	}
+	if len(procedure.Children) != 1 || procedure.Children[0].Kind != object.IntegerKind || procedure.Children[0].Value != int64(99) {
+		t.Fatalf("procedure contents = %#v; want unevaluated integer 99 body", procedure.Children)
+	}
+	prefix, err := context.OperandStack.Peek(2)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
