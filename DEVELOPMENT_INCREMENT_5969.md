@@ -6,7 +6,7 @@ Exercise a second legal way to copy the array-literal delimiter as an ordinary o
 
 ## Changes
 
-- Add `TestInterpreterArrayLiteralDupCanCopyDelimiterAsValue` using `41 [ 1 exch dup 2 index ]`.
+- Add `TestInterpreterArrayLiteralDupCanCopyDelimiterAsValue` using `41 [ dup 1 ]`, which duplicates the delimiter in place before appending a second array element.
 - Verify that `dup` copies the delimiter, the original delimiter still closes the literal, and the copied mark remains the first runtime-array element.
 - Verify the following integer element and preservation of the pre-existing operand prefix.
 

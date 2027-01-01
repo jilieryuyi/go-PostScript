@@ -724,7 +724,7 @@ func TestInterpreterArrayLiteralIndexCanCopyDelimiterAsValue(t *testing.T) {
 
 
 func TestInterpreterArrayLiteralDupCanCopyDelimiterAsValue(t *testing.T) {
-	parsed, err := parser.ParseSource([]byte("41 [ 1 exch dup 2 index ]"))
+	parsed, err := parser.ParseSource([]byte("41 [ dup 1 ]"))
 	if err != nil {
 		t.Fatal(err)
 	}
