@@ -9,6 +9,7 @@
 
 ## Validation
 
-Pending local validation:
+Verified locally from the user-provided root `debug.log`:
 
-`go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`
+`go test ./render -run '^TestAreaAverageGrayForReference
+ -count=1 -timeout=60s` passed (`render 4.121s`, exit 0).
