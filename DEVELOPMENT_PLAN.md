@@ -1,3 +1,12 @@
+## Increment 5938 — make procedure-backed image EOF fixtures return one string per invocation
+
+- **Debug finding:** the latest root `debug.log` showed several incomplete-image and multi-image regressions returning `{ <bytes> () }`. A PostScript data-source procedure must return one string per invocation; this form leaves two strings, causing the interpreter to consume the empty top string and discard the actual bytes during operand cleanup.
+- Reworked the incomplete 12-bit RGB, CMYK, and DeviceN fixtures to return their byte chunk on the first invocation and an empty string on the next.
+- Reworked the first image in the multi-procedure-image regression to return its partial chunk and EOF on separate invocations; the second complete image now returns its complete payload directly.
+- This is a test-fixture correction, not a production rendering fix. The DeviceN packed-image all-transparent failure and other VM/render failures remain open until focused results establish their causes.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Focused command:** `go test ./render -run '^(TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends|TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends|TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks)$' -count=1 -timeout=180s`.
+
 ## Increment 5937 — reject non-finite SVG path coordinates
 
 - **Debug finding:** the first local run exposed over-escaped raw-string regular expressions, so the NaN/Infinity cases were not recognized. Corrected the token matcher and decimal-number matcher in `027f093a`; focused validation remains pending.
