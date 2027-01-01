@@ -759,12 +759,14 @@ func TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque(t *te
 	if err != nil { t.Fatalf("decode SVG embedded PNG: %v", err) }
 	embeddedImage, err := png.Decode(bytes.NewReader(embeddedPNG))
 	if err != nil { t.Fatalf("decode SVG embedded PNG image: %v", err) }
-	if got := embeddedImage.Bounds().Size(); got != (image.Point{X: 1, Y: 1}) { t.Fatalf("SVG embedded partial image dimensions = %v; want 1x1 complete source rows", got) }
+	if got := embeddedImage.Bounds().Size(); got != (image.Point{X: 1, Y: 2}) { t.Fatalf("SVG embedded partial image dimensions = %v; want full 1x2 image geometry", got) }
+	if alpha := color.NRGBAModel.Convert(embeddedImage.At(0, 1)).(color.NRGBA).A; alpha != 0 { t.Fatalf("SVG embedded missing-row alpha = %d; want transparent", alpha) }
 	if !strings.Contains(svgOutput.String(), `image-rendering="optimizeQuality"`) { t.Fatal("SVG partial image lost its interpolation hint") }
 
 	var pdfOutput bytes.Buffer
 	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil { t.Fatalf("RenderPDF: %v", err) }
 	if !bytes.HasPrefix(pdfOutput.Bytes(), []byte("%PDF-")) { t.Fatal("PDF has invalid header") }
-	if !bytes.Contains(pdfOutput.Bytes(), []byte("/Height 1")) { t.Fatal("PDF partial image resource does not contain only the complete source row") }
+	if !bytes.Contains(pdfOutput.Bytes(), []byte("/Height 2")) { t.Fatal("PDF partial image resource does not preserve full source geometry") }
+	if !bytes.Contains(pdfOutput.Bytes(), []byte("/SMask ")) { t.Fatal("PDF partial image does not preserve transparent missing rows with a soft mask") }
 	if !bytes.Contains(pdfOutput.Bytes(), []byte("/Interpolate true")) { t.Fatal("PDF partial image lost its interpolation flag") }
 }
