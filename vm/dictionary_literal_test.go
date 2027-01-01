@@ -2111,3 +2111,69 @@ func TestDictionaryCopyMixedDictionaryAndArrayPreservesStack(t *testing.T) {
 		})
 	}
 }
+
+
+func TestDictionaryCopyNilPayloadPreservesStackAndValidDictionary(t *testing.T) {
+	key := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	for _, tc := range []struct {
+		name           string
+		sourceNil      bool
+		wantError      string
+	}{
+		{name: "nil-source", sourceNil: true, wantError: "vm: copy has malformed source dictionary payload *object.Dictionary"},
+		{name: "nil-destination", sourceNil: false, wantError: "vm: copy has malformed destination dictionary payload *object.Dictionary"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			validDictionary, err := object.NewDictionary(2)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := validDictionary.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil {
+				t.Fatalf("populate valid dictionary: %v", err)
+			}
+
+			nilObject := object.Object{Kind: object.DictionaryKind, Value: (*object.Dictionary)(nil)}
+			validObject := object.Object{Kind: object.DictionaryKind, Value: validDictionary}
+			var sourceObject, destinationObject object.Object
+			if tc.sourceNil {
+				sourceObject, destinationObject = nilObject, validObject
+			} else {
+				sourceObject, destinationObject = validObject, nilObject
+			}
+
+			context, err := NewExecutionContext(2, 8, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := context.OperandStack.Push(sourceObject); err != nil {
+				t.Fatalf("push source: %v", err)
+			}
+			if err := context.OperandStack.Push(destinationObject); err != nil {
+				t.Fatalf("push destination: %v", err)
+			}
+
+			if err := operatorCopy(context); err == nil || err.Error() != tc.wantError {
+				t.Fatalf("nil-payload dictionary copy error = %v; want %q", err, tc.wantError)
+			}
+			if context.OperandStack.Len() != 2 {
+				t.Fatalf("operand stack length after failed copy = %d; want 2", context.OperandStack.Len())
+			}
+			for depth, expected := range []object.Object{destinationObject, sourceObject} {
+				got, err := context.OperandStack.Peek(depth)
+				if err != nil {
+					t.Fatalf("read operand at depth %d: %v", depth, err)
+				}
+				if got.Kind != expected.Kind || got.Value != expected.Value {
+					t.Fatalf("operand at depth %d = %#v; want %#v", depth, got, expected)
+				}
+			}
+			got, found, err := validDictionary.Get(key)
+			if err != nil || !found || got.Kind != object.IntegerKind || got.Value != int64(10) {
+				t.Fatalf("valid dictionary entry after nil-payload copy = %#v, found=%v, err=%v; want integer 10", got, found, err)
+			}
+			if validDictionary.Len() != 1 {
+				t.Fatalf("valid dictionary length after nil-payload copy = %d; want 1", validDictionary.Len())
+			}
+		})
+	}
+}
