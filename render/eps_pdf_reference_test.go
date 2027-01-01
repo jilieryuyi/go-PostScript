@@ -932,6 +932,61 @@ func TestAreaAverageGrayForReference(t *testing.T) {
 	}
 }
 
+
+// TestAreaAverageGrayForReferenceProperties checks transpose symmetry and
+// constant-plane preservation across a deterministic grid of image sizes.
+func TestAreaAverageGrayForReferenceProperties(t *testing.T) {
+	transpose := func(source []byte, width, height int) []byte {
+		result := make([]byte, len(source))
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				result[x*height+y] = source[y*width+x]
+			}
+		}
+		return result
+	}
+
+	for sourceHeight := 1; sourceHeight <= 6; sourceHeight++ {
+		for sourceWidth := 1; sourceWidth <= 6; sourceWidth++ {
+			source := make([]byte, sourceWidth*sourceHeight)
+			for y := 0; y < sourceHeight; y++ {
+				for x := 0; x < sourceWidth; x++ {
+					source[y*sourceWidth+x] = byte((x*37 + y*61 + x*y*13) % 256)
+				}
+			}
+			for referenceHeight := 1; referenceHeight <= 6; referenceHeight++ {
+				for referenceWidth := 1; referenceWidth <= 6; referenceWidth++ {
+					name := fmt.Sprintf("source_%dx%d_to_%dx%d", sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+					t.Run(name, func(t *testing.T) {
+						got, err := areaAverageGrayForReference(source, sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+						if err != nil {
+							t.Fatalf("areaAverageGrayForReference: %v", err)
+						}
+
+						transposedSource := transpose(source, sourceWidth, sourceHeight)
+						transposedGot, err := areaAverageGrayForReference(transposedSource, sourceHeight, sourceWidth, referenceHeight, referenceWidth)
+						if err != nil {
+							t.Fatalf("transposed areaAverageGrayForReference: %v", err)
+						}
+					if want := transpose(got, referenceWidth, referenceHeight); !bytes.Equal(transposedGot, want) {
+						t.Fatalf("transpose symmetry mismatch: got %v; want %v", transposedGot, want)
+						}
+
+						constant := bytes.Repeat([]byte{173}, sourceWidth*sourceHeight)
+						constantResult, err := areaAverageGrayForReference(constant, sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+						if err != nil {
+							t.Fatalf("constant-plane resampling: %v", err)
+						}
+						if want := bytes.Repeat([]byte{173}, referenceWidth*referenceHeight); !bytes.Equal(constantResult, want) {
+							t.Fatalf("constant-plane resampling = %v; want %v", constantResult, want)
+						}
+					})
+				}
+			}
+		}
+	}
+}
+
 // TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples exercises the
 // repository's real raster-fallback EPS through the PDF backend. It verifies
 // that the page invokes an image XObject whose Flate stream decodes to a
