@@ -1,3 +1,11 @@
+## Increment 5939 — resolve named planar image data sources
+
+- Fixes the existing mixed DeviceRGB `/MultipleDataSources` regression: executable names inside the `/DataSource` array are resolved through the active dictionary stack before source-type validation.
+- Resolved values are written back into the local component-source snapshot so the existing string/file/procedure readers consume the actual object; unresolved names return `undefined`, and lookup errors retain a diagnostic cause.
+- Reuses the existing `TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes` integration test, which exercises a file-backed red plane, procedure-backed green plane, and string-backed blue plane, including operand-stack and caller-owned file-position checks.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The GitHub editing environment cannot execute Go tests.
+- **Focused command:** `go test ./vm -run '^TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes$' -count=1`.
+
 ## Follow-up — correct packed DeviceN fixture image transform
 
 - The latest focused failure counts showed every pixel transparent, and the fixture used an image matrix scaled by the image width and height even though its expected one-pixel-per-user-unit page geometry (and the adjacent 2×2 partial-image fixtures) uses unit scale.
