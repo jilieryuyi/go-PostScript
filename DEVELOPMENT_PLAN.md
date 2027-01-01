@@ -1,3 +1,12 @@
+## Increment 5932 — restrict SVG corpus artwork detection to the SVG namespace
+
+- SVG element local names are not sufficient evidence of SVG artwork: foreign namespaces can legally reuse names such as `path` and `text`.
+- Updated `validateEPSCorpusSVGReference` to count drawing primitives and text only when their element namespace is `http://www.w3.org/2000/svg`; foreign metadata remains allowed.
+- Added regressions proving foreign-namespace path/text elements cannot satisfy the artwork requirement and valid SVG paths still pass beside foreign metadata.
+- **Implementation committed; local validation pending.** The GitHub editing environment cannot execute Go tests.
+- **Focused validation:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+- **Next:** use the local focused result and current root `debug*.log` evidence to decide whether the next corpus-validation gap is real; then continue SVG/PDF/PNG/JPEG parity work rather than expanding validator rules speculatively.
+
 ## Increment 5931 — require actual drawing data in SVG corpus references
 
 - Latest `debug.log` confirms the real `brand-parsinta.eps` SVG reference test now passes (3.720s).
