@@ -25,9 +25,9 @@ Every case requires `ErrRangeCheck`, restored empty operand/execution stacks, no
 
 ## Validation
 
-The VM regression has not yet been run locally. No VM pass is claimed.
+The latest root `debug.log` confirms the focused VM regression passed after syncing `b42393690dd5c44458c9cc1718519ce328d9cb94` (`vm 0.723s`, exit 0). All seven procedure-source masks passed the `ErrRangeCheck`, stack-restoration, no-image-operation, and no-paint assertions.
 
-Run:
+The VM regression is complete. Run:
 
 ```sh
 go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1
