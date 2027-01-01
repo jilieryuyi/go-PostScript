@@ -6,17 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6ecc14680..e3c6a4993  main       -> origin/main
-Updating 6ecc14680..e3c6a4993
+   ec215f05f..cc5a8ca69  main       -> origin/main
+Updating ec215f05f..cc5a8ca69
 Fast-forward
- DEVELOPMENT_INCREMENT_6003.md | 17 ++++++++
- vm/dictionary_literal_test.go | 95 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 112 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_6003.md
+ DEVELOPMENT_INCREMENT_6004.md | 16 ++++++++++++++++
+ vm/dictionary_literal_test.go | 37 +++++++++++++++++++++++++++++++++++++
+ 2 files changed, 53 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_6004.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyMalformedPayloadPreservesStackAndValidDictionary$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.081s
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.792s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyOperandUnderflowPreservesStack$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.260s
 
 ===== exit 0 =====
