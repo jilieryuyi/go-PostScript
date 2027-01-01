@@ -6,20 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   3beb65625..98bf08ddc  main       -> origin/main
-Updating 3beb65625..98bf08ddc
+   4dfb8bfdb..42e89ff2d  main       -> origin/main
+Updating 4dfb8bfdb..42e89ff2d
 Fast-forward
- DEVELOPMENT_INCREMENT_5936.md    |  18 ++++++
- DEVELOPMENT_LOG.md               |  29 +++++----
- DEVELOPMENT_PLAN.md              |  34 +++++++++--
- DEVELOPMENT_STATUS.md            |  32 +++++++++-
- render/eps_pdf_reference_test.go | 128 ++++++++++++++++++++++++++++-----------
- 5 files changed, 187 insertions(+), 54 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5936.md
+ DEVELOPMENT_INCREMENT_5937.md    | 19 ++++++++++++++++++
+ DEVELOPMENT_PLAN.md              | 10 +++++++++-
+ DEVELOPMENT_STATUS.md            | 13 ++++++++++--
+ render/eps_pdf_reference_test.go | 43 +++++++++++++++++++++++++++++++++++++++-
+ 4 files changed, 81 insertions(+), 4 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5937.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -timeout=600s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	67.070s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s =====
+--- FAIL: TestValidateEPSCorpusSVGReference (0.00s)
+    --- FAIL: TestValidateEPSCorpusSVGReference/rejects_non-finite_path_coordinates (0.00s)
+        eps_pdf_reference_test.go:337: non-finite path data "M0 0 LNaN 2" was accepted as drawable
+        eps_pdf_reference_test.go:337: non-finite path data "M0 0 L+Infinity 2" was accepted as drawable
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/render	87.855s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
