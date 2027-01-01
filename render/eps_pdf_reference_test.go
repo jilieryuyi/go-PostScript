@@ -551,7 +551,7 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 // references from every EPS corpus directory and checks generated page bounds.
 func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 	const corpusRoot = "../eps"
-	const maxPairsPerDirectory = 4
+	const maxPairsPerDirectory = 5
 
 	namesByDirectory := make(map[string][]string)
 	err := filepath.WalkDir(corpusRoot, func(path string, entry os.DirEntry, walkErr error) error {
