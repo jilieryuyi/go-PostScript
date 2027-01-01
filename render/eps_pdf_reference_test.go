@@ -167,6 +167,7 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 func validateEPSCorpusSVGReference(data []byte) error {
 	decoder := xml.NewDecoder(bytes.NewReader(data))
 	rootSeen, drawableSeen := false, false
+	textDepth := 0
 	for {
 		token, err := decoder.Token()
 		if err == io.EOF {
@@ -175,26 +176,54 @@ func validateEPSCorpusSVGReference(data []byte) error {
 		if err != nil {
 			return fmt.Errorf("parse SVG XML: %w", err)
 		}
-		start, ok := token.(xml.StartElement)
-		if !ok {
-			continue
-		}
-		if !rootSeen {
-			if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
-				return fmt.Errorf("root element is {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
+		switch value := token.(type) {
+		case xml.StartElement:
+			if !rootSeen {
+				if value.Name.Local != "svg" || value.Name.Space != "http://www.w3.org/2000/svg" {
+					return fmt.Errorf("root element is {%s}%s; want SVG namespace root", value.Name.Space, value.Name.Local)
+				}
+				rootSeen = true
 			}
-			rootSeen = true
-		}
-		switch start.Name.Local {
-		case "path", "text", "image", "rect", "circle", "ellipse", "line", "polyline", "polygon", "use":
-			drawableSeen = true
+			attributes := make(map[string]string, len(value.Attr))
+			for _, attribute := range value.Attr {
+				attributes[attribute.Name.Local] = attribute.Value
+			}
+			nonEmpty := func(name string) bool {
+				return strings.TrimSpace(attributes[name]) != ""
+			}
+			switch value.Name.Local {
+			case "path":
+				drawableSeen = drawableSeen || nonEmpty("d")
+			case "image", "use":
+				drawableSeen = drawableSeen || nonEmpty("href")
+			case "rect":
+				drawableSeen = drawableSeen || (nonEmpty("width") && nonEmpty("height"))
+			case "circle":
+				drawableSeen = drawableSeen || nonEmpty("r")
+			case "ellipse":
+				drawableSeen = drawableSeen || (nonEmpty("rx") && nonEmpty("ry"))
+			case "line":
+				drawableSeen = drawableSeen || (nonEmpty("x1") && nonEmpty("y1") && nonEmpty("x2") && nonEmpty("y2"))
+			case "polyline", "polygon":
+				drawableSeen = drawableSeen || nonEmpty("points")
+			case "text":
+				textDepth++
+			}
+		case xml.EndElement:
+			if value.Name.Local == "text" && textDepth > 0 {
+				textDepth--
+			}
+		case xml.CharData:
+			if textDepth > 0 && strings.TrimSpace(string(value)) != "" {
+				drawableSeen = true
+			}
 		}
 	}
 	if !rootSeen {
 		return fmt.Errorf("SVG document has no root element")
 	}
 	if !drawableSeen {
-		return fmt.Errorf("SVG document has no drawable element")
+		return fmt.Errorf("SVG document has no drawable element with drawing data")
 	}
 	return nil
 }
@@ -224,6 +253,26 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 	t.Run("rejects empty artwork", func(t *testing.T) {
 		if err := validateEPSCorpusSVGReference([]byte(`<svg xmlns="http://www.w3.org/2000/svg"><metadata/></svg>`)); err == nil {
 			t.Fatal("SVG without drawable elements was accepted")
+		}
+	})
+	t.Run("rejects drawable placeholders without geometry", func(t *testing.T) {
+		for _, element := range []string{
+			`<path/>`,
+			`<image/>`,
+				`<rect width="" height=""/>`,
+				`<circle/>`,
+				`<polygon points=" "/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("SVG placeholder %s was accepted without drawing data", element)
+			}
+		}
+	})
+	t.Run("accepts text with non-whitespace content", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><text>PostScript</text></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate text SVG: %v", err)
 		}
 	})
 }
