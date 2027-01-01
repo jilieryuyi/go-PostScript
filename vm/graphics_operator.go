@@ -1899,7 +1899,11 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 	}
 	if marker.imageMulti {
 		if prematureEnd {
-			marker.imagePrematureEnd = true
+			// A planar colorimage is only valid when every component supplies
+			// its complete plane. Unlike chunky image data, a partial plane
+			// cannot be safely decoded independently because each component
+			// has its own byte-aligned scanlines.
+			return postScriptLanguageError(ErrRangeCheck, "planar colorimage component procedure ended before its image plane was complete")
 		}
 		marker.imagePlanes[marker.imageSourceIndex] = append([]byte(nil), marker.imageData...)
 		for channel := marker.imageSourceIndex + 1; channel < 3; channel++ {
