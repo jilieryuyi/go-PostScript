@@ -24171,3 +24171,13 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Added `TestRenderBrandParsintaEPSJPEGMatchesPNGReference`, rendering the real `brand-parsinta.eps` at JPEG quality 100 and comparing decoded output with the same-name PNG reference.
 - **Local validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s`.
+
+## Increment 5914 — verify real EPS JPEG output against PNG reference
+
+- Root `debug.log` records both `TestRenderBrandParsintaEPSPNGMatchesReference` (`render 3.727s`) and `TestRenderBrandParsintaEPSJPEGMatchesPNGReference` (`render 1.118s`) passing after synchronizing `f6c2d32c`; both commands exited 0.
+- The JPEG regression compares decoded quality-100 output from real `brand-parsinta.eps` with the same-name PNG reference after white compositing and exact-area resolution normalization.
+
+## Increment 5915 — next SVG reference parity check
+
+- Planned semantic comparison of generated SVG viewport geometry and drawable content with the same-name `brand-parsinta.svg` reference, without requiring byte-for-byte serializer equality.
+- Focused validation command: `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1 -timeout=120s`.
