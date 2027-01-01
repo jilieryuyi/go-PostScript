@@ -8,13 +8,10 @@
 
 ## Validation
 
-Verified by the updated repository-root `debug.log` on this exact revision: `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference
+Verified by the updated repository-root `debug.log` on this revision:
 
 ```sh
 go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1 -timeout=120s
 ```
- -count=1 -timeout=120s` passed (`render 2.724s`, exit 0).
 
-```sh
-go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1 -timeout=120s
-```
+Result: passed (`render 2.724s`, exit 0).
