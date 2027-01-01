@@ -1,3 +1,16 @@
+## Increment 5916 — strengthen SVG viewport and drawable-content parity
+
+- Extend the real brand-parsinta.eps SVG reference regression to compare all four viewBox components, including minimum X/Y origins, not only viewport width and height.
+- Count an SVG element as drawable only when its required drawing attribute is populated (path d, image/use href, shape dimensions/coordinates/points); empty placeholders no longer satisfy the non-empty-artwork assertion.
+- Preserve semantic XML/geometry comparison rather than byte-for-byte serialization matching.
+- **Implementation committed; local validation pending:** go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1.
+
+## Increment 5915 — strengthen real EPS SVG reference parity
+
+- Add a real brand-parsinta.eps to same-name SVG reference regression, checking valid SVG roots, positive viewport dimensions, positive viewBox dimensions, and non-empty drawable element presence in both outputs.
+- Compare generated and reference viewport geometry semantically rather than byte-for-byte.
+- **Implementation present; validation pending:** go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1.
+
 ## Increment 5915 — strengthen real EPS SVG reference parity
 
 - Extend the real `brand-parsinta.eps` fixture validation beyond generated-SVG well-formedness: compare generated SVG viewport geometry with the same-name SVG reference and require meaningful drawable content in both.
