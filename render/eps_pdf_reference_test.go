@@ -293,9 +293,9 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		for _, element := range []string{
 			`<path/>`,
 			`<image/>`,
-				`<rect width="" height=""/>`,
+			`<rect width="" height=""/>`,
 				`<circle/>`,
-				`<polygon points=" "/>`,
+			`<polygon points=" "/>`,
 		} {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
