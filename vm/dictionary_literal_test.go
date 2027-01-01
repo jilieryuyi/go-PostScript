@@ -942,3 +942,41 @@ func TestInterpreterArrayLiteralCopyZeroCountPreservesDelimiter(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+func TestInterpreterArrayLiteralCopyRejectsInvalidCounts(t *testing.T) {
+	tests := []struct {
+		name   string
+		source string
+	}{
+		{name: "negative count", source: "41 [ -1 copy ]"},
+		{name: "count exceeds available operands", source: "41 [ 1 2 4 copy ]"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			parsed, err := parser.ParseSource([]byte(test.source))
+			if err != nil {
+				t.Fatal(err)
+			}
+			program, err := object.Convert(parsed)
+			if err != nil {
+				t.Fatal(err)
+			}
+			context, err := NewExecutionContext(8, 8, 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+			if err != nil {
+				t.Fatal(err)
+			}
+			err = interpreter.Execute(program)
+			if err == nil {
+				t.Fatal("execute invalid integer-count copy: want rangecheck")
+			}
+			if got, ok := PostScriptErrorName(err); !ok || got != "rangecheck" {
+				t.Fatalf("PostScriptErrorName(%v) = %q, %v; want rangecheck, true", err, got, ok)
+			}
+		})
+	}
+}
+
