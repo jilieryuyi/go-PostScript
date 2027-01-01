@@ -1315,7 +1315,9 @@ func TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque(t *
 	// Five 12-bit components occupy one independently padded eight-byte row.
 	// Two complete rows are followed by one byte of an unavailable third row.
 	data := []byte{
-		0x00, 0x00, 0x00, 0x00, 0x0f, 0xff, 0x00, 0x00,
+		// Five 12-bit components occupy 60 bits; Orange is the fifth
+		// component (bytes 6 and 7), not the fourth (Black).
+		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xff, 0xf0,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
 		0xff,
 	}
