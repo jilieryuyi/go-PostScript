@@ -1,3 +1,10 @@
+## Increment 5922 — reject truncated planar procedure image planes
+
+- The latest root `debug.log` confirms the EPS/PNG header-coverage scan reached its close markers; the full render suite instead timed out while reading a PNG in the separate `TestRenderEPSRepositoryCorpusOutlineIconPNGReferences/device-desktop` render test. Its isolated rerun passed in 406.624s, exceeding the full-suite 300s budget.
+- The parser manifest checks still report CRLF-expanded working-tree bytes for four fixtures. The committed `.gitattributes` rule is present, but the existing checkout must be refreshed before those byte-exact checks can pass.
+- Fixed planar `colorimage` procedure handling: an empty/short component procedure now returns `ErrRangeCheck` instead of flowing into the partial-image renderer. The error is raised before interleaving or drawing, preserving the no-partial-render contract.
+- Focused local validation pending: `go test ./vm -run '^(TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks|TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks)$' -count=1`.
+
 ## Increment 5915 — real EPS SVG reference parity
 
 - Planned next: compare generated SVG viewport geometry and drawable content with the same-name SVG reference for the real `brand-parsinta.eps` fixture.
