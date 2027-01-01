@@ -1,4 +1,4 @@
-## Increment 5918 — correct SVG reference coordinate-origin comparison
+## Increment 5919 — correct SVG reference coordinate-origin comparison
 
 - The latest root `debug.log` shows the generated `brand-parsinta.eps` SVG has `viewBox min-y=0`, while the pstoedit reference has `min-y=612`.
 - These are different coordinate conventions, not a viewport-size defect: generated SVG is page-local; the reference preserves PostScript-space Y coordinates. Keep validating all four values as finite, but compare only viewport width/height and physical width/height.
