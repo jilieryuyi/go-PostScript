@@ -8,7 +8,12 @@
 
 ## Validation
 
-Pending local execution on this exact revision:
+Verified by the updated repository-root `debug.log` on this exact revision: `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference
+
+```sh
+go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1 -timeout=120s
+```
+ -count=1 -timeout=120s` passed (`render 2.724s`, exit 0).
 
 ```sh
 go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1 -timeout=120s
