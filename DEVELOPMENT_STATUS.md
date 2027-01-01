@@ -30175,3 +30175,17 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
   go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
   ```
 - The VM regression group is verified. Parser manifest validation remains pending until the forced checkout and focused parser test are run.
+
+
+## 2027-01-01 — Increment 5927: byte-exact corpus checkout still pending
+
+- The latest root `debug.log` again contains only `git checkout .`, `git pull`, and the focused parser test. It does not contain the required `git checkout-index --force -- testdata/postscript/` command.
+- The parser test therefore reads the same CRLF-expanded worktree fixtures as the previous run: 12, 2485, 13, and 22 CRLF line endings in `test-simple.eps`, `doretree.ps`, `multipage.ps`, and `affine-dashed-stroke.eps`, respectively. Both focused parser tests fail on exact size/blob-ID validation.
+- No parser implementation, fixture, or manifest change is justified by this result. The committed Git blobs remain the authoritative byte-exact inputs; do not normalize the fixtures or weaken the assertions to make the Windows worktree pass.
+- This increment records the repeated validation outcome only; no production behavior is claimed as fixed.
+- **Required next local commands, in this exact order:**
+  ```sh
+  git checkout-index --force -- testdata/postscript/
+  go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
+  ```
+- **Status: VM image-source regressions previously verified; parser corpus byte-identity remains unverified on the Windows worktree.**
