@@ -24040,3 +24040,16 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - This rejects truncated or unexpectedly resized image streams even when a short decoded prefix is non-uniform.
 - The latest root `debug.log` is stale: it records a pull only through commit `4bd7e7f5e` and the Increment 5897 soft-mask test. It contains no execution result for Increments 5898 or 5899.
 - **Validation pending:** `go test ./render -run '^(TestPDFPageImageObjectValidatesSoftMaskStream|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5899 validation update
+
+- Read the latest root `debug.log` committed at `69790b222da641b9bd7809b3ccbe8dbe8bc9a01d`.
+- The log shows the repository was updated to `2e7f648986115978333c24d6754b59554473a7c8`, then both `TestPDFPageImageObjectValidatesSoftMaskStream` and `TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples` passed together (`render 0.548s`, exit 0).
+- This validates the exact 750×750 decoded grayscale plane assertion. The next regression tightens the independent width and height checks.
+
+## 2027-01-01 — Increment 5900: assert real EPS PDF image dimensions
+
+- Strengthened the real Parsinta EPS-to-PDF regression to inspect the invoked image XObject dictionary and independently require Width=750 and Height=750.
+- This rejects a malformed or transposed image with a coincidentally matching 562,500-sample total.
+- **Validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1 -timeout=120s`.

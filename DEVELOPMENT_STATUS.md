@@ -30072,7 +30072,8 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 
 ## 2027-01-01 — PDF real-EPS image validation
 
-- [x] Added an end-to-end PDF regression for the real `eps/icons/outline/brand-parsinta.eps` fallback image and verified that the generated page invokes a DeviceGray image XObject with decoded artwork variation.
-- [x] Require the complete 750×750 grayscale sample plane (562,500 samples), not merely a non-empty decoded prefix.
-- [ ] Run the focused real-EPS PDF image and soft-mask tests on the current revision.
-- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.** The available root `debug.log` predates Increment 5898 and does not contain these test results.
+- [x] The root `debug.log` confirms the soft-mask sample regression and real Parsinta EPS PDF image regression both pass after syncing commit `2e7f648` (`render 0.548s`, exit 0).
+- [x] Verify the real PDF image XObject uses DeviceGray and contains the complete 750×750 decoded sample plane.
+- [x] Increment 5900 additionally asserts Width=750 and Height=750 independently.
+- [ ] Run the Increment 5900 dimension assertion locally.
+- **Status: INCREMENT 5899 VERIFIED / INCREMENT 5900 IMPLEMENTED, VALIDATION PENDING.**

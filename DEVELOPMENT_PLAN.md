@@ -30644,7 +30644,9 @@ After every commit that adds or changes code, the developer must tell the user t
 
 ## 2027-01-01 — Real EPS PDF image-stream validation follow-up
 
-- [x] Exercise the PDF backend with a repository-owned EPS fixture that embeds a 750×750 ASCII85/Flate grayscale fallback image.
-- [x] Validate the page's invoked image XObject, DeviceGray channel model, complete decoded sample count, and non-uniform pixel content.
-- [ ] Run the focused tests and inspect fresh root `debug*.log` output before marking this regression verified.
-- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+- [x] Exercise the PDF backend with the repository-owned 750×750 ASCII85/Flate grayscale Parsinta EPS fixture.
+- [x] Validate the invoked PDF image XObject, DeviceGray channel model, complete decoded sample count, and non-uniform pixel content.
+- [x] User-provided root `debug.log` confirms the soft-mask and real-EPS image regressions pass on commit `2e7f648` (exit 0).
+- [x] Increment 5900 adds independent width and height assertions for the 750×750 image.
+- [ ] Run the Increment 5900 focused regression.
+- **Status: INCREMENT 5899 VERIFIED / INCREMENT 5900 VALIDATION PENDING.**

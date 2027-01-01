@@ -852,6 +852,35 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 	if channels != 1 {
 		t.Fatalf("real EPS fallback image channels = %d; want DeviceGray", channels)
 	}
+	// Check both dimensions independently: a transposed or otherwise
+	// misshaped image can have the expected total number of samples.
+	imageHeader := []byte(fmt.Sprintf("%d 0 obj\n", imageObject))
+	imageStart := bytes.Index(pdf, imageHeader)
+	if imageStart < 0 {
+		t.Fatalf("rendered PDF image object %d is missing", imageObject)
+	}
+	imageBodyStart := imageStart + len(imageHeader)
+	streamAt := bytes.Index(pdf[imageBodyStart:], []byte("\nstream\n"))
+	if streamAt < 0 {
+		t.Fatalf("rendered PDF image object %d has no stream", imageObject)
+	}
+	imageDictionary := pdf[imageBodyStart : imageBodyStart+streamAt]
+	readDimension := func(name string) int {
+		t.Helper()
+		at := bytes.Index(imageDictionary, []byte("/"+name+" "))
+		if at < 0 {
+			t.Fatalf("rendered PDF image object %d has no %s entry", imageObject, name)
+		}
+		var value int
+		if _, err := fmt.Sscanf(string(imageDictionary[at:]), "/"+name+" %d", &value); err != nil || value <= 0 {
+			t.Fatalf("parse rendered PDF image object %d %s: value=%d err=%v", imageObject, name, value, err)
+		}
+		return value
+	}
+	if width, height := readDimension("Width"), readDimension("Height"); width != 750 || height != 750 {
+		t.Fatalf("real EPS fallback image dimensions = %dx%d; want 750x750", width, height)
+	}
+
 	// The EPS fixture declares a 750x750, 8-bit DeviceGray fallback image.
 	// Require the complete plane so a truncated stream cannot pass merely
 	// because it decodes to a few varying bytes.
