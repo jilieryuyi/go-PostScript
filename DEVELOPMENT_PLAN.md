@@ -1,3 +1,9 @@
+## Increment 5911 — cover long-axis resampling edge coverage
+
+- Add horizontal 9×1→2×1 and transposed vertical 1×9→1×2 cases with the only non-zero source sample at the far edge.
+- Assert exact area-weighted output `[0, 57]` in both orientations, guarding full source-edge coverage and axis symmetry.
+- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
 ## Increment 5910 — cover half-value grayscale resampling rounding
 
 - Add exact-half area-average cases (0.5 and 1.5) to lock down the helper's round-half-up behavior.
