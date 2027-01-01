@@ -1,3 +1,10 @@
+## 2027-01-01 — Increment 5916: strengthen SVG viewport and drawable-content parity
+
+- Updated the real EPS SVG reference regression to compare all four viewBox values, including min-x and min-y origins, in addition to physical width/height and viewBox dimensions.
+- Tightened drawable-content detection: path requires non-empty d; image/use require href; basic shapes require their geometry attributes. Empty placeholders cannot satisfy the artwork check.
+- **Implementation committed; local validation pending.** No Go test or formatting pass is claimed.
+- **Focused command:** go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1.
+
 ## 2027-01-01 — Increment 5912 — enforce exact resampling transpose symmetry
 
 - Add deterministic property-style coverage for all source and destination widths/heights from 1 through 6 (1,296 dimension combinations), checking constant-plane preservation and transpose symmetry.
