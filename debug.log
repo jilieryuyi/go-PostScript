@@ -6,22 +6,14 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   266111fd1..04d5b6810  main       -> origin/main
-Updating 266111fd1..04d5b6810
+   bafcaa3ab..17df72410  main       -> origin/main
+Updating bafcaa3ab..17df72410
 Fast-forward
- DEVELOPMENT_INCREMENT_5908.md    |  4 +---
- DEVELOPMENT_INCREMENT_5909.md    | 12 ++++++++++++
- DEVELOPMENT_INCREMENT_5910.md    | 13 +++++++++++++
- DEVELOPMENT_LOG.md               | 18 ++++++++++++++++++
- DEVELOPMENT_PLAN.md              | 14 ++++++++++++++
- render/eps_pdf_reference_test.go |  3 +++
- 6 files changed, 61 insertions(+), 3 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5909.md
- create mode 100644 DEVELOPMENT_INCREMENT_5910.md
+ DEVELOPMENT_INCREMENT_5911.md    | 14 ++++++++++++++
+ DEVELOPMENT_LOG.md               |  6 ++++++
+ DEVELOPMENT_PLAN.md              |  6 ++++++
+ render/eps_pdf_reference_test.go |  2 ++
+ 4 files changed, 28 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5911.md
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestAreaAverageGrayForReference$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.718s
-
-===== exit 0 =====
+===== exit 1 =====
