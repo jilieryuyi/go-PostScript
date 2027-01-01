@@ -8,7 +8,7 @@
 
 ## Validation
 
-Implementation and regression tests are committed to `main`. Local execution is pending; do not mark this increment verified until the focused command passes:
+The user-provided root `debug.log` confirms `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` both pass after syncing commit `e5e7cc5e9` (`render 71.549s`, exit 0). This run includes the new polyline/polygon finite-coordinate subtests. Increment 5938 is locally verified.
 
 ```sh
 go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1
