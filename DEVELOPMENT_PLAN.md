@@ -30623,3 +30623,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add a same-length regression while retaining valid-next-key and malformed-name coverage.
 - [ ] Run focused PDF resource-validation tests, full `go test ./... -json -timeout=300s`, and `go vet ./...` on this exact revision.
 - **Status: INCOMPLETE-DICTIONARY VALIDATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**
+
+## Increment 5895 — validate PDF soft-mask image streams
+
+- [x] Correct the /SMask helper's PDF object and stream delimiter matching to use actual line endings.
+- [x] Add a synthetic RGB image / grayscale soft-mask regression with matching dimensions and valid Flate streams.
+- [ ] Run the focused soft-mask helper regression on this exact revision.
+- **Status: TEST-HELPER FIX AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
