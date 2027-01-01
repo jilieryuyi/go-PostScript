@@ -1456,3 +1456,61 @@ func TestDictionaryCopyCapacityFailurePreservesStackAndDestination(t *testing.T)
 		t.Fatalf("destination contains source-only entry after failed copy: found %v, err %v", found, err)
 	}
 }
+
+
+func TestDictionaryCopyReadOnlyDestinationPreservesStackAndEntries(t *testing.T) {
+	source, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	if err := source.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("populate source dictionary: %v", err)
+	}
+	if err := destination.Put(key, object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatalf("populate destination dictionary: %v", err)
+	}
+	if err := destination.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("make destination dictionary read-only: %v", err)
+	}
+
+	context, err := NewExecutionContext(2, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil {
+		t.Fatalf("push source dictionary: %v", err)
+	}
+	if err := context.OperandStack.Push(destinationObject); err != nil {
+		t.Fatalf("push destination dictionary: %v", err)
+	}
+
+	if err := operatorCopy(context); err == nil {
+		t.Fatal("dictionary copy into read-only destination succeeded; want an error")
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length after failed dictionary copy = %d; want 2", context.OperandStack.Len())
+	}
+	for depth, expected := range []object.Object{destinationObject, sourceObject} {
+		got, err := context.OperandStack.Peek(depth)
+		if err != nil {
+			t.Fatalf("read operand at depth %d after failed dictionary copy: %v", depth, err)
+		}
+		if got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand at depth %d after failed dictionary copy = %#v; want %#v", depth, got, expected)
+		}
+	}
+	if destination.Len() != 1 {
+		t.Fatalf("read-only destination dictionary length after failed copy = %d; want 1", destination.Len())
+	}
+	got, found, err := destination.Get(key)
+	if err != nil || !found || got.Kind != object.IntegerKind || got.Value != int64(10) {
+		t.Fatalf("read-only destination entry after failed copy = %#v, found %v, err %v; want integer 10", got, found, err)
+	}
+}
