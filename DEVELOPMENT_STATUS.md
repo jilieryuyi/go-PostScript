@@ -1,8 +1,15 @@
+## Increment 5918 — correct SVG reference coordinate-origin comparison
+
+- Fixed the regression introduced in Increment 5916: generated page-local SVG uses viewBox origin (0,0), while the same-name pstoedit reference preserves PostScript-space origin (0,612). These origins must not be compared directly.
+- The test still parses all four viewBox numbers and rejects non-finite origins/dimensions; it compares physical viewport width/height and viewBox width/height only.
+- **Implementation committed; local focused validation pending.** No Go test has been run in this GitHub editing environment.
+- **Focused command:** `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1`.
+
 ## Increment 5916 — strengthen SVG viewport and drawable-content parity
 
-- Updated render/eps_pdf_reference_test.go so the real brand-parsinta.eps SVG comparison checks viewBox min-x/min-y as well as width/height and physical width/height.
+- Updated render/eps_pdf_reference_test.go to parse and validate finite viewBox min-x/min-y, but do not compare origins across page-local and PostScript-space SVG coordinate systems. Compare physical width/height and viewBox width/height.
 - SVG drawable counting now requires actual drawing attributes: non-empty path data, image/use href, or required shape geometry attributes. Empty path/image placeholders no longer pass as artwork.
-- **Implementation committed; local validation pending.** No Go test or formatting pass is claimed.
+- **Superseded by Increment 5918:** raw viewBox origin equality was invalid because the reference retains PostScript coordinates.
 - **Focused validation command:** go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1.
 
 ## Increment 5915 — real EPS SVG reference parity
