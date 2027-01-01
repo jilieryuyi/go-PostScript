@@ -1324,11 +1324,13 @@ func TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque(t *
 	surface.RGBA().SetRGBA(0, 5, untouched)
 
 	transformCalls := 0
+	var receivedTints [][]float64
 	descriptor := &DeviceNColorSpace{
 		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
 		Alternate: DeviceNAlternateRGB,
 		TintTransform: func(tints []float64) ([]float64, error) {
 			transformCalls++
+			receivedTints = append(receivedTints, append([]float64(nil), tints...))
 			return []float64{tints[4], 1 - tints[4], 0}, nil
 		},
 	}
@@ -1342,6 +1344,14 @@ func TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque(t *
 	}
 	if transformCalls != 2 {
 		t.Fatalf("TintTransform calls = %d; want 2 complete-row pixels", transformCalls)
+	}
+	wantTints := [][]float64{{0, 0, 0, 0, 1}, {0, 0, 0, 0, 0}}
+	for row := range wantTints {
+		for channel, want := range wantTints[row] {
+			if got := receivedTints[row][channel]; got != want {
+				t.Errorf("TintTransform row %d channel %d = %g; want %g", row, channel, got, want)
+			}
+		}
 	}
 	want := []color.RGBA{
 		{R: 255, A: 255},
@@ -1365,6 +1375,12 @@ func TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque(t *
 	}
 	if got, want := operations[0].Pixels.Bounds(), image.Rect(0, 0, 1, 3); got != want {
 		t.Errorf("image operation bounds = %v; want %v", got, want)
+	}
+	wantSnapshot := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
+	for row, want := range wantSnapshot {
+		if got := operations[0].Pixels.RGBAAt(0, row); got != want {
+			t.Errorf("decoded snapshot row %d = %+v; want %+v", row, got, want)
+		}
 	}
 	if got := operations[0].Pixels.RGBAAt(0, 2); got != (color.RGBA{}) {
 		t.Errorf("missing snapshot row = %+v; want transparent storage", got)
