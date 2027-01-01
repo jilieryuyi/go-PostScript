@@ -12,6 +12,11 @@ The first property-test run found one-level grayscale differences in several tra
 
 ## Validation
 
-Pending local validation after the correction:
+Verified by the repository-root `debug.log` after pulling the correction:
 
-`go test ./render -run '^TestAreaAverageGrayForReference(Properties)?$' -count=1 -timeout=60s`
+- `go test ./render -run '^TestAreaAverageGrayForReference
+ -count=1 -timeout=60s` — passed (`render 4.067s`, exit 0).
+- `go test ./render -run '^TestAreaAverageGrayForReferenceProperties
+ -count=1 -timeout=60s` — passed (`render 0.739s`, exit 0).
+
+The property test exercises 1,296 source/destination dimension combinations and confirms constant-plane preservation and exact transpose symmetry.
