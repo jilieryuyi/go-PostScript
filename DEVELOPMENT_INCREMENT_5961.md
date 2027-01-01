@@ -12,9 +12,9 @@ Verify that source-level `[ ... ]` construction respects the configured operand-
 
 ## Validation
 
-Local Go execution is pending. The tests are committed as executable regression coverage; no test pass is claimed from the earlier `debug.log`, which predates these cases.
+Both focused regressions passed in the five-test local run recorded in the repository-root `debug.log` (`vm` package, 5.015s).
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED.**
 
 Focused command:
 

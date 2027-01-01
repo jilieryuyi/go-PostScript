@@ -525,3 +525,41 @@ func TestInterpreterNestedArrayCleartomarkPreservesOuterBoundary(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+func TestInterpreterNestedArrayCleartomarkCannotConsumeOuterBoundary(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 [ 2 cleartomark ] 3 ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUnmatchedMark) {
+		t.Fatalf("execute nested array after clearing its own delimiter: %v; want ErrUnmatchedMark", err)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack length = %d; want prefix, outer mark, and preceding value", context.OperandStack.Len())
+	}
+	last, err := context.OperandStack.Peek(0)
+	if err != nil || last.Kind != object.IntegerKind || last.Value != int64(1) {
+		t.Fatalf("operand above outer boundary = %#v, %v; want integer 1", last, err)
+	}
+	outerMark, err := context.OperandStack.Peek(1)
+	if err != nil || outerMark.Kind != object.MarkKind {
+		t.Fatalf("outer array boundary = %#v, %v; want preserved mark", outerMark, err)
+	}
+	prefix, err := context.OperandStack.Peek(2)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}

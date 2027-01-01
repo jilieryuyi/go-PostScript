@@ -12,9 +12,9 @@ Verify that `cleartomark` targets the nearest explicit PostScript mark inside a 
 
 ## Validation
 
-Local Go execution is pending. The regression is committed as executable coverage; no test pass is claimed.
+The focused regression passed in the five-test local run recorded in the repository-root `debug.log` (`vm` package, 5.015s).
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED.**
 
 Focused command:
 

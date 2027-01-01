@@ -13,9 +13,9 @@ Verify that a source-level bracket-array delimiter remains distinct from ordinar
 
 ## Validation
 
-Local Go execution is pending. Earlier `debug.log` output does not include this regression and is not evidence that it passed.
+The focused regression passed in the five-test local run recorded in the repository-root `debug.log` (`vm` package, 5.015s).
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED.**
 
 Focused command:
 

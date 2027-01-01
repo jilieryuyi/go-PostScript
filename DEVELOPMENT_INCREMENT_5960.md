@@ -12,9 +12,9 @@ Verify that nested source-level array literals use independent operand-stack mar
 
 ## Validation
 
-The first focused execution exposed an incorrect assertion in this regression: it treated the nested array at outer index 1 as an integer. The implementation result had the expected array kind; the test now checks integer 1 at index 0, the nested array at index 1, and integer 2 at index 2. The corrected regression still requires local execution.
+The focused local command included this corrected regression and passed as part of the five-test array-boundary run recorded in the repository-root `debug.log` (`vm` package, 5.015s).
 
-**Status: ASSERTION CORRECTED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED.**
 
 Focused command:
 
