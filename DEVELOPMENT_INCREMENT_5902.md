@@ -11,11 +11,7 @@
 **Verified:** the repository-root `debug.log` records the focused command passing (`render 50.520s`, exit 0):
 
 ```sh
-go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences -timeout=120s
-```
-
-The passing run checks the real filled-icon EPS/PDF corpus, reference MediaBox containment within 0.01 pt, generated PDF page geometry against EPS bounds, and non-empty page content streams.
- -count=1 -timeout=120s
+go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s
 ```
 
 The passing run checks the real filled-icon EPS/PDF corpus, reference MediaBox containment within 0.01 pt, generated PDF page geometry against EPS bounds, and non-empty page content streams.
