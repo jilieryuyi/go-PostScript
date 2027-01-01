@@ -1,6 +1,6 @@
 ## Increment 5894 — decoded PDF image pixels
 
-- The real Parsinta EPS PDF regression now decodes the page-referenced image XObject and rejects empty/uniform RGB image payloads after validating the sample plane dimensions.
+- The real Parsinta EPS PDF regression now decodes the page-referenced image XObject and rejects empty/uniform image payloads after validating the sample plane dimensions.
 - **Implementation pending focused local validation.**
 - **Next focused command:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
 
