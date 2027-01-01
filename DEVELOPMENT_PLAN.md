@@ -30693,3 +30693,9 @@ After every commit that adds or changes code, the developer must tell the user t
 - These cases cover simultaneous fractional overlap on both axes and ensure the area-weighted average remains stable when increasing output resolution.
 - [x] User-provided root `debug.log` confirms `TestAreaAverageGrayForReference` and the real Parsinta PDF/PNG reference comparison passed (`render 3.028s`, exit 0).
 - **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
+
+## Increment 5906 — verify exact-area resampler transpose symmetry
+
+- Add a non-square 2×3 to 3×2 fractional resampling case that transposes the source and destination dimensions of the existing 3×2 to 2×3 fixture.
+- Assert exact transposed grayscale samples to catch accidental interchange of horizontal and vertical overlap calculations.
+- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
