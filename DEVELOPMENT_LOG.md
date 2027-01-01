@@ -24103,4 +24103,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Added non-square 3×2 to 2×3 exact-area expected samples, constant-plane upscaling, and overflow rejection for both source and reference dimensions.
 - These tests exercise fractional overlap along both axes and the validation guards before output allocation.
+- Root `debug.log` confirms the focused command `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s` passed (`render 3.028s`, exit 0). This verifies the fractional two-axis case, constant-plane upscaling, both overflow guards, and the real EPS PDF/PNG image comparison.
+
+
+## 2027-01-01 — Increment 5906: verify resampler transpose symmetry
+
+- Added a non-square fixture whose source and destination dimensions are transposed relative to the existing two-axis fractional-scaling case.
+- Asserted the exact transposed output samples, providing an independent check that horizontal and vertical overlap calculations are symmetric and not accidentally interchanged.
 - **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
