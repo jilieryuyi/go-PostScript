@@ -1386,9 +1386,42 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 				}
 				continue
 			}
+			attributes := make(map[string]string, len(start.Attr))
+			for _, attribute := range start.Attr {
+				attributes[attribute.Name.Local] = attribute.Value
+			}
+			// Count only elements carrying actual drawing data. Empty path/image
+			// placeholders must not make an otherwise blank SVG look meaningful.
 			switch start.Name.Local {
-			case "path", "text", "image", "rect", "circle", "ellipse", "line", "polyline", "polygon":
-				summary.drawables++
+			case "path":
+				if strings.TrimSpace(attributes["d"]) != "" {
+					summary.drawables++
+				}
+			case "image", "use":
+				if strings.TrimSpace(attributes["href"]) != "" {
+					summary.drawables++
+				}
+			case "rect":
+				if attributes["width"] != "" && attributes["height"] != "" {
+					summary.drawables++
+				}
+			case "circle":
+				if attributes["r"] != "" {
+					summary.drawables++
+				}
+			case "ellipse":
+				if attributes["rx"] != "" && attributes["ry"] != "" {
+					summary.drawables++
+				}
+			case "line":
+				if attributes["x1"] != "" && attributes["y1"] != "" &&
+					attributes["x2"] != "" && attributes["y2"] != "" {
+					summary.drawables++
+				}
+			case "polyline", "polygon":
+				if strings.TrimSpace(attributes["points"]) != "" {
+					summary.drawables++
+				}
 			}
 		}
 		if !rootSeen {
@@ -1416,6 +1449,8 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 	}{
 		{"width", generatedSummary.width, referenceSummary.width},
 		{"height", generatedSummary.height, referenceSummary.height},
+		{"viewBox min-x", generatedSummary.viewBoxMinX, referenceSummary.viewBoxMinX},
+		{"viewBox min-y", generatedSummary.viewBoxMinY, referenceSummary.viewBoxMinY},
 		{"viewBox width", generatedSummary.viewBoxWidth, referenceSummary.viewBoxWidth},
 		{"viewBox height", generatedSummary.viewBoxHeight, referenceSummary.viewBoxHeight},
 	} {
