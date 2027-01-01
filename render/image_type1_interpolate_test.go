@@ -712,3 +712,41 @@ dup /DataSource { <0055aaff> } put image
 		t.Fatal("procedure-backed Separation JPEG output is identical with /Interpolate false and true")
 	}
 }
+
+
+// TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque verifies
+// that interpolation never samples transparent padding after procedure EOF.
+func TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n"+
+		"%%BoundingBox: 0 0 1 4\n"+
+		"/n 0 def\n"+
+		"12 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put\n"+
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -2 0 4] put\n"+
+		"dup /ColorSpace /DeviceRGB put dup /Interpolate true put\n"+
+		"dup /DataSource { n 0 eq { /n 1 def <ff0000> } { <> } ifelse } put image\n"+
+		"%%EOF\n")
+
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{}); err != nil {
+		t.Fatalf("RenderPNG: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	if got := decoded.Bounds().Size(); got != (image.Point{X: 1, Y: 4}) {
+		t.Fatalf("PNG dimensions = %v; want 1x4", got)
+	}
+	for y := 0; y < 4; y++ {
+		pixel := color.NRGBAModel.Convert(decoded.At(0, y)).(color.NRGBA)
+		if y < 2 {
+			if pixel != (color.NRGBA{R: 255, A: 255}) {
+				t.Fatalf("complete-row pixel at y=%d = %+v; want opaque red", y, pixel)
+			}
+			continue
+		}
+		if pixel.A != 0 {
+			t.Fatalf("missing-row pixel at y=%d = %+v; want transparent", y, pixel)
+		}
+	}
+}
