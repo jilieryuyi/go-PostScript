@@ -24005,3 +24005,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Found a latent test-helper defect: the optional /SMask path searched for literal backslash-n sequences instead of PDF line breaks, so it could not locate a valid referenced soft-mask object.
 - Corrected object, stream, and end-marker matching and added a synthetic DeviceRGB image with a dimension-matched DeviceGray Flate soft mask to exercise the path.
 - **Validation pending:** go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s.
+
+
+## 2027-01-01 — Increment 5895: real PDF regression rechecked
+
+- Root `debug.log` confirms `TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds` passed after syncing Increment 5895 (`render 2.995s`, exit 0).
+- This re-runs the real Parsinta PDF page-selection/image-stream regression on the helper-fix revision. The log does **not** contain the dedicated synthetic `TestPDFPageImageObjectValidatesSoftMaskStream` run, so that specific test remains pending.
+- **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
