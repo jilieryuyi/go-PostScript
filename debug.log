@@ -6,17 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   95dab4390..e861215fa  main       -> origin/main
-Updating 95dab4390..e861215fa
+   4e2b62f84..8327d5bbe  main       -> origin/main
+Updating 4e2b62f84..8327d5bbe
 Fast-forward
- DEVELOPMENT_INCREMENT_5967.md | 23 ++++++++++++++++++++++
- vm/dictionary_literal_test.go | 44 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 67 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5967.md
+ DEVELOPMENT_INCREMENT_5967.md |  4 ++--
+ DEVELOPMENT_INCREMENT_5968.md | 23 +++++++++++++++++++++
+ vm/dictionary_literal_test.go | 47 +++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 72 insertions(+), 2 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5968.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestInterpreterArrayLiteralRollCannotMoveDelimiterSilently$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.802s
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.910s
 
 ===== exit 0 =====
