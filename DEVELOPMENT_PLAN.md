@@ -1,3 +1,10 @@
+## Increment 5913 — compare real EPS PNG output with its same-name reference
+
+- Add an end-to-end PNG backend regression using `eps/icons/outline/brand-parsinta.eps` and its paired `brand-parsinta.png` reference.
+- Decode both images, require compatible page aspect ratios, composite transparent pixels over white, normalize generated output to the reference grid with the existing exact-area grayscale resampler, and enforce mean absolute error <= 24/255.
+- Keep the regression in the existing render reference test file; no new test file or production behavior change.
+- **Validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s`.
+
 ## Increment 5912 — enforce exact resampling transpose symmetry
 
 - Add deterministic property-style coverage for all source and destination widths/heights from 1 through 6 (1,296 dimension combinations), checking constant-plane preservation and transpose symmetry.
