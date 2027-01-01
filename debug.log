@@ -6,17 +6,27 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   7c499ba5b..50a82f24c  main       -> origin/main
-Updating 7c499ba5b..50a82f24c
+   d93bc295d..4f72d2acb  main       -> origin/main
+Updating d93bc295d..4f72d2acb
 Fast-forward
- DEVELOPMENT_INCREMENT_5971.md | 23 +++++++++++++++++++++++
- vm/dictionary_literal_test.go | 43 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 66 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5971.md
+ DEVELOPMENT_INCREMENT_5971.md |  4 ++--
+ DEVELOPMENT_INCREMENT_5972.md | 24 ++++++++++++++++++++++++
+ vm/dictionary_literal_test.go | 14 +++++++-------
+ 3 files changed, 33 insertions(+), 9 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5972.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestInterpreterArrayLiteralRollCannotMoveDelimiterSilently$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.596s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently$' -count=1 -timeout=120s =====
+--- FAIL: TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently (0.00s)
+    dictionary_literal_test.go:835: operand stack length = 7; want six values, displaced mark, and prefix
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	2.535s
+FAIL
+
+===== exit 1 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestInterpreterArrayLiteralIndexCanCopyDelimiterAsValue|TestInterpreterArrayLiteralDupCanCopyDelimiterAsValue|TestInterpreterArrayLiteralExchCannotMoveDelimiterSilently)$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.331s
 
 ===== exit 0 =====
