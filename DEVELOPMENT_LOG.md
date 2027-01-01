@@ -1,5 +1,18 @@
 ## 2027-01-01 — Increment 5932: restrict SVG artwork detection to the SVG namespace
 
+- **Verified:** root `debug.log` from commit `918af0f1e9ae8606ceb25fe82255b53b6e36a2b2` records `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s` passing (render 100.851s, exit 0).
+- The same log records two parser test failures because four byte-pinned fixtures were checked out with CRLF line endings (12/2485/13/22 extra CRLFs); restore those paths from the Git index before rerunning parser checks.
+- The SVG validator now has passing focused and full-corpus namespace/artwork validation evidence.
+
+## 2027-01-01 — Increment 5933: keep real SVG reference parity namespace-aware
+
+- Updated the real `brand-parsinta.eps` generated-versus-reference SVG summarizer to count drawing elements only in the SVG namespace, matching the repository corpus validator.
+- Foreign-namespace metadata or elements reusing SVG local names cannot inflate the artwork count.
+- **Implementation committed; local focused validation pending.**
+- **Next command:** `go test ./render -run '^(TestRenderBrandParsintaEPSSVGMatchesReference|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+
+## 2027-01-01 — Increment 5932: restrict SVG artwork detection to the SVG namespace
+
 - Updated the repository EPS/SVG reference validator so foreign-namespace elements named `path`, `text`, etc. cannot falsely satisfy the non-empty-artwork requirement.
 - Added negative coverage for foreign-namespace drawing-like elements and positive coverage for SVG geometry alongside foreign metadata.
 - **Implementation committed; local focused validation pending.** No Go test result is claimed from the GitHub editing environment.
