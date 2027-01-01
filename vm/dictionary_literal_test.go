@@ -806,3 +806,46 @@ func TestInterpreterArrayLiteralExchCannotMoveDelimiterSilently(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+
+func TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 2 3 4 5 6 -1 roll ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(12, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUnmatchedMark) {
+		t.Fatalf("execute array literal after negative roll moves its delimiter: %v; want ErrUnmatchedMark", err)
+	}
+	// A negative six-element roll rotates the original mark behind the five
+	// integer elements. Closing the literal must detect that displacement.
+	if context.OperandStack.Len() != 7 {
+		t.Fatalf("operand stack length = %d; want five values, displaced mark, and prefix", context.OperandStack.Len())
+	}
+	for depth, want := range []int64{5, 4, 3, 2, 1} {
+		got, err := context.OperandStack.Peek(depth)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("rolled operand at depth %d = %#v, %v; want integer %d", depth, got, err, want)
+		}
+	}
+	movedMark, err := context.OperandStack.Peek(5)
+	if err != nil || movedMark.Kind != object.MarkKind {
+		t.Fatalf("moved array delimiter = %#v, %v; want mark", movedMark, err)
+	}
+	prefix, err := context.OperandStack.Peek(6)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
