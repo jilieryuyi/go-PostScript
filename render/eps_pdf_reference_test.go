@@ -895,6 +895,8 @@ func TestAreaAverageGrayForReference(t *testing.T) {
 		{name: "identity", source: []byte{0, 64, 128, 255}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 2, referenceHeight: 2, want: []byte{0, 64, 128, 255}},
 		{name: "fractional horizontal footprints", source: []byte{0, 100, 200}, sourceWidth: 3, sourceHeight: 1, referenceWidth: 2, referenceHeight: 1, want: []byte{33, 167}},
 		{name: "two dimensional area average", source: []byte{0, 64, 128, 255}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 1, referenceHeight: 1, want: []byte{112}},
+		{name: "fractional scaling on both axes", source: []byte{10, 20, 30, 40, 50, 60}, sourceWidth: 3, sourceHeight: 2, referenceWidth: 2, referenceHeight: 3, want: []byte{13, 27, 28, 42, 43, 57}},
+		{name: "constant plane upscaling", source: []byte{91}, sourceWidth: 1, sourceHeight: 1, referenceWidth: 3, referenceHeight: 2, want: []byte{91, 91, 91, 91, 91, 91}},
 	}
 	for _, test := range tests {
 		t.Run(test.name, func(t *testing.T) {
@@ -912,6 +914,13 @@ func TestAreaAverageGrayForReference(t *testing.T) {
 	}
 	if _, err := areaAverageGrayForReference([]byte{1}, 2, 1, 1, 1); err == nil {
 		t.Fatal("areaAverageGrayForReference accepted an incomplete source plane")
+	}
+	maxInt := int(^uint(0) >> 1)
+	if _, err := areaAverageGrayForReference(nil, maxInt, 2, 1, 1); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted overflowing source dimensions")
+	}
+	if _, err := areaAverageGrayForReference([]byte{1}, 1, 1, maxInt, 2); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted overflowing reference dimensions")
 	}
 }
 
