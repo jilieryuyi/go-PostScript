@@ -23998,3 +23998,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - The existing undersized-input and one-byte output-budget rejection assertions remain intact.
 - **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85VectorReaderParity$' -count=1 -timeout=120s`.
 
+
+## 2027-01-01 — Increment 5895: validate PDF soft-mask object parsing
+
+- The latest root debug.log confirms Increment 5894's real Parsinta PDF image-stream test passes (render 2.772s, exit 0).
+- Found a latent test-helper defect: the optional /SMask path searched for literal backslash-n sequences instead of PDF line breaks, so it could not locate a valid referenced soft-mask object.
+- Corrected object, stream, and end-marker matching and added a synthetic DeviceRGB image with a dimension-matched DeviceGray Flate soft mask to exercise the path.
+- **Validation pending:** go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s.
