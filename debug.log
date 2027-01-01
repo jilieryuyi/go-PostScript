@@ -5,16 +5,24 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	1.226s
+From https://github.com/jilieryuyi/go-PostScript
+   9181e7a04..6b616fff9  main       -> origin/main
+Updating 9181e7a04..6b616fff9
+Fast-forward
+ DEVELOPMENT_INCREMENT_5917.md    |  27 +++++++-
+ DEVELOPMENT_INCREMENT_5918.md    |  17 +++++
+ render/eps_pdf_reference_test.go | 137 +++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 180 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5918.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry$' -count=1 -timeout=180s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	10.405s
+ok  	github.com/jilieryuyi/go-PostScript/render	12.732s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestIndexEPSPNGReferences|TestEPSRepositoryCorpusPNGReferenceCoverage)$' -count=1 -timeout=180s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	133.276s
 
 ===== exit 0 =====
