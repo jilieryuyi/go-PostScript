@@ -1,3 +1,9 @@
+## Increment 5896 — exercise multi-pixel PDF soft-mask payloads
+
+- Expand the synthetic DeviceRGB + DeviceGray `/SMask` fixture to 2x2 pixels with four distinct grayscale alpha samples.
+- Require the existing page-resource validator to resolve the mask, enforce image/mask dimensions, and decode the complete alpha plane with the exact sample count.
+- **Local validation pending:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+
 ## Increment 5894 — verify decoded EPS PDF image pixels
 
 - Extend the real `brand-parsinta.eps` PDF page-selection regression beyond object-graph checks: decode the referenced image XObject's Flate stream, validate its dimensions/sample count, and require multiple distinct pixel values.
