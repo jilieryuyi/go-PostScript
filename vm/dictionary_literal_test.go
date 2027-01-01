@@ -721,3 +721,49 @@ func TestInterpreterArrayLiteralIndexCanCopyDelimiterAsValue(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+
+func TestInterpreterArrayLiteralDupCanCopyDelimiterAsValue(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 exch dup 2 index ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute array literal after dup copies its delimiter: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d; want array and preserved prefix", context.OperandStack.Len())
+	}
+	arrayObject, err := context.OperandStack.Peek(0)
+	if err != nil || arrayObject.Kind != object.ArrayKind {
+		t.Fatalf("array result = %#v, %v", arrayObject, err)
+	}
+	array, ok := arrayObject.Value.(*object.Array)
+	if !ok || array == nil || array.Len() != 2 {
+		t.Fatalf("array payload = %#v; want two elements", arrayObject.Value)
+	}
+	copiedMark, err := array.Get(0)
+	if err != nil || copiedMark.Kind != object.MarkKind {
+		t.Fatalf("copied delimiter value = %#v, %v; want mark object retained as first array element", copiedMark, err)
+	}
+	second, err := array.Get(1)
+	if err != nil || second.Kind != object.IntegerKind || second.Value != int64(1) {
+		t.Fatalf("second array element = %#v, %v; want integer 1", second, err)
+	}
+	prefix, err := context.OperandStack.Peek(1)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
