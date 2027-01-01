@@ -5,16 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   c14964f09..61531e685  main       -> origin/main
-Updating c14964f09..61531e685
-Fast-forward
- DEVELOPMENT_PLAN.md | 4 +++-
- 1 file changed, 3 insertions(+), 1 deletion(-)
+Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestEPSSVGViewBoxAspectRatio|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -timeout=600s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.757s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderAccessibleFilledEPSPNGMatchesReference$' -count=1 -timeout=180s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.202s
 
 ===== exit 0 =====
