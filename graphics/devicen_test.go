@@ -1430,6 +1430,73 @@ func TestDrawPartialDeviceNImageWithoutCompleteRowsKeepsDestination(t *testing.T
 }
 
 
+// Increment 5952 verifies row boundaries remain independent when a partial
+// DeviceN source contains a complete multi-pixel row and a fragment of the next.
+func TestDrawPartialDeviceNImageKeepsMultiPixelRowAndIgnoresNextRowFragment(t *testing.T) {
+	surface, err := raster.NewSurface(2, 2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state, err := NewState(surface)
+	if err != nil {
+		t.Fatal(err)
+	}
+	untouched := color.RGBA{R: 29, G: 47, B: 83, A: 255}
+	for x := 0; x < 2; x++ {
+		surface.RGBA().SetRGBA(x, 1, untouched)
+	}
+
+	transformCalls := 0
+	descriptor := &DeviceNColorSpace{
+		Colorants: []string{"Cyan", "Magenta", "Yellow", "Black", "Orange"},
+		Alternate: DeviceNAlternateRGB,
+		TintTransform: func(tints []float64) ([]float64, error) {
+			transformCalls++
+			return []float64{tints[4], 1 - tints[4], 0}, nil
+		},
+	}
+	// Each five-colorant 8-bit pixel occupies five bytes. Ten bytes form
+	// the complete two-pixel first row; the final byte is only a fragment
+	// of the second row and must not be decoded or painted.
+	data := []byte{
+		0, 0, 0, 0, 255,
+		0, 0, 0, 0, 0,
+		255,
+	}
+	if err := state.DrawImageDataPartialWithDecodeAndInterpolation(
+		2, 2, 8, Identity(), data, 5, nil, true, descriptor,
+	); err != nil {
+		t.Fatalf("draw partial multi-pixel DeviceN image: %v", err)
+	}
+	if transformCalls != 2 {
+		t.Fatalf("TintTransform calls = %d; want 2 complete-row pixels", transformCalls)
+	}
+	want := []color.RGBA{{R: 255, A: 255}, {G: 255, A: 255}}
+	for x, expected := range want {
+		if got := surface.RGBA().RGBAAt(x, 0); got != expected {
+			t.Errorf("complete row pixel %d = %+v; want %+v", x, got, expected)
+		}
+		if got := surface.RGBA().RGBAAt(x, 1); got != untouched {
+			t.Errorf("fragmented row pixel %d = %+v; want untouched %+v", x, got, untouched)
+		}
+	}
+	operations := state.ImageOperations()
+	if len(operations) != 1 {
+		t.Fatalf("image operations = %d; want one partial operation", len(operations))
+	}
+	if !operations[0].Interpolate {
+		t.Fatal("image operation lost the Interpolate flag")
+	}
+	if got, want := operations[0].Pixels.Bounds(), image.Rect(0, 0, 2, 2); got != want {
+		t.Errorf("image operation bounds = %v; want %v", got, want)
+	}
+	for x := 0; x < 2; x++ {
+		if got := operations[0].Pixels.RGBAAt(x, 1); got != (color.RGBA{}) {
+			t.Errorf("missing snapshot pixel (%d,1) = %+v; want transparent", x, got)
+		}
+	}
+}
+
 func TestDrawImageDataPartialDeviceNDecodeMapsAndClampsTintValues(t *testing.T) {
 	surface, err := raster.NewSurface(2, 1)
 	if err != nil {
