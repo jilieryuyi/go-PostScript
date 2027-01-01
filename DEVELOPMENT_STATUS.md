@@ -30189,3 +30189,17 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
   go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
   ```
 - **Status: VM image-source regressions previously verified; parser corpus byte-identity remains unverified on the Windows worktree.**
+
+
+## 2027-01-01 — Increment 5928: corpus checkout diagnostics regression coverage
+
+- The latest root `debug.log` again shows that the focused parser tests ran without the required post-pull `git checkout-index --force -- testdata/postscript/` step. The same four byte-pinned fixtures remain CRLF-expanded, so both parser corpus checks fail on exact byte-size and Git blob-ID comparisons.
+- No parser implementation, fixture, or manifest change is justified by this worktree-only failure.
+- Added `TestCorpusFixtureLineEndingHint` to cover LF-only input, CRLF input, and mixed line endings. This protects the actionable diagnostic that identifies Windows line-ending expansion and prints the forced-checkout command.
+- The new diagnostic unit test has not yet been run; no test pass is claimed for this increment.
+- **Next focused command, after pulling the commit:**
+  ```sh
+  git checkout-index --force -- testdata/postscript/
+  go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
+  ```
+- **Status: parser corpus byte identity remains pending; diagnostic regression coverage implemented, runtime validation pending.**
