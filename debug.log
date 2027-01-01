@@ -6,21 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   695f10501..2165deab6  main       -> origin/main
-Updating 695f10501..2165deab6
+   2d7ff474c..5e699eb80  main       -> origin/main
+Updating 2d7ff474c..5e699eb80
 Fast-forward
- DEVELOPMENT_INCREMENT_5889.md      | 15 +++++++++++++++
- render/brand_parsinta_jpeg_test.go | 18 ++++++++++++++++++
- 2 files changed, 33 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5889.md
+ DEVELOPMENT_INCREMENT_5890.md      | 15 +++++++++++++++
+ DEVELOPMENT_LOG.md                 |  6 ++++++
+ DEVELOPMENT_PLAN.md                | 11 +++++++++++
+ DEVELOPMENT_STATUS.md              |  7 +++++++
+ render/brand_parsinta_jpeg_test.go |  8 +++-----
+ render/render_test.go              | 37 +++++++++++++++++++++++++++++++++++++
+ 6 files changed, 79 insertions(+), 5 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5890.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSBrandParsintaSVGEmbedsDecodableImage (0.12s)
-    brand_parsinta_jpeg_test.go:576: rendered SVG embedded PNG dimensions = (750,750); same-name PNG reference dimensions = (360,360)
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.614s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.719s
 
-===== exit 1 =====
+===== exit 0 =====
