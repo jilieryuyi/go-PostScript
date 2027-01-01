@@ -900,4 +900,69 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 	if minimum == maximum {
 		t.Fatalf("real EPS fallback image is uniform (all samples %d); want decoded artwork variation", minimum)
 	}
+
+	// Compare the PDF's decoded grayscale plane with the same-name PNG
+	// reference. The source fixtures use different raster resolutions, so
+	// average the PDF samples into each reference pixel before comparison.
+	const referencePath = "../eps/icons/outline/brand-parsinta.png"
+	referenceFile, err := os.Open(referencePath)
+	if err != nil {
+		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
+	}
+	reference, decodeErr := png.Decode(referenceFile)
+	closeErr := referenceFile.Close()
+	if decodeErr != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, decodeErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
+	}
+	bounds := reference.Bounds()
+	referenceWidth, referenceHeight := bounds.Dx(), bounds.Dy()
+	if referenceWidth <= 0 || referenceHeight <= 0 || referenceWidth != referenceHeight || referenceWidth > 750 {
+		t.Fatalf("same-name PNG reference dimensions = %dx%d; want a non-empty square image no larger than 750x750", referenceWidth, referenceHeight)
+	}
+
+	var totalDifference int64
+	for y := 0; y < referenceHeight; y++ {
+		sourceY0 := y * 750 / referenceHeight
+		sourceY1 := (y+1)*750 / referenceHeight
+		if sourceY1 <= sourceY0 {
+			sourceY1 = sourceY0 + 1
+		}
+		for x := 0; x < referenceWidth; x++ {
+			sourceX0 := x * 750 / referenceWidth
+			sourceX1 := (x+1)*750 / referenceWidth
+			if sourceX1 <= sourceX0 {
+				sourceX1 = sourceX0 + 1
+			}
+			var sourceTotal, sourceCount int
+			for sourceY := sourceY0; sourceY < sourceY1; sourceY++ {
+				for sourceX := sourceX0; sourceX < sourceX1; sourceX++ {
+					sourceTotal += int(samples[sourceY*750+sourceX])
+					sourceCount++
+				}
+			}
+			pdfGray := sourceTotal / sourceCount
+
+			red, green, blue, alpha := reference.At(bounds.Min.X+x, bounds.Min.Y+y).RGBA()
+			// RGBA returns premultiplied channels; composite transparent
+			// reference pixels over white to match the EPS DeviceGray page.
+			referenceGray := (299*red + 587*green + 114*blue) / 1000
+			referenceGray += 0xffff - alpha
+			if referenceGray > 0xffff {
+				referenceGray = 0xffff
+			}
+			referenceGray8 := int((referenceGray + 128) / 257)
+			difference := pdfGray - referenceGray8
+			if difference < 0 {
+				difference = -difference
+			}
+			totalDifference += int64(difference)
+		}
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(referenceWidth*referenceHeight)
+	if meanAbsoluteError > 24 {
+		t.Fatalf("PDF grayscale image differs from same-name PNG reference: mean absolute error %.2f/255; want <= 24/255 after resolution normalization", meanAbsoluteError)
+	}
 }

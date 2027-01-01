@@ -30077,3 +30077,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - [x] Increment 5900 additionally asserts Width=750 and Height=750 independently.
 - [ ] Run the Increment 5900 dimension assertion locally.
 - **Status: INCREMENT 5899 VERIFIED / INCREMENT 5900 IMPLEMENTED, VALIDATION PENDING.**
+
+
+## 2027-01-01 — Increment 5900 validation
+
+- Root `debug.log` confirms the soft-mask regression and combined soft-mask/real-EPS PDF image regression both passed after syncing `f65e567` (3.257s and 3.125s, exit 0).
+- Increment 5900's independent 750×750 PDF image dimensions are verified.
+- Increment 5901 adds normalized grayscale comparison against the same-name PNG reference; focused local validation is pending.

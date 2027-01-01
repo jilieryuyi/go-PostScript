@@ -30650,3 +30650,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Increment 5900 adds independent width and height assertions for the 750×750 image.
 - [ ] Run the Increment 5900 focused regression.
 - **Status: INCREMENT 5899 VERIFIED / INCREMENT 5900 VALIDATION PENDING.**
+
+
+## Increment 5901 — compare real EPS PDF raster with same-name PNG reference
+
+- [x] Use the repository-owned `eps/icons/outline/brand-parsinta.png` reference paired with the real EPS source.
+- [x] Decode the PDF DeviceGray plane and PNG reference; composite transparent PNG pixels over white.
+- [x] Normalize the 750×750 PDF plane to the PNG reference resolution by per-pixel area averaging.
+- [x] Add a mean absolute grayscale error bound (24/255) to catch missing, inverted, or materially divergent artwork.
+- [ ] Run the focused real-EPS PDF reference comparison on the current revision.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**

@@ -24053,3 +24053,18 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Strengthened the real Parsinta EPS-to-PDF regression to inspect the invoked image XObject dictionary and independently require Width=750 and Height=750.
 - This rejects a malformed or transposed image with a coincidentally matching 562,500-sample total.
 - **Validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1 -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5900 validation update
+
+- Latest root `debug.log` shows the repository synced through `f65e567b28ad7da22038d5fe63bc57d88dc014dc`.
+- The focused soft-mask regression passed (`render 3.257s`, exit 0).
+- The combined soft-mask and real Parsinta EPS PDF image regression also passed (`render 3.125s`, exit 0), validating the independent 750×750 PDF image dimension assertions.
+- Increment 5900 is locally verified.
+
+## 2027-01-01 — Increment 5901: compare real EPS PDF image with PNG reference
+
+- Decode the same-name `eps/icons/outline/brand-parsinta.png` reference in the real EPS-to-PDF regression.
+- Normalize the 750×750 PDF grayscale image to the PNG reference resolution by averaging source pixels per reference pixel.
+- Composite transparent PNG pixels over white and require mean absolute grayscale error no greater than 24/255.
+- **Validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1 -timeout=120s`.
