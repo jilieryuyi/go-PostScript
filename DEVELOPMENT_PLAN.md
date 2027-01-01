@@ -9,7 +9,7 @@
 - Extend the real `brand-parsinta.eps` JPEG-versus-PNG reference regression to exercise `RenderJPEGReader` with the same explicit output dimensions and quality as the byte-slice API.
 - Assert matching format/page metadata and byte-identical JPEG output before decoding and comparing the raster with the PNG reference.
 - This covers Reader behavior when output geometry is overridden, rather than relying only on default-size Reader parity.
-- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1 -timeout=120s`.
+- **Verified:** root `debug.log` records the focused test passing (`render 2.724s`, exit 0).
 
 ## Increment 5892 — respect full-page PDF reference geometry
 
