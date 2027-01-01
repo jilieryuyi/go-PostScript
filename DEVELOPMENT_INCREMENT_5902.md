@@ -8,7 +8,7 @@
 
 ## Validation
 
-**Verified:** the repository-root `debug.log` records the focused command passing (`render 50.520s`, exit 0):
+**Verified:** the repository-root `debug.log` records the focused command passing (`render 21.951s`, exit 0; previous recorded run 50.520s):
 
 ```sh
 go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s
