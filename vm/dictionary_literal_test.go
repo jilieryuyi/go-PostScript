@@ -467,3 +467,61 @@ func TestInterpreterArrayLiteralCleartomarkTargetsExplicitInnerMark(t *testing.T
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+func TestInterpreterNestedArrayCleartomarkPreservesOuterBoundary(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 [ 2 mark 3 cleartomark 4 ] 5 counttomark ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute nested arrays with inner cleartomark and outer counttomark: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d; want array and preserved prefix", context.OperandStack.Len())
+	}
+	outerObject, err := context.OperandStack.Peek(0)
+	if err != nil || outerObject.Kind != object.ArrayKind {
+		t.Fatalf("outer array = %#v, %v", outerObject, err)
+	}
+	outer, ok := outerObject.Value.(*object.Array)
+	if !ok || outer == nil || outer.Len() != 4 {
+		t.Fatalf("outer array payload = %#v; want four elements", outerObject.Value)
+	}
+	for index, want := range []int64{1, 5, 3} {
+		arrayIndex := []int{0, 2, 3}[index]
+		got, err := outer.Get(arrayIndex)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("outer array element %d = %#v, %v; want integer %d", arrayIndex, got, err, want)
+		}
+	}
+	innerObject, err := outer.Get(1)
+	if err != nil || innerObject.Kind != object.ArrayKind {
+		t.Fatalf("inner array = %#v, %v", innerObject, err)
+	}
+	inner, ok := innerObject.Value.(*object.Array)
+	if !ok || inner == nil || inner.Len() != 2 {
+		t.Fatalf("inner array payload = %#v; want two elements", innerObject.Value)
+	}
+	for index, want := range []int64{2, 4} {
+		got, err := inner.Get(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("inner array element %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	prefix, err := context.OperandStack.Peek(1)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
