@@ -17,13 +17,6 @@
 - The same log records two parser test failures because four byte-pinned fixtures were checked out with CRLF line endings (12/2485/13/22 extra CRLFs); restore those paths from the Git index before rerunning parser checks.
 - The SVG validator now has passing focused and full-corpus namespace/artwork validation evidence.
 
-## 2027-01-01 — Increment 5933: keep real SVG reference parity namespace-aware
-
-- Updated the real `brand-parsinta.eps` generated-versus-reference SVG summarizer to count drawing elements only in the SVG namespace, matching the repository corpus validator.
-- Foreign-namespace metadata or elements reusing SVG local names cannot inflate the artwork count.
-- **Implementation committed; local focused validation pending.**
-- **Next command:** `go test ./render -run '^(TestRenderBrandParsintaEPSSVGMatchesReference|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
-
 ## 2027-01-01 — Increment 5930: correct SVG reference coordinate-origin comparison
 
 - Latest `debug.log` exposed a false failure: generated SVG `viewBox min-y=0` versus pstoedit reference `min-y=612`. The generated document uses a page-local origin; the reference retains PostScript-space coordinates.
