@@ -1266,9 +1266,23 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 		// and are stored as converted RGB pixels in the image snapshot.
 		colorSpace = ImageColorSpaceRGB
 	}
+	// Keep document backends from interpolating transparent allocation
+	// padding into the last complete row of a procedure-backed partial image.
+	// The original image-to-device matrix remains unchanged, so the cropped
+	// source covers only the image rows that were actually supplied.
+	operationPixels := pixels
+	if allowPartial && rowsToDecode > 0 && rowsToDecode < height {
+		operationPixels = image.NewRGBA(image.Rect(0, 0, width, rowsToDecode))
+		for row := 0; row < rowsToDecode; row++ {
+			sourceStart := row * pixels.Stride
+			destinationStart := row * operationPixels.Stride
+			copy(operationPixels.Pix[destinationStart:destinationStart+width*4],
+				pixels.Pix[sourceStart:sourceStart+width*4])
+		}
+	}
 	operation := ImageOperation{
 		Sequence: s.nextOperationSequence,
-		Pixels: pixels,
+		Pixels: operationPixels,
 		ColorSpace: colorSpace,
 		Interpolate: interpolate,
 		Matrix: imageToDevice,
