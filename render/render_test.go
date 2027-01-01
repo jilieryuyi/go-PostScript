@@ -41352,7 +41352,7 @@ func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) 
 		"gsave 2 0 translate " +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
-		"dup /ColorSpace /DeviceRGB put dup /DataSource { <0000ffff00000000ffff0000> } put image "
+		"dup /ColorSpace /DeviceRGB put dup /DataSource { <0000ffff00000000ffff0000> } put image " +
 		"grestore\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
