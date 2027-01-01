@@ -1,3 +1,12 @@
+## Increment 5932 — restrict SVG artwork detection to the SVG namespace
+
+- [x] Count SVG drawing primitives and visible text only when their element namespace is the SVG namespace.
+- [x] Ignore foreign-namespace elements that reuse SVG drawing element local names.
+- [x] Add negative and positive namespace regression tests.
+- [ ] Run focused validator and full corpus coverage tests locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** GitHub source editing did not execute Go commands.
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+
 ## Increment 5931 — require actual drawing data in SVG corpus references
 
 - Tightened the corpus SVG validator so empty `path`, `image`, `rect`, `circle`, and `polygon` placeholders no longer count as artwork; valid shape geometry, hrefs, path data, and non-whitespace text do.
