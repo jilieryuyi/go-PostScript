@@ -30203,3 +30203,17 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
   go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
   ```
 - **Status: parser corpus byte identity remains pending; diagnostic regression coverage implemented, runtime validation pending.**
+
+
+## 2027-01-01 — Increment 5929: align planar procedure EOF regression expectations
+
+- The latest root `debug.log` again shows the parser corpus checks running without the required forced checkout. The four pinned fixtures remain CRLF-expanded; parser byte-identity validation is still failing for this worktree reason.
+- Reviewed the current VM continuation implementation and its planar procedure EOF handling. `resumeImageSource` explicitly returns `ErrRangeCheck` when a planar component procedure ends before its complete plane is supplied, preventing partially buffered plane bytes from being interpreted as independently aligned component rows.
+- The existing mixed-source regression test still expected partial common-row painting and invoked an all-procedure helper with the same obsolete expectation. Those assertions contradicted the current strict production behavior and would fail when the VM test is run.
+- Replaced that stale expectation with coverage for all seven non-empty procedure-source masks (each individual plane, every pair, and all three planes). Each case asserts `ErrRangeCheck`, clean operand/execution stacks, no image operation, and no surface painting.
+- The VM test change has not been run locally. No VM pass is claimed.
+- **Next focused command:**
+  ```sh
+  go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1
+  ```
+- **Parser follow-up after pulling:** run `git checkout-index --force -- testdata/postscript/` before the focused parser corpus command; the new `TestCorpusFixtureLineEndingHint` was omitted from the latest user-provided test command and remains unverified.
