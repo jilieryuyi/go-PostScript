@@ -5,15 +5,7 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   c04722be2..e0990b12a  main       -> origin/main
-Updating c04722be2..e0990b12a
-Fast-forward
- DEVELOPMENT_INCREMENT_5925.md | 25 +++++++++++++++++++++++++
- DEVELOPMENT_STATUS.md         | 14 ++++++++++++++
- parser/parser_test.go         | 17 ++++++++++++++---
- 3 files changed, 53 insertions(+), 3 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5925.md
+Already up to date.
 
 ===== exit 0 =====
 
@@ -30,7 +22,7 @@ Fast-forward
     parser_test.go:50638: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50644: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	3.618s
+FAIL	github.com/jilieryuyi/go-PostScript/parser	0.465s
 FAIL
 
 ===== exit 1 =====
