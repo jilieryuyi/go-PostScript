@@ -11,7 +11,7 @@
 - **Implementation committed; local focused validation pending.**
 - **Next command:** `go test ./render -run '^(TestRenderBrandParsintaEPSSVGMatchesReference|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
 
-: require actual drawing data in SVG corpus references
+## 2027-01-01 — Increment 5931: require actual drawing data in SVG corpus references
 
 - The latest root `debug.log` confirms `TestRenderBrandParsintaEPSSVGMatchesReference` passed (`render 3.720s`, exit 0). Parser byte-manifest tests still fail because the local run used `git checkout .`, not the required `git checkout-index --force -- testdata/postscript/`; the four pinned files remain CRLF-expanded by 12/2485/13/22 line endings.
 - Strengthened the repository-wide SVG reference validator to require actual path data, hrefs, shape geometry, or non-whitespace text instead of merely accepting an element name.
