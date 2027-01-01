@@ -13,14 +13,6 @@ Make source-level `[ ... ]` construction expose the same operand-stack mark boun
 
 ## Validation
 
-The latest root `debug.log` was read. It confirms the focused DeviceN regression and all 55 deterministic EPS/PDF corpus samples pass, including Dragon6. It contains no VM bracket-array test invocation, so VM validation remains pending. This follow-up additionally covers counttomark observing the real array mark and cleartomark invalidating the closing boundary; the latter must return ErrUnmatchedMark without consuming the caller's pre-existing operand.
+The root `debug.log` now records the focused VM suite passing after commit `8b8b8577e8661025e86aa5acba76ef17b65b07c1`. It includes the array literal evaluation, nesting/empty-array, stack-prefix/procedure-value, and mark-boundary tests. The same log also records the focused DeviceN test and all 55 EPS/PDF corpus samples passing, including Dragon6.
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-
-Focused command:
-
-```bash
-go test ./vm -run '^(TestInterpreterEvaluatesArrayLiteralElements|TestInterpreterBuildsNestedAndEmptyArrayLiterals|TestInterpreterArrayLiteralPreservesStackPrefixAndProcedureValues|TestInterpreterArrayLiteralUsesOperandMarkBoundary|TestInterpreterArrayLiteralCountToMarkSeesBoundary|TestInterpreterArrayLiteralClearToMarkInvalidatesBoundary) -count=1 -timeout=120s
-```
- -count=1 -timeout=120s
-```
+**Status: VERIFIED.**

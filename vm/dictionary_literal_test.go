@@ -238,3 +238,61 @@ func TestInterpreterArrayLiteralClearToMarkInvalidatesBoundary(t *testing.T) {
 	prefix, err := context.OperandStack.Peek(0)
 	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) { t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err) }
 }
+
+ 
+func TestInterpreterNestedArrayLiteralMarkBoundariesAreIsolated(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 [ 2 counttomark ] counttomark ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute nested array literals with counttomark: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d; want array and preserved prefix", context.OperandStack.Len())
+	}
+	outerObject, err := context.OperandStack.Peek(0)
+	if err != nil || outerObject.Kind != object.ArrayKind {
+		t.Fatalf("outer array = %#v, %v", outerObject, err)
+	}
+	outer, ok := outerObject.Value.(*object.Array)
+	if !ok || outer == nil || outer.Len() != 3 {
+		t.Fatalf("outer array payload = %#v; want three elements", outerObject.Value)
+	}
+	for index, want := range []int64{1, 2} {
+		got, err := outer.Get(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("outer array element %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	nestedObject, err := outer.Get(1)
+	if err != nil || nestedObject.Kind != object.ArrayKind {
+		t.Fatalf("nested array = %#v, %v", nestedObject, err)
+	}
+	nested, ok := nestedObject.Value.(*object.Array)
+	if !ok || nested == nil || nested.Len() != 2 {
+		t.Fatalf("nested array payload = %#v; want two elements", nestedObject.Value)
+	}
+	for index, want := range []int64{2, 1} {
+		got, err := nested.Get(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("nested array element %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	prefix, err := context.OperandStack.Peek(1)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}

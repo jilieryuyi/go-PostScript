@@ -6,18 +6,18 @@ Verify that source-level array construction exposes a genuine operand-stack mark
 
 ## Changes
 
-- Add a counttomark regression proving it counts values above the bracket-array boundary and that the resulting integer becomes an array element.
-- Add a cleartomark regression proving that removing the active array boundary causes closing ] to fail with ErrUnmatchedMark.
+- Add a `counttomark` regression proving it counts values above the bracket-array boundary and that the resulting integer becomes an array element.
+- Add a `cleartomark` regression proving that removing the active array boundary causes closing `]` to fail with `ErrUnmatchedMark`.
 - Verify both successful and failing paths preserve the caller's pre-existing operand.
 
 ## Validation
 
-The latest root debug.log confirms the focused DeviceN backend test and all 55 deterministic EPS/PDF corpus samples pass, including Dragon6. It does not contain the VM array-literal test invocation; the focused VM suite remains pending local validation.
+The root `debug.log` records the six-test focused VM suite passing:
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-
-Focused command:
-
-```bash
-go test ./vm -run '^(TestInterpreterEvaluatesArrayLiteralElements|TestInterpreterBuildsNestedAndEmptyArrayLiterals|TestInterpreterArrayLiteralPreservesStackPrefixAndProcedureValues|TestInterpreterArrayLiteralUsesOperandMarkBoundary|TestInterpreterArrayLiteralCountToMarkSeesBoundary|TestInterpreterArrayLiteralClearToMarkInvalidatesBoundary)$' -count=1 -timeout=120s
+```text
+ok github.com/jilieryuyi/go-PostScript/vm 2.508s
 ```
+
+This includes both newly added mark-operator regressions. The focused DeviceN and 55-sample EPS/PDF corpus results also remain passing.
+
+**Status: VERIFIED.**
