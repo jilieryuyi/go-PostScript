@@ -6,21 +6,26 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c3c8a1ddb..3ab73957a  main       -> origin/main
-Updating c3c8a1ddb..3ab73957a
+   38f2a49f9..f6c2d32c8  main       -> origin/main
+Updating 38f2a49f9..f6c2d32c8
 Fast-forward
- DEVELOPMENT_INCREMENT_5902.md    |  2 +-
- DEVELOPMENT_INCREMENT_5913.md    | 17 ++++++++
- DEVELOPMENT_LOG.md               |  2 +-
- DEVELOPMENT_PLAN.md              |  9 +++-
- DEVELOPMENT_STATUS.md            |  7 +++
- render/eps_pdf_reference_test.go | 94 ++++++++++++++++++++++++++++++++++++++--
- 6 files changed, 125 insertions(+), 6 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5913.md
+ DEVELOPMENT_INCREMENT_5913.md    |  4 +-
+ DEVELOPMENT_INCREMENT_5914.md    | 16 ++++++++
+ DEVELOPMENT_LOG.md               | 10 +++++
+ DEVELOPMENT_PLAN.md              |  9 ++++-
+ DEVELOPMENT_STATUS.md            | 12 ++++--
+ render/eps_pdf_reference_test.go | 87 ++++++++++++++++++++++++++++++++++++++++
+ 6 files changed, 131 insertions(+), 7 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5914.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.110s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.727s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	1.118s
 
 ===== exit 0 =====
