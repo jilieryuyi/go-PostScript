@@ -6,20 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   853a91723..6b7c34cae  main       -> origin/main
-Updating 853a91723..6b7c34cae
+   a8e46d5ad..4bd7e7f5e  main       -> origin/main
+Updating a8e46d5ad..4bd7e7f5e
 Fast-forward
- DEVELOPMENT_INCREMENT_5896.md             | 15 +++++++++++++++
- DEVELOPMENT_LOG.md                        |  8 ++++++++
- DEVELOPMENT_PLAN.md                       |  6 ++++++
- DEVELOPMENT_STATUS.md                     |  6 ++++++
- render/pdf_selection_test_helpers_test.go | 13 +++++++++----
- 5 files changed, 44 insertions(+), 4 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5896.md
+ DEVELOPMENT_INCREMENT_5897.md             | 15 +++++++++++++++
+ DEVELOPMENT_LOG.md                        | 13 +++++++++++++
+ DEVELOPMENT_PLAN.md                       | 11 ++++++++---
+ DEVELOPMENT_STATUS.md                     |  9 +++++++--
+ render/pdf_selection_test_helpers_test.go |  7 +++++++
+ 5 files changed, 50 insertions(+), 5 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5897.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.483s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.945s
 
 ===== exit 0 =====
