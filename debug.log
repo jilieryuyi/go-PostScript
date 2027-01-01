@@ -6,8 +6,8 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   a75d5a7d3..4f1404f16  main       -> origin/main
-Updating a75d5a7d3..4f1404f16
+   19067438c..350381425  main       -> origin/main
+Updating 19067438c..350381425
 Fast-forward
  DEVELOPMENT_PLAN.md | 2 +-
  1 file changed, 1 insertion(+), 1 deletion(-)
@@ -15,11 +15,11 @@ Fast-forward
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageKeepsMultiPixelRowAndIgnoresNextRowFragment$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.446s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.151s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImageWithoutCompleteRowsKeepsDestination$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	0.219s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.178s
 
 ===== exit 0 =====
