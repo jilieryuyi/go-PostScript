@@ -14,7 +14,7 @@ Extend the graphics-layer partial DeviceN row regression into a real EPS convers
 
 ## Validation
 
-**FIXTURE CORRECTED / LOCAL REVALIDATION PENDING.** The first focused run found that the explicit 10× ImageMatrix placed raster content outside the PNG/JPEG sample coordinates. The fixture now uses `[1 0 0 -1 0 2]` with `10 10 scale`, retaining a 20×20 EPS page. SVG embedded-PNG and PDF image/soft-mask assertions did not fail in the first run; the complete test must be rerun before verification.
+**FIXTURE CORRECTED / LOCAL REVALIDATION PENDING.** The fixture uses a 20×20 EPS page with a 2×2 source image and ImageMatrix `[0.1 0 0 -0.1 0 2]`; it does not apply an additional CTM scale. PNG/JPEG samples are taken inside the enlarged red/green source-pixel regions at `(5,5)` and `(15,5)`, while `(5,15)` checks the incomplete second row. The first supplied log did not reach test execution: package compilation failed at an unrelated low-bit DeviceN test with `undefined: scale`. Commit `c38e536` corrects that stale dimension assertion to the fixture's native 3×2 size. The Increment 5953 regression remains unverified until rerun.
 
 Run:
 
