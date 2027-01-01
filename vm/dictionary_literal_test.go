@@ -1514,3 +1514,49 @@ func TestDictionaryCopyReadOnlyDestinationPreservesStackAndEntries(t *testing.T)
 		t.Fatalf("read-only destination entry after failed copy = %#v, found %v, err %v; want integer 10", got, found, err)
 	}
 }
+
+
+func TestDictionaryCopySelfCopyPreservesDictionaryAndReturnsDestination(t *testing.T) {
+	dictionary, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+	value := object.Object{Kind: object.IntegerKind, Value: int64(70)}
+	if err := dictionary.Put(key, value); err != nil {
+		t.Fatalf("populate dictionary: %v", err)
+	}
+
+	context, err := NewExecutionContext(2, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	dictionaryObject := object.Object{Kind: object.DictionaryKind, Value: dictionary}
+	if err := context.OperandStack.Push(dictionaryObject); err != nil {
+		t.Fatalf("push source dictionary: %v", err)
+	}
+	if err := context.OperandStack.Push(dictionaryObject); err != nil {
+		t.Fatalf("push destination dictionary: %v", err)
+	}
+
+	if err := operatorCopy(context); err != nil {
+		t.Fatalf("copy dictionary onto itself: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack length after self-copy = %d; want 1", context.OperandStack.Len())
+	}
+	gotObject, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatalf("read destination after self-copy: %v", err)
+	}
+	if gotObject.Kind != object.DictionaryKind || gotObject.Value != dictionary {
+		t.Fatalf("operand after self-copy = %#v; want original dictionary object", gotObject)
+	}
+	if dictionary.Len() != 1 {
+		t.Fatalf("dictionary length after self-copy = %d; want 1", dictionary.Len())
+	}
+	gotValue, found, err := dictionary.Get(key)
+	if err != nil || !found || gotValue.Kind != object.IntegerKind || gotValue.Value != int64(70) {
+		t.Fatalf("dictionary entry after self-copy = %#v, found %v, err %v; want integer 70", gotValue, found, err)
+	}
+}
