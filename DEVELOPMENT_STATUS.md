@@ -30313,3 +30313,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms `TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF` passes after syncing `b42393690dd5c44458c9cc1718519ce328d9cb94` (`vm 0.723s`, exit 0).
 - Increment 5929 is complete: all seven mixed procedure-source masks reject incomplete planar component data with `ErrRangeCheck`, clean stacks, no image operation, and no painted pixels.
 - The next focused task is the parser corpus byte-identity validation. After pulling, run `git checkout-index --force -- testdata/postscript/` before `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`.
+
+
+## 2027-01-02 — Increment 5939: restore safe planar RGB partial-row rendering
+
+- The latest root `debug.log` showed widespread VM failures because planar procedure EOF returned `ErrRangeCheck` before the existing common-complete-row truncation code could run. The log also showed parser byte-identity failures consistent with CRLF-expanded Windows worktree fixtures, plus unrelated DeviceN and long-running outline-icon reference failures.
+- Updated `resumeImageSource` to mark planar EOF, retain the partial component bytes, and continue collecting the other planes. The existing interleave path then truncates every plane to the minimum number of complete byte-aligned rows and uses the partial image drawing API.
+- Removed the strict mixed-source EOF regression that contradicted this established partial-row contract. Existing focused tests already cover partial rows, unequal per-plane row counts, and EOF in each component.
+- **Local validation pending:** focused VM planar EOF tests. Parser fixture checks remain separate and require `git checkout-index --force -- testdata/postscript/` after pulling.
