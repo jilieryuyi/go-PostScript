@@ -9,7 +9,26 @@
 
 ## Validation
 
-- **Implementation committed; focused local validation pending.**
+- **Verified by the user locally.** Both focused tests passed; the repository-wide PNG reference coverage test completed in 133.276s.
+- Commands executed:
+
+```sh
+go test ./render -run '^TestRenderEPSRepositoryCorpusPDFPageGeometry
+
+```sh
+go test ./render -run '^(TestIndexEPSPNGReferences|TestEPSRepositoryCorpusPNGReferenceCoverage)$' -count=1 -timeout=180s
+```
+ -count=1 -timeout=180s
+go test ./render -run '^(TestIndexEPSPNGReferences|TestEPSRepositoryCorpusPNGReferenceCoverage)
+
+```sh
+go test ./render -run '^(TestIndexEPSPNGReferences|TestEPSRepositoryCorpusPNGReferenceCoverage)$' -count=1 -timeout=180s
+```
+ -count=1 -timeout=180s
+```
+
+- Results: `ok github.com/jilieryuyi/go-PostScript/render 12.732s` for the PDF corpus geometry check and `ok github.com/jilieryuyi/go-PostScript/render 133.276s` for PNG indexing and full corpus reference coverage.
+
 - Focused command:
 
 ```sh
