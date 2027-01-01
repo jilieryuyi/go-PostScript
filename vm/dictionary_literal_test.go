@@ -980,3 +980,29 @@ func TestInterpreterArrayLiteralCopyRejectsInvalidCounts(t *testing.T) {
 	}
 }
 
+func TestInterpreterArrayLiteralCopyReportsStackOverflow(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 2 3 4 5 5 copy ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("execute integer-count copy at operand limit = %v; want ErrStackOverflow", err)
+	}
+	if got, ok := PostScriptErrorName(err); !ok || got != "stackoverflow" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want stackoverflow, true", err, got, ok)
+	}
+}
+
