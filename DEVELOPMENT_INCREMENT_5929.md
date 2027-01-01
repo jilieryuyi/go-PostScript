@@ -39,3 +39,7 @@ The parser corpus byte-identity issue remains pending. After pulling the latest 
 git checkout-index --force -- testdata/postscript/
 go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
 ```
+
+## Follow-up cleanup
+
+Removed the unreferenced `vm/colorimage_planar_12bit_all_procedure_eof_test.go` helper. It contained only the obsolete partial-row-success helper and was called solely by the replaced mixed-source test. The replacement test's all-three-procedure mask preserves coverage without retaining contradictory dead test code.
