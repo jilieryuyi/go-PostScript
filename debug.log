@@ -5,11 +5,22 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   803c7cdd9..3654fb2dc  main       -> origin/main
+Updating 803c7cdd9..3654fb2dc
+Fast-forward
+ DEVELOPMENT_PLAN.md              |  3 ++-
+ render/eps_pdf_reference_test.go | 23 ++++++++++++++++++++---
+ 2 files changed, 22 insertions(+), 4 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderAccessibleFilledEPSPNGMatchesReference$' -count=1 -timeout=180s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.285s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.585s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestRenderAccessibleFilledEPSPNGMatchesReference|TestRenderFilledEPSPNGMatchesReferences)$' -count=1 -timeout=180s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	0.226s
 
 ===== exit 0 =====
