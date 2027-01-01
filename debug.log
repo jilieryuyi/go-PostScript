@@ -6,15 +6,28 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c8827b03a..c6401157b  main       -> origin/main
-Updating c8827b03a..c6401157b
+   e545913c2..851110691  main       -> origin/main
+Updating e545913c2..851110691
 Fast-forward
- DEVELOPMENT_INCREMENT_5940.md          | 17 +++++++++++++++
- DEVELOPMENT_PLAN.md                    |  8 +++++++
- DEVELOPMENT_STATUS.md                  |  8 +++++++
- graphics/state.go                      |  8 ++++++-
- render/image_type1_interpolate_test.go | 38 ++++++++++++++++++++++++++++++++++
- 5 files changed, 78 insertions(+), 1 deletion(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5940.md
+ DEVELOPMENT_INCREMENT_5941.md          | 17 +++++++++++++++++
+ DEVELOPMENT_PLAN.md                    |  2 ++
+ DEVELOPMENT_STATUS.md                  |  2 ++
+ graphics/state.go                      | 16 +++++++++++++++-
+ render/image_type1_interpolate_test.go | 18 ++++++++++++++++++
+ 5 files changed, 54 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5941.md
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.079s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque$' -count=1 -timeout=60s =====
+# github.com/jilieryuyi/go-PostScript/render
+render\render_test.go:41355:94: missing ',' before newline in argument list
+FAIL	github.com/jilieryuyi/go-PostScript/render [setup failed]
+FAIL
 
 ===== exit 1 =====
