@@ -9,6 +9,13 @@
 
 ## Validation
 
-Local validation is pending. Run:
+Verified by the user-provided root `debug.log`:
 
-`go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s`
+```text
+go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)
+ -count=1 -timeout=120s
+ok   github.com/jilieryuyi/go-PostScript/render  4.175s
+exit 0
+```
+
+Both the helper regression and real-EPS PDF/PNG reference comparison passed.
