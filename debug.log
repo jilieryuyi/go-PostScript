@@ -6,23 +6,16 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   bc7a2f771..37eb876a9  main       -> origin/main
-Updating bc7a2f771..37eb876a9
+   5830d9b21..3bd6c539e  main       -> origin/main
+Updating 5830d9b21..3bd6c539e
 Fast-forward
- DEVELOPMENT_INCREMENT_5910.md | 5 ++---
- DEVELOPMENT_INCREMENT_5912.md | 9 +++++++--
- DEVELOPMENT_LOG.md            | 4 ++--
- DEVELOPMENT_PLAN.md           | 4 ++--
- 4 files changed, 13 insertions(+), 9 deletions(-)
+ DEVELOPMENT_LOG.md  | 2 +-
+ DEVELOPMENT_PLAN.md | 2 +-
+ 2 files changed, 2 insertions(+), 2 deletions(-)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestAreaAverageGrayForReference$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.745s
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestAreaAverageGrayForReferenceProperties$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.432s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	50.520s
 
 ===== exit 0 =====
