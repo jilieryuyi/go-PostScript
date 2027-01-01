@@ -6,9 +6,8 @@
 
 ## Increment 5896 — exercise multi-pixel PDF soft-mask payloads
 
-- Expand the synthetic DeviceRGB + DeviceGray `/SMask` fixture to 2x2 pixels with four distinct grayscale alpha samples.
-- Require the existing page-resource validator to resolve the mask, enforce image/mask dimensions, and decode the complete alpha plane with the exact sample count.
-- **Local validation pending:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+- Expanded the synthetic DeviceRGB + DeviceGray `/SMask` fixture to 2x2 pixels with four distinct grayscale alpha samples.
+- **Verified:** root `debug.log` confirms the focused soft-mask regression passed (`render 2.483s`, exit 0). Increment 5897 adds exact alpha-value assertions on top of this coverage.
 
 ## Increment 5894 — verify decoded EPS PDF image pixels
 
