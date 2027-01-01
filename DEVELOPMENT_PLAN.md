@@ -30862,14 +30862,13 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Cover all seven non-empty procedure-source masks across three planar DeviceRGB components.
 - [x] Assert `ErrRangeCheck`, clean operand/execution stacks, no image operation, and no surface painting for incomplete component planes.
 - [x] Remove the unreferenced helper test file that encoded the contradictory partial-row behavior.
-- [ ] Run the focused VM regression on the current `main` revision.
-- **Status: TEST EXPECTATIONS ALIGNED WITH IMPLEMENTATION / LOCAL VALIDATION PENDING.**
+- [x] Run the focused VM regression; root `debug.log` confirms pass on the synchronized revision (`vm 0.723s`, exit 0).
+- **Status: IMPLEMENTATION, SEVEN-MASK REGRESSION, AND FOCUSED LOCAL VALIDATION COMPLETE.**
 
 ### Immediate validation queue
 
-1. `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`
-2. `git checkout-index --force -- testdata/postscript/`
-3. `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`
+1. `git checkout-index --force -- testdata/postscript/`
+2. `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)
 
 Do not interpret the parser byte-identity failures as a parser implementation regression unless they persist after the forced checkout. The VM and parser validations are independent. Keep the PS/EPS conversion and real-corpus fidelity work as the product priority; these focused validations do not reinstate language coverage as a release gate.
 
@@ -30887,3 +30886,28 @@ Do not interpret the parser byte-identity failures as a parser implementation re
 - [x] Add regressions for NaN, Infinity, exponent overflow, and valid signed/scientific-notation point coordinates.
 - [x] User-provided root `debug.log` confirms `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` pass after syncing `e5e7cc5e9` (`render 71.549s`, exit 0), including all new point-list cases.
 - **Status: IMPLEMENTATION, REGRESSION TEST, AND FOCUSED LOCAL VALIDATION COMPLETE.**
+ -count=1`
+
+Do not interpret the parser byte-identity failures as a parser implementation regression unless they persist after the forced checkout. The VM and parser validations are independent. Keep the PS/EPS conversion and real-corpus fidelity work as the product priority; these focused validations do not reinstate language coverage as a release gate.
+
+
+## Increment 5937 validation result — 2027-01-01
+
+- [x] The latest root `debug.log` confirms `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` both pass after syncing `2917d26f4` (`render 68.703s`, exit 0).
+- [x] The non-finite SVG path operand regression is verified; Increment 5937 is complete.
+- **Next focused validation:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`.
+
+
+## Increment 5938 — reject non-finite SVG point-list coordinates
+
+- [x] Apply finite-number validation to SVG `polyline` and `polygon` point lists, reusing the established path-coordinate guard.
+- [x] Add regressions for NaN, Infinity, exponent overflow, and valid signed/scientific-notation point coordinates.
+- [x] User-provided root `debug.log` confirms `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` pass after syncing `e5e7cc5e9` (`render 71.549s`, exit 0), including all new point-list cases.
+- **Status: IMPLEMENTATION, REGRESSION TEST, AND FOCUSED LOCAL VALIDATION COMPLETE.**
+
+
+## Increment 5929 validation result — 2027-01-01
+
+- [x] The latest root `debug.log` confirms `TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF` passes after syncing `b42393690dd5c44458c9cc1718519ce328d9cb94` (`vm 0.723s`, exit 0).
+- [x] Increment 5929 is complete; all seven procedure-source masks reject incomplete planar component data without stack leakage, image recording, or painting.
+- **Next focused validation:** run `git checkout-index --force -- testdata/postscript/`, then `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`.
