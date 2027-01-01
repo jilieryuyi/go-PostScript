@@ -2272,3 +2272,40 @@ func TestDictionaryCopyEmptySourcePreservesDestinationAndSupportsZeroCapacity(t 
 		}
 	})
 }
+
+
+func TestDictionaryCopyOperandUnderflowPreservesStack(t *testing.T) {
+	t.Run("empty operand stack", func(t *testing.T) {
+		context, err := NewExecutionContext(2, 8, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorCopy(context); err == nil {
+			t.Fatal("copy succeeded with an empty operand stack")
+		}
+		if context.OperandStack.Len() != 0 {
+			t.Fatalf("operand stack length after underflow = %d; want 0", context.OperandStack.Len())
+		}
+	})
+
+	t.Run("single non-integer operand", func(t *testing.T) {
+		context, err := NewExecutionContext(2, 8, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		operand := object.Object{Kind: object.BooleanKind, Value: true}
+		if err := context.OperandStack.Push(operand); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorCopy(context); err == nil {
+			t.Fatal("copy succeeded with only one non-integer operand")
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack length after underflow = %d; want 1", context.OperandStack.Len())
+		}
+		got, err := context.OperandStack.Peek(0)
+		if err != nil || got.Kind != operand.Kind || got.Value != operand.Value {
+			t.Fatalf("operand after underflow = %#v, err=%v; want original operand %#v", got, err, operand)
+		}
+	})
+}
