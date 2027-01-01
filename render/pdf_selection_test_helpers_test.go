@@ -1635,8 +1635,13 @@ func TestPDFPageImageObjectValidatesSoftMaskStream(t *testing.T) {
 		return compressed.Bytes()
 	}
 
-	rgb := compressSamples([]byte{0x12, 0x34, 0x56})
-	mask := compressSamples([]byte{0x80})
+	// Use a multi-pixel image and alpha plane so the helper must validate
+	// every grayscale mask sample, not merely accept a one-byte stream.
+	rgb := compressSamples([]byte{
+		0x12, 0x34, 0x56, 0x23, 0x45, 0x67,
+		0x34, 0x56, 0x78, 0x45, 0x67, 0x89,
+	})
+	mask := compressSamples([]byte{0x00, 0x40, 0x80, 0xff})
 	var pdf bytes.Buffer
 	if _, err := fmt.Fprint(&pdf, "1 0 obj\n<< /Type /Page /Resources << /XObject << /Im0 3 0 R >> >> >>\nendobj\n"); err != nil {
 		t.Fatalf("write test page object: %v", err)
@@ -1651,7 +1656,7 @@ func TestPDFPageImageObjectValidatesSoftMaskStream(t *testing.T) {
 	if _, err := fmt.Fprint(&pdf, "\nendstream\nendobj\n"); err != nil {
 		t.Fatalf("finish test page content: %v", err)
 	}
-	if _, err := fmt.Fprintf(&pdf, "3 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /Length %d /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /FlateDecode /SMask 4 0 R >>\nstream\n", len(rgb)); err != nil {
+	if _, err := fmt.Fprintf(&pdf, "3 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /Length %d /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /FlateDecode /SMask 4 0 R >>\nstream\n", len(rgb)); err != nil {
 		t.Fatalf("write test RGB image header: %v", err)
 	}
 	if _, err := pdf.Write(rgb); err != nil {
@@ -1660,7 +1665,7 @@ func TestPDFPageImageObjectValidatesSoftMaskStream(t *testing.T) {
 	if _, err := fmt.Fprint(&pdf, "\nendstream\nendobj\n"); err != nil {
 		t.Fatalf("finish test RGB image: %v", err)
 	}
-	if _, err := fmt.Fprintf(&pdf, "4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /Length %d /BitsPerComponent 8 /ColorSpace /DeviceGray /Filter /FlateDecode >>\nstream\n", len(mask)); err != nil {
+	if _, err := fmt.Fprintf(&pdf, "4 0 obj\n<< /Type /XObject /Subtype /Image /Width 2 /Height 2 /Length %d /BitsPerComponent 8 /ColorSpace /DeviceGray /Filter /FlateDecode >>\nstream\n", len(mask)); err != nil {
 		t.Fatalf("write test soft-mask header: %v", err)
 	}
 	if _, err := pdf.Write(mask); err != nil {
