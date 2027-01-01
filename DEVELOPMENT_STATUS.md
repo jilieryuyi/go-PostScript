@@ -1,3 +1,11 @@
+# Increment 5940 — preserve complete rows during partial-image interpolation
+
+- Prevent `/Interpolate true` from blending the last complete row of a procedure-backed partial ImageType 1 image with transparent storage for missing rows.
+- Clamp the interpolation coordinate to the center of the last supplied row while retaining transparent output for unavailable rows.
+- Add `TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque`, covering an RGB procedure source that returns one complete row and then EOF while the image is scaled vertically.
+- **Implementation committed; local validation pending.** The GitHub editing environment cannot execute Go tests.
+- **Focused command:** `go test ./render -run '^TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque$' -count=1`.
+
 ## Follow-up — packed DeviceN fixture transform
 
 - [x] Align the 9×16 and 3×16 fixture image transform with the unit-scale convention used by adjacent 2×2 fixtures.
