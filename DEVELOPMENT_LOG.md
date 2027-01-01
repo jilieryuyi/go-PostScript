@@ -1,3 +1,10 @@
+## 2027-01-01 — Increment 5918: correct SVG reference coordinate-origin comparison
+
+- Latest `debug.log` exposed a false failure: generated SVG `viewBox min-y=0` versus pstoedit reference `min-y=612`. The generated document uses a page-local origin; the reference retains PostScript-space coordinates.
+- Removed origin-equality assertions while retaining finite-value validation for all four viewBox components, plus strict viewport-size and drawable-content checks.
+- **Implementation committed; local focused validation pending.** No Go test is claimed from this environment.
+- **Next command:** `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1`.
+
 ## 2027-01-01 — Increment 5916: strengthen SVG viewport and drawable-content parity
 
 - Updated the real EPS SVG reference regression to compare all four viewBox values, including min-x and min-y origins, in addition to physical width/height and viewBox dimensions.
