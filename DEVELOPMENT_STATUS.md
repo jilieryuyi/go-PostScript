@@ -9,13 +9,6 @@
 - **Verified:** root `debug.log` records `go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s` passing (`render 3.110s`, exit 0) after the test code was pulled from commit `3ab73957`.
 - The real `brand-parsinta.eps` PNG output is decoded and compared against the same-name PNG reference after resolution normalization and white compositing; mean absolute grayscale error is within 24/255.
 
-## Increment 5913 — real EPS PNG reference comparison
-
-- Added an end-to-end regression that renders the repository's real `brand-parsinta.eps` through `RenderPNG` and compares decoded pixels against the same-name PNG reference after resolution normalization and white compositing.
-- The comparison checks aspect-ratio compatibility and mean absolute grayscale error (maximum 24/255); it validates actual rendered content rather than only PNG structure.
-- **IMPLEMENTED / LOCAL VALIDATION PENDING:** `go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s`.
-- GitHub editing tools cannot execute the Go test; no runtime pass is claimed.
-
 ## Increment 5902 — verify filled-icon PDF reference page containment
 
 - Extend the real filled-icon EPS/PDF corpus regression to compare each same-name reference PDF MediaBox with its source EPS page bounds.
