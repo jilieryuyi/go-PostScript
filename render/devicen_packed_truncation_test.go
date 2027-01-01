@@ -36,11 +36,11 @@ func TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends(t *testing.T) {
 					"%%%%BoundingBox: 0 0 %d 16\n"+
 					"[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace\n"+
 					"/n 0 def 8 dict dup /ImageType 1 put dup /Width %d put dup /Height 16 put "+
-					"dup /BitsPerComponent %d put dup /ImageMatrix [%d 0 0 -16 0 16] put "+
+					"dup /BitsPerComponent %d put dup /ImageMatrix [1 0 0 -1 0 16] put "+
 					"dup /DataSource { n 0 eq { /n 1 def <%s> } "+
 					"{ n 1 eq { /n 2 def <ff> } { <> } ifelse } ifelse } put image\n"+
 					"%%%%EOF\n",
-				test.width, test.width, test.bits, test.width, test.firstRow,
+				test.width, test.width, test.bits, test.firstRow,
 			))
 
 			var pngOutput bytes.Buffer
