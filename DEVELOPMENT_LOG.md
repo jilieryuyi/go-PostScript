@@ -1,3 +1,11 @@
+## 2027-01-01 — Increment 5931: require actual drawing data in SVG corpus references
+
+- The latest root `debug.log` confirms `TestRenderBrandParsintaEPSSVGMatchesReference` passed (`render 3.720s`, exit 0). Parser byte-manifest tests still fail because the local run used `git checkout .`, not the required `git checkout-index --force -- testdata/postscript/`; the four pinned files remain CRLF-expanded by 12/2485/13/22 line endings.
+- Strengthened the repository-wide SVG reference validator to require actual path data, hrefs, shape geometry, or non-whitespace text instead of merely accepting an element name.
+- Added empty-placeholder rejection and text-content acceptance tests.
+- **Implementation committed; focused local validation pending.** No Go test is claimed from this environment.
+- **Next command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+
 ## 2027-01-01 — Increment 5930: correct SVG reference coordinate-origin comparison
 
 - Latest `debug.log` exposed a false failure: generated SVG `viewBox min-y=0` versus pstoedit reference `min-y=612`. The generated document uses a page-local origin; the reference retains PostScript-space coordinates.
