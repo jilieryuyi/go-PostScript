@@ -1,3 +1,5 @@
+- Increment 5942: fix the missing `+` between adjacent PostScript fixture string literals in `render/render_test.go` that prevented the Increment 5941 focused render regression from compiling. The latest debug.log also records the preceding focused VM regression passing (3.079s). Re-run the focused render test after this syntax repair; local validation of Increment 5941 remains pending.
+
 - Increment 5941: crop partial ImageType 1 paint snapshots to complete source rows for SVG/PDF as well as raster output; preserve the original image matrix and interpolation flag. Extend the existing partial-interpolation regression to inspect embedded SVG and PDF image dimensions. Local validation remains pending because the current root debug.log contains no test invocation. Focused command: `go test ./render -run '^TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque$' -count=1`.
 
 # Increment 5940 — preserve complete rows during partial-image interpolation
