@@ -1,8 +1,14 @@
+## 2027-01-01 — Increment 5912
+
+- Added deterministic property-style coverage for all source and destination dimensions from 1×1 through 6×6.
+- Across 1,296 dimension combinations, require exact preservation of constant grayscale planes and transpose symmetry of the resampled output.
+- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReferenceProperties$' -count=1 -timeout=60s`.
+
 ## 2027-01-01 — Increment 5911
 
 - Added long-axis horizontal and vertical area-resampling regressions (9×1→2×1 and 1×9→1×2).
 - Put the only non-zero sample at the far edge and assert `[0, 57]`, verifying that the last source pixel contributes its exact overlap to the last destination pixel on both axes.
-- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+- **Verified:** root `debug.log` records the focused test passing (`render 4.121s`, exit 0).
 
 ## 2027-01-01 — Increment 5910
 
