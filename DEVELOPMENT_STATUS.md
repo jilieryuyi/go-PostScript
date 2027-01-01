@@ -1,3 +1,14 @@
+## Increment 5914 — real EPS JPEG/PNG reference comparison
+
+- Added an end-to-end regression that renders the real `brand-parsinta.eps` through `RenderJPEG` at quality 100 and compares decoded output against the same-name PNG reference after resolution normalization and white compositing.
+- The comparison enforces mean absolute grayscale error <= 28/255 to account for JPEG loss.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** `go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s`.
+
+## Increment 5913 — real EPS PNG reference comparison
+
+- **Verified:** root `debug.log` records `go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s` passing (`render 3.110s`, exit 0) after the test code was pulled from commit `3ab73957`.
+- The real `brand-parsinta.eps` PNG output is decoded and compared against the same-name PNG reference after resolution normalization and white compositing; mean absolute grayscale error is within 24/255.
+
 ## Increment 5913 — real EPS PNG reference comparison
 
 - Added an end-to-end regression that renders the repository's real `brand-parsinta.eps` through `RenderPNG` and compares decoded pixels against the same-name PNG reference after resolution normalization and white compositing.
