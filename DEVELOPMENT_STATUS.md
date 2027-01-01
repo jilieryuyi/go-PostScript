@@ -1,3 +1,10 @@
+## Increment 5913 — real EPS PNG reference comparison
+
+- Added an end-to-end regression that renders the repository's real `brand-parsinta.eps` through `RenderPNG` and compares decoded pixels against the same-name PNG reference after resolution normalization and white compositing.
+- The comparison checks aspect-ratio compatibility and mean absolute grayscale error (maximum 24/255); it validates actual rendered content rather than only PNG structure.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING:** `go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s`.
+- GitHub editing tools cannot execute the Go test; no runtime pass is claimed.
+
 ## Increment 5902 — verify filled-icon PDF reference page containment
 
 - Extend the real filled-icon EPS/PDF corpus regression to compare each same-name reference PDF MediaBox with its source EPS page bounds.
