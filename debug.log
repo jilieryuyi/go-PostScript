@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   6be3044f5..8315cb12a  main       -> origin/main
-Updating 6be3044f5..8315cb12a
+   4d8083c55..040c90822  main       -> origin/main
+Updating 4d8083c55..040c90822
 Fast-forward
- DEVELOPMENT_INCREMENT_5986.md | 23 +++++++++++++++++++++++
- vm/dictionary_literal_test.go | 37 +++++++++++++++++++++++++++++++++++++
- 2 files changed, 60 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5986.md
+ DEVELOPMENT_INCREMENT_5987.md | 23 +++++++++++++++++++++++
+ vm/dictionary_literal_test.go | 38 ++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 61 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5987.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestIntegerCopyNegativeCountReturnsRangeCheckWithoutChangingStack$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.630s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestIntegerCopyMinInt64CountReturnsRangeCheckWithoutChangingStack$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	3.365s
 
 ===== exit 0 =====
