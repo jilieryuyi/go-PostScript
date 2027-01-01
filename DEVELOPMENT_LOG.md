@@ -24130,3 +24130,15 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a non-square 5×3 to 3×2 grayscale regression with non-uniform samples and fractional pixel footprints on both axes.
 - The exact expected output `[41, 73, 105, 175, 206, 225]` checks all six destination pixels while reducing both axes by non-integer ratios, complementing the existing mixed-scale and two-axis upscaling cases.
 - **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
+
+## 2027-01-01 — Increment 5908 validation
+
+- Root `debug.log` confirms `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1 -timeout=60s` passed (`render 2.946s`, exit 0) after pulling commit `b8c7d1107`.
+- This verifies the 5×3 to 3×2 fractional downsampling case on both axes and all six expected output samples.
+
+## 2027-01-01 — Increment 5909: fractional upscaling on both axes
+
+- Added a non-uniform 2×2 grayscale source enlarged to 3×3 to exercise fractional overlap on both axes while upscaling.
+- Exact expected output `[0, 30, 60, 60, 105, 150, 120, 180, 240]` verifies all nine output pixels, including intermediate blends and source-corner preservation.
+- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
