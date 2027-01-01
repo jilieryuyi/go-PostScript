@@ -24020,3 +24020,16 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - The four grayscale alpha samples now vary, exercising complete mask-plane sample-count validation and dimension matching rather than a single-byte case.
 - The latest root `debug.log` reports the real Parsinta PDF page-selection test passing (`render 0.219s`, exit 0), but does not run the dedicated synthetic soft-mask test. The latter remains pending.
 - **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5896: multi-pixel soft-mask regression verified
+
+- Root `debug.log` confirms `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s` passed (`render 2.483s`, exit 0) after pulling Increment 5896.
+- The 2x2 DeviceRGB image and matching four-sample DeviceGray soft mask were accepted by the PDF page-resource validation helper.
+
+## 2027-01-01 — Increment 5897: assert exact decoded soft-mask alpha values
+
+- Extended the synthetic soft-mask regression to decode the mask object independently and assert the exact grayscale alpha plane `00 40 80 ff`.
+- This adds content-level validation beyond the existing stream, dimensions, and decoded sample-count checks.
+- The latest user-provided log validates Increment 5896; Increment 5897 is awaiting its focused local test.
+- **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
