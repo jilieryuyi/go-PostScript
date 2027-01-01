@@ -30712,6 +30712,6 @@ After every commit that adds or changes code, the developer must tell the user t
 
 ## Increment 5908 — cover fractional downsampling on both axes
 
-- Add a non-square 4×3 to 2×2 grayscale fixture with fractional vertical footprints and horizontal downsampling.
-- Assert exact area-weighted output samples for all four destination pixels, covering two-axis reduction and non-uniform source content.
+- Add a non-square 5×3 to 3×2 grayscale fixture with fractional pixel footprints on both axes.
+- Assert exact area-weighted output samples for all six destination pixels, covering fractional two-axis reduction and non-uniform source content.
 - **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
