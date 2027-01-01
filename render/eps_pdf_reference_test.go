@@ -2,7 +2,7 @@ package render
 
 import (
 	"bytes"
-	"image/color"\n\t"image"\n\t"image/jpeg"
+	"image"\n\t"image/color"\n\t"image/jpeg"
 	"image/png"
 	"encoding/xml"
 	"fmt"
