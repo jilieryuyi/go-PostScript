@@ -1,3 +1,5 @@
+- Increment 5942: repair a Go syntax error in a multi-image EPS fixture (`render/render_test.go`) exposed by the latest debug.log; the Increment 5941 render regression was blocked at package setup, not executed. The focused VM data-source regression passed (3.079s). Re-run the focused render regression locally.
+
 - Increment 5941: crop partial ImageType 1 paint snapshots to complete source rows for SVG/PDF as well as raster output; preserve the original image matrix and interpolation flag. Extend the existing partial-interpolation regression to inspect embedded SVG and PDF image dimensions. Local validation remains pending because the current root debug.log contains no test invocation. Focused command: `go test ./render -run '^TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque$' -count=1`.
 
 # Increment 5940 — preserve complete rows during partial-image interpolation
