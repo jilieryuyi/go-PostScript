@@ -24083,3 +24083,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - **Verified:** root `debug.log` records `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences
  -count=1 -timeout=120s` passing (`render 49.981s`, exit 0).
 - The log contains only this focused Increment 5903 result; it does not validate Increment 5901's PDF/PNG raster comparison.
+
+
+## 2027-01-01 — Increment 5904: exact area-weighted EPS PDF reference resampling
+
+- Replaced integer-bucket averaging in the real Parsinta EPS PDF-to-PNG comparison with a reusable exact pixel-area overlap resampler. Fractional source footprints now contribute proportionally instead of being rounded into uneven whole-pixel buckets.
+- Added focused cases for identity mapping, fractional horizontal footprints, 2D area averaging, invalid dimensions, and incomplete source planes.
+- Increment 5903 validation is confirmed by the user-provided root `debug.log` (focused corpus test passed in 49.981s, exit 0).
+- **Increment 5904 validation pending:** `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s`.
