@@ -1306,3 +1306,40 @@ func TestIntegerCopyMaxInt64CountReturnsRangeCheckWithoutChangingStack(t *testin
 		}
 	}
 }
+
+func TestIntegerCopyNegativeCountReturnsRangeCheckWithoutChangingStack(t *testing.T) {
+	context, err := NewExecutionContext(4, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []object.Object{
+		{Kind: object.MarkKind},
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: int64(-1)},
+	}
+	for _, value := range want {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatalf("prepare operand stack: %v", err)
+		}
+	}
+
+	err = operatorCopy(context)
+	if err == nil {
+		t.Fatal("integer-count copy accepted a negative count; want rangecheck")
+	}
+	if got, ok := PostScriptErrorName(err); !ok || got != "rangecheck" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want rangecheck, true", err, got, ok)
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand stack length after negative-count rangecheck = %d; want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.Peek(len(want) - index - 1)
+		if err != nil {
+			t.Fatalf("read operand %d after negative-count rangecheck: %v", index, err)
+		}
+		if got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after negative-count rangecheck = %#v; want %#v", index, got, expected)
+		}
+	}
+}
