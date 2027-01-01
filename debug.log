@@ -6,27 +6,19 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   5c44a976c..b43f53e85  main       -> origin/main
-Updating 5c44a976c..b43f53e85
+   169611cc1..b7de0a9ff  main       -> origin/main
+Updating 169611cc1..b7de0a9ff
 Fast-forward
- DEVELOPMENT_INCREMENT_5953.md                    |  25 ++++
- DEVELOPMENT_PLAN.md                              |   6 +-
- DEVELOPMENT_STATUS.md                            |   6 +-
- graphics/devicen_test.go                         |  67 +++++++++++
- render/devicen_image_local_lowbit_stream_test.go | 139 +++++++++++++++++++++++
- 5 files changed, 241 insertions(+), 2 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5953.md
+ DEVELOPMENT_INCREMENT_5953.md                    | 2 +-
+ render/devicen_image_local_lowbit_stream_test.go | 4 ++--
+ 2 files changed, 3 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends (0.01s)
-    devicen_image_local_lowbit_stream_test.go:622: PNG complete first pixel = {R:0 G:0 B:0 A:0}; want {R:255 G:0 B:0 A:255}
-    devicen_image_local_lowbit_stream_test.go:622: PNG complete second pixel = {R:0 G:0 B:0 A:0}; want {R:0 G:255 B:0 A:255}
-    devicen_image_local_lowbit_stream_test.go:649: JPEG red pixel has excessive opposite-channel value: 255,255,255
-    devicen_image_local_lowbit_stream_test.go:649: JPEG green pixel has excessive opposite-channel value: 255,255,255
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	2.634s
+# github.com/jilieryuyi/go-PostScript/render [github.com/jilieryuyi/go-PostScript/render.test]
+render\devicen_image_local_lowbit_stream_test.go:54:71: undefined: scale
+FAIL	github.com/jilieryuyi/go-PostScript/render [build failed]
 FAIL
 
 ===== exit 1 =====
