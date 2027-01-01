@@ -6,6 +6,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"image"
 	"image/color"
 	"math"
 	"image/jpeg"
@@ -521,6 +522,43 @@ func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
 	}
 	if len(svg.Images) == 0 {
 		t.Fatal("rendered SVG contains no embedded image elements")
+	}
+
+	// Compare the decoded raster against the same-name SVG reference.
+	referenceData, err := os.ReadFile(filepath.Join(fixtureDir, "brand-parsinta.svg"))
+	if err != nil {
+		t.Fatalf("read same-name brand-parsinta SVG reference: %v", err)
+	}
+	var referenceSVG svgTestImageDocument
+	if err := xml.Unmarshal(referenceData, &referenceSVG); err != nil {
+		t.Fatalf("decode same-name brand-parsinta SVG reference: %v", err)
+	}
+	if len(referenceSVG.Images) == 0 {
+		t.Fatal("same-name SVG reference contains no embedded image elements")
+	}
+	const pngDataURI = "data:image/png;base64,"
+	decodeEmbeddedPNG := func(label, href string) image.Image {
+		t.Helper()
+		if !strings.HasPrefix(href, pngDataURI) {
+			t.Fatalf("%s image href is not an embedded PNG data URI", label)
+		}
+		payload, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(href, pngDataURI))
+		if err != nil {
+			t.Fatalf("decode %s image data URI: %v", label, err)
+		}
+		decoded, err := png.Decode(bytes.NewReader(payload))
+		if err != nil {
+			t.Fatalf("decode %s embedded PNG: %v", label, err)
+		}
+		return decoded
+	}
+	gotRaster := decodeEmbeddedPNG("rendered", svg.Images[0].Href)
+	wantRaster := decodeEmbeddedPNG("same-name reference", referenceSVG.Images[0].Href)
+	if got, want := gotRaster.Bounds().Size(), wantRaster.Bounds().Size(); got != want {
+		t.Fatalf("rendered SVG embedded PNG dimensions = %v; same-name SVG reference dimensions = %v", got, want)
+	}
+	if similarity := rasterForegroundIoU(gotRaster, wantRaster); similarity < 0.70 {
+		t.Fatalf("rendered SVG embedded PNG foreground overlap with same-name SVG reference = %.3f; want at least 0.700", similarity)
 	}
 
 	viewWidth, viewHeight, err := svgViewBoxSize(output.Bytes())
