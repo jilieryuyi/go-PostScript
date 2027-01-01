@@ -1121,3 +1121,41 @@ func TestIntegerCopySucceedsAtFullOperandStackCapacity(t *testing.T) {
 		}
 	}
 }
+
+func TestIntegerCopyZeroCountSucceedsAtFullOperandStackCapacity(t *testing.T) {
+	context, err := NewExecutionContext(3, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []object.Object{
+		{Kind: object.MarkKind},
+		{Kind: object.IntegerKind, Value: int64(1)},
+	}
+	for _, value := range want {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatalf("prepare operand stack: %v", err)
+		}
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+		t.Fatalf("push zero copy count: %v", err)
+	}
+	if context.OperandStack.Len() != context.OperandStack.Limit() {
+		t.Fatalf("prepared operand stack length = %d; want full limit %d", context.OperandStack.Len(), context.OperandStack.Limit())
+	}
+
+	if err := operatorCopy(context); err != nil {
+		t.Fatalf("zero-count copy with no free stack slots: %v", err)
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand stack length = %d; want %d after consuming count", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.Peek(len(want) - index - 1)
+		if err != nil {
+			t.Fatalf("read operand %d: %v", index, err)
+		}
+		if got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d = %#v; want %#v", index, got, expected)
+		}
+	}
+}
