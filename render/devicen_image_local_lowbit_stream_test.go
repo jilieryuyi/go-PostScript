@@ -609,6 +609,23 @@ dup /DataSource {
 				t.Errorf("%s %s = %+v; want %+v", backend, check.name, got, check.want)
 			}
 		}
+		// Check every output pixel, not just representative samples: a
+		// truncated second-row fragment must not paint anywhere in that row.
+		for y := 0; y < height*scale; y++ {
+			for x := 0; x < width*scale; x++ {
+				want := color.RGBA{}
+				if y < scale {
+					if x < scale {
+						want = color.RGBA{R: 255, A: 255}
+					} else {
+						want = color.RGBA{G: 255, A: 255}
+					}
+				}
+				if got := color.RGBAModel.Convert(img.At(x, y)).(color.RGBA); got != want {
+					t.Fatalf("%s pixel (%d,%d) = %+v; want %+v", backend, x, y, got, want)
+				}
+			}
+		}
 	}
 
 	var pngOutput bytes.Buffer
