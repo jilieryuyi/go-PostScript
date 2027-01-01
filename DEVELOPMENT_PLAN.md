@@ -1,5 +1,6 @@
 ## Increment 5937 — reject non-finite SVG path coordinates
 
+- **Debug finding:** the first local run exposed over-escaped raw-string regular expressions, so the NaN/Infinity cases were not recognized. Corrected the token matcher and decimal-number matcher in `027f093a`; focused validation remains pending.
 - Harden SVG corpus artwork detection so path data containing explicit NaN/Infinity operands or numeric values that overflow float64 no longer count as valid drawable content.
 - Preserve finite decimal and scientific-notation coordinates.
 - Add negative regressions for NaN, positive/negative Infinity, and exponent overflow, plus a positive scientific-notation case.
