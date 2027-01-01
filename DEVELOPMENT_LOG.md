@@ -24117,7 +24117,7 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Added a 1×3 to 1×2 grayscale fixture mirroring the existing 3×1 to 2×1 horizontal-only fractional-footprint case.
 - The exact expected output `[33, 167]` independently exercises vertical overlap weighting without horizontal resampling.
-- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+- Validation was subsequently confirmed by the following user-provided test log.
 
 
 ## 2027-01-01 — Increment 5907 validation
@@ -24127,6 +24127,6 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 ## 2027-01-01 — Increment 5908: fractional two-axis downsampling
 
-- Added a non-square 4×3 to 2×2 grayscale regression with non-uniform samples and fractional vertical pixel footprints.
-- The exact expected output `[55, 115, 210, 165]` checks every destination pixel while reducing both axes, complementing the existing two-axis upscaling/mixed-scale cases.
+- Added a non-square 5×3 to 3×2 grayscale regression with non-uniform samples and fractional pixel footprints on both axes.
+- The exact expected output `[41, 73, 105, 175, 206, 225]` checks all six destination pixels while reducing both axes by non-integer ratios, complementing the existing mixed-scale and two-axis upscaling cases.
 - **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
