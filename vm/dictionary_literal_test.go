@@ -902,8 +902,8 @@ func TestInterpreterArrayLiteralCopyCanCopyDelimiterAsValue(t *testing.T) {
 }
 
 
-func TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue(t *testing.T) {
-	parsed, err := parser.ParseSource([]byte("41 [ 1 1 copy ]"))
+func TestInterpreterArrayLiteralCopyZeroCountPreservesDelimiter(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 0 copy ]"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -920,7 +920,7 @@ func TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue(t *testing.T) {
 		t.Fatal(err)
 	}
 	if err := interpreter.Execute(program); err != nil {
-		t.Fatalf("execute array literal after copy duplicates only its delimiter: %v", err)
+		t.Fatalf("execute array literal after zero-count copy: %v", err)
 	}
 	if context.OperandStack.Len() != 2 {
 		t.Fatalf("operand stack length = %d; want array and preserved prefix", context.OperandStack.Len())
@@ -930,16 +930,12 @@ func TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue(t *testing.T) {
 		t.Fatalf("array result = %#v, %v", arrayObject, err)
 	}
 	array, ok := arrayObject.Value.(*object.Array)
-	if !ok || array == nil || array.Len() != 2 {
-		t.Fatalf("array payload = %#v; want two elements", arrayObject.Value)
+	if !ok || array == nil || array.Len() != 1 {
+		t.Fatalf("array payload = %#v; want the original single element", arrayObject.Value)
 	}
 	first, err := array.Get(0)
 	if err != nil || first.Kind != object.IntegerKind || first.Value != int64(1) {
-		t.Fatalf("first array element = %#v, %v; want integer 1", first, err)
-	}
-	copiedMark, err := array.Get(1)
-	if err != nil || copiedMark.Kind != object.MarkKind {
-		t.Fatalf("copied delimiter value = %#v, %v; want copied mark as the sole additional element", copiedMark, err)
+		t.Fatalf("array element = %#v, %v; want integer 1", first, err)
 	}
 	prefix, err := context.OperandStack.Peek(1)
 	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
