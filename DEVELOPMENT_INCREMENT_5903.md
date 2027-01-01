@@ -8,8 +8,13 @@
 
 ## Validation
 
-Local validation is pending. Run:
+Verified by the user-provided root `debug.log`:
 
-```sh
-go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s
+```text
+go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences
+ -count=1 -timeout=120s
+ok   github.com/jilieryuyi/go-PostScript/render  49.981s
+exit 0
 ```
+
+This result validates Increment 5903 only.
