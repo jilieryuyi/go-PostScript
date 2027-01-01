@@ -579,8 +579,9 @@ func TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends(t *testing.T) {
 %%BoundingBox: 0 0 20 20
 /chunks [<00000000ff0000000000ff>] def
 /n 0 def
+10 10 scale
 12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
-dup /BitsPerComponent 8 put dup /ImageMatrix [10 0 0 -10 0 20] put
+dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -1 0 2] put
 dup /ColorSpace [/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
  { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] put
 dup /Decode [0 1 0 1 0 1 0 1 0 1] put
