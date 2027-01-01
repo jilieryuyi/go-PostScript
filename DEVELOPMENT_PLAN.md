@@ -30919,3 +30919,16 @@ Do not interpret the parser byte-identity failures as a parser implementation re
 - Set the premature-end marker when any planar procedure returns an empty string. This activates the existing common-row truncation and partial image drawing path instead of returning an early `ErrRangeCheck`.
 - Remove the conflicting Increment 5929 strict-EOF test, which asserted rejection despite the established common-complete-row behavior and the existing regression suite.
 - **Local validation pending:** run the focused planar EOF and image-source tests after syncing this commit.
+
+
+## Increment 5939 validation result — 2027-01-02
+
+- [x] The latest root `debug.log` confirms all ten focused planar colorimage EOF regressions pass after syncing `a9a01c6a7` (`vm 3.133s`, exit 0).
+- [x] Complete common rows are preserved, unequal plane EOF row counts are handled, partial trailing rows are discarded, and the no-complete-row cases remain safe.
+- [x] Increment 5939 is complete.
+- **Next focused validation:** force-checkout the byte-pinned parser fixtures, then run the parser corpus tests below.
+
+```sh
+git checkout-index --force -- testdata/postscript/
+go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
+```
