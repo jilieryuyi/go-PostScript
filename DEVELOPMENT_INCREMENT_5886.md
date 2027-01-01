@@ -8,10 +8,10 @@
 
 ## Validation
 
-Pending local execution on this exact revision:
+Verified by the root `debug.log` after this revision was pulled:
 
 ```sh
 go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s
 ```
 
-The preceding root `debug.log` confirms Increment 5885's URI/payload test passed, but does not include this new affine-transform assertion.
+The log records the focused test passing in 2.566s (exit 0), including the Increment 5886 affine-transform assertion.

@@ -8,14 +8,13 @@
 
 - Extend the `brand-parsinta.eps` SVG image regression to parse each image's six affine coefficients and reject malformed, non-finite, or singular placement transforms.
 - Retain strict embedded-PNG URI, payload decode, dimensions, visible-pixel, and non-uniform-content checks.
-- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s`.
+- **Verified:** root `debug.log` records the focused test passing after this code was pulled (`render 2.566s`, exit 0).
 
 ## Increment 5885 — reject non-embedded SVG image resources in the real EPS regression
 
 - Strengthen the `brand-parsinta.eps` SVG payload test to reject every image element whose `href` is not an embedded PNG data URI; do not silently skip invalid or external image references.
 - Continue decoding every accepted PNG payload and checking its dimensions, visible pixels, and non-uniform content.
-- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s`.
-- The current root `debug.log` does not contain this SVG test result; no pass is claimed.
+- **Verified:** the same focused test run passed after this strict URI assertion was pulled (`render 2.566s`, exit 0).
 
 package render
 
