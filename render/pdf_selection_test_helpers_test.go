@@ -1536,7 +1536,7 @@ showpage
 // pdfImageSamplesForSelectionTest returns the decoded 8-bit sample plane for
 // one generated DeviceRGB or DeviceGray image XObject. The caller can then
 // assert that a structurally valid PDF image contains real pixel variation.
-func pdfImageSamplesForSelectionTest(t *testing.T, output []byte, objectNumber int) []byte {
+func pdfImageSamplesForSelectionTest(t *testing.T, output []byte, objectNumber int) ([]byte, int) {
 	t.Helper()
 	if objectNumber <= 0 {
 		t.Fatalf("invalid PDF image object number %d", objectNumber)
@@ -1614,5 +1614,5 @@ func pdfImageSamplesForSelectionTest(t *testing.T, output []byte, objectNumber i
 	if len(samples) != expected {
 		t.Fatalf("PDF image object %d decoded %d samples; want %d (%d x %d x %d)", objectNumber, len(samples), expected, width, height, channels)
 	}
-	return samples
+	return samples, channels
 }
