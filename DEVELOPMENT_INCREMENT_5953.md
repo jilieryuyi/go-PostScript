@@ -14,7 +14,7 @@ Extend the graphics-layer partial DeviceN row regression into a real EPS convers
 
 ## Validation
 
-**IMPLEMENTED / LOCAL VALIDATION PENDING.** The GitHub editing session cannot execute Go commands. No passing result is claimed.
+**FIXTURE CORRECTED / LOCAL REVALIDATION PENDING.** The first focused run found that the explicit 10× ImageMatrix placed raster content outside the PNG/JPEG sample coordinates. The fixture now uses `[1 0 0 -1 0 2]` with `10 10 scale`, retaining a 20×20 EPS page. SVG embedded-PNG and PDF image/soft-mask assertions did not fail in the first run; the complete test must be rerun before verification.
 
 Run:
 
