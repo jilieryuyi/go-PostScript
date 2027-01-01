@@ -6,26 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   d2fef8720..11c4c1ad7  main       -> origin/main
-Updating d2fef8720..11c4c1ad7
+   f620e42d0..d474d6035  main       -> origin/main
+Updating f620e42d0..d474d6035
 Fast-forward
- DEVELOPMENT_INCREMENT_5993.md | 20 +++++++++++++
- vm/dictionary_literal_test.go | 70 +++++++++++++++++++++++++++++++++++++++++++
- 2 files changed, 90 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5993.md
-
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyUnreadableSourcePreservesStackAndDestination$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.383s
+ DEVELOPMENT_INCREMENT_5994.md | 24 ++++++++++++++++++++++++
+ vm/dictionary_literal_test.go |  9 +++++----
+ 2 files changed, 29 insertions(+), 4 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5994.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyReadOnlySourceSucceedsAndReturnsDestination$' -count=1 -timeout=120s =====
---- FAIL: TestDictionaryCopyReadOnlySourceSucceedsAndReturnsDestination (0.00s)
-    dictionary_literal_test.go:1675: destination dictionary length after copy = 2; want 1
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	0.398s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.637s
 
-===== exit 1 =====
+===== exit 0 =====
