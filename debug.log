@@ -6,24 +6,23 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   08c9f3f38..e00bd00f7  main       -> origin/main
-Updating 08c9f3f38..e00bd00f7
+   bc7a2f771..37eb876a9  main       -> origin/main
+Updating bc7a2f771..37eb876a9
 Fast-forward
- DEVELOPMENT_INCREMENT_5912.md    | 17 +++++++++++++++++
- DEVELOPMENT_LOG.md               |  9 +++++----
- DEVELOPMENT_PLAN.md              | 10 +++++-----
- render/eps_pdf_reference_test.go |  7 ++++++-
- 4 files changed, 33 insertions(+), 10 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5912.md
+ DEVELOPMENT_INCREMENT_5910.md | 5 ++---
+ DEVELOPMENT_INCREMENT_5912.md | 9 +++++++--
+ DEVELOPMENT_LOG.md            | 4 ++--
+ DEVELOPMENT_PLAN.md           | 4 ++--
+ 4 files changed, 13 insertions(+), 9 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestAreaAverageGrayForReference$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	4.067s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.745s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestAreaAverageGrayForReferenceProperties$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.739s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.432s
 
 ===== exit 0 =====
