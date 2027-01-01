@@ -30683,4 +30683,5 @@ After every commit that adds or changes code, the developer must tell the user t
 - Replace uneven integer source-pixel buckets in the real Parsinta EPS PDF-versus-PNG comparison with exact two-dimensional pixel-area overlap weighting.
 - Preserve transparent-PNG compositing and the existing mean absolute grayscale error threshold.
 - Add focused helper coverage for identity mapping, fractional horizontal footprints, two-dimensional averaging, invalid dimensions, and incomplete source planes.
-- **Local validation pending:** `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s`.
+- [x] User-provided root `debug.log` confirms both focused tests passed on the committed revision (`render 4.175s`, exit 0).
+- **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
