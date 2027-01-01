@@ -6,56 +6,24 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   ae7a82f4d..18c092640  main       -> origin/main
-Updating ae7a82f4d..18c092640
+   08c9f3f38..e00bd00f7  main       -> origin/main
+Updating 08c9f3f38..e00bd00f7
 Fast-forward
- DEVELOPMENT_INCREMENT_5911.md    |  5 ++--
- DEVELOPMENT_LOG.md               |  8 +++++-
- DEVELOPMENT_PLAN.md              |  9 ++++++-
- render/eps_pdf_reference_test.go | 55 ++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 73 insertions(+), 4 deletions(-)
+ DEVELOPMENT_INCREMENT_5912.md    | 17 +++++++++++++++++
+ DEVELOPMENT_LOG.md               |  9 +++++----
+ DEVELOPMENT_PLAN.md              | 10 +++++-----
+ render/eps_pdf_reference_test.go |  7 ++++++-
+ 4 files changed, 33 insertions(+), 10 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5912.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestAreaAverageGrayForReference$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.545s
+ok  	github.com/jilieryuyi/go-PostScript/render	4.067s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestAreaAverageGrayForReferenceProperties$' -count=1 -timeout=60s =====
---- FAIL: TestAreaAverageGrayForReferenceProperties (0.02s)
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_3x2_to_4x3 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [0 30 61 25 59 94 49 89 128 74 118 161]; want [0 30 61 25 60 94 49 89 128 74 118 161]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_2x3_to_3x4 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [0 41 81 122 19 64 109 154 37 86 136 185]; want [0 41 81 122 19 63 109 154 37 86 136 185]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_2x3_to_5x4 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [0 41 81 122 0 41 81 122 19 64 109 154 37 86 136 185 37 86 136 185]; want [0 41 81 122 0 41 81 122 19 64 108 154 37 86 136 185 37 86 136 185]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_4x3_to_5x1 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [61 99 136 152 126]; want [61 98 136 152 126]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_4x3_to_6x4 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [0 41 81 122 19 64 109 154 37 86 136 185 74 132 190 248 92 155 175 152 111 178 159 55]; want [0 41 81 122 19 63 109 154 37 86 136 185 74 132 190 248 92 155 174 152 111 178 159 55]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_3x4_to_1x5 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [37 93 148 161 88]; want [37 92 148 161 88]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_3x4_to_4x6 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [0 30 61 122 153 183 25 59 94 164 114 63 49 89 128 206 117 28 74 118 161 248 163 79]; want [0 30 61 122 153 183 25 60 94 164 113 63 49 89 128 206 117 28 74 118 161 248 163 79]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_5x4_to_6x1 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [92 85 118 138 132 126]; want [92 86 118 138 132 126]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_5x4_to_4x3 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [23 103 144 72 171 78 120 162 126 117 76 188]; want [23 103 144 72 171 78 120 162 127 117 76 188]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_6x4_to_2x5 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [37 93 148 161 88 148 105 104 125 146]; want [37 92 148 161 88 148 105 104 125 146]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_4x5_to_6x3 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [24 122 220 46 128 134 67 134 47 109 197 131 130 152 173 151 106 215]; want [24 122 220 46 128 134 67 134 47 109 197 131 130 151 173 151 106 215]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_4x5_to_5x4 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [12 85 159 232 42 127 97 105 72 168 111 105 101 184 139 170 131 149 115 235]; want [12 85 159 232 42 127 96 105 72 168 111 105 101 184 139 170 131 149 115 235]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_4x6_to_5x2 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [61 159 99 97 136 122 152 167 126 170]; want [61 159 98 97 136 122 152 167 126 170]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_4x6_to_6x4 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [20 102 203 114 41 131 116 120 62 160 28 126 103 219 108 224 124 163 148 188 144 107 188 151]; want [20 102 203 114 41 131 116 120 62 160 28 126 103 219 108 224 124 163 148 187 144 107 188 151]
-    --- FAIL: TestAreaAverageGrayForReferenceProperties/source_4x6_to_1x5 (0.00s)
-        eps_pdf_reference_test.go:972: transpose symmetry mismatch: got [69 142 129 159 146]; want [69 141 129 159 146]
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	1.016s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	0.739s
 
-===== exit 1 =====
+===== exit 0 =====
