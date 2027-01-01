@@ -1,3 +1,5 @@
+- Increment 5944: debug.log shows the Increment 5943 matrix `[1 0 0 0.5 0 0]` still samples transparent output. Corrected the fixture using the inverse ImageMatrix/page-CTM relationship: `[1 0 0 -1 0 4]` places the two source rows at device rows 0–1 on the 1×4 EPS page. Focused validation remains pending.
+
 - Increment 5943: fix the ImageMatrix in `TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque`. Latest debug.log: the prior syntax error is gone and the test body runs, but its complete-row pixel assertion receives transparent output due to fixture geometry. The fixture now maps the available first source row to the expected top two output rows. Focused render validation remains pending.
 
 - Increment 5942: repair a Go syntax error in a multi-image EPS fixture (`render/render_test.go`) exposed by the latest debug.log; the Increment 5941 render regression was blocked at package setup, not executed. The focused VM data-source regression passed (3.079s). Re-run the focused render regression locally.
