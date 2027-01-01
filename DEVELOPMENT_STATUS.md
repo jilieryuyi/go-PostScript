@@ -30306,16 +30306,7 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - SVG `polyline` and `polygon` elements now use the same finite-number guard as path data before they count as drawable artwork.
 - Added rejection cases for NaN, Infinity, and exponent overflow, plus finite signed/scientific-notation acceptance cases.
 - The latest root `debug.log` confirms the focused validator and EPS/SVG corpus coverage tests pass after syncing `e5e7cc5e9` (`render 71.549s`, exit 0).
-- **Next focused command:** first run `git checkout-index --force -- testdata/postscript/`, then `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)
-
-
-## 2027-01-01 — Increment 5929 validation complete
-
-- The latest root `debug.log` confirms `TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF` passes after syncing `b42393690dd5c44458c9cc1718519ce328d9cb94` (`vm 0.723s`, exit 0).
-- Increment 5929 is complete: all seven mixed procedure-source masks reject incomplete planar component data with `ErrRangeCheck`, clean stacks, no image operation, and no painted pixels.
-- The next focused task is the parser corpus byte-identity validation. After pulling, run `git checkout-index --force -- testdata/postscript/` before `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`.
- -count=1`.
-
+- **Next focused command:** first run `git checkout-index --force -- testdata/postscript/`, then `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`.
 
 ## 2027-01-01 — Increment 5929 validation complete
 
