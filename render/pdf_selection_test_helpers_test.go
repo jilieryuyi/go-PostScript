@@ -205,13 +205,13 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 			if _, err := fmt.Sscanf(string(imageBody[maskAt:]), "/SMask %d 0 R", &maskObject); err != nil || maskObject <= 0 {
 				t.Fatalf("parse PDF image object %d soft-mask reference: object=%d err=%v", imageObject, maskObject, err)
 			}
-			maskHeader := []byte(fmt.Sprintf("%d 0 obj\\n", maskObject))
+			maskHeader := []byte(fmt.Sprintf("%d 0 obj\n", maskObject))
 			maskStart := bytes.Index(output, maskHeader)
 			if maskStart < 0 {
 				t.Fatalf("PDF image object %d references missing soft-mask object %d", imageObject, maskObject)
 			}
 			maskBodyStart := maskStart + len(maskHeader)
-			maskBodyEnd := bytes.Index(output[maskBodyStart:], []byte("\\nendobj"))
+			maskBodyEnd := bytes.Index(output[maskBodyStart:], []byte("\nendobj"))
 			if maskBodyEnd < 0 {
 				t.Fatalf("PDF soft-mask object %d has no endobj marker", maskObject)
 			}
@@ -243,7 +243,7 @@ func pdfPageImageObjectForSelectionTest(t *testing.T, output, content []byte) in
 				t.Fatalf("PDF soft-mask object %d has no data stream", maskObject)
 			}
 			maskStreamStart := maskStreamAt + len(streamMarker)
-			maskStreamEnd := bytes.Index(maskBody[maskStreamStart:], []byte("\\nendstream"))
+			maskStreamEnd := bytes.Index(maskBody[maskStreamStart:], []byte("\nendstream"))
 			if maskStreamEnd <= 0 {
 				t.Fatalf("PDF soft-mask object %d has an empty or unterminated data stream", maskObject)
 			}
@@ -1618,4 +1618,59 @@ func pdfImageSamplesForSelectionTest(t *testing.T, output []byte, objectNumber i
 		t.Fatalf("PDF image object %d decoded %d samples; want %d (%d x %d x %d)", objectNumber, len(samples), expected, width, height, channels)
 	}
 	return samples, channels
+}
+
+
+func TestPDFPageImageObjectValidatesSoftMaskStream(t *testing.T) {
+	compressSamples := func(samples []byte) []byte {
+		t.Helper()
+		var compressed bytes.Buffer
+		writer := zlib.NewWriter(&compressed)
+		if _, err := writer.Write(samples); err != nil {
+			t.Fatalf("compress test image samples: %v", err)
+		}
+		if err := writer.Close(); err != nil {
+			t.Fatalf("finish compressed test image samples: %v", err)
+		}
+		return compressed.Bytes()
+	}
+
+	rgb := compressSamples([]byte{0x12, 0x34, 0x56})
+	mask := compressSamples([]byte{0x80})
+	var pdf bytes.Buffer
+	if _, err := fmt.Fprint(&pdf, "1 0 obj\n<< /Type /Page /Resources << /XObject << /Im0 3 0 R >> >> >>\nendobj\n"); err != nil {
+		t.Fatalf("write test page object: %v", err)
+	}
+	content := []byte("/Im0 Do")
+	if _, err := fmt.Fprintf(&pdf, "2 0 obj\n<< /Length %d >>\nstream\n", len(content)); err != nil {
+		t.Fatalf("write test page content header: %v", err)
+	}
+	if _, err := pdf.Write(content); err != nil {
+		t.Fatalf("write test page content: %v", err)
+	}
+	if _, err := fmt.Fprint(&pdf, "\nendstream\nendobj\n"); err != nil {
+		t.Fatalf("finish test page content: %v", err)
+	}
+	if _, err := fmt.Fprintf(&pdf, "3 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /Length %d /BitsPerComponent 8 /ColorSpace /DeviceRGB /Filter /FlateDecode /SMask 4 0 R >>\nstream\n", len(rgb)); err != nil {
+		t.Fatalf("write test RGB image header: %v", err)
+	}
+	if _, err := pdf.Write(rgb); err != nil {
+		t.Fatalf("write test RGB image stream: %v", err)
+	}
+	if _, err := fmt.Fprint(&pdf, "\nendstream\nendobj\n"); err != nil {
+		t.Fatalf("finish test RGB image: %v", err)
+	}
+	if _, err := fmt.Fprintf(&pdf, "4 0 obj\n<< /Type /XObject /Subtype /Image /Width 1 /Height 1 /Length %d /BitsPerComponent 8 /ColorSpace /DeviceGray /Filter /FlateDecode >>\nstream\n", len(mask)); err != nil {
+		t.Fatalf("write test soft-mask header: %v", err)
+	}
+	if _, err := pdf.Write(mask); err != nil {
+		t.Fatalf("write test soft-mask stream: %v", err)
+	}
+	if _, err := fmt.Fprint(&pdf, "\nendstream\nendobj\n"); err != nil {
+		t.Fatalf("finish test soft mask: %v", err)
+	}
+
+	if got := pdfPageImageObjectForSelectionTest(t, pdf.Bytes(), content); got != 3 {
+		t.Fatalf("page image object = %d; want 3", got)
+	}
 }
