@@ -4,7 +4,7 @@
 
 - Increment 5952: cover a complete multi-pixel five-colorant DeviceN row followed by a fragment of the next row. Verify per-pixel tint conversion only for the complete row, destination preservation for the incomplete row, full snapshot bounds, transparent missing pixels, and interpolation metadata. **VERIFIED:** `debug.log`: graphics test passed (0.286s, exit 0).
 
-- Increment 5951: add coverage for a five-colorant 12-bit DeviceN source ending before its first complete packed scanline. Verify zero TintTransform calls, unchanged destination pixels, full declared transparent snapshot bounds, and retained interpolation metadata. **Validation pending:** `go test ./graphics -run '^TestDrawPartialDeviceNImageWithoutCompleteRowsKeepsDestination$' -count=1`.
+- Increment 5951: add coverage for a five-colorant 12-bit DeviceN source ending before its first complete packed scanline. Verify zero TintTransform calls, unchanged destination pixels, full declared transparent snapshot bounds, and retained interpolation metadata. **VERIFIED:** `debug.log` records the focused graphics regression passing (0.219s, exit 0).
 
 - Increment 5950: add a scaled/interpolated five-colorant 12-bit DeviceN partial-image regression. Verify that the last complete row remains opaque at the scaled lower edge, missing rows do not overwrite prepainted destination pixels, the ImageOperation retains `Interpolate`, and the snapshot retains the declared full dimensions. **Validation pending:** `go test ./graphics -run '^TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque$' -count=1`.
 
