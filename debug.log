@@ -15,7 +15,7 @@ Already up to date.
     devicen_test.go:1356: interpolated DeviceN pixel at row 1 = {R:0 G:255 B:0 A:255}; want {R:191 G:64 B:0 A:255}
     devicen_test.go:1356: interpolated DeviceN pixel at row 2 = {R:0 G:255 B:0 A:255}; want {R:64 G:191 B:0 A:255}
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	0.868s
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	0.367s
 FAIL
 
 ===== exit 1 =====
