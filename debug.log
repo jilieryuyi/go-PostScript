@@ -6,21 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c2097cf44..ffb464000  main       -> origin/main
-Updating c2097cf44..ffb464000
+   6d3b84932..349da5ed4  main       -> origin/main
+Updating 6d3b84932..349da5ed4
 Fast-forward
- DEVELOPMENT_INCREMENT_5894.md             |  2 +-
- DEVELOPMENT_INCREMENT_5895.md             | 14 +++++++
- DEVELOPMENT_LOG.md                        |  7 ++++
- DEVELOPMENT_PLAN.md                       |  7 ++++
- DEVELOPMENT_STATUS.md                     |  8 +++-
- render/pdf_selection_test_helpers_test.go | 61 +++++++++++++++++++++++++++++--
- 6 files changed, 94 insertions(+), 5 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5895.md
+ DEVELOPMENT_INCREMENT_5895.md | 2 +-
+ DEVELOPMENT_LOG.md            | 7 +++++++
+ DEVELOPMENT_STATUS.md         | 7 +++++++
+ 3 files changed, 15 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.995s
+ok  	github.com/jilieryuyi/go-PostScript/render	0.219s
 
 ===== exit 0 =====
