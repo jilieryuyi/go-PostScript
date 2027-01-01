@@ -2,7 +2,7 @@
 
 - Increment 5953: add a real EPS-to-all-backends regression for a five-colorant DeviceN partial multi-pixel image. Validate complete-row pixels, discarded next-row fragments, transparent SVG/PDF image data, JPEG background compositing, and all output dimensions. **VERIFIED:** `debug.log` records the EPS-to-all-backends regression passing (0.306s, exit 0).
 
-- Increment 5952: cover a complete multi-pixel five-colorant DeviceN row followed by a fragment of the next row. Verify per-pixel tint conversion only for the complete row, destination preservation for the incomplete row, full snapshot bounds, transparent missing pixels, and interpolation metadata. **Validation pending:** `go test ./graphics -run '^TestDrawPartialDeviceNImageKeepsMultiPixelRowAndIgnoresNextRowFragment$' -count=1`.
+- Increment 5952: cover a complete multi-pixel five-colorant DeviceN row followed by a fragment of the next row. Verify per-pixel tint conversion only for the complete row, destination preservation for the incomplete row, full snapshot bounds, transparent missing pixels, and interpolation metadata. **VERIFIED:** `debug.log`: graphics test passed (0.286s, exit 0)..
 
 - Increment 5951: add coverage for a five-colorant 12-bit DeviceN source ending before its first complete packed scanline. Verify zero TintTransform calls, unchanged destination pixels, full declared transparent snapshot bounds, and retained interpolation metadata. **Validation pending:** `go test ./graphics -run '^TestDrawPartialDeviceNImageWithoutCompleteRowsKeepsDestination$' -count=1`.
 
