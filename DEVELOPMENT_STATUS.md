@@ -30321,3 +30321,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Updated `resumeImageSource` to mark planar EOF, retain the partial component bytes, and continue collecting the other planes. The existing interleave path then truncates every plane to the minimum number of complete byte-aligned rows and uses the partial image drawing API.
 - Removed the strict mixed-source EOF regression that contradicted this established partial-row contract. Existing focused tests already cover partial rows, unequal per-plane row counts, and EOF in each component.
 - **Local validation pending:** focused VM planar EOF tests. Parser fixture checks remain separate and require `git checkout-index --force -- testdata/postscript/` after pulling.
+
+
+## 2027-01-02 — Increment 5939 validation result
+
+- The latest user-provided root `debug.log` confirms all ten focused planar RGB EOF regression tests pass after syncing `a9a01c6a7` (`vm 3.133s`, exit 0).
+- Verified cases cover multi-chunk near-complete planes, unequal complete-row counts, partial trailing rows in each component, EOF before the first complete row, stack restoration, and 8-bit dictionary-backed planar sources.
+- Increment 5939 is complete. No full-package or unrelated test run is inferred from this focused result.
+- Parser fixture byte identity remains pending. The repository already marks `testdata/postscript/**` as `-text`; after pulling, force-refresh those worktree files before running the focused parser tests.
