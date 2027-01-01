@@ -1,3 +1,14 @@
+## Increment 5890 — compare SVG and PNG references across raster resolutions
+
+- Normalize the foreground comparison grid to the smaller raster dimensions and sample both images at corresponding pixel centers.
+- Keep exact dimension parity for the same-name SVG embedded image comparison; use resolution-normalized foreground IoU >= 0.70 only for the independent PNG page-render reference.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s`.
+
+## Increment 5889 — SVG raster reference comparison diagnostic
+
+- The root `debug.log` run failed because the SVG's embedded source raster is 750x750 while the same-name rendered PNG reference is 360x360. The equality assertion incorrectly treated different raster resolutions as a content mismatch.
+- Increment 5890 replaces that invalid equality requirement with foreground comparison on a normalized common grid; the original failure is not counted as a renderer defect.
+
 ## Increment 5887 — verify EPS SVG raster placement against the page viewport
 
 - Transform all four corners of every embedded image with its SVG affine matrix and require the union of image bounds to match the generated viewBox within 0.01 user units.

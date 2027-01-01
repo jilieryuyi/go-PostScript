@@ -1,3 +1,10 @@
+## Increment 5890 — cross-resolution SVG/PNG reference comparison
+
+- Replaced the invalid exact-dimension requirement between the 750x750 embedded SVG raster and 360x360 PNG page reference with normalized-grid foreground IoU.
+- The same-name SVG embedded payload comparison still requires exact raster dimensions.
+- **Implementation pending local validation.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s`.
+
 ## Increment 5886 — SVG embedded image transform validation verified
 
 - **Verified:** root `debug.log` records `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s` passing (`render 2.566s`, exit 0) after the Increment 5886 code was pulled.

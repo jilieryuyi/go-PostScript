@@ -41808,6 +41808,43 @@ func rasterForegroundIoU(a, b image.Image) float64 {
 	return float64(intersection) / float64(union)
 }
 
+// rasterForegroundIoUResampled compares foreground masks after mapping both
+// images onto the smaller image's pixel grid. It is intended for references
+// rendered at different resolutions but representing the same page geometry.
+func rasterForegroundIoUResampled(a, b image.Image) float64 {
+	if a == nil || b == nil || a.Bounds().Empty() || b.Bounds().Empty() {
+		return 0
+	}
+	ab, bb := a.Bounds(), b.Bounds()
+	width, height := min(ab.Dx(), bb.Dx()), min(ab.Dy(), bb.Dy())
+	if width <= 0 || height <= 0 {
+		return 0
+	}
+	intersection, union := 0, 0
+	isForeground := func(img image.Image, bounds image.Rectangle, x, y, width, height int) bool {
+		sx := bounds.Min.X + min(bounds.Dx()-1, (2*x+1)*bounds.Dx()/(2*width))
+		sy := bounds.Min.Y + min(bounds.Dy()-1, (2*y+1)*bounds.Dy()/(2*height))
+		r, g, blue, alpha := img.At(sx, sy).RGBA()
+		return alpha != 0 && r+g+blue < 3*alpha*9/10
+	}
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			af := isForeground(a, ab, x, y, width, height)
+			bf := isForeground(b, bb, x, y, width, height)
+			if af || bf {
+				union++
+			}
+			if af && bf {
+				intersection++
+			}
+		}
+	}
+	if union == 0 {
+		return 0
+	}
+	return float64(intersection) / float64(union)
+}
+
 // pdfMediaBoxSize extracts the first page MediaBox dimensions from a PDF.
 func pdfMediaBoxSize(data []byte) (float64, float64, error) {
 	text := string(data)

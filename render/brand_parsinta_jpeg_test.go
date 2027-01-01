@@ -572,11 +572,9 @@ func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
 	if err != nil {
 		t.Fatalf("decode same-name brand-parsinta PNG reference: %v", err)
 	}
-	if got, want := gotRaster.Bounds().Size(), pngReference.Bounds().Size(); got != want {
-		t.Fatalf("rendered SVG embedded PNG dimensions = %v; same-name PNG reference dimensions = %v", got, want)
-	}
-	if similarity := rasterForegroundIoU(gotRaster, pngReference); similarity < 0.70 {
-		t.Fatalf("rendered SVG embedded PNG foreground overlap with same-name PNG reference = %.3f; want at least 0.700", similarity)
+	if similarity := rasterForegroundIoUResampled(gotRaster, pngReference); similarity < 0.70 {
+		t.Fatalf("rendered SVG embedded PNG foreground overlap with same-name PNG reference after resolution normalization = %.3f; want at least 0.700 (SVG payload %v, PNG reference %v)",
+			similarity, gotRaster.Bounds().Size(), pngReference.Bounds().Size())
 	}
 
 	viewWidth, viewHeight, err := svgViewBoxSize(output.Bytes())

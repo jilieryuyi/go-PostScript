@@ -1,3 +1,9 @@
+## 2027-01-01 — Increment 5890: normalize cross-resolution SVG/PNG reference comparison
+
+- The latest root `debug.log` reports Increment 5889 failing only because the SVG payload is 750x750 and the same-name PNG page reference is 360x360; the equality-of-dimensions assertion was invalid for these different raster roles.
+- Added a normalized foreground IoU helper that samples both images on the smaller raster's grid at corresponding pixel centers. The SVG-to-SVG reference comparison retains exact dimensions; only the SVG-to-PNG comparison is resolution-normalized.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s`.
+
 ## 2027-01-01 — Increment 5886 local SVG image validation
 
 - Inspected the latest root `debug.log`: `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s` passed (`render 2.566s`, exit 0).
