@@ -1,3 +1,20 @@
+## Increment 5915 — strengthen real EPS SVG reference parity
+
+- Extend the real `brand-parsinta.eps` fixture validation beyond generated-SVG well-formedness: compare generated SVG viewport geometry with the same-name SVG reference and require meaningful drawable content in both.
+- Keep the check semantic (XML elements and numeric geometry), not byte-for-byte, because serializers may legitimately differ in formatting and grouping.
+- **Validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1 -timeout=120s`.
+
+## Increment 5914 — compare real EPS JPEG output with its same-name PNG reference
+
+- Add an end-to-end JPEG backend regression for `eps/icons/outline/brand-parsinta.eps`, comparing decoded JPEG pixels with the paired `brand-parsinta.png` reference.
+- Composite transparency over white, normalize JPEG to the reference grid using exact-area grayscale resampling, and enforce mean absolute error <= 28/255 to account for lossy encoding.
+- **Verified:** root `debug.log` records `TestRenderBrandParsintaEPSJPEGMatchesPNGReference` passing (`render 1.118s`, exit 0) after synchronizing `f6c2d32c`.
+
+## Increment 5913 — compare real EPS PNG output with its same-name reference
+
+- **Verified:** root `debug.log` records `TestRenderBrandParsintaEPSPNGMatchesReference` passing (`render 3.727s`, exit 0) in the same run after synchronizing `f6c2d32c`. Earlier verification on `3ab73957` also passed.
+- Compare decoded EPS PNG output with the paired PNG reference after white compositing and exact-area resolution normalization; mean absolute grayscale error is bounded by 24/255.
+
 ## Increment 5914 — compare real EPS JPEG output with its same-name PNG reference
 
 - Add an end-to-end JPEG backend regression for `eps/icons/outline/brand-parsinta.eps`, comparing decoded JPEG pixels with the paired PNG reference.
