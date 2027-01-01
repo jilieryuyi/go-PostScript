@@ -30911,3 +30911,11 @@ Do not interpret the parser byte-identity failures as a parser implementation re
 - [x] The latest root `debug.log` confirms `TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF` passes after syncing `b42393690dd5c44458c9cc1718519ce328d9cb94` (`vm 0.723s`, exit 0).
 - [x] Increment 5929 is complete; all seven procedure-source masks reject incomplete planar component data without stack leakage, image recording, or painting.
 - **Next focused validation:** run `git checkout-index --force -- testdata/postscript/`, then `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`.
+
+
+## Increment 5939 — preserve complete planar colorimage rows on procedure EOF
+
+- Restore the intended partial-image contract for planar RGB procedure sources: retain bytes supplied before EOF, consume the remaining component sources, and render only the common prefix of complete byte-aligned rows.
+- Set the premature-end marker when any planar procedure returns an empty string. This activates the existing common-row truncation and partial image drawing path instead of returning an early `ErrRangeCheck`.
+- Remove the conflicting Increment 5929 strict-EOF test, which asserted rejection despite the established common-complete-row behavior and the existing regression suite.
+- **Local validation pending:** run the focused planar EOF and image-source tests after syncing this commit.
