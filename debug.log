@@ -6,45 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   5ee7b2014..44e2b408c  main       -> origin/main
-Updating 5ee7b2014..44e2b408c
+   0db0f5de2..e6291f7be  main       -> origin/main
+Updating 0db0f5de2..e6291f7be
 Fast-forward
- render/eps_pdf_reference_test.go | 12 +++++-------
- 1 file changed, 5 insertions(+), 7 deletions(-)
+ render/eps_pdf_reference_test.go | 18 ++++++------------
+ 1 file changed, 6 insertions(+), 12 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestEPSSVGViewBoxAspectRatio|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -timeout=600s =====
---- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry (3.37s)
-    eps_pdf_reference_test.go:720: rendering 55 deterministic EPS/PDF samples (55 with same-name SVG references) across 11 directories under "../eps"
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/accessible.eps (0.05s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.000000; same-name reference "..\\eps\\icons\\filled\\accessible.svg" = 0.993671 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/icons/filled/hexagon-letter-w.eps (0.05s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 0.903614; same-name reference "..\\eps\\icons\\filled\\hexagon-letter-w.svg" = 0.898204 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__3x3matrgraph_neu.eps (0.06s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.012987; same-name reference "..\\eps\\ps-samples\\00dingens__Postscript__Postscript-master__3x3matrgraph neu.svg" = 2.666667 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Dragon6.eps (0.17s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 0.769231; same-name reference "..\\eps\\ps-samples\\00dingens__Postscript__Postscript-master__Dragon6.svg" = 0.691589 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__Optische1.eps (0.26s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 0.706651; same-name reference "..\\eps\\ps-samples\\00dingens__Postscript__Postscript-master__Optische1.svg" = 0.865517 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__curve.eps (0.15s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.500000; same-name reference "..\\eps\\ps-samples\\00dingens__Postscript__Postscript-master__curve.svg" = 1.668508 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/ps-samples/00dingens__Postscript__Postscript-master__hmmVorlage.eps (0.51s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.500000; same-name reference "..\\eps\\ps-samples\\00dingens__Postscript__Postscript-master__hmmVorlage.svg" = 1.000000 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/atom-2.eps (0.04s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 0.986842; same-name reference "..\\eps\\themes\\chemistry\\atom-2.svg" = 0.967949 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/chemistry/pillow.eps (0.03s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.220588; same-name reference "..\\eps\\themes\\chemistry\\pillow.svg" = 1.208633 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/chart-area-line.eps (0.03s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.062500; same-name reference "..\\eps\\themes\\finance\\chart-area-line.svg" = 1.070312 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/finance/coin-yuan.eps (0.03s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.000000; same-name reference "..\\eps\\themes\\finance\\coin-yuan.svg" = 0.987421 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/nature/leaf.eps (0.04s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 0.951049; same-name reference "..\\eps\\themes\\nature\\leaf.svg" = 0.944444 (tolerance 0.001000)
-    --- FAIL: TestRenderEPSRepositoryCorpusPDFPageGeometry/themes/transport/motorbike.eps (0.02s)
-        eps_pdf_reference_test.go:954: generated SVG viewBox aspect ratio = 1.469027; same-name reference "..\\eps\\themes\\transport\\motorbike.svg" = 1.456140 (tolerance 0.001000)
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	6.293s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	6.754s
 
-===== exit 1 =====
+===== exit 0 =====
