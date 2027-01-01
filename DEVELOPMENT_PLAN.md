@@ -15,7 +15,7 @@
 
 - Add exact-half area-average cases (0.5 and 1.5) to lock down the helper's round-half-up behavior.
 - Keep the regression in the existing render reference test file.
-- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+- **Verified:** root `debug.log` confirms `TestAreaAverageGrayForReference` passed (`render 4.067s`, exit 0), including both exact-half rounding cases.
 
 ## Increment 5902 — verify filled-icon PDF reference page containment
 
