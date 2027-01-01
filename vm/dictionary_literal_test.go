@@ -1989,8 +1989,8 @@ func TestDictionaryCopyMalformedPayloadPreservesStackAndValidDictionary(t *testi
 		sourceMalformed  bool
 		wantError        string
 	}{
-		{name: "malformed-source", sourceMalformed: true, wantError: "malformed source dictionary payload"},
-		{name: "malformed-destination", sourceMalformed: false, wantError: "malformed destination dictionary payload"},
+		{name: "malformed-source", sourceMalformed: true, wantError: "vm: copy has malformed source dictionary payload int64"},
+		{name: "malformed-destination", sourceMalformed: false, wantError: "vm: copy has malformed destination dictionary payload int64"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			validDictionary, err := object.NewDictionary(2)
@@ -2021,7 +2021,7 @@ func TestDictionaryCopyMalformedPayloadPreservesStackAndValidDictionary(t *testi
 				t.Fatalf("push destination dictionary: %v", err)
 			}
 
-			if err := operatorCopy(context); err == nil || !strings.Contains(err.Error(), tc.wantError) {
+			if err := operatorCopy(context); err == nil || err.Error() != tc.wantError {
 				t.Fatalf("dictionary copy error = %v; want error containing %q", err, tc.wantError)
 			}
 			if context.OperandStack.Len() != 2 {
