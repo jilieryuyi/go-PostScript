@@ -733,12 +733,14 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			if !bytes.HasPrefix(reference, []byte("%PDF-")) {
 				t.Fatalf("same-name PDF reference %q has no PDF signature", fixture.referencePath)
 			}
+			var svgReferenceData []byte
 			if fixture.svgReferencePath != "" {
-				svgReference, err := os.ReadFile(fixture.svgReferencePath)
+				var err error
+				svgReferenceData, err = os.ReadFile(fixture.svgReferencePath)
 				if err != nil {
 					t.Fatalf("read same-name SVG reference %q: %v", fixture.svgReferencePath, err)
 				}
-				if err := validateEPSCorpusSVGReference(svgReference); err != nil {
+				if err := validateEPSCorpusSVGReference(svgReferenceData); err != nil {
 					t.Fatalf("validate same-name SVG reference %q: %v", fixture.svgReferencePath, err)
 				}
 			}
@@ -939,15 +941,11 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 				t.Fatal("rendered SVG contains no drawable elements")
 			}
 			if fixture.svgReferencePath != "" {
-				svgReference, err := os.ReadFile(fixture.svgReferencePath)
-				if err != nil {
-					t.Fatalf("read same-name SVG reference %q: %v", fixture.svgReferencePath, err)
-				}
 				generatedAspect, err := epsSVGViewBoxAspectRatio(svgOutput.Bytes())
 				if err != nil {
 					t.Fatalf("read generated SVG viewBox aspect ratio: %v", err)
 				}
-				referenceAspect, err := epsSVGViewBoxAspectRatio(svgReference)
+				referenceAspect, err := epsSVGViewBoxAspectRatio(svgReferenceData)
 				if err != nil {
 					t.Fatalf("read same-name SVG reference viewBox aspect ratio %q: %v", fixture.svgReferencePath, err)
 				}
