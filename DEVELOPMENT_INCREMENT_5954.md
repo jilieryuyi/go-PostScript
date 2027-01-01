@@ -13,7 +13,9 @@ Strengthen the Increment 5953 EPS-to-PNG regression so it verifies the entire ra
 
 ## Validation
 
-**IMPLEMENTED / LOCAL VALIDATION PENDING.** The exhaustive pixel loop is added to `TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends`. Run:
+**VERIFIED.** The latest repository-root `debug.log` records the focused test passing after syncing commit `993bb6b43ba778e5ecf751de482603088f1f0706` (`render 3.050s`, exit 0). The run includes the exhaustive 400-pixel PNG check, alongside the existing JPEG, SVG, and PDF assertions.
+
+Run:
 
 ```sh
 go test ./render -run '^TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends$' -count=1 -timeout=120s
