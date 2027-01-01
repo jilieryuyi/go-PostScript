@@ -1,3 +1,9 @@
+## Increment 5894 — verify decoded EPS PDF image pixels
+
+- Extend the real `brand-parsinta.eps` PDF page-selection regression beyond object-graph checks: decode the referenced image XObject's Flate stream, validate its dimensions/sample count, and require multiple distinct RGB pixel values.
+- Reuse the repository's existing PDF page-resource helper and add a focused decoded-sample extractor for the actual referenced image object.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5893 — JPEG Reader parity at reference output geometry
 
 - Extend the real `brand-parsinta.eps` JPEG-versus-PNG reference regression to exercise `RenderJPEGReader` with the same explicit output dimensions and quality as the byte-slice API.
