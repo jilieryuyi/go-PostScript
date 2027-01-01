@@ -566,3 +566,142 @@ dup /DataSource {
 		t.Fatalf("PDF DeviceN RGB stream = %v; want complete row plus discarded partial row (%v or %v)", rgbStreams, forward, reverse)
 	}
 }
+
+
+// TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends verifies that a
+// procedure-backed five-colorant image paints a complete multi-pixel row,
+// discards a fragment of the following row, and preserves that distinction
+// through all four output backends.
+func TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends(t *testing.T) {
+	const width, height = 2, 2
+	const scale = 10
+	source := []byte(`%!PS-Adobe-3.0 EPSF-3.0
+%%BoundingBox: 0 0 20 20
+/chunks [<00000000ff0000000000ff>] def
+/n 0 def
+12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
+dup /BitsPerComponent 8 put dup /ImageMatrix [10 0 0 -10 0 20] put
+dup /ColorSpace [/DeviceN [/Cyan /Magenta /Yellow /Black /Orange] /DeviceRGB
+ { exch pop exch pop exch pop exch pop dup 1 exch sub 0 }] put
+dup /Decode [0 1 0 1 0 1 0 1 0 1] put
+dup /DataSource {
+  n chunks length ge { <> } { chunks n get /n n 1 add def } ifelse
+} put image
+%%EOF
+`)
+
+	assertRaster := func(t *testing.T, backend string, img image.Image) {
+		t.Helper()
+		if got := img.Bounds().Size(); got != (image.Point{X: width * scale, Y: height * scale}) {
+			t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width*scale, height*scale)
+		}
+		checks := []struct {
+			name string
+			x, y int
+			want color.RGBA
+		}{
+			{name: "complete first pixel", x: 5, y: 5, want: color.RGBA{R: 255, A: 255}},
+			{name: "complete second pixel", x: 15, y: 5, want: color.RGBA{G: 255, A: 255}},
+			{name: "missing second row", x: 5, y: 15, want: color.RGBA{}},
+		}
+		for _, check := range checks {
+			if got := color.RGBAModel.Convert(img.At(check.x, check.y)).(color.RGBA); got != check.want {
+				t.Errorf("%s %s = %+v; want %+v", backend, check.name, got, check.want)
+			}
+		}
+	}
+
+	var pngOutput bytes.Buffer
+	if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+		t.Fatalf("RenderPNG partial DeviceN image: %v", err)
+	}
+	pngImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode PNG: %v", err)
+	}
+	assertRaster(t, "PNG", pngImage)
+
+	var jpegOutput bytes.Buffer
+	if _, err := RenderJPEG(source, &jpegOutput, 100, color.White, Options{}); err != nil {
+		t.Fatalf("RenderJPEG partial DeviceN image: %v", err)
+	}
+	jpegImage, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+	if err != nil {
+		t.Fatalf("decode JPEG: %v", err)
+	}
+	if got := jpegImage.Bounds().Size(); got != (image.Point{X: width * scale, Y: height * scale}) {
+		t.Fatalf("JPEG dimensions = %v; want %dx%d", got, width*scale, height*scale)
+	}
+	for _, check := range []struct {
+		name string
+		x, y int
+		red, green, blue uint32
+	}{
+		{name: "red pixel", x: 5, y: 5, red: 160},
+		{name: "green pixel", x: 15, y: 5, green: 160},
+		{name: "white missing row", x: 5, y: 15, red: 220, green: 220, blue: 220},
+	} {
+		r, g, b, _ := jpegImage.At(check.x, check.y).RGBA()
+		if r>>8 < check.red || g>>8 < check.green || b>>8 < check.blue {
+			t.Errorf("JPEG %s pixel = %d,%d,%d; thresholds = %d,%d,%d", check.name, r>>8, g>>8, b>>8, check.red, check.green, check.blue)
+		}
+		if check.name == "red pixel" && g>>8 > 100 || check.name == "green pixel" && r>>8 > 100 {
+			t.Errorf("JPEG %s has excessive opposite-channel value: %d,%d,%d", check.name, r>>8, g>>8, b>>8)
+		}
+	}
+
+	var svgOutput bytes.Buffer
+	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+		t.Fatalf("RenderSVG partial DeviceN image: %v", err)
+	}
+	var svgDocument svgTestImageDocument
+	if err := xml.Unmarshal(svgOutput.Bytes(), &svgDocument); err != nil {
+		t.Fatalf("decode SVG: %v", err)
+	}
+	const dataPrefix = "data:image/png;base64,"
+	if len(svgDocument.Images) != 1 || !strings.HasPrefix(svgDocument.Images[0].Href, dataPrefix) {
+		t.Fatalf("SVG images = %d; want one embedded PNG", len(svgDocument.Images))
+	}
+	embedded, err := base64.StdEncoding.DecodeString(strings.TrimPrefix(svgDocument.Images[0].Href, dataPrefix))
+	if err != nil {
+		t.Fatalf("decode SVG data URI: %v", err)
+	}
+	embeddedPNG, err := png.Decode(bytes.NewReader(embedded))
+	if err != nil {
+		t.Fatalf("decode SVG embedded PNG: %v", err)
+	}
+	if got := embeddedPNG.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		t.Fatalf("SVG embedded PNG dimensions = %v; want %dx%d source pixels", got, width, height)
+	}
+	for _, check := range []struct {
+		x int
+		want color.RGBA
+	}{
+		{x: 0, want: color.RGBA{R: 255, A: 255}},
+		{x: 1, want: color.RGBA{G: 255, A: 255}},
+	} {
+		if got := color.RGBAModel.Convert(embeddedPNG.At(check.x, 0)).(color.RGBA); got != check.want {
+			t.Errorf("SVG embedded pixel %d = %+v; want %+v", check.x, got, check.want)
+		}
+		if got := color.RGBAModel.Convert(embeddedPNG.At(check.x, 1)).(color.RGBA); got != (color.RGBA{}) {
+			t.Errorf("SVG embedded missing-row pixel %d = %+v; want transparent", check.x, got)
+		}
+	}
+
+	var pdfOutput bytes.Buffer
+	if _, err := RenderPDF(source, &pdfOutput, Options{}); err != nil {
+		t.Fatalf("RenderPDF partial DeviceN image: %v", err)
+	}
+	rgbStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceRGB")
+	forwardRGB := []byte{255, 0, 0, 0, 255, 0, 0, 0, 0, 0, 0, 0}
+	reverseRGB := []byte{0, 0, 0, 0, 0, 0, 255, 0, 0, 0, 255, 0}
+	if len(rgbStreams) != 1 || (!bytes.Equal(rgbStreams[0], forwardRGB) && !bytes.Equal(rgbStreams[0], reverseRGB)) {
+		t.Fatalf("PDF DeviceN RGB stream = %v; want %v (or reversed rows)", rgbStreams, forwardRGB)
+	}
+	alphaStreams := decodePDFFlateImageStreams(t, pdfOutput.Bytes(), "/DeviceGray")
+	forwardAlpha := []byte{255, 255, 0, 0}
+	reverseAlpha := []byte{0, 0, 255, 255}
+	if len(alphaStreams) != 1 || (!bytes.Equal(alphaStreams[0], forwardAlpha) && !bytes.Equal(alphaStreams[0], reverseAlpha)) {
+		t.Fatalf("PDF DeviceN soft-mask stream = %v; want %v (or reversed rows)", alphaStreams, forwardAlpha)
+	}
+}
