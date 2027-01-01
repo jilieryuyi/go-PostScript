@@ -1,9 +1,17 @@
+## Increment 5937 — reject non-finite SVG path coordinates
+
+- Harden SVG corpus artwork detection so path data containing explicit NaN/Infinity operands or numeric values that overflow float64 no longer count as valid drawable content.
+- Preserve finite decimal and scientific-notation coordinates.
+- Add negative regressions for NaN, positive/negative Infinity, and exponent overflow, plus a positive scientific-notation case.
+- **Implementation committed; local focused validation pending.**
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s`.
+
 ## Increment 5936 — reject zero-area SVG corpus shapes
 
 - Harden the shared EPS/SVG reference validator so numeric rect width/height, circle radius, and ellipse radii must be finite and positive; empty, zero, negative, NaN, and infinite numeric dimensions no longer count as drawable artwork.
 - Preserve CSS length expressions that cannot be parsed as plain numeric values, and continue accepting positive numeric lengths with common SVG units.
 - Add positive and negative regression cases for zero-area and positive dimensions.
-- **Implementation committed; focused local validation pending.**
+- **Verified:** root `debug.log` records the focused validator, complete EPS/SVG reference coverage, and sampled EPS/PDF geometry tests passing (`render 67.070s`, exit 0).
 - **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -timeout=600s`.
 
 ## Increment 5935 — unify EPS/PDF corpus SVG namespace validation
