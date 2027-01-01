@@ -26,3 +26,12 @@ Inspection of Dragon6 shows that its coordinate arrays are initialized from exec
 ## Next
 
 Implement and test evaluation of executable elements during `[ ... ]` array construction while preserving the resulting array's literal (non-executable) attribute and existing stack/error semantics. Keep Dragon6 in the real-corpus regression as the acceptance fixture.
+
+
+## Follow-up implementation — source array construction semantics
+
+The latest user-provided `debug.log` confirms the focused DeviceN regression passes, but the 55-sample corpus test still fails only on Dragon6 at `mul` (54 other EPS samples pass). The root cause is now addressed in the VM model: source-level bracket arrays are distinguished from already-materialized binary arrays, their child objects are scheduled for normal execution, and a continuation collects the resulting operands into a non-executable runtime array. Nested and empty bracket arrays are covered, along with a procedure-valued element used by Dragon6's pattern.
+
+This follow-up is implemented but awaits local validation. It does not alter binary object sequence arrays or executable-array dispatch.
+
+**Follow-up status: IMPLEMENTED / LOCAL VALIDATION PENDING.**

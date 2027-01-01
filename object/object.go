@@ -81,6 +81,9 @@ type Object struct {
 	Kind       Kind
 	Value      any
 	Executable bool
+	// ArrayLiteral marks source-level [ ... ] syntax. Its elements are
+	// evaluated before the resulting literal array is constructed.
+	ArrayLiteral bool
 	// Identity is a stable token for composite objects whose representation is
 	// otherwise an inline child slice (notably procedures, including empty ones).
 	// Copying an Object preserves this token.
@@ -163,6 +166,7 @@ func convertNode(node parser.Node, depth int, context *conversionContext, sequen
 			return Object{}, fmt.Errorf("array node has incompatible token kind %s", node.Token.Kind)
 		}
 		result.Kind = ArrayKind
+		result.ArrayLiteral = node.Token.Kind == lexer.ArrayStart && sequence == nil
 		if node.Token.Kind == lexer.ArrayStart && sequence != nil {
 			if reference, ok := node.Token.Value.(lexer.BinaryArrayReference); ok {
 				if reference.Offset < 0 || reference.Length < 0 {

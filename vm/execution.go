@@ -262,6 +262,7 @@ const (
 	markerErrorHandler
 	markerImageSource
 	markerDictionaryLiteral
+	markerArrayLiteral
 )
 
 type executionMarker struct {
@@ -298,6 +299,7 @@ type executionMarker struct {
 	imagePlaneBytes int
 	imagePrematureEnd bool
 	dictionaryOperandDepth int
+	arrayOperandDepth      int
 }
 
 func markerObject(marker *executionMarker) object.Object {
@@ -335,6 +337,11 @@ func validateExecutionMarker(marker *executionMarker) error {
 	case markerDictionaryLiteral:
 		if marker.dictionaryOperandDepth < 0 {
 			return fmt.Errorf("vm: malformed dictionary literal continuation")
+		}
+		return nil
+	case markerArrayLiteral:
+		if marker.arrayOperandDepth < 0 {
+			return fmt.Errorf("vm: malformed array literal continuation")
 		}
 		return nil
 	case markerImageSource:
@@ -490,6 +497,12 @@ func scheduleObjectWithContext(context *ExecutionContext, stack *ExecutionStack,
 		if context == nil || context.OperandStack == nil { return fmt.Errorf("vm: dictionary literal requires an active execution context") }
 		return pushDictionaryLiteralScopeAtDepth(stack, value.Children, context.OperandStack.Len())
 	case object.ArrayKind:
+		if value.ArrayLiteral {
+			if context == nil || context.OperandStack == nil {
+				return fmt.Errorf("vm: array literal requires an active execution context")
+			}
+			return pushArrayLiteralScopeAtDepth(stack, value.Children, context.OperandStack.Len())
+		}
 		if !value.Executable {
 			return stack.Push(normalizeRuntimeObject(value))
 		}
@@ -564,6 +577,48 @@ func finishDictionaryLiteral(context *ExecutionContext, marker *executionMarker)
 	}
 	context.OperandStack.values = context.OperandStack.values[:depth]
 	return context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: dictionary})
+}
+
+// pushArrayLiteralScopeAtDepth evaluates the contents of source-level [ ... ]
+// syntax before its closing continuation snapshots the produced operands.
+func pushArrayLiteralScopeAtDepth(stack *ExecutionStack, children []object.Object, operandDepth int) error {
+	if stack == nil {
+		return fmt.Errorf("vm: nil execution stack")
+	}
+	if operandDepth < 0 {
+		return fmt.Errorf("vm: array literal requires a valid operand boundary")
+	}
+	if len(children)+1 > stack.limit-stack.Len() {
+		return ErrStackOverflow
+	}
+	marker := &executionMarker{
+		kind: markerArrayLiteral,
+		arrayOperandDepth: operandDepth,
+	}
+	stack.values = append(stack.values, markerObject(marker))
+	for index := len(children) - 1; index >= 0; index-- {
+		stack.values = append(stack.values, children[index])
+	}
+	return nil
+}
+
+// finishArrayLiteral collects all operands produced since the opening bracket
+// and pushes one non-executable runtime array, matching PostScript [ ... ].
+func finishArrayLiteral(context *ExecutionContext, marker *executionMarker) error {
+	if context == nil || context.OperandStack == nil || marker == nil {
+		return fmt.Errorf("vm: incomplete array literal continuation")
+	}
+	depth := marker.arrayOperandDepth
+	if depth < 0 || depth > context.OperandStack.Len() {
+		return fmt.Errorf("%w: array literal boundary was consumed", ErrUnmatchedMark)
+	}
+	values := context.OperandStack.values[depth:]
+	array := object.ArrayFrom(values)
+	for index := depth; index < len(context.OperandStack.values); index++ {
+		context.OperandStack.values[index] = object.Object{}
+	}
+	context.OperandStack.values = context.OperandStack.values[:depth]
+	return context.OperandStack.Push(object.Object{Kind: object.ArrayKind, Value: array})
 }
 
 // scheduleExecObject applies the explicit PostScript exec operator semantics.
@@ -1398,6 +1453,8 @@ func (i *Interpreter) ExecuteWithOptions(program *object.Program, options Execut
 					if err := resumeImageSource(context, executionStack, marker); err != nil { return err }
 				case markerDictionaryLiteral:
 					if err := finishDictionaryLiteral(context, marker); err != nil { return err }
+				case markerArrayLiteral:
+					if err := finishArrayLiteral(context, marker); err != nil { return err }
 				default:
 					return fmt.Errorf("vm: unknown execution marker %d", marker.kind)
 				}
