@@ -1,4 +1,4 @@
-## 2027-01-01 — Increment 5919: correct SVG reference coordinate-origin comparison
+## 2027-01-01 — Increment 5930: correct SVG reference coordinate-origin comparison
 
 - Latest `debug.log` exposed a false failure: generated SVG `viewBox min-y=0` versus pstoedit reference `min-y=612`. The generated document uses a page-local origin; the reference retains PostScript-space coordinates.
 - Removed origin-equality assertions while retaining finite-value validation for all four viewBox components, plus strict viewport-size and drawable-content checks.
