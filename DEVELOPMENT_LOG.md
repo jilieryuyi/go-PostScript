@@ -24110,4 +24110,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Added a non-square fixture whose source and destination dimensions are transposed relative to the existing two-axis fractional-scaling case.
 - Asserted the exact transposed output samples, providing an independent check that horizontal and vertical overlap calculations are symmetric and not accidentally interchanged.
+- Root `debug.log` confirms `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s` passed (`render 3.737s`, exit 0). The resampler transpose-symmetry case and real EPS PDF/PNG comparison both pass.
+
+
+## 2027-01-01 — Increment 5907: cover fractional vertical-only resampling
+
+- Added a 1×3 to 1×2 grayscale fixture mirroring the existing 3×1 to 2×1 horizontal-only fractional-footprint case.
+- The exact expected output `[33, 167]` independently exercises vertical overlap weighting without horizontal resampling.
 - **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
