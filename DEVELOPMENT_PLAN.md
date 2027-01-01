@@ -1,3 +1,9 @@
+## Increment 5897 — assert decoded PDF soft-mask alpha values
+
+- Extend the synthetic 2x2 DeviceRGB + DeviceGray `/SMask` regression to independently decode the mask XObject and compare all four alpha samples against the exact expected values (`00 40 80 ff`).
+- This verifies the decoded payload content and grayscale channel interpretation, not only object resolution, dimensions, stream integrity, and sample count.
+- **Local validation pending:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+
 ## Increment 5896 — exercise multi-pixel PDF soft-mask payloads
 
 - Expand the synthetic DeviceRGB + DeviceGray `/SMask` fixture to 2x2 pixels with four distinct grayscale alpha samples.
