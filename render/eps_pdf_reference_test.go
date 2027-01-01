@@ -898,6 +898,7 @@ func TestAreaAverageGrayForReference(t *testing.T) {
 		{name: "two dimensional area average", source: []byte{0, 64, 128, 255}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 1, referenceHeight: 1, want: []byte{112}},
 		{name: "fractional scaling on both axes", source: []byte{10, 20, 30, 40, 50, 60}, sourceWidth: 3, sourceHeight: 2, referenceWidth: 2, referenceHeight: 3, want: []byte{13, 27, 28, 42, 43, 57}},
 		{name: "fractional scaling transpose symmetry", source: []byte{10, 40, 20, 50, 30, 60}, sourceWidth: 2, sourceHeight: 3, referenceWidth: 3, referenceHeight: 2, want: []byte{13, 28, 43, 27, 42, 57}},
+		{name: "fractional scaling down on both axes", source: []byte{0, 30, 60, 90, 120, 150, 180, 210, 240, 255, 200, 100}, sourceWidth: 4, sourceHeight: 3, referenceWidth: 2, referenceHeight: 2, want: []byte{55, 115, 210, 165}},
 		{name: "constant plane upscaling", source: []byte{91}, sourceWidth: 1, sourceHeight: 1, referenceWidth: 3, referenceHeight: 2, want: []byte{91, 91, 91, 91, 91, 91}},
 	}
 	for _, test := range tests {
