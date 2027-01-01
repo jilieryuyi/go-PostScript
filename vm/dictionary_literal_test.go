@@ -198,3 +198,43 @@ func TestInterpreterArrayLiteralUsesOperandMarkBoundary(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+
+func TestInterpreterArrayLiteralCountToMarkSeesBoundary(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 2 counttomark ]"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	if err := interpreter.Execute(program); err != nil { t.Fatalf("execute array literal with counttomark: %v", err) }
+	if context.OperandStack.Len() != 2 { t.Fatalf("operand stack length = %d; want array and preserved prefix", context.OperandStack.Len()) }
+	arrayObject, err := context.OperandStack.Peek(0)
+	if err != nil || arrayObject.Kind != object.ArrayKind { t.Fatalf("array operand = %#v, %v", arrayObject, err) }
+	array, ok := arrayObject.Value.(*object.Array)
+	if !ok || array == nil || array.Len() != 3 { t.Fatalf("array payload = %#v; want three elements", arrayObject.Value) }
+	for index, want := range []int64{1, 2, 2} {
+		got, err := array.Get(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want { t.Fatalf("array element %d = %#v, %v; want integer %d", index, got, err, want) }
+	}
+	prefix, err := context.OperandStack.Peek(1)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) { t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err) }
+}
+
+func TestInterpreterArrayLiteralClearToMarkInvalidatesBoundary(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 cleartomark ]"))
+	if err != nil { t.Fatal(err) }
+	program, err := object.Convert(parsed)
+	if err != nil { t.Fatal(err) }
+	context, err := NewExecutionContext(16, 8, 64)
+	if err != nil { t.Fatal(err) }
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil { t.Fatal(err) }
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUnmatchedMark) { t.Fatalf("execute array literal after cleartomark: %v; want ErrUnmatchedMark", err) }
+	if context.OperandStack.Len() != 1 { t.Fatalf("operand stack length = %d; want preserved prefix length 1", context.OperandStack.Len()) }
+	prefix, err := context.OperandStack.Peek(0)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) { t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err) }
+}
