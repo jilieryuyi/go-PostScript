@@ -9,8 +9,8 @@ Ensure the dictionary/general-object copy operator does not mutate the operand s
 - Verify the original stack depth and operand remain unchanged after failure.
 
 ## Validation
+**VERIFIED:** the repository-root `debug.log` records the focused test passing (`vm 0.260s`, exit 0).
+
 ```sh
 go test ./vm -run '^TestDictionaryCopyOperandUnderflowPreservesStack$' -count=1 -timeout=120s
 ```
-
-Local execution is pending.
