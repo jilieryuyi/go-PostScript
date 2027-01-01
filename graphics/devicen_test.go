@@ -1345,8 +1345,8 @@ func TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque(t *
 	}
 	want := []color.RGBA{
 		{R: 255, A: 255},
-		{R: 255, A: 255},
-		{G: 255, A: 255},
+		{R: 191, G: 64, A: 255},
+		{R: 64, G: 191, A: 255},
 		{G: 255, A: 255},
 		untouched,
 		untouched,
