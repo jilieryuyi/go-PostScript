@@ -547,8 +547,6 @@ func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
 		svgPairCount, len(namesByDirectory), validSVGCount, invalidSVGCount)
 }
 
-// TestRenderEPSRepositoryCorpusPDFPageGeometry samples same-name EPS/PDF
-// references from every EPS corpus directory and checks generated page bounds.
 // epsSVGViewBoxAspectRatio extracts the positive SVG viewBox aspect ratio.
 // Comparing ratios avoids false mismatches from reference renderers that use
 // different coordinate origins or absolute units while still detecting
@@ -592,6 +590,41 @@ func epsSVGViewBoxAspectRatio(data []byte) (float64, error) {
 	}
 }
 
+func TestEPSSVGViewBoxAspectRatio(t *testing.T) {
+	tests := []struct {
+		name string
+		data string
+		want float64
+		wantErr bool
+	}{
+		{name: "space separated values", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 20 180 240"/>`, want: 0.75},
+		{name: "comma separated values", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10,20,180,240"/>`, want: 0.75},
+		{name: "rejects missing viewBox", data: `<svg xmlns="http://www.w3.org/2000/svg"/>`, wantErr: true},
+		{name: "rejects non-positive dimensions", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 0"/>`, wantErr: true},
+		{name: "rejects non-finite dimensions", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 NaN 10"/>`, wantErr: true},
+		{name: "rejects non-SVG root", data: `<html xmlns="http://www.w3.org/1999/xhtml"/>`, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := epsSVGViewBoxAspectRatio([]byte(test.data))
+			if test.wantErr {
+				if err == nil {
+					t.Fatal("expected viewBox validation error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("read viewBox aspect ratio: %v", err)
+			}
+			if math.Abs(got-test.want) > 1e-12 {
+				t.Fatalf("viewBox aspect ratio = %.12f; want %.12f", got, test.want)
+			}
+		})
+	}
+}
+
+// TestRenderEPSRepositoryCorpusPDFPageGeometry samples same-name EPS/PDF
+// references from every EPS corpus directory and checks generated page bounds.
 func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 	const corpusRoot = "../eps"
 	const maxPairsPerDirectory = 5
