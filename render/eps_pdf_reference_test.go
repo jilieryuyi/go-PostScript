@@ -549,33 +549,8 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 				if err != nil {
 					t.Fatalf("read same-name SVG reference %q: %v", fixture.svgReferencePath, err)
 				}
-				decoder := xml.NewDecoder(bytes.NewReader(svgReference))
-				var rootSeen, drawableSeen bool
-				for {
-					token, err := decoder.Token()
-					if err == io.EOF {
-						break
-					}
-					if err != nil {
-						t.Fatalf("parse same-name SVG reference %q: %v", fixture.svgReferencePath, err)
-					}
-					start, ok := token.(xml.StartElement)
-					if !ok {
-						continue
-					}
-					if !rootSeen {
-						if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
-							t.Fatalf("same-name SVG reference root = {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
-						}
-						rootSeen = true
-					}
-					switch start.Name.Local {
-					case "path", "text", "image", "rect", "circle", "ellipse", "line", "polyline", "polygon", "use":
-						drawableSeen = true
-					}
-				}
-				if !rootSeen || !drawableSeen {
-					t.Fatalf("same-name SVG reference %q has root=%t drawable=%t", fixture.svgReferencePath, rootSeen, drawableSeen)
+				if err := validateEPSCorpusSVGReference(svgReference); err != nil {
+					t.Fatalf("validate same-name SVG reference %q: %v", fixture.svgReferencePath, err)
 				}
 			}
 
@@ -699,6 +674,9 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
 				t.Fatalf("render EPS source to SVG: %v", err)
 			}
+			if err := validateEPSCorpusSVGReference(svgOutput.Bytes()); err != nil {
+				t.Fatalf("validate rendered EPS SVG: %v", err)
+			}
 			decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
 			var svgRootSeen bool
 			var svgDrawableElements int
@@ -721,6 +699,9 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 					svgRootSeen = true
 					var width, height, viewBox string
 					for _, attribute := range start.Attr {
+						if attribute.Name.Space != "" {
+							continue
+						}
 						switch attribute.Name.Local {
 						case "width":
 							width = attribute.Value
@@ -752,6 +733,9 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 						t.Fatalf("rendered SVG viewBox = %q; want four finite values matching positive viewport %.4f x %.4f (count %d, err %v)",
 							viewBox, svgWidth, svgHeight, count, err)
 					}
+					continue
+				}
+				if start.Name.Space != "http://www.w3.org/2000/svg" {
 					continue
 				}
 				switch start.Name.Local {
