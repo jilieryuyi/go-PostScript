@@ -1,3 +1,10 @@
+## 2027-01-01 — Increment 5935: unify EPS/PDF corpus SVG namespace validation
+
+- Replaced the sampled EPS/PDF test's permissive same-name SVG reference scan with the shared strict corpus SVG validator.
+- Applied the same validator to rendered SVG output, restricted viewport attributes to the unqualified namespace, and ignored foreign-namespace elements when counting SVG drawing elements.
+- **Implementation committed; local focused validation pending.**
+- **Next command:** `go test ./render -run '^(TestRenderEPSRepositoryCorpusPDFPageGeometry|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s`.
+
 ## 2027-01-01 — Increment 5933: keep real SVG reference parity namespace-aware
 
 - Updated the real `brand-parsinta.eps` generated-versus-reference SVG summarizer to count drawing elements only in the SVG namespace, matching the repository corpus validator.
