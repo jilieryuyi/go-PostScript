@@ -9,7 +9,7 @@
 
 ## Validation
 
-- **Implemented; local validation pending.** The latest root `debug.log` (after syncing `a2139334f`) confirms the PNG and JPEG reference tests passed (`render 1.741s` and `1.375s`, exit 0), but does not contain the focused SVG test result.
+- **Verified:** the latest root `debug.log` (after `git pull` reported already up to date) records `TestRenderBrandParsintaEPSSVGMatchesReference` passing (`render 1.088s`, exit 0). The test validates generated SVG namespace, drawable content, width/height, and viewBox dimensions against the same-name reference.
 - Focused command:
 
 ```sh
