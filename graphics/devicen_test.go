@@ -468,8 +468,11 @@ func TestDrawPartialDeviceNImage12BitTruncatedFinalRow(t *testing.T) {
 	if len(operations) != 1 {
 		t.Fatalf("image operations = %d; want one partial operation", len(operations))
 	}
-	if got := operations[0].Pixels.Bounds(); got.Dx() != 1 || got.Dy() != 2 {
-		t.Errorf("image operation pixel dimensions = %dx%d; want 1x2", got.Dx(), got.Dy())
+	if got, want := operations[0].Pixels.Bounds(), image.Rect(0, 0, 1, 2); got != want {
+		t.Errorf("image operation pixel bounds = %v; want full declared bounds %v", got, want)
+	}
+	if got := operations[0].Pixels.RGBAAt(0, 1); got != (color.RGBA{}) {
+		t.Errorf("incomplete snapshot row = %+v; want fully transparent storage", got)
 	}
 }
 
