@@ -6,16 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   9c2681e2e..f1d5abdb1  main       -> origin/main
-Updating 9c2681e2e..f1d5abdb1
+   c3c8a1ddb..3ab73957a  main       -> origin/main
+Updating c3c8a1ddb..3ab73957a
 Fast-forward
- DEVELOPMENT_INCREMENT_5902.md | 4 +++-
- DEVELOPMENT_PLAN.md           | 2 +-
- 2 files changed, 4 insertions(+), 2 deletions(-)
+ DEVELOPMENT_INCREMENT_5902.md    |  2 +-
+ DEVELOPMENT_INCREMENT_5913.md    | 17 ++++++++
+ DEVELOPMENT_LOG.md               |  2 +-
+ DEVELOPMENT_PLAN.md              |  9 +++-
+ DEVELOPMENT_STATUS.md            |  7 +++
+ render/eps_pdf_reference_test.go | 94 ++++++++++++++++++++++++++++++++++++++--
+ 6 files changed, 125 insertions(+), 6 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5913.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	21.951s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/render	3.110s
 
 ===== exit 0 =====
