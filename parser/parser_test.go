@@ -50447,6 +50447,17 @@ func TestParseSourceNativeMixedBinaryTokenCorpus(t *testing.T) {
 	}
 }
 
+// corpusFixtureLineEndingHint identifies CRLF-expanded checkouts of byte-pinned fixtures.
+// Run it after pulling the repository attributes so Git rewrites the worktree
+// bytes using the checked-in LF representation.
+func corpusFixtureLineEndingHint(data []byte) string {
+	crlf := bytes.Count(data, []byte("\\r\\n"))
+	if crlf == 0 {
+		return ""
+	}
+	return fmt.Sprintf("; found %d CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)", crlf)
+}
+
 // TestParseSourcePublicDomainSimpleEPSCorpus parses an upstream EPSF-3.0
 // sample whose source explicitly places the file in the public domain.
 func TestParseSourcePublicDomainSimpleEPSCorpus(t *testing.T) {
@@ -50455,7 +50466,7 @@ func TestParseSourcePublicDomainSimpleEPSCorpus(t *testing.T) {
 		t.Fatalf("read public-domain EPS corpus: %v", err)
 	}
 	if len(source) != 183 {
-		t.Fatalf("test-simple.eps size = %d, want 183 bytes", len(source))
+		t.Fatalf("test-simple.eps size = %d, want 183 bytes%s", len(source), corpusFixtureLineEndingHint(source))
 	}
 
 	program, err := ParseSource(source)
@@ -50624,13 +50635,13 @@ func TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs(t *testing.T) 
 			t.Fatalf("read corpus fixture %q: %v", *entry.Path, err)
 		}
 		if len(data) != entry.Bytes {
-			t.Errorf("%s size = %d, manifest says %d", *entry.Path, len(data), entry.Bytes)
+			t.Errorf("%s size = %d, manifest says %d bytes%s", *entry.Path, len(data), entry.Bytes, corpusFixtureLineEndingHint(data))
 		}
 		header := []byte(fmt.Sprintf("blob %d\x00", len(data)))
 		hashed := sha1.Sum(append(header, data...))
 		gotBlobSHA := hex.EncodeToString(hashed[:])
 		if gotBlobSHA != entry.GitBlobSHA {
-			t.Errorf("%s Git blob SHA-1 = %s, manifest says %s", *entry.Path, gotBlobSHA, entry.GitBlobSHA)
+			t.Errorf("%s Git blob SHA-1 = %s, manifest says %s%s", *entry.Path, gotBlobSHA, entry.GitBlobSHA, corpusFixtureLineEndingHint(data))
 		}
 	}
 	if externalDocuments != manifest.Counts.ExternalDocuments ||
