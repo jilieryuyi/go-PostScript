@@ -261,7 +261,8 @@ func validateEPSCorpusSVGReference(data []byte) error {
 			case "line":
 				drawableSeen = drawableSeen || (nonEmpty("x1") && nonEmpty("y1") && nonEmpty("x2") && nonEmpty("y2"))
 			case "polyline", "polygon":
-				drawableSeen = drawableSeen || nonEmpty("points")
+				points := strings.TrimSpace(attributes["points"])
+				drawableSeen = drawableSeen || (points != "" && validSVGPathNumbers(points))
 			case "text":
 				textDepth++
 			}
@@ -342,6 +343,29 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M1e-3 -2.5E+2 L3 4"/></svg>`)
 		if err := validateEPSCorpusSVGReference(data); err != nil {
 			t.Fatalf("finite path data was rejected: %v", err)
+		}
+	})
+	t.Run("rejects non-finite polyline and polygon coordinates", func(t *testing.T) {
+		for _, element := range []string{
+			`<polyline points="0,0 NaN,2"/>`,
+			`<polyline points="0,0 +Infinity,2"/>`,
+			`<polygon points="0,0 1e999,2 2,0"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("non-finite coordinate element %s was accepted as drawable", element)
+			}
+		}
+	})
+	t.Run("accepts finite polyline and polygon coordinates", func(t *testing.T) {
+		for _, element := range []string{
+			`<polyline points="0,0 1e-3,2.5 4,5"/>`,
+			`<polygon points="-1.5,0 2,+3.25 4e2,-5"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err != nil {
+				t.Errorf("finite coordinate element %s was rejected: %v", element, err)
+			}
 		}
 	})
 	t.Run("rejects zero-area numeric shapes", func(t *testing.T) {
