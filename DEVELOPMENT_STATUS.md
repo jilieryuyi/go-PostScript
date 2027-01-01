@@ -1,5 +1,6 @@
 ## Increment 5937 — SVG path coordinates reject non-finite values
 
+- [x] Correct the raw-string regex escaping identified by the local regression run.
 - [x] Reject explicit NaN and Infinity operands in SVG path data.
 - [x] Reject numeric path operands that overflow to non-finite float64 values.
 - [x] Preserve finite decimal and scientific-notation coordinates.
