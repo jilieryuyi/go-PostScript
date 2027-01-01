@@ -30674,5 +30674,5 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Extend the filled-icon EPS/PDF corpus regression to resolve each same-name PDF reference page's `/Contents` object.
 - [x] Require the reference content stream to be non-empty before using its MediaBox as a geometry reference.
 - [x] Preserve the existing EPS bounds containment and generated-PDF MediaBox parity assertions.
-- [ ] Run the focused corpus regression on this exact revision.
-- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment cannot execute Go tests.
+- [x] User-provided root `debug.log` confirms `TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences` passed on the committed revision (`render 49.981s`, exit 0).
+- **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
