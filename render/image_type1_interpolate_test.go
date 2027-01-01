@@ -32,7 +32,7 @@ func TestRenderEPSImageType1InterpolateAcrossBackends(t *testing.T) {
 12 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put
 dup /BitsPerComponent 8 put dup /ImageMatrix [2 0 0 -2 0 4] put
 dup /ColorSpace /DeviceRGB put dup /Interpolate ` + flag + ` put
-dup /DataSource <ff000000ff00000000ffffffff> put image
+dup /DataSource <ff000000ff00000000ffffff> put image
 %%EOF
 `)
 
