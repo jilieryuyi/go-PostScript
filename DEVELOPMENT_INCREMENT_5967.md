@@ -12,9 +12,9 @@ Exercise operand-stack rotation across a source array's delimiter and verify tha
 
 ## Validation
 
-Local Go execution is pending. No pass is claimed.
+The user-provided repository-root `debug.log` records the focused command completing successfully: `ok github.com/jilieryuyi/go-PostScript/vm 2.802s` (exit 0).
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED (user-provided local test log).**
 
 Focused command:
 
