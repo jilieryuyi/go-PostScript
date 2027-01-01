@@ -7,8 +7,7 @@
 ## Increment 5896 — multi-pixel PDF soft-mask regression
 
 - Expanded the synthetic PDF soft-mask fixture to a 2x2 RGB image and a four-sample DeviceGray alpha plane with varying values.
-- The latest root `debug.log` still only runs the real Parsinta PDF page-selection test (`render 0.219s`, exit 0); it does not include the dedicated synthetic test.
-- **Validation pending:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+- **Verified:** root `debug.log` confirms `TestPDFPageImageObjectValidatesSoftMaskStream` passed on this revision (`render 2.483s`, exit 0). Increment 5897 adds exact alpha-value assertions.
 
 ## Increment 5894 — decoded PDF image pixels
 
