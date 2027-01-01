@@ -30872,3 +30872,10 @@ After every commit that adds or changes code, the developer must tell the user t
 3. `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`
 
 Do not interpret the parser byte-identity failures as a parser implementation regression unless they persist after the forced checkout. The VM and parser validations are independent. Keep the PS/EPS conversion and real-corpus fidelity work as the product priority; these focused validations do not reinstate language coverage as a release gate.
+
+
+## Increment 5937 validation result — 2027-01-01
+
+- [x] The latest root `debug.log` confirms `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` both pass after syncing `2917d26f4` (`render 68.703s`, exit 0).
+- [x] The non-finite SVG path operand regression is verified; Increment 5937 is complete.
+- **Next focused validation:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`.
