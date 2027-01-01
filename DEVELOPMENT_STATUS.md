@@ -30296,3 +30296,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 
 
 - Follow-up cleanup: removed the now-unreferenced `vm/colorimage_planar_12bit_all_procedure_eof_test.go` helper, which encoded the same obsolete partial-row success expectation. The replacement mixed-source test includes the all-procedure mask, so all seven combinations remain covered in one active test.
+
+
+## 2027-01-01 — Increment 5937 SVG path validator verification
+
+- The latest root `debug.log` confirms both focused SVG validator and EPS repository SVG reference coverage tests pass after syncing `2917d26f4` (`render 68.703s`, exit 0).
+- The explicit NaN/Infinity regular-expression correction is verified; no remaining SVG validation failure is reported.
+- **Next focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`.
