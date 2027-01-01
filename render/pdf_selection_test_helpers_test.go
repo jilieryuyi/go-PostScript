@@ -1579,6 +1579,9 @@ func pdfImageSamplesForSelectionTest(t *testing.T, output []byte, objectNumber i
 		t.Fatalf("PDF image object %d sample dimensions overflow: %d x %d x %d", objectNumber, width, height, channels)
 	}
 	expected := width * height * channels
+	if expected >= maxInt {
+		t.Fatalf("PDF image object %d sample count is too large to validate safely: %d", objectNumber, expected)
+	}
 	streamMarker := []byte("\nstream\n")
 	streamAt := bytes.Index(body, streamMarker)
 	if streamAt < 0 {
