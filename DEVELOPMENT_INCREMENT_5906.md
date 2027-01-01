@@ -7,6 +7,7 @@
 
 ## Validation
 
-Local validation is pending. Run:
+The user-provided root `debug.log` confirms the focused resampler and real EPS PDF/PNG comparison command passed (`render 3.737s`, exit 0):
 
-`go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`
+`go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)
+ -count=1 -timeout=120s`
