@@ -6,25 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   bd211a3d5..2e7f64898  main       -> origin/main
-Updating bd211a3d5..2e7f64898
+   69790b222..f65e567b2  main       -> origin/main
+Updating 69790b222..f65e567b2
 Fast-forward
- DEVELOPMENT_INCREMENT_5898.md    | 15 ++++++++++
- DEVELOPMENT_LOG.md               |  7 +++++
- DEVELOPMENT_PLAN.md              |  7 +++++
- DEVELOPMENT_STATUS.md            |  7 +++++
- render/eps_pdf_reference_test.go | 60 ++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 96 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5898.md
+ DEVELOPMENT_INCREMENT_5900.md    | 15 +++++++++++++++
+ DEVELOPMENT_LOG.md               | 13 +++++++++++++
+ DEVELOPMENT_PLAN.md              | 10 ++++++----
+ DEVELOPMENT_STATUS.md            |  9 +++++----
+ render/eps_pdf_reference_test.go | 29 +++++++++++++++++++++++++++++
+ 5 files changed, 68 insertions(+), 8 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5900.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.884s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.257s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestPDFPageImageObjectValidatesSoftMaskStream|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	0.548s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.125s
 
 ===== exit 0 =====
