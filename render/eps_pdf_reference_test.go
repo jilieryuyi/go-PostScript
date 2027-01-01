@@ -1531,6 +1531,7 @@ func TestEPSRepositoryCorpusPNGReferenceCoverage(t *testing.T) {
 				t.Errorf("open same-name PNG reference %q: %v", pngPath, err)
 				continue
 			}
+			t.Logf("validating EPS corpus PNG reference header: %s", pngPath)
 			config, decodeErr := png.DecodeConfig(file)
 			closeErr := file.Close()
 			if decodeErr != nil {
