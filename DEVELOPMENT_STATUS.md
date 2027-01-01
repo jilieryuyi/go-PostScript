@@ -30309,5 +30309,6 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 
 - SVG `polyline` and `polygon` elements now use the same finite-number guard as path data before they count as drawable artwork.
 - Added rejection cases for NaN, Infinity, and exponent overflow, plus finite signed/scientific-notation acceptance cases.
-- Local validation is pending.
-- **Next focused command:** `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1`.
+- The latest root `debug.log` confirms the focused validator and EPS/SVG corpus coverage tests pass after syncing `e5e7cc5e9` (`render 71.549s`, exit 0).
+- **Next focused command:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF
+ -count=1`.
