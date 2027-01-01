@@ -30879,3 +30879,11 @@ Do not interpret the parser byte-identity failures as a parser implementation re
 - [x] The latest root `debug.log` confirms `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` both pass after syncing `2917d26f4` (`render 68.703s`, exit 0).
 - [x] The non-finite SVG path operand regression is verified; Increment 5937 is complete.
 - **Next focused validation:** `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`.
+
+
+## Increment 5938 — reject non-finite SVG point-list coordinates
+
+- [x] Apply finite-number validation to SVG `polyline` and `polygon` point lists, reusing the established path-coordinate guard.
+- [x] Add regressions for NaN, Infinity, exponent overflow, and valid signed/scientific-notation point coordinates.
+- [ ] Run `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1` on this exact revision.
+- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.**
