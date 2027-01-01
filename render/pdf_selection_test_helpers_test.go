@@ -1678,4 +1678,11 @@ func TestPDFPageImageObjectValidatesSoftMaskStream(t *testing.T) {
 	if got := pdfPageImageObjectForSelectionTest(t, pdf.Bytes(), content); got != 3 {
 		t.Fatalf("page image object = %d; want 3", got)
 	}
+	maskSamples, maskChannels := pdfImageSamplesForSelectionTest(t, pdf.Bytes(), 4)
+	if maskChannels != 1 {
+		t.Fatalf("soft-mask sample channels = %d; want 1 grayscale channel", maskChannels)
+	}
+	if want := []byte{0x00, 0x40, 0x80, 0xff}; !bytes.Equal(maskSamples, want) {
+		t.Fatalf("decoded soft-mask samples = %v; want %v", maskSamples, want)
+	}
 }
