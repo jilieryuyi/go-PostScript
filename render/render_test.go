@@ -40985,11 +40985,11 @@ func TestBuildVectorPagesPDFRejectsUnbalancedContentObjects(t *testing.T) {
 // unavailable row transparent in raster, SVG, and PDF output.
 func TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
-		"%%BoundingBox: 0 0 2 2\n" +
+		"%%BoundingBox: 0 0 2 2\n/chunk 0 def\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 		"dup /ColorSpace /DeviceRGB put " +
-		"dup /DataSource { <000fff800fff0004001234> () } put " +
+		"dup /DataSource { chunk 0 eq { /chunk 1 def <000fff800fff0004001234> } { () } ifelse } put " +
 		"dup /Decode [1 0 0 1 0 1] put image\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
@@ -41153,10 +41153,10 @@ func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testi
 	}{
 		{
 			name: "DeviceCMYK with component Decode",
-			imageSetup: "8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+			imageSetup: "/chunk 0 def 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
 				"dup /ColorSpace /DeviceCMYK put " +
-				"dup /DataSource { <000fff800000fff00000080012ab> () } put " +
+				"dup /DataSource { chunk 0 eq { /chunk 1 def <000fff800000fff00000080012ab> } { () } ifelse } put " +
 				"dup /Decode [0 1 0 1 0 1 0 1] put image",
 			want: []color.NRGBA{
 				{R: 255, G: 0, B: 127, A: 255},
@@ -41166,9 +41166,9 @@ func TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends(t *testi
 		{
 			name: "DeviceN with per-colorant Decode",
 			imageSetup: "[/DeviceN [/Orange /Blue] /DeviceRGB { exch pop 0 exch 0 }] setcolorspace " +
-				"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
+				"/chunk 0 def 8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 				"dup /BitsPerComponent 12 put dup /ImageMatrix [1 0 0 -1 0 2] put " +
-				"dup /DataSource { <800fff00040012> () } put " +
+				"dup /DataSource { chunk 0 eq { /chunk 1 def <800fff00040012> } { () } ifelse } put " +
 				"dup /Decode [0 1 0 1] put image",
 			want: []color.NRGBA{
 				{G: 255, A: 255},
@@ -41345,14 +41345,14 @@ func TestDecodePDFImageAndSoftMaskSamplesResolvesReferencedMask(t *testing.T) {
 
 func TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n" +
-		"%%BoundingBox: 0 0 4 2\n" +
+		"%%BoundingBox: 0 0 4 2\n/firstChunk 0 def\n" +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
-		"dup /ColorSpace /DeviceRGB put dup /DataSource { <ff000000ff00> () } put image\n" +
+		"dup /ColorSpace /DeviceRGB put dup /DataSource { firstChunk 0 eq { /firstChunk 1 def <ff000000ff00> } { () } ifelse } put image\n" +
 		"gsave 2 0 translate " +
 		"8 dict dup /ImageType 1 put dup /Width 2 put dup /Height 2 put " +
 		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 1 0 0] put " +
-		"dup /ColorSpace /DeviceRGB put dup /DataSource { <0000ffff00000000ffff0000> () } put image " +
+		"dup /ColorSpace /DeviceRGB put dup /DataSource { <0000ffff00000000ffff0000> } put image "
 		"grestore\n%%EOF\n")
 
 	var pngOutput bytes.Buffer
