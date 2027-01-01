@@ -630,3 +630,47 @@ func TestInterpreterArrayLiteralPopRemovesElementNotDelimiter(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+func TestInterpreterArrayLiteralRollCannotMoveDelimiterSilently(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 2 3 4 5 1 roll ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(12, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUnmatchedMark) {
+		t.Fatalf("execute array after roll moves its delimiter: %v; want ErrUnmatchedMark", err)
+	}
+	// Rolling five entries includes the array delimiter. Array completion
+	// must detect that it no longer occupies its original boundary slot.
+	if context.OperandStack.Len() != 6 {
+		t.Fatalf("operand stack length = %d; want rolled delimiter and five values", context.OperandStack.Len())
+	}
+	for index, want := range []int64{3, 2, 1} {
+		got, err := context.OperandStack.Peek(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("rolled operand at depth %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	movedMark, err := context.OperandStack.Peek(3)
+	if err != nil || movedMark.Kind != object.MarkKind {
+		t.Fatalf("moved array delimiter = %#v, %v; want mark", movedMark, err)
+	}
+	for index, want := range []int64{4, 41} {
+		got, err := context.OperandStack.Peek(4 + index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("preserved operand at depth %d = %#v, %v; want integer %d", 4+index, got, err, want)
+		}
+	}
+}
