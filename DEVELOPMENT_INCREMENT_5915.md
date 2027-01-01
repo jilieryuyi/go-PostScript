@@ -9,7 +9,7 @@
 
 ## Validation
 
-- **Implemented; local validation pending.** The latest root `debug.log` contains passing PNG and JPEG reference tests, but does not contain the focused SVG test result.
+- **Implemented; local validation pending.** The latest root `debug.log` (after syncing `a2139334f`) confirms the PNG and JPEG reference tests passed (`render 1.741s` and `1.375s`, exit 0), but does not contain the focused SVG test result.
 - Focused command:
 
 ```sh
