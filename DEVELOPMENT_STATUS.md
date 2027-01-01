@@ -1,3 +1,12 @@
+## Increment 5936 — SVG corpus validation rejects zero-area shapes
+
+- [x] Require finite positive numeric dimensions for SVG rect, circle, and ellipse artwork detection.
+- [x] Preserve positive unit-bearing dimensions and non-numeric CSS length expressions.
+- [x] Add regression cases for zero/negative dimensions and valid positive dimensions.
+- [ ] Run focused validator, full EPS/SVG reference coverage, and sampled EPS/PDF corpus validation locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -timeout=600s`.
+
 ## Increment 5935 — EPS/PDF corpus SVG namespace consistency
 
 - [x] Validate sampled same-name SVG references with the shared strict SVG corpus validator.

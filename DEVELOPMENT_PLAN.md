@@ -1,3 +1,11 @@
+## Increment 5936 — reject zero-area SVG corpus shapes
+
+- Harden the shared EPS/SVG reference validator so numeric rect width/height, circle radius, and ellipse radii must be finite and positive; empty, zero, negative, NaN, and infinite numeric dimensions no longer count as drawable artwork.
+- Preserve CSS length expressions that cannot be parsed as plain numeric values, and continue accepting positive numeric lengths with common SVG units.
+- Add positive and negative regression cases for zero-area and positive dimensions.
+- **Implementation committed; focused local validation pending.**
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -timeout=600s`.
+
 ## Increment 5935 — unify EPS/PDF corpus SVG namespace validation
 
 - The sampled real EPS/PDF reference test had a separate, weaker SVG check: it accepted any drawing-like local element name, including foreign-namespace elements, and did not require actual drawing data.
