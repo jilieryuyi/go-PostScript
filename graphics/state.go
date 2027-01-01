@@ -1296,7 +1296,13 @@ func (s *State) drawImageChannelsWithPartialData(width, height, bitsPerComponent
 				continue
 			}
 			if interpolate {
-				s.surface.RGBA().SetRGBA(x, y, interpolateImageSample(pixels, point.X, point.Y))
+				sampleY := point.Y
+				if allowPartial && sampleY > float64(rowsToDecode)-0.5 {
+					// Do not blend the last complete row with transparent
+					// storage reserved for rows the procedure never supplied.
+					sampleY = float64(rowsToDecode) - 0.5
+				}
+				s.surface.RGBA().SetRGBA(x, y, interpolateImageSample(pixels, point.X, sampleY))
 			} else {
 				sx, sy := int(math.Floor(point.X)), int(math.Floor(point.Y))
 				s.surface.RGBA().SetRGBA(x, y, pixels.RGBAAt(sx, sy))
