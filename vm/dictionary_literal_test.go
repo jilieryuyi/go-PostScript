@@ -369,3 +369,56 @@ func TestInterpreterArrayLiteralReplacesMarkAtOperandStackLimit(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+func TestInterpreterArrayLiteralRetainsExplicitInnerMark(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 mark 2 counttomark ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute array literal containing an explicit inner mark: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d; want array and preserved prefix", context.OperandStack.Len())
+	}
+	arrayObject, err := context.OperandStack.Peek(0)
+	if err != nil || arrayObject.Kind != object.ArrayKind {
+		t.Fatalf("array operand = %#v, %v", arrayObject, err)
+	}
+	array, ok := arrayObject.Value.(*object.Array)
+	if !ok || array == nil || array.Len() != 4 {
+		t.Fatalf("array payload = %#v; want four elements", arrayObject.Value)
+	}
+	first, err := array.Get(0)
+	if err != nil || first.Kind != object.IntegerKind || first.Value != int64(1) {
+		t.Fatalf("first array element = %#v, %v; want integer 1", first, err)
+	}
+	innerMark, err := array.Get(1)
+	if err != nil || innerMark.Kind != object.MarkKind {
+		t.Fatalf("explicit inner mark = %#v, %v; want mark object", innerMark, err)
+	}
+	tail, err := array.Get(2)
+	if err != nil || tail.Kind != object.IntegerKind || tail.Value != int64(2) {
+		t.Fatalf("third array element = %#v, %v; want integer 2", tail, err)
+	}
+	count, err := array.Get(3)
+	if err != nil || count.Kind != object.IntegerKind || count.Value != int64(1) {
+		t.Fatalf("counttomark result = %#v, %v; want integer 1 from the explicit inner mark", count, err)
+	}
+	prefix, err := context.OperandStack.Peek(1)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
