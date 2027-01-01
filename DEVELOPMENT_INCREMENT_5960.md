@@ -12,7 +12,7 @@ Verify that nested source-level array literals use independent operand-stack mar
 
 ## Validation
 
-The latest root `debug.log` confirms the six-test VM array-literal suite passed after commit `8b8b8577e8661025e86aa5acba76ef17b65b07c1`. This new nested-boundary regression is implemented in this increment and awaits local execution.
+The root `debug.log` records the six earlier array-literal tests passing, but does not include `TestInterpreterNestedArrayLiteralMarkBoundariesAreIsolated`. The nested-boundary regression therefore remains pending local execution.
 
 **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
 
