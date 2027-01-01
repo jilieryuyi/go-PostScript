@@ -1381,3 +1381,21 @@ func TestIntegerCopyMinInt64CountReturnsRangeCheckWithoutChangingStack(t *testin
 		}
 	}
 }
+
+
+func TestIntegerCopyZeroCountSucceedsWithoutSourceOperands(t *testing.T) {
+	context, err := NewExecutionContext(1, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := context.OperandStack.Push(object.Object{Kind: object.IntegerKind, Value: int64(0)}); err != nil {
+		t.Fatalf("push zero copy count: %v", err)
+	}
+
+	if err := operatorCopy(context); err != nil {
+		t.Fatalf("zero-count copy without source operands: %v", err)
+	}
+	if context.OperandStack.Len() != 0 {
+		t.Fatalf("operand stack length after zero-count copy = %d; want 0", context.OperandStack.Len())
+	}
+}
