@@ -24181,3 +24181,18 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Planned semantic comparison of generated SVG viewport geometry and drawable content with the same-name `brand-parsinta.svg` reference, without requiring byte-for-byte serializer equality.
 - Focused validation command: `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1 -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5928: parser fixture line-ending diagnostic
+
+- Added `TestCorpusFixtureLineEndingHint` to preserve the diagnostic for LF-only, CRLF-only, and mixed-line-ending fixture data.
+- The latest reviewed root `debug.log` showed the focused parser corpus tests ran without the required `git checkout-index --force -- testdata/postscript/` step after pull. Four pinned fixtures therefore remained CRLF-expanded and failed exact byte-size/blob-ID checks; this is a worktree checkout issue, not evidence of parser behavior regression.
+- No fixture content or manifest expectations were changed. The new diagnostic test and parser corpus tests remain pending validation after forced checkout.
+
+## 2027-01-01 — Increment 5929: planar procedure EOF regression alignment
+
+- Replaced stale partial-row-success expectations for incomplete planar DeviceRGB procedure sources with `TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF`.
+- The regression covers all seven non-empty combinations of procedure-backed component planes and requires `ErrRangeCheck`, empty operand/execution stacks, no image operation, and no painted pixels.
+- Removed the now-unreferenced all-procedure helper test file that encoded the superseded partial-row behavior.
+- The root `debug.log` reviewed for this increment did not contain execution of the new VM regression. No VM pass is claimed.
+- Next validation: `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`. Then force-checkout `testdata/postscript/` and run `TestCorpusFixtureLineEndingHint` plus the two byte-pinned parser corpus tests.
