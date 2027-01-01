@@ -5,21 +5,16 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   fda27f7fc..ee38c1a93  main       -> origin/main
-Updating fda27f7fc..ee38c1a93
-Fast-forward
- DEVELOPMENT_INCREMENT_6004.md | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyMalformedPayloadPreservesStackAndValidDictionary$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.225s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.181s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyOperandUnderflowPreservesStack$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.255s
+ok  	github.com/jilieryuyi/go-PostScript/vm	0.295s
 
 ===== exit 0 =====
