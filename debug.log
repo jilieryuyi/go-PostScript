@@ -5,16 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   72bc35fba..72d5b79ec  main       -> origin/main
-Updating 72bc35fba..72d5b79ec
-Fast-forward
- render/eps_pdf_reference_test.go | 15 ++++++++++++---
- 1 file changed, 12 insertions(+), 3 deletions(-)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestEPSSVGViewBoxAspectRatio|TestRenderEPSRepositoryCorpusPDFPageGeometry)$' -count=1 -timeout=600s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	6.482s
+ok  	github.com/jilieryuyi/go-PostScript/render	4.053s
 
 ===== exit 0 =====
