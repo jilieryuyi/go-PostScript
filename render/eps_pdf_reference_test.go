@@ -1422,6 +1422,92 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 }
 
 
+// TestRenderAccessibleFilledEPSPNGMatchesReference compares a second real EPS
+// fixture with its paired Cairo PNG reference. The reference is rendered at
+// twice the EPS bounding-box resolution, so area averaging normalizes the
+// generated raster without requiring identical PNG dimensions.
+func TestRenderAccessibleFilledEPSPNGMatchesReference(t *testing.T) {
+	const sourcePath = "../eps/icons/filled/accessible.eps"
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS fixture %q: %v", sourcePath, err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{}); err != nil {
+		t.Fatalf("render real EPS fixture to PNG: %v", err)
+	}
+	rendered, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered PNG: %v", err)
+	}
+	renderedBounds := rendered.Bounds()
+	if renderedBounds.Empty() {
+		t.Fatal("rendered PNG has empty bounds")
+	}
+
+	const referencePath = "../eps/icons/filled/accessible.png"
+	referenceFile, err := os.Open(referencePath)
+	if err != nil {
+		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
+	}
+	reference, decodeErr := png.Decode(referenceFile)
+	closeErr := referenceFile.Close()
+	if decodeErr != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, decodeErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
+	}
+	referenceBounds := reference.Bounds()
+	referenceWidth, referenceHeight := referenceBounds.Dx(), referenceBounds.Dy()
+	if referenceWidth <= 0 || referenceHeight <= 0 ||
+		math.Abs(float64(renderedBounds.Dx())/float64(renderedBounds.Dy())-
+			float64(referenceWidth)/float64(referenceHeight)) > 0.01 {
+		t.Fatalf("rendered PNG geometry %dx%d is incompatible with reference %dx%d",
+			renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	}
+
+	grayPlane := func(img interface {
+		Bounds() image.Rectangle
+		At(x, y int) color.Color
+	}) []byte {
+		bounds := img.Bounds()
+		plane := make([]byte, bounds.Dx()*bounds.Dy())
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				red, green, blue, alpha := img.At(x, y).RGBA()
+				gray := (299*red + 587*green + 114*blue)/1000 + 0xffff - alpha
+				if gray > 0xffff {
+					gray = 0xffff
+				}
+				plane[(y-bounds.Min.Y)*bounds.Dx()+x-bounds.Min.X] = byte((gray + 128) / 257)
+			}
+		}
+		return plane
+	}
+
+	renderedGray, err := areaAverageGrayForReference(
+		grayPlane(rendered), renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	if err != nil {
+		t.Fatalf("normalize rendered PNG to reference dimensions: %v", err)
+	}
+	referenceGray := grayPlane(reference)
+	var totalDifference int64
+	for i, want := range referenceGray {
+		difference := int(renderedGray[i]) - int(want)
+		if difference < 0 {
+			difference = -difference
+		}
+		totalDifference += int64(difference)
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	if meanAbsoluteError > 24 {
+		t.Fatalf("rendered PNG differs from same-name reference: mean absolute error %.2f/255; want <= 24/255",
+			meanAbsoluteError)
+	}
+}
+
 // TestRenderBrandParsintaEPSPNGMatchesReference validates the raster backend
 // against the same-name PNG shipped with the real EPS fixture. The generated
 // page and reference may use different resolutions, so both are compared on
