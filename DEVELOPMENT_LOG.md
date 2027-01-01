@@ -24118,3 +24118,15 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added a 1×3 to 1×2 grayscale fixture mirroring the existing 3×1 to 2×1 horizontal-only fractional-footprint case.
 - The exact expected output `[33, 167]` independently exercises vertical overlap weighting without horizontal resampling.
 - **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
+
+## 2027-01-01 — Increment 5907 validation
+
+- Root `debug.log` confirms the focused render command ran `TestAreaAverageGrayForReference` together with the real Parsinta PDF/PNG comparison and passed (`render 4.144s`, exit 0).
+- This verifies the fractional vertical-only 1×3 to 1×2 resampling case.
+
+## 2027-01-01 — Increment 5908: fractional two-axis downsampling
+
+- Added a non-square 4×3 to 2×2 grayscale regression with non-uniform samples and fractional vertical pixel footprints.
+- The exact expected output `[55, 115, 210, 165]` checks every destination pixel while reducing both axes, complementing the existing two-axis upscaling/mixed-scale cases.
+- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
