@@ -4,8 +4,8 @@
 - [x] Reject explicit NaN and Infinity operands in SVG path data.
 - [x] Reject numeric path operands that overflow to non-finite float64 values.
 - [x] Preserve finite decimal and scientific-notation coordinates.
-- [ ] Run focused SVG validator and complete EPS/SVG reference coverage locally.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- [x] Run focused SVG validator and complete EPS/SVG reference coverage locally; passed in the latest root `debug.log` (`render 42.551s`, exit 0; 2027-01-01).
+- **Status: VERIFIED.**
 - **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s`.
 
 ## Increment 5936 — SVG corpus validation rejects zero-area shapes
