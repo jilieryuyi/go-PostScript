@@ -6,6 +6,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"math"
 	"image/color"
 	"image/jpeg"
 	"image/png"
@@ -540,6 +541,24 @@ func TestRenderEPSBrandParsintaSVGEmbedsDecodableImage(t *testing.T) {
 		if bounds.Empty() || bounds.Dx() != element.Width || bounds.Dy() != element.Height {
 			t.Fatalf("SVG image %d payload bounds = %v; element dimensions = %dx%d",
 				index, bounds, element.Width, element.Height)
+		}
+
+		// The embedded pixels are only useful when the SVG affine transform
+		// places them in a non-degenerate, finite coordinate system.
+		var matrix [6]float64
+		if count, err := fmt.Sscanf(element.Transform, "matrix(%f %f %f %f %f %f)",
+			&matrix[0], &matrix[1], &matrix[2], &matrix[3], &matrix[4], &matrix[5]); err != nil || count != len(matrix) {
+			t.Fatalf("parse SVG image %d transform %q: read %d coefficients, %v",
+				index, element.Transform, count, err)
+		}
+		for component, value := range matrix {
+			if math.IsNaN(value) || math.IsInf(value, 0) {
+				t.Fatalf("SVG image %d transform component %d is not finite: %v", index, component, matrix)
+			}
+		}
+		determinant := matrix[0]*matrix[3] - matrix[1]*matrix[2]
+		if math.IsNaN(determinant) || math.IsInf(determinant, 0) || determinant == 0 {
+			t.Fatalf("SVG image %d transform is singular or invalid: %v (determinant %g)", index, matrix, determinant)
 		}
 
 		colors := make(map[color.RGBA]struct{})

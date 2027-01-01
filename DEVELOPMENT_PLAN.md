@@ -1,3 +1,9 @@
+## Increment 5886 — validate real EPS SVG image placement transforms
+
+- Extend the `brand-parsinta.eps` SVG image regression to parse each image's six affine coefficients and reject malformed, non-finite, or singular placement transforms.
+- Retain strict embedded-PNG URI, payload decode, dimensions, visible-pixel, and non-uniform-content checks.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s`.
+
 ## Increment 5885 — reject non-embedded SVG image resources in the real EPS regression
 
 - Strengthen the `brand-parsinta.eps` SVG payload test to reject every image element whose `href` is not an embedded PNG data URI; do not silently skip invalid or external image references.
