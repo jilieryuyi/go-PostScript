@@ -24074,3 +24074,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Normalize the 750×750 PDF grayscale image to the PNG reference resolution by averaging source pixels per reference pixel.
 - Composite transparent PNG pixels over white and require mean absolute grayscale error no greater than 24/255.
 - **Validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1 -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5903: validate filled-icon PDF reference content
+
+- Strengthened `TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences` to verify each same-name PDF reference contains a resolvable, non-empty page content stream before treating its MediaBox as a meaningful reference.
+- This complements the existing PDF signature, positive MediaBox, EPS-bounds containment, generated MediaBox parity, and generated content-stream checks; malformed/empty reference PDFs can no longer silently act as geometry-only fixtures.
+- **Validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s`.
+- The root `debug.log` currently available on `main` confirms the Increment 5900 tests passed, but contains no execution result for Increments 5901–5903. No pass is claimed for this increment.
