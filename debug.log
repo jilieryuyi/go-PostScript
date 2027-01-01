@@ -6,20 +6,20 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   c23e19b46..2e37fd4e7  main       -> origin/main
-Updating c23e19b46..2e37fd4e7
+   7a66474cb..d3db9509a  main       -> origin/main
+Updating 7a66474cb..d3db9509a
 Fast-forward
- DEVELOPMENT_INCREMENT_5904.md    | 11 +++++++++--
- DEVELOPMENT_INCREMENT_5905.md    | 13 +++++++++++++
- DEVELOPMENT_LOG.md               | 13 +++++++++++++
- DEVELOPMENT_PLAN.md              | 10 +++++++++-
- render/eps_pdf_reference_test.go |  9 +++++++++
- 5 files changed, 53 insertions(+), 3 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5905.md
+ DEVELOPMENT_INCREMENT_5905.md    |  5 +++--
+ DEVELOPMENT_INCREMENT_5906.md    | 12 ++++++++++++
+ DEVELOPMENT_LOG.md               |  7 +++++++
+ DEVELOPMENT_PLAN.md              |  7 +++++++
+ render/eps_pdf_reference_test.go |  1 +
+ 5 files changed, 30 insertions(+), 2 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5906.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.028s
+ok  	github.com/jilieryuyi/go-PostScript/render	3.737s
 
 ===== exit 0 =====
