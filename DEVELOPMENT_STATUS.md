@@ -1,3 +1,10 @@
+## Increment 5931 — require actual drawing data in SVG corpus references
+
+- Tightened the corpus SVG validator so empty `path`, `image`, `rect`, `circle`, and `polygon` placeholders no longer count as artwork; valid shape geometry, hrefs, path data, and non-whitespace text do.
+- Added focused positive/negative validator tests. The repository-wide EPS/SVG coverage test applies the stricter check across the full corpus.
+- **Implementation committed; local validation pending.** No Go test was run in the GitHub editing environment.
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+
 ## Increment 5930 — correct SVG reference coordinate-origin comparison
 
 - Fixed the regression introduced in Increment 5916: generated page-local SVG uses viewBox origin (0,0), while the same-name pstoedit reference preserves PostScript-space origin (0,612). These origins must not be compared directly.
