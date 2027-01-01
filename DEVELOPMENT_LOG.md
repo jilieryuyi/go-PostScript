@@ -1,8 +1,9 @@
-## 2027-01-01 — Increment 5912
+## 2027-01-01 — Increment 5912 — enforce exact resampling transpose symmetry
 
-- Added deterministic property-style coverage for all source and destination dimensions from 1×1 through 6×6.
-- Across 1,296 dimension combinations, require exact preservation of constant grayscale planes and transpose symmetry of the resampled output.
-- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReferenceProperties$' -count=1 -timeout=60s`.
+- Add deterministic property-style coverage for all source and destination widths/heights from 1 through 6 (1,296 dimension combinations), checking constant-plane preservation and transpose symmetry.
+- The first run exposed one-level grayscale differences at half-value boundaries: floating-point overlap accumulation depended on axis traversal order.
+- Convert each axis overlap to integer destination-grid units before combining weights, eliminating floating-point summation-order drift for these rational pixel footprints.
+- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference(Properties)?$' -count=1 -timeout=60s`.
 
 ## 2027-01-01 — Increment 5911
 
