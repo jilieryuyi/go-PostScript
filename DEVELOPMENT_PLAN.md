@@ -1,9 +1,9 @@
-## Increment 5912 — verify resampler invariants across dimension grids
+## Increment 5912 — enforce exact resampling transpose symmetry
 
-- Add deterministic property-style coverage for every source and destination width/height from 1 through 6.
-- For each dimension combination, require area-average resampling to preserve constant grayscale planes exactly and to produce transpose-symmetric results.
-- Keep the property regression in the existing `render/eps_pdf_reference_test.go` test file.
-- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReferenceProperties$' -count=1 -timeout=60s`.
+- Add deterministic property-style coverage for all source and destination widths/heights from 1 through 6 (1,296 dimension combinations), checking constant-plane preservation and transpose symmetry.
+- The first run exposed one-level grayscale differences at half-value boundaries: floating-point overlap accumulation depended on axis traversal order.
+- Convert each axis overlap to integer destination-grid units before combining weights, eliminating floating-point summation-order drift for these rational pixel footprints.
+- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference(Properties)?$' -count=1 -timeout=60s`.
 
 ## Increment 5911 — cover long-axis resampling edge coverage
 
