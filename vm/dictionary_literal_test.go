@@ -1622,3 +1622,73 @@ func TestDictionaryCopyUnreadableSourcePreservesStackAndDestination(t *testing.T
 		})
 	}
 }
+
+
+func TestDictionaryCopyReadOnlySourceSucceedsAndReturnsDestination(t *testing.T) {
+	source, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := object.NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceKey := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	destinationOnlyKey := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	if err := source.Put(sourceKey, object.Object{Kind: object.IntegerKind, Value: int64(10)}); err != nil {
+		t.Fatalf("populate source dictionary: %v", err)
+	}
+	if err := destination.Put(destinationOnlyKey, object.Object{Kind: object.IntegerKind, Value: int64(20)}); err != nil {
+		t.Fatalf("populate destination dictionary: %v", err)
+	}
+	if err := source.SetAccess(object.ReadOnly); err != nil {
+		t.Fatalf("make source dictionary read-only: %v", err)
+	}
+
+	context, err := NewExecutionContext(2, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil {
+		t.Fatalf("push source dictionary: %v", err)
+	}
+	if err := context.OperandStack.Push(destinationObject); err != nil {
+		t.Fatalf("push destination dictionary: %v", err)
+	}
+
+	if err := operatorCopy(context); err != nil {
+		t.Fatalf("copy from read-only source dictionary: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack length after successful dictionary copy = %d; want 1", context.OperandStack.Len())
+	}
+	gotObject, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatalf("read destination after successful dictionary copy: %v", err)
+	}
+	if gotObject.Kind != object.DictionaryKind || gotObject.Value != destination {
+		t.Fatalf("operand after successful dictionary copy = %#v; want destination dictionary", gotObject)
+	}
+	if destination.Len() != 1 {
+		t.Fatalf("destination dictionary length after copy = %d; want 1", destination.Len())
+	}
+	gotValue, found, err := destination.Get(sourceKey)
+	if err != nil || !found || gotValue.Kind != object.IntegerKind || gotValue.Value != int64(10) {
+		t.Fatalf("copied source entry = %#v, found %v, err %v; want integer 10", gotValue, found, err)
+	}
+	if _, found, err := destination.Get(destinationOnlyKey); err != nil || found {
+		t.Fatalf("destination retained destination-only entry after copy: found %v, err %v", found, err)
+	}
+	if source.Access() != object.ReadOnly {
+		t.Fatalf("source access after copy = %v; want ReadOnly", source.Access())
+	}
+	if source.Len() != 1 {
+		t.Fatalf("source dictionary length after copy = %d; want 1", source.Len())
+	}
+	sourceValue, found, err := source.Get(sourceKey)
+	if err != nil || !found || sourceValue.Kind != object.IntegerKind || sourceValue.Value != int64(10) {
+		t.Fatalf("source entry after copy = %#v, found %v, err %v; want integer 10", sourceValue, found, err)
+	}
+}
