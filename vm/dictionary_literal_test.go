@@ -1887,3 +1887,96 @@ func TestDictionaryCopyPreservesReplacementAndAppendOrder(t *testing.T) {
 		}
 	}
 }
+
+func TestDictionaryCopyPreservesCompositeValueAliases(t *testing.T) {
+	array := object.ArrayFrom([]object.Object{{Kind: object.IntegerKind, Value: int64(1)}})
+	nested, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nestedKey := object.Object{Kind: object.IntegerKind, Value: int64(7)}
+	if err := nested.Put(nestedKey, object.Object{Kind: object.IntegerKind, Value: int64(70)}); err != nil {
+		t.Fatalf("populate nested dictionary: %v", err)
+	}
+
+	source, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	destination, err := object.NewDictionary(2)
+	if err != nil {
+		t.Fatal(err)
+	}
+	arrayKey := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	dictionaryKey := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	if err := source.Put(arrayKey, object.Object{Kind: object.ArrayKind, Value: array}); err != nil {
+		t.Fatalf("store array in source dictionary: %v", err)
+	}
+	if err := source.Put(dictionaryKey, object.Object{Kind: object.DictionaryKind, Value: nested}); err != nil {
+		t.Fatalf("store nested dictionary in source dictionary: %v", err)
+	}
+
+	context, err := NewExecutionContext(2, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil {
+		t.Fatalf("push source dictionary: %v", err)
+	}
+	if err := context.OperandStack.Push(destinationObject); err != nil {
+		t.Fatalf("push destination dictionary: %v", err)
+	}
+	if err := operatorCopy(context); err != nil {
+		t.Fatalf("copy dictionary containing composite values: %v", err)
+	}
+
+	copiedArrayObject, found, err := destination.Get(arrayKey)
+	if err != nil || !found {
+		t.Fatalf("read copied array: found=%v err=%v", found, err)
+	}
+	copiedArray, ok := copiedArrayObject.Value.(*object.Array)
+	if !ok || copiedArray != array {
+		t.Fatalf("copied array payload = %T %p; want original array %p", copiedArrayObject.Value, copiedArray, array)
+	}
+	if err := copiedArray.Put(0, object.Object{Kind: object.IntegerKind, Value: int64(11)}); err != nil {
+		t.Fatalf("mutate copied array alias: %v", err)
+	}
+	sourceArrayObject, found, err := source.Get(arrayKey)
+	if err != nil || !found {
+		t.Fatalf("read source array after alias mutation: found=%v err=%v", found, err)
+	}
+	sourceArray, ok := sourceArrayObject.Value.(*object.Array)
+	if !ok || sourceArray != array {
+		t.Fatalf("source array payload = %T %p; want original array %p", sourceArrayObject.Value, sourceArray, array)
+	}
+	arrayElement, err := sourceArray.Get(0)
+	if err != nil || arrayElement.Kind != object.IntegerKind || arrayElement.Value != int64(11) {
+		t.Fatalf("source array element after copied alias mutation = %#v, %v; want integer 11", arrayElement, err)
+	}
+
+	copiedDictionaryObject, found, err := destination.Get(dictionaryKey)
+	if err != nil || !found {
+		t.Fatalf("read copied nested dictionary: found=%v err=%v", found, err)
+	}
+	copiedDictionary, ok := copiedDictionaryObject.Value.(*object.Dictionary)
+	if !ok || copiedDictionary != nested {
+		t.Fatalf("copied dictionary payload = %T %p; want original nested dictionary %p", copiedDictionaryObject.Value, copiedDictionary, nested)
+	}
+	if err := copiedDictionary.Put(nestedKey, object.Object{Kind: object.IntegerKind, Value: int64(700)}); err != nil {
+		t.Fatalf("mutate copied nested dictionary alias: %v", err)
+	}
+	sourceDictionaryObject, found, err := source.Get(dictionaryKey)
+	if err != nil || !found {
+		t.Fatalf("read source nested dictionary after alias mutation: found=%v err=%v", found, err)
+	}
+	sourceDictionary, ok := sourceDictionaryObject.Value.(*object.Dictionary)
+	if !ok || sourceDictionary != nested {
+		t.Fatalf("source nested dictionary payload = %T %p; want original %p", sourceDictionaryObject.Value, sourceDictionary, nested)
+	}
+	nestedValue, found, err := sourceDictionary.Get(nestedKey)
+	if err != nil || !found || nestedValue.Kind != object.IntegerKind || nestedValue.Value != int64(700) {
+		t.Fatalf("source nested dictionary value after copied alias mutation = %#v, found=%v, err=%v; want integer 700", nestedValue, found, err)
+	}
+}
