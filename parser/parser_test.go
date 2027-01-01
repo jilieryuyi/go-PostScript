@@ -50458,6 +50458,25 @@ func corpusFixtureLineEndingHint(data []byte) string {
 	return fmt.Sprintf("; found %d CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)", crlf)
 }
 
+func TestCorpusFixtureLineEndingHint(t *testing.T) {
+	tests := []struct {
+		name string
+		data []byte
+		want string
+	}{
+		{name: "LF fixture", data: []byte("first\nsecond\n"), want: ""},
+		{name: "CRLF fixture", data: []byte("first\r\nsecond\r\n"), want: "; found 2 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)"},
+		{name: "mixed line endings", data: []byte("first\r\nsecond\nthird\r\n"), want: "; found 2 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			if got := corpusFixtureLineEndingHint(test.data); got != test.want {
+				t.Errorf("corpusFixtureLineEndingHint() = %q, want %q", got, test.want)
+			}
+		})
+	}
+}
+
 // TestParseSourcePublicDomainSimpleEPSCorpus parses an upstream EPSF-3.0
 // sample whose source explicitly places the file in the public domain.
 func TestParseSourcePublicDomainSimpleEPSCorpus(t *testing.T) {
