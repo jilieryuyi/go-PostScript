@@ -507,7 +507,7 @@ func TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds(t *
 		}
 	}
 	if len(distinctPixels) < 2 {
-		t.Fatalf("rendered PDF image object %d contains only one distinct RGB pixel value across %d pixels; want visible non-uniform image content", imageObject, len(imageSamples)/imageChannels)
+		t.Fatalf("rendered PDF image object %d contains only one distinct pixel value across %d pixels; want visible non-uniform image content", imageObject, len(imageSamples)/imageChannels)
 	}
 	width, height, err := pdfMediaBoxSize(output.Bytes())
 	if err != nil {
