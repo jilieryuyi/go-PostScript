@@ -1,3 +1,9 @@
+## 2027-01-01 — Increment 5910
+
+- Added exact-half area-average regression cases for 0.5 and 1.5 grayscale means, requiring the documented round-half-up results of 1 and 2.
+- Kept the cases in the existing `render/eps_pdf_reference_test.go` test table.
+- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
 ## 2027-01-01 — Increment 5902
 
 - Extended the filled-icon EPS/PDF corpus regression to ensure each same-name PDF reference page can contain the source EPS page bounds within 0.01 pt.
