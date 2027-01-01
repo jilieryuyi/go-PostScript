@@ -571,8 +571,10 @@ func epsSVGViewBoxAspectRatio(data []byte) (float64, error) {
 				continue
 			}
 			fields := strings.Fields(strings.ReplaceAll(attribute.Value, ",", " "))
-			if len(fields) != 4 {
-				return 0, fmt.Errorf("viewBox %q has %d values; want four", attribute.Value, len(fields))
+			compactSeparators := strings.Join(strings.Fields(attribute.Value), "")
+			if len(fields) != 4 || strings.HasPrefix(compactSeparators, ",") ||
+				strings.HasSuffix(compactSeparators, ",") || strings.Contains(compactSeparators, ",,") {
+				return 0, fmt.Errorf("viewBox %q is not a valid four-number list", attribute.Value)
 			}
 			values := [4]float64{}
 			for index, field := range fields {
@@ -585,7 +587,11 @@ func epsSVGViewBoxAspectRatio(data []byte) (float64, error) {
 			if values[2] <= 0 || values[3] <= 0 {
 				return 0, fmt.Errorf("viewBox %q has non-positive dimensions", attribute.Value)
 			}
-			return values[2] / values[3], nil
+			aspectRatio := values[2] / values[3]
+			if aspectRatio <= 0 || math.IsNaN(aspectRatio) || math.IsInf(aspectRatio, 0) {
+				return 0, fmt.Errorf("viewBox %q has an unrepresentable aspect ratio", attribute.Value)
+			}
+			return aspectRatio, nil
 		}
 		return 0, fmt.Errorf("SVG root has no unqualified viewBox attribute")
 	}
@@ -603,6 +609,9 @@ func TestEPSSVGViewBoxAspectRatio(t *testing.T) {
 		{name: "rejects missing viewBox", data: `<svg xmlns="http://www.w3.org/2000/svg"/>`, wantErr: true},
 		{name: "rejects non-positive dimensions", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 0"/>`, wantErr: true},
 		{name: "rejects non-finite dimensions", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 NaN 10"/>`, wantErr: true},
+		{name: "rejects empty comma-separated values", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0,,0,10,10"/>`, wantErr: true},
+		{name: "rejects overflowing aspect ratio", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1e308 1e-308"/>`, wantErr: true},
+		{name: "rejects underflowing aspect ratio", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1e-308 1e308"/>`, wantErr: true},
 		{name: "rejects non-SVG root", data: `<html xmlns="http://www.w3.org/1999/xhtml"/>`, wantErr: true},
 	}
 	for _, test := range tests {
