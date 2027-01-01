@@ -1,3 +1,10 @@
+## Follow-up — packed DeviceN fixture transform
+
+- [x] Align the 9×16 and 3×16 fixture image transform with the unit-scale convention used by adjacent 2×2 fixtures.
+- [ ] Run the packed DeviceN and corrected procedure-source regressions locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Focused command:** `go test ./render -run '^(TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends|TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends|TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends|TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks)$' -count=1 -timeout=180s`.
+
 ## Increment 5938 — correct procedure-backed image test source semantics
 
 - [x] Ensure each incomplete 12-bit RGB/CMYK/DeviceN data-source invocation returns exactly one string.
