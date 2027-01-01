@@ -184,6 +184,12 @@ func validateEPSCorpusSVGReference(data []byte) error {
 				}
 				rootSeen = true
 			}
+			// Only elements in the SVG namespace represent SVG drawing primitives.
+			// Foreign-namespace elements may reuse names such as "path" or "text"
+			// but must not make an otherwise empty SVG reference appear drawable.
+			if value.Name.Space != "http://www.w3.org/2000/svg" {
+				continue
+			}
 			attributes := make(map[string]string, len(value.Attr))
 			for _, attribute := range value.Attr {
 				attributes[attribute.Name.Local] = attribute.Value
@@ -210,7 +216,7 @@ func validateEPSCorpusSVGReference(data []byte) error {
 				textDepth++
 			}
 		case xml.EndElement:
-			if value.Name.Local == "text" && textDepth > 0 {
+			if value.Name.Space == "http://www.w3.org/2000/svg" && value.Name.Local == "text" && textDepth > 0 {
 				textDepth--
 			}
 		case xml.CharData:
@@ -273,6 +279,18 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><text>PostScript</text></svg>`)
 		if err := validateEPSCorpusSVGReference(data); err != nil {
 			t.Fatalf("validate text SVG: %v", err)
+		}
+	})
+	t.Run("ignores drawing-like elements in foreign namespaces", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:foreign="urn:example:foreign"><foreign:path d="M0 0"/><foreign:text>not SVG artwork</foreign:text><metadata/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err == nil {
+			t.Fatal("foreign-namespace elements were accepted as SVG artwork")
+		}
+	})
+	t.Run("accepts SVG artwork beside foreign metadata", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:foreign="urn:example:foreign"><foreign:metadata/><path d="M0 0"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate SVG with foreign metadata: %v", err)
 		}
 	})
 }
