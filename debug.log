@@ -6,17 +6,22 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   dd91dbcd9..3b6df80ea  main       -> origin/main
-Updating dd91dbcd9..3b6df80ea
+   eee418719..c63d1e958  main       -> origin/main
+Updating eee418719..c63d1e958
 Fast-forward
- DEVELOPMENT_PLAN.md      | 2 ++
- DEVELOPMENT_STATUS.md    | 2 ++
- graphics/devicen_test.go | 1 +
- 3 files changed, 5 insertions(+)
+ DEVELOPMENT_PLAN.md      |  2 ++
+ DEVELOPMENT_STATUS.md    |  2 ++
+ graphics/devicen_test.go | 15 ++++++++++++---
+ 3 files changed, 16 insertions(+), 3 deletions(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImage12BitTruncatedFinalRow$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/graphics	3.400s
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.350s
+
+===== exit 0 =====
+
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawImageDataPartialDeviceNFiveColorant12BitRowsKeepPadding$' -count=1 -timeout=60s =====
+ok  	github.com/jilieryuyi/go-PostScript/graphics	0.088s
 
 ===== exit 0 =====
