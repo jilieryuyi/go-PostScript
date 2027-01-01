@@ -1,3 +1,10 @@
+## Increment 5902 — verify filled-icon PDF reference page containment
+
+- Extend the real filled-icon EPS/PDF corpus regression to compare each same-name reference PDF MediaBox with its source EPS page bounds.
+- Require the reference page to be at least as wide and tall as the EPS page (0.01 pt tolerance), while retaining generated-PDF exact EPS geometry checks and non-empty rendered content checks.
+- This rejects structurally valid PDF references whose page geometry cannot contain the corresponding EPS artwork.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s`.
+
 ## Increment 5897 — exact soft-mask alpha sample assertion
 
 - The synthetic 2x2 soft-mask test now independently decodes object 4, requires one grayscale channel, and checks the exact four alpha values (`00 40 80 ff`).

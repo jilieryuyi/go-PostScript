@@ -774,6 +774,12 @@ func TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences(t *testing
 			if !ok {
 				t.Fatal("EPS source has no page bounds")
 			}
+			const referenceContainmentTolerance = 0.01
+			if referenceWidth+referenceContainmentTolerance < bounds.Width() ||
+				referenceHeight+referenceContainmentTolerance < bounds.Height() {
+				t.Fatalf("same-name PDF reference MediaBox %.4f x %.4f pt cannot contain EPS page bounds %.4f x %.4f pt (tolerance %.2f)",
+					referenceWidth, referenceHeight, bounds.Width(), bounds.Height(), referenceContainmentTolerance)
+			}
 
 			var output bytes.Buffer
 			if _, err := RenderPDF(source, &output, Options{}); err != nil {
