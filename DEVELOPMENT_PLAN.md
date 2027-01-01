@@ -1,3 +1,15 @@
+## Increment 5914 — compare real EPS JPEG output with its same-name PNG reference
+
+- Add an end-to-end JPEG backend regression for `eps/icons/outline/brand-parsinta.eps`, comparing decoded JPEG pixels with the paired PNG reference.
+- Composite transparency over white, normalize the JPEG to the reference grid using the exact-area grayscale resampler, and enforce mean absolute error <= 28/255 to account for lossy encoding.
+- **Validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSJPEGMatchesPNGReference$' -count=1 -timeout=120s`.
+
+## Increment 5913 — compare real EPS PNG output with its same-name reference
+
+- Add an end-to-end PNG backend regression using `eps/icons/outline/brand-parsinta.eps` and its paired `brand-parsinta.png` reference.
+- Decode both images, require compatible page aspect ratios, composite transparent pixels over white, normalize generated output to the reference grid with the existing exact-area grayscale resampler, and enforce mean absolute error <= 24/255.
+- **Verified:** root `debug.log` records the focused test passing after synchronizing `3ab73957` (`render 3.110s`, exit 0).
+
 ## Increment 5913 — compare real EPS PNG output with its same-name reference
 
 - Add an end-to-end PNG backend regression using `eps/icons/outline/brand-parsinta.eps` and its paired `brand-parsinta.png` reference.
