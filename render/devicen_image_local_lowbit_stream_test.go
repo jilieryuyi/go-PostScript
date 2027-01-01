@@ -592,7 +592,7 @@ dup /DataSource {
 
 	assertRaster := func(t *testing.T, backend string, img image.Image) {
 		t.Helper()
-		if got := img.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
+		if got := img.Bounds().Size(); got != (image.Point{X: width * scale, Y: height * scale}) {
 			t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width*scale, height*scale)
 		}
 		checks := []struct {
