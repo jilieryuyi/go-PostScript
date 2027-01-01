@@ -1,0 +1,3 @@
+# Parser corpus fixtures are byte-verified against Git blob IDs.
+# Keep their checked-out bytes identical on Windows and Unix.
+testdata/postscript/** text eol=lf
