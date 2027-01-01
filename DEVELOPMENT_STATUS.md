@@ -1,3 +1,9 @@
+## Increment 5894 — decoded PDF image pixels
+
+- The real Parsinta EPS PDF regression now decodes the page-referenced image XObject and rejects empty/uniform RGB image payloads after validating the sample plane dimensions.
+- **Implementation pending focused local validation.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5892 — full-page PDF reference dimensions
 
 - Corrected the PDF reference assertion after local logs showed the same-name PDF uses a 595x842 pt A4 page while the EPS and generated page-selection PDF are 180x180 pt.
