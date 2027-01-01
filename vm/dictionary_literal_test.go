@@ -1235,3 +1235,37 @@ func TestIntegerCopyRejectsNonIntegerCountWithoutChangingStack(t *testing.T) {
 		}
 	}
 }
+
+func TestIntegerCopyRejectsMalformedIntegerCountWithoutChangingStack(t *testing.T) {
+	context, err := NewExecutionContext(4, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []object.Object{
+		{Kind: object.MarkKind},
+		{Kind: object.IntegerKind, Value: int64(7)},
+		{Kind: object.IntegerKind, Value: "not-an-int64"},
+	}
+	for _, value := range want {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatalf("prepare operand stack: %v", err)
+		}
+	}
+
+	err = operatorCopy(context)
+	if err == nil {
+		t.Fatal("integer-count copy accepted a malformed integer payload; want an error")
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand stack length after malformed count = %d; want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.Peek(len(want) - index - 1)
+		if err != nil {
+			t.Fatalf("read operand %d after malformed count: %v", index, err)
+		}
+		if got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after malformed count = %#v; want %#v", index, got, expected)
+		}
+	}
+}
