@@ -5,17 +5,17 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-Already up to date.
+From https://github.com/jilieryuyi/go-PostScript
+   03b0acf15..3e0a279ab  main       -> origin/main
+Updating 03b0acf15..3e0a279ab
+Fast-forward
+ DEVELOPMENT_PLAN.md      | 2 ++
+ graphics/devicen_test.go | 4 +++-
+ 2 files changed, 5 insertions(+), 1 deletion(-)
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque$' -count=1 -timeout=60s =====
---- FAIL: TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque (0.00s)
-    devicen_test.go:1356: interpolated DeviceN pixel at row 0 = {R:0 G:255 B:0 A:255}; want {R:255 G:0 B:0 A:255}
-    devicen_test.go:1356: interpolated DeviceN pixel at row 1 = {R:0 G:255 B:0 A:255}; want {R:191 G:64 B:0 A:255}
-    devicen_test.go:1356: interpolated DeviceN pixel at row 2 = {R:0 G:255 B:0 A:255}; want {R:64 G:191 B:0 A:255}
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/graphics	0.287s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/graphics	3.760s
 
-===== exit 1 =====
+===== exit 0 =====
