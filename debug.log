@@ -9,12 +9,13 @@ Already up to date.
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyMalformedPayloadPreservesStackAndValidDictionary$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.181s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./graphics -run '^(TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque|TestDrawPartialDeviceNImageWithoutCompleteRowsKeepsDestination|TestDrawPartialDeviceNImageKeepsMultiPixelRowAndIgnoresNextRowFragment)$' -count=1 -timeout=120s =====
+--- FAIL: TestDrawPartialDeviceNImage12BitInterpolationKeepsLastCompleteRowOpaque (0.00s)
+    devicen_test.go:1356: interpolated DeviceN pixel at row 0 = {R:0 G:255 B:0 A:255}; want {R:255 G:0 B:0 A:255}
+    devicen_test.go:1356: interpolated DeviceN pixel at row 1 = {R:0 G:255 B:0 A:255}; want {R:191 G:64 B:0 A:255}
+    devicen_test.go:1356: interpolated DeviceN pixel at row 2 = {R:0 G:255 B:0 A:255}; want {R:64 G:191 B:0 A:255}
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/graphics	3.536s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestDictionaryCopyOperandUnderflowPreservesStack$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.295s
-
-===== exit 0 =====
+===== exit 1 =====
