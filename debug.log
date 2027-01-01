@@ -6,25 +6,21 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   1a9d1dab8..515e25937  main       -> origin/main
-Updating 1a9d1dab8..515e25937
+   653332c3f..17bf4ac52  main       -> origin/main
+Updating 653332c3f..17bf4ac52
 Fast-forward
- DEVELOPMENT_INCREMENT_5971.md |  6 ++---
- DEVELOPMENT_INCREMENT_5972.md |  6 ++---
- DEVELOPMENT_INCREMENT_5973.md |  4 ++--
- DEVELOPMENT_INCREMENT_5974.md | 23 +++++++++++++++++++
- vm/dictionary_literal_test.go | 51 +++++++++++++++++++++++++++++++++++++++++++
- 5 files changed, 82 insertions(+), 8 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5974.md
+ DEVELOPMENT_INCREMENT_5975.md | 23 ++++++++++++++++++++++
+ vm/dictionary_literal_test.go | 46 +++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 69 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5975.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.876s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue$' -count=1 -timeout=120s =====
+--- FAIL: TestInterpreterArrayLiteralCopyCanCopyOnlyDelimiterAsValue (0.00s)
+    dictionary_literal_test.go:942: copied delimiter value = object.Object{Kind:0x2, Value:1, Executable:false, ArrayLiteral:false, Identity:(*object.Identity)(nil), Children:[]object.Object(nil), Start:lexer.Position{Offset:5, Line:1, Column:6}, End:lexer.Position{Offset:6, Line:1, Column:7}}, <nil>; want copied mark as the sole additional element
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/vm	2.758s
+FAIL
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestInterpreterArrayLiteralIndexCanCopyDelimiterAsValue|TestInterpreterArrayLiteralDupCanCopyDelimiterAsValue|TestInterpreterArrayLiteralExchCannotMoveDelimiterSilently)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	0.427s
-
-===== exit 0 =====
+===== exit 1 =====
