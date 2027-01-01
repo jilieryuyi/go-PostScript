@@ -721,7 +721,7 @@ func TestRenderEPSImageType1PartialInterpolationKeepsLastCompleteRowOpaque(t *te
 		"%%BoundingBox: 0 0 1 4\n"+
 		"/n 0 def\n"+
 		"12 dict dup /ImageType 1 put dup /Width 1 put dup /Height 2 put\n"+
-		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 -2 0 4] put\n"+
+		"dup /BitsPerComponent 8 put dup /ImageMatrix [1 0 0 0.5 0 0] put\n"+
 		"dup /ColorSpace /DeviceRGB put dup /Interpolate true put\n"+
 		"dup /DataSource { n 0 eq { /n 1 def <ff0000> } { <> } ifelse } put image\n"+
 		"%%EOF\n")
