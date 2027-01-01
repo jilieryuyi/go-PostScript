@@ -571,7 +571,7 @@ func epsSVGViewBoxAspectRatio(data []byte) (float64, error) {
 			if attribute.Name.Space != "" || attribute.Name.Local != "viewBox" {
 				continue
 			}
-			fields := strings.Fields(attribute.Value)
+			fields := strings.Fields(strings.ReplaceAll(attribute.Value, ",", " "))
 			if len(fields) != 4 {
 				return 0, fmt.Errorf("viewBox %q has %d values; want four", attribute.Value, len(fields))
 			}
