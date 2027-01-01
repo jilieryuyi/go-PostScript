@@ -1640,7 +1640,22 @@ func operatorImageDictionary(context *ExecutionContext, operand psobject.Object)
 			return postScriptLanguageError(ErrRangeCheck, "image dictionary /DataSource must contain three component sources")
 		}
 		copy(componentSources[:], values)
-		for _, source := range componentSources {
+		for index, source := range componentSources {
+			// Array construction can leave executable names in a literal
+			// /DataSource array. Resolve those names in the current dictionary
+			// stack before validating the three independently supplied planes.
+			if source.Kind == psobject.NameKind {
+				name := psobject.Object{Kind: psobject.LiteralNameKind, Value: source.Value}
+				resolved, found, lookupErr := context.DictionaryStack.Lookup(name)
+				if lookupErr != nil {
+					return postScriptLanguageErrorWithCause(ErrInvalidAccess, lookupErr, "image dictionary component source name lookup failed")
+				}
+				if !found {
+					return postScriptLanguageError(ErrUndefinedName, fmt.Sprintf("undefined image dictionary component source %v", source.Value))
+				}
+				source = resolved
+				componentSources[index] = resolved
+			}
 			switch source.Kind {
 			case psobject.StringKind:
 				value, valid := source.Value.(*psobject.String)
