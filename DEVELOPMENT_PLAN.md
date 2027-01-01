@@ -30706,4 +30706,12 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - Add a 1×3 to 1×2 grayscale case with fractional vertical pixel footprints and exact expected averages.
 - Mirror the existing 3×1 to 2×1 horizontal-only case to independently verify the vertical overlap path.
+- [x] User-provided root `debug.log` confirms `TestAreaAverageGrayForReference` passed as part of the focused render test run (`render 4.144s`, exit 0).
+- **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
+
+
+## Increment 5908 — cover fractional downsampling on both axes
+
+- Add a non-square 4×3 to 2×2 grayscale fixture with fractional vertical footprints and horizontal downsampling.
+- Assert exact area-weighted output samples for all four destination pixels, covering two-axis reduction and non-uniform source content.
 - **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
