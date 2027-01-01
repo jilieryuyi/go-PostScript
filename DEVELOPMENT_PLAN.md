@@ -1,3 +1,10 @@
+## Increment 5893 — JPEG Reader parity at reference output geometry
+
+- Extend the real `brand-parsinta.eps` JPEG-versus-PNG reference regression to exercise `RenderJPEGReader` with the same explicit output dimensions and quality as the byte-slice API.
+- Assert matching format/page metadata and byte-identical JPEG output before decoding and comparing the raster with the PNG reference.
+- This covers Reader behavior when output geometry is overridden, rather than relying only on default-size Reader parity.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1 -timeout=120s`.
+
 ## Increment 5892 — respect full-page PDF reference geometry
 
 - Correct Increment 5891's invalid exact MediaBox parity assumption: the same-name `brand-parsinta.pdf` is a full-page A4 document (595x842 pt), while the EPS and generated page-selection PDF are 180x180 pt.
