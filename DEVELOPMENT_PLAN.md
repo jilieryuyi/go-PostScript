@@ -30698,4 +30698,12 @@ After every commit that adds or changes code, the developer must tell the user t
 
 - Add a non-square 2×3 to 3×2 fractional resampling case that transposes the source and destination dimensions of the existing 3×2 to 2×3 fixture.
 - Assert exact transposed grayscale samples to catch accidental interchange of horizontal and vertical overlap calculations.
+- [x] User-provided root `debug.log` confirms `TestAreaAverageGrayForReference` and the real Parsinta PDF/PNG comparison passed (`render 3.737s`, exit 0).
+- **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
+
+
+## Increment 5907 — cover fractional vertical-only resampling
+
+- Add a 1×3 to 1×2 grayscale case with fractional vertical pixel footprints and exact expected averages.
+- Mirror the existing 3×1 to 2×1 horizontal-only case to independently verify the vertical overlap path.
 - **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
