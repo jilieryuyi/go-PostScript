@@ -767,3 +767,42 @@ func TestInterpreterArrayLiteralDupCanCopyDelimiterAsValue(t *testing.T) {
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+
+func TestInterpreterArrayLiteralExchCannotMoveDelimiterSilently(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 exch ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = interpreter.Execute(program)
+	if !errors.Is(err, ErrUnmatchedMark) {
+		t.Fatalf("execute array literal after exch moves its delimiter: %v; want ErrUnmatchedMark", err)
+	}
+	if context.OperandStack.Len() != 3 {
+		t.Fatalf("operand stack length = %d; want displaced mark, integer, and prefix", context.OperandStack.Len())
+	}
+	top, err := context.OperandStack.Peek(0)
+	if err != nil || top.Kind != object.MarkKind {
+		t.Fatalf("top operand = %#v, %v; want displaced delimiter mark", top, err)
+	}
+	middle, err := context.OperandStack.Peek(1)
+	if err != nil || middle.Kind != object.IntegerKind || middle.Value != int64(1) {
+		t.Fatalf("middle operand = %#v, %v; want integer 1", middle, err)
+	}
+	prefix, err := context.OperandStack.Peek(2)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}
