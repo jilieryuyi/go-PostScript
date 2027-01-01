@@ -831,6 +831,90 @@ func TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences(t *testing
 	t.Logf("rendered and checked %d same-name EPS/PDF pairs in %q", compared, corpusDir)
 }
 
+// areaAverageGrayForReference resamples a grayscale plane by exact pixel-area
+// overlap. It avoids the uneven integer buckets produced when source and
+// reference dimensions are not integer multiples of one another.
+func areaAverageGrayForReference(source []byte, sourceWidth, sourceHeight, referenceWidth, referenceHeight int) ([]byte, error) {
+	maxInt := int(^uint(0) >> 1)
+	if sourceWidth <= 0 || sourceHeight <= 0 || referenceWidth <= 0 || referenceHeight <= 0 {
+		return nil, fmt.Errorf("image dimensions must be positive: source=%dx%d reference=%dx%d",
+			sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+	}
+	if sourceWidth > maxInt/sourceHeight || referenceWidth > maxInt/referenceHeight {
+		return nil, fmt.Errorf("image dimensions overflow: source=%dx%d reference=%dx%d",
+			sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+	}
+	if len(source) != sourceWidth*sourceHeight {
+		return nil, fmt.Errorf("source grayscale samples = %d; want %d for %dx%d image",
+			len(source), sourceWidth*sourceHeight, sourceWidth, sourceHeight)
+	}
+	result := make([]byte, referenceWidth*referenceHeight)
+	for y := 0; y < referenceHeight; y++ {
+		top := float64(y) * float64(sourceHeight) / float64(referenceHeight)
+		bottom := float64(y+1) * float64(sourceHeight) / float64(referenceHeight)
+		firstSourceY := int(math.Floor(top))
+		lastSourceY := int(math.Ceil(bottom))
+		for x := 0; x < referenceWidth; x++ {
+			left := float64(x) * float64(sourceWidth) / float64(referenceWidth)
+			right := float64(x+1) * float64(sourceWidth) / float64(referenceWidth)
+			firstSourceX := int(math.Floor(left))
+			lastSourceX := int(math.Ceil(right))
+			var weightedTotal, totalWeight float64
+			for sourceY := firstSourceY; sourceY < lastSourceY; sourceY++ {
+				overlapY := math.Min(bottom, float64(sourceY+1)) - math.Max(top, float64(sourceY))
+				if overlapY <= 0 {
+					continue
+				}
+				for sourceX := firstSourceX; sourceX < lastSourceX; sourceX++ {
+					overlapX := math.Min(right, float64(sourceX+1)) - math.Max(left, float64(sourceX))
+					if overlapX <= 0 {
+						continue
+					}
+					weight := overlapX * overlapY
+					weightedTotal += float64(source[sourceY*sourceWidth+sourceX]) * weight
+					totalWeight += weight
+				}
+			}
+			if totalWeight <= 0 {
+				return nil, fmt.Errorf("reference pixel (%d,%d) has no source coverage", x, y)
+			}
+			result[y*referenceWidth+x] = byte(math.Round(weightedTotal / totalWeight))
+		}
+	}
+	return result, nil
+}
+
+func TestAreaAverageGrayForReference(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		sourceWidth, sourceHeight int
+		referenceWidth, referenceHeight int
+		want []byte
+	}{
+		{name: "identity", source: []byte{0, 64, 128, 255}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 2, referenceHeight: 2, want: []byte{0, 64, 128, 255}},
+		{name: "fractional horizontal footprints", source: []byte{0, 100, 200}, sourceWidth: 3, sourceHeight: 1, referenceWidth: 2, referenceHeight: 1, want: []byte{33, 167}},
+		{name: "two dimensional area average", source: []byte{0, 64, 128, 255}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 1, referenceHeight: 1, want: []byte{112}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := areaAverageGrayForReference(test.source, test.sourceWidth, test.sourceHeight, test.referenceWidth, test.referenceHeight)
+			if err != nil {
+				t.Fatalf("areaAverageGrayForReference returned error: %v", err)
+			}
+			if !bytes.Equal(got, test.want) {
+				t.Fatalf("areaAverageGrayForReference = %v; want %v", got, test.want)
+			}
+		})
+	}
+	if _, err := areaAverageGrayForReference([]byte{1}, 0, 1, 1, 1); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted zero source width")
+	}
+	if _, err := areaAverageGrayForReference([]byte{1}, 2, 1, 1, 1); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted an incomplete source plane")
+	}
+}
+
 // TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples exercises the
 // repository's real raster-fallback EPS through the PDF backend. It verifies
 // that the page invokes an image XObject whose Flate stream decodes to a
@@ -941,28 +1025,14 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 		t.Fatalf("same-name PNG reference dimensions = %dx%d; want a non-empty square image no larger than 750x750", referenceWidth, referenceHeight)
 	}
 
+	resampledPDF, err := areaAverageGrayForReference(samples, 750, 750, referenceWidth, referenceHeight)
+	if err != nil {
+		t.Fatalf("resample PDF grayscale plane to PNG reference dimensions: %v", err)
+	}
 	var totalDifference int64
 	for y := 0; y < referenceHeight; y++ {
-		sourceY0 := y * 750 / referenceHeight
-		sourceY1 := (y+1)*750 / referenceHeight
-		if sourceY1 <= sourceY0 {
-			sourceY1 = sourceY0 + 1
-		}
 		for x := 0; x < referenceWidth; x++ {
-			sourceX0 := x * 750 / referenceWidth
-			sourceX1 := (x+1)*750 / referenceWidth
-			if sourceX1 <= sourceX0 {
-				sourceX1 = sourceX0 + 1
-			}
-			var sourceTotal, sourceCount int
-			for sourceY := sourceY0; sourceY < sourceY1; sourceY++ {
-				for sourceX := sourceX0; sourceX < sourceX1; sourceX++ {
-					sourceTotal += int(samples[sourceY*750+sourceX])
-					sourceCount++
-				}
-			}
-			pdfGray := sourceTotal / sourceCount
-
+			pdfGray := int(resampledPDF[y*referenceWidth+x])
 			red, green, blue, alpha := reference.At(bounds.Min.X+x, bounds.Min.Y+y).RGBA()
 			// RGBA returns premultiplied channels; composite transparent
 			// reference pixels over white to match the EPS DeviceGray page.
