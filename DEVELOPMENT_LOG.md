@@ -24012,3 +24012,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Root `debug.log` confirms `TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds` passed after syncing Increment 5895 (`render 2.995s`, exit 0).
 - This re-runs the real Parsinta PDF page-selection/image-stream regression on the helper-fix revision. The log does **not** contain the dedicated synthetic `TestPDFPageImageObjectValidatesSoftMaskStream` run, so that specific test remains pending.
 - **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+
+
+## 2027-01-01 — Increment 5896: broaden PDF soft-mask sample coverage
+
+- Expanded the synthetic DeviceRGB image and DeviceGray `/SMask` fixture from 1x1 to 2x2 pixels.
+- The four grayscale alpha samples now vary, exercising complete mask-plane sample-count validation and dimension matching rather than a single-byte case.
+- The latest root `debug.log` reports the real Parsinta PDF page-selection test passing (`render 0.219s`, exit 0), but does not run the dedicated synthetic soft-mask test. The latter remains pending.
+- **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
