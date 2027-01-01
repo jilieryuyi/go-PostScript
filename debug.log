@@ -5,19 +5,11 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   436f49e6b..082a0dda5  main       -> origin/main
-Updating 436f49e6b..082a0dda5
-Fast-forward
- DEVELOPMENT_INCREMENT_5916.md    |  6 +++---
- DEVELOPMENT_INCREMENT_5917.md    | 16 ++++++++++++++++
- render/eps_pdf_reference_test.go | 15 +++++++++------
- 3 files changed, 28 insertions(+), 9 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5917.md
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	3.639s
+ok  	github.com/jilieryuyi/go-PostScript/render	1.247s
 
 ===== exit 0 =====
