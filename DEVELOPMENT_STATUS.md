@@ -1,16 +1,17 @@
-## Increment 5932 — SVG corpus namespace validation
-
-- [x] Restrict drawable detection to SVG-namespace elements.
-- [x] Add foreign-namespace negative and mixed-metadata positive regressions.
-- [x] Focused validator and complete EPS/SVG corpus coverage passed (render 100.851s, exit 0; root `debug.log`, 2027-01-01).
-- **Status: VERIFIED.** Separate parser CRLF fixture failures in the same log are unrelated.
-
 ## Increment 5933 — namespace-aware real SVG reference parity
 
 - [x] Restrict generated/reference SVG drawable counting to the SVG namespace.
-- [ ] Run the real EPS SVG parity test and corpus namespace/reference coverage tests.
+- [x] Run the real EPS SVG parity test and corpus namespace/reference coverage tests (render 84.002s, exit 0; root `debug.log`, 2027-01-01).
+- **Status: VERIFIED.**
+
+## Increment 5934 — SVG drawing attribute namespace validation
+
+- [x] Restrict geometry/data attributes to the empty namespace in SVG corpus and real-reference validation.
+- [x] Preserve SVG 1.1 XLink `href` compatibility.
+- [x] Add foreign-attribute rejection and XLink acceptance regressions.
+- [ ] Run focused real EPS SVG parity and corpus coverage tests locally.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
-- **Focused command:** `go test ./render -run '^(TestRenderBrandParsintaEPSSVGMatchesReference|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage|TestRenderBrandParsintaEPSSVGMatchesReference)$' -count=1 -timeout=180s`.
 
 ## Increment 5931 — require actual drawing data in SVG corpus references
 
