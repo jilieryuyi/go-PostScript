@@ -1006,3 +1006,41 @@ func TestInterpreterArrayLiteralCopyReportsStackOverflow(t *testing.T) {
 	}
 }
 
+func TestIntegerCopyStackOverflowLeavesOperandStackUnchanged(t *testing.T) {
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []object.Object{
+		{Kind: object.IntegerKind, Value: int64(41)},
+		{Kind: object.MarkKind},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(2)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+		{Kind: object.IntegerKind, Value: int64(4)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+		{Kind: object.IntegerKind, Value: int64(5)},
+	}
+	for _, value := range want {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatalf("prepare operand stack: %v", err)
+		}
+	}
+
+	err = operatorCopy(context)
+	if !errors.Is(err, ErrStackOverflow) {
+		t.Fatalf("integer-count copy at operand limit = %v; want ErrStackOverflow", err)
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand stack length after failed copy = %d; want %d", context.OperandStack.Len(), len(want))
+	}
+	for depth := range want {
+		got, err := context.OperandStack.Peek(len(want) - depth - 1)
+		if err != nil {
+			t.Fatalf("read operand %d after failed copy: %v", depth, err)
+		}
+		if got.Kind != want[depth].Kind || got.Value != want[depth].Value {
+			t.Fatalf("operand %d after failed copy = %#v; want %#v", depth, got, want[depth])
+		}
+	}
+}
