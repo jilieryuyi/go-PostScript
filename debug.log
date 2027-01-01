@@ -28,11 +28,11 @@ ok  	github.com/jilieryuyi/go-PostScript/object	(cached)
     parser_test.go:50657: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50663: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	3.350s
+FAIL	github.com/jilieryuyi/go-PostScript/parser	3.339s
 ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
 --- FAIL: TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends (0.00s)
     colorimage_planar_12bit_partial_row_test.go:71: RenderPNG: render: execute PostScript: document: execute stream object 18: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends (0.02s)
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-001 (0.00s)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 15: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-010 (0.00s)
@@ -43,7 +43,7 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 15: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-101 (0.00s)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
-    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-110 (0.00s)
+    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-110 (0.01s)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent (0.01s)
     --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent/red-shortest (0.00s)
@@ -52,7 +52,7 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_planar_12bit_partial_row_test.go:259: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent/blue-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:259: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends (0.00s)
+--- FAIL: TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends/red-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:379: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitProcedureEOFBeforeFirstCompleteRowAcrossBackends/green-shortest (0.00s)
@@ -84,7 +84,7 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-111/blue-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFRowCountsAcrossBackends (0.00s)
     colorimage_planar_12bit_unequal_eof_rows_test.go:52: RenderPNG: render: execute PostScript: document: execute stream object 18: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSImageType1EightBitEachComponentCanBeShortestAcrossBackends/red-shortest (0.00s)
@@ -95,11 +95,11 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_planar_8bit_each_component_shortest_test.go:71: RenderPNG: render: execute PostScript: document: execute stream object 52: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends (0.00s)
     colorimage_planar_8bit_unequal_eof_rows_test.go:57: RenderPNG: render: execute PostScript: document: execute stream object 43: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends (0.00s)
     colorimage_render_test.go:1918: RenderPNG planar 12-bit EOF: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends (0.00s)
     colorimage_render_test.go:2642: RenderPNG: render: execute PostScript: document: execute stream object 40: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends (0.00s)
     colorimage_render_test.go:2744: RenderPNG: render: execute PostScript: document: execute stream object 46: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends/red (0.00s)
@@ -110,7 +110,7 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_render_test.go:2850: RenderPNG: render: execute PostScript: document: execute stream object 40: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFAcrossBackends (0.00s)
     colorimage_render_test.go:2920: RenderPNG: render: execute PostScript: document: execute stream object 40: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends (0.02s)
+--- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends/procedure-mask-001 (0.00s)
         colorimage_render_test.go:3042: RenderPNG: render: execute PostScript: document: execute stream object 40: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends/procedure-mask-010 (0.00s)
@@ -123,7 +123,7 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_render_test.go:3042: RenderPNG: render: execute PostScript: document: execute stream object 46: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends/procedure-mask-110 (0.00s)
         colorimage_render_test.go:3042: RenderPNG: render: execute PostScript: document: execute stream object 46: planar colorimage component procedure ended before its image plane was complete
-    --- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends/procedure-mask-111 (0.01s)
+    --- FAIL: TestRenderEPSImageType1MultipleDataSourcesEightBitPartialRowEOFEachComponentAcrossBackends/procedure-mask-111 (0.00s)
         colorimage_render_test.go:3042: RenderPNG: render: execute PostScript: document: execute stream object 52: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends/1-bit (0.00s)
@@ -4271,78 +4271,186 @@ closed EPS corpus PNG reference: ..\eps\icons\filled\zoom.png
 validating EPS corpus PNG reference header: ..\eps\icons\filled\zsh.png
 finished decoding EPS corpus PNG reference header: ..\eps\icons\filled\zsh.png
 closed EPS corpus PNG reference: ..\eps\icons\filled\zsh.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-2.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\atom-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-off.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\atom-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\atom.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\atom.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\atom.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-ai.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-ai.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\brain-ai.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-circuit.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-circuit.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\brain-circuit.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\brain.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\brain.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\brain.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2-off.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask-2-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-off.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital-circle.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital-circle.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\hospital-circle.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\hospital.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-circle.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-circle.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\medical-cross-circle.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-off.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\medical-cross-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\medical-cross.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pill-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pill-off.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\pill-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pill.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pill.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\pill.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pillow.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pillow.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\pillow.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pills.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pills.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\pills.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope-off.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\stethoscope-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\stethoscope.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-2.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\test-pipe-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-off.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\test-pipe-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe.png
-closed EPS corpus PNG reference: ..\eps\themes\chemistry\test-pipe.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ammeter.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ammeter.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ammeter.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-antenna.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-antenna.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-antenna.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-battery.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-battery.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-battery.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-breaker.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-breaker.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-breaker.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-bulb.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-bulb.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-bulb.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-buzzer.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-buzzer.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-buzzer.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-polarized.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-polarized.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-capacitor-polarized.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-variable.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-variable.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-capacitor-variable.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-capacitor.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-cell-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-cell.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-changeover.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-changeover.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-changeover.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-crystal.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-crystal.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-crystal.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-schottky.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-schottky.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-diode-schottky.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-zener.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-zener.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-diode-zener.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-diode.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-fuse.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-fuse.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-fuse.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-galvanometer.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-galvanometer.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-galvanometer.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-generator.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-generator.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-generator.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-chassis.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-chassis.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ground-chassis.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-digital.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-digital.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ground-digital.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ground.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-heater.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-heater.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-heater.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor-core.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor-core.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-inductor-core.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-inductor.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-junction.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-junction.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-junction.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-led.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-led.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-led.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-microphone.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-microphone.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-microphone.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-n.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-n.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-mosfet-n.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-p.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-p.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-mosfet-p.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-motor.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-motor.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-motor.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ohmmeter.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ohmmeter.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ohmmeter.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-opamp.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-opamp.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-opamp.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-oscilloscope.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-oscilloscope.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-oscilloscope.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photodiode.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photodiode.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-photodiode.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photoresistor.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photoresistor.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-photoresistor.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-potentiometer.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-potentiometer.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-potentiometer.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton-nc.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton-nc.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-pushbutton-nc.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-pushbutton.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-relay.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-relay.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-relay.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-iec.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-iec.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-resistor-iec.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-variable.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-variable.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-resistor-variable.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-resistor.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-ac.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-ac.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-source-ac.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-current.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-current.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-source-current.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-dc.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-dc.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-source-dc.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-speaker.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-speaker.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-speaker.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-closed.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-closed.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-switch-closed.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-dpst.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-dpst.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-switch-dpst.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-open.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-open.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-switch-open.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-terminal.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-terminal.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-terminal.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thermistor.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thermistor.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-thermistor.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thyristor.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thyristor.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-thyristor.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transformer.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transformer.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-transformer.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-npn.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-npn.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-transistor-npn.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-pnp.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-pnp.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-transistor-pnp.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-triac.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-triac.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-triac.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-voltmeter.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-voltmeter.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-voltmeter.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wattmeter.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wattmeter.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-wattmeter.png
+validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wire-crossing.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wire-crossing.png
+closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-wire-crossing.png
 validating EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location-off.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location-off.png
 closed EPS corpus PNG reference: ..\eps\themes\map-flag\current-location-off.png
@@ -4892,6 +5000,153 @@ closed EPS corpus PNG reference: ..\eps\themes\nature\tree.png
 validating EPS corpus PNG reference header: ..\eps\themes\nature\trees.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\trees.png
 closed EPS corpus PNG reference: ..\eps\themes\nature\trees.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\bike-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\bike-off.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\bike-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\bike-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\bike-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\bike-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\bike.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\bike.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\bike.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-4wd.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-4wd.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-4wd.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-crane.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-crane.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-crane.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-crash.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-crash.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-crash.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-door.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-door.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-door.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-1.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-1.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-1.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-2.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-3.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-3.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-3.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-auto.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-auto.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-auto.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-garage.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-garage.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-garage.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-lifter.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-lifter.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-lifter.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-off-road.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-off-road.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-off-road.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-off.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-suspension.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-suspension.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-suspension.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-suv.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-suv.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-suv.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car-turbine.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-turbine.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car-turbine.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\car.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\car.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\carambola.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carambola.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\carambola.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\caravan.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caravan.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\caravan.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\cardboards-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\cardboards-off.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\cardboards-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\cardboards.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\cardboards.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\cardboards.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\cards.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\cards.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\cards.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-down.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\caret-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-left-right.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-left-right.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\caret-left-right.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-left.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-left.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\caret-left.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-right.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-right.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\caret-right.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-up-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-up-down.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\caret-up-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-up.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\caret-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\carousel-horizontal.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carousel-horizontal.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\carousel-horizontal.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\carousel-vertical.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carousel-vertical.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\carousel-vertical.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\carrot-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carrot-off.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\carrot-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\carrot.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carrot.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\carrot.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\motorbike.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\motorbike.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\motorbike.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-arrival.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-arrival.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\plane-arrival.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-departure.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-departure.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\plane-departure.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-inflight.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-inflight.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\plane-inflight.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-off.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\plane-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\plane-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-tilt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-tilt.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\plane-tilt.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\plane.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\plane.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\planet-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\planet-off.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\planet-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\planet.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\planet.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\planet.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\ship-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\ship-off.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\ship-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\ship.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\ship.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\ship.png
+validating EPS corpus PNG reference header: ..\eps\themes\transport\train.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\train.png
+closed EPS corpus PNG reference: ..\eps\themes\transport\train.png
 validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bitcoin.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bitcoin.png
 closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-bitcoin.png
@@ -22520,186 +22775,78 @@ closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postsc
 validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
 finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
 closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ammeter.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ammeter.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ammeter.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-antenna.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-antenna.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-antenna.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-battery.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-battery.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-battery.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-breaker.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-breaker.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-breaker.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-bulb.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-bulb.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-bulb.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-buzzer.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-buzzer.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-buzzer.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-polarized.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-polarized.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-capacitor-polarized.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-variable.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor-variable.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-capacitor-variable.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-capacitor.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-capacitor.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-cell-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-cell.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-cell.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-changeover.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-changeover.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-changeover.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-crystal.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-crystal.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-crystal.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-schottky.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-schottky.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-diode-schottky.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-zener.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode-zener.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-diode-zener.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-diode.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-diode.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-fuse.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-fuse.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-fuse.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-galvanometer.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-galvanometer.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-galvanometer.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-generator.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-generator.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-generator.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-chassis.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-chassis.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ground-chassis.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-digital.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground-digital.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ground-digital.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ground.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ground.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-heater.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-heater.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-heater.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor-core.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor-core.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-inductor-core.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-inductor.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-inductor.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-junction.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-junction.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-junction.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-led.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-led.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-led.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-microphone.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-microphone.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-microphone.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-n.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-n.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-mosfet-n.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-p.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-mosfet-p.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-mosfet-p.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-motor.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-motor.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-motor.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ohmmeter.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-ohmmeter.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-ohmmeter.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-opamp.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-opamp.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-opamp.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-oscilloscope.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-oscilloscope.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-oscilloscope.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photodiode.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photodiode.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-photodiode.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photoresistor.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-photoresistor.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-photoresistor.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-potentiometer.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-potentiometer.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-potentiometer.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton-nc.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton-nc.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-pushbutton-nc.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-pushbutton.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-pushbutton.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-relay.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-relay.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-relay.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-iec.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-iec.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-resistor-iec.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-variable.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor-variable.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-resistor-variable.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-resistor.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-resistor.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-ac.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-ac.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-source-ac.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-current.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-current.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-source-current.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-dc.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-source-dc.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-source-dc.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-speaker.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-speaker.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-speaker.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-closed.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-closed.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-switch-closed.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-dpst.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-dpst.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-switch-dpst.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-open.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-switch-open.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-switch-open.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-terminal.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-terminal.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-terminal.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thermistor.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thermistor.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-thermistor.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thyristor.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-thyristor.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-thyristor.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transformer.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transformer.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-transformer.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-npn.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-npn.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-transistor-npn.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-pnp.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-transistor-pnp.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-transistor-pnp.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-triac.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-triac.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-triac.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-voltmeter.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-voltmeter.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-voltmeter.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wattmeter.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wattmeter.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-wattmeter.png
-validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wire-crossing.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wire-crossing.png
-closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-wire-crossing.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-2.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\atom-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-off.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\atom-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\atom.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\atom.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\atom.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-ai.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-ai.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\brain-ai.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-circuit.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\brain-circuit.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\brain-circuit.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\brain.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\brain.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\brain.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2-off.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask-2-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-2.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask-off.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\flask.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\flask.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\flask.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital-circle.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital-circle.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\hospital-circle.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\hospital.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\hospital.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-circle.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-circle.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\medical-cross-circle.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross-off.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\medical-cross-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\medical-cross.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\medical-cross.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pill-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pill-off.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\pill-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pill.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pill.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\pill.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pillow.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pillow.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\pillow.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\pills.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\pills.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\pills.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope-off.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\stethoscope-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\stethoscope.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\stethoscope.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-2.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\test-pipe-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe-off.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\test-pipe-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\test-pipe.png
+closed EPS corpus PNG reference: ..\eps\themes\chemistry\test-pipe.png
 validating EPS corpus PNG reference header: ..\eps\themes\finance\cash-banknote-bolt.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\finance\cash-banknote-bolt.png
 closed EPS corpus PNG reference: ..\eps\themes\finance\cash-banknote-bolt.png
@@ -23453,154 +23600,7 @@ closed EPS corpus PNG reference: ..\eps\themes\food\tools-kitchen-off.png
 validating EPS corpus PNG reference header: ..\eps\themes\food\tools-kitchen.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\food\tools-kitchen.png
 closed EPS corpus PNG reference: ..\eps\themes\food\tools-kitchen.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\bike-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\bike-off.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\bike-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\bike-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\bike-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\bike-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\bike.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\bike.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\bike.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-4wd.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-4wd.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-4wd.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-crane.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-crane.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-crane.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-crash.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-crash.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-crash.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-door.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-door.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-door.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-1.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-1.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-1.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-2.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-3.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-3.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-3.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-auto.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan-auto.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan-auto.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-fan.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-fan.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-fan.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-garage.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-garage.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-garage.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-lifter.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-lifter.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-lifter.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-off-road.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-off-road.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-off-road.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-off.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-suspension.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-suspension.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-suspension.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-suv.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-suv.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-suv.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car-turbine.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car-turbine.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car-turbine.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\car.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\car.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\car.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\carambola.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carambola.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\carambola.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\caravan.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caravan.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\caravan.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\cardboards-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\cardboards-off.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\cardboards-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\cardboards.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\cardboards.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\cardboards.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\cards.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\cards.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\cards.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-down.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\caret-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-left-right.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-left-right.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\caret-left-right.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-left.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-left.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\caret-left.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-right.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-right.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\caret-right.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-up-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-up-down.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\caret-up-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\caret-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\caret-up.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\caret-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\carousel-horizontal.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carousel-horizontal.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\carousel-horizontal.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\carousel-vertical.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carousel-vertical.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\carousel-vertical.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\carrot-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carrot-off.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\carrot-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\carrot.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\carrot.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\carrot.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\motorbike.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\motorbike.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\motorbike.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-arrival.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-arrival.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\plane-arrival.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-departure.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-departure.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\plane-departure.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-inflight.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-inflight.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\plane-inflight.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-off.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\plane-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\plane-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\plane-tilt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane-tilt.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\plane-tilt.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\plane.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\plane.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\plane.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\planet-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\planet-off.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\planet-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\planet.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\planet.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\planet.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\ship-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\ship-off.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\ship-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\ship.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\ship.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\ship.png
-validating EPS corpus PNG reference header: ..\eps\themes\transport\train.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\train.png
-closed EPS corpus PNG reference: ..\eps\themes\transport\train.png
---- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends (0.00s)
+--- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends/nearest (0.00s)
         image_type1_interpolate_test.go:41: RenderPNG: render: execute PostScript: document: execute stream object 34: vm: runtime error at 6:50 (bytes 282:287): vm: operator image: graphics: image data is shorter than the required samples
     --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends/interpolated (0.00s)
@@ -23641,7 +23641,7 @@ closed EPS corpus PNG reference: ..\eps\themes\transport\train.png
     render_test.go:7844: PDF missing "/Font << /F1 5 0 R >>": 
 --- FAIL: TestValidatePDFResourceObjectTypesRejectsMismatchedSoftMaskStreamLength (0.00s)
     render_test.go:8674: build PDF fixture: render: invalid PDF resource object type: PDF resource validation stage "page 3 content stream validation": page 3 content stream has unbalanced graphics-state or text-object operators: render: invalid rendering options
---- FAIL: TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds (0.00s)
+--- FAIL: TestRenderMultiPageClippedShearedImagesKeepPageLocalAcrossOffsetBounds (0.01s)
     render_test.go:10086: SVG page 1 image matrix component 0 = 0.545454545; want 2 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
     render_test.go:10086: SVG page 1 image matrix component 1 = 0.090909091; want 0.5 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
     render_test.go:10086: SVG page 1 image matrix component 2 = -0.181818182; want 1 (matrix [0.545454545 0.090909091 -0.181818182 -0.363636364 10 35])
@@ -23793,7 +23793,7 @@ closed EPS corpus PNG reference: ..\eps\themes\transport\train.png
         render_test.go:40973: buildVectorPagesPDF() error = render: invalid PDF resource object type: PDF resource validation stage "page 3 content stream validation": page 3 content stream has unbalanced graphics-state or text-object operators: render: invalid rendering options, wantErr false
 --- FAIL: TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends (0.00s)
     render_test.go:41016: PNG opaque pixel count = 0; want 2 complete samples
---- FAIL: TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends (0.00s)
+--- FAIL: TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends/DeviceCMYK_with_component_Decode (0.00s)
         render_test.go:41222: opaque pixels = map[color.NRGBA]int{}; want map[color.NRGBA]int{color.NRGBA{R:0x0, G:0x7f, B:0x7f, A:0xff}:1, color.NRGBA{R:0xff, G:0x0, B:0x7f, A:0xff}:1}
     --- FAIL: TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends/DeviceN_with_per-colorant_Decode (0.00s)
@@ -23819,55 +23819,55 @@ closed EPS corpus PNG reference: ..\eps\themes\transport\train.png
     render_test.go:41600: JPEG pixel (3,3) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
 panic: test timed out after 5m0s
 	running tests:
-		TestRenderEPSRepositoryCorpusOutlineIconPNGReferences (2m1s)
-		TestRenderEPSRepositoryCorpusOutlineIconPNGReferences/escalator-up (0s)
+		TestRenderEPSRepositoryCorpusOutlineIconPNGReferences (1m8s)
+		TestRenderEPSRepositoryCorpusOutlineIconPNGReferences/brand-walmart (0s)
 
-goroutine 7835 [running]:
+goroutine 6408 [running]:
 testing.(*M).startAlarm.func1()
 	C:/Program Files/Go/src/testing/testing.go:2802 +0x354
 created by time.goFunc
 	C:/Program Files/Go/src/time/sleep.go:215 +0x2d
 
-goroutine 1 [chan receive, 2 minutes]:
-testing.(*T).Run(0xf1e1efcc200, {0x7ff7f5528b92?, 0x7ff7f4ed9b2e?}, 0x7ff7f557ef48)
+goroutine 1 [chan receive, 1 minutes]:
+testing.(*T).Run(0x1a40b7386200, {0x7ff6a3db8b92?, 0x7ff6a3769b2e?}, 0x7ff6a3e0ef48)
 	C:/Program Files/Go/src/testing/testing.go:2109 +0x4c7
-testing.runTests.func1(0xf1e1efcc200)
+testing.runTests.func1(0x1a40b7386200)
 	C:/Program Files/Go/src/testing/testing.go:2585 +0x3e
-testing.tRunner(0xf1e1efcc200, 0xf1e1efffc58)
+testing.tRunner(0x1a40b7386200, 0x1a40b73b9c58)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-testing.runTests({0x7ff7f54f95df, 0x23}, {0x7ff7f550b266, 0x2a}, 0xf1e1efd40f0, {0x7ff7f5a041e0, 0x3e4, 0x3e4}, {0xc2c6153be4cc1950, 0x45d9951799, ...})
+testing.runTests({0x7ff6a3d895df, 0x23}, {0x7ff6a3d9b266, 0x2a}, 0x1a40b738e0f0, {0x7ff6a42941e0, 0x3e4, 0x3e4}, {0xc2c615a826acccb0, 0x45d99ca469, ...})
 	C:/Program Files/Go/src/testing/testing.go:2583 +0x4f0
-testing.(*M).Run(0xf1e1f0f6500)
+testing.(*M).Run(0x1a40b74b0500)
 	C:/Program Files/Go/src/testing/testing.go:2443 +0x6ac
 main.main()
 	_testmain.go:2112 +0x9b
 
-goroutine 5158 [chan receive]:
-testing.(*T).Run(0xf1e1efcc600, {0xf1e1f326600?, 0x7ff7f54d6630?}, 0xf1e1eff71d0)
+goroutine 5411 [chan receive]:
+testing.(*T).Run(0x1a40b7640600, {0x1a40b77641f8?, 0x7ff6a3d66630?}, 0x1a40b75c0690)
 	C:/Program Files/Go/src/testing/testing.go:2109 +0x4c7
-github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconPNGReferences(0xf1e1efcc600)
+github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconPNGReferences(0x1a40b7640600)
 	D:/github/go-PostScript/render/render_test.go:42046 +0x513
-testing.tRunner(0xf1e1efcc600, 0x7ff7f557ef48)
+testing.tRunner(0x1a40b7640600, 0x7ff6a3e0ef48)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
 created by testing.(*T).Run in goroutine 1
 	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
 
-goroutine 7775 [runnable]:
-image.(*NRGBA).At(0x4?, 0xae4260821f5c8408?, 0xf1e1f57dc10?)
+goroutine 6407 [runnable]:
+image.(*NRGBA).At(0x4?, 0xae426082b79fc408?, 0x1a40b79b5c10?)
 	C:/Program Files/Go/src/image/image.go:370 +0x35
-github.com/jilieryuyi/go-PostScript/render.rasterForegroundIoU.func1({0x7ff7f558af80?, 0xf1e1f52a5c0?}, {{0x8?, 0x300?}, {0x8?, 0xf5589760?}})
+github.com/jilieryuyi/go-PostScript/render.rasterForegroundIoU.func1({0x7ff6a3e1af80?, 0x1a40b74ab280?}, {{0x0?, 0x0?}, {0x110?, 0x12c?}})
 	D:/github/go-PostScript/render/render_test.go:41792 +0x33
-github.com/jilieryuyi/go-PostScript/render.rasterForegroundIoU({0x7ff7f558af80, 0xf1e1f52a5c0}, {0x7ff7f558af50, 0xf1e1f0f00c0})
+github.com/jilieryuyi/go-PostScript/render.rasterForegroundIoU({0x7ff6a3e1af80, 0x1a40b74ab280}, {0x7ff6a3e1af50, 0x1a40b76a4000})
 	D:/github/go-PostScript/render/render_test.go:41795 +0x291
-github.com/jilieryuyi/go-PostScript/render.testRenderEPSRepositoryCorpusPNGReference(0xf1e1f7f6000, {0xf1e1f218750, 0x25}, {0xf1e1f2187e0, 0x25})
+github.com/jilieryuyi/go-PostScript/render.testRenderEPSRepositoryCorpusPNGReference(0x1a40b7386800, {0x1a40b7fd6180, 0x26}, {0x1a40b7fd6240, 0x26})
 	D:/github/go-PostScript/render/render_test.go:42209 +0x845
-github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconPNGReferences.func1(0xf1e1f7f6000)
+github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconPNGReferences.func1(0x1a40b7386800)
 	D:/github/go-PostScript/render/render_test.go:42048 +0x9a
-testing.tRunner(0xf1e1f7f6000, 0xf1e1eff71d0)
+testing.tRunner(0x1a40b7386800, 0x1a40b75c0690)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-created by testing.(*T).Run in goroutine 5158
+created by testing.(*T).Run in goroutine 5411
 	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-PostScript/render	300.472s
+FAIL	github.com/jilieryuyi/go-PostScript/render	300.524s
 --- FAIL: TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF (0.00s)
     --- FAIL: TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF/red_component (0.00s)
         colorimage_planar_12bit_multichunk_eof_test.go:79: execute partial 12-bit red component plane = planar colorimage component procedure ended before its image plane was complete; want successful partial image
@@ -23928,7 +23928,7 @@ FAIL	github.com/jilieryuyi/go-PostScript/render	300.472s
 --- FAIL: TestImageDictionaryMultipleDataSourcesEightBitEOFDiscardsPartialSecondRow (0.00s)
     graphics_operator_test.go:10255: Execute 8-bit planar image with partial second row: planar colorimage component procedure ended before its image plane was complete
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	107.215s
+FAIL	github.com/jilieryuyi/go-PostScript/vm	107.593s
 FAIL
 
 ===== exit 1 =====
@@ -23946,7 +23946,7 @@ FAIL
     parser_test.go:50657: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50663: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	0.501s
+FAIL	github.com/jilieryuyi/go-PostScript/parser	0.613s
 FAIL
 
 ===== exit 1 =====
