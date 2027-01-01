@@ -1,8 +1,15 @@
+## Increment 5912 — verify resampler invariants across dimension grids
+
+- Add deterministic property-style coverage for every source and destination width/height from 1 through 6.
+- For each dimension combination, require area-average resampling to preserve constant grayscale planes exactly and to produce transpose-symmetric results.
+- Keep the property regression in the existing `render/eps_pdf_reference_test.go` test file.
+- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReferenceProperties$' -count=1 -timeout=60s`.
+
 ## Increment 5911 — cover long-axis resampling edge coverage
 
 - Add horizontal 9×1→2×1 and transposed vertical 1×9→1×2 cases with the only non-zero source sample at the far edge.
 - Assert exact area-weighted output `[0, 57]` in both orientations, guarding full source-edge coverage and axis symmetry.
-- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+- **Verified:** root `debug.log` records the focused test passing (`render 4.121s`, exit 0).
 
 ## Increment 5910 — cover half-value grayscale resampling rounding
 
