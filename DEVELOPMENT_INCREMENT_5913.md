@@ -8,7 +8,9 @@
 
 ## Validation
 
-**Local validation pending:**
+**Verified:** root `debug.log` records the focused test passing after synchronizing commit `3ab73957` (`render 3.110s`, exit 0).
+
+
 
 ```sh
 go test ./render -run '^TestRenderBrandParsintaEPSPNGMatchesReference$' -count=1 -timeout=120s
