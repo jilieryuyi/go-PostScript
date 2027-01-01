@@ -2,8 +2,8 @@
 
 ## Change
 
-- Added a non-square 4×3 to 2×2 grayscale case with non-uniform source samples.
-- The vertical destination footprints are fractional while both axes are downsampled; exact expected values `[55, 115, 210, 165]` check all four destination pixels.
+- Added a non-square 5×3 to 3×2 grayscale case with non-uniform source samples.
+- Both axes are downsampled by non-integer ratios; exact expected values `[41, 73, 105, 175, 206, 225]` check all six destination pixels.
 - This complements the existing mixed-scale and two-axis upscaling coverage.
 
 ## Validation
