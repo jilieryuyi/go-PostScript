@@ -2,6 +2,7 @@ package graphics
 
 import (
 	"errors"
+	"image"
 	"fmt"
 	"image/color"
 	"math"
