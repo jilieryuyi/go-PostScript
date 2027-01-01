@@ -9,7 +9,7 @@
 
 - Extended the real `brand-parsinta.eps` JPEG reference regression to run `RenderJPEGReader` with the same explicit width, height, and quality as `RenderJPEG`.
 - Added assertions for matching format/page metadata and byte-identical output before the decoded JPEG is compared with the same-name PNG reference.
-- Implementation committed to `main`; focused local validation is pending.
+- **Verified:** the updated root `debug.log` records the focused test passing (`render 2.724s`, exit 0).
 - **Next focused command:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1 -timeout=120s`.
 
 ## 2027-01-01 — Increment 5892: correct full-page PDF reference geometry expectation
