@@ -1,4 +1,4 @@
-## Increment 5918 — correct SVG reference coordinate-origin comparison
+## Increment 5919 — correct SVG reference coordinate-origin comparison
 
 - Fixed the regression introduced in Increment 5916: generated page-local SVG uses viewBox origin (0,0), while the same-name pstoedit reference preserves PostScript-space origin (0,612). These origins must not be compared directly.
 - The test still parses all four viewBox numbers and rejects non-finite origins/dimensions; it compares physical viewport width/height and viewBox width/height only.
