@@ -3,7 +3,7 @@
 - Add deterministic property-style coverage for all source and destination widths/heights from 1 through 6 (1,296 dimension combinations), checking constant-plane preservation and transpose symmetry.
 - The first run exposed one-level grayscale differences at half-value boundaries: floating-point overlap accumulation depended on axis traversal order.
 - Convert each axis overlap to integer destination-grid units before combining weights, eliminating floating-point summation-order drift for these rational pixel footprints.
-- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference(Properties)?$' -count=1 -timeout=60s`.
+- **Verified:** root `debug.log` confirms both `TestAreaAverageGrayForReference` (`render 4.067s`) and `TestAreaAverageGrayForReferenceProperties` (`render 0.739s`) passed (exit 0).
 
 ## Increment 5911 — cover long-axis resampling edge coverage
 
