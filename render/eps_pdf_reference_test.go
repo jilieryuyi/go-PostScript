@@ -165,8 +165,8 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 }
 
 var (
-	svgPathInvalidNumberPattern = regexp.MustCompile(`(?i)(?:^|[a-z,\\s])[+-]?(?:nan|inf(?:inity)?)(?:$|[\\s,])`)
-	svgPathNumberPattern        = regexp.MustCompile(`[+-]?(?:[0-9]*\\.)?[0-9]+(?:[eE][+-]?[0-9]+)?`)
+	svgPathInvalidNumberPattern = regexp.MustCompile(`(?i)[+-]?(?:nan|inf(?:inity)?)`)
+	svgPathNumberPattern        = regexp.MustCompile(`[+-]?(?:[0-9]*\.)?[0-9]+(?:[eE][+-]?[0-9]+)?`)
 )
 
 // validSVGPathNumbers rejects non-finite numeric operands in SVG path data.
