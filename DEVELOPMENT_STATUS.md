@@ -1,3 +1,15 @@
+## Increment 5916 — strengthen SVG viewport and drawable-content parity
+
+- Updated render/eps_pdf_reference_test.go so the real brand-parsinta.eps SVG comparison checks viewBox min-x/min-y as well as width/height and physical width/height.
+- SVG drawable counting now requires actual drawing attributes: non-empty path data, image/use href, or required shape geometry attributes. Empty path/image placeholders no longer pass as artwork.
+- **Implementation committed; local validation pending.** No Go test or formatting pass is claimed.
+- **Focused validation command:** go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1.
+
+## Increment 5915 — real EPS SVG reference parity
+
+- The existing TestRenderBrandParsintaEPSSVGMatchesReference compares generated SVG and the same-name reference for brand-parsinta.eps, including XML roots, viewport dimensions, viewBox dimensions, and drawable element presence.
+- **Validation pending:** no matching focused result appears in the latest root debug.log.
+
 ## Increment 5926 — disable Git EOL conversion for byte-pinned fixtures
 
 - The latest root `debug.log` still shows the parser tests running without the required forced index checkout; all four pinned fixtures remain CRLF-expanded (12/2485/13/22 CRLF sequences).
