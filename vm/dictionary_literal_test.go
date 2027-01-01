@@ -1811,3 +1811,79 @@ func TestDictionaryCopyReplacementAtCapacityPreservesEntryPosition(t *testing.T)
 		t.Fatalf("destination replacement value = %#v; want integer 90", entries[0].Value)
 	}
 }
+
+func TestDictionaryCopyPreservesReplacementAndAppendOrder(t *testing.T) {
+	destination, err := object.NewDictionary(4)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := object.NewDictionary(3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key1 := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+	key2 := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+	key3 := object.Object{Kind: object.IntegerKind, Value: int64(3)}
+	key4 := object.Object{Kind: object.IntegerKind, Value: int64(4)}
+	for _, entry := range []struct {
+		key   object.Object
+		value int64
+	}{{key1, 10}, {key2, 20}} {
+		if err := destination.Put(entry.key, object.Object{Kind: object.IntegerKind, Value: entry.value}); err != nil {
+			t.Fatalf("populate destination dictionary: %v", err)
+		}
+	}
+	for _, entry := range []struct {
+		key   object.Object
+		value int64
+	}{{key2, 200}, {key3, 30}, {key4, 40}} {
+		if err := source.Put(entry.key, object.Object{Kind: object.IntegerKind, Value: entry.value}); err != nil {
+			t.Fatalf("populate source dictionary: %v", err)
+		}
+	}
+
+	context, err := NewExecutionContext(2, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+	destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+	if err := context.OperandStack.Push(sourceObject); err != nil {
+		t.Fatalf("push source dictionary: %v", err)
+	}
+	if err := context.OperandStack.Push(destinationObject); err != nil {
+		t.Fatalf("push destination dictionary: %v", err)
+	}
+
+	if err := operatorCopy(context); err != nil {
+		t.Fatalf("copy dictionary with both replacement and new entries: %v", err)
+	}
+	if context.OperandStack.Len() != 1 {
+		t.Fatalf("operand stack length after successful copy = %d; want 1", context.OperandStack.Len())
+	}
+	gotObject, err := context.OperandStack.Peek(0)
+	if err != nil {
+		t.Fatalf("read destination after successful copy: %v", err)
+	}
+	if gotObject.Kind != object.DictionaryKind || gotObject.Value != destination {
+		t.Fatalf("operand after successful copy = %#v; want destination dictionary", gotObject)
+	}
+
+	entries := destination.Entries()
+	if len(entries) != 4 {
+		t.Fatalf("destination entry count after copy = %d; want 4", len(entries))
+	}
+	want := []struct {
+		key   int64
+		value int64
+	}{{1, 10}, {2, 200}, {3, 30}, {4, 40}}
+	for index, expected := range want {
+		entry := entries[index]
+		if entry.Key.Kind != object.IntegerKind || entry.Key.Value != expected.key {
+			t.Fatalf("destination entry %d key = %#v; want integer %d", index, entry.Key, expected.key)
+		}
+		if entry.Value.Kind != object.IntegerKind || entry.Value.Value != expected.value {
+			t.Fatalf("destination entry %d value = %#v; want integer %d", index, entry.Value, expected.value)
+		}
+	}
+}
