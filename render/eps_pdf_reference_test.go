@@ -1453,6 +1453,11 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 				}
 				continue
 			}
+			// Element local names are not sufficient: foreign namespaces may
+			// reuse SVG names such as "path" without representing SVG artwork.
+			if start.Name.Space != "http://www.w3.org/2000/svg" {
+				continue
+			}
 			attributes := make(map[string]string, len(start.Attr))
 			for _, attribute := range start.Attr {
 				attributes[attribute.Name.Local] = attribute.Value
