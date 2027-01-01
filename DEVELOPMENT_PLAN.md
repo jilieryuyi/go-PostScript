@@ -30676,3 +30676,11 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Preserve the existing EPS bounds containment and generated-PDF MediaBox parity assertions.
 - [x] User-provided root `debug.log` confirms `TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences` passed on the committed revision (`render 49.981s`, exit 0).
 - **Status: IMPLEMENTED / VERIFIED BY USER-REPORTED LOCAL TEST.**
+
+
+## Increment 5904 — use exact area-weighted resampling for EPS PDF reference comparison
+
+- Replace uneven integer source-pixel buckets in the real Parsinta EPS PDF-versus-PNG comparison with exact two-dimensional pixel-area overlap weighting.
+- Preserve transparent-PNG compositing and the existing mean absolute grayscale error threshold.
+- Add focused helper coverage for identity mapping, fractional horizontal footprints, two-dimensional averaging, invalid dimensions, and incomplete source planes.
+- **Local validation pending:** `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s`.
