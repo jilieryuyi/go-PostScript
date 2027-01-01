@@ -1,24 +1,15 @@
-# Increment 5972 — correct negative roll stack assertions
+# Increment 5972 — review negative roll boundary assumptions
 
 ## Finding
 
-Reviewing the user-provided test log showed it only executed the earlier positive-roll regression; it did not execute Increment 5971. Independently reviewing the negative-roll operator's rotation showed that the original Increment 5971 assertion incorrectly omitted one integer operand and placed the displaced mark one slot too early.
+The local log showed the negative-roll test failed because the remaining operand stack had seven entries, not the eight asserted. Inspection of `operatorRoll` established the cause: the test used `6 -1 roll`, which rotates exactly six integer operands and leaves the array delimiter outside the selected range.
 
 ## Correction
 
-- Correct the expected remaining operand stack length from seven to eight.
-- Assert the complete top-to-bottom rotated values `1, 6, 5, 4, 3, 2`.
-- Assert the displaced array delimiter at depth six and the original prefix `41` at depth seven.
-- Keep Increment 5971 explicitly pending until its focused test is run locally.
+The previous assertion-only correction in this increment was based on an incorrect stack-layout assumption. Increment 5973 changes the test operand count to seven so the rotation actually includes the delimiter, then checks the resulting delimiter and all six integer positions.
 
 ## Validation
 
-Local Go execution is pending. No pass is claimed.
+The three focused `index`, `dup`, and `exch` tests passed in the user-provided log. The negative-roll test failed before this correction and remains pending.
 
-**Status: ASSERTION CORRECTED / LOCAL VALIDATION PENDING.**
-
-Focused command:
-
-```bash
-go test ./vm -run '^TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently$' -count=1 -timeout=120s
-```
+**Status: ROOT CAUSE IDENTIFIED / TEST SEQUENCE CORRECTION PENDING LOCAL VALIDATION.**

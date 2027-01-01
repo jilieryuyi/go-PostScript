@@ -809,7 +809,7 @@ func TestInterpreterArrayLiteralExchCannotMoveDelimiterSilently(t *testing.T) {
 
 
 func TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently(t *testing.T) {
-	parsed, err := parser.ParseSource([]byte("41 [ 1 2 3 4 5 6 -1 roll ]"))
+	parsed, err := parser.ParseSource([]byte("41 [ 1 2 3 4 5 6 7 -1 roll ]"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -829,20 +829,20 @@ func TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently(t *testi
 	if !errors.Is(err, ErrUnmatchedMark) {
 		t.Fatalf("execute array literal after negative roll moves its delimiter: %v; want ErrUnmatchedMark", err)
 	}
-	// A negative six-element roll rotates all six integer values while
-	// moving the original mark from the array boundary to depth six.
+	// A negative seven-element roll includes the original delimiter in
+	// its rotation, moving it above the six integer values.
 	if context.OperandStack.Len() != 8 {
-		t.Fatalf("operand stack length = %d; want six values, displaced mark, and prefix", context.OperandStack.Len())
+		t.Fatalf("operand stack length = %d; want delimiter, six values, and prefix", context.OperandStack.Len())
 	}
-	for depth, want := range []int64{1, 6, 5, 4, 3, 2} {
-		got, err := context.OperandStack.Peek(depth)
-		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
-			t.Fatalf("rolled operand at depth %d = %#v, %v; want integer %d", depth, got, err, want)
-		}
-	}
-	movedMark, err := context.OperandStack.Peek(6)
+	movedMark, err := context.OperandStack.Peek(0)
 	if err != nil || movedMark.Kind != object.MarkKind {
-		t.Fatalf("moved array delimiter = %#v, %v; want mark", movedMark, err)
+		t.Fatalf("moved array delimiter = %#v, %v; want mark at top", movedMark, err)
+	}
+	for depth, want := range []int64{6, 5, 4, 3, 2, 1} {
+		got, err := context.OperandStack.Peek(depth + 1)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("rolled operand at depth %d = %#v, %v; want integer %d", depth+1, got, err, want)
+		}
 	}
 	prefix, err := context.OperandStack.Peek(7)
 	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
