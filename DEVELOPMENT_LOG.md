@@ -24097,3 +24097,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Root `debug.log` confirms `go test ./render -run '^(TestAreaAverageGrayForReference|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s` passed (`render 4.175s`, exit 0).
 - This verifies the exact-area resampler unit cases and the real `brand-parsinta.eps` PDF grayscale comparison against its same-name PNG reference.
+
+
+## 2027-01-01 — Increment 5905: fractional two-axis resampler coverage
+
+- Added non-square 3×2 to 2×3 exact-area expected samples, constant-plane upscaling, and overflow rejection for both source and reference dimensions.
+- These tests exercise fractional overlap along both axes and the validation guards before output allocation.
+- **Validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
