@@ -8,8 +8,5 @@
 
 ## Validation
 
-Verified by the repository-root `debug.log`: `TestAreaAverageGrayForReference` passed (`render 4.067s`, exit 0), including the 0.5→1 and 1.5→2 round-half-up cases. The same run also exercises the helper's existing area-average fixtures.
-
-
-
-`go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`
+Verified by the repository-root `debug.log`: `go test ./render -run '^TestAreaAverageGrayForReference
+ -count=1 -timeout=60s` passed (`render 4.067s`, exit 0), including the 0.5→1 and 1.5→2 round-half-up cases. The same run also exercises the helper's existing area-average fixtures.
