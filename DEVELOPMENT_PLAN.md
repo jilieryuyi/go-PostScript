@@ -1,3 +1,10 @@
+## Increment 5931 — require actual drawing data in SVG corpus references
+
+- Latest `debug.log` confirms the real `brand-parsinta.eps` SVG reference test now passes (3.720s).
+- Hardened `validateEPSCorpusSVGReference`: a drawable element only counts when it carries actual geometry/data (path `d`, image/use `href`, shape coordinates/dimensions/points, or non-whitespace text).
+- Added negative coverage for empty path/image/shape placeholders and positive coverage for visible text. The repository-wide SVG reference coverage test now applies this stronger validation to every paired EPS/SVG file.
+- **Focused validation pending:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+
 ## Increment 5930 — correct SVG reference coordinate-origin comparison
 
 - The latest root `debug.log` shows the generated `brand-parsinta.eps` SVG has `viewBox min-y=0`, while the pstoedit reference has `min-y=612`.
