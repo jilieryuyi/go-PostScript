@@ -28,12 +28,12 @@ ok  	github.com/jilieryuyi/go-PostScript/object	(cached)
     parser_test.go:50657: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50663: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	2.808s
+FAIL	github.com/jilieryuyi/go-PostScript/parser	2.728s
 ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
 --- FAIL: TestRenderEPSPlanarColorImage12BitProcedurePartialFinalRowAcrossBackends (0.00s)
     colorimage_planar_12bit_partial_row_test.go:71: RenderPNG: render: execute PostScript: document: execute stream object 18: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends (0.02s)
-    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-001 (0.01s)
+--- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends (0.01s)
+    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-001 (0.00s)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 15: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-010 (0.00s)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 15: planar colorimage component procedure ended before its image plane was complete
@@ -45,8 +45,8 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesPartialRowEOFAcrossBackends/procedure-mask-110 (0.00s)
         colorimage_planar_12bit_partial_row_test.go:178: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent (0.01s)
-    --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent/red-shortest (0.01s)
+--- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent (0.00s)
+    --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent/red-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:259: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureChunkEOFEachComponent/green-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:259: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
@@ -72,15 +72,15 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 15: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-101/red-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
-    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-101/blue-shortest (0.00s)
+    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-101/blue-shortest (0.01s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-110/green-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
-    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-110/blue-shortest (0.01s)
+    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-110/blue-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 21: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-111/red-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
-    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-111/green-shortest (0.00s)
+    --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-111/green-shortest (0.01s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
     --- FAIL: TestRenderEPSPlanarColorImage12BitMixedSourcesEOFBeforeFirstCompleteRowAcrossBackends/procedure-mask-111/blue-shortest (0.00s)
         colorimage_planar_12bit_partial_row_test.go:487: RenderPNG: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
@@ -95,11 +95,11 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         colorimage_planar_8bit_each_component_shortest_test.go:71: RenderPNG: render: execute PostScript: document: execute stream object 52: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1EightBitUnequalProcedureEOFRowCountsAcrossBackends (0.00s)
     colorimage_planar_8bit_unequal_eof_rows_test.go:57: RenderPNG: render: execute PostScript: document: execute stream object 43: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSPlanarColorImage12BitUnequalProcedureEOFAcrossBackends (0.00s)
     colorimage_render_test.go:1918: RenderPNG planar 12-bit EOF: render: execute PostScript: document: execute stream object 27: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1MultipleDataSources12BitPartialRowEOFAcrossBackends (0.00s)
     colorimage_render_test.go:2642: RenderPNG: render: execute PostScript: document: execute stream object 40: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends (0.01s)
+--- FAIL: TestRenderEPSImageType1MultipleDataSourcesProcedureEOFAcrossBackends (0.00s)
     colorimage_render_test.go:2744: RenderPNG: render: execute PostScript: document: execute stream object 46: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends (0.01s)
     --- FAIL: TestRenderEPSImageType1MultipleDataSources12BitProcedurePlaneEOFAcrossBackends/red (0.00s)
@@ -134,882 +134,6 @@ ok  	github.com/jilieryuyi/go-PostScript/raster	(cached)
         devicen_packed_truncation_test.go:72: PNG opaque/transparent counts = 0/48; want 3/45
     --- FAIL: TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends/8-bit (0.00s)
         devicen_packed_truncation_test.go:72: PNG opaque/transparent counts = 0/48; want 3/45
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\current-location-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\current-location.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-2-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-3.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-3.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-3.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bitcoin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bitcoin.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-bitcoin.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bolt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bolt.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-bolt.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cancel.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cancel.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-cancel.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-check.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-check.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-check.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-code.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-code.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-code.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cog.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-cog.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-discount.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-discount.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-discount.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-dollar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-dollar.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-dollar.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-down.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-exclamation.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-exclamation.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-exclamation.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-flame.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-flame.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-flame.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-heart.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-heart.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-heart.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-key.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-key.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-key.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pause.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pause.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-pause.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-question.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-question.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-question.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-search.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-search.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-search.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-share.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-share.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-share.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-spark.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-spark.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-spark.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-star.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-star.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-star.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-up.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-x.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-x.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-x.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\globe-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\globe-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\globe-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\globe.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\globe.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\globe.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-bolt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-bolt.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-bolt.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-broken.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-broken.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-broken.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cancel.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cancel.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-cancel.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-check.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-check.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-check.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-code.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-code.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-code.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cog.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-cog.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-discount.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-discount.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-discount.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-dollar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-dollar.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-dollar.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-down.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-exclamation.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-exclamation.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-exclamation.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-flame.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-flame.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-flame.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-heart.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-heart.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-heart.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-key.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-key.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-key.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pause.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pause.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-pause.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-question.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-question.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-question.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-search.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-search.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-search.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-share.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-share.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-share.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-spark.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-spark.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-spark.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-star.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-star.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-star.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-up.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-x.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-x.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-x.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\location.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-2.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-bolt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-bolt.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-bolt.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cancel.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cancel.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-cancel.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-check.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-check.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-check.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-code.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-code.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-code.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cog.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-cog.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-discount.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-discount.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-discount.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-dollar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-dollar.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-dollar.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-down.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-east.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-east.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-east.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-exclamation.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-exclamation.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-exclamation.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-flame.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-flame.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-flame.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-heart.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-heart.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-heart.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-key.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-key.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-key.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-lock.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-lock.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-lock.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-north.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-north.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-north.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pause.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pause.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pause.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-2.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-bolt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-bolt.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-bolt.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cancel.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cancel.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-cancel.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-check.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-check.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-check.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-code.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-code.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-code.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cog.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-cog.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-dollar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-dollar.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-dollar.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-down.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-exclamation.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-exclamation.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-exclamation.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-flame.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-flame.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-flame.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-heart.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-heart.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-heart.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-key.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-key.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-key.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pause.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pause.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-pause.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-question.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-question.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-question.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-search.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-search.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-search.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-share.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-share.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-share.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-spark.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-spark.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-spark.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-star.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-star.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-star.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-up.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-x.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-x.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-x.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pinned.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pinned.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pinned.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pins-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pins.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-question.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-question.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-question.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-route.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-route.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-route.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-search.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-search.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-search.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-share.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-share.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-share.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-shield.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-shield.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-shield.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-south.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-south.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-south.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-spark.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-spark.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-spark.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-star.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-star.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-star.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-up.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-west.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-west.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-west.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-x.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-x.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-x.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\map.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-ai.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-ai.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-ai.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-bolt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-bolt.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-bolt.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cancel.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cancel.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-cancel.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-check.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-check.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-check.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-code.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-code.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-code.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cog.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-cog.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-dollar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-dollar.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-dollar.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-down.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-download.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-download.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-download.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-exclamation.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-exclamation.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-exclamation.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-flame.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-flame.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-flame.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-heart.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-heart.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-heart.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-key.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-key.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-key.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-latitude.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-latitude.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-latitude.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-longitude.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-longitude.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-longitude.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-map-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-map.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-off.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pause.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pause.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-pause.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-question.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-question.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-question.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-search.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-search.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-search.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-share.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-share.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-share.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-spark.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-spark.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-spark.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-star.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-star.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-star.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-up.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-upload.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-upload.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-upload.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-www.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-www.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-www.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-x.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-x.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-x.png
-validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world.png
-closed EPS corpus PNG reference: ..\eps\themes\map-flag\world.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\bug-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\bug-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\bug-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\bug.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\bug.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\bug.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\carambola.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\carambola.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\carambola.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\carrot-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\carrot-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\carrot-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\carrot.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\carrot.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\carrot.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\cat.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\cat.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\cat.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\category-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category-2.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\category-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\category-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\category-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\category-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\category-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\category.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\category.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\dog-bowl.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\dog-bowl.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\dog-bowl.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\dog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\dog.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\dog.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-bone.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-bone.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\fish-bone.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-christianity.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-christianity.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\fish-christianity.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\fish-hook-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\fish-hook.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\fish-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\fish.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\fish.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\flower-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\flower-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\flower-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\flower.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\flower.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\flower.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf-2.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\leaf-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf-maple.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf-maple.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\leaf-maple.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\leaf-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\leaf.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\monkeybar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\monkeybar.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\monkeybar.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\plant-2-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant-2-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\plant-2-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\plant-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant-2.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\plant-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\plant-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant-off.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\plant-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\plant.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\plant.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\snowflake-sun.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\snowflake-sun.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\snowflake-sun.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\tree.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\tree.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\tree.png
-validating EPS corpus PNG reference header: ..\eps\themes\nature\trees.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\trees.png
-closed EPS corpus PNG reference: ..\eps\themes\nature\trees.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bitcoin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bitcoin.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-bitcoin.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bolt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bolt.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-bolt.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cancel.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cancel.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-cancel.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-check.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-check.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-check.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-code.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-code.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-code.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cog.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-cog.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-computing.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-computing.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-computing.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-data-connection.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-data-connection.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-data-connection.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-dollar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-dollar.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-dollar.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-down.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-download.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-download.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-download.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-exclamation.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-exclamation.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-exclamation.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-flame.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-flame.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-flame.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-fog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-fog.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-fog.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-heart.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-heart.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-heart.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-key.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-key.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-key.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock-open.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock-open.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-lock-open.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-lock.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-network.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-network.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-network.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pause.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pause.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-pause.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-question.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-question.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-question.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-rain.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-rain.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-rain.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-search.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-search.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-search.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-share.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-share.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-share.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-snow.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-snow.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-snow.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-spark.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-spark.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-spark.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-star.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-star.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-star.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-storm.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-storm.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-storm.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-up.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-upload.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-upload.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-upload.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-x.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-x.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-x.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\cloud.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-bolt.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-bolt.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-bolt.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cancel.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cancel.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-cancel.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-check.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-check.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-check.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-code.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-code.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-code.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cog.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cog.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-cog.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-dollar.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-dollar.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-dollar.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-down.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-exclamation.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-exclamation.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-exclamation.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-flame.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-flame.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-flame.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half-2.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-half-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-half.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-heart.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-heart.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-heart.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-key.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-key.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-key.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-minus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-minus.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-minus.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pause.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pause.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-pause.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pin.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pin.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-pin.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-plus.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-plus.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-plus.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-question.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-question.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-question.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-search.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-search.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-search.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-share.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-share.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-share.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-spark.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-spark.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-spark.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-star.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-star.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-star.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-up.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-x.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-x.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-x.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplet.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\droplets.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplets.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\droplets.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\haze-moon.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\haze-moon.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\haze-moon.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-2.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-first-quarter.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-first-quarter.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-first-quarter.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-full.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-full.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-full.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-last-quarter.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-last-quarter.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-last-quarter.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-new.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-new.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-new.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-stars.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-stars.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-stars.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-crescent.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-crescent.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waning-crescent.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-gibbous.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-gibbous.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waning-gibbous.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-crescent.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-crescent.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waxing-crescent.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-gibbous.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-gibbous.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waxing-gibbous.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\moon.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\moon.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-arrow-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-arrow-up.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun-arrow-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-electricity.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-electricity.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun-electricity.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-high.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-high.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun-high.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-low.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-low.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun-low.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-moon.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-moon.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun-moon.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-wind.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-wind.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun-wind.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sun.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sun.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sunglasses.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunglasses.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sunglasses.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sunrise.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunrise.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sunrise.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sunset-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunset-2.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sunset-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\sunset.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunset.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\sunset.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\temperature-sun.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\temperature-sun.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\temperature-sun.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-2.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed-2.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed-2.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-closed-2.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-closed.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-down.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-down.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-down.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-left.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-left.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-left.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-right.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-right.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-right.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-up.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-up.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-up.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-electricity.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-electricity.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\waves-electricity.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\wind-electricity.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\wind-electricity.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\wind-electricity.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\wind-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\wind-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\wind-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\wind.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\wind.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\wind.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\windmill-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\windmill-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\windmill-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\windmill.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\windmill.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\windmill.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\window-maximize.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window-maximize.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\window-maximize.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\window-minimize.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window-minimize.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\window-minimize.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\window-off.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window-off.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\window-off.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\window.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\window.png
-validating EPS corpus PNG reference header: ..\eps\themes\weather\windsock.png
-finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\windsock.png
-closed EPS corpus PNG reference: ..\eps\themes\weather\windsock.png
 validating EPS corpus PNG reference header: ..\eps\icons\filled\accessible.png
 finished decoding EPS corpus PNG reference header: ..\eps\icons\filled\accessible.png
 closed EPS corpus PNG reference: ..\eps\icons\filled\accessible.png
@@ -22397,57 +21521,6 @@ closed EPS corpus PNG reference: ..\eps\icons\outline\zzz-off.png
 validating EPS corpus PNG reference header: ..\eps\icons\outline\zzz.png
 finished decoding EPS corpus PNG reference header: ..\eps\icons\outline\zzz.png
 closed EPS corpus PNG reference: ..\eps\icons\outline\zzz.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__3x3matrgraph neu.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__3x3matrgraph neu.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__3x3matrgraph neu.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Akkorde.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Akkorde.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Akkorde.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__AlleAkkorde.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__AlleAkkorde.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__AlleAkkorde.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon3.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon3.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon3.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon6.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon6.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon6.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Graphs.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Graphs.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Graphs.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Keltisch.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Keltisch.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Keltisch.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Optische1.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Optische1.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Optische1.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele Akkorde.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele Akkorde.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele Akkorde.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeC.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeC.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeC.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeD.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeD.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeD.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__curve.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__curve.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__curve.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__example1.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__example1.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__example1.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm6.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm6.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm6.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm7.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm7.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm7.png
-validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
-finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
-closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
 validating EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-2.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\chemistry\atom-2.png
 closed EPS corpus PNG reference: ..\eps\themes\chemistry\atom-2.png
@@ -22700,6 +21773,555 @@ closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-wattmeter.png
 validating EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wire-crossing.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\circuit\circuit-wire-crossing.png
 closed EPS corpus PNG reference: ..\eps\themes\circuit\circuit-wire-crossing.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\current-location-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\current-location.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\current-location.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-2-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-2.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-3.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-3.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-3.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bitcoin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bitcoin.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-bitcoin.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bolt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-bolt.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-bolt.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cancel.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cancel.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-cancel.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-check.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-check.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-check.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-code.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-code.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-code.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-cog.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-cog.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-discount.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-discount.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-discount.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-dollar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-dollar.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-dollar.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-down.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-exclamation.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-exclamation.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-exclamation.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-flame.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-flame.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-flame.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-heart.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-heart.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-heart.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-key.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-key.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-key.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pause.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pause.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-pause.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-question.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-question.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-question.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-search.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-search.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-search.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-share.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-share.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-share.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-spark.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-spark.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-spark.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-star.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-star.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-star.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-up.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-x.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag-x.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag-x.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\flag.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\flag.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\flag.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\globe-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\globe-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\globe-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\globe.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\globe.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\globe.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-bolt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-bolt.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-bolt.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-broken.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-broken.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-broken.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cancel.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cancel.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-cancel.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-check.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-check.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-check.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-code.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-code.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-code.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-cog.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-cog.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-discount.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-discount.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-discount.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-dollar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-dollar.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-dollar.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-down.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-exclamation.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-exclamation.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-exclamation.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-flame.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-flame.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-flame.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-heart.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-heart.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-heart.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-key.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-key.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-key.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pause.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pause.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-pause.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-question.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-question.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-question.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-search.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-search.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-search.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-share.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-share.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-share.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-spark.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-spark.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-spark.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-star.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-star.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-star.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-up.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location-x.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location-x.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location-x.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\location.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\location.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\location.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-2.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-bolt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-bolt.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-bolt.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cancel.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cancel.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-cancel.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-check.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-check.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-check.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-code.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-code.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-code.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-cog.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-cog.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-discount.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-discount.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-discount.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-dollar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-dollar.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-dollar.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-down.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-east.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-east.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-east.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-exclamation.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-exclamation.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-exclamation.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-flame.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-flame.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-flame.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-heart.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-heart.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-heart.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-key.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-key.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-key.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-lock.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-lock.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-lock.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-north.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-north.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-north.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pause.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pause.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pause.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-2.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-bolt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-bolt.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-bolt.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cancel.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cancel.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-cancel.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-check.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-check.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-check.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-code.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-code.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-code.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-cog.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-cog.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-dollar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-dollar.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-dollar.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-down.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-exclamation.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-exclamation.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-exclamation.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-flame.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-flame.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-flame.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-heart.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-heart.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-heart.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-key.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-key.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-key.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pause.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pause.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-pause.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-question.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-question.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-question.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-search.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-search.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-search.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-share.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-share.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-share.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-spark.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-spark.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-spark.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-star.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-star.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-star.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-up.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-x.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin-x.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin-x.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pinned.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pinned.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pinned.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pins-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-pins.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-pins.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-question.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-question.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-question.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-route.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-route.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-route.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-search.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-search.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-search.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-share.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-share.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-share.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-shield.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-shield.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-shield.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-south.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-south.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-south.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-spark.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-spark.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-spark.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-star.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-star.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-star.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-up.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-west.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-west.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-west.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map-x.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map-x.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map-x.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\map.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\map.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\map.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-ai.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-ai.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-ai.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-bolt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-bolt.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-bolt.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cancel.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cancel.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-cancel.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-check.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-check.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-check.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-code.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-code.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-code.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-cog.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-cog.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-dollar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-dollar.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-dollar.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-down.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-download.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-download.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-download.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-exclamation.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-exclamation.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-exclamation.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-flame.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-flame.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-flame.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-heart.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-heart.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-heart.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-key.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-key.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-key.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-latitude.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-latitude.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-latitude.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-longitude.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-longitude.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-longitude.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-map-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-map.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-map.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-off.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pause.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pause.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-pause.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-question.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-question.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-question.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-search.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-search.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-search.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-share.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-share.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-share.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-spark.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-spark.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-spark.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-star.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-star.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-star.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-up.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-upload.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-upload.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-upload.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-www.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-www.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-www.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world-x.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world-x.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world-x.png
+validating EPS corpus PNG reference header: ..\eps\themes\map-flag\world.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\map-flag\world.png
+closed EPS corpus PNG reference: ..\eps\themes\map-flag\world.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\bug-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\bug-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\bug-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\bug.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\bug.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\bug.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\carambola.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\carambola.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\carambola.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\carrot-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\carrot-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\carrot-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\carrot.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\carrot.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\carrot.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\cat.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\cat.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\cat.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\category-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category-2.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\category-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\category-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\category-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\category-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\category-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\category.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\category.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\category.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\dog-bowl.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\dog-bowl.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\dog-bowl.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\dog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\dog.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\dog.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-bone.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-bone.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\fish-bone.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-christianity.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-christianity.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\fish-christianity.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\fish-hook-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-hook.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\fish-hook.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\fish-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\fish-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\fish.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\fish.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\fish.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\flower-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\flower-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\flower-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\flower.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\flower.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\flower.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf-2.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\leaf-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf-maple.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf-maple.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\leaf-maple.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\leaf-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\leaf.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\leaf.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\leaf.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\monkeybar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\monkeybar.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\monkeybar.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\plant-2-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant-2-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\plant-2-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\plant-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant-2.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\plant-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\plant-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant-off.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\plant-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\plant.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\plant.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\plant.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\snowflake-sun.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\snowflake-sun.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\snowflake-sun.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\tree.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\tree.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\tree.png
+validating EPS corpus PNG reference header: ..\eps\themes\nature\trees.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\nature\trees.png
+closed EPS corpus PNG reference: ..\eps\themes\nature\trees.png
 validating EPS corpus PNG reference header: ..\eps\themes\transport\bike-off.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\bike-off.png
 closed EPS corpus PNG reference: ..\eps\themes\transport\bike-off.png
@@ -22847,6 +22469,57 @@ closed EPS corpus PNG reference: ..\eps\themes\transport\ship.png
 validating EPS corpus PNG reference header: ..\eps\themes\transport\train.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\transport\train.png
 closed EPS corpus PNG reference: ..\eps\themes\transport\train.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__3x3matrgraph neu.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__3x3matrgraph neu.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__3x3matrgraph neu.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Akkorde.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Akkorde.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Akkorde.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__AlleAkkorde.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__AlleAkkorde.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__AlleAkkorde.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon3.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon3.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon3.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon6.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon6.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Dragon6.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Graphs.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Graphs.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Graphs.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Keltisch.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Keltisch.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Keltisch.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Optische1.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Optische1.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Optische1.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele Akkorde.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele Akkorde.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele Akkorde.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeC.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeC.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeC.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeD.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeD.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__Ukulele AkkordeD.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__curve.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__curve.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__curve.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__example1.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__example1.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__example1.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm6.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm6.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm6.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm7.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm7.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmm7.png
+validating EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
+finished decoding EPS corpus PNG reference header: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
+closed EPS corpus PNG reference: ..\eps\ps-samples\00dingens__Postscript__Postscript-master__hmmVorlage.png
 validating EPS corpus PNG reference header: ..\eps\themes\finance\cash-banknote-bolt.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\finance\cash-banknote-bolt.png
 closed EPS corpus PNG reference: ..\eps\themes\finance\cash-banknote-bolt.png
@@ -23600,6 +23273,333 @@ closed EPS corpus PNG reference: ..\eps\themes\food\tools-kitchen-off.png
 validating EPS corpus PNG reference header: ..\eps\themes\food\tools-kitchen.png
 finished decoding EPS corpus PNG reference header: ..\eps\themes\food\tools-kitchen.png
 closed EPS corpus PNG reference: ..\eps\themes\food\tools-kitchen.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bitcoin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bitcoin.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-bitcoin.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bolt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-bolt.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-bolt.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cancel.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cancel.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-cancel.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-check.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-check.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-check.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-code.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-code.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-code.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-cog.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-cog.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-computing.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-computing.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-computing.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-data-connection.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-data-connection.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-data-connection.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-dollar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-dollar.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-dollar.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-down.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-download.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-download.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-download.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-exclamation.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-exclamation.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-exclamation.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-flame.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-flame.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-flame.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-fog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-fog.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-fog.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-heart.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-heart.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-heart.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-key.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-key.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-key.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock-open.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock-open.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-lock-open.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-lock.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-lock.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-network.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-network.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-network.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pause.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pause.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-pause.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-question.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-question.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-question.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-rain.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-rain.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-rain.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-search.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-search.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-search.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-share.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-share.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-share.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-snow.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-snow.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-snow.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-spark.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-spark.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-spark.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-star.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-star.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-star.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-storm.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-storm.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-storm.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-up.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-upload.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-upload.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-upload.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud-x.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud-x.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud-x.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\cloud.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\cloud.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\cloud.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-bolt.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-bolt.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-bolt.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cancel.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cancel.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-cancel.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-check.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-check.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-check.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-code.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-code.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-code.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cog.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-cog.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-cog.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-dollar.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-dollar.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-dollar.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-down.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-exclamation.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-exclamation.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-exclamation.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-flame.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-flame.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-flame.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half-2.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-half-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-half.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-half.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-heart.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-heart.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-heart.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-key.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-key.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-key.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-minus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-minus.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-minus.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pause.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pause.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-pause.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pin.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-pin.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-pin.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-plus.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-plus.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-plus.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-question.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-question.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-question.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-search.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-search.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-search.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-share.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-share.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-share.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-spark.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-spark.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-spark.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-star.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-star.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-star.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-up.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet-x.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet-x.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet-x.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplet.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplet.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplet.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\droplets.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\droplets.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\droplets.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\haze-moon.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\haze-moon.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\haze-moon.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-2.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-first-quarter.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-first-quarter.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-first-quarter.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-full.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-full.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-full.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-last-quarter.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-last-quarter.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-last-quarter.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-new.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-new.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-new.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-stars.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-stars.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-stars.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-crescent.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-crescent.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waning-crescent.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-gibbous.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waning-gibbous.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waning-gibbous.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-crescent.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-crescent.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waxing-crescent.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-gibbous.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon-waxing-gibbous.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon-waxing-gibbous.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\moon.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\moon.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\moon.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-arrow-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-arrow-up.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun-arrow-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-electricity.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-electricity.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun-electricity.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-high.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-high.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun-high.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-low.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-low.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun-low.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-moon.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-moon.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun-moon.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun-wind.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun-wind.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun-wind.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sun.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sun.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sun.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sunglasses.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunglasses.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sunglasses.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sunrise.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunrise.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sunrise.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sunset-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunset-2.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sunset-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\sunset.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\sunset.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\sunset.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\temperature-sun.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\temperature-sun.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\temperature-sun.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-2.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed-2.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed-2.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-closed-2.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-closed.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-closed.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\umbrella.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\umbrella.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\umbrella.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-down.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-down.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-down.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-left.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-left.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-left.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-right.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-right.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-right.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-up.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-3-up.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\waves-3-up.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\waves-electricity.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\waves-electricity.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\waves-electricity.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\wind-electricity.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\wind-electricity.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\wind-electricity.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\wind-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\wind-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\wind-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\wind.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\wind.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\wind.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\windmill-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\windmill-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\windmill-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\windmill.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\windmill.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\windmill.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\window-maximize.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window-maximize.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\window-maximize.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\window-minimize.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window-minimize.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\window-minimize.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\window-off.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window-off.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\window-off.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\window.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\window.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\window.png
+validating EPS corpus PNG reference header: ..\eps\themes\weather\windsock.png
+finished decoding EPS corpus PNG reference header: ..\eps\themes\weather\windsock.png
+closed EPS corpus PNG reference: ..\eps\themes\weather\windsock.png
 --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends (0.00s)
     --- FAIL: TestRenderEPSImageType1InterpolateAcrossBackends/nearest (0.00s)
         image_type1_interpolate_test.go:41: RenderPNG: render: execute PostScript: document: execute stream object 34: vm: runtime error at 6:50 (bytes 282:287): vm: operator image: graphics: image data is shorter than the required samples
@@ -23819,65 +23819,65 @@ closed EPS corpus PNG reference: ..\eps\themes\food\tools-kitchen.png
     render_test.go:41600: JPEG pixel (3,3) = {R:255 G:255 B:255 A:255}; PNG reference = {R:0 G:0 B:0 A:0}
 panic: test timed out after 5m0s
 	running tests:
-		TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences (13s)
-		TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences/brand-vite (0s)
+		TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences (40s)
+		TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences/melon (0s)
 
-goroutine 11095 [running]:
+goroutine 14726 [running]:
 testing.(*M).startAlarm.func1()
 	C:/Program Files/Go/src/testing/testing.go:2802 +0x354
 created by time.goFunc
 	C:/Program Files/Go/src/time/sleep.go:215 +0x2d
 
 goroutine 1 [chan receive]:
-testing.(*T).Run(0x1f44d11cc200, {0x7ff7f10bc578?, 0x7ff7f0a59b2e?}, 0x7ff7f10fef50)
+testing.(*T).Run(0x37e13e28000, {0x7ff6267ec578?, 0x7ff626189b2e?}, 0x7ff62682ef50)
 	C:/Program Files/Go/src/testing/testing.go:2109 +0x4c7
-testing.runTests.func1(0x1f44d11cc200)
+testing.runTests.func1(0x37e13e28000)
 	C:/Program Files/Go/src/testing/testing.go:2585 +0x3e
-testing.tRunner(0x1f44d11cc200, 0x1f44d11ffc58)
+testing.tRunner(0x37e13e28000, 0x37e13c83c58)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-testing.runTests({0x7ff7f10795df, 0x23}, {0x7ff7f108b266, 0x2a}, 0x1f44d11d40f0, {0x7ff7f15841e0, 0x3e4, 0x3e4}, {0xc2c61253392e87ac, 0x45d98fac19, ...})
+testing.runTests({0x7ff6267a95df, 0x23}, {0x7ff6267bb266, 0x2a}, 0x37e13d940d8, {0x7ff626cb41e0, 0x3e4, 0x3e4}, {0xc2c612b0ddb78f28, 0x45d98cd269, ...})
 	C:/Program Files/Go/src/testing/testing.go:2583 +0x4f0
-testing.(*M).Run(0x1f44d12f6500)
+testing.(*M).Run(0x37e13d90500)
 	C:/Program Files/Go/src/testing/testing.go:2443 +0x6ac
 main.main()
 	_testmain.go:2112 +0x9b
 
-goroutine 11155 [chan receive]:
-testing.(*T).Run(0x1f44d134c800, {0x1f44d1b49350?, 0x7ff7f1056630?}, 0x1f44d14c0690)
+goroutine 10912 [chan receive]:
+testing.(*T).Run(0x37e1442e000, {0x37e14960f40?, 0x7ff626786630?}, 0x37e13c7a570)
 	C:/Program Files/Go/src/testing/testing.go:2109 +0x4c7
-github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences(0x1f44d134c800)
+github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences(0x37e1442e000)
 	D:/github/go-PostScript/render/render_test.go:42082 +0x513
-testing.tRunner(0x1f44d134c800, 0x7ff7f10fef50)
+testing.tRunner(0x37e1442e000, 0x7ff62682ef50)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
 created by testing.(*T).Run in goroutine 1
 	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
 
-goroutine 12205 [syscall]:
-syscall.syscalln(0x0?, 0x0?, {0x1f44d135f8e8?, 0x1f44d135f908?, 0x0?})
-	C:/Program Files/Go/src/runtime/syscall_windows.go:431 +0x4e
-syscall.SyscallN(0x24?, {0x1f44d135f8e8?, 0x22?, 0x1f44d174f040?})
-	C:/Program Files/Go/src/syscall/dll_windows.go:99 +0x1e
-syscall.createFile(0x1f44d19944b0?, 0x80000000, 0x3, 0x0?, 0x3, 0x2000001, 0x0)
-	C:/Program Files/Go/src/syscall/zsyscall_windows.go:507 +0xee
-syscall.Open({0x1f44d19944b0?, 0x23?}, 0x80000, 0x0)
-	C:/Program Files/Go/src/syscall/syscall_windows.go:444 +0x1b1
-os.openFileNolog({0x1f44d19944b0, 0x23}, 0x0, 0xd12fc780?)
-	C:/Program Files/Go/src/os/file_windows.go:158 +0xa7
-os.OpenFile({0x1f44d19944b0, 0x23}, 0x0, 0x0)
-	C:/Program Files/Go/src/os/file.go:412 +0x3e
-os.Open(...)
-	C:/Program Files/Go/src/os/file.go:390
-os.ReadFile({0x1f44d19944b0?, 0x0?})
-	C:/Program Files/Go/src/os/file.go:865 +0x4a
-github.com/jilieryuyi/go-PostScript/render.testRenderEPSRepositoryCorpusSVGGeometry(0x1f44d134c600, {0x1f44d19942a0, 0x23}, {0x1f44d19944b0, 0x23})
-	D:/github/go-PostScript/render/render_test.go:42237 +0x12c
-github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences.func1(0x1f44d134c600?)
+goroutine 14825 [runnable]:
+github.com/jilieryuyi/go-PostScript/object.(*Dictionary).Put(0x37e13c7aa80, {0x7, {0x7ff6266fe240, 0x37e13c7f060}, 0x0, 0x0, {0x0, 0x0, 0x0}, {0x0, ...}, ...}, ...)
+	D:/github/go-PostScript/object/dictionary.go:128 +0x528
+github.com/jilieryuyi/go-PostScript/vm.(*ExecutionContext).InitializeDictionaries(0x37e1433a240, 0x28?)
+	D:/github/go-PostScript/vm/vm.go:489 +0x991
+github.com/jilieryuyi/go-PostScript/vm.NewInterpreter(0x37e1433a240, 0x37e13c7a9c0, 0x10000)
+	D:/github/go-PostScript/vm/execution.go:629 +0x19d
+github.com/jilieryuyi/go-PostScript/render.renderWithPageDeliveryBoundsForSurface({0x37e13c6ec00, 0xad2, _}, {{0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, ...}, ...)
+	D:/github/go-PostScript/render/render.go:238 +0xcb0
+github.com/jilieryuyi/go-PostScript/render.renderWithPageDeliveryBounds({0x37e13c6ec00?, 0x37e14692d98?, _}, {{0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, ...}, ...)
+	D:/github/go-PostScript/render/render.go:104 +0xe5
+github.com/jilieryuyi/go-PostScript/render.renderWithPageDelivery({0x37e13c6ec00?, 0x7ff62607b165?, _}, {{0x0, 0x0}, 0x0, 0x0, 0x0, 0x0, 0x0, ...}, ...)
+	D:/github/go-PostScript/render/render.go:97 +0xd9
+github.com/jilieryuyi/go-PostScript/render.renderWithState(...)
+	D:/github/go-PostScript/render/render.go:93
+github.com/jilieryuyi/go-PostScript/render.RenderSVG({0x37e13c6ec00?, 0x7ff626189b27?, _}, {_, _}, {{0x0, 0x0}, 0x0, 0x0, 0x0, ...})
+	D:/github/go-PostScript/render/svg.go:141 +0x14e
+github.com/jilieryuyi/go-PostScript/render.testRenderEPSRepositoryCorpusSVGGeometry(0x37e1442e800, {0x37e13ffa220, 0x1e}, {0x37e13ffa260, 0x1e})
+	D:/github/go-PostScript/render/render_test.go:42283 +0x815
+github.com/jilieryuyi/go-PostScript/render.TestRenderEPSRepositoryCorpusOutlineIconSVGGeometryReferences.func1(0x37e1442e800?)
 	D:/github/go-PostScript/render/render_test.go:42083 +0x25
-testing.tRunner(0x1f44d134c600, 0x1f44d14c0690)
+testing.tRunner(0x37e1442e800, 0x37e13c7a570)
 	C:/Program Files/Go/src/testing/testing.go:2036 +0xc3
-created by testing.(*T).Run in goroutine 11155
+created by testing.(*T).Run in goroutine 10912
 	C:/Program Files/Go/src/testing/testing.go:2101 +0x4a9
-FAIL	github.com/jilieryuyi/go-PostScript/render	300.186s
+FAIL	github.com/jilieryuyi/go-PostScript/render	300.177s
 --- FAIL: TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF (0.00s)
     --- FAIL: TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF/red_component (0.00s)
         colorimage_planar_12bit_multichunk_eof_test.go:79: execute partial 12-bit red component plane = planar colorimage component procedure ended before its image plane was complete; want successful partial image
@@ -23930,15 +23930,15 @@ FAIL	github.com/jilieryuyi/go-PostScript/render	300.186s
     graphics_operator_test.go:9625: Execute asymmetric 12-bit planar EOF: planar colorimage component procedure ended before its image plane was complete
 --- FAIL: TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow (0.00s)
     graphics_operator_test.go:9694: Execute planar EOF before first complete row: planar colorimage component procedure ended before its image plane was complete
---- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor (0.00s)
-    --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/reversed_colorants (0.00s)
+--- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor (0.01s)
+    --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/reversed_colorants (0.01s)
         graphics_operator_test.go:9829: image with reversed colorants error = <nil>; want vm: rangecheck
     --- FAIL: TestImageDictionaryValidatesExplicitDeviceNColorSpaceDescriptor/different_tint_transform (0.00s)
         graphics_operator_test.go:9829: image with different tint transform error = <nil>; want vm: rangecheck
 --- FAIL: TestImageDictionaryMultipleDataSourcesEightBitEOFDiscardsPartialSecondRow (0.00s)
     graphics_operator_test.go:10255: Execute 8-bit planar image with partial second row: planar colorimage component procedure ended before its image plane was complete
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/vm	108.113s
+FAIL	github.com/jilieryuyi/go-PostScript/vm	110.303s
 FAIL
 
 ===== exit 1 =====
@@ -23956,7 +23956,7 @@ FAIL
     parser_test.go:50657: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50663: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	0.220s
+FAIL	github.com/jilieryuyi/go-PostScript/parser	0.132s
 FAIL
 
 ===== exit 1 =====
