@@ -51,7 +51,7 @@ dup /DataSource {
 			}
 			assertPixels := func(t *testing.T, backend string, decoded image.Image) {
 				t.Helper()
-				if got := decoded.Bounds().Size(); got != (image.Point{X: width * scale, Y: height * scale}) {
+				if got := decoded.Bounds().Size(); got != (image.Point{X: width, Y: height}) {
 					t.Fatalf("%s dimensions = %v; want %dx%d", backend, got, width, height)
 				}
 				gotPixels := make(map[color.RGBA]int)
