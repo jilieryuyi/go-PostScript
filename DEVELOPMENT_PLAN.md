@@ -30885,5 +30885,5 @@ Do not interpret the parser byte-identity failures as a parser implementation re
 
 - [x] Apply finite-number validation to SVG `polyline` and `polygon` point lists, reusing the established path-coordinate guard.
 - [x] Add regressions for NaN, Infinity, exponent overflow, and valid signed/scientific-notation point coordinates.
-- [ ] Run `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1` on this exact revision.
-- **Status: IMPLEMENTATION AND REGRESSION TEST COMMITTED / LOCAL VALIDATION PENDING.**
+- [x] User-provided root `debug.log` confirms `TestValidateEPSCorpusSVGReference` and `TestEPSRepositoryCorpusSVGReferenceCoverage` pass after syncing `e5e7cc5e9` (`render 71.549s`, exit 0), including all new point-list cases.
+- **Status: IMPLEMENTATION, REGRESSION TEST, AND FOCUSED LOCAL VALIDATION COMPLETE.**
