@@ -1,3 +1,9 @@
+## 2027-01-01 — Increment 5911
+
+- Added long-axis horizontal and vertical area-resampling regressions (9×1→2×1 and 1×9→1×2).
+- Put the only non-zero sample at the far edge and assert `[0, 57]`, verifying that the last source pixel contributes its exact overlap to the last destination pixel on both axes.
+- **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
 ## 2027-01-01 — Increment 5910
 
 - Added exact-half area-average regression cases for 0.5 and 1.5 grayscale means, requiring the documented round-half-up results of 1 and 2.
