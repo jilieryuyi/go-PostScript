@@ -1,3 +1,11 @@
+## Increment 5935 — unify EPS/PDF corpus SVG namespace validation
+
+- The sampled real EPS/PDF reference test had a separate, weaker SVG check: it accepted any drawing-like local element name, including foreign-namespace elements, and did not require actual drawing data.
+- Reuse `validateEPSCorpusSVGReference` for same-name SVG references and generated SVG output so corpus PDF sampling, SVG reference coverage, and generated-output validation enforce the same SVG root, namespace, and drawing-data rules.
+- Restrict generated SVG viewport attributes to unqualified attributes and drawable counting to the SVG namespace.
+- **Implementation committed; local focused validation pending.**
+- **Focused command:** `go test ./render -run '^(TestRenderEPSRepositoryCorpusPDFPageGeometry|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s`.
+
 ## Increment 5932 — restrict SVG artwork detection to the SVG namespace
 
 - SVG element local names are not sufficient evidence of SVG artwork: foreign namespaces can legally reuse names such as `path` and `text`.
