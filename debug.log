@@ -5,20 +5,14 @@ Updated 0 paths from the index
 ===== exit 0 =====
 
 ===== git pull =====
-From https://github.com/jilieryuyi/go-PostScript
-   9ac33348d..e855a19f2  main       -> origin/main
-Updating 9ac33348d..e855a19f2
-Fast-forward
- DEVELOPMENT_PLAN.md   | 13 +++++++++++++
- DEVELOPMENT_STATUS.md |  8 ++++++++
- 2 files changed, 21 insertions(+)
+Already up to date.
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1 -timeout=60s =====
---- FAIL: TestParseSourcePublicDomainSimpleEPSCorpus (0.02s)
+--- FAIL: TestParseSourcePublicDomainSimpleEPSCorpus (0.01s)
     parser_test.go:50488: test-simple.eps size = 195, want 183 bytes; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
---- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.14s)
+--- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.04s)
     parser_test.go:50657: testdata/postscript/doretree.ps size = 139796, manifest says 137311 bytes; found 2485 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50663: testdata/postscript/doretree.ps Git blob SHA-1 = b4f6f5ea176286a5dc3636116743c2aa360874d0, manifest says 63933953385db0083af8860ea06d2b2792efcb4b; found 2485 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50657: testdata/postscript/test-simple.eps size = 195, manifest says 183 bytes; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
@@ -28,7 +22,7 @@ Fast-forward
     parser_test.go:50657: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
     parser_test.go:50663: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
 FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/parser	1.070s
+FAIL	github.com/jilieryuyi/go-PostScript/parser	0.564s
 FAIL
 
 ===== exit 1 =====
