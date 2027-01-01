@@ -11,6 +11,8 @@ The SVG corpus validator previously treated every non-empty path `d` attribute a
 
 ## Validation
 
+The first focused local run exposed incorrectly escaped regular-expression tokens: explicit NaN and Infinity were accepted. The expressions were corrected in commit `027f093a`; the focused test must be rerun before this increment can be marked verified.
+
 Implementation committed to `main`; local Go execution is pending. Do not treat Increment 5937 as verified until this focused command passes:
 
 ```sh
