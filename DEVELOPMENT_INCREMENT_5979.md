@@ -12,9 +12,13 @@ Cover the success boundary immediately adjacent to the stack-overflow case: inte
 
 ## Validation
 
-Local Go execution is pending.
+The user-provided root `debug.log` records the focused Go test passing:
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+```text
+ok github.com/jilieryuyi/go-PostScript/vm 2.675s
+```
+
+**Status: IMPLEMENTED / USER-REPORTED TEST PASSED.**
 
 Focused command:
 
