@@ -1,3 +1,12 @@
+## Increment 5935 — EPS/PDF corpus SVG namespace consistency
+
+- [x] Validate sampled same-name SVG references with the shared strict SVG corpus validator.
+- [x] Validate generated SVG drawing data and SVG-namespace drawable elements.
+- [x] Ignore foreign-namespace attributes when reading generated SVG viewport dimensions.
+- [ ] Run focused EPS/PDF corpus, SVG validator, and complete EPS/SVG reference coverage tests locally.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Focused command:** `go test ./render -run '^(TestRenderEPSRepositoryCorpusPDFPageGeometry|TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=600s`.
+
 ## Increment 5932 — SVG corpus namespace validation
 
 - [x] Restrict drawable detection to SVG-namespace elements.
