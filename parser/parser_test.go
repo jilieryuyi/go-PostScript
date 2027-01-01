@@ -50451,7 +50451,7 @@ func TestParseSourceNativeMixedBinaryTokenCorpus(t *testing.T) {
 // Run it after pulling the repository attributes so Git rewrites the worktree
 // bytes using the checked-in LF representation.
 func corpusFixtureLineEndingHint(data []byte) string {
-	crlf := bytes.Count(data, []byte("\\r\\n"))
+	crlf := bytes.Count(data, []byte("\r\n"))
 	if crlf == 0 {
 		return ""
 	}
