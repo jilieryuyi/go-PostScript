@@ -2177,3 +2177,98 @@ func TestDictionaryCopyNilPayloadPreservesStackAndValidDictionary(t *testing.T) 
 		})
 	}
 }
+
+
+func TestDictionaryCopyEmptySourcePreservesDestinationAndSupportsZeroCapacity(t *testing.T) {
+	t.Run("empty source preserves destination entries", func(t *testing.T) {
+		source, err := object.NewDictionary(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := object.NewDictionary(2)
+		if err != nil {
+			t.Fatal(err)
+		}
+		key1 := object.Object{Kind: object.IntegerKind, Value: int64(1)}
+		key2 := object.Object{Kind: object.IntegerKind, Value: int64(2)}
+		for _, entry := range []struct {
+			key   object.Object
+			value int64
+		}{{key1, 10}, {key2, 20}} {
+			if err := destination.Put(entry.key, object.Object{Kind: object.IntegerKind, Value: entry.value}); err != nil {
+				t.Fatalf("populate destination: %v", err)
+			}
+		}
+
+		context, err := NewExecutionContext(2, 8, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		sourceObject := object.Object{Kind: object.DictionaryKind, Value: source}
+		destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+		if err := context.OperandStack.Push(sourceObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(destinationObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorCopy(context); err != nil {
+			t.Fatalf("copy empty source into populated destination: %v", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack length = %d; want 1", context.OperandStack.Len())
+		}
+		gotObject, err := context.OperandStack.Peek(0)
+		if err != nil || gotObject.Kind != object.DictionaryKind || gotObject.Value != destination {
+			t.Fatalf("copy result = %#v, err=%v; want destination dictionary", gotObject, err)
+		}
+		entries := destination.Entries()
+		if len(entries) != 2 {
+			t.Fatalf("destination entry count = %d; want 2", len(entries))
+		}
+		for index, expected := range []struct {
+			key   object.Object
+			value int64
+		}{{key1, 10}, {key2, 20}} {
+			if entries[index].Key.Kind != expected.key.Kind || entries[index].Key.Value != expected.key.Value ||
+				entries[index].Value.Kind != object.IntegerKind || entries[index].Value.Value != expected.value {
+				t.Fatalf("destination entry %d = %#v; want key %#v and value %d", index, entries[index], expected.key, expected.value)
+			}
+		}
+	})
+
+	t.Run("zero-capacity empty dictionaries copy successfully", func(t *testing.T) {
+		source, err := object.NewDictionary(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		destination, err := object.NewDictionary(0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		context, err := NewExecutionContext(2, 8, 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := context.OperandStack.Push(object.Object{Kind: object.DictionaryKind, Value: source}); err != nil {
+			t.Fatal(err)
+		}
+		destinationObject := object.Object{Kind: object.DictionaryKind, Value: destination}
+		if err := context.OperandStack.Push(destinationObject); err != nil {
+			t.Fatal(err)
+		}
+		if err := operatorCopy(context); err != nil {
+			t.Fatalf("copy zero-capacity empty dictionaries: %v", err)
+		}
+		if context.OperandStack.Len() != 1 {
+			t.Fatalf("operand stack length = %d; want 1", context.OperandStack.Len())
+		}
+		gotObject, err := context.OperandStack.Peek(0)
+		if err != nil || gotObject.Kind != object.DictionaryKind || gotObject.Value != destination {
+			t.Fatalf("copy result = %#v, err=%v; want destination dictionary", gotObject, err)
+		}
+		if source.Len() != 0 || destination.Len() != 0 {
+			t.Fatalf("dictionary lengths after empty copy: source=%d destination=%d; want both zero", source.Len(), destination.Len())
+		}
+	})
+}
