@@ -8,9 +8,9 @@
 
 ## Validation
 
-The user-provided log confirmed the earlier test failed because the operand count was seven rather than the incorrectly expected eight. This correction has not yet been run locally.
+The latest user-provided `debug.log` confirms the corrected negative-roll regression passed (`ok github.com/jilieryuyi/go-PostScript/vm 2.829s`).
 
-**Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+**Status: VERIFIED.**
 
 Focused command:
 

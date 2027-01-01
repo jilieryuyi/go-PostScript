@@ -849,3 +849,54 @@ func TestInterpreterArrayLiteralNegativeRollCannotMoveDelimiterSilently(t *testi
 		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
 	}
 }
+
+func TestInterpreterArrayLiteralCopyCanCopyDelimiterAsValue(t *testing.T) {
+	parsed, err := parser.ParseSource([]byte("41 [ 1 2 copy ]"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	program, err := object.Convert(parsed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	context, err := NewExecutionContext(8, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	interpreter, err := NewInterpreter(context, NewStandardOperatorRegistry(), 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := interpreter.Execute(program); err != nil {
+		t.Fatalf("execute array literal after copy duplicates its delimiter: %v", err)
+	}
+	if context.OperandStack.Len() != 2 {
+		t.Fatalf("operand stack length = %d; want array and preserved prefix", context.OperandStack.Len())
+	}
+	arrayObject, err := context.OperandStack.Peek(0)
+	if err != nil || arrayObject.Kind != object.ArrayKind {
+		t.Fatalf("array result = %#v, %v", arrayObject, err)
+	}
+	array, ok := arrayObject.Value.(*object.Array)
+	if !ok || array == nil || array.Len() != 3 {
+		t.Fatalf("array payload = %#v; want three elements", arrayObject.Value)
+	}
+	for index, want := range []int64{1} {
+		got, err := array.Get(index)
+		if err != nil || got.Kind != object.IntegerKind || got.Value != want {
+			t.Fatalf("array element %d = %#v, %v; want integer %d", index, got, err, want)
+		}
+	}
+	copiedMark, err := array.Get(1)
+	if err != nil || copiedMark.Kind != object.MarkKind {
+		t.Fatalf("copied delimiter value = %#v, %v; want mark object retained as array element", copiedMark, err)
+	}
+	last, err := array.Get(2)
+	if err != nil || last.Kind != object.IntegerKind || last.Value != int64(1) {
+		t.Fatalf("last array element = %#v, %v; want integer 1", last, err)
+	}
+	prefix, err := context.OperandStack.Peek(1)
+	if err != nil || prefix.Kind != object.IntegerKind || prefix.Value != int64(41) {
+		t.Fatalf("pre-existing operand = %#v, %v; want integer 41", prefix, err)
+	}
+}

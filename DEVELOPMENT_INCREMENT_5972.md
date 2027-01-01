@@ -6,10 +6,10 @@ The local log showed the negative-roll test failed because the remaining operand
 
 ## Correction
 
-The previous assertion-only correction in this increment was based on an incorrect stack-layout assumption. Increment 5973 changes the test operand count to seven so the rotation actually includes the delimiter, then checks the resulting delimiter and all six integer positions.
+The earlier assertion-only correction was based on an incorrect stack-layout assumption. Increment 5973 corrected the test operand count to seven so the rotation includes the delimiter, then checks the resulting delimiter and all six integer positions.
 
 ## Validation
 
-The three focused `index`, `dup`, and `exch` tests passed in the user-provided log. The negative-roll test failed before this correction and remains pending.
+The user's latest `debug.log` confirms the corrected negative-roll regression passed. The same log also confirms the focused `index`, `dup`, and `exch` regressions passed.
 
-**Status: ROOT CAUSE IDENTIFIED / TEST SEQUENCE CORRECTION PENDING LOCAL VALIDATION.**
+**Status: VERIFIED.**
