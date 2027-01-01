@@ -1,3 +1,5 @@
+- Increment 5946: **IMPLEMENTED / LOCAL VALIDATION PENDING.** Restored full declared image geometry in partial ImageOperation snapshots; missing rows remain transparent, raster painting remains limited to complete rows, and SVG/PDF regressions now expect full image dimensions plus alpha preservation.
+
 - Increment 5945: **VERIFIED.** Latest root `debug.log` records the focused partial ImageType 1 interpolation regression passing (`render 3.226s`, exit 0). PNG output preserves the supplied complete row as opaque red and missing rows as transparent; SVG embeds only the 1×1 complete-row image and retains interpolation; PDF image resources contain height 1 and `/Interpolate true`.
 
 
