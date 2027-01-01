@@ -30771,3 +30771,28 @@ After every commit that adds or changes code, the developer must tell the user t
 - Add a non-uniform 2×2 grayscale source enlarged to 3×3, exercising fractional source-pixel footprints along both axes.
 - Assert all nine exact area-weighted output samples, including blended intermediate pixels and preserved corner values.
 - **Local validation pending:** `go test ./render -run '^TestAreaAverageGrayForReference$' -count=1`.
+
+
+## Increment 5928 — protect parser corpus byte-identity diagnostics (2027-01-01)
+
+- [x] Add `TestCorpusFixtureLineEndingHint` coverage for LF-only, CRLF-only, and mixed line endings.
+- [x] Keep fixture bytes and Git blob expectations unchanged; the parser corpus failure was caused by CRLF-expanded worktree files after pull, not a demonstrated parser defect.
+- [ ] Run `TestCorpusFixtureLineEndingHint` together with the two byte-pinned parser corpus tests after `git checkout-index --force -- testdata/postscript/`.
+- **Status: DIAGNOSTIC REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.**
+
+## Increment 5929 — align planar procedure EOF tests with strict plane validation (2027-01-01)
+
+- [x] Replace the obsolete partial-row-success expectation with `TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF`.
+- [x] Cover all seven non-empty procedure-source masks across three planar DeviceRGB components.
+- [x] Assert `ErrRangeCheck`, clean operand/execution stacks, no image operation, and no surface painting for incomplete component planes.
+- [x] Remove the unreferenced helper test file that encoded the contradictory partial-row behavior.
+- [ ] Run the focused VM regression on the current `main` revision.
+- **Status: TEST EXPECTATIONS ALIGNED WITH IMPLEMENTATION / LOCAL VALIDATION PENDING.**
+
+### Immediate validation queue
+
+1. `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`
+2. `git checkout-index --force -- testdata/postscript/`
+3. `go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1`
+
+Do not interpret the parser byte-identity failures as a parser implementation regression unless they persist after the forced checkout. The VM and parser validations are independent. Keep the PS/EPS conversion and real-corpus fidelity work as the product priority; these focused validations do not reinstate language coverage as a release gate.
