@@ -1426,3 +1426,140 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 	}
 }
 
+
+
+// indexEPSPNGReferences indexes PNG filenames by a case-insensitive stem.
+// Duplicate stems are rejected so corpus pairing never depends on directory order.
+func indexEPSPNGReferences(names []string) (map[string]string, error) {
+	references := make(map[string]string)
+	for _, name := range names {
+		if !strings.EqualFold(filepath.Ext(name), ".png") {
+			continue
+		}
+		stem := strings.TrimSuffix(name, filepath.Ext(name))
+		key := strings.ToLower(stem)
+		if previous, exists := references[key]; exists {
+			return nil, fmt.Errorf("ambiguous same-name PNG references %q and %q", previous, name)
+		}
+		references[key] = name
+	}
+	return references, nil
+}
+
+func TestIndexEPSPNGReferences(t *testing.T) {
+	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
+		references, err := indexEPSPNGReferences([]string{"icon.EPS", "Icon.PNG", "ignored.pdf"})
+		if err != nil {
+			t.Fatalf("index EPS/PNG references: %v", err)
+		}
+		if got := references["icon"]; got != "Icon.PNG" {
+			t.Fatalf("reference for icon = %q, want Icon.PNG", got)
+		}
+	})
+	t.Run("rejects duplicate normalized stems", func(t *testing.T) {
+		if _, err := indexEPSPNGReferences([]string{"icon.png", "ICON.PNG"}); err == nil {
+			t.Fatal("duplicate case-insensitive PNG stems were accepted")
+		}
+	})
+	t.Run("ignores non-PNG files", func(t *testing.T) {
+		references, err := indexEPSPNGReferences([]string{"icon.eps", "icon.svg", "icon.pdf"})
+		if err != nil {
+			t.Fatalf("index non-PNG files: %v", err)
+		}
+		if len(references) != 0 {
+			t.Fatalf("indexed references = %v, want none", references)
+		}
+	})
+}
+
+// TestEPSRepositoryCorpusPNGReferenceCoverage verifies same-name PNG references
+// for the complete EPS corpus and checks every paired PNG's decodable dimensions.
+func TestEPSRepositoryCorpusPNGReferenceCoverage(t *testing.T) {
+	const corpusRoot = "../eps"
+	const knownMissingPNGReference = "ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.eps"
+
+	namesByDirectory := make(map[string][]string)
+	err := filepath.WalkDir(corpusRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		ext := filepath.Ext(entry.Name())
+		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".png") {
+			directory := filepath.Dir(path)
+			namesByDirectory[directory] = append(namesByDirectory[directory], entry.Name())
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk EPS corpus %q: %v", corpusRoot, err)
+	}
+
+	var epsCount, pngPairCount, missingPNGCount int
+	seenKnownMissing := false
+	for directory, names := range namesByDirectory {
+		references, err := indexEPSPNGReferences(names)
+		if err != nil {
+			t.Fatalf("index PNG references in %q: %v", directory, err)
+		}
+		for _, name := range names {
+			if !strings.EqualFold(filepath.Ext(name), ".eps") {
+				continue
+			}
+			epsCount++
+			stem := strings.TrimSuffix(name, filepath.Ext(name))
+			pngName, exists := references[strings.ToLower(stem)]
+			if !exists {
+				relativePath, err := filepath.Rel(corpusRoot, filepath.Join(directory, name))
+				if err != nil {
+					t.Fatalf("make corpus-relative EPS path for %q: %v", name, err)
+				}
+				if filepath.ToSlash(relativePath) == knownMissingPNGReference {
+					seenKnownMissing = true
+					missingPNGCount++
+					continue
+				}
+				t.Errorf("EPS source %q has no same-directory PNG reference", filepath.Join(directory, name))
+				continue
+			}
+
+			pngPath := filepath.Join(directory, pngName)
+			file, err := os.Open(pngPath)
+			if err != nil {
+				t.Errorf("open same-name PNG reference %q: %v", pngPath, err)
+				continue
+			}
+			config, decodeErr := png.DecodeConfig(file)
+			closeErr := file.Close()
+			if decodeErr != nil {
+				t.Errorf("decode same-name PNG reference header %q: %v", pngPath, decodeErr)
+				continue
+			}
+			if closeErr != nil {
+				t.Errorf("close same-name PNG reference %q: %v", pngPath, closeErr)
+				continue
+			}
+			if config.Width <= 0 || config.Height <= 0 {
+				t.Errorf("same-name PNG reference %q has invalid dimensions %dx%d", pngPath, config.Width, config.Height)
+				continue
+			}
+			pngPairCount++
+		}
+	}
+	if epsCount == 0 {
+		t.Fatal("no EPS sources found in repository corpus")
+	}
+	if !seenKnownMissing {
+		t.Errorf("known EPS source without a PNG reference %q was not encountered; remove the stale exception", knownMissingPNGReference)
+	}
+	if missingPNGCount != 1 {
+		t.Errorf("EPS sources without PNG references = %d; want exactly one explicitly tracked legacy exception", missingPNGCount)
+	}
+	if pngPairCount+missingPNGCount != epsCount {
+		t.Fatalf("same-name EPS/PNG pairs plus known exceptions = %d; want one entry for each of %d EPS sources", pngPairCount+missingPNGCount, epsCount)
+	}
+	t.Logf("verified %d same-directory EPS/PNG pairs with valid dimensions across %d directories; %d explicitly tracked EPS source has no PNG reference",
+		pngPairCount, len(namesByDirectory), missingPNGCount)
+}
