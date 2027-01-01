@@ -666,6 +666,28 @@ dup /DataSource {
 			t.Errorf("JPEG %s has excessive opposite-channel value: %d,%d,%d", check.name, r>>8, g>>8, b>>8)
 		}
 	}
+	// Validate every JPEG output pixel as well: compression may introduce
+	// small channel errors, but it must not leak the incomplete source row.
+	for y := 0; y < height*scale; y++ {
+		for x := 0; x < width*scale; x++ {
+			r, g, b, _ := jpegImage.At(x, y).RGBA()
+			r, g, b = r>>8, g>>8, b>>8
+			switch {
+			case y >= scale:
+				if r < 220 || g < 220 || b < 220 {
+					t.Fatalf("JPEG missing-row pixel (%d,%d) = %d,%d,%d; want near-white background", x, y, r, g, b)
+				}
+			case x < scale:
+				if r < 160 || g > 100 || b > 100 {
+					t.Fatalf("JPEG red-region pixel (%d,%d) = %d,%d,%d; want red-dominant", x, y, r, g, b)
+				}
+			default:
+				if g < 160 || r > 100 || b > 100 {
+					t.Fatalf("JPEG green-region pixel (%d,%d) = %d,%d,%d; want green-dominant", x, y, r, g, b)
+				}
+			}
+		}
+	}
 
 	var svgOutput bytes.Buffer
 	if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
