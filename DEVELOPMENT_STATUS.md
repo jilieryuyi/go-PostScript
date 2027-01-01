@@ -30148,3 +30148,17 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
   go test ./vm -run '^(TestImageOperatorSupportsProcedureDataSources|TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSourcesDiscardPartialPlaneOnPrematureEnd|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks|TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks)$' -count=1 -timeout=60s
   go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
   ```
+
+
+## 2027-01-01 — Increment 5925: Windows corpus checkout diagnostics
+
+- The latest root `debug.log` confirms the focused VM image-source and planar-procedure regression group passes (`vm`, 2.936s).
+- Parser corpus verification fails because the four byte-pinned fixtures are checked out with CRLF-expanded contents: `test-simple.eps` is 195 bytes instead of 183, `doretree.ps` is 139796 instead of 137311, `multipage.ps` is 306 instead of 293, and `affine-dashed-stroke.eps` is 370 instead of 348. Their worktree-computed Git blob IDs also differ.
+- The log runs `git checkout .` **before** `git pull`; it therefore does not force a re-checkout after the repository's `.gitattributes` rule is fetched. GitHub's committed fixture blobs match the manifest sizes and blob IDs, so the source fixtures and manifest are consistent.
+- Added parser failure diagnostics that count CRLF line endings and print the corrective checkout command when present. No fixture bytes or manifest expectations were changed.
+- **Required next step, after pulling the latest commits:**
+  ```sh
+  git checkout-index --force -- testdata/postscript/
+  go test ./parser -run '^(TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
+  ```
+- The VM regression group is verified. Parser manifest validation remains pending until the forced checkout and focused parser test are run.
