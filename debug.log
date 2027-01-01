@@ -6,21 +6,29 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   720270e7a..a9a01c6a7  main       -> origin/main
-Expanding reachable commits in commit graph: 44Expanding reachable commits in commit graph: 101, done.
-Writing out commit graph in 5 passes:  48% (511/1050)Writing out commit graph in 5 passes:  49% (515/1050)Writing out commit graph in 5 passes:  50% (525/1050)Writing out commit graph in 5 passes:  51% (536/1050)Writing out commit graph in 5 passes:  52% (546/1050)Writing out commit graph in 5 passes:  53% (557/1050)Writing out commit graph in 5 passes:  54% (567/1050)Writing out commit graph in 5 passes:  55% (578/1050)Writing out commit graph in 5 passes:  56% (588/1050)Writing out commit graph in 5 passes:  57% (599/1050)Writing out commit graph in 5 passes:  57% (608/1050)Writing out commit graph in 5 passes:  58% (609/1050)Writing out commit graph in 5 passes:  59% (620/1050)Writing out commit graph in 5 passes:  60% (630/1050)Writing out commit graph in 5 passes:  61% (641/1050)Writing out commit graph in 5 passes:  62% (651/1050)Writing out commit graph in 5 passes:  63% (662/1050)Writing out commit graph in 5 passes:  64% (672/1050)Writing out commit graph in 5 passes:  65% (683/1050)Writing out commit graph in 5 passes:  66% (693/1050)Writing out commit graph in 5 passes:  67% (704/1050)Writing out commit graph in 5 passes:  68% (714/1050)Writing out commit graph in 5 passes:  69% (725/1050)Writing out commit graph in 5 passes:  70% (735/1050)Writing out commit graph in 5 passes:  71% (746/1050)Writing out commit graph in 5 passes:  72% (756/1050)Writing out commit graph in 5 passes:  73% (767/1050)Writing out commit graph in 5 passes:  74% (777/1050)Writing out commit graph in 5 passes:  75% (788/1050)Writing out commit graph in 5 passes:  76% (798/1050)Writing out commit graph in 5 passes:  77% (809/1050)Writing out commit graph in 5 passes:  78% (819/1050)Writing out commit graph in 5 passes:  79% (830/1050)Writing out commit graph in 5 passes:  80% (840/1050)Writing out commit graph in 5 passes:  80% (840/1050), done.
-Updating 720270e7a..a9a01c6a7
+   9ac33348d..e855a19f2  main       -> origin/main
+Updating 9ac33348d..e855a19f2
 Fast-forward
- DEVELOPMENT_PLAN.md                                |  8 ++
- DEVELOPMENT_STATUS.md                              |  8 ++
- ...lorimage_planar_12bit_mixed_sources_eof_test.go | 85 ----------------------
- vm/graphics_operator.go                            | 10 +--
- 4 files changed, 21 insertions(+), 90 deletions(-)
- delete mode 100644 vm/colorimage_planar_12bit_mixed_sources_eof_test.go
+ DEVELOPMENT_PLAN.md   | 13 +++++++++++++
+ DEVELOPMENT_STATUS.md |  8 ++++++++
+ 2 files changed, 21 insertions(+)
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestColorImageOperatorPlanar12BitProcedureMultiChunkNearCompletePlaneEOF|TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFRowCounts|TestColorImageOperatorPlanar12BitProcedureUnequalPlaneEOFEachComponent|TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent|TestColorImageOperatorPlanar12BitProcedureEOFBeforeFirstCompleteRowEachComponent|TestColorImageOperatorPlanar12BitProcedurePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureEOFPreservesCommonCompleteRows|TestImageDictionaryMultipleDataSourcesDiscardsAsymmetricPartialRows|TestImageDictionaryMultipleDataSourcesEOFBeforeFirstCompleteRow|TestImageDictionaryMultipleDataSourcesEightBitEOFDiscardsPartialSecondRow)$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	3.133s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1 -timeout=60s =====
+--- FAIL: TestParseSourcePublicDomainSimpleEPSCorpus (0.02s)
+    parser_test.go:50488: test-simple.eps size = 195, want 183 bytes; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+--- FAIL: TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs (0.14s)
+    parser_test.go:50657: testdata/postscript/doretree.ps size = 139796, manifest says 137311 bytes; found 2485 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50663: testdata/postscript/doretree.ps Git blob SHA-1 = b4f6f5ea176286a5dc3636116743c2aa360874d0, manifest says 63933953385db0083af8860ea06d2b2792efcb4b; found 2485 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50657: testdata/postscript/test-simple.eps size = 195, manifest says 183 bytes; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50663: testdata/postscript/test-simple.eps Git blob SHA-1 = 9c822792a477450ffdc94030ec1ad877b3cf9290, manifest says 10a06d16543b3f94677b838947a99554b391cb0e; found 12 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50657: testdata/postscript/multipage.ps size = 306, manifest says 293 bytes; found 13 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50663: testdata/postscript/multipage.ps Git blob SHA-1 = 33a129fa1016f6c657fd829548ceca80360dec9b, manifest says bf17e5d0a491322ee775147d0170b8140cfefea0; found 13 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50657: testdata/postscript/affine-dashed-stroke.eps size = 370, manifest says 348 bytes; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+    parser_test.go:50663: testdata/postscript/affine-dashed-stroke.eps Git blob SHA-1 = 1aca5658ea9cc005f34ece18c1be6dd78b86fc2e, manifest says ab1767b70f6fd57ee9476e0bdc538896423cc2a2; found 22 CRLF line endings (after pulling, run: git checkout-index --force -- testdata/postscript/)
+FAIL
+FAIL	github.com/jilieryuyi/go-PostScript/parser	1.070s
+FAIL
 
-===== exit 0 =====
+===== exit 1 =====
