@@ -1159,3 +1159,44 @@ func TestIntegerCopyZeroCountSucceedsAtFullOperandStackCapacity(t *testing.T) {
 		}
 	}
 }
+
+
+func TestIntegerCopyRangeCheckPrecedesOverflowAtFullStackCapacity(t *testing.T) {
+	context, err := NewExecutionContext(3, 8, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []object.Object{
+		{Kind: object.MarkKind},
+		{Kind: object.IntegerKind, Value: int64(1)},
+		{Kind: object.IntegerKind, Value: int64(3)},
+	}
+	for _, value := range want {
+		if err := context.OperandStack.Push(value); err != nil {
+			t.Fatalf("prepare full operand stack: %v", err)
+		}
+	}
+	if context.OperandStack.Len() != context.OperandStack.Limit() {
+		t.Fatalf("prepared operand stack length = %d; want full limit %d", context.OperandStack.Len(), context.OperandStack.Limit())
+	}
+
+	err = operatorCopy(context)
+	if err == nil {
+		t.Fatal("integer-count copy beyond available operands succeeded; want rangecheck")
+	}
+	if got, ok := PostScriptErrorName(err); !ok || got != "rangecheck" {
+		t.Fatalf("PostScriptErrorName(%v) = %q, %v; want rangecheck, true", err, got, ok)
+	}
+	if context.OperandStack.Len() != len(want) {
+		t.Fatalf("operand stack length after rangecheck = %d; want %d", context.OperandStack.Len(), len(want))
+	}
+	for index, expected := range want {
+		got, err := context.OperandStack.Peek(len(want) - index - 1)
+		if err != nil {
+			t.Fatalf("read operand %d after rangecheck: %v", index, err)
+		}
+		if got.Kind != expected.Kind || got.Value != expected.Value {
+			t.Fatalf("operand %d after rangecheck = %#v; want %#v", index, got, expected)
+		}
+	}
+}
