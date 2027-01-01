@@ -6,17 +6,17 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   833434b4c..a69bbb0da  main       -> origin/main
-Updating 833434b4c..a69bbb0da
+   c3c6debe8..65c49811e  main       -> origin/main
+Updating c3c6debe8..65c49811e
 Fast-forward
- DEVELOPMENT_INCREMENT_5983.md | 23 +++++++++++++++++++++++
- vm/dictionary_literal_test.go | 35 +++++++++++++++++++++++++++++++++++
- 2 files changed, 58 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5983.md
+ DEVELOPMENT_INCREMENT_5984.md | 23 +++++++++++++++++++++++
+ vm/dictionary_literal_test.go | 34 ++++++++++++++++++++++++++++++++++
+ 2 files changed, 57 insertions(+)
+ create mode 100644 DEVELOPMENT_INCREMENT_5984.md
 
 ===== exit 0 =====
 
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestIntegerCopyRejectsNonIntegerCountWithoutChangingStack$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.748s
+===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestIntegerCopyRejectsMalformedIntegerCountWithoutChangingStack$' -count=1 -timeout=120s =====
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.344s
 
 ===== exit 0 =====
