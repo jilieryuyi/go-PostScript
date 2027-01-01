@@ -6,29 +6,25 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   81273c50f..9f7d22e67  main       -> origin/main
-Updating 81273c50f..9f7d22e67
+   a65c739a9..1ea886c8d  main       -> origin/main
+Updating a65c739a9..1ea886c8d
 Fast-forward
- DEVELOPMENT_INCREMENT_5891.md      | 14 ++++++++++++++
+ DEVELOPMENT_INCREMENT_5892.md      | 14 ++++++++++++++
  DEVELOPMENT_LOG.md                 |  6 ++++++
- DEVELOPMENT_PLAN.md                |  7 +++++++
- DEVELOPMENT_STATUS.md              |  8 ++++++++
- render/brand_parsinta_jpeg_test.go | 18 ++++++++++++++++++
- 5 files changed, 53 insertions(+)
- create mode 100644 DEVELOPMENT_INCREMENT_5891.md
+ DEVELOPMENT_PLAN.md                |  6 ++++++
+ DEVELOPMENT_STATUS.md              |  7 +++++++
+ render/brand_parsinta_jpeg_test.go |  9 ++++++---
+ 5 files changed, 39 insertions(+), 3 deletions(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5892.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaSVGEmbedsDecodableImage$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/render	2.564s
+ok  	github.com/jilieryuyi/go-PostScript/render	2.565s
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s =====
---- FAIL: TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds (0.07s)
-    brand_parsinta_jpeg_test.go:516: rendered page-selection PDF MediaBox = 180.0000 x 180.0000 pt; same-name PDF reference MediaBox = 595.0000 x 842.0000 pt (tolerance 0.0100)
-FAIL
-FAIL	github.com/jilieryuyi/go-PostScript/render	0.356s
-FAIL
+ok  	github.com/jilieryuyi/go-PostScript/render	2.334s
 
-===== exit 1 =====
+===== exit 0 =====
