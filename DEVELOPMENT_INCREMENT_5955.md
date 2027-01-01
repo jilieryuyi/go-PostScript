@@ -13,7 +13,14 @@ Extend the cross-backend partial DeviceN EPS regression so JPEG output is checke
 
 ## Validation
 
-**IMPLEMENTED / LOCAL VALIDATION PENDING.** The exhaustive JPEG pixel assertions are added to `TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends`. Run:
+**VERIFIED.** The latest repository-root `debug.log` records `go test ./render -run '^TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends
+
+```sh
+go test ./render -run '^TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends$' -count=1 -timeout=120s
+```
+ -count=1 -timeout=120s` passing after syncing commit `939ab207282ca9eacf9713dd35fe9c2543f06d83` (`render 2.447s`, exit 0). All 400 JPEG pixels satisfy the red-dominant, green-dominant, or near-white region constraints; the same run also passes the exhaustive PNG and SVG/PDF checks.
+
+Run:
 
 ```sh
 go test ./render -run '^TestRenderEPSPartialDeviceNMultiPixelRowAcrossBackends$' -count=1 -timeout=120s
