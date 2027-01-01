@@ -30045,3 +30045,9 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Corrected both expectations in test commit `37885999edf208619920c17544e8c75e22addc64`. No production code changed.
 - The focused tests await rerun.
 - **Next focused command:** `go test ./render -run '^(TestPDFToUnicodeCMapSequencesHandlesEmptyMappings|TestPDFToUnicodeCMapSerializesTheFullByteDomain)$' -count=1 -timeout=60s`.
+## 2027-01-01 — Increment 5895
+
+- Increment 5894's real Parsinta PDF image-stream test passed according to the latest root debug.log (render 2.772s, exit 0).
+- Increment 5895 fixes a latent /SMask test-helper delimiter bug and adds a synthetic RGB/grayscale soft-mask regression.
+- The new regression is committed but awaits focused local execution.
+- **Next focused command:** go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s.
