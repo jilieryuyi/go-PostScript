@@ -1,3 +1,10 @@
+## 2027-01-01 — Increment 5932: restrict SVG artwork detection to the SVG namespace
+
+- Updated the repository EPS/SVG reference validator so foreign-namespace elements named `path`, `text`, etc. cannot falsely satisfy the non-empty-artwork requirement.
+- Added negative coverage for foreign-namespace drawing-like elements and positive coverage for SVG geometry alongside foreign metadata.
+- **Implementation committed; local focused validation pending.** No Go test result is claimed from the GitHub editing environment.
+- **Focused command:** `go test ./render -run '^(TestValidateEPSCorpusSVGReference|TestEPSRepositoryCorpusSVGReferenceCoverage)$' -count=1 -timeout=180s`.
+
 ## 2027-01-01 — Increment 5931: require actual drawing data in SVG corpus references
 
 - The latest root `debug.log` confirms `TestRenderBrandParsintaEPSSVGMatchesReference` passed (`render 3.720s`, exit 0). Parser byte-manifest tests still fail because the local run used `git checkout .`, not the required `git checkout-index --force -- testdata/postscript/`; the four pinned files remain CRLF-expanded by 12/2485/13/22 line endings.
