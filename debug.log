@@ -6,21 +6,15 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   b50dd3f1f..22d21a4f5  main       -> origin/main
-Updating b50dd3f1f..22d21a4f5
+   c8827b03a..c6401157b  main       -> origin/main
+Updating c8827b03a..c6401157b
 Fast-forward
- DEVELOPMENT_INCREMENT_5939.md            | 18 ++++++++++++++++++
- DEVELOPMENT_PLAN.md                      | 24 ++++++++++++++++++++++++
- DEVELOPMENT_STATUS.md                    | 16 ++++++++++++++++
- render/devicen_packed_truncation_test.go |  4 ++--
- render/render_test.go                    | 18 +++++++++---------
- vm/graphics_operator.go                  | 17 ++++++++++++++++-
- 6 files changed, 85 insertions(+), 12 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5939.md
+ DEVELOPMENT_INCREMENT_5940.md          | 17 +++++++++++++++
+ DEVELOPMENT_PLAN.md                    |  8 +++++++
+ DEVELOPMENT_STATUS.md                  |  8 +++++++
+ graphics/state.go                      |  8 ++++++-
+ render/image_type1_interpolate_test.go | 38 ++++++++++++++++++++++++++++++++++
+ 5 files changed, 78 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5940.md
 
-===== exit 0 =====
-
-===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes$' -count=1 -timeout=60s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.993s
-
-===== exit 0 =====
+===== exit 1 =====
