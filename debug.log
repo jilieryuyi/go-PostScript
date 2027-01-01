@@ -6,19 +6,18 @@ Updated 0 paths from the index
 
 ===== git pull =====
 From https://github.com/jilieryuyi/go-PostScript
-   583530940..ecc7e85e8  main       -> origin/main
-Updating 583530940..ecc7e85e8
+   48d0dc73f..b6932ef3a  main       -> origin/main
+Updating 48d0dc73f..b6932ef3a
 Fast-forward
- DEVELOPMENT_INCREMENT_5958.md | 12 ++-------
- DEVELOPMENT_INCREMENT_5959.md | 16 ++++++------
- DEVELOPMENT_INCREMENT_5960.md | 23 +++++++++++++++++
- vm/dictionary_literal_test.go | 58 +++++++++++++++++++++++++++++++++++++++++++
- 4 files changed, 91 insertions(+), 18 deletions(-)
- create mode 100644 DEVELOPMENT_INCREMENT_5960.md
+ DEVELOPMENT_INCREMENT_5960.md |  2 +-
+ DEVELOPMENT_INCREMENT_5961.md | 23 ++++++++++++++
+ vm/dictionary_literal_test.go | 73 +++++++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 97 insertions(+), 1 deletion(-)
+ create mode 100644 DEVELOPMENT_INCREMENT_5961.md
 
 ===== exit 0 =====
 
 ===== C:\Program Files\Git\bin\bash.exe -c go test ./vm -run '^(TestInterpreterEvaluatesArrayLiteralElements|TestInterpreterBuildsNestedAndEmptyArrayLiterals|TestInterpreterArrayLiteralPreservesStackPrefixAndProcedureValues|TestInterpreterArrayLiteralUsesOperandMarkBoundary|TestInterpreterArrayLiteralCountToMarkSeesBoundary|TestInterpreterArrayLiteralClearToMarkInvalidatesBoundary)$' -count=1 -timeout=120s =====
-ok  	github.com/jilieryuyi/go-PostScript/vm	2.566s
+ok  	github.com/jilieryuyi/go-PostScript/vm	2.269s
 
 ===== exit 0 =====
