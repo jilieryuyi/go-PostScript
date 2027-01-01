@@ -1,3 +1,10 @@
+## Follow-up — correct packed DeviceN fixture image transform
+
+- The latest focused failure counts showed every pixel transparent, and the fixture used an image matrix scaled by the image width and height even though its expected one-pixel-per-user-unit page geometry (and the adjacent 2×2 partial-image fixtures) uses unit scale.
+- Corrected the packed DeviceN fixture to use `[1 0 0 -1 0 16]`, preserving its 9×16 / 3×16 page dimensions and top-to-bottom image orientation without shrinking the image into a sub-unit region.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Focused command:** `go test ./render -run '^(TestRenderEPSPackedDeviceNProcedureTruncationAcrossBackends|TestRenderEPSIncompleteTwelveBitRGBImagePreservesTransparencyAcrossBackends|TestRenderEPSIncompleteTwelveBitCMYKAndDeviceNImagesAcrossBackends|TestRenderEPSMultipleProcedureImagesKeepTheirOwnPDFSoftMasks)$' -count=1 -timeout=180s`.
+
 ## Increment 5938 — make procedure-backed image EOF fixtures return one string per invocation
 
 - **Debug finding:** the latest root `debug.log` showed several incomplete-image and multi-image regressions returning `{ <bytes> () }`. A PostScript data-source procedure must return one string per invocation; this form leaves two strings, causing the interpreter to consume the empty top string and discard the actual bytes during operand cleanup.
