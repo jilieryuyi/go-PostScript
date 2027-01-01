@@ -1,3 +1,10 @@
+## Increment 5932 — SVG corpus namespace validation
+
+- [x] Restrict drawable detection to SVG-namespace elements.
+- [x] Add foreign-namespace negative and mixed-metadata positive regressions.
+- [x] Focused validator and complete EPS/SVG corpus coverage passed (render 100.851s, exit 0; root `debug.log`, 2027-01-01).
+- **Status: VERIFIED.**
+
 ## Increment 5933 — namespace-aware real SVG reference parity
 
 - [x] Restrict generated/reference SVG drawable counting to the SVG namespace.
