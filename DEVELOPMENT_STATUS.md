@@ -30069,3 +30069,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` confirms the real Parsinta PDF page-selection regression passed after syncing the Increment 5895 helper changes (`render 2.995s`, exit 0).
 - The dedicated synthetic RGB/DeviceGray soft-mask regression is not present in the log and remains unverified.
 - **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+
+## 2027-01-01 — PDF real-EPS image validation
+
+- [x] Added an end-to-end PDF regression for the real `eps/icons/outline/brand-parsinta.eps` fallback image and verified that the generated page invokes a DeviceGray image XObject with decoded artwork variation.
+- [x] Require the complete 750×750 grayscale sample plane (562,500 samples), not merely a non-empty decoded prefix.
+- [ ] Run the focused real-EPS PDF image and soft-mask tests on the current revision.
+- **Status: REGRESSION IMPLEMENTED / LOCAL VALIDATION PENDING.** The available root `debug.log` predates Increment 5898 and does not contain these test results.

@@ -24033,3 +24033,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - This adds content-level validation beyond the existing stream, dimensions, and decoded sample-count checks.
 - The latest user-provided log validates Increment 5896; Increment 5897 is awaiting its focused local test.
 - **Next focused command:** `go test ./render -run '^TestPDFPageImageObjectValidatesSoftMaskStream$' -count=1 -timeout=120s`.
+
+## 2027-01-01 — Increment 5899: require complete real EPS PDF image plane
+
+- Tightened the Increment 5898 real-fixture regression to require exactly 750×750 DeviceGray samples, matching the embedded image dimensions declared by `brand-parsinta.eps`.
+- This rejects truncated or unexpectedly resized image streams even when a short decoded prefix is non-uniform.
+- The latest root `debug.log` is stale: it records a pull only through commit `4bd7e7f5e` and the Increment 5897 soft-mask test. It contains no execution result for Increments 5898 or 5899.
+- **Validation pending:** `go test ./render -run '^(TestPDFPageImageObjectValidatesSoftMaskStream|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1 -timeout=120s`.

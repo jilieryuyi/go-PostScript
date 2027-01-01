@@ -30641,3 +30641,10 @@ After every commit that adds or changes code, the developer must tell the user t
 - [x] Add a synthetic RGB image / grayscale soft-mask regression with matching dimensions and valid Flate streams.
 - [ ] Run the focused soft-mask helper regression on this exact revision.
 - **Status: TEST-HELPER FIX AND REGRESSION COMMITTED / LOCAL VALIDATION PENDING.**
+
+## 2027-01-01 — Real EPS PDF image-stream validation follow-up
+
+- [x] Exercise the PDF backend with a repository-owned EPS fixture that embeds a 750×750 ASCII85/Flate grayscale fallback image.
+- [x] Validate the page's invoked image XObject, DeviceGray channel model, complete decoded sample count, and non-uniform pixel content.
+- [ ] Run the focused tests and inspect fresh root `debug*.log` output before marking this regression verified.
+- **Status: IMPLEMENTATION COMMITTED / EXACT-REVISION VALIDATION PENDING.**

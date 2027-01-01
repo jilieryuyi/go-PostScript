@@ -852,8 +852,12 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 	if channels != 1 {
 		t.Fatalf("real EPS fallback image channels = %d; want DeviceGray", channels)
 	}
-	if len(samples) < 2 {
-		t.Fatalf("real EPS fallback image decoded only %d sample(s); want a pixel plane", len(samples))
+	// The EPS fixture declares a 750x750, 8-bit DeviceGray fallback image.
+	// Require the complete plane so a truncated stream cannot pass merely
+	// because it decodes to a few varying bytes.
+	const expectedSamples = 750 * 750
+	if len(samples) != expectedSamples {
+		t.Fatalf("real EPS fallback image decoded %d samples; want complete %dx%d plane (%d samples)", len(samples), 750, 750, expectedSamples)
 	}
 	minimum, maximum := samples[0], samples[0]
 	for _, sample := range samples[1:] {
