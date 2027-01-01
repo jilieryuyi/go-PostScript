@@ -1,3 +1,10 @@
+## Increment 5892 — full-page PDF reference dimensions
+
+- Corrected the PDF reference assertion after local logs showed the same-name PDF uses a 595x842 pt A4 page while the EPS and generated page-selection PDF are 180x180 pt.
+- Generated PDF still must match EPS page bounds within 0.01 pt. The independent PDF reference must be a valid PDF whose MediaBox can contain the EPS page dimensions; no false exact-size parity is required.
+- **Implementation pending local validation.**
+- **Next focused command:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5891 — page-selection PDF reference geometry
 
 - Added a same-name PDF reference MediaBox comparison to the real `brand-parsinta.eps` page-selection regression.

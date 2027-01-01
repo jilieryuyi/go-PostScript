@@ -1,3 +1,9 @@
+## 2027-01-01 — Increment 5892: correct full-page PDF reference geometry expectation
+
+- The latest root `debug.log` confirms Increment 5890's SVG comparison passed (`render 2.564s`, exit 0), but Increment 5891 failed because generated PDF MediaBox is 180x180 pt while the same-name PDF reference is 595x842 pt.
+- The reference is a full-page A4 document, not a cropped EPS page; exact MediaBox equality was an invalid assumption. Retain generated PDF vs EPS bounds equality and instead require the reference PDF page dimensions to be at least as large as the EPS page bounds.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## 2027-01-01 — Increment 5891: verify page-selection PDF against repository PDF reference
 
 - Increment 5890 passed in the latest root `debug.log` (`render 2.719s`, exit 0).

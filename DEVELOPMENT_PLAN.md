@@ -1,3 +1,9 @@
+## Increment 5892 — respect full-page PDF reference geometry
+
+- Correct Increment 5891's invalid exact MediaBox parity assumption: the same-name `brand-parsinta.pdf` is a full-page A4 document (595x842 pt), while the EPS and generated page-selection PDF are 180x180 pt.
+- Keep exact generated-PDF-to-EPS bounds validation; validate the reference PDF signature and require its page to be large enough to contain the EPS page dimensions instead of requiring equal page sizes.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85PDFPageSelectionMatchesEPSBounds$' -count=1 -timeout=120s`.
+
 ## Increment 5891 — compare EPS page-selection PDF geometry with the same-name PDF
 
 - Extend the real `brand-parsinta.eps` PDF page-selection regression to read and validate the same-name `brand-parsinta.pdf` reference.
