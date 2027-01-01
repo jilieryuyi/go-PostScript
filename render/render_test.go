@@ -42044,6 +42044,7 @@ func TestRenderEPSRepositoryCorpusOutlineIconPNGReferences(t *testing.T) {
 
 		compared++
 		t.Run(stem, func(t *testing.T) {
+			t.Logf("rendering outline EPS/PNG reference pair: %s", sourcePath)
 			testRenderEPSRepositoryCorpusPNGReference(t, sourcePath, referencePath)
 		})
 	}
