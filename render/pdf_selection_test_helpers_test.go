@@ -1531,3 +1531,88 @@ showpage
 		t.Fatalf("selected soft-mask samples = %v; want [255 0 0 255] (the selected pages' alpha plane)", samples)
 	}
 }
+
+
+// pdfImageSamplesForSelectionTest returns the decoded 8-bit sample plane for
+// one generated DeviceRGB or DeviceGray image XObject. The caller can then
+// assert that a structurally valid PDF image contains real pixel variation.
+func pdfImageSamplesForSelectionTest(t *testing.T, output []byte, objectNumber int) []byte {
+	t.Helper()
+	if objectNumber <= 0 {
+		t.Fatalf("invalid PDF image object number %d", objectNumber)
+	}
+	header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+	objectStart := bytes.Index(output, header)
+	if objectStart < 0 {
+		t.Fatalf("PDF image object %d not found", objectNumber)
+	}
+	bodyStart := objectStart + len(header)
+	bodyEnd := bytes.Index(output[bodyStart:], []byte("\nendobj"))
+	if bodyEnd < 0 {
+		t.Fatalf("PDF image object %d has no endobj marker", objectNumber)
+	}
+	body := output[bodyStart : bodyStart+bodyEnd]
+	readDimension := func(name string) int {
+		t.Helper()
+		at := bytes.Index(body, []byte("/"+name+" "))
+		if at < 0 {
+			t.Fatalf("PDF image object %d has no %s entry", objectNumber, name)
+		}
+		var value int
+		if _, err := fmt.Sscanf(string(body[at:]), "/"+name+" %d", &value); err != nil || value <= 0 {
+			t.Fatalf("parse PDF image object %d %s: value=%d err=%v", objectNumber, name, value, err)
+		}
+		return value
+	}
+	width, height := readDimension("Width"), readDimension("Height")
+	channels := 0
+	switch {
+	case bytes.Contains(body, []byte("/ColorSpace /DeviceRGB")):
+		channels = 3
+	case bytes.Contains(body, []byte("/ColorSpace /DeviceGray")):
+		channels = 1
+	default:
+		t.Fatalf("PDF image object %d has unsupported color space", objectNumber)
+	}
+	maxInt := int(^uint(0) >> 1)
+	if width > maxInt/height || width*height > maxInt/channels {
+		t.Fatalf("PDF image object %d sample dimensions overflow: %d x %d x %d", objectNumber, width, height, channels)
+	}
+	expected := width * height * channels
+	streamMarker := []byte("\nstream\n")
+	streamAt := bytes.Index(body, streamMarker)
+	if streamAt < 0 {
+		t.Fatalf("PDF image object %d has no stream", objectNumber)
+	}
+	lengthAt := bytes.Index(body[:streamAt], []byte("/Length "))
+	if lengthAt < 0 {
+		t.Fatalf("PDF image object %d has no Length entry", objectNumber)
+	}
+	var streamLength int
+	if _, err := fmt.Sscanf(string(body[lengthAt:]), "/Length %d", &streamLength); err != nil ||
+		streamLength <= 0 || streamLength > len(body)-streamAt-len(streamMarker) {
+		t.Fatalf("parse PDF image object %d stream length: value=%d err=%v", objectNumber, streamLength, err)
+	}
+	streamStart := streamAt + len(streamMarker)
+	compressed := body[streamStart : streamStart+streamLength]
+	compressedReader := bytes.NewReader(compressed)
+	reader, err := zlib.NewReader(compressedReader)
+	if err != nil {
+		t.Fatalf("open PDF image object %d Flate stream: %v", objectNumber, err)
+	}
+	samples, readErr := io.ReadAll(io.LimitReader(reader, int64(expected)+1))
+	closeErr := reader.Close()
+	if readErr != nil {
+		t.Fatalf("decode PDF image object %d Flate stream: %v", objectNumber, readErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close PDF image object %d Flate stream: %v", objectNumber, closeErr)
+	}
+	if compressedReader.Len() != 0 {
+		t.Fatalf("PDF image object %d stream has %d trailing compressed bytes", objectNumber, compressedReader.Len())
+	}
+	if len(samples) != expected {
+		t.Fatalf("PDF image object %d decoded %d samples; want %d (%d x %d x %d)", objectNumber, len(samples), expected, width, height, channels)
+	}
+	return samples
+}
