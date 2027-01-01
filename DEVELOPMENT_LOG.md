@@ -21,7 +21,7 @@
 
 - Extended the filled-icon EPS/PDF corpus regression to ensure each same-name PDF reference page can contain the source EPS page bounds within 0.01 pt.
 - Kept the generated PDF's existing strict MediaBox-to-EPS geometry check and non-empty content-stream assertion.
-- **Local validation pending:** `go test ./render -run '^TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences$' -count=1 -timeout=120s`.
+- **Verified:** root `debug.log` records `TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences` passing (`render 21.951s`, exit 0), confirming the same-name PDF reference pages contain the source EPS page bounds.
 
 ## 2027-01-01 — Increment 5894
 
