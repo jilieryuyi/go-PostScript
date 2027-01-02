@@ -63,6 +63,8 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 			if arrayDepth == 0 { return 0, ErrInvalidOptions }
 			arrayDepth--
 			index++
+		case ')':
+			return 0, ErrInvalidOptions
 		case '>':
 			if index+1 < len(body) && body[index+1] == '>' {
 				if depth == 1 && arrayDepth != 0 { return 0, ErrInvalidOptions }
@@ -80,7 +82,7 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 					return streamAt, nil
 				}
 				if depth < 0 { return 0, ErrInvalidOptions }
-			} else { index++ }
+			} else { return 0, ErrInvalidOptions }
 		default:
 			index++
 		}
