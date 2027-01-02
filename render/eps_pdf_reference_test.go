@@ -3976,19 +3976,113 @@ func pdfInlineImageEnd(content []byte, afterBI int) (int, bool) {
 		return isWhitespace(value) || bytes.IndexByte([]byte("()<>[]{}/%"), value) >= 0
 	}
 
+	// Find the ID keyword in the inline-image dictionary, not merely the
+	// first matching byte sequence. Inline-image values can contain strings,
+	// comments, names, arrays, and nested dictionaries with arbitrary text.
+	i := afterBI
+	arrayDepth, dictionaryDepth := 0, 0
 	id := -1
-	for offset := afterBI; offset+2 <= len(content); offset++ {
-		if content[offset] != 'I' || content[offset+1] != 'D' ||
-			offset == 0 || !isWhitespace(content[offset-1]) ||
-			offset+2 >= len(content) || !isWhitespace(content[offset+2]) {
+	for i < len(content) {
+		if isWhitespace(content[i]) {
+			i++
 			continue
 		}
-		id = offset + 2
-		break
+		switch content[i] {
+		case '%':
+			for i < len(content) && content[i] != '\r' && content[i] != '\n' {
+				i++
+			}
+			continue
+		case '(':
+			i++
+			depth := 1
+			for i < len(content) && depth > 0 {
+				switch content[i] {
+				case '\\':
+					i++
+					if i < len(content) {
+						i++
+					}
+				case '(':
+					depth++
+					i++
+				case ')':
+					depth--
+					i++
+				default:
+					i++
+				}
+			}
+			if depth != 0 {
+				return len(content), false
+			}
+			continue
+		case '<':
+			if i+1 < len(content) && content[i+1] == '<' {
+				dictionaryDepth++
+				i += 2
+				continue
+			}
+			i++
+			for i < len(content) && content[i] != '>' {
+				i++
+			}
+			if i >= len(content) {
+				return len(content), false
+			}
+			i++
+			continue
+		case '>':
+			if i+1 < len(content) && content[i+1] == '>' {
+				if dictionaryDepth == 0 {
+					return len(content), false
+				}
+				dictionaryDepth--
+				i += 2
+				continue
+			}
+			return len(content), false
+		case '[':
+			arrayDepth++
+			i++
+			continue
+		case ']':
+			if arrayDepth == 0 {
+				return len(content), false
+			}
+			arrayDepth--
+			i++
+			continue
+		case '/':
+			// A name operand such as /ID is not the ID separator keyword.
+			i++
+			for i < len(content) && !isDelimiter(content[i]) {
+				i++
+			}
+			continue
+		}
+
+		start := i
+		for i < len(content) && !isDelimiter(content[i]) {
+			i++
+		}
+		if start == i {
+			i++
+			continue
+		}
+		if arrayDepth == 0 && dictionaryDepth == 0 &&
+			bytes.Equal(content[start:i], []byte("ID")) {
+			if i >= len(content) || !isWhitespace(content[i]) {
+				return len(content), false
+			}
+			id = i
+			break
+		}
 	}
 	if id < 0 {
 		return len(content), false
 	}
+
 	// ID is followed by one whitespace separator; CRLF is a single logical
 	// line ending and must be consumed together.
 	if content[id] == '\r' && id+1 < len(content) && content[id+1] == '\n' {
@@ -4005,7 +4099,6 @@ func pdfInlineImageEnd(content []byte, afterBI int) (int, bool) {
 	}
 	return len(content), false
 }
-
 func TestPDFContentStreamHasPaintOperator(t *testing.T) {
 	for _, test := range []struct {
 		name string
@@ -4019,6 +4112,12 @@ func TestPDFContentStreamHasPaintOperator(t *testing.T) {
 		{name: "shading", data: "/Sh0 sh", want: true},
 		{name: "inline image", data: "BI /W 1 /H 1 /BPC 8 /CS /G ID \\x00 EI Q", want: true},
 		{name: "unterminated inline image payload", data: "BI /W 1 /H 1 /BPC 8 /CS /G ID S f Do", want: false},
+		{name: "inline image ID inside comment", data: "BI /W 1 % ID\n /H 1 /BPC 8 /CS /G ID \x00 EI", want: true},
+		{name: "inline image ID inside literal string", data: "BI /W (ID) /H 1 /BPC 8 /CS /G ID \x00 EI", want: true},
+		{name: "inline image ID inside hex string", data: "BI /W <4944> /H 1 /BPC 8 /CS /G ID \x00 EI", want: true},
+		{name: "inline image ID inside array", data: "BI /W [1 ID 2] /H 1 /BPC 8 /CS /G ID \x00 EI", want: true},
+		{name: "inline image ID inside nested dictionary", data: "BI /W << /Fake ID >> /H 1 /BPC 8 /CS /G ID \x00 EI", want: true},
+		{name: "inline image CRLF separator", data: "BI /W 1 /H 1 /BPC 8 /CS /G ID\r\n\x00 EI", want: true},
 		{name: "paint-like text", data: "(S f Do Tj) Tm", want: false},
 		{name: "comment", data: "% S f Do\nq Q", want: false},
 		{name: "name operand", data: "/S /f /Do q Q", want: false},
