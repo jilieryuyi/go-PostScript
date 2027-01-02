@@ -1037,6 +1037,23 @@ func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 }
 
 
+func TestPDFStreamKeywordScannerRejectsInvalidKeywordBoundaries(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		dictionary string
+	}{
+		{name: "keyword suffix", dictionary: "<< /Length 4 >>\nstreamX\nDATA\nendstream"},
+		{name: "missing stream EOL", dictionary: "<< /Length 4 >>\nstreamDATA\nendstream"},
+		{name: "missing dictionary separator", dictionary: "<< /Length 4 >>stream\nDATA\nendstream"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := findPDFStreamKeywordContext(context.Background(), []byte(test.dictionary)); !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("scanner error = %v; want ErrInvalidOptions", err)
+			}
+		})
+	}
+}
+
 func TestPDFStreamKeywordScannerHonorsPreCanceledContext(t *testing.T) {
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
