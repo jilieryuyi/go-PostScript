@@ -15,17 +15,22 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 		return 0, ErrInvalidOptions
 	}
 	depth := 1
+	arrayDepth := 0
 	for index := start + 2; index < len(body); {
 		if index&4095 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil { return 0, err }
 		}
 		switch body[index] {
 		case '%':
-			for index < len(body) && body[index] != '\n' && body[index] != '\r' { index++ }
+			for index < len(body) && body[index] != '\n' && body[index] != '\r' {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return 0, err } }
+				index++
+			}
 		case '(':
 			nesting := 1
 			index++
 			for index < len(body) && nesting > 0 {
+				if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return 0, err } }
 				switch body[index] {
 				case '\\':
 					index++
@@ -44,12 +49,23 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 				index += 2
 			} else {
 				index++
-				for index < len(body) && body[index] != '>' { index++ }
+				for index < len(body) && body[index] != '>' {
+					if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return 0, err } }
+					index++
+				}
 				if index >= len(body) { return 0, ErrInvalidOptions }
 				index++
 			}
+		case '[':
+			arrayDepth++
+			index++
+		case ']':
+			if arrayDepth == 0 { return 0, ErrInvalidOptions }
+			arrayDepth--
+			index++
 		case '>':
 			if index+1 < len(body) && body[index+1] == '>' {
+				if depth == 1 && arrayDepth != 0 { return 0, ErrInvalidOptions }
 				depth--
 				index += 2
 				if depth == 0 {
