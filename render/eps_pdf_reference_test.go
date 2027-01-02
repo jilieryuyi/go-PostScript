@@ -3,6 +3,7 @@ package render
 import (
 	"bytes"
 	"compress/zlib"
+	"encoding/ascii85"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
@@ -174,34 +175,92 @@ func pdfStreamEndMarkerForReferenceTest(body []byte, streamEnd int) error {
 	return nil
 }
 
-// pdfReferenceStreamFilterName returns the single top-level stream filter name.
-// Filter-like text in comments, strings, arrays, and nested dictionaries is ignored.
-func pdfReferenceStreamFilterName(dictionary []byte) (string, bool, error) {
+// pdfReferenceStreamFilterNames returns the top-level stream filter chain.
+// Filter-like text in comments, strings, and nested dictionaries is ignored.
+func pdfReferenceStreamFilterNames(dictionary []byte) ([]string, bool, error) {
 	filterStart := 0
 	filterCount, validDictionary := scanPDFTopLevelDictionaryKeys(dictionary, "Filter", func(_, valueStart int) {
 		filterStart = valueStart
 	})
 	if !validDictionary {
-		return "", false, fmt.Errorf("malformed PDF stream dictionary")
+		return nil, false, fmt.Errorf("malformed PDF stream dictionary")
 	}
 	if filterCount == 0 {
-		return "", false, nil
+		return nil, false, nil
 	}
 	if filterCount != 1 {
-		return "", false, fmt.Errorf("PDF stream dictionary has %d top-level Filter entries", filterCount)
+		return nil, false, fmt.Errorf("PDF stream dictionary has %d top-level Filter entries", filterCount)
 	}
-	if filterStart >= len(dictionary) || dictionary[filterStart] != '/' {
-		return "", false, fmt.Errorf("PDF stream Filter value is not a name")
+	i := filterStart
+	skipTrivia := func() {
+		for i < len(dictionary) {
+			if pdfReferenceWhitespace(dictionary[i]) {
+				i++
+				continue
+			}
+			if dictionary[i] == '%' {
+				for i < len(dictionary) && dictionary[i] != '\r' && dictionary[i] != '\n' {
+					i++
+				}
+				continue
+			}
+			break
+		}
 	}
-	filterEnd := filterStart + 1
-	for filterEnd < len(dictionary) && !isPDFTokenDelimiter(dictionary[filterEnd]) {
-		filterEnd++
+	parseName := func() (string, error) {
+		if i >= len(dictionary) || dictionary[i] != '/' {
+			return "", fmt.Errorf("PDF stream Filter array contains a non-name value")
+		}
+		i++
+		start := i
+		for i < len(dictionary) && !isPDFTokenDelimiter(dictionary[i]) {
+			i++
+		}
+		name, valid := decodePDFName(dictionary[start:i])
+		if !valid || len(name) == 0 {
+			return "", fmt.Errorf("PDF stream Filter name is malformed")
+		}
+		return string(name), nil
 	}
-	name, validName := decodePDFName(dictionary[filterStart+1 : filterEnd])
-	if !validName {
-		return "", false, fmt.Errorf("PDF stream Filter name is malformed")
+	skipTrivia()
+	if i >= len(dictionary) {
+		return nil, false, fmt.Errorf("PDF stream Filter value is missing")
 	}
-	return string(name), true, nil
+	var names []string
+	if dictionary[i] == '/' {
+		name, err := parseName()
+		if err != nil {
+			return nil, false, err
+		}
+		names = append(names, name)
+	} else if dictionary[i] == '[' {
+		i++
+		for {
+			skipTrivia()
+			if i >= len(dictionary) {
+				return nil, false, fmt.Errorf("unterminated PDF stream Filter array")
+			}
+			if dictionary[i] == ']' {
+				i++
+				break
+			}
+			name, err := parseName()
+			if err != nil {
+				return nil, false, err
+			}
+			names = append(names, name)
+		}
+		if len(names) == 0 {
+			return nil, false, fmt.Errorf("PDF stream Filter array is empty")
+		}
+	} else {
+		return nil, false, fmt.Errorf("PDF stream Filter value is neither a name nor an array")
+	}
+	skipTrivia()
+	if i < len(dictionary) && dictionary[i] != '/' && dictionary[i] != '>' {
+		return nil, false, fmt.Errorf("unexpected data after PDF stream Filter value")
+	}
+	return names, true, nil
 }
 
 // pdfPageContentStreamForReferenceTest extracts and decodes a PDF page
@@ -256,31 +315,52 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 		t.Fatalf("validate PDF content object %d stream boundary: %v", objectNumber, err)
 	}
 	compressed := body[streamStart : streamStart+streamLength]
-	filterName, hasFilter, filterErr := pdfReferenceStreamFilterName(body[:dictionaryEnd])
+	filterNames, hasFilter, filterErr := pdfReferenceStreamFilterNames(body[:dictionaryEnd])
 	if filterErr != nil {
 		t.Fatalf("parse PDF content object %d stream filter: %v", objectNumber, filterErr)
 	}
+	decoded := append([]byte(nil), compressed...)
 	if !hasFilter {
-		return append([]byte(nil), compressed...)
+		return decoded
 	}
-	if filterName != "FlateDecode" {
-		t.Fatalf("PDF content object %d uses unsupported stream filter %q", objectNumber, filterName)
-	}
-	compressedReader := bytes.NewReader(compressed)
-	reader, err := zlib.NewReader(compressedReader)
-	if err != nil {
-		t.Fatalf("open PDF content object %d FlateDecode stream: %v", objectNumber, err)
-	}
-	decoded, readErr := io.ReadAll(reader)
-	closeErr := reader.Close()
-	if readErr != nil {
-		t.Fatalf("decode PDF content object %d FlateDecode stream: %v", objectNumber, readErr)
-	}
-	if closeErr != nil {
-		t.Fatalf("close PDF content object %d FlateDecode stream: %v", objectNumber, closeErr)
-	}
-	if compressedReader.Len() != 0 {
-		t.Fatalf("PDF content object %d FlateDecode stream has %d trailing bytes", objectNumber, compressedReader.Len())
+	for _, filterName := range filterNames {
+		switch filterName {
+		case "ASCII85Decode":
+			encoded := bytes.TrimSpace(decoded)
+			if bytes.HasPrefix(encoded, []byte("<~")) {
+				encoded = encoded[2:]
+			}
+			encoded = bytes.TrimSpace(encoded)
+			if bytes.HasSuffix(encoded, []byte("~>")) {
+				encoded = encoded[:len(encoded)-2]
+			}
+			ascii85Decoded := make([]byte, len(encoded)*4/5+4)
+			n, consumed, decodeErr := ascii85.Decode(ascii85Decoded, encoded, true)
+			if decodeErr != nil || consumed != len(encoded) {
+				t.Fatalf("decode PDF content object %d ASCII85 stream: bytes=%d/%d err=%v", objectNumber, consumed, len(encoded), decodeErr)
+			}
+			decoded = ascii85Decoded[:n]
+		case "FlateDecode":
+			compressedReader := bytes.NewReader(decoded)
+			reader, err := zlib.NewReader(compressedReader)
+			if err != nil {
+				t.Fatalf("open PDF content object %d FlateDecode stream: %v", objectNumber, err)
+			}
+			flateDecoded, readErr := io.ReadAll(reader)
+			closeErr := reader.Close()
+			if readErr != nil {
+				t.Fatalf("decode PDF content object %d FlateDecode stream: %v", objectNumber, readErr)
+			}
+			if closeErr != nil {
+				t.Fatalf("close PDF content object %d FlateDecode stream: %v", objectNumber, closeErr)
+			}
+			if compressedReader.Len() != 0 {
+				t.Fatalf("PDF content object %d FlateDecode stream has %d trailing bytes", objectNumber, compressedReader.Len())
+			}
+			decoded = flateDecoded
+		default:
+			t.Fatalf("PDF content object %d uses unsupported stream filter %q", objectNumber, filterName)
+		}
 	}
 	return decoded
 }
@@ -354,32 +434,36 @@ func TestPDFStreamEndMarkerForReferenceTest(t *testing.T) {
 	}
 }
 
-func TestPDFReferenceStreamFilterName(t *testing.T) {
+func TestPDFReferenceStreamFilterNames(t *testing.T) {
 	for _, test := range []struct {
-		name      string
+		name       string
 		dictionary string
-		want      string
-		found     bool
-		ok        bool
+		want       []string
+		found      bool
+		ok         bool
 	}{
 		{name: "no filter", dictionary: "<< /Length 3 >>", ok: true},
-		{name: "FlateDecode", dictionary: "<< /Filter /FlateDecode /Length 3 >>", want: "FlateDecode", found: true, ok: true},
-		{name: "escaped FlateDecode name", dictionary: "<< /Filter /Flate#44ecode /Length 3 >>", want: "FlateDecode", found: true, ok: true},
-		{name: "comment between key and value", dictionary: "<< /Filter % comment\n /FlateDecode /Length 3 >>", want: "FlateDecode", found: true, ok: true},
+		{name: "FlateDecode", dictionary: "<< /Filter /FlateDecode /Length 3 >>", want: []string{"FlateDecode"}, found: true, ok: true},
+		{name: "escaped FlateDecode name", dictionary: "<< /Filter /Flate#44ecode /Length 3 >>", want: []string{"FlateDecode"}, found: true, ok: true},
+		{name: "comment between key and value", dictionary: "<< /Filter % comment\n /FlateDecode /Length 3 >>", want: []string{"FlateDecode"}, found: true, ok: true},
+		{name: "ordered filter array", dictionary: "<< /Filter [/ASCII85Decode /FlateDecode] /Length 3 >>", want: []string{"ASCII85Decode", "FlateDecode"}, found: true, ok: true},
+		{name: "filter array with comments and escaped names", dictionary: "<< /Filter [ % first\n /ASCII85#44ecode\t/FlateDecode ] /Length 3 >>", want: []string{"ASCII85Decode", "FlateDecode"}, found: true, ok: true},
 		{name: "decoys are ignored", dictionary: "<< /Note (/Filter /DCTDecode) /Nested << /Filter /DCTDecode >> % /Filter /DCTDecode\n /Length 3 >>", ok: true},
 		{name: "duplicate top-level filters", dictionary: "<< /Filter /FlateDecode /Filter /DCTDecode /Length 3 >>"},
-		{name: "array filter is rejected", dictionary: "<< /Filter [/ASCII85Decode /FlateDecode] /Length 3 >>"},
+		{name: "empty filter array", dictionary: "<< /Filter [] /Length 3 >>"},
+		{name: "non-name filter array member", dictionary: "<< /Filter [/FlateDecode 12] /Length 3 >>"},
+		{name: "unterminated filter array", dictionary: "<< /Filter [/FlateDecode /ASCII85Decode /Length 3 >>"},
 		{name: "non-name filter is rejected", dictionary: "<< /Filter 12 /Length 3 >>"},
 		{name: "malformed dictionary is rejected", dictionary: "<< /Filter /FlateDecode /Length 3"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			got, found, err := pdfReferenceStreamFilterName([]byte(test.dictionary))
+			got, found, err := pdfReferenceStreamFilterNames([]byte(test.dictionary))
 			if test.ok {
-				if err != nil || got != test.want || found != test.found {
-					t.Fatalf("filter = %q, found=%v, err=%v; want %q, found=%v, nil", got, found, err, test.want, test.found)
+				if err != nil || !reflect.DeepEqual(got, test.want) || found != test.found {
+					t.Fatalf("filters = %v, found=%v, err=%v; want %v, found=%v, nil", got, found, err, test.want, test.found)
 				}
 			} else if err == nil {
-				t.Fatalf("accepted invalid stream filter dictionary %q as %q", test.dictionary, got)
+				t.Fatalf("accepted invalid stream filter dictionary %q as %v", test.dictionary, got)
 			}
 		})
 	}
@@ -435,6 +519,7 @@ func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStream
 		{name: "plain-CRLF", dict: "/Length %d", data: want, eol: "\r\n"},
 		{name: "plain-CR", dict: "/Length %d", data: want, eol: "\r"},
 		{name: "escaped-FlateDecode-LF", dict: "/Length %d /Filter /Flate#44ecode", data: compressed.Bytes(), eol: "\n"},
+		{name: "ASCII85Decode-FlateDecode-array-LF", dict: "/Length %d /Filter [/ASCII85Decode /FlateDecode]", data: func() []byte { encoded := make([]byte, ascii85.MaxEncodedLen(compressed.Len())); n := ascii85.Encode(encoded, compressed.Bytes()); return append(encoded[:n], '~', '>') }(), eol: "\n"},
 		{name: "FlateDecode-LF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\n"},
 		{name: "FlateDecode-CRLF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r\n"},
 		{name: "FlateDecode-CR", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r"},
