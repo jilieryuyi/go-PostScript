@@ -1919,7 +1919,10 @@ func decodePDFColorSpaceLookupStreamContext(ctx context.Context, body []byte) ([
 	payloadEnd:=payloadStart+length
 	if payloadEnd<payloadStart||payloadEnd>len(body){return nil,ErrInvalidOptions}
 	remainder:=body[payloadEnd:]
-	if bytes.HasPrefix(remainder,[]byte("\r\n")){remainder=remainder[2:]}else if len(remainder)>0&&(remainder[0]=='\r'||remainder[0]=='\n'){remainder=remainder[1:]}
+	// The EOL before endstream is a delimiter, not part of the /Length payload.
+	// Require it so a truncated payload cannot be accepted merely because the
+	// next bytes happen to spell the endstream keyword.
+	if bytes.HasPrefix(remainder,[]byte("\r\n")){remainder=remainder[2:]}else if len(remainder)>0&&(remainder[0]=='\r'||remainder[0]=='\n'){remainder=remainder[1:]}else{return nil,ErrInvalidOptions}
 	if !bytes.HasPrefix(remainder,[]byte("endstream"))||len(remainder)>len("endstream")&&!isPDFTokenDelimiter(remainder[len("endstream")]){return nil,ErrInvalidOptions}
 	trailing,trailingErr:=skipPDFTriviaContext(ctx,remainder,len("endstream"),len(remainder));if trailingErr!=nil||trailing!=len(remainder){return nil,ErrInvalidOptions}
 	payload:=body[payloadStart:payloadEnd]
