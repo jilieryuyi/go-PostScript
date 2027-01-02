@@ -218,6 +218,30 @@ func (parser *svgPathDataParser) separator() bool {
 	return false
 }
 
+func (parser *svgPathDataParser) optionalSeparator() {
+	parser.skipWhitespace()
+	if parser.pos < len(parser.data) && parser.data[parser.pos] == ',' {
+		parser.pos++
+		parser.skipWhitespace()
+	}
+}
+
+func (parser *svgPathDataParser) arcFlag() (float64, bool) {
+	if parser.pos >= len(parser.data) {
+		return 0, false
+	}
+	switch parser.data[parser.pos] {
+	case '0':
+		parser.pos++
+		return 0, true
+	case '1':
+		parser.pos++
+		return 1, true
+	default:
+		return 0, false
+	}
+}
+
 func svgPathCommandArity(command byte) (int, bool) {
 	switch command {
 	case 'M', 'm', 'L', 'l', 'T', 't':
@@ -281,10 +305,23 @@ func validSVGPathDrawingData(data string) bool {
 		for {
 			values := make([]float64, arity)
 			for index := range values {
-				if index > 0 && !parser.separator() {
-					return false
+				isArc := command == 'A' || command == 'a'
+				if index > 0 {
+					if isArc && (index == 3 || index == 4 || index == 5) {
+						// SVG permits adjacent one-character arc flags and an
+						// adjacent endpoint coordinate in compact path data.
+						parser.optionalSeparator()
+					} else if !parser.separator() {
+						return false
+					}
 				}
-				value, ok := parser.number()
+				var value float64
+				var ok bool
+				if isArc && (index == 3 || index == 4) {
+					value, ok = parser.arcFlag()
+				} else {
+					value, ok = parser.number()
+				}
 				if !ok {
 					return false
 				}
@@ -574,7 +611,7 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 
 	t.Run("rejects malformed SVG path command groups", func(t *testing.T) {
 		for _, pathData := range []string{
-			"M0", "M0 0L1", "M0 0C1 2 3 4 5", "M0 0A1 1 0 2 0 3 4",
+			"M0", "M0 0L1", "M0 0C1 2 3 4 5", "M0 0A1 1 0 2 0 3 4", "M0 0A1 1 0 0210 10", "M0 0A1 1 0 2010 10",
 			"M0 0A-1 1 0 0 0 3 4", "M0 0L1,,2", "M0 0L1 2garbage",
 			"L0 0", "Z M0 0L1 1", "M,0,0", "M0 0X1 2", "M0 0L1e 2", "M0 0L1.2.3 4", "M0 0L1 2,", "M0 0LNaN 2",
 		} {
@@ -588,7 +625,7 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		for _, pathData := range []string{
 			"M0 0L1 1", "M 0 0L 1 1", "M0 0 1 1", "M0,0,1,1", "M0 0H1V2", "M0 0C1 2 3 4 5 6",
 			"M0 0S1 2 3 4", "M0 0Q1 2 3 4", "M0 0T1 2",
-			"M0 0A1 1 0 0 1 3 4", "M0 0l1-1", "M.5 .5L1. 2e1",
+			"M0 0A1 1 0 0 1 3 4", "M0 0A1 1 0 0110 10", "M0 0A1 1 0 01-10-10", "M0 0l1-1", "M.5 .5L1. 2e1",
 		} {
 			if !validSVGPathDrawingData(pathData) {
 				t.Errorf("valid SVG path data %q was rejected", pathData)
