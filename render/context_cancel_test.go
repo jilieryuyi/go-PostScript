@@ -1829,3 +1829,24 @@ func TestPDFStreamKeywordSearchRejectsUnclosedHexString(t *testing.T) {
 		t.Fatal("expected malformed PDF delimiter structure to be rejected")
 	}
 }
+
+func TestCountPDFDictionaryKeys(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		body string
+		key string
+		want int
+	}{
+		{name: "single top-level key", body: "<< /Length 12 >>", key: "Length", want: 1},
+		{name: "duplicate top-level keys", body: "<< /Length 12 /Length 13 >>", key: "Length", want: 2},
+		{name: "nested and array keys are ignored", body: "<< /Nested << /Length 99 >> /Values [/Length 88] /Length 7 >>", key: "Length", want: 1},
+		{name: "comment and string decoys are ignored", body: "<< % /Length 99\\n /Note (/Length 88) /Length 7 >>", key: "Length", want: 1},
+		{name: "malformed dictionary returns zero", body: "<< /Length 7", key: "Length", want: 0},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if got := countPDFDictionaryKeys([]byte(test.body), test.key); got != test.want {
+				t.Fatalf("countPDFDictionaryKeys(%q, %q) = %d, want %d", test.body, test.key, got, test.want)
+			}
+		})
+	}
+}
