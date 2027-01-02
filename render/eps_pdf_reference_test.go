@@ -2339,6 +2339,59 @@ func multiplySVGReferenceAffine(left, right svgReferenceAffine) svgReferenceAffi
 
 var svgReferenceTransformPattern = regexp.MustCompile(`([A-Za-z]+)\s*\(([^)]*)\)`)
 
+var svgReferenceNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
+
+func parseSVGReferenceTransformArguments(value string) ([]float64, error) {
+	var values []float64
+	for offset := 0; offset < len(value); {
+		for offset < len(value) && (value[offset] == ' ' || value[offset] == '\t' || value[offset] == '\r' || value[offset] == '\n') {
+			offset++
+		}
+		if offset == len(value) {
+			break
+		}
+		if value[offset] == ',' {
+			return nil, fmt.Errorf("unexpected comma in SVG transform arguments %q", value)
+		}
+		match := svgReferenceNumberPattern.FindString(value[offset:])
+		if match == "" {
+			return nil, fmt.Errorf("invalid SVG transform number near %q", value[offset:])
+		}
+		number, err := strconv.ParseFloat(match, 64)
+		if err != nil || math.IsNaN(number) || math.IsInf(number, 0) {
+			return nil, fmt.Errorf("invalid SVG transform argument %q", match)
+		}
+		values = append(values, number)
+		offset += len(match)
+		if offset == len(value) {
+			break
+		}
+		hadWhitespace := false
+		for offset < len(value) && (value[offset] == ' ' || value[offset] == '\t' || value[offset] == '\r' || value[offset] == '\n') {
+			hadWhitespace = true
+			offset++
+		}
+		if offset == len(value) {
+			break
+		}
+		if value[offset] == ',' {
+			offset++
+			for offset < len(value) && (value[offset] == ' ' || value[offset] == '\t' || value[offset] == '\r' || value[offset] == '\n') {
+				offset++
+			}
+			if offset == len(value) || value[offset] == ',' {
+				return nil, fmt.Errorf("incomplete comma separator in SVG transform arguments %q", value)
+			}
+			continue
+		}
+		if hadWhitespace || value[offset] == '+' || value[offset] == '-' {
+			continue
+		}
+		return nil, fmt.Errorf("invalid separator in SVG transform arguments near %q", value[offset:])
+	}
+	return values, nil
+}
+
 func parseSVGReferenceTransform(value string) (svgReferenceAffine, error) {
 	result := svgReferenceAffine{a: 1, d: 1}
 	remaining := strings.TrimSpace(value)
@@ -2348,39 +2401,81 @@ func parseSVGReferenceTransform(value string) (svgReferenceAffine, error) {
 			return svgReferenceAffine{}, fmt.Errorf("invalid SVG transform %q", value)
 		}
 		name := remaining[match[2]:match[3]]
-		arguments := strings.FieldsFunc(remaining[match[4]:match[5]], func(r rune) bool {
-			return r == ',' || r == ' ' || r == '\t' || r == '\r' || r == '\n'
-		})
-		values := make([]float64, len(arguments))
-		for index, argument := range arguments {
-			number, err := strconv.ParseFloat(argument, 64)
-			if err != nil || math.IsNaN(number) || math.IsInf(number, 0) {
-				return svgReferenceAffine{}, fmt.Errorf("invalid SVG transform argument %q", argument)
-			}
-			values[index] = number
+		values, err := parseSVGReferenceTransformArguments(remaining[match[4]:match[5]])
+		if err != nil {
+			return svgReferenceAffine{}, err
 		}
 		var operation svgReferenceAffine
 		switch name {
 		case "matrix":
-			if len(values) != 6 { return svgReferenceAffine{}, fmt.Errorf("matrix transform has %d arguments", len(values)) }
+			if len(values) != 6 {
+				return svgReferenceAffine{}, fmt.Errorf("matrix transform has %d arguments", len(values))
+			}
 			operation = svgReferenceAffine{a: values[0], b: values[1], c: values[2], d: values[3], e: values[4], f: values[5]}
 		case "translate":
-			if len(values) < 1 || len(values) > 2 { return svgReferenceAffine{}, fmt.Errorf("translate transform has %d arguments", len(values)) }
+			if len(values) < 1 || len(values) > 2 {
+				return svgReferenceAffine{}, fmt.Errorf("translate transform has %d arguments", len(values))
+			}
 			operation = svgReferenceAffine{a: 1, d: 1, e: values[0]}
-			if len(values) == 2 { operation.f = values[1] }
+			if len(values) == 2 {
+				operation.f = values[1]
+			}
 		case "scale":
-			if len(values) < 1 || len(values) > 2 { return svgReferenceAffine{}, fmt.Errorf("scale transform has %d arguments", len(values)) }
+			if len(values) < 1 || len(values) > 2 {
+				return svgReferenceAffine{}, fmt.Errorf("scale transform has %d arguments", len(values))
+			}
 			operation = svgReferenceAffine{a: values[0], d: values[0]}
-			if len(values) == 2 { operation.d = values[1] }
+			if len(values) == 2 {
+				operation.d = values[1]
+			}
 		default:
 			return svgReferenceAffine{}, fmt.Errorf("unsupported SVG transform %q", name)
 		}
 		result = multiplySVGReferenceAffine(result, operation)
-		remaining = remaining[match[1]:]
-		remaining = strings.TrimSpace(remaining)
-		if len(remaining) > 0 && remaining[0] == ',' { remaining = strings.TrimSpace(remaining[1:]) }
+		remaining = strings.TrimSpace(remaining[match[1]:])
+		if len(remaining) > 0 && remaining[0] == ',' {
+			remaining = strings.TrimSpace(remaining[1:])
+			if len(remaining) == 0 || remaining[0] == ',' {
+				return svgReferenceAffine{}, fmt.Errorf("invalid SVG transform list %q", value)
+			}
+		}
 	}
 	return result, nil
+}
+
+func TestParseSVGReferenceTransform(t *testing.T) {
+	tests := []struct {
+		name string
+		input string
+		want svgReferenceAffine
+		wantErr bool
+	}{
+		{name: "identity", input: "", want: svgReferenceAffine{a: 1, d: 1}},
+		{name: "comma separated matrix", input: "matrix(1,0,0,1,12,34)", want: svgReferenceAffine{a: 1, d: 1, e: 12, f: 34}},
+		{name: "nested-order transform list", input: "translate(10,20) scale(2)", want: svgReferenceAffine{a: 2, d: 2, e: 10, f: 20}},
+		{name: "signed adjacent numbers", input: "matrix(1-2+3-4+5-6)", want: svgReferenceAffine{a: 1, b: -2, c: 3, d: -4, e: 5, f: -6}},
+		{name: "scientific notation", input: "matrix(1e-2 0 0 1E+2 0 0)", want: svgReferenceAffine{a: 0.01, d: 100}},
+		{name: "double comma", input: "matrix(1,,0,0,1,0,0)", wantErr: true},
+		{name: "trailing comma", input: "matrix(1,0,0,1,0,0,)", wantErr: true},
+		{name: "leading comma", input: "matrix(,1,0,0,1,0,0)", wantErr: true},
+		{name: "wrong matrix arity", input: "matrix(1 0 0 1 0)", wantErr: true},
+		{name: "unsupported transform", input: "rotate(90)", wantErr: true},
+		{name: "trailing junk", input: "translate(1)junk", wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := parseSVGReferenceTransform(test.input)
+			if (err != nil) != test.wantErr {
+				t.Fatalf("parseSVGReferenceTransform(%q) error = %v; wantErr %v", test.input, err, test.wantErr)
+			}
+			if err != nil {
+				return
+			}
+			if got != test.want {
+				t.Fatalf("parseSVGReferenceTransform(%q) = %+v; want %+v", test.input, got, test.want)
+			}
+		})
+	}
 }
 
 type svgReferenceImageBounds struct { minX, minY, maxX, maxY float64 }

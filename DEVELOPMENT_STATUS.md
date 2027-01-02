@@ -1,3 +1,11 @@
+## Increment 6033 — Strict SVG transform argument parsing
+
+- Hardened the SVG transform parser used by the real EPS embedded-image geometry regression.
+- Added strict SVG number tokenization and separator validation; malformed double/leading/trailing commas, wrong transform arity, unsupported transforms, and trailing junk are rejected.
+- Added tests for identity, comma-separated matrix, nested translate/scale order, signed adjacent values, scientific notation, and malformed input.
+- **Local validation pending:** `go test ./render -run '^(TestParseSVGReferenceTransform|TestRenderBrandParsintaEPSSVGMatchesReference)$' -count=1`.
+- Root `debug.log` contains only an Increment 6005 run and does not validate this increment.
+
 ## Increment 6032 — Real EPS SVG embedded-image placement
 
 - Extended the real `brand-parsinta.eps` SVG regression to parse nested SVG `matrix`, `translate`, and `scale` transforms.
