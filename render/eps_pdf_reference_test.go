@@ -434,6 +434,7 @@ func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStream
 		{name: "plain-LF", dict: "/Length %d", data: want, eol: "\n"},
 		{name: "plain-CRLF", dict: "/Length %d", data: want, eol: "\r\n"},
 		{name: "plain-CR", dict: "/Length %d", data: want, eol: "\r"},
+		{name: "escaped-FlateDecode-LF", dict: "/Length %d /Filter /Flate#44ecode", data: compressed.Bytes(), eol: "\n"},
 		{name: "FlateDecode-LF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\n"},
 		{name: "FlateDecode-CRLF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r\n"},
 		{name: "FlateDecode-CR", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r"},
