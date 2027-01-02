@@ -266,7 +266,15 @@ func validateEPSCorpusSVGReference(data []byte) error {
 			case "ellipse":
 				drawableSeen = drawableSeen || (positiveLength("rx") && positiveLength("ry"))
 			case "line":
-				drawableSeen = drawableSeen || (nonEmpty("x1") && nonEmpty("y1") && nonEmpty("x2") && nonEmpty("y2"))
+				lineCoordinatesValid := true
+				for _, name := range []string{"x1", "y1", "x2", "y2"} {
+					coordinate := strings.TrimSpace(attributes[name])
+					if coordinate == "" || !validSVGPathNumbers(coordinate) {
+						lineCoordinatesValid = false
+						break
+					}
+				}
+				drawableSeen = drawableSeen || lineCoordinatesValid
 			case "polyline", "polygon":
 				points := strings.TrimSpace(attributes["points"])
 				drawableSeen = drawableSeen || (points != "" && validSVGPathNumbers(points))
@@ -343,6 +351,30 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="` + pathData + `"/></svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
 				t.Errorf("non-finite path data %q was accepted as drawable", pathData)
+			}
+		}
+	})
+	t.Run("rejects non-finite line coordinates", func(t *testing.T) {
+		for _, element := range []string{
+			`<line x1="0" y1="0" x2="NaN" y2="2"/>`,
+			`<line x1="0" y1="+Infinity" x2="2" y2="3"/>`,
+			`<line x1="0" y1="1" x2="1e999" y2="3"/>`,
+			`<line x1="-1e999" y1="0" x2="2" y2="3"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("non-finite line %s was accepted as drawable", element)
+			}
+		}
+	})
+	t.Run("accepts finite line coordinates", func(t *testing.T) {
+		for _, element := range []string{
+			`<line x1="0" y1="0" x2="10" y2="20"/>`,
+			`<line x1="-1.5" y1="2e-3" x2="+4.25" y2="-5E+1"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err != nil {
+				t.Errorf("finite line %s was rejected: %v", element, err)
 			}
 		}
 	})
