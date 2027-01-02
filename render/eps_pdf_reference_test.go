@@ -265,6 +265,8 @@ func TestPDFDirectStreamLengthForReferenceTest(t *testing.T) {
 		{name: "length-adjacent-to-next-key", dict: "<< /Length 7/Filter /FlateDecode >>", want: 7, ok: true},
 		{name: "length-key-after-commented-key", dict: "<< % /Length 99\n /Length 7 >>", want: 7, ok: true},
 		{name: "length-key-ignores-literal-and-hex-text", dict: "<< /Note (/Length 99) /Hex <2f4c656e677468> /Length 7 >>", want: 7, ok: true},
+		{name: "length-key-ignores-nested-literal-string", dict: "<< /Note (outer (nested /Length 99) tail) /Length 7 >>", want: 7, ok: true},
+		{name: "length-key-ignores-escaped-close-parenthesis", dict: "<< /Note (escaped \\) /Length 99) /Length 7 >>", want: 7, ok: true},
 		{name: "length-key-ignores-nested-dictionary", dict: "<< /Nested << /Length 99 >> /Length 7 >>", want: 7, ok: true},
 		{name: "length-key-ignores-array-name", dict: "<< /Values [/Length 99] /Length 7 >>", want: 7, ok: true},
 		{name: "duplicate-length", dict: "<< /Length 7 /Length 8 >>"},
