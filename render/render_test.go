@@ -42975,3 +42975,32 @@ func (writer *outputBudgetErrorTestWriter) WriteString(value string) (int, error
 	n, _ := writer.output.WriteString(value)
 	return n, writer.err
 }
+func TestNormalizeImageColorSpace(t *testing.T) {
+	tests := []struct {
+		name    string
+		input   graphics.ImageColorSpace
+		want    graphics.ImageColorSpace
+		wantErr bool
+	}{
+		{name: "zero value defaults to RGB", input: graphics.ImageColorSpaceUnknown, want: graphics.ImageColorSpaceRGB},
+		{name: "gray remains gray", input: graphics.ImageColorSpaceGray, want: graphics.ImageColorSpaceGray},
+		{name: "RGB remains RGB", input: graphics.ImageColorSpaceRGB, want: graphics.ImageColorSpaceRGB},
+		{name: "first unsupported value", input: graphics.ImageColorSpace(3), want: graphics.ImageColorSpaceUnknown, wantErr: true},
+		{name: "maximum byte value", input: graphics.ImageColorSpace(255), want: graphics.ImageColorSpaceUnknown, wantErr: true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := normalizeImageColorSpace(tt.input)
+			if tt.wantErr {
+				if !errors.Is(err, ErrInvalidOptions) {
+					t.Fatalf("normalizeImageColorSpace(%d) error = %v, want ErrInvalidOptions", tt.input, err)
+				}
+			} else if err != nil {
+				t.Fatalf("normalizeImageColorSpace(%d) error = %v", tt.input, err)
+			}
+			if got != tt.want {
+				t.Errorf("normalizeImageColorSpace(%d) = %d, want %d", tt.input, got, tt.want)
+			}
+		})
+	}
+}

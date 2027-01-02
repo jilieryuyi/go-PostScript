@@ -31,18 +31,18 @@ var (
 	ErrUnsupportedImageOutput = errors.New("render: unsupported PDF image representation")
 )
 
- // normalizeImageColorSpace resolves the zero-value source color space to RGB
- // while rejecting enum values that do not describe a supported image mode.
- func normalizeImageColorSpace(colorSpace graphics.ImageColorSpace) (graphics.ImageColorSpace, error) {
- 	switch colorSpace {
- 	case graphics.ImageColorSpaceUnknown:
- 		return graphics.ImageColorSpaceRGB, nil
- 	case graphics.ImageColorSpaceGray, graphics.ImageColorSpaceRGB:
- 		return colorSpace, nil
- 	default:
- 		return graphics.ImageColorSpaceUnknown, ErrInvalidOptions
- 	}
- }
+// normalizeImageColorSpace resolves the zero-value source color space to RGB
+// while rejecting enum values that do not describe a supported image mode.
+func normalizeImageColorSpace(colorSpace graphics.ImageColorSpace) (graphics.ImageColorSpace, error) {
+	switch colorSpace {
+	case graphics.ImageColorSpaceUnknown:
+		return graphics.ImageColorSpaceRGB, nil
+	case graphics.ImageColorSpaceGray, graphics.ImageColorSpaceRGB:
+		return colorSpace, nil
+	default:
+		return graphics.ImageColorSpaceUnknown, ErrInvalidOptions
+	}
+}
 
 // Options controls page resolution, output dimensions, and interpreter limits.
 // Zero values select conservative defaults; Width and Height may be supplied
