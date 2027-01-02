@@ -51,6 +51,11 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 				index++
 				for index < len(body) && body[index] != '>' {
 					if index&4095 == 0 && ctx != nil { if err := ctx.Err(); err != nil { return 0, err } }
+					value := body[index]
+					if !isPDFTriviaByte(value) && !(value >= '0' && value <= '9') &&
+						!(value >= 'a' && value <= 'f') && !(value >= 'A' && value <= 'F') {
+						return 0, ErrInvalidOptions
+					}
 					index++
 				}
 				if index >= len(body) { return 0, ErrInvalidOptions }
