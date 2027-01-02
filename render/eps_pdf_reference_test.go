@@ -1693,7 +1693,7 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			if _, err := fmt.Sscanf(string(reference[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
 				t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
 			}
-			referenceContentStream := pdfPageContentForSelectionTest(t, reference, referenceContentObject)
+			referenceContentStream := pdfPageContentStreamForReferenceTest(t, reference, referenceContentObject)
 			if len(bytes.TrimSpace(referenceContentStream)) == 0 {
 				t.Fatal("same-name PDF reference page content stream is empty")
 			}
@@ -1795,7 +1795,7 @@ func TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences(t *testing
 			if _, err := fmt.Sscanf(string(reference[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
 				t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
 			}
-			referenceContentStream := pdfPageContentForSelectionTest(t, reference, referenceContentObject)
+			referenceContentStream := pdfPageContentStreamForReferenceTest(t, reference, referenceContentObject)
 			if len(bytes.TrimSpace(referenceContentStream)) == 0 {
 				t.Fatal("same-name PDF reference page content stream is empty")
 			}
@@ -1889,7 +1889,7 @@ func TestRenderOutlineIconEPSPDFPageGeometryReferences(t *testing.T) {
 			if _, err := fmt.Sscanf(string(reference[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
 				t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
 			}
-			referenceContentStream := pdfPageContentForSelectionTest(t, reference, referenceContentObject)
+			referenceContentStream := pdfPageContentStreamForReferenceTest(t, reference, referenceContentObject)
 			if len(bytes.TrimSpace(referenceContentStream)) == 0 {
 				t.Fatal("same-name PDF reference page content stream is empty")
 			}
@@ -3454,7 +3454,7 @@ func TestRenderPSamplesAllPDFReferenceContent(t *testing.T) {
 			if _, err := fmt.Sscanf(string(reference[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
 				t.Fatalf("parse same-name PDF content object reference: object=%d err=%v", contentObject, err)
 			}
-			content := pdfPageContentForSelectionTest(t, reference, contentObject)
+			content := pdfPageContentStreamForReferenceTest(t, reference, contentObject)
 			if len(bytes.TrimSpace(content)) == 0 {
 				t.Fatal("same-name PDF reference page content stream is empty")
 			}
