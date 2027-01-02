@@ -1,3 +1,11 @@
+## Increment 6030 — Real EPS SVG embedded-image pixel comparison
+
+- Extended `TestRenderBrandParsintaEPSSVGMatchesReference` to decode the generated SVG's embedded PNG data URI and the same-name reference SVG's embedded PNG data URI.
+- The test now compares decoded grayscale pixel planes after area-weighted resolution normalization and white compositing, instead of treating SVG viewport/drawable structure alone as proof that the raster fallback is preserved.
+- Missing, malformed, non-PNG, and ambiguous multiple embedded-image payloads are rejected.
+- **Local validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1`.
+- Root `debug.log` is an Increment 6005 log and does not validate this increment.
+
 ## Increment 6029 — PDF soft-mask sample round-trip
 
 - Added a focused PDF serializer regression with a four-pixel RGB image and alpha values 0, 64, 128, and 255.

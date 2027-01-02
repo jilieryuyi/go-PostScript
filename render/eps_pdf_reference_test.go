@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"encoding/base64"
 	"encoding/xml"
 	"fmt"
 	"image"
@@ -2484,6 +2485,103 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 			t.Errorf("generated SVG %s = %.4f; same-name reference = %.4f (tolerance %.4f)",
 				dimension.name, dimension.got, dimension.want, geometryTolerance)
 		}
+	}
+}
+	// The real EPS contains a raster fallback image. Verify that both the
+	// generated SVG and its same-name reference carry decodable PNG payloads,
+	// then compare their actual pixels rather than counting an <image> tag as
+	// sufficient evidence of correct image serialization.
+	decodeEmbeddedPNG := func(name string, data []byte) (image.Image, error) {
+		decoder := xml.NewDecoder(bytes.NewReader(data))
+		var embedded image.Image
+		for {
+			token, err := decoder.Token()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				return nil, fmt.Errorf("parse %s for embedded PNG: %w", name, err)
+			}
+			start, ok := token.(xml.StartElement)
+			if !ok || start.Name.Space != "http://www.w3.org/2000/svg" || start.Name.Local != "image" {
+				continue
+			}
+			var href string
+			for _, attribute := range start.Attr {
+				if attribute.Name.Local == "href" &&
+					(attribute.Name.Space == "" || attribute.Name.Space == "http://www.w3.org/1999/xlink") {
+					href = strings.TrimSpace(attribute.Value)
+					break
+				}
+			}
+			const prefix = "data:image/png;base64,"
+			if !strings.HasPrefix(href, prefix) {
+				return nil, fmt.Errorf("%s SVG image href is not an embedded PNG data URI", name)
+			}
+			if embedded != nil {
+				return nil, fmt.Errorf("%s SVG contains more than one embedded PNG image", name)
+			}
+			payload := strings.Join(strings.Fields(strings.TrimPrefix(href, prefix)), "")
+			encoded, err := base64.StdEncoding.DecodeString(payload)
+			if err != nil {
+				return nil, fmt.Errorf("decode %s SVG PNG data URI: %w", name, err)
+			}
+			embedded, err = png.Decode(bytes.NewReader(encoded))
+			if err != nil {
+				return nil, fmt.Errorf("decode %s SVG embedded PNG: %w", name, err)
+			}
+		}
+		if embedded == nil {
+			return nil, fmt.Errorf("%s SVG has no embedded PNG image", name)
+		}
+		return embedded, nil
+	}
+	generatedImage, err := decodeEmbeddedPNG("generated", generated.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	referenceImage, err := decodeEmbeddedPNG("same-name reference", reference)
+	if err != nil {
+		t.Fatal(err)
+	}
+	grayPlane := func(img image.Image) []byte {
+		bounds := img.Bounds()
+		plane := make([]byte, bounds.Dx()*bounds.Dy())
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				red, green, blue, alpha := img.At(x, y).RGBA()
+				gray := (299*red+587*green+114*blue)/1000 + 0xffff - alpha
+				if gray > 0xffff {
+					gray = 0xffff
+				}
+				plane[(y-bounds.Min.Y)*bounds.Dx()+x-bounds.Min.X] = byte((gray + 128) / 257)
+			}
+		}
+		return plane
+	}
+	generatedBounds, referenceBounds := generatedImage.Bounds(), referenceImage.Bounds()
+	if generatedBounds.Empty() || referenceBounds.Empty() {
+		t.Fatalf("embedded PNG dimensions are empty: generated=%v reference=%v", generatedBounds, referenceBounds)
+	}
+	generatedGray, err := areaAverageGrayForReference(
+		grayPlane(generatedImage), generatedBounds.Dx(), generatedBounds.Dy(),
+		referenceBounds.Dx(), referenceBounds.Dy())
+	if err != nil {
+		t.Fatalf("normalize generated SVG embedded PNG to reference dimensions: %v", err)
+	}
+	referenceGray := grayPlane(referenceImage)
+	var totalDifference int64
+	for index, want := range referenceGray {
+		difference := int(generatedGray[index]) - int(want)
+		if difference < 0 {
+			difference = -difference
+		}
+		totalDifference += int64(difference)
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	if meanAbsoluteError > 24 {
+		t.Fatalf("generated SVG embedded PNG differs from same-name SVG reference payload: mean absolute error %.2f/255; want <= 24/255",
+			meanAbsoluteError)
 	}
 }
 
