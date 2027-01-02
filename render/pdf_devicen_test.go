@@ -1012,6 +1012,7 @@ func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 		{name: "hex string with invalid digit", dictionary: "<< /Note <3G> /Length 4 >>", wantErr: true},
 		{name: "hex string with nested opener", dictionary: "<< /Note <3<4> /Length 4 >>", wantErr: true},
 		{name: "array containing nested dictionary", dictionary: "<< /Note [1 << /Fake 2 >> 3] /Length 4 >>"},
+		{name: "nested dictionary closes before its array", dictionary: "<< /Nested << /Value [1 >> ] /Length 4 >>", wantErr: true},
 		{name: "nested arrays containing nested dictionary", dictionary: "<< /Note [1 [2 << /Fake 3 >> 4] 5] /Length 4 >>"},
 		{name: "array with fake dictionary close", dictionary: "<< /Note [1 2 >>] /Length 4 >>", wantErr: true},
 		{name: "unmatched array close", dictionary: "<< /Note 1 ] /Length 4 >>", wantErr: true},
