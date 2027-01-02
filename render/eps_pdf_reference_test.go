@@ -1826,7 +1826,21 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 	if err != nil { t.Fatalf("read same-name PDF reference %q: %v", referencePDFPath, err) }
 	if !bytes.HasPrefix(referencePDF, []byte("%PDF-")) { t.Fatalf("same-name PDF reference %q has no PDF signature", referencePDFPath) }
 	referenceWidth, referenceHeight, err := pdfMediaBoxSize(referencePDF)
-	if err != nil { t.Fatalf("read same-name PDF reference MediaBox: %v", err) }
+	if err != nil {
+		t.Fatalf("read same-name PDF reference MediaBox: %v", err)
+	}
+	referenceContentsAt := bytes.Index(referencePDF, []byte("/Contents "))
+	if referenceContentsAt < 0 {
+		t.Fatal("same-name PDF reference page has no content reference")
+	}
+	var referenceContentObject int
+	if _, err := fmt.Sscanf(string(referencePDF[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
+		t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
+	}
+	referenceContent := pdfPageContentForSelectionTest(t, referencePDF, referenceContentObject)
+	if len(bytes.TrimSpace(referenceContent)) == 0 {
+		t.Fatal("same-name PDF reference page content stream is empty")
+	}
 	info, err := document.Parse(source)
 	if err != nil { t.Fatalf("parse real EPS page bounds: %v", err) }
 	epsBounds, ok := info.PageBounds()

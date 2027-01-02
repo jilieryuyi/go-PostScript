@@ -1,3 +1,11 @@
+## Increment 6035 — Require usable content in the Parsinta PDF reference
+
+- Extended the real `brand-parsinta.eps` → PDF reference regression to resolve the same-name PDF page's indirect `/Contents` object using the existing PDF stream test helper.
+- The reference must contain a non-empty decoded page content stream; a valid PDF header and plausible MediaBox alone are no longer sufficient.
+- This aligns the focused Parsinta check with the repository's broader EPS/PDF corpus geometry validation.
+- **Local validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1`.
+- The GitHub editing connection cannot execute Go tests; no local pass is claimed.
+
 ## Increment 6033 — Strict SVG transform argument parsing
 
 - Hardened the SVG transform parser used by the real EPS embedded-image geometry regression.
