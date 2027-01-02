@@ -18,3 +18,5 @@ go test ./render -run '^TestCountPDFDictionaryKeys$' -count=1
 - No current-run root `debug*.log` was available in the conversation or Library. The searchable logs remain historical (2026-12-25 and 2026-12-26).
 - The reported 70.40 MB and 51.55 MB GitHub notices are warnings, not the complete push rejection. Remote `main` does not currently contain those SVG paths. Local unpushed history and the complete push output are still needed to diagnose exit 1.
 - Preserve the paired PS/PDF/PNG sample corpus; do not rewrite history or delete files based only on these warnings.
+
+- Test-fixture correction commit: `4d3e91d954eb93af095a049b0420f41b300bedc7`. The comment-decoy case now uses an actual LF line ending, so `/Note` and the final top-level `/Length` remain parseable after the comment.
