@@ -1,3 +1,10 @@
+## Increment 6044 — scope PDF /Length to top-level stream dictionary keys
+
+- Extended the PDF name-token scanner to track nested dictionary and array depth.
+- Only a `/Length` key at the stream dictionary's top level is considered; nested values cannot create false duplicate-key failures.
+- Added nested-dictionary and array regression fixtures while retaining comment, literal-string, and hex-string coverage.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING.** Run the focused command recorded in DEVELOPMENT_INCREMENT_6044.md; this connected GitHub editing session cannot execute Go tests.
+
 ## Increment 6043 — ignore PDF comments and strings when parsing /Length
 
 - Replaced raw `/Length` substring searches with PDF name-token scanning.
