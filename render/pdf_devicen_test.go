@@ -1037,6 +1037,15 @@ func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 }
 
 
+func TestPDFStreamKeywordScannerHonorsPreCanceledContext(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	_, err := findPDFStreamKeywordContext(ctx, []byte("<< /Length 4 >>\nstream\nDATA\nendstream"))
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("scanner error = %v; want context.Canceled", err)
+	}
+}
+
 func TestPDFColorSpaceLookupStreamEndstreamBoundaries(t *testing.T) {
 	for _, test := range []struct {
 		name string
