@@ -1,3 +1,12 @@
+## Increment 6080 — require complete EPS/PDF sample pairing
+
+- Strengthened `TestRenderPSamplesAllPDFReferenceContent`: every flat `eps/ps-samples` EPS source must have a same-name PDF reference; an unpaired EPS is now a test failure instead of being silently skipped.
+- The current remote corpus contains 18 EPS files, each with a same-name PDF reference. Existing checks still validate reference PDF structure and generated PDF geometry/content.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment cannot execute Go tests.
+
+Focused validation:
+`go test ./render -run '^TestRenderPSamplesAllPDFReferenceContent$' -count=1 -timeout=180s`
+
 ## Increment 6079 correction — preserve legitimate reference PDF page geometry
 
 - Corrected the corpus regression so same-name reference PDFs are required to have a valid positive MediaBox and non-empty decoded page content, but are not required to use the EPS artwork's page dimensions. A reference may legitimately use a larger print/layout page.
