@@ -166,8 +166,6 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 
 var svgPathNumberTokenPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
 
-var svgPathNumberTokenPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
-
 type svgPathDataParser struct {
 	data string
 	pos  int
