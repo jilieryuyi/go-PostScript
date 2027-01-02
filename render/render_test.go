@@ -2562,6 +2562,38 @@ func TestPDFRejectsInvalidLineCapAndJoin(t *testing.T) {
 	}
 }
 
+func TestPDFRejectsInvalidFillAndClipRules(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 12}}, Closed: true}}
+	tests := []struct {
+		name      string
+		fill      bool
+		stroke    bool
+		fillRule  graphics.ClipRule
+		clipPaths []graphics.ClipRegion
+	}{
+		{name: "invalid fill rule", fill: true, fillRule: graphics.ClipRule(2)},
+		{name: "invalid clip rule on fill", fill: true, fillRule: graphics.ClipNonZero, clipPaths: []graphics.ClipRegion{{Path: path, Rule: graphics.ClipRule(2)}}},
+		{name: "invalid clip rule on stroke", stroke: true, fillRule: graphics.ClipNonZero, clipPaths: []graphics.ClipRegion{{Path: path, Rule: graphics.ClipRule(255)}}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			operation := graphics.PaintOperation{
+				Path: path, Fill: test.fill, Stroke: test.stroke,
+				FillColor: color.RGBA{R: 255, A: 255}, StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 1, VectorLineWidth: 1, LineCap: 0, LineJoin: 0, MiterLimit: 10,
+				FillRule: test.fillRule, ClipPaths: test.clipPaths,
+			}
+			content, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfContent error = %v; want ErrInvalidOptions", err)
+			}
+			if len(content) != 0 {
+				t.Fatalf("invalid winding rule produced %d PDF content bytes", len(content))
+			}
+		})
+	}
+}
+
 func TestPDFAffineStrokeSingularMatrixFallsBackToDeviceGeometry(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},

@@ -8550,6 +8550,14 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 		if event.paint == nil { continue }
 		operation := *event.paint
 		if !operation.Fill && !operation.Stroke { continue }
+		if operation.Fill && operation.FillRule != graphics.ClipNonZero && operation.FillRule != graphics.ClipEvenOdd {
+			return nil, nil, nil, ErrInvalidOptions
+		}
+		for _, clipPath := range operation.ClipPaths {
+			if clipPath.Rule != graphics.ClipNonZero && clipPath.Rule != graphics.ClipEvenOdd {
+				return nil, nil, nil, ErrInvalidOptions
+			}
+		}
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
 		if operation.Stroke && (operation.LineCap < 0 || operation.LineCap > 2 || operation.LineJoin < 0 || operation.LineJoin > 2) {
 			return nil, nil, nil, ErrInvalidOptions
