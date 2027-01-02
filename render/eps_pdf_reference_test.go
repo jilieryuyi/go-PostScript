@@ -3682,6 +3682,7 @@ func TestRenderPSamplesAllPDFReferenceContent(t *testing.T) {
 		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
 		pdfName, exists := pdfReferences[strings.ToLower(stem)]
 		if !exists {
+			t.Errorf("EPS source %q has no same-name PDF reference in %q", entry.Name(), corpusDir)
 			continue
 		}
 		compared++
