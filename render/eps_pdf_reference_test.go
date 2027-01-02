@@ -96,6 +96,7 @@ func pdfLengthNameOffsetsForReferenceTest(dictionary []byte) []int {
 		}
 	}
 	return offsets
+}
 
 // pdfDirectStreamLengthForReferenceTest parses a direct PDF integer /Length.
 // An indirect reference must not be mistaken for a direct value by formatted scanning.
