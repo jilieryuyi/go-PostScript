@@ -14288,3 +14288,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run `go test ./render -run '^(TestPDFContentStreamHasPaintOperator|TestRenderPSamplesAllPDFReferenceContent)$' -count=1 -timeout=180s` on the updated checkout.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
 - **Next:** use an available PDF rasterizer/oracle in the local test environment to compare generated PDF pages against same-name PDF references; keep structural checks distinct from visual acceptance.
+
+
+## Increment 6082 — PDF inline-image paint scanning
+
+- [x] Recognize valid PDF inline-image blocks as painting operations.
+- [x] Prevent operator-looking bytes in inline-image binary payloads from being treated as independent content operators.
+- [x] Add valid and unterminated inline-image regression cases.
+- [x] Clarify the corpus guide: this scanner is a structural smoke check, not a complete PDF parser or visual comparison.
+- [ ] Run go test ./render -run '^(TestPDFContentStreamHasPaintOperator|TestRenderPSamplesAllPDFReferenceContent)$' -count=1 -timeout=180s.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No current root debug*.log was available to verify the new test.
+- **Next:** establish an available deterministic PDF rasterizer/oracle, then compare rendered output pages with same-name PDF references without modifying corpus assets.
