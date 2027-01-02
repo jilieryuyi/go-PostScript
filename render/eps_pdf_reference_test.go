@@ -189,7 +189,7 @@ func validSVGPathNumbers(data string) bool {
 
 // validSVGPathDrawingData requires at least one path segment command; a moveto-only
 // path has coordinates but paints no geometry.
-var svgPathDrawingCommandPattern = regexp.MustCompile(`(?:^|[0-9.,\\s+-])[AaCcHhLlQqSsTtVv]`)
+var svgPathDrawingCommandPattern = regexp.MustCompile(`(?:^|[0-9.,\s+-])[AaCcHhLlQqSsTtVv]`)
 
 func validSVGPathDrawingData(data string) bool {
 	return validSVGPathNumbers(data) && svgPathDrawingCommandPattern.MatchString(data)
