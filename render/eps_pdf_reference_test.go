@@ -2785,19 +2785,19 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
 	}
 	bounds := reference.Bounds()
-	referenceWidth, referenceHeight := bounds.Dx(), bounds.Dy()
-	if referenceWidth <= 0 || referenceHeight <= 0 || referenceWidth != referenceHeight || referenceWidth > 750 {
-		t.Fatalf("same-name PNG reference dimensions = %dx%d; want a non-empty square image no larger than 750x750", referenceWidth, referenceHeight)
+	pngReferenceWidth, pngReferenceHeight := bounds.Dx(), bounds.Dy()
+	if pngReferenceWidth <= 0 || pngReferenceHeight <= 0 || pngReferenceWidth != pngReferenceHeight || pngReferenceWidth > 750 {
+		t.Fatalf("same-name PNG reference dimensions = %dx%d; want a non-empty square image no larger than 750x750", pngReferenceWidth, pngReferenceHeight)
 	}
 
-	resampledPDF, err := areaAverageGrayForReference(samples, 750, 750, referenceWidth, referenceHeight)
+	resampledPDF, err := areaAverageGrayForReference(samples, 750, 750, pngReferenceWidth, pngReferenceHeight)
 	if err != nil {
 		t.Fatalf("resample PDF grayscale plane to PNG reference dimensions: %v", err)
 	}
 	var totalDifference int64
-	for y := 0; y < referenceHeight; y++ {
-		for x := 0; x < referenceWidth; x++ {
-			pdfGray := int(resampledPDF[y*referenceWidth+x])
+	for y := 0; y < pngReferenceHeight; y++ {
+		for x := 0; x < pngReferenceWidth; x++ {
+			pdfGray := int(resampledPDF[y*pngReferenceWidth+x])
 			red, green, blue, alpha := reference.At(bounds.Min.X+x, bounds.Min.Y+y).RGBA()
 			// RGBA returns premultiplied channels; composite transparent
 			// reference pixels over white to match the EPS DeviceGray page.
@@ -2814,7 +2814,7 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 			totalDifference += int64(difference)
 		}
 	}
-	meanAbsoluteError := float64(totalDifference) / float64(referenceWidth*referenceHeight)
+	meanAbsoluteError := float64(totalDifference) / float64(pngReferenceWidth*pngReferenceHeight)
 	if meanAbsoluteError > 24 {
 		t.Fatalf("PDF grayscale image differs from same-name PNG reference: mean absolute error %.2f/255; want <= 24/255 after resolution normalization", meanAbsoluteError)
 	}
