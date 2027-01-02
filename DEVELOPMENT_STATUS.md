@@ -1,3 +1,10 @@
+## Increment 6043 — ignore PDF comments and strings when parsing /Length
+
+- Replaced raw `/Length` substring searches with PDF name-token scanning.
+- The scanner skips `%` comments, nested literal strings with escapes, and hexadecimal strings, so text inside those constructs cannot create false missing/duplicate-key results.
+- Preserved duplicate actual-key rejection and strict direct non-negative integer parsing; added comment/string regression fixtures.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING.** Run the focused command recorded in DEVELOPMENT_INCREMENT_6043.md; this connected GitHub session cannot execute Go tests.
+
 ## Increment 6042 — exact PDF reference stream boundaries
 
 - Added strict validation that the declared PDF stream length ends immediately before the required EOL and endstream marker.
