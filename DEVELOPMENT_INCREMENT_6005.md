@@ -9,11 +9,6 @@ Increase real-file raster compatibility coverage beyond the initial alert-icon s
 - Reuse the existing pixel-level grayscale comparison and area-weighted resolution normalization; do not introduce duplicate test infrastructure.
 
 ## Validation
-The preceding 19-sample regression passed in the user-provided root `debug.log` (render 3.921s, exit 0).
-The eight added samples have matching `eps/icons/filled/*.eps` and `*.png` files in the current repository tree.
+The user-provided root `debug.log` confirms the expanded 27-sample regression passed after syncing commit `d84580b` (`render 3.465s`, exit 0). All eight added EPS/PNG pairs are included in the successful run.
 
-**Local validation pending:** run:
-
-```sh
-go test ./render -run '^(TestRenderAccessibleFilledEPSPNGMatchesReference|TestRenderFilledEPSPNGMatchesReferences)$' -count=1 -timeout=180s
-```
+**Status: VERIFIED.**

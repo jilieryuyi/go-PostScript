@@ -30389,3 +30389,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The prior 19-sample baseline passed in the user-provided root `debug.log` (render 3.921s, exit 0).
 - Exact-revision validation of the eight new samples remains pending.
 - **Next focused command:** `go test ./render -run '^(TestRenderAccessibleFilledEPSPNGMatchesReference|TestRenderFilledEPSPNGMatchesReferences)$' -count=1 -timeout=180s`.
+
+
+## 2027-01-02 — Increment 6005 validation result
+
+- The latest root `debug.log` (blob `b3c381c92b5ac219437d7240149d8912c163158b`) shows the worktree pulled `d84580b` and then ran `go test ./render -run '^(TestRenderAccessibleFilledEPSPNGMatchesReference|TestRenderFilledEPSPNGMatchesReferences)$' -count=1 -timeout=180s`.
+- Both focused tests passed: `render 3.465s`, exit 0. This validates the expanded 27-pair corpus, including all eight newly added samples.
+- **Increment 6005: VERIFIED.** No full-suite result is inferred.
