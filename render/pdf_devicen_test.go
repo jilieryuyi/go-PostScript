@@ -990,6 +990,28 @@ func TestPDFStreamKeywordScannerHonorsCancellationInLongLexicalValues(t *testing
 }
 
 
+func TestPDFTopLevelDictionaryKeyScannerContainerBoundaries(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		dictionary string
+		wantLength int
+		wantValid bool
+	}{
+		{name: "nested dictionary inside array", dictionary: "<< /Note [1 << /Fake 99 >> 3] /Length 4 >>", wantLength: 1, wantValid: true},
+		{name: "nested arrays and dictionary", dictionary: "<< /Note [1 [2 << /Fake 99 >> 3] 4] /Length 5 >>", wantLength: 1, wantValid: true},
+		{name: "nested dictionary closes before inner array", dictionary: "<< /Nested << /Value [1 >> ] /Length 4 >>"},
+		{name: "outer dictionary closes before array", dictionary: "<< /Note [1 >> ]"},
+		{name: "unmatched array close", dictionary: "<< /Note 1 ] /Length 4 >>"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			count, valid := scanPDFTopLevelDictionaryKeys([]byte(test.dictionary), "Length", func(_, _ int) {})
+			if count != test.wantLength || valid != test.wantValid {
+				t.Fatalf("scanPDFTopLevelDictionaryKeys() = (%d, %t); want (%d, %t)", count, valid, test.wantLength, test.wantValid)
+			}
+		})
+	}
+}
+
 func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 	for _, test := range []struct {
 		name string
