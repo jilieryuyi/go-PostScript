@@ -1,3 +1,14 @@
+## Increment 6078 — render every flat PostScript sample to PDF
+
+- Extended the existing real `eps/ps-samples` same-name EPS/PDF corpus test beyond validating reference PDFs.
+- Every paired EPS source is now passed through the public `RenderPDF` API.
+- The generated PDF must have a PDF signature, a MediaBox matching parsed EPS page bounds within 0.01 pt, and a non-empty decoded page content stream.
+- Existing same-name reference signature, MediaBox, and decoded-content checks remain in place.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment cannot execute Go tests.
+
+Focused validation:
+`go test ./render -run '^TestRenderPSamplesAllPDFReferenceContent$' -count=1 -timeout=180s`
+
 ## Increment 6044 — scope PDF /Length to top-level stream dictionary keys
 
 - Extended the PDF name-token scanner to track nested dictionary and array depth.
