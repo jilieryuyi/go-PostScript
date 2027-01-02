@@ -164,29 +164,9 @@ func TestIndexEPSPDFReferences(t *testing.T) {
 	})
 }
 
-var (
-	svgPathInvalidNumberPattern = regexp.MustCompile(`(?i)[+-]?(?:nan|inf(?:inity)?)`)
-	svgPathNumberPattern        = regexp.MustCompile(`[+-]?(?:[0-9]*\.)?[0-9]+(?:[eE][+-]?[0-9]+)?`)
-)
+var svgPathNumberTokenPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
 
-// validSVGPathNumbers rejects non-finite numeric operands in SVG path data.
-// The complete path grammar is checked separately by validSVGPathDrawingData.
-func validSVGPathNumbers(data string) bool {
-	if svgPathInvalidNumberPattern.MatchString(data) {
-		return false
-	}
-	numberSeen := false
-	for _, token := range svgPathNumberPattern.FindAllString(data, -1) {
-		numberSeen = true
-		value, err := strconv.ParseFloat(token, 64)
-		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
-			return false
-		}
-	}
-	return numberSeen
-}
-
-var svgPathNumberTokenPattern = regexp.MustCompile(\`^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\`)
+var svgPathNumberTokenPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
 
 type svgPathDataParser struct {
 	data string
@@ -196,7 +176,7 @@ type svgPathDataParser struct {
 func (parser *svgPathDataParser) skipWhitespace() {
 	for parser.pos < len(parser.data) {
 		switch parser.data[parser.pos] {
-		case ' ', '\\t', '\\n', '\\r', '\\f':
+		case ' ', '\t', '\n', '\r', '\f':
 			parser.pos++
 		default:
 			return
@@ -383,7 +363,7 @@ func validSVGPoints(data string) bool {
 	remaining := strings.TrimSpace(data)
 	coordinateCount := 0
 	for remaining != "" {
-		if svgPathInvalidNumberPattern.MatchString(remaining) {
+		if strings.Contains(strings.ToLower(remaining), "nan") || strings.Contains(strings.ToLower(remaining), "inf") {
 			return false
 		}
 		location := svgPointsNumberPattern.FindStringIndex(remaining)
