@@ -3667,7 +3667,7 @@ func pdfContentStreamHasPaintOperator(content []byte) bool {
 			continue
 		}
 		if content[i] == '%' {
-			for i < len(content) && content[i] != '\\r' && content[i] != '\\n' {
+			for i < len(content) && content[i] != '\r' && content[i] != '\n' {
 				i++
 			}
 			continue
@@ -3677,7 +3677,7 @@ func pdfContentStreamHasPaintOperator(content []byte) bool {
 			depth := 1
 			for i < len(content) && depth > 0 {
 				switch content[i] {
-				case '\\\\':
+				case '\\':
 					i++
 					if i < len(content) {
 						i++
