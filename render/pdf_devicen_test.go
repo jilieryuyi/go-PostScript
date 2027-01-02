@@ -930,3 +930,35 @@ func TestPDFResourceValidatorStreamLengthBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestPDFColorSpaceLookupStreamBoundaries(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		separator string
+		wantErr bool
+	}{
+		{name: "LF", separator: "\\n"},
+		{name: "CRLF", separator: "\\r\\n"},
+		{name: "CR", separator: "\\r"},
+		{name: "missing EOL", wantErr: true},
+		{name: "bytes before EOL", separator: "junk\\n", wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			body := []byte("<< /Length 4 >>\\nstream\\nDATA" + test.separator + "endstream")
+			got, err := decodePDFColorSpaceLookupStreamContext(context.Background(), body)
+			if test.wantErr {
+				if !errors.Is(err, ErrInvalidOptions) {
+					t.Fatalf("malformed lookup stream error = %v; want ErrInvalidOptions", err)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("valid %s lookup stream rejected: %v", test.name, err)
+			}
+			if !bytes.Equal(got, []byte("DATA")) {
+				t.Fatalf("decoded lookup stream = %q; want DATA", got)
+			}
+		})
+	}
+}
