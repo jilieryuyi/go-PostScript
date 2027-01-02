@@ -26,78 +26,90 @@ import (
 
 // pdfLengthNameOffsetsForReferenceTest finds actual /Length name tokens while
 // ignoring PDF comments, literal strings, and hexadecimal strings.
+func pdfReferenceWhitespace(b byte) bool {
+	return b == 0 || b == 9 || b == 10 || b == 12 || b == 13 || b == 32
+}
+
+func pdfReferenceNameDelimiter(b byte) bool {
+	return pdfReferenceWhitespace(b) || bytes.IndexByte([]byte("()<>[]{}/%"), b) >= 0
+}
+
+func pdfReferenceNameIsLength(name []byte) bool {
+	decoded := make([]byte, 0, len(name))
+	for i := 0; i < len(name); i++ {
+		if name[i] == '#' && i+2 < len(name) {
+			high, highOK := fromHexNibble(name[i+1])
+			low, lowOK := fromHexNibble(name[i+2])
+			if highOK && lowOK {
+				decoded = append(decoded, high<<4|low)
+				i += 2
+				continue
+			}
+		}
+		decoded = append(decoded, name[i])
+	}
+	return bytes.Equal(decoded, []byte("Length"))
+}
+
+func fromHexNibble(b byte) (byte, bool) {
+	switch {
+	case b >= '0' && b <= '9':
+		return b - '0', true
+	case b >= 'A' && b <= 'F':
+		return b - 'A' + 10, true
+	case b >= 'a' && b <= 'f':
+		return b - 'a' + 10, true
+	default:
+		return 0, false
+	}
+}
+
 func pdfLengthNameOffsetsForReferenceTest(dictionary []byte) []int {
 	var offsets []int
 	dictionaryDepth, arrayDepth := 0, 0
 	for i := 0; i < len(dictionary); {
 		switch dictionary[i] {
 		case '%':
-			for i < len(dictionary) && dictionary[i] != '\r' && dictionary[i] != '\n' {
-				i++
-			}
+			for i < len(dictionary) && dictionary[i] != '\r' && dictionary[i] != '\n' { i++ }
 		case '(':
 			i++
 			depth := 1
 			for i < len(dictionary) && depth > 0 {
 				switch dictionary[i] {
-				case '\\':
-					i += 2
-				case '(':
-					depth++
-					i++
-				case ')':
-					depth--
-					i++
-				default:
-					i++
+				case '\\': i += 2
+				case '(': depth++; i++
+				case ')': depth--; i++
+				default: i++
 				}
 			}
 		case '<':
 			if i+1 < len(dictionary) && dictionary[i+1] == '<' {
-				dictionaryDepth++
-				i += 2
-				continue
+				dictionaryDepth++; i += 2; continue
 			}
 			i++
-			for i < len(dictionary) && dictionary[i] != '>' {
-				i++
-			}
-			if i < len(dictionary) {
-				i++
-			}
+			for i < len(dictionary) && dictionary[i] != '>' { i++ }
+			if i < len(dictionary) { i++ }
 		case '>':
 			if i+1 < len(dictionary) && dictionary[i+1] == '>' {
-				if dictionaryDepth > 0 {
-					dictionaryDepth--
-				}
+				if dictionaryDepth > 0 { dictionaryDepth-- }
 				i += 2
-			} else {
-				i++
-			}
-		case '[':
-			arrayDepth++
-			i++
+			} else { i++ }
+		case '[': arrayDepth++; i++
 		case ']':
-			if arrayDepth > 0 {
-				arrayDepth--
-			}
+			if arrayDepth > 0 { arrayDepth-- }
 			i++
 		case '/':
-			start := i + 1
+			start := i+1
 			i = start
-			for i < len(dictionary) && !bytes.ContainsRune([]byte(" \t\r\n()<>[]{}/%"), rune(dictionary[i])) {
-				i++
-			}
-			if dictionaryDepth == 1 && arrayDepth == 0 && string(dictionary[start:i]) == "Length" {
+			for i < len(dictionary) && !pdfReferenceNameDelimiter(dictionary[i]) { i++ }
+			if dictionaryDepth == 1 && arrayDepth == 0 && pdfReferenceNameIsLength(dictionary[start:i]) {
 				offsets = append(offsets, i)
 			}
-		default:
-			i++
+		default: i++
 		}
 	}
 	return offsets
 }
-
 // pdfDirectStreamLengthForReferenceTest parses a direct PDF integer /Length.
 // An indirect reference must not be mistaken for a direct value by formatted scanning.
 func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
@@ -110,7 +122,7 @@ func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
 	}
 	endName := lengthNames[0]
 	i := endName
-	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\t' || dictionary[i] == '\r' || dictionary[i] == '\n') {
+	for i < len(dictionary) && pdfReferenceWhitespace(dictionary[i]) {
 		i++
 	}
 	start := i
@@ -124,7 +136,7 @@ func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("parse PDF stream Length: %w", err)
 	}
-	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\t' || dictionary[i] == '\r' || dictionary[i] == '\n') {
+	for i < len(dictionary) && pdfReferenceWhitespace(dictionary[i]) {
 		i++
 	}
 	if i < len(dictionary) && dictionary[i] != '>' && dictionary[i] != '/' {
@@ -245,6 +257,10 @@ func TestPDFDirectStreamLengthForReferenceTest(t *testing.T) {
 	}{
 		{name: "length-before-filter", dict: "<< /Length 123 /Filter /FlateDecode >>", want: 123, ok: true},
 		{name: "length-after-filter", dict: "<< /Filter /FlateDecode /Length 456 >>", want: 456, ok: true},
+		{name: "escaped-length-key", dict: "<< /Len#67th 31 >>", want: 31, ok: true},
+		{name: "escaped-length-key-mixed-hex-case", dict: "<< /L#65n#67th 32 >>", want: 32, ok: true},
+		{name: "length-key-after-all-pdf-whitespace", dict: "<< /Length\x00\x0c\t\r\n 33 >>", want: 33, ok: true},
+		{name: "escaped-duplicate-length-key", dict: "<< /Length 7 /Len#67th 8 >>"},
 		{name: "length-adjacent-to-close", dict: "<< /Length 7>>", want: 7, ok: true},
 		{name: "length-adjacent-to-next-key", dict: "<< /Length 7/Filter /FlateDecode >>", want: 7, ok: true},
 		{name: "length-key-after-commented-key", dict: "<< % /Length 99\n /Length 7 >>", want: 7, ok: true},
