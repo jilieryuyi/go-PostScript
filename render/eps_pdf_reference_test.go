@@ -1120,6 +1120,96 @@ func TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences(t *testing
 	t.Logf("rendered and checked %d same-name EPS/PDF pairs in %q", compared, corpusDir)
 }
 
+
+// TestRenderOutlineIconEPSPDFPageGeometryReferences validates generated PDF
+// page geometry and non-empty content against same-name PDF references for
+// representative real outline-icon EPS sources.
+func TestRenderOutlineIconEPSPDFPageGeometryReferences(t *testing.T) {
+	const corpusDir = "../eps/icons/outline"
+	for _, stem := range []string{"12-hours", "123", "24-hours", "2fa", "360-view", "3d-cube-sphere", "accessible", "acorn"} {
+		t.Run(stem, func(t *testing.T) {
+			sourcePath := filepath.Join(corpusDir, stem+".eps")
+			referencePath := filepath.Join(corpusDir, stem+".pdf")
+			source, err := os.ReadFile(sourcePath)
+			if err != nil {
+				t.Fatalf("read EPS source %q: %v", sourcePath, err)
+			}
+			reference, err := os.ReadFile(referencePath)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference %q: %v", referencePath, err)
+			}
+			if !bytes.HasPrefix(reference, []byte("%PDF-")) {
+				t.Fatalf("same-name PDF reference %q has no PDF signature", referencePath)
+			}
+			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference MediaBox: %v", err)
+			}
+			if referenceWidth <= 0 || referenceHeight <= 0 {
+				t.Fatalf("same-name PDF reference MediaBox = %.4f x %.4f pt; want positive dimensions", referenceWidth, referenceHeight)
+			}
+			referenceContentsAt := bytes.Index(reference, []byte("/Contents "))
+			if referenceContentsAt < 0 {
+				t.Fatal("same-name PDF reference page has no content reference")
+			}
+			var referenceContentObject int
+			if _, err := fmt.Sscanf(string(reference[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
+				t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
+			}
+			referenceContentStream := pdfPageContentForSelectionTest(t, reference, referenceContentObject)
+			if len(bytes.TrimSpace(referenceContentStream)) == 0 {
+				t.Fatal("same-name PDF reference page content stream is empty")
+			}
+
+			info, err := document.Parse(source)
+			if err != nil {
+				t.Fatalf("parse EPS page bounds: %v", err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok {
+				t.Fatal("EPS source has no page bounds")
+			}
+			const referenceContainmentTolerance = 0.01
+			if referenceWidth+referenceContainmentTolerance < bounds.Width() ||
+				referenceHeight+referenceContainmentTolerance < bounds.Height() {
+				t.Fatalf("same-name PDF reference MediaBox %.4f x %.4f pt cannot contain EPS page bounds %.4f x %.4f pt (tolerance %.2f)",
+					referenceWidth, referenceHeight, bounds.Width(), bounds.Height(), referenceContainmentTolerance)
+			}
+
+			var output bytes.Buffer
+			if _, err := RenderPDF(source, &output, Options{}); err != nil {
+				t.Fatalf("render EPS source to PDF: %v", err)
+			}
+			if !bytes.HasPrefix(output.Bytes(), []byte("%PDF-")) {
+				t.Fatal("rendered PDF has no PDF signature")
+			}
+			renderedWidth, renderedHeight, err := pdfMediaBoxSize(output.Bytes())
+			if err != nil {
+				t.Fatalf("read rendered PDF MediaBox: %v", err)
+			}
+			const tolerance = 0.01
+			if math.Abs(renderedWidth-bounds.Width()) > tolerance ||
+				math.Abs(renderedHeight-bounds.Height()) > tolerance {
+				t.Fatalf("rendered PDF MediaBox = %.4f x %.4f pt; EPS bounds = %.4f x %.4f pt (same-name reference page = %.4f x %.4f pt)",
+					renderedWidth, renderedHeight, bounds.Width(), bounds.Height(), referenceWidth, referenceHeight)
+			}
+
+			contentsAt := bytes.Index(output.Bytes(), []byte("/Contents "))
+			if contentsAt < 0 {
+				t.Fatal("rendered PDF page has no content reference")
+			}
+			var contentObject int
+			if _, err := fmt.Sscanf(string(output.Bytes()[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+				t.Fatalf("parse rendered PDF content object reference: object=%d err=%v", contentObject, err)
+			}
+			contentStream := pdfPageContentForSelectionTest(t, output.Bytes(), contentObject)
+			if len(bytes.TrimSpace(contentStream)) == 0 {
+				t.Fatal("rendered PDF page content stream is empty")
+			}
+		})
+	}
+}
+
 // areaAverageGrayForReference resamples a grayscale plane by exact pixel-area
 // overlap. It avoids the uneven integer buckets produced when source and
 // reference dimensions are not integer multiples of one another.
