@@ -255,6 +255,9 @@ func validSVGPathDrawingData(data string) bool {
 			return false
 		}
 		if candidate := parser.data[parser.pos]; (candidate >= 'A' && candidate <= 'Z') || (candidate >= 'a' && candidate <= 'z') {
+			if !haveCommand && candidate != 'M' && candidate != 'm' {
+				return false
+			}
 			command = candidate
 			parser.pos++
 			if _, ok := svgPathCommandArity(command); !ok {
@@ -572,7 +575,7 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		for _, pathData := range []string{
 			"M0", "M0 0L1", "M0 0C1 2 3 4 5", "M0 0A1 1 0 2 0 3 4",
 			"M0 0A-1 1 0 0 0 3 4", "M0 0L1,,2", "M0 0L1 2garbage",
-			"M0 0X1 2", "M0 0L1e 2", "M0 0L1.2.3 4", "M0 0L1 2,", "M0 0LNaN 2",
+			"L0 0", "Z M0 0L1 1", "M0 0X1 2", "M0 0L1e 2", "M0 0L1.2.3 4", "M0 0L1 2,", "M0 0LNaN 2",
 		} {
 			if validSVGPathDrawingData(pathData) {
 				t.Errorf("malformed SVG path data %q was accepted", pathData)
