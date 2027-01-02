@@ -962,3 +962,28 @@ func TestPDFColorSpaceLookupStreamBoundaries(t *testing.T) {
 		})
 	}
 }
+
+
+func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		dictionary string
+		wantErr bool
+	}{
+		{name: "nested dictionary", dictionary: "<< /Nested << /Fake 1 >> /Length 4 >>"},
+		{name: "comment", dictionary: "<< /Length 4 % fake >> stream\n>>"},
+		{name: "literal string", dictionary: "<< /Note (fake >> stream) /Length 4 >>"},
+		{name: "hex string", dictionary: "<< /Note <3e3e73747265616d> /Length 4 >>"},
+		{name: "unterminated nested dictionary", dictionary: "<< /Nested << /Length 4 >>", wantErr: true},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			body := []byte(test.dictionary + "\nstream\nDATA\nendstream")
+			_, err := decodePDFColorSpaceLookupStreamContext(context.Background(), body)
+			if test.wantErr {
+				if !errors.Is(err, ErrInvalidOptions) { t.Fatalf("error = %v; want ErrInvalidOptions", err) }
+				return
+			}
+			if err != nil { t.Fatalf("valid stream rejected: %v", err) }
+		})
+	}
+}
