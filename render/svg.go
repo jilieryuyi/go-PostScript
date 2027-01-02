@@ -786,7 +786,8 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 		}
 		miterLimit := operation.MiterLimit
 		if miterLimit == 0 { miterLimit = 10 }
-		if !finite(miterLimit) || miterLimit < 0 || !finite(operation.DashPhase) { return ErrInvalidOptions }
+		lineJoin, miterLimit := normalizeVectorMiterStyle(operation.LineJoin, miterLimit)
+		if !finite(miterLimit) || miterLimit < 1 || !finite(operation.DashPhase) { return ErrInvalidOptions }
 		var dashTotal float64
 		for _, dashLength := range operation.DashArray {
 			if !finite(dashLength) || dashLength < 0 { return ErrInvalidOptions }
@@ -807,7 +808,7 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 		}
 		fmt.Fprintf(output, "<path d=\"%s\"%s%s fill=\"none\" stroke=\"%s\"%s stroke-width=\"%s\" stroke-linecap=\"%s\" stroke-linejoin=\"%s\" stroke-miterlimit=\"%s\"/>\n",
 			strokePathData, clipAttribute(strokeClipID), transformAttribute, strokeColor, opacityAttribute, svgFormatFloatPrecision(width, 6),
-			lineCaps[operation.LineCap], lineJoins[operation.LineJoin], svgFormatFloatPrecision(miterLimit, 6))
+			lineCaps[operation.LineCap], lineJoins[lineJoin], svgFormatFloatPrecision(miterLimit, 6))
 	}
 	return nil
 }
