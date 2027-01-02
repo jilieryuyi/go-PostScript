@@ -1,0 +1,7 @@
+# Increment 5837 — mixed planar source fixture correction
+
+- Read the latest root `debug.log`. The first Increment 5837 run failed because the test used `currentfile` inside a whole-program `parser.ParseSource` fixture. That parser eagerly consumes the in-memory source; it does not provide the streamed source cursor needed for a valid runtime `currentfile` operand. The failure is in the test setup, not evidence of a production File-plane decoding failure.
+- Corrected the VM-level test to inject a real caller-owned `object.File` into the interpreter's user dictionary as `fileSource`, then combine `[fileSource { <40> } <50>]` as File / Procedure / String RGB planes.
+- The regression asserts the exact RGB pixel, empty operand stack, that the caller-owned file remains open, and that the bytes following the one-byte plane remain readable as `/tail`.
+- **Local validation pending after fixture correction:** `go test ./vm -run '^(TestImageDictionaryMultipleDataSourcesMixesFileAndProcedurePlanes|TestImageDictionaryMultipleDataSourcesReadsFileBackedPlanes|TestImageDictionaryMultipleDataSourcesDrainsFilteredFilePlanes|TestImageDictionaryReadsBoundedFileDataSourceAndFinishesFilter|TestReadImageFileSourcePreservesUnfilteredCurrentFileTail|TestReadImageFileSourceRejectsInvalidBounds)$' -count=1 -timeout=60s`.
+- The previous failing command must not be treated as passing; rerun the corrected focused command and inspect the next root `debug*.log`.

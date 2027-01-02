@@ -1,0 +1,3 @@
+# Parser corpus fixtures are byte-verified against Git blob IDs.
+# Treat them as byte-exact data: do not apply text or EOL conversion on checkout.
+testdata/postscript/** -text

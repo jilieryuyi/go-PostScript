@@ -1,0 +1,2002 @@
+package render
+
+import (
+	"bytes"
+	"encoding/xml"
+	"fmt"
+	"image"
+	"image/color"
+	"image/jpeg"
+	"image/png"
+	"io"
+	"math"
+	"os"
+	"path/filepath"
+	"regexp"
+	"reflect"
+	"sort"
+	"strconv"
+	"strings"
+	"testing"
+
+	"github.com/jilieryuyi/go-PostScript/document"
+)
+
+// indexEPSPDFReferences indexes PDF filenames by a case-insensitive stem.
+// Duplicate stems are rejected so corpus pairing never depends on directory order.
+func indexEPSPDFReferences(names []string) (map[string]string, error) {
+	references := make(map[string]string)
+	for _, name := range names {
+		if !strings.EqualFold(filepath.Ext(name), ".pdf") {
+			continue
+		}
+		stem := strings.TrimSuffix(name, filepath.Ext(name))
+		key := strings.ToLower(stem)
+		if previous, exists := references[key]; exists {
+			return nil, fmt.Errorf("ambiguous same-name PDF references %q and %q", previous, name)
+		}
+		references[key] = name
+	}
+	return references, nil
+}
+
+// indexEPSSVGReferences indexes SVG filenames by a case-insensitive stem.
+// Duplicate stems are rejected so corpus pairing never depends on directory order.
+func indexEPSSVGReferences(names []string) (map[string]string, error) {
+	references := make(map[string]string)
+	for _, name := range names {
+		if !strings.EqualFold(filepath.Ext(name), ".svg") {
+			continue
+		}
+		stem := strings.TrimSuffix(name, filepath.Ext(name))
+		key := strings.ToLower(stem)
+		if previous, exists := references[key]; exists {
+			return nil, fmt.Errorf("ambiguous same-name SVG references %q and %q", previous, name)
+		}
+		references[key] = name
+	}
+	return references, nil
+}
+
+// evenlySpacedEPSPDFSampleIndices returns at most maxSamples unique indices
+// spanning the sorted candidate list. The first and last candidates are kept
+// whenever more than one sample is requested.
+func evenlySpacedEPSPDFSampleIndices(candidateCount, maxSamples int) []int {
+	if candidateCount <= 0 || maxSamples <= 0 {
+		return nil
+	}
+	sampleCount := candidateCount
+	if sampleCount > maxSamples {
+		sampleCount = maxSamples
+	}
+	indices := make([]int, sampleCount)
+	if sampleCount == 1 {
+		return indices
+	}
+	for index := range indices {
+		indices[index] = index * (candidateCount - 1) / (sampleCount - 1)
+	}
+	return indices
+}
+
+func TestEvenlySpacedEPSPDFSampleIndices(t *testing.T) {
+	tests := []struct {
+		name           string
+		candidateCount int
+		maxSamples     int
+		want           []int
+	}{
+		{name: "empty candidates", candidateCount: 0, maxSamples: 4},
+		{name: "zero sample limit", candidateCount: 4, maxSamples: 0},
+		{name: "negative sample limit", candidateCount: 4, maxSamples: -1},
+		{name: "all candidates fit", candidateCount: 3, maxSamples: 4, want: []int{0, 1, 2}},
+		{name: "single sample keeps first candidate", candidateCount: 9, maxSamples: 1, want: []int{0}},
+		{name: "evenly spans larger corpus", candidateCount: 9, maxSamples: 4, want: []int{0, 2, 5, 8}},
+		{name: "four of five remain unique", candidateCount: 5, maxSamples: 4, want: []int{0, 1, 2, 4}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got := evenlySpacedEPSPDFSampleIndices(test.candidateCount, test.maxSamples)
+			if !reflect.DeepEqual(got, test.want) {
+				t.Fatalf("sample indices = %v, want %v", got, test.want)
+			}
+			for index, candidate := range got {
+				if candidate < 0 || candidate >= test.candidateCount {
+					t.Fatalf("sample index %d = %d, outside candidate count %d", index, candidate, test.candidateCount)
+				}
+				if index > 0 && candidate <= got[index-1] {
+					t.Fatalf("sample indices are not strictly increasing: %v", got)
+				}
+			}
+		})
+	}
+}
+
+func TestIndexEPSSVGReferences(t *testing.T) {
+	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
+		references, err := indexEPSSVGReferences([]string{"icon.EPS", "Icon.SVG", "ignored.pdf"})
+		if err != nil {
+			t.Fatalf("index EPS/SVG references: %v", err)
+		}
+		if got := references["icon"]; got != "Icon.SVG" {
+			t.Fatalf("reference for icon = %q, want Icon.SVG", got)
+		}
+	})
+	t.Run("rejects duplicate normalized stems", func(t *testing.T) {
+		if _, err := indexEPSSVGReferences([]string{"icon.svg", "ICON.SVG"}); err == nil {
+			t.Fatal("duplicate case-insensitive SVG stems were accepted")
+		}
+	})
+	t.Run("ignores non-SVG files", func(t *testing.T) {
+		references, err := indexEPSSVGReferences([]string{"icon.eps", "icon.pdf"})
+		if err != nil {
+			t.Fatalf("index non-SVG files: %v", err)
+		}
+		if len(references) != 0 {
+			t.Fatalf("indexed references = %v, want none", references)
+		}
+	})
+}
+
+func TestIndexEPSPDFReferences(t *testing.T) {
+	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
+		references, err := indexEPSPDFReferences([]string{"icon.EPS", "Icon.PDF", "ignored.svg"})
+		if err != nil {
+			t.Fatalf("index EPS/PDF references: %v", err)
+		}
+		if got := references["icon"]; got != "Icon.PDF" {
+			t.Fatalf("reference for icon = %q, want Icon.PDF", got)
+		}
+	})
+	t.Run("rejects duplicate normalized stems", func(t *testing.T) {
+		if _, err := indexEPSPDFReferences([]string{"icon.pdf", "ICON.PDF"}); err == nil {
+			t.Fatal("duplicate case-insensitive PDF stems were accepted")
+		}
+	})
+	t.Run("ignores non-PDF files", func(t *testing.T) {
+		references, err := indexEPSPDFReferences([]string{"icon.eps", "icon.svg"})
+		if err != nil {
+			t.Fatalf("index non-PDF files: %v", err)
+		}
+		if len(references) != 0 {
+			t.Fatalf("indexed references = %v, want none", references)
+		}
+	})
+}
+
+var (
+	svgPathInvalidNumberPattern = regexp.MustCompile(`(?i)[+-]?(?:nan|inf(?:inity)?)`)
+	svgPathNumberPattern        = regexp.MustCompile(`[+-]?(?:[0-9]*\.)?[0-9]+(?:[eE][+-]?[0-9]+)?`)
+)
+
+// validSVGPathNumbers rejects non-finite numeric operands in SVG path data.
+// Path commands and separators are intentionally left to the SVG path parser.
+func validSVGPathNumbers(data string) bool {
+	if svgPathInvalidNumberPattern.MatchString(data) {
+		return false
+	}
+	for _, token := range svgPathNumberPattern.FindAllString(data, -1) {
+		value, err := strconv.ParseFloat(token, 64)
+		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+	}
+	return true
+}
+
+// TestEPSRepositoryCorpusSVGReferenceCoverage verifies that every real EPS
+// source has an unambiguous same-directory SVG reference, not only sampled pairs.
+func validateEPSCorpusSVGReference(data []byte) error {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	rootSeen, drawableSeen := false, false
+	textDepth := 0
+	for {
+		token, err := decoder.Token()
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return fmt.Errorf("parse SVG XML: %w", err)
+		}
+		switch value := token.(type) {
+		case xml.StartElement:
+			if !rootSeen {
+				if value.Name.Local != "svg" || value.Name.Space != "http://www.w3.org/2000/svg" {
+					return fmt.Errorf("root element is {%s}%s; want SVG namespace root", value.Name.Space, value.Name.Local)
+				}
+				rootSeen = true
+			}
+			// Only elements in the SVG namespace represent SVG drawing primitives.
+			// Foreign-namespace elements may reuse names such as "path" or "text"
+			// but must not make an otherwise empty SVG reference appear drawable.
+			if value.Name.Space != "http://www.w3.org/2000/svg" {
+				continue
+			}
+			attributes := make(map[string]string, len(value.Attr))
+			for _, attribute := range value.Attr {
+				// SVG geometry attributes are unqualified. The href attribute
+				// additionally permits the SVG 1.1 XLink namespace.
+				if attribute.Name.Space == "" ||
+					(attribute.Name.Space == "http://www.w3.org/1999/xlink" && attribute.Name.Local == "href") {
+					attributes[attribute.Name.Local] = attribute.Value
+				}
+			}
+			nonEmpty := func(name string) bool {
+				return strings.TrimSpace(attributes[name]) != ""
+			}
+			positiveLength := func(name string) bool {
+				value := strings.TrimSpace(attributes[name])
+				if value == "" {
+					return false
+				}
+				// Reject numeric zero and negative dimensions: these SVG shapes
+				// have no visible area even though their attributes are present.
+				// Preserve non-numeric CSS lengths (for example calc()) for
+				// compatibility with references that use computed dimensions.
+				lower := strings.ToLower(value)
+				for _, unit := range []string{"px", "pt", "pc", "mm", "cm", "in", "em", "ex", "%"} {
+					if strings.HasSuffix(lower, unit) {
+						value = strings.TrimSpace(value[:len(value)-len(unit)])
+						break
+					}
+				}
+				number, err := strconv.ParseFloat(value, 64)
+				if err != nil {
+					return true
+				}
+				return number > 0 && !math.IsNaN(number) && !math.IsInf(number, 0)
+			}
+			switch value.Name.Local {
+			case "path":
+				pathData := strings.TrimSpace(attributes["d"])
+				drawableSeen = drawableSeen || (pathData != "" && validSVGPathNumbers(pathData))
+			case "image", "use":
+				drawableSeen = drawableSeen || nonEmpty("href")
+			case "rect":
+				drawableSeen = drawableSeen || (positiveLength("width") && positiveLength("height"))
+			case "circle":
+				drawableSeen = drawableSeen || positiveLength("r")
+			case "ellipse":
+				drawableSeen = drawableSeen || (positiveLength("rx") && positiveLength("ry"))
+			case "line":
+				drawableSeen = drawableSeen || (nonEmpty("x1") && nonEmpty("y1") && nonEmpty("x2") && nonEmpty("y2"))
+			case "polyline", "polygon":
+				points := strings.TrimSpace(attributes["points"])
+				drawableSeen = drawableSeen || (points != "" && validSVGPathNumbers(points))
+			case "text":
+				textDepth++
+			}
+		case xml.EndElement:
+			if value.Name.Space == "http://www.w3.org/2000/svg" && value.Name.Local == "text" && textDepth > 0 {
+				textDepth--
+			}
+		case xml.CharData:
+			if textDepth > 0 && strings.TrimSpace(string(value)) != "" {
+				drawableSeen = true
+			}
+		}
+	}
+	if !rootSeen {
+		return fmt.Errorf("SVG document has no root element")
+	}
+	if !drawableSeen {
+		return fmt.Errorf("SVG document has no drawable element with drawing data")
+	}
+	return nil
+}
+
+func TestValidateEPSCorpusSVGReference(t *testing.T) {
+	t.Run("valid SVG", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate valid SVG: %v", err)
+		}
+	})
+	t.Run("rejects malformed XML", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference([]byte(`<svg xmlns="http://www.w3.org/2000/svg"><path>`)); err == nil {
+			t.Fatal("malformed SVG XML was accepted")
+		}
+	})
+	t.Run("rejects empty document", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference(nil); err == nil || err.Error() != "SVG document has no root element" {
+			t.Fatalf("empty SVG error = %v; want missing root error", err)
+		}
+	})
+	t.Run("rejects non-SVG root", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference([]byte(`<html xmlns="http://www.w3.org/1999/xhtml"><path/></html>`)); err == nil {
+			t.Fatal("non-SVG root was accepted")
+		}
+	})
+	t.Run("rejects empty artwork", func(t *testing.T) {
+		if err := validateEPSCorpusSVGReference([]byte(`<svg xmlns="http://www.w3.org/2000/svg"><metadata/></svg>`)); err == nil {
+			t.Fatal("SVG without drawable elements was accepted")
+		}
+	})
+	t.Run("rejects drawable placeholders without geometry", func(t *testing.T) {
+		for _, element := range []string{
+			`<path/>`,
+			`<image/>`,
+			`<rect width="" height=""/>`,
+				`<circle/>`,
+			`<polygon points=" "/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("SVG placeholder %s was accepted without drawing data", element)
+			}
+		}
+	})
+	t.Run("rejects non-finite path coordinates", func(t *testing.T) {
+		for _, pathData := range []string{
+			"M0 0 LNaN 2",
+			"M0 0 L+Infinity 2",
+			"M0 0 L1e999 2",
+			"M0 0 L-1e999 2",
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="` + pathData + `"/></svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("non-finite path data %q was accepted as drawable", pathData)
+			}
+		}
+	})
+	t.Run("accepts finite scientific-notation path coordinates", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M1e-3 -2.5E+2 L3 4"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("finite path data was rejected: %v", err)
+		}
+	})
+	t.Run("rejects non-finite polyline and polygon coordinates", func(t *testing.T) {
+		for _, element := range []string{
+			`<polyline points="0,0 NaN,2"/>`,
+			`<polyline points="0,0 +Infinity,2"/>`,
+			`<polygon points="0,0 1e999,2 2,0"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("non-finite coordinate element %s was accepted as drawable", element)
+			}
+		}
+	})
+	t.Run("accepts finite polyline and polygon coordinates", func(t *testing.T) {
+		for _, element := range []string{
+			`<polyline points="0,0 1e-3,2.5 4,5"/>`,
+			`<polygon points="-1.5,0 2,+3.25 4e2,-5"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err != nil {
+				t.Errorf("finite coordinate element %s was rejected: %v", element, err)
+			}
+		}
+	})
+	t.Run("rejects zero-area numeric shapes", func(t *testing.T) {
+		for _, element := range []string{
+			`<rect width="0" height="10"/>`,
+			`<rect width="10px" height="0px"/>`,
+			`<circle r="0"/>`,
+			`<ellipse rx="4" ry="-1"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("zero-area shape %s was accepted as drawable", element)
+			}
+		}
+	})
+	t.Run("accepts positive numeric shape dimensions", func(t *testing.T) {
+		for _, element := range []string{
+			`<rect width="10" height="5"/>`,
+			`<circle r="2.5px"/>`,
+			`<ellipse rx="3" ry="4pt"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err != nil {
+				t.Errorf("positive shape %s was rejected: %v", element, err)
+			}
+		}
+	})
+	t.Run("accepts text with non-whitespace content", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><text>PostScript</text></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate text SVG: %v", err)
+		}
+	})
+	t.Run("ignores drawing-like elements in foreign namespaces", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:foreign="urn:example:foreign"><foreign:path d="M0 0"/><foreign:text>not SVG artwork</foreign:text><metadata/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err == nil {
+			t.Fatal("foreign-namespace elements were accepted as SVG artwork")
+		}
+	})
+	t.Run("accepts SVG artwork beside foreign metadata", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:foreign="urn:example:foreign"><foreign:metadata/><path d="M0 0"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate SVG with foreign metadata: %v", err)
+		}
+	})
+	t.Run("ignores drawing data in foreign attribute namespaces", func(t *testing.T) {
+		for _, element := range []string{
+			`<path foreign:d="M0 0"/>`,
+			`<image foreign:href="image.png"/>`,
+			`<rect foreign:width="10" foreign:height="10"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:foreign="urn:example:foreign">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("foreign attributes in %s were accepted as SVG drawing data", element)
+			}
+		}
+	})
+	t.Run("accepts XLink href for SVG images", func(t *testing.T) {
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"><image xlink:href="image.png"/></svg>`)
+		if err := validateEPSCorpusSVGReference(data); err != nil {
+			t.Fatalf("validate SVG with XLink image href: %v", err)
+		}
+	})
+}
+
+func TestEPSRepositoryCorpusSVGReferenceCoverage(t *testing.T) {
+	const corpusRoot = "../eps"
+
+	namesByDirectory := make(map[string][]string)
+	err := filepath.WalkDir(corpusRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		ext := filepath.Ext(entry.Name())
+		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".svg") {
+			directory := filepath.Dir(path)
+			namesByDirectory[directory] = append(namesByDirectory[directory], entry.Name())
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk EPS corpus %q: %v", corpusRoot, err)
+	}
+
+	// These seven legacy reference files are known empty/incomplete placeholders.
+	// Keep them explicit so new corrupt references still fail the corpus check.
+	knownInvalidSVGReferences := map[string]struct {
+		content string
+		err     string
+	}{
+		"icons/filled/square-rounded-chevrons-left.svg": {content: "", err: "SVG document has no root element"},
+		"icons/outline/file-diff.svg":                   {content: "", err: "SVG document has no root element"},
+		"icons/outline/math-greater.svg":                {content: "", err: "SVG document has no root element"},
+		"icons/outline/message-2-code.svg":              {content: "", err: "SVG document has no root element"},
+		"icons/outline/photo-sensor-3.svg":              {content: "", err: "SVG document has no root element"},
+		"icons/outline/refresh-off.svg":                 {content: "", err: "SVG document has no root element"},
+		"ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.svg": {
+			content: "<?xml version=\"1.0\" standalone=\"no\"?>\n",
+			err:     "SVG document has no root element",
+		},
+	}
+	seenKnownInvalid := make(map[string]bool, len(knownInvalidSVGReferences))
+	var epsCount, svgPairCount, validSVGCount, invalidSVGCount int
+	for directory, names := range namesByDirectory {
+		references, err := indexEPSSVGReferences(names)
+		if err != nil {
+			t.Fatalf("index SVG references in %q: %v", directory, err)
+		}
+		for _, name := range names {
+			if !strings.EqualFold(filepath.Ext(name), ".eps") {
+				continue
+			}
+			epsCount++
+			stem := strings.TrimSuffix(name, filepath.Ext(name))
+			svgName, exists := references[strings.ToLower(stem)]
+			if !exists {
+				t.Errorf("EPS source %q has no same-directory SVG reference", filepath.Join(directory, name))
+				continue
+			}
+			svgPath := filepath.Join(directory, svgName)
+			svgData, err := os.ReadFile(svgPath)
+			if err != nil {
+				t.Errorf("read same-name SVG reference %q: %v", svgPath, err)
+				continue
+			}
+			svgPairCount++
+			relativePath, err := filepath.Rel(corpusRoot, svgPath)
+			if err != nil {
+				t.Fatalf("make SVG reference path relative to corpus: %v", err)
+			}
+			referenceKey := filepath.ToSlash(relativePath)
+			validationErr := validateEPSCorpusSVGReference(svgData)
+			if expected, knownInvalid := knownInvalidSVGReferences[referenceKey]; knownInvalid {
+				// Git may check out text fixtures with CRLF on Windows. Compare the
+				// canonical LF form so the allowlist pins repository content rather
+				// than platform-specific working-tree line endings.
+				canonicalSVGData := bytes.ReplaceAll(svgData, []byte("\r\n"), []byte("\n"))
+				if !bytes.Equal(canonicalSVGData, []byte(expected.content)) {
+					t.Errorf("known incomplete SVG reference %q content = %q; want exact tracked placeholder %q", svgPath, svgData, expected.content)
+					continue
+				}
+				if validationErr == nil {
+					t.Errorf("known incomplete SVG reference %q unexpectedly became valid; remove it from the exception list", svgPath)
+					continue
+				}
+				if validationErr.Error() != expected.err {
+					t.Errorf("known incomplete SVG reference %q error = %q; want %q", svgPath, validationErr, expected.err)
+					continue
+				}
+				seenKnownInvalid[referenceKey] = true
+				invalidSVGCount++
+				continue
+			}
+			if validationErr != nil {
+				t.Errorf("validate same-name SVG reference %q: %v", svgPath, validationErr)
+				continue
+			}
+			validSVGCount++
+		}
+	}
+	if epsCount == 0 {
+		t.Fatal("no EPS sources found in repository corpus")
+	}
+	if svgPairCount != epsCount {
+		t.Fatalf("same-name EPS/SVG pairs = %d; want one for each of %d EPS sources", svgPairCount, epsCount)
+	}
+	for referencePath := range knownInvalidSVGReferences {
+		if !seenKnownInvalid[referencePath] {
+			t.Errorf("known incomplete SVG reference %q was not encountered; remove the stale exception", referencePath)
+		}
+	}
+	if invalidSVGCount != len(knownInvalidSVGReferences) {
+		t.Fatalf("known incomplete SVG references = %d; want %d", invalidSVGCount, len(knownInvalidSVGReferences))
+	}
+	t.Logf("verified %d same-directory EPS/SVG pairs across %d directories: %d valid SVG references, %d explicitly tracked incomplete legacy placeholders",
+		svgPairCount, len(namesByDirectory), validSVGCount, invalidSVGCount)
+}
+
+// epsSVGViewBoxAspectRatio validates a same-name SVG reference's viewBox and
+// returns its positive width-to-height ratio. The ratio is useful for parser
+// tests and diagnostics, but reference canvases are not assumed to match the
+// EPS BoundingBox: they may preserve artwork outside the EPS page or a larger
+// clipping viewport.
+func epsSVGViewBoxAspectRatio(data []byte) (float64, error) {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	for {
+		token, err := decoder.Token()
+		if err != nil {
+			return 0, fmt.Errorf("read SVG root: %w", err)
+		}
+		start, ok := token.(xml.StartElement)
+		if !ok {
+			continue
+		}
+		if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
+			return 0, fmt.Errorf("root element is {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
+		}
+		for _, attribute := range start.Attr {
+			if attribute.Name.Space != "" || attribute.Name.Local != "viewBox" {
+				continue
+			}
+			fields := strings.Fields(strings.ReplaceAll(attribute.Value, ",", " "))
+			compactSeparators := strings.Join(strings.Fields(attribute.Value), "")
+			if len(fields) != 4 || strings.HasPrefix(compactSeparators, ",") ||
+				strings.HasSuffix(compactSeparators, ",") || strings.Contains(compactSeparators, ",,") {
+				return 0, fmt.Errorf("viewBox %q is not a valid four-number list", attribute.Value)
+			}
+			values := [4]float64{}
+			for index, field := range fields {
+				value, parseErr := strconv.ParseFloat(field, 64)
+				if parseErr != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+					return 0, fmt.Errorf("viewBox %q contains invalid value %q", attribute.Value, field)
+				}
+				values[index] = value
+			}
+			if values[2] <= 0 || values[3] <= 0 {
+				return 0, fmt.Errorf("viewBox %q has non-positive dimensions", attribute.Value)
+			}
+			aspectRatio := values[2] / values[3]
+			if aspectRatio <= 0 || math.IsNaN(aspectRatio) || math.IsInf(aspectRatio, 0) {
+				return 0, fmt.Errorf("viewBox %q has an unrepresentable aspect ratio", attribute.Value)
+			}
+			return aspectRatio, nil
+		}
+		return 0, fmt.Errorf("SVG root has no unqualified viewBox attribute")
+	}
+}
+
+func TestEPSSVGViewBoxAspectRatio(t *testing.T) {
+	tests := []struct {
+		name string
+		data string
+		want float64
+		wantErr bool
+	}{
+		{name: "space separated values", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10 20 180 240"/>`, want: 0.75},
+		{name: "comma separated values", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="10,20,180,240"/>`, want: 0.75},
+		{name: "rejects missing viewBox", data: `<svg xmlns="http://www.w3.org/2000/svg"/>`, wantErr: true},
+		{name: "rejects non-positive dimensions", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 0"/>`, wantErr: true},
+		{name: "rejects non-finite dimensions", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 NaN 10"/>`, wantErr: true},
+		{name: "rejects empty comma-separated values", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0,,0,10,10"/>`, wantErr: true},
+		{name: "rejects overflowing aspect ratio", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1e308 1e-308"/>`, wantErr: true},
+		{name: "rejects underflowing aspect ratio", data: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1e-308 1e308"/>`, wantErr: true},
+		{name: "rejects non-SVG root", data: `<html xmlns="http://www.w3.org/1999/xhtml"/>`, wantErr: true},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := epsSVGViewBoxAspectRatio([]byte(test.data))
+			if test.wantErr {
+				if err == nil {
+					t.Fatal("expected viewBox validation error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("read viewBox aspect ratio: %v", err)
+			}
+			if math.Abs(got-test.want) > 1e-12 {
+				t.Fatalf("viewBox aspect ratio = %.12f; want %.12f", got, test.want)
+			}
+		})
+	}
+}
+
+// TestRenderEPSRepositoryCorpusPDFPageGeometry samples same-name EPS/PDF
+// references from every EPS corpus directory and checks generated page bounds.
+func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
+	const corpusRoot = "../eps"
+	const maxPairsPerDirectory = 5
+
+	namesByDirectory := make(map[string][]string)
+	err := filepath.WalkDir(corpusRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		ext := filepath.Ext(entry.Name())
+		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".pdf") || strings.EqualFold(ext, ".svg") {
+			directory := filepath.Dir(path)
+			namesByDirectory[directory] = append(namesByDirectory[directory], entry.Name())
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk EPS corpus %q: %v", corpusRoot, err)
+	}
+
+	directories := make([]string, 0, len(namesByDirectory))
+	for directory := range namesByDirectory {
+		directories = append(directories, directory)
+	}
+	sort.Strings(directories)
+
+	fixtures := make([]struct {
+		name, sourcePath, referencePath, svgReferencePath string
+	}, 0)
+	directoriesWithPairs := 0
+	for _, directory := range directories {
+		names := namesByDirectory[directory]
+		sort.Strings(names)
+		pdfReferences, err := indexEPSPDFReferences(names)
+		if err != nil {
+			t.Fatalf("index PDF references in %q: %v", directory, err)
+		}
+		svgReferences, err := indexEPSSVGReferences(names)
+		if err != nil {
+			t.Fatalf("index SVG references in %q: %v", directory, err)
+		}
+
+		candidates := make([]struct {
+			name, sourcePath, referencePath, svgReferencePath string
+		}, 0)
+		for _, name := range names {
+			if !strings.EqualFold(filepath.Ext(name), ".eps") {
+				continue
+			}
+			stem := strings.TrimSuffix(name, filepath.Ext(name))
+			pdfName, exists := pdfReferences[strings.ToLower(stem)]
+			if !exists {
+				continue
+			}
+			sourcePath := filepath.Join(directory, name)
+			referencePath := filepath.Join(directory, pdfName)
+			svgName := svgReferences[strings.ToLower(stem)]
+			svgReferencePath := ""
+			if svgName != "" {
+				svgReferencePath = filepath.Join(directory, svgName)
+			}
+			relativeName, err := filepath.Rel(corpusRoot, sourcePath)
+			if err != nil {
+				t.Fatalf("make corpus-relative EPS path for %q: %v", sourcePath, err)
+			}
+			candidates = append(candidates, struct {
+				name, sourcePath, referencePath, svgReferencePath string
+			}{name: filepath.ToSlash(relativeName), sourcePath: sourcePath, referencePath: referencePath, svgReferencePath: svgReferencePath})
+		}
+		if len(candidates) == 0 {
+			continue
+		}
+		directoriesWithPairs++
+		// Select evenly spaced, deterministic samples so every directory is
+		// represented without turning the full repository corpus into a
+		// thousands-of-renders test.
+		for _, candidateIndex := range evenlySpacedEPSPDFSampleIndices(len(candidates), maxPairsPerDirectory) {
+			fixtures = append(fixtures, candidates[candidateIndex])
+		}
+	}
+	if len(fixtures) == 0 {
+		t.Fatal("no same-name EPS/PDF pairs found in EPS corpus")
+	}
+	svgReferenceCount := 0
+	for _, fixture := range fixtures {
+		if fixture.svgReferencePath != "" {
+			svgReferenceCount++
+		}
+	}
+	t.Logf("rendering %d deterministic EPS/PDF samples (%d with same-name SVG references) across %d directories under %q",
+		len(fixtures), svgReferenceCount, directoriesWithPairs, corpusRoot)
+
+	for _, fixture := range fixtures {
+		t.Run(fixture.name, func(t *testing.T) {
+			source, err := os.ReadFile(fixture.sourcePath)
+			if err != nil {
+				t.Fatalf("read EPS source %q: %v", fixture.sourcePath, err)
+			}
+			reference, err := os.ReadFile(fixture.referencePath)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference %q: %v", fixture.referencePath, err)
+			}
+			if !bytes.HasPrefix(reference, []byte("%PDF-")) {
+				t.Fatalf("same-name PDF reference %q has no PDF signature", fixture.referencePath)
+			}
+			var svgReferenceData []byte
+			if fixture.svgReferencePath != "" {
+				var err error
+				svgReferenceData, err = os.ReadFile(fixture.svgReferencePath)
+				if err != nil {
+					t.Fatalf("read same-name SVG reference %q: %v", fixture.svgReferencePath, err)
+				}
+				if err := validateEPSCorpusSVGReference(svgReferenceData); err != nil {
+					t.Fatalf("validate same-name SVG reference %q: %v", fixture.svgReferencePath, err)
+				}
+			}
+
+			info, err := document.Parse(source)
+			if err != nil {
+				t.Fatalf("parse EPS page bounds: %v", err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok {
+				t.Fatal("EPS source has no page bounds")
+			}
+
+			// Exercise the raster backend on the same real fixture as the PDF
+			// backend. A successful PDF serialization alone does not prove that
+			// the PostScript program produced visible raster output.
+			surface, rasterInfo, err := Render(source, Options{})
+			if err != nil {
+				t.Fatalf("render EPS source to raster: %v", err)
+			}
+			if rasterInfo.Format != info.Format {
+				t.Fatalf("raster render format = %v; parsed format = %v", rasterInfo.Format, info.Format)
+			}
+			if surface == nil || surface.Bounds().Empty() {
+				t.Fatal("rendered EPS raster has empty bounds")
+			}
+			visiblePixels := 0
+			for y := surface.Bounds().Min.Y; y < surface.Bounds().Max.Y; y++ {
+				for x := surface.Bounds().Min.X; x < surface.Bounds().Max.X; x++ {
+					if surface.RGBA().RGBAAt(x, y).A != 0 {
+						visiblePixels++
+					}
+				}
+			}
+			if visiblePixels == 0 {
+				t.Fatal("rendered EPS raster contains no visible pixels")
+			}
+
+			// Also exercise the public PNG encoder, not only the in-memory
+			// raster surface. Decode the result to validate a real PNG stream.
+			var pngOutput bytes.Buffer
+			if _, err := RenderPNG(source, &pngOutput, Options{}); err != nil {
+				t.Fatalf("encode EPS source as PNG: %v", err)
+			}
+			encodedImage, err := png.Decode(bytes.NewReader(pngOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode rendered EPS PNG: %v", err)
+			}
+			if encodedImage.Bounds().Empty() || encodedImage.Bounds().Size() != surface.Bounds().Size() {
+				t.Fatalf("encoded PNG bounds = %v; raster surface bounds = %v", encodedImage.Bounds(), surface.Bounds())
+			}
+
+			// PNG is lossless: compare every decoded output pixel with the
+			// in-memory raster surface, not just the encoded dimensions. PNG
+			// coordinates start at zero even when the source image bounds do not.
+			for y := surface.Bounds().Min.Y; y < surface.Bounds().Max.Y; y++ {
+				for x := surface.Bounds().Min.X; x < surface.Bounds().Max.X; x++ {
+					wantR, wantG, wantB, wantA := surface.RGBA().At(x, y).RGBA()
+					pngX := encodedImage.Bounds().Min.X + x - surface.Bounds().Min.X
+					pngY := encodedImage.Bounds().Min.Y + y - surface.Bounds().Min.Y
+					gotR, gotG, gotB, gotA := encodedImage.At(pngX, pngY).RGBA()
+					if gotR != wantR || gotG != wantG || gotB != wantB || gotA != wantA {
+						t.Fatalf("PNG pixel at source (%d,%d) = (%d,%d,%d,%d); raster surface = (%d,%d,%d,%d)",
+							x, y, gotR, gotG, gotB, gotA, wantR, wantG, wantB, wantA)
+					}
+				}
+			}
+
+			// JPEG is lossy, so validate the decoded dimensions and compare its
+			// RGB samples against the raster after the encoder's white-background
+			// compositing step. A bounded mean error catches blank/corrupt output
+			// without assuming byte-for-byte or pixel-exact JPEG equivalence.
+			var jpegOutput bytes.Buffer
+			if _, err := RenderJPEG(source, &jpegOutput, 100, nil, Options{}); err != nil {
+				t.Fatalf("encode EPS source as JPEG: %v", err)
+			}
+			encodedJPEG, err := jpeg.Decode(bytes.NewReader(jpegOutput.Bytes()))
+			if err != nil {
+				t.Fatalf("decode rendered EPS JPEG: %v", err)
+			}
+			if encodedJPEG.Bounds().Empty() || encodedJPEG.Bounds().Size() != surface.Bounds().Size() {
+				t.Fatalf("encoded JPEG bounds = %v; raster surface bounds = %v", encodedJPEG.Bounds(), surface.Bounds())
+			}
+			var totalJPEGError uint64
+			var jpegChannelSamples uint64
+			for y := surface.Bounds().Min.Y; y < surface.Bounds().Max.Y; y++ {
+				for x := surface.Bounds().Min.X; x < surface.Bounds().Max.X; x++ {
+					sourcePixel := surface.RGBA().RGBAAt(x, y)
+					// RGBAAt returns premultiplied channels. Composite those
+					// channels over opaque white, matching RenderJPEG's default.
+					wantR := uint32(sourcePixel.R) + 255 - uint32(sourcePixel.A)
+					wantG := uint32(sourcePixel.G) + 255 - uint32(sourcePixel.A)
+					wantB := uint32(sourcePixel.B) + 255 - uint32(sourcePixel.A)
+					jpegX := encodedJPEG.Bounds().Min.X + x - surface.Bounds().Min.X
+					jpegY := encodedJPEG.Bounds().Min.Y + y - surface.Bounds().Min.Y
+					gotR, gotG, gotB, _ := encodedJPEG.At(jpegX, jpegY).RGBA()
+					for _, pair := range [][2]uint32{
+						{wantR, gotR >> 8},
+						{wantG, gotG >> 8},
+						{wantB, gotB >> 8},
+					} {
+						if pair[0] > pair[1] {
+							totalJPEGError += uint64(pair[0] - pair[1])
+						} else {
+							totalJPEGError += uint64(pair[1] - pair[0])
+						}
+						jpegChannelSamples++
+					}
+				}
+			}
+			const maxMeanJPEGChannelError = 18.0
+			meanJPEGChannelError := float64(totalJPEGError) / float64(jpegChannelSamples)
+			if meanJPEGChannelError > maxMeanJPEGChannelError {
+				t.Fatalf("JPEG mean RGB channel error = %.2f; want <= %.2f", meanJPEGChannelError, maxMeanJPEGChannelError)
+			}
+
+			// Validate the vector backend independently of raster and PDF output.
+			// A well-formed SVG root alone is insufficient: require a positive
+			// viewport and at least one drawable element for every raster-visible
+			// corpus fixture.
+			var svgOutput bytes.Buffer
+			if _, err := RenderSVG(source, &svgOutput, Options{}); err != nil {
+				t.Fatalf("render EPS source to SVG: %v", err)
+			}
+			if err := validateEPSCorpusSVGReference(svgOutput.Bytes()); err != nil {
+				t.Fatalf("validate rendered EPS SVG: %v", err)
+			}
+			decoder := xml.NewDecoder(bytes.NewReader(svgOutput.Bytes()))
+			var svgRootSeen bool
+			var svgDrawableElements int
+			for {
+				token, err := decoder.Token()
+				if err == io.EOF {
+					break
+				}
+				if err != nil {
+					t.Fatalf("parse rendered EPS SVG XML: %v", err)
+				}
+				start, ok := token.(xml.StartElement)
+				if !ok {
+					continue
+				}
+				if !svgRootSeen {
+					if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
+						t.Fatalf("rendered SVG root = {%s}%s; want SVG namespace root", start.Name.Space, start.Name.Local)
+					}
+					svgRootSeen = true
+					var width, height, viewBox string
+					for _, attribute := range start.Attr {
+						if attribute.Name.Space != "" {
+							continue
+						}
+						switch attribute.Name.Local {
+						case "width":
+							width = attribute.Value
+						case "height":
+							height = attribute.Value
+						case "viewBox":
+							viewBox = attribute.Value
+						}
+					}
+					var svgWidth, svgHeight float64
+					if _, err := fmt.Sscan(width, &svgWidth); err != nil || svgWidth <= 0 || math.IsNaN(svgWidth) || math.IsInf(svgWidth, 0) {
+						t.Fatalf("rendered SVG width = %q; want finite positive number (err %v)", width, err)
+					}
+					if _, err := fmt.Sscan(height, &svgHeight); err != nil || svgHeight <= 0 || math.IsNaN(svgHeight) || math.IsInf(svgHeight, 0) {
+						t.Fatalf("rendered SVG height = %q; want finite positive number (err %v)", height, err)
+					}
+					const svgPageGeometryTolerance = 0.01
+					if math.Abs(svgWidth-bounds.Width()) > svgPageGeometryTolerance ||
+						math.Abs(svgHeight-bounds.Height()) > svgPageGeometryTolerance {
+						t.Fatalf("rendered SVG viewport = %.4f x %.4f; EPS page bounds = %.4f x %.4f (tolerance %.4f)",
+							svgWidth, svgHeight, bounds.Width(), bounds.Height(), svgPageGeometryTolerance)
+					}
+					var minX, minY, viewWidth, viewHeight float64
+					if count, err := fmt.Sscan(viewBox, &minX, &minY, &viewWidth, &viewHeight); err != nil || count != 4 ||
+						math.IsNaN(minX) || math.IsInf(minX, 0) || math.IsNaN(minY) || math.IsInf(minY, 0) ||
+						viewWidth <= 0 || math.IsNaN(viewWidth) || math.IsInf(viewWidth, 0) ||
+						viewHeight <= 0 || math.IsNaN(viewHeight) || math.IsInf(viewHeight, 0) ||
+						math.Abs(viewWidth-svgWidth) > 0.001 || math.Abs(viewHeight-svgHeight) > 0.001 {
+						t.Fatalf("rendered SVG viewBox = %q; want four finite values matching positive viewport %.4f x %.4f (count %d, err %v)",
+							viewBox, svgWidth, svgHeight, count, err)
+					}
+					continue
+				}
+				if start.Name.Space != "http://www.w3.org/2000/svg" {
+					continue
+				}
+				switch start.Name.Local {
+				case "path", "text", "image", "rect", "circle", "ellipse", "line", "polyline", "polygon":
+					svgDrawableElements++
+				}
+			}
+			if !svgRootSeen {
+				t.Fatal("rendered SVG has no root element")
+			}
+			if svgDrawableElements == 0 {
+				t.Fatal("rendered SVG contains no drawable elements")
+			}
+			if fixture.svgReferencePath != "" {
+				// A same-name reference may intentionally include artwork outside
+				// the EPS BoundingBox (or preserve a larger clipping viewport).
+				// Validate its own viewBox dimensions, but do not equate its canvas
+				// aspect ratio with the EPS page geometry.
+				if _, err := epsSVGViewBoxAspectRatio(svgReferenceData); err != nil {
+					t.Fatalf("validate same-name SVG reference viewBox %q: %v", fixture.svgReferencePath, err)
+				}
+			}
+
+			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
+			if err != nil {
+				t.Fatalf("read same-name PDF MediaBox: %v", err)
+			}
+			var output bytes.Buffer
+			if _, err := RenderPDF(source, &output, Options{}); err != nil {
+				t.Fatalf("render EPS source to PDF: %v", err)
+			}
+			if !bytes.HasPrefix(output.Bytes(), []byte("%PDF-")) {
+				t.Fatal("rendered PDF has no PDF signature")
+			}
+			if !bytes.Contains(output.Bytes(), []byte("/Contents")) {
+				t.Fatal("rendered PDF page has no content reference")
+			}
+			contentsAt := bytes.Index(output.Bytes(), []byte("/Contents "))
+			if contentsAt < 0 {
+				t.Fatal("rendered PDF page has no parseable content reference")
+			}
+			var contentObject int
+			if _, err := fmt.Sscanf(string(output.Bytes()[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+				t.Fatalf("parse rendered PDF content object reference: object=%d err=%v", contentObject, err)
+			}
+			contentStream := pdfPageContentForSelectionTest(t, output.Bytes(), contentObject)
+			if len(bytes.TrimSpace(contentStream)) == 0 {
+				t.Fatal("rendered PDF page content stream is empty")
+			}
+			renderedWidth, renderedHeight, err := pdfMediaBoxSize(output.Bytes())
+			if err != nil {
+				t.Fatalf("read rendered PDF MediaBox: %v", err)
+			}
+
+			const tolerance = 0.01
+			// Reference PDFs may place the EPS artwork on a larger page (for
+			// example, A4). Validate their MediaBox independently; only the PDF
+			// generated from the EPS is expected to use the EPS page bounds.
+			if referenceWidth <= 0 || referenceHeight <= 0 {
+				t.Errorf("same-name reference PDF has invalid MediaBox dimensions %.4f x %.4f pt", referenceWidth, referenceHeight)
+			}
+			if math.Abs(renderedWidth-bounds.Width()) > tolerance ||
+				math.Abs(renderedHeight-bounds.Height()) > tolerance {
+				t.Errorf("rendered PDF MediaBox = %.4f x %.4f pt; EPS bounds = %.4f x %.4f pt (same-name reference page = %.4f x %.4f pt)",
+					renderedWidth, renderedHeight, bounds.Width(), bounds.Height(), referenceWidth, referenceHeight)
+			}
+		})
+	}
+}
+
+
+// TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences renders every
+// filled-icon EPS with a same-name PDF reference and validates the generated
+// PDF page geometry and non-empty page content.
+func TestRenderEPSRepositoryCorpusFilledIconPDFPageGeometryReferences(t *testing.T) {
+	const corpusDir = "../eps/icons/filled"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read filled-icon EPS corpus directory %q: %v", corpusDir, err)
+	}
+
+	compared := 0
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, stem+".pdf")
+		if _, err := os.Stat(referencePath); err != nil {
+			if os.IsNotExist(err) {
+				t.Logf("no same-name PDF reference for %q; geometry comparison unavailable", sourcePath)
+				continue
+			}
+			t.Fatalf("stat same-name PDF reference %q: %v", referencePath, err)
+		}
+
+		compared++
+		t.Run(stem, func(t *testing.T) {
+			source, err := os.ReadFile(sourcePath)
+			if err != nil {
+				t.Fatalf("read EPS source %q: %v", sourcePath, err)
+			}
+			reference, err := os.ReadFile(referencePath)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference %q: %v", referencePath, err)
+			}
+			if !bytes.HasPrefix(reference, []byte("%PDF-")) {
+				t.Fatalf("same-name PDF reference %q has no PDF signature", referencePath)
+			}
+			referenceWidth, referenceHeight, err := pdfMediaBoxSize(reference)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference MediaBox: %v", err)
+			}
+			if referenceWidth <= 0 || referenceHeight <= 0 {
+				t.Fatalf("same-name PDF reference MediaBox = %.4f x %.4f pt; want positive dimensions", referenceWidth, referenceHeight)
+			}
+			referenceContentsAt := bytes.Index(reference, []byte("/Contents "))
+			if referenceContentsAt < 0 {
+				t.Fatal("same-name PDF reference page has no content reference")
+			}
+			var referenceContentObject int
+			if _, err := fmt.Sscanf(string(reference[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
+				t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
+			}
+			referenceContentStream := pdfPageContentForSelectionTest(t, reference, referenceContentObject)
+			if len(bytes.TrimSpace(referenceContentStream)) == 0 {
+				t.Fatal("same-name PDF reference page content stream is empty")
+			}
+
+			info, err := document.Parse(source)
+			if err != nil {
+				t.Fatalf("parse EPS page bounds: %v", err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok {
+				t.Fatal("EPS source has no page bounds")
+			}
+			const referenceContainmentTolerance = 0.01
+			if referenceWidth+referenceContainmentTolerance < bounds.Width() ||
+				referenceHeight+referenceContainmentTolerance < bounds.Height() {
+				t.Fatalf("same-name PDF reference MediaBox %.4f x %.4f pt cannot contain EPS page bounds %.4f x %.4f pt (tolerance %.2f)",
+					referenceWidth, referenceHeight, bounds.Width(), bounds.Height(), referenceContainmentTolerance)
+			}
+
+			var output bytes.Buffer
+			if _, err := RenderPDF(source, &output, Options{}); err != nil {
+				t.Fatalf("render EPS source to PDF: %v", err)
+			}
+			if !bytes.HasPrefix(output.Bytes(), []byte("%PDF-")) {
+				t.Fatal("rendered PDF has no PDF signature")
+			}
+			renderedWidth, renderedHeight, err := pdfMediaBoxSize(output.Bytes())
+			if err != nil {
+				t.Fatalf("read rendered PDF MediaBox: %v", err)
+			}
+			const tolerance = 0.01
+			if math.Abs(renderedWidth-bounds.Width()) > tolerance ||
+				math.Abs(renderedHeight-bounds.Height()) > tolerance {
+				t.Fatalf("rendered PDF MediaBox = %.4f x %.4f pt; EPS bounds = %.4f x %.4f pt (same-name reference page = %.4f x %.4f pt)",
+					renderedWidth, renderedHeight, bounds.Width(), bounds.Height(), referenceWidth, referenceHeight)
+			}
+
+			contentsAt := bytes.Index(output.Bytes(), []byte("/Contents "))
+			if contentsAt < 0 {
+				t.Fatal("rendered PDF page has no content reference")
+			}
+			var contentObject int
+			if _, err := fmt.Sscanf(string(output.Bytes()[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+				t.Fatalf("parse rendered PDF content object reference: object=%d err=%v", contentObject, err)
+			}
+			contentStream := pdfPageContentForSelectionTest(t, output.Bytes(), contentObject)
+			if len(bytes.TrimSpace(contentStream)) == 0 {
+				t.Fatal("rendered PDF page content stream is empty")
+			}
+		})
+	}
+	if compared == 0 {
+		t.Fatal("no same-name EPS/PDF pairs found in filled-icon corpus")
+	}
+	t.Logf("rendered and checked %d same-name EPS/PDF pairs in %q", compared, corpusDir)
+}
+
+// areaAverageGrayForReference resamples a grayscale plane by exact pixel-area
+// overlap. It avoids the uneven integer buckets produced when source and
+// reference dimensions are not integer multiples of one another.
+func areaAverageGrayForReference(source []byte, sourceWidth, sourceHeight, referenceWidth, referenceHeight int) ([]byte, error) {
+	maxInt := int(^uint(0) >> 1)
+	if sourceWidth <= 0 || sourceHeight <= 0 || referenceWidth <= 0 || referenceHeight <= 0 {
+		return nil, fmt.Errorf("image dimensions must be positive: source=%dx%d reference=%dx%d",
+			sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+	}
+	if sourceWidth > maxInt/sourceHeight || referenceWidth > maxInt/referenceHeight {
+		return nil, fmt.Errorf("image dimensions overflow: source=%dx%d reference=%dx%d",
+			sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+	}
+	if len(source) != sourceWidth*sourceHeight {
+		return nil, fmt.Errorf("source grayscale samples = %d; want %d for %dx%d image",
+			len(source), sourceWidth*sourceHeight, sourceWidth, sourceHeight)
+	}
+	result := make([]byte, referenceWidth*referenceHeight)
+	for y := 0; y < referenceHeight; y++ {
+		top := float64(y) * float64(sourceHeight) / float64(referenceHeight)
+		bottom := float64(y+1) * float64(sourceHeight) / float64(referenceHeight)
+		firstSourceY := int(math.Floor(top))
+		lastSourceY := int(math.Ceil(bottom))
+		for x := 0; x < referenceWidth; x++ {
+			left := float64(x) * float64(sourceWidth) / float64(referenceWidth)
+			right := float64(x+1) * float64(sourceWidth) / float64(referenceWidth)
+			firstSourceX := int(math.Floor(left))
+			lastSourceX := int(math.Ceil(right))
+			var weightedTotal, totalWeight float64
+			for sourceY := firstSourceY; sourceY < lastSourceY; sourceY++ {
+				overlapY := math.Min(bottom, float64(sourceY+1)) - math.Max(top, float64(sourceY))
+				if overlapY <= 0 {
+					continue
+				}
+				for sourceX := firstSourceX; sourceX < lastSourceX; sourceX++ {
+					overlapX := math.Min(right, float64(sourceX+1)) - math.Max(left, float64(sourceX))
+					if overlapX <= 0 {
+						continue
+					}
+					// Express overlap in integer destination-grid units before
+					// multiplying. The exact rational weights avoid axis-order
+					// floating-point drift at half-value rounding boundaries.
+					overlapXUnits := math.Round(overlapX * float64(referenceWidth))
+					overlapYUnits := math.Round(overlapY * float64(referenceHeight))
+					weight := overlapXUnits * overlapYUnits
+					weightedTotal += float64(source[sourceY*sourceWidth+sourceX]) * weight
+					totalWeight += weight
+				}
+			}
+			if totalWeight <= 0 {
+				return nil, fmt.Errorf("reference pixel (%d,%d) has no source coverage", x, y)
+			}
+			result[y*referenceWidth+x] = byte(math.Round(weightedTotal / totalWeight))
+		}
+	}
+	return result, nil
+}
+
+func TestAreaAverageGrayForReference(t *testing.T) {
+	tests := []struct {
+		name string
+		source []byte
+		sourceWidth, sourceHeight int
+		referenceWidth, referenceHeight int
+		want []byte
+	}{
+		{name: "identity", source: []byte{0, 64, 128, 255}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 2, referenceHeight: 2, want: []byte{0, 64, 128, 255}},
+		{name: "fractional horizontal footprints", source: []byte{0, 100, 200}, sourceWidth: 3, sourceHeight: 1, referenceWidth: 2, referenceHeight: 1, want: []byte{33, 167}},
+		{name: "fractional vertical footprints", source: []byte{0, 100, 200}, sourceWidth: 1, sourceHeight: 3, referenceWidth: 1, referenceHeight: 2, want: []byte{33, 167}},
+		{name: "two dimensional area average", source: []byte{0, 64, 128, 255}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 1, referenceHeight: 1, want: []byte{112}},
+		{name: "fractional scaling on both axes", source: []byte{10, 20, 30, 40, 50, 60}, sourceWidth: 3, sourceHeight: 2, referenceWidth: 2, referenceHeight: 3, want: []byte{13, 27, 28, 42, 43, 57}},
+		{name: "fractional scaling transpose symmetry", source: []byte{10, 40, 20, 50, 30, 60}, sourceWidth: 2, sourceHeight: 3, referenceWidth: 3, referenceHeight: 2, want: []byte{13, 28, 43, 27, 42, 57}},
+		{name: "fractional downscaling on both axes", source: []byte{0, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200, 220, 240, 255, 250}, sourceWidth: 5, sourceHeight: 3, referenceWidth: 3, referenceHeight: 2, want: []byte{41, 73, 105, 175, 206, 225}},
+		{name: "fractional upscaling on both axes", source: []byte{0, 60, 120, 240}, sourceWidth: 2, sourceHeight: 2, referenceWidth: 3, referenceHeight: 3, want: []byte{0, 30, 60, 60, 105, 150, 120, 180, 240}},
+		{name: "round exact half upward", source: []byte{0, 1}, sourceWidth: 2, sourceHeight: 1, referenceWidth: 1, referenceHeight: 1, want: []byte{1}},
+		{name: "round one and a half upward", source: []byte{1, 2}, sourceWidth: 2, sourceHeight: 1, referenceWidth: 1, referenceHeight: 1, want: []byte{2}},
+		{name: "long horizontal edge coverage", source: []byte{0, 0, 0, 0, 0, 0, 0, 0, 255}, sourceWidth: 9, sourceHeight: 1, referenceWidth: 2, referenceHeight: 1, want: []byte{0, 57}},
+		{name: "long vertical edge coverage", source: []byte{0, 0, 0, 0, 0, 0, 0, 0, 255}, sourceWidth: 1, sourceHeight: 9, referenceWidth: 1, referenceHeight: 2, want: []byte{0, 57}},
+		{name: "constant plane upscaling", source: []byte{91}, sourceWidth: 1, sourceHeight: 1, referenceWidth: 3, referenceHeight: 2, want: []byte{91, 91, 91, 91, 91, 91}},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := areaAverageGrayForReference(test.source, test.sourceWidth, test.sourceHeight, test.referenceWidth, test.referenceHeight)
+			if err != nil {
+				t.Fatalf("areaAverageGrayForReference returned error: %v", err)
+			}
+			if !bytes.Equal(got, test.want) {
+				t.Fatalf("areaAverageGrayForReference = %v; want %v", got, test.want)
+			}
+		})
+	}
+	if _, err := areaAverageGrayForReference([]byte{1}, 0, 1, 1, 1); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted zero source width")
+	}
+	if _, err := areaAverageGrayForReference([]byte{1}, 2, 1, 1, 1); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted an incomplete source plane")
+	}
+	maxInt := int(^uint(0) >> 1)
+	if _, err := areaAverageGrayForReference(nil, maxInt, 2, 1, 1); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted overflowing source dimensions")
+	}
+	if _, err := areaAverageGrayForReference([]byte{1}, 1, 1, maxInt, 2); err == nil {
+		t.Fatal("areaAverageGrayForReference accepted overflowing reference dimensions")
+	}
+}
+
+
+// TestAreaAverageGrayForReferenceProperties checks transpose symmetry and
+// constant-plane preservation across a deterministic grid of image sizes.
+func TestAreaAverageGrayForReferenceProperties(t *testing.T) {
+	transpose := func(source []byte, width, height int) []byte {
+		result := make([]byte, len(source))
+		for y := 0; y < height; y++ {
+			for x := 0; x < width; x++ {
+				result[x*height+y] = source[y*width+x]
+			}
+		}
+		return result
+	}
+
+	for sourceHeight := 1; sourceHeight <= 6; sourceHeight++ {
+		for sourceWidth := 1; sourceWidth <= 6; sourceWidth++ {
+			source := make([]byte, sourceWidth*sourceHeight)
+			for y := 0; y < sourceHeight; y++ {
+				for x := 0; x < sourceWidth; x++ {
+					source[y*sourceWidth+x] = byte((x*37 + y*61 + x*y*13) % 256)
+				}
+			}
+			for referenceHeight := 1; referenceHeight <= 6; referenceHeight++ {
+				for referenceWidth := 1; referenceWidth <= 6; referenceWidth++ {
+					name := fmt.Sprintf("source_%dx%d_to_%dx%d", sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+					t.Run(name, func(t *testing.T) {
+						got, err := areaAverageGrayForReference(source, sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+						if err != nil {
+							t.Fatalf("areaAverageGrayForReference: %v", err)
+						}
+
+						transposedSource := transpose(source, sourceWidth, sourceHeight)
+						transposedGot, err := areaAverageGrayForReference(transposedSource, sourceHeight, sourceWidth, referenceHeight, referenceWidth)
+						if err != nil {
+							t.Fatalf("transposed areaAverageGrayForReference: %v", err)
+						}
+					if want := transpose(got, referenceWidth, referenceHeight); !bytes.Equal(transposedGot, want) {
+						t.Fatalf("transpose symmetry mismatch: got %v; want %v", transposedGot, want)
+						}
+
+						constant := bytes.Repeat([]byte{173}, sourceWidth*sourceHeight)
+						constantResult, err := areaAverageGrayForReference(constant, sourceWidth, sourceHeight, referenceWidth, referenceHeight)
+						if err != nil {
+							t.Fatalf("constant-plane resampling: %v", err)
+						}
+						if want := bytes.Repeat([]byte{173}, referenceWidth*referenceHeight); !bytes.Equal(constantResult, want) {
+							t.Fatalf("constant-plane resampling = %v; want %v", constantResult, want)
+						}
+					})
+				}
+			}
+		}
+	}
+}
+
+// TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples exercises the
+// repository's real raster-fallback EPS through the PDF backend. It verifies
+// that the page invokes an image XObject whose Flate stream decodes to a
+// non-uniform grayscale pixel plane, rather than accepting a PDF that merely
+// contains a syntactically valid image dictionary.
+func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
+	const sourcePath = "../eps/icons/outline/brand-parsinta.eps"
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS image fixture %q: %v", sourcePath, err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderPDF(source, &output, Options{}); err != nil {
+		t.Fatalf("render real EPS image fixture to PDF: %v", err)
+	}
+	pdf := output.Bytes()
+	if !bytes.HasPrefix(pdf, []byte("%PDF-")) {
+		t.Fatal("rendered real EPS image fixture has no PDF signature")
+	}
+
+	contentsAt := bytes.Index(pdf, []byte("/Contents "))
+	if contentsAt < 0 {
+		t.Fatal("rendered PDF page has no content stream reference")
+	}
+	var contentObject int
+	if _, err := fmt.Sscanf(string(pdf[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+		t.Fatalf("parse rendered PDF content object reference: object=%d err=%v", contentObject, err)
+	}
+	content := pdfPageContentForSelectionTest(t, pdf, contentObject)
+	if len(bytes.TrimSpace(content)) == 0 {
+		t.Fatal("rendered PDF page content stream is empty")
+	}
+
+	imageObject := pdfPageImageObjectForSelectionTest(t, pdf, content)
+	samples, channels := pdfImageSamplesForSelectionTest(t, pdf, imageObject)
+	if channels != 1 {
+		t.Fatalf("real EPS fallback image channels = %d; want DeviceGray", channels)
+	}
+	// Check both dimensions independently: a transposed or otherwise
+	// misshaped image can have the expected total number of samples.
+	imageHeader := []byte(fmt.Sprintf("%d 0 obj\n", imageObject))
+	imageStart := bytes.Index(pdf, imageHeader)
+	if imageStart < 0 {
+		t.Fatalf("rendered PDF image object %d is missing", imageObject)
+	}
+	imageBodyStart := imageStart + len(imageHeader)
+	streamAt := bytes.Index(pdf[imageBodyStart:], []byte("\nstream\n"))
+	if streamAt < 0 {
+		t.Fatalf("rendered PDF image object %d has no stream", imageObject)
+	}
+	imageDictionary := pdf[imageBodyStart : imageBodyStart+streamAt]
+	readDimension := func(name string) int {
+		t.Helper()
+		at := bytes.Index(imageDictionary, []byte("/"+name+" "))
+		if at < 0 {
+			t.Fatalf("rendered PDF image object %d has no %s entry", imageObject, name)
+		}
+		var value int
+		if _, err := fmt.Sscanf(string(imageDictionary[at:]), "/"+name+" %d", &value); err != nil || value <= 0 {
+			t.Fatalf("parse rendered PDF image object %d %s: value=%d err=%v", imageObject, name, value, err)
+		}
+		return value
+	}
+	if width, height := readDimension("Width"), readDimension("Height"); width != 750 || height != 750 {
+		t.Fatalf("real EPS fallback image dimensions = %dx%d; want 750x750", width, height)
+	}
+
+	// The EPS fixture declares a 750x750, 8-bit DeviceGray fallback image.
+	// Require the complete plane so a truncated stream cannot pass merely
+	// because it decodes to a few varying bytes.
+	const expectedSamples = 750 * 750
+	if len(samples) != expectedSamples {
+		t.Fatalf("real EPS fallback image decoded %d samples; want complete %dx%d plane (%d samples)", len(samples), 750, 750, expectedSamples)
+	}
+	minimum, maximum := samples[0], samples[0]
+	for _, sample := range samples[1:] {
+		if sample < minimum {
+			minimum = sample
+		}
+		if sample > maximum {
+			maximum = sample
+		}
+	}
+	if minimum == maximum {
+		t.Fatalf("real EPS fallback image is uniform (all samples %d); want decoded artwork variation", minimum)
+	}
+
+	// Compare the PDF's decoded grayscale plane with the same-name PNG
+	// reference. The source fixtures use different raster resolutions, so
+	// average the PDF samples into each reference pixel before comparison.
+	const referencePath = "../eps/icons/outline/brand-parsinta.png"
+	referenceFile, err := os.Open(referencePath)
+	if err != nil {
+		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
+	}
+	reference, decodeErr := png.Decode(referenceFile)
+	closeErr := referenceFile.Close()
+	if decodeErr != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, decodeErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
+	}
+	bounds := reference.Bounds()
+	referenceWidth, referenceHeight := bounds.Dx(), bounds.Dy()
+	if referenceWidth <= 0 || referenceHeight <= 0 || referenceWidth != referenceHeight || referenceWidth > 750 {
+		t.Fatalf("same-name PNG reference dimensions = %dx%d; want a non-empty square image no larger than 750x750", referenceWidth, referenceHeight)
+	}
+
+	resampledPDF, err := areaAverageGrayForReference(samples, 750, 750, referenceWidth, referenceHeight)
+	if err != nil {
+		t.Fatalf("resample PDF grayscale plane to PNG reference dimensions: %v", err)
+	}
+	var totalDifference int64
+	for y := 0; y < referenceHeight; y++ {
+		for x := 0; x < referenceWidth; x++ {
+			pdfGray := int(resampledPDF[y*referenceWidth+x])
+			red, green, blue, alpha := reference.At(bounds.Min.X+x, bounds.Min.Y+y).RGBA()
+			// RGBA returns premultiplied channels; composite transparent
+			// reference pixels over white to match the EPS DeviceGray page.
+			referenceGray := (299*red + 587*green + 114*blue) / 1000
+			referenceGray += 0xffff - alpha
+			if referenceGray > 0xffff {
+				referenceGray = 0xffff
+			}
+			referenceGray8 := int((referenceGray + 128) / 257)
+			difference := pdfGray - referenceGray8
+			if difference < 0 {
+				difference = -difference
+			}
+			totalDifference += int64(difference)
+		}
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(referenceWidth*referenceHeight)
+	if meanAbsoluteError > 24 {
+		t.Fatalf("PDF grayscale image differs from same-name PNG reference: mean absolute error %.2f/255; want <= 24/255 after resolution normalization", meanAbsoluteError)
+	}
+}
+
+
+// TestRenderAccessibleFilledEPSPNGMatchesReference compares a second real EPS
+// fixture with its paired Cairo PNG reference. The reference is rendered at
+// twice the EPS bounding-box resolution, so area averaging normalizes the
+// generated raster without requiring identical PNG dimensions.
+func testRenderEPSPNGMatchesReference(t *testing.T, directory, stem string) {
+	t.Helper()
+	sourcePath := filepath.Join("..", "eps", directory, stem+".eps")
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS fixture %q: %v", sourcePath, err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{}); err != nil {
+		t.Fatalf("render real EPS fixture to PNG: %v", err)
+	}
+	rendered, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered PNG: %v", err)
+	}
+	renderedBounds := rendered.Bounds()
+	if renderedBounds.Empty() {
+		t.Fatal("rendered PNG has empty bounds")
+	}
+
+	referencePath := filepath.Join("..", "eps", directory, stem+".png")
+	referenceFile, err := os.Open(referencePath)
+	if err != nil {
+		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
+	}
+	reference, decodeErr := png.Decode(referenceFile)
+	closeErr := referenceFile.Close()
+	if decodeErr != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, decodeErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
+	}
+	referenceBounds := reference.Bounds()
+	referenceWidth, referenceHeight := referenceBounds.Dx(), referenceBounds.Dy()
+	if referenceWidth <= 0 || referenceHeight <= 0 ||
+		math.Abs(float64(renderedBounds.Dx())/float64(renderedBounds.Dy())-
+			float64(referenceWidth)/float64(referenceHeight)) > 0.01 {
+		t.Fatalf("rendered PNG geometry %dx%d is incompatible with reference %dx%d",
+			renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	}
+
+	grayPlane := func(img interface {
+		Bounds() image.Rectangle
+		At(x, y int) color.Color
+	}) []byte {
+		bounds := img.Bounds()
+		plane := make([]byte, bounds.Dx()*bounds.Dy())
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				red, green, blue, alpha := img.At(x, y).RGBA()
+				gray := (299*red + 587*green + 114*blue)/1000 + 0xffff - alpha
+				if gray > 0xffff {
+					gray = 0xffff
+				}
+				plane[(y-bounds.Min.Y)*bounds.Dx()+x-bounds.Min.X] = byte((gray + 128) / 257)
+			}
+		}
+		return plane
+	}
+
+	renderedGray, err := areaAverageGrayForReference(
+		grayPlane(rendered), renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	if err != nil {
+		t.Fatalf("normalize rendered PNG to reference dimensions: %v", err)
+	}
+	referenceGray := grayPlane(reference)
+	var totalDifference int64
+	for i, want := range referenceGray {
+		difference := int(renderedGray[i]) - int(want)
+		if difference < 0 {
+			difference = -difference
+		}
+		totalDifference += int64(difference)
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	if meanAbsoluteError > 24 {
+		t.Fatalf("rendered PNG differs from same-name reference: mean absolute error %.2f/255; want <= 24/255",
+			meanAbsoluteError)
+	}
+}
+
+
+func TestRenderAccessibleFilledEPSPNGMatchesReference(t *testing.T) {
+	testRenderEPSPNGMatchesReference(t, "icons/filled", "accessible")
+}
+
+// TestRenderFilledEPSPNGMatchesReferences compares several distinct real filled
+// EPS icons with their same-name PNG references. Keep the sample set small and
+// deterministic so the pixel regression remains fast and reproducible.
+func TestRenderFilledEPSPNGMatchesReferences(t *testing.T) {
+	for _, stem := range []string{"ad-circle", "ad", "adjustments-horizontal", "adjustments", "aerial-lift", "affiliate", "air-balloon", "air-conditioning-disabled", "alarm-minus", "alarm-plus", "alarm-snooze", "alarm", "album", "alert-circle", "alert-hexagon", "alert-octagon", "alert-square-rounded", "alert-square", "alert-triangle", "alien", "align-box-bottom-center", "align-box-center-middle", "align-box-left-top", "analyze", "aperture", "app-window", "apple"} {
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSPNGMatchesReference(t, "icons/filled", stem)
+		})
+	}
+}
+
+// TestRenderBrandParsintaEPSPNGMatchesReference validates the raster backend
+// against the same-name PNG shipped with the real EPS fixture. The generated
+// page and reference may use different resolutions, so both are compared on
+// the reference pixel grid using area-weighted grayscale resampling.
+func TestRenderBrandParsintaEPSPNGMatchesReference(t *testing.T) {
+	const sourcePath = "../eps/icons/outline/brand-parsinta.eps"
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS fixture %q: %v", sourcePath, err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderPNG(source, &output, Options{}); err != nil {
+		t.Fatalf("render real EPS fixture to PNG: %v", err)
+	}
+	rendered, err := png.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered PNG: %v", err)
+	}
+	renderedBounds := rendered.Bounds()
+	if renderedBounds.Empty() {
+		t.Fatal("rendered PNG has empty bounds")
+	}
+
+	const referencePath = "../eps/icons/outline/brand-parsinta.png"
+	referenceFile, err := os.Open(referencePath)
+	if err != nil {
+		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
+	}
+	reference, decodeErr := png.Decode(referenceFile)
+	closeErr := referenceFile.Close()
+	if decodeErr != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, decodeErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
+	}
+	referenceBounds := reference.Bounds()
+	referenceWidth, referenceHeight := referenceBounds.Dx(), referenceBounds.Dy()
+	if referenceWidth <= 0 || referenceHeight <= 0 ||
+		renderedBounds.Dx()*referenceHeight != renderedBounds.Dy()*referenceWidth {
+		t.Fatalf("rendered PNG geometry %dx%d is incompatible with reference %dx%d",
+			renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	}
+
+	grayPlane := func(img interface {
+		Bounds() image.Rectangle
+		At(x, y int) color.Color
+	}) []byte {
+		bounds := img.Bounds()
+		plane := make([]byte, bounds.Dx()*bounds.Dy())
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				red, green, blue, alpha := img.At(x, y).RGBA()
+				gray := (299*red + 587*green + 114*blue)/1000 + 0xffff - alpha
+				if gray > 0xffff {
+					gray = 0xffff
+				}
+				plane[(y-bounds.Min.Y)*bounds.Dx()+x-bounds.Min.X] = byte((gray + 128) / 257)
+			}
+		}
+		return plane
+	}
+
+	renderedGray, err := areaAverageGrayForReference(
+		grayPlane(rendered), renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	if err != nil {
+		t.Fatalf("normalize rendered PNG to reference dimensions: %v", err)
+	}
+	referenceGray := grayPlane(reference)
+	var totalDifference int64
+	for i, want := range referenceGray {
+		difference := int(renderedGray[i]) - int(want)
+		if difference < 0 {
+			difference = -difference
+		}
+		totalDifference += int64(difference)
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	if meanAbsoluteError > 24 {
+		t.Fatalf("rendered PNG differs from same-name reference: mean absolute error %.2f/255; want <= 24/255",
+			meanAbsoluteError)
+	}
+}
+
+// TestRenderBrandParsintaEPSJPEGMatchesPNGReference validates the lossy JPEG
+// backend against the independent same-name PNG reference for the real EPS
+// fixture. Both images are compared on the PNG reference grid after white
+// compositing and area-weighted grayscale normalization.
+func TestRenderBrandParsintaEPSJPEGMatchesPNGReference(t *testing.T) {
+	const sourcePath = "../eps/icons/outline/brand-parsinta.eps"
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS fixture %q: %v", sourcePath, err)
+	}
+
+	var output bytes.Buffer
+	if _, err := RenderJPEG(source, &output, 100, nil, Options{}); err != nil {
+		t.Fatalf("render real EPS fixture to JPEG: %v", err)
+	}
+	rendered, err := jpeg.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered JPEG: %v", err)
+	}
+	renderedBounds := rendered.Bounds()
+	if renderedBounds.Empty() {
+		t.Fatal("rendered JPEG has empty bounds")
+	}
+
+	const referencePath = "../eps/icons/outline/brand-parsinta.png"
+	referenceFile, err := os.Open(referencePath)
+	if err != nil {
+		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
+	}
+	reference, decodeErr := png.Decode(referenceFile)
+	closeErr := referenceFile.Close()
+	if decodeErr != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, decodeErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
+	}
+	referenceBounds := reference.Bounds()
+	referenceWidth, referenceHeight := referenceBounds.Dx(), referenceBounds.Dy()
+	if referenceWidth <= 0 || referenceHeight <= 0 ||
+		renderedBounds.Dx()*referenceHeight != renderedBounds.Dy()*referenceWidth {
+		t.Fatalf("rendered JPEG geometry %dx%d is incompatible with PNG reference %dx%d",
+			renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	}
+
+	grayPlane := func(img interface {
+		Bounds() image.Rectangle
+		At(x, y int) color.Color
+	}) []byte {
+		bounds := img.Bounds()
+		plane := make([]byte, bounds.Dx()*bounds.Dy())
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				red, green, blue, alpha := img.At(x, y).RGBA()
+				gray := (299*red + 587*green + 114*blue)/1000 + 0xffff - alpha
+				if gray > 0xffff {
+					gray = 0xffff
+				}
+				plane[(y-bounds.Min.Y)*bounds.Dx()+x-bounds.Min.X] = byte((gray + 128) / 257)
+			}
+		}
+		return plane
+	}
+
+	renderedGray, err := areaAverageGrayForReference(
+		grayPlane(rendered), renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	if err != nil {
+		t.Fatalf("normalize rendered JPEG to PNG reference dimensions: %v", err)
+	}
+	referenceGray := grayPlane(reference)
+	var totalDifference int64
+	for i, want := range referenceGray {
+		difference := int(renderedGray[i]) - int(want)
+		if difference < 0 {
+			difference = -difference
+		}
+		totalDifference += int64(difference)
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	const maxMeanAbsoluteError = 28.0
+	if meanAbsoluteError > maxMeanAbsoluteError {
+		t.Fatalf("rendered JPEG differs from same-name PNG reference: mean absolute error %.2f/255; want <= %.0f/255",
+			meanAbsoluteError, maxMeanAbsoluteError)
+	}
+}
+
+// TestRenderBrandParsintaEPSSVGMatchesReference compares the generated SVG
+// viewport with the same-name SVG reference for a real EPS fixture. The
+// comparison is semantic rather than byte-for-byte because SVG serializers
+// may choose different grouping and formatting.
+func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
+	const sourcePath = "../eps/icons/outline/brand-parsinta.eps"
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS fixture %q: %v", sourcePath, err)
+	}
+	const referencePath = "../eps/icons/outline/brand-parsinta.svg"
+	reference, err := os.ReadFile(referencePath)
+	if err != nil {
+		t.Fatalf("read same-name SVG reference %q: %v", referencePath, err)
+	}
+
+	var generated bytes.Buffer
+	if _, err := RenderSVG(source, &generated, Options{}); err != nil {
+		t.Fatalf("render real EPS fixture to SVG: %v", err)
+	}
+
+	type svgSummary struct {
+		width, height               float64
+		viewBoxMinX, viewBoxMinY       float64
+		viewBoxWidth, viewBoxHeight float64
+		drawables                   int
+	}
+	summarize := func(name string, data []byte) (svgSummary, error) {
+		var summary svgSummary
+		decoder := xml.NewDecoder(bytes.NewReader(data))
+		var rootSeen bool
+		for {
+			token, err := decoder.Token()
+			if err == io.EOF {
+				break
+			}
+			if err != nil {
+				return summary, fmt.Errorf("parse %s XML: %w", name, err)
+			}
+			start, ok := token.(xml.StartElement)
+			if !ok {
+				continue
+			}
+			if !rootSeen {
+				if start.Name.Local != "svg" || start.Name.Space != "http://www.w3.org/2000/svg" {
+					return summary, fmt.Errorf("%s root = {%s}%s; want SVG namespace root",
+						name, start.Name.Space, start.Name.Local)
+				}
+				rootSeen = true
+				var width, height, viewBox string
+				for _, attribute := range start.Attr {
+					switch attribute.Name.Local {
+					case "width":
+						width = strings.TrimSuffix(attribute.Value, "px")
+					case "height":
+						height = strings.TrimSuffix(attribute.Value, "px")
+					case "viewBox":
+						viewBox = attribute.Value
+					}
+				}
+				if _, err := fmt.Sscan(width, &summary.width); err != nil || summary.width <= 0 {
+					return summary, fmt.Errorf("%s width %q is not positive (err %v)", name, width, err)
+				}
+				if _, err := fmt.Sscan(height, &summary.height); err != nil || summary.height <= 0 {
+					return summary, fmt.Errorf("%s height %q is not positive (err %v)", name, height, err)
+				}
+				count, err := fmt.Sscan(viewBox, &summary.viewBoxMinX, &summary.viewBoxMinY, &summary.viewBoxWidth, &summary.viewBoxHeight)
+				if err != nil || count != 4 ||
+					math.IsNaN(summary.viewBoxMinX) || math.IsInf(summary.viewBoxMinX, 0) ||
+					math.IsNaN(summary.viewBoxMinY) || math.IsInf(summary.viewBoxMinY, 0) ||
+					summary.viewBoxWidth <= 0 || math.IsNaN(summary.viewBoxWidth) || math.IsInf(summary.viewBoxWidth, 0) ||
+					summary.viewBoxHeight <= 0 || math.IsNaN(summary.viewBoxHeight) || math.IsInf(summary.viewBoxHeight, 0) {
+					return summary, fmt.Errorf("%s viewBox %q is invalid (values %d, err %v)",
+						name, viewBox, count, err)
+				}
+				continue
+			}
+			// Element local names are not sufficient: foreign namespaces may
+			// reuse SVG names such as "path" without representing SVG artwork.
+			if start.Name.Space != "http://www.w3.org/2000/svg" {
+				continue
+			}
+			attributes := make(map[string]string, len(start.Attr))
+			for _, attribute := range start.Attr {
+				// SVG geometry attributes are unqualified. Accept href in either
+				// SVG 2 form or the SVG 1.1 XLink namespace, but ignore foreign data.
+				if attribute.Name.Space == "" ||
+					(attribute.Name.Space == "http://www.w3.org/1999/xlink" && attribute.Name.Local == "href") {
+					attributes[attribute.Name.Local] = attribute.Value
+				}
+			}
+			// Count only elements carrying actual drawing data. Empty path/image
+			// placeholders must not make an otherwise blank SVG look meaningful.
+			switch start.Name.Local {
+			case "path":
+				if strings.TrimSpace(attributes["d"]) != "" {
+					summary.drawables++
+				}
+			case "image", "use":
+				if strings.TrimSpace(attributes["href"]) != "" {
+					summary.drawables++
+				}
+			case "rect":
+				if attributes["width"] != "" && attributes["height"] != "" {
+					summary.drawables++
+				}
+			case "circle":
+				if attributes["r"] != "" {
+					summary.drawables++
+				}
+			case "ellipse":
+				if attributes["rx"] != "" && attributes["ry"] != "" {
+					summary.drawables++
+				}
+			case "line":
+				if attributes["x1"] != "" && attributes["y1"] != "" &&
+					attributes["x2"] != "" && attributes["y2"] != "" {
+					summary.drawables++
+				}
+			case "polyline", "polygon":
+				if strings.TrimSpace(attributes["points"]) != "" {
+					summary.drawables++
+				}
+			}
+		}
+		if !rootSeen {
+			return summary, fmt.Errorf("%s has no SVG root", name)
+		}
+		if summary.drawables == 0 {
+			return summary, fmt.Errorf("%s has no drawable elements", name)
+		}
+		return summary, nil
+	}
+
+	generatedSummary, err := summarize("generated SVG", generated.Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+	referenceSummary, err := summarize("same-name SVG reference", reference)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const geometryTolerance = 0.01
+	for _, dimension := range []struct {
+		name string
+		got  float64
+		want float64
+	}{
+		{"width", generatedSummary.width, referenceSummary.width},
+		{"height", generatedSummary.height, referenceSummary.height},
+		// The renderer uses a page-local SVG coordinate origin, while pstoedit's
+		// reference retains the PostScript-space Y origin (612 for this EPS).
+		// Both documents describe the same viewport extent; origins are not
+		// comparable across these coordinate conventions.
+		{"viewBox width", generatedSummary.viewBoxWidth, referenceSummary.viewBoxWidth},
+		{"viewBox height", generatedSummary.viewBoxHeight, referenceSummary.viewBoxHeight},
+	} {
+		if math.Abs(dimension.got-dimension.want) > geometryTolerance {
+			t.Errorf("generated SVG %s = %.4f; same-name reference = %.4f (tolerance %.4f)",
+				dimension.name, dimension.got, dimension.want, geometryTolerance)
+		}
+	}
+}
+
+
+
+// indexEPSPNGReferences indexes PNG filenames by a case-insensitive stem.
+// Duplicate stems are rejected so corpus pairing never depends on directory order.
+func indexEPSPNGReferences(names []string) (map[string]string, error) {
+	references := make(map[string]string)
+	for _, name := range names {
+		if !strings.EqualFold(filepath.Ext(name), ".png") {
+			continue
+		}
+		stem := strings.TrimSuffix(name, filepath.Ext(name))
+		key := strings.ToLower(stem)
+		if previous, exists := references[key]; exists {
+			return nil, fmt.Errorf("ambiguous same-name PNG references %q and %q", previous, name)
+		}
+		references[key] = name
+	}
+	return references, nil
+}
+
+func TestIndexEPSPNGReferences(t *testing.T) {
+	t.Run("matches extension and stem case-insensitively", func(t *testing.T) {
+		references, err := indexEPSPNGReferences([]string{"icon.EPS", "Icon.PNG", "ignored.pdf"})
+		if err != nil {
+			t.Fatalf("index EPS/PNG references: %v", err)
+		}
+		if got := references["icon"]; got != "Icon.PNG" {
+			t.Fatalf("reference for icon = %q, want Icon.PNG", got)
+		}
+	})
+	t.Run("rejects duplicate normalized stems", func(t *testing.T) {
+		if _, err := indexEPSPNGReferences([]string{"icon.png", "ICON.PNG"}); err == nil {
+			t.Fatal("duplicate case-insensitive PNG stems were accepted")
+		}
+	})
+	t.Run("ignores non-PNG files", func(t *testing.T) {
+		references, err := indexEPSPNGReferences([]string{"icon.eps", "icon.svg", "icon.pdf"})
+		if err != nil {
+			t.Fatalf("index non-PNG files: %v", err)
+		}
+		if len(references) != 0 {
+			t.Fatalf("indexed references = %v, want none", references)
+		}
+	})
+}
+
+// TestEPSRepositoryCorpusPNGReferenceCoverage verifies same-name PNG references
+// for the complete EPS corpus and checks every paired PNG's decodable dimensions.
+func TestEPSRepositoryCorpusPNGReferenceCoverage(t *testing.T) {
+	const corpusRoot = "../eps"
+	const knownMissingPNGReference = "ps-samples/00dingens__Postscript__Postscript-master__Optische1 Kopie.eps"
+
+	namesByDirectory := make(map[string][]string)
+	err := filepath.WalkDir(corpusRoot, func(path string, entry os.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.IsDir() {
+			return nil
+		}
+		ext := filepath.Ext(entry.Name())
+		if strings.EqualFold(ext, ".eps") || strings.EqualFold(ext, ".png") {
+			directory := filepath.Dir(path)
+			namesByDirectory[directory] = append(namesByDirectory[directory], entry.Name())
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatalf("walk EPS corpus %q: %v", corpusRoot, err)
+	}
+
+	var epsCount, pngPairCount, missingPNGCount int
+	seenKnownMissing := false
+	for directory, names := range namesByDirectory {
+		references, err := indexEPSPNGReferences(names)
+		if err != nil {
+			t.Fatalf("index PNG references in %q: %v", directory, err)
+		}
+		for _, name := range names {
+			if !strings.EqualFold(filepath.Ext(name), ".eps") {
+				continue
+			}
+			epsCount++
+			stem := strings.TrimSuffix(name, filepath.Ext(name))
+			pngName, exists := references[strings.ToLower(stem)]
+			if !exists {
+				relativePath, err := filepath.Rel(corpusRoot, filepath.Join(directory, name))
+				if err != nil {
+					t.Fatalf("make corpus-relative EPS path for %q: %v", name, err)
+				}
+				if filepath.ToSlash(relativePath) == knownMissingPNGReference {
+					seenKnownMissing = true
+					missingPNGCount++
+					continue
+				}
+				t.Errorf("EPS source %q has no same-directory PNG reference", filepath.Join(directory, name))
+				continue
+			}
+
+			pngPath := filepath.Join(directory, pngName)
+			fmt.Printf("validating EPS corpus PNG reference header: %s\n", pngPath)
+			file, err := os.Open(pngPath)
+			if err != nil {
+				t.Errorf("open same-name PNG reference %q: %v", pngPath, err)
+				continue
+			}
+			config, decodeErr := png.DecodeConfig(file)
+			fmt.Printf("finished decoding EPS corpus PNG reference header: %s\n", pngPath)
+			closeErr := file.Close()
+			fmt.Printf("closed EPS corpus PNG reference: %s\n", pngPath)
+			if decodeErr != nil {
+				t.Errorf("decode same-name PNG reference header %q: %v", pngPath, decodeErr)
+				continue
+			}
+			if closeErr != nil {
+				t.Errorf("close same-name PNG reference %q: %v", pngPath, closeErr)
+				continue
+			}
+			if config.Width <= 0 || config.Height <= 0 {
+				t.Errorf("same-name PNG reference %q has invalid dimensions %dx%d", pngPath, config.Width, config.Height)
+				continue
+			}
+			pngPairCount++
+		}
+	}
+	if epsCount == 0 {
+		t.Fatal("no EPS sources found in repository corpus")
+	}
+	if !seenKnownMissing {
+		t.Errorf("known EPS source without a PNG reference %q was not encountered; remove the stale exception", knownMissingPNGReference)
+	}
+	if missingPNGCount != 1 {
+		t.Errorf("EPS sources without PNG references = %d; want exactly one explicitly tracked legacy exception", missingPNGCount)
+	}
+	if pngPairCount+missingPNGCount != epsCount {
+		t.Fatalf("same-name EPS/PNG pairs plus known exceptions = %d; want one entry for each of %d EPS sources", pngPairCount+missingPNGCount, epsCount)
+	}
+	t.Logf("verified %d same-directory EPS/PNG pairs with valid dimensions across %d directories; %d explicitly tracked EPS source has no PNG reference",
+		pngPairCount, len(namesByDirectory), missingPNGCount)
+}
