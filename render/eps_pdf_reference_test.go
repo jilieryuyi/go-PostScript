@@ -3416,8 +3416,20 @@ func TestRenderPSamplesAllPDFReferenceContent(t *testing.T) {
 		sourcePath := filepath.Join(corpusDir, entry.Name())
 		referencePath := filepath.Join(corpusDir, pdfName)
 		t.Run(stem, func(t *testing.T) {
-			if sourceInfo, err := os.Stat(sourcePath); err != nil || sourceInfo.Size() == 0 {
-				t.Fatalf("same-name EPS source %q is unavailable or empty: info=%v err=%v", sourcePath, sourceInfo, err)
+			source, err := os.ReadFile(sourcePath)
+			if err != nil {
+				t.Fatalf("read same-name EPS source %q: %v", sourcePath, err)
+			}
+			if len(source) == 0 {
+				t.Fatal("same-name EPS source is empty")
+			}
+			info, err := document.Parse(source)
+			if err != nil {
+				t.Fatalf("parse same-name EPS source: %v", err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok || bounds.Width() <= 0 || bounds.Height() <= 0 {
+				t.Fatalf("same-name EPS source has invalid page bounds: bounds=%v ok=%v", bounds, ok)
 			}
 			reference, err := os.ReadFile(referencePath)
 			if err != nil {
