@@ -1617,6 +1617,16 @@ func TestRenderFilledEPSJPEGMatchesPNGReferences(t *testing.T) {
 	}
 }
 
+// TestRenderOutlineEPSJPEGMatchesPNGReferences checks JPEG output against
+// independent same-name PNG references across representative outline icons.
+func TestRenderOutlineEPSJPEGMatchesPNGReferences(t *testing.T) {
+	for _, stem := range []string{"12-hours", "123", "24-hours", "2fa", "360-view", "3d-cube-sphere", "accessible", "acorn"} {
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSJPEGMatchesPNGReference(t, "icons/outline", stem)
+		})
+	}
+}
+
 // TestRenderBrandParsintaEPSPNGMatchesReference validates the raster backend
 // against the same-name PNG shipped with the real EPS fixture. The generated
 // page and reference may use different resolutions, so both are compared on
