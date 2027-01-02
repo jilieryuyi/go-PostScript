@@ -3651,6 +3651,112 @@ func TestEPSRepositoryCorpusPNGReferenceCoverage(t *testing.T) {
 }
 
 
+// pdfContentStreamHasPaintOperator reports whether decoded page content contains
+// an actual PDF painting operator. Operand text, comments, names, and hex strings
+// are deliberately ignored so a non-empty but visually blank stream is not accepted.
+func pdfContentStreamHasPaintOperator(content []byte) bool {
+	isWhitespace := func(value byte) bool {
+		return value == 0 || value == 9 || value == 10 || value == 12 || value == 13 || value == 32
+	}
+	isDelimiter := func(value byte) bool {
+		return isWhitespace(value) || bytes.IndexByte([]byte("()<>[]{}/%"), value) >= 0
+	}
+	for i := 0; i < len(content); {
+		if isWhitespace(content[i]) {
+			i++
+			continue
+		}
+		if content[i] == '%' {
+			for i < len(content) && content[i] != '\\r' && content[i] != '\\n' {
+				i++
+			}
+			continue
+		}
+		if content[i] == '(' {
+			i++
+			depth := 1
+			for i < len(content) && depth > 0 {
+				switch content[i] {
+				case '\\\\':
+					i++
+					if i < len(content) {
+						i++
+					}
+				case '(':
+					depth++
+					i++
+				case ')':
+					depth--
+					i++
+				default:
+					i++
+				}
+			}
+			continue
+		}
+		if content[i] == '<' && (i+1 >= len(content) || content[i+1] != '<') {
+			i++
+			for i < len(content) && content[i] != '>' {
+				i++
+			}
+			if i < len(content) {
+				i++
+			}
+			continue
+		}
+		if content[i] == '/' {
+			i++
+			for i < len(content) && !isDelimiter(content[i]) {
+				i++
+			}
+			continue
+		}
+		if bytes.ContainsRune([]byte("[]{}<>"), rune(content[i])) {
+			i++
+			continue
+		}
+		start := i
+		for i < len(content) && !isDelimiter(content[i]) {
+			i++
+		}
+		if start == i {
+			i++
+			continue
+		}
+		token := string(content[start:i])
+		switch token {
+		case "S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "Tj", "TJ", "'", "\"", "Do", "sh":
+			return true
+		}
+	}
+	return false
+}
+
+func TestPDFContentStreamHasPaintOperator(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		data string
+		want bool
+	}{
+		{name: "stroke", data: "0 0 m 10 10 l S", want: true},
+		{name: "fill", data: "0 0 10 10 re f", want: true},
+		{name: "text", data: "(hello) Tj", want: true},
+		{name: "xobject", data: "/Im0 Do", want: true},
+		{name: "shading", data: "/Sh0 sh", want: true},
+		{name: "paint-like text", data: "(S f Do Tj) Tm", want: false},
+		{name: "comment", data: "% S f Do\nq Q", want: false},
+		{name: "name operand", data: "/S /f /Do q Q", want: false},
+		{name: "hex string", data: "<53206620446f> Tm", want: false},
+		{name: "empty graphics state", data: "q 1 0 0 1 0 0 cm Q", want: false},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if got := pdfContentStreamHasPaintOperator([]byte(test.data)); got != test.want {
+				t.Fatalf("pdfContentStreamHasPaintOperator(%q) = %v; want %v", test.data, got, test.want)
+			}
+		})
+	}
+}
+
 // TestRenderPSamplesAllPDFReferenceContent validates every same-name EPS/PDF
 // pair in the flat PostScript sample corpus. The broader repository test above
 // deliberately samples expensive multi-backend renders; this bounded check
@@ -3766,6 +3872,9 @@ func TestRenderPSamplesAllPDFReferenceContent(t *testing.T) {
 			generatedContent := pdfPageContentStreamForReferenceTest(t, generatedPDF, generatedContentObject)
 			if len(bytes.TrimSpace(generatedContent)) == 0 {
 				t.Fatal("generated PDF page content stream is empty")
+			}
+			if !pdfContentStreamHasPaintOperator(generatedContent) {
+				t.Fatal("generated PDF page content stream has no recognized painting operator")
 			}
 		})
 	}
