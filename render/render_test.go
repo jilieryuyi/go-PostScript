@@ -2594,6 +2594,40 @@ func TestPDFRejectsInvalidFillAndClipRules(t *testing.T) {
 	}
 }
 
+func TestPDFTextRejectsInvalidClipRules(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 12}}, Closed: true}}
+	for _, rule := range []graphics.ClipRule{graphics.ClipRule(2), graphics.ClipRule(255)} {
+		operation := graphics.TextOperation{
+			Text: "A", FontName: "Helvetica", Origin: graphics.Point{X: 2, Y: 3},
+			Matrix: graphics.Identity(),
+			ClipPaths: []graphics.ClipRegion{{Path: path, Rule: rule}},
+		}
+		content, _, err := pdfContentOrdered([]paintEvent{{text: &operation}}, 20, 20, 20, 20)
+		if !errors.Is(err, ErrInvalidOptions) {
+			t.Errorf("pdfContentOrdered with text clip rule %d error = %v; want ErrInvalidOptions", rule, err)
+		}
+		if len(content) != 0 {
+			t.Errorf("invalid text clip rule %d produced %d PDF content bytes", rule, len(content))
+		}
+	}
+}
+
+func TestPDFTextPreservesEvenOddClipRule(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}, {X: 10, Y: 12}}, Closed: true}}
+	operation := graphics.TextOperation{
+		Text: "A", FontName: "Helvetica", Origin: graphics.Point{X: 2, Y: 3},
+		Matrix: graphics.Identity(),
+		ClipPaths: []graphics.ClipRegion{{Path: path, Rule: graphics.ClipEvenOdd}},
+	}
+	content, _, err := pdfContentOrdered([]paintEvent{{text: &operation}}, 20, 20, 20, 20)
+	if err != nil {
+		t.Fatalf("pdfContentOrdered with even-odd text clip: %v", err)
+	}
+	if !strings.Contains(string(content), "W*\nn\n") {
+		t.Fatalf("PDF text clip did not preserve even-odd winding: %s", content)
+	}
+}
+
 func TestPDFAffineStrokeSingularMatrixFallsBackToDeviceGeometry(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},

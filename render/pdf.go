@@ -8534,6 +8534,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			writePDFAlpha(&content, operation.Color.A)
 			writePDFColor(&content, operation.Color, "rg")
 			for _, clipPath := range operation.ClipPaths {
+				if clipPath.Rule != graphics.ClipNonZero && clipPath.Rule != graphics.ClipEvenOdd {
+					return nil, nil, nil, ErrInvalidOptions
+				}
 				if err := pdfWritePath(&content, clipPath.Path); err != nil { return nil, nil, nil, err }
 				if clipPath.Rule == graphics.ClipEvenOdd { content.WriteString("W*\nn\n") } else { content.WriteString("W\nn\n") }
 			}
