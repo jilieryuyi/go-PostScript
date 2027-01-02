@@ -974,6 +974,7 @@ func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 		{name: "comment", dictionary: "<< /Length 4 % fake >> stream\n>>"},
 		{name: "literal string", dictionary: "<< /Note (fake >> stream) /Length 4 >>"},
 		{name: "hex string", dictionary: "<< /Note <3e3e73747265616d> /Length 4 >>"},
+		{name: "array with fake dictionary close", dictionary: "<< /Note [1 2 >>] /Length 4 >>", wantErr: true},
 		{name: "unterminated nested dictionary", dictionary: "<< /Nested << /Length 4 >>", wantErr: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
