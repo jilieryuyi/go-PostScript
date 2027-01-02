@@ -2532,6 +2532,36 @@ func TestPDFRejectsNonFiniteAffineStrokeMatrices(t *testing.T) {
 	}
 }
 
+func TestPDFRejectsInvalidLineCapAndJoin(t *testing.T) {
+	tests := []struct {
+		name     string
+		lineCap  int
+		lineJoin int
+	}{
+		{name: "negative line cap", lineCap: -1, lineJoin: 0},
+		{name: "line cap above range", lineCap: 3, lineJoin: 0},
+		{name: "negative line join", lineCap: 0, lineJoin: -1},
+		{name: "line join above range", lineCap: 0, lineJoin: 3},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			operation := graphics.PaintOperation{
+				Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},
+				Stroke: true, StrokeColor: color.RGBA{B: 255, A: 255},
+				LineWidth: 1, VectorLineWidth: 1,
+				LineCap: test.lineCap, LineJoin: test.lineJoin, MiterLimit: 10,
+			}
+			content, err := pdfContent([]graphics.PaintOperation{operation}, 20, 20, 20, 20)
+			if !errors.Is(err, ErrInvalidOptions) {
+				t.Fatalf("pdfContent error = %v; want ErrInvalidOptions", err)
+			}
+			if len(content) != 0 {
+				t.Fatalf("invalid stroke style produced %d PDF content bytes", len(content))
+			}
+		})
+	}
+}
+
 func TestPDFAffineStrokeSingularMatrixFallsBackToDeviceGeometry(t *testing.T) {
 	operation := graphics.PaintOperation{
 		Path: []graphics.Subpath{{Points: []graphics.Point{{X: 2, Y: 3}, {X: 10, Y: 3}}}},

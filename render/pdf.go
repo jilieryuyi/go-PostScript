@@ -8551,6 +8551,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 		operation := *event.paint
 		if !operation.Fill && !operation.Stroke { continue }
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
+		if operation.Stroke && (operation.LineCap < 0 || operation.LineCap > 2 || operation.LineJoin < 0 || operation.LineJoin > 2) {
+			return nil, nil, nil, ErrInvalidOptions
+		}
 		miterLimit := operation.MiterLimit
 		if miterLimit == 0 { miterLimit = 10 }
 		if operation.Stroke && (!finite(miterLimit) || miterLimit <= 0) { return nil, nil, nil, ErrInvalidOptions }
