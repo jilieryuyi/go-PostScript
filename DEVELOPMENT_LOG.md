@@ -24250,3 +24250,12 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Removed the now-unreferenced all-procedure helper test file that encoded the superseded partial-row behavior.
 - The root `debug.log` reviewed for this increment did not contain execution of the new VM regression. No VM pass is claimed.
 - Next validation: `go test ./vm -run '^TestColorImageOperatorPlanar12BitMixedSourcesRejectPartialPlaneEOF$' -count=1`. Then force-checkout `testdata/postscript/` and run `TestCorpusFixtureLineEndingHint` plus the two byte-pinned parser corpus tests.
+
+
+## 2027-01-02 — Increment 6038: PDF stream line-ending compatibility
+
+- Expanded the test-only PDF content stream decoder to accept LF, CRLF, and CR line endings after the `stream` keyword.
+- Kept direct `/Length` slicing exact and moved dictionary filter checks to the computed dictionary boundary.
+- Added six plain/FlateDecode fixture combinations covering all three EOL forms.
+- **Local validation pending:** `go test ./render -run '^(TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.
+- The current root `debug.log` is still Increment 6005 output; no new pass is claimed.

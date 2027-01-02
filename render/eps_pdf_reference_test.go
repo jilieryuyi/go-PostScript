@@ -42,26 +42,43 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 		t.Fatalf("PDF content object %d has no endobj marker", objectNumber)
 	}
 	body := output[bodyStart : bodyStart+bodyEnd]
-	streamMarker := []byte("\nstream\n")
-	streamAt := bytes.Index(body, streamMarker)
-	if streamAt < 0 {
+	streamAt := bytes.Index(body, []byte("stream"))
+	if streamAt < 0 || streamAt == 0 || (body[streamAt-1] != '\n' && body[streamAt-1] != '\r') {
 		t.Fatalf("PDF content object %d has no stream", objectNumber)
 	}
-	lengthAt := bytes.Index(body[:streamAt], []byte("/Length "))
+	dictionaryEnd := streamAt - 1
+	if body[streamAt-1] == '\n' && dictionaryEnd > 0 && body[dictionaryEnd-1] == '\r' {
+		dictionaryEnd--
+	}
+	streamStart := streamAt + len("stream")
+	if streamStart >= len(body) {
+		t.Fatalf("PDF content object %d stream has no end-of-line marker", objectNumber)
+	}
+	switch body[streamStart] {
+	case '\r':
+		streamStart++
+		if streamStart < len(body) && body[streamStart] == '\n' {
+			streamStart++
+		}
+	case '\n':
+		streamStart++
+	default:
+		t.Fatalf("PDF content object %d stream keyword is not followed by an end-of-line marker", objectNumber)
+	}
+	lengthAt := bytes.Index(body[:dictionaryEnd], []byte("/Length "))
 	if lengthAt < 0 {
 		t.Fatalf("PDF content object %d has no direct Length entry", objectNumber)
 	}
 	var streamLength int
 	if _, err := fmt.Sscanf(string(body[lengthAt:]), "/Length %d", &streamLength); err != nil ||
-		streamLength < 0 || streamLength > len(body)-streamAt-len(streamMarker) {
+		streamLength < 0 || streamLength > len(body)-streamStart {
 		t.Fatalf("parse PDF content object %d stream length: value=%d err=%v", objectNumber, streamLength, err)
 	}
-	streamStart := streamAt + len(streamMarker)
 	compressed := body[streamStart : streamStart+streamLength]
-	if !bytes.Contains(body[:streamAt], []byte("/Filter")) {
+	if !bytes.Contains(body[:dictionaryEnd], []byte("/Filter")) {
 		return append([]byte(nil), compressed...)
 	}
-	if !bytes.Contains(body[:streamAt], []byte("/Filter /FlateDecode")) {
+	if !bytes.Contains(body[:dictionaryEnd], []byte("/Filter /FlateDecode")) {
 		t.Fatalf("PDF content object %d uses an unsupported stream filter", objectNumber)
 	}
 	compressedReader := bytes.NewReader(compressed)
@@ -97,19 +114,24 @@ func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStream
 		name string
 		dict string
 		data []byte
+		eol  string
 	}{
-		{name: "plain", dict: "/Length %d", data: want},
-		{name: "FlateDecode", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes()},
+		{name: "plain-LF", dict: "/Length %d", data: want, eol: "\n"},
+		{name: "plain-CRLF", dict: "/Length %d", data: want, eol: "\r\n"},
+		{name: "plain-CR", dict: "/Length %d", data: want, eol: "\r"},
+		{name: "FlateDecode-LF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\n"},
+		{name: "FlateDecode-CRLF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r\n"},
+		{name: "FlateDecode-CR", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var pdf bytes.Buffer
-			if _, err := fmt.Fprintf(&pdf, "7 0 obj\n<< "+test.dict+" >>\nstream\n", len(test.data)); err != nil {
+			if _, err := fmt.Fprintf(&pdf, "7 0 obj\n<< "+test.dict+" >>\nstream"+test.eol, len(test.data)); err != nil {
 				t.Fatalf("write content object header: %v", err)
 			}
 			if _, err := pdf.Write(test.data); err != nil {
 				t.Fatalf("write content object stream: %v", err)
 			}
-			if _, err := pdf.WriteString("\nendstream\nendobj\n"); err != nil {
+			if _, err := pdf.WriteString(test.eol+"endstream\nendobj\n"); err != nil {
 				t.Fatalf("finish content object: %v", err)
 			}
 			if got := pdfPageContentStreamForReferenceTest(t, pdf.Bytes(), 7); !bytes.Equal(got, want) {

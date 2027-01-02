@@ -30520,3 +30520,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The generated PDF is required to use the EPS page width and height within 0.01 pt, while the existing test continues decoding the generated PDF image samples and comparing them against the same-name PNG.
 - Local validation pending: go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1.
 - No local test execution is available through the GitHub editing connection; no pass is claimed.
+
+
+## 2027-01-02 — Increment 6038: PDF stream line-ending compatibility
+
+- The PDF content-stream test helper now recognizes LF, CRLF, and CR delimiters after the `stream` keyword and computes the dictionary boundary without assuming a one-byte newline.
+- Added six focused fixtures covering plain and FlateDecode streams across all three line-ending conventions.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The only root `debug.log` remains the historical Increment 6005 output and does not validate this change.

@@ -31049,3 +31049,10 @@ go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDo
 - Keep the existing decoded 750×750 PDF image sample and same-name PNG pixel comparison; this adds an explicit PDF-reference geometry check without assuming the reference page canvas must equal the EPS canvas.
 - Local validation pending: go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1.
 - Status: IMPLEMENTED / LOCAL VALIDATION PENDING.
+
+
+## Increment 6038 — PDF stream line-ending compatibility
+
+- Extend the PDF reference content-stream test helper to accept LF, CRLF, and CR line endings after `stream`, while keeping dictionary parsing and declared stream-length slicing exact.
+- Cover plain and FlateDecode streams under all three line-ending conventions.
+- Focused validation pending: `go test ./render -run '^(TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.
