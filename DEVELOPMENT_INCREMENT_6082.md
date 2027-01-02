@@ -1,8 +1,9 @@
 # Increment 6082 — keep inline-image bytes out of PDF operator scans
 
 - Extend the generated-PDF paint sanity scanner to recognize a valid inline-image block (BI / ID / EI) as a painting operation.
-- Treat inline-image payload as opaque binary data. Bytes inside the payload that happen to spell path/text/XObject operators must not be interpreted as independent content-stream operators.
-- Add focused cases for a valid inline image and an unterminated inline-image payload containing paint-looking bytes.
+- Make inline-image dictionary scanning token-aware: ignore `ID` decoys in comments, nested literal strings, hex strings, names, arrays, and nested dictionaries.
+- Keep inline-image payload opaque so bytes that resemble path/text/XObject operators are not interpreted as standalone content-stream operators.
+- Add focused regressions for dictionary decoys, CRLF image-data separation, valid inline images, and unterminated payloads.
 - Keep the scanner explicitly scoped as a structural smoke check; it is not a complete PDF content-stream parser and does not replace rendered-page comparison.
 
 ## Validation
