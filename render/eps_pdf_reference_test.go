@@ -170,7 +170,7 @@ var (
 )
 
 // validSVGPathNumbers rejects non-finite numeric operands in SVG path data.
-// Path commands and separators are intentionally left to the SVG path parser.
+// The complete path grammar is checked separately by validSVGPathDrawingData.
 func validSVGPathNumbers(data string) bool {
 	if svgPathInvalidNumberPattern.MatchString(data) {
 		return false
@@ -186,13 +186,178 @@ func validSVGPathNumbers(data string) bool {
 	return numberSeen
 }
 
+var svgPathNumberTokenPattern = regexp.MustCompile(\`^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?\`)
 
-// validSVGPathDrawingData requires at least one path segment command; a moveto-only
-// path has coordinates but paints no geometry.
-var svgPathDrawingCommandPattern = regexp.MustCompile(`(?:^|[0-9.,\s+-])[AaCcHhLlQqSsTtVv]`)
+type svgPathDataParser struct {
+	data string
+	pos  int
+}
 
+func (parser *svgPathDataParser) skipWhitespace() {
+	for parser.pos < len(parser.data) {
+		switch parser.data[parser.pos] {
+		case ' ', '\\t', '\\n', '\\r', '\\f':
+			parser.pos++
+		default:
+			return
+		}
+	}
+}
+
+func (parser *svgPathDataParser) number() (float64, bool) {
+	if parser.pos >= len(parser.data) {
+		return 0, false
+	}
+	token := svgPathNumberTokenPattern.FindString(parser.data[parser.pos:])
+	if token == "" {
+		return 0, false
+	}
+	value, err := strconv.ParseFloat(token, 64)
+	if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+		return 0, false
+	}
+	parser.pos += len(token)
+	return value, true
+}
+
+// separator consumes SVG comma-wsp or sign-separated adjacent numbers.
+// It returns false when no legal separator is present.
+func (parser *svgPathDataParser) separator() bool {
+	start := parser.pos
+	parser.skipWhitespace()
+	hadWhitespace := parser.pos > start
+	if parser.pos < len(parser.data) && parser.data[parser.pos] == ',' {
+		parser.pos++
+		parser.skipWhitespace()
+		return true
+	}
+	if hadWhitespace {
+		return true
+	}
+	if parser.pos < len(parser.data) && (parser.data[parser.pos] == '+' || parser.data[parser.pos] == '-') {
+		return true
+	}
+	return false
+}
+
+func svgPathCommandArity(command byte) (int, bool) {
+	switch command {
+	case 'M', 'm', 'L', 'l', 'T', 't':
+		return 2, true
+	case 'H', 'h', 'V', 'v':
+		return 1, true
+	case 'C', 'c':
+		return 6, true
+	case 'S', 's', 'Q', 'q':
+		return 4, true
+	case 'A', 'a':
+		return 7, true
+	case 'Z', 'z':
+		return 0, true
+	default:
+		return 0, false
+	}
+}
+
+// validSVGPathDrawingData parses SVG path command groups, operand counts,
+// separators, finite values, and arc flags. A move-only path is not drawable.
 func validSVGPathDrawingData(data string) bool {
-	return validSVGPathNumbers(data) && svgPathDrawingCommandPattern.MatchString(data)
+	parser := svgPathDataParser{data: data}
+	var command byte
+	haveCommand := false
+	drawing := false
+	firstMoveGroup := false
+
+	for {
+		parser.skipWhitespace()
+		if parser.pos == len(parser.data) {
+			return drawing
+		}
+		if parser.data[parser.pos] == ',' {
+			return false
+		}
+		if candidate := parser.data[parser.pos]; (candidate >= 'A' && candidate <= 'Z') || (candidate >= 'a' && candidate <= 'z') {
+			command = candidate
+			parser.pos++
+			if _, ok := svgPathCommandArity(command); !ok {
+				return false
+			}
+			haveCommand = true
+			firstMoveGroup = true
+			if command == 'Z' || command == 'z' {
+				continue
+			}
+		} else if !haveCommand || command == 'Z' || command == 'z' {
+			return false
+		}
+
+		arity, _ := svgPathCommandArity(command)
+		if arity == 0 {
+			return false
+		}
+		groupCount := 0
+		for {
+			values := make([]float64, arity)
+			for index := range values {
+				if index > 0 && !parser.separator() {
+					return false
+				}
+				value, ok := parser.number()
+				if !ok {
+					return false
+				}
+				values[index] = value
+			}
+			if command == 'A' || command == 'a' {
+				if values[0] < 0 || values[1] < 0 ||
+					(values[3] != 0 && values[3] != 1) ||
+					(values[4] != 0 && values[4] != 1) {
+					return false
+				}
+			}
+			groupCount++
+			if command != 'M' && command != 'm' {
+				drawing = true
+			} else if !firstMoveGroup {
+				drawing = true
+			}
+			firstMoveGroup = false
+
+			beforeWhitespace := parser.pos
+			parser.skipWhitespace()
+			if parser.pos < len(parser.data) && parser.data[parser.pos] == ',' {
+				parser.pos++
+				parser.skipWhitespace()
+				if parser.pos == len(parser.data) {
+					return false
+				}
+				next := parser.data[parser.pos]
+				if (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z') {
+					return false
+				}
+				continue
+			}
+			if parser.pos == len(parser.data) {
+				break
+			}
+			next := parser.data[parser.pos]
+			if (next >= 'A' && next <= 'Z') || (next >= 'a' && next <= 'z') {
+				break
+			}
+			if parser.pos > beforeWhitespace || next == '+' || next == '-' || next == '.' || (next >= '0' && next <= '9') {
+				if command == 'M' {
+					command = 'L'
+				} else if command == 'm' {
+					command = 'l'
+				}
+				continue
+			}
+			return false
+		}
+		if groupCount == 0 {
+			return false
+		}
+	}
 }
 var (
 	svgCoordinateNumberPattern = regexp.MustCompile(`(?i)^([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)(?:px|pt|pc|mm|cm|in|em|ex|%)?$`)
@@ -421,6 +586,30 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="` + pathData + `"/></svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
 				t.Errorf("move-only path data %q was accepted as drawable", pathData)
+			}
+		}
+	})
+
+	t.Run("rejects malformed SVG path command groups", func(t *testing.T) {
+		for _, pathData := range []string{
+			"M0", "M0 0L1", "M0 0C1 2 3 4 5", "M0 0A1 1 0 2 0 3 4",
+			"M0 0A-1 1 0 0 0 3 4", "M0 0L1,,2", "M0 0L1 2garbage",
+			"M0 0X1 2", "M0 0L1e 2", "M0 0L1 2,", "M0 0LNaN 2",
+		} {
+			if validSVGPathDrawingData(pathData) {
+				t.Errorf("malformed SVG path data %q was accepted", pathData)
+			}
+		}
+	})
+
+	t.Run("accepts complete SVG path command families", func(t *testing.T) {
+		for _, pathData := range []string{
+			"M0 0L1 1", "M0 0 1 1", "M0 0H1V2", "M0 0C1 2 3 4 5 6",
+			"M0 0S1 2 3 4", "M0 0Q1 2 3 4", "M0 0T1 2",
+			"M0 0A1 1 0 0 1 3 4", "M0 0l1-1", "M.5 .5L1. 2e1",
+		} {
+			if !validSVGPathDrawingData(pathData) {
+				t.Errorf("valid SVG path data %q was rejected", pathData)
 			}
 		}
 	})
