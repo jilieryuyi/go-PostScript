@@ -3724,12 +3724,62 @@ func pdfContentStreamHasPaintOperator(content []byte) bool {
 			continue
 		}
 		token := string(content[start:i])
+		if token == "BI" {
+			if _, ok := pdfInlineImageEnd(content, i); ok {
+				return true
+			}
+			// Inline-image data is binary and must never be tokenized as
+			// ordinary content operators, even if its bytes resemble "S".
+			return false
+		}
 		switch token {
 		case "S", "s", "f", "F", "f*", "B", "B*", "b", "b*", "Tj", "TJ", "'", "\"", "Do", "sh":
 			return true
 		}
 	}
 	return false
+}
+
+// pdfInlineImageEnd locates the end of a PDF inline image beginning after BI.
+// Inline-image data is opaque: painting-looking bytes inside it are not
+// standalone content operators. The delimiter checks follow the PDF inline
+// image convention of a whitespace-delimited ID and EI marker.
+func pdfInlineImageEnd(content []byte, afterBI int) (int, bool) {
+	isWhitespace := func(value byte) bool {
+		return value == 0 || value == 9 || value == 10 || value == 12 || value == 13 || value == 32
+	}
+	isDelimiter := func(value byte) bool {
+		return isWhitespace(value) || bytes.IndexByte([]byte("()<>[]{}/%"), value) >= 0
+	}
+
+	id := -1
+	for offset := afterBI; offset+2 <= len(content); offset++ {
+		if content[offset] != 'I' || content[offset+1] != 'D' ||
+			offset == 0 || !isWhitespace(content[offset-1]) ||
+			offset+2 >= len(content) || !isWhitespace(content[offset+2]) {
+			continue
+		}
+		id = offset + 2
+		break
+	}
+	if id < 0 {
+		return len(content), false
+	}
+	// ID is followed by one whitespace separator; CRLF is a single logical
+	// line ending and must be consumed together.
+	if content[id] == '\\r' && id+1 < len(content) && content[id+1] == '\\n' {
+		id += 2
+	} else {
+		id++
+	}
+	for offset := id + 1; offset+2 <= len(content); offset++ {
+		if content[offset] == 'E' && content[offset+1] == 'I' &&
+			isWhitespace(content[offset-1]) &&
+			(offset+2 == len(content) || isDelimiter(content[offset+2])) {
+			return offset + 2, true
+		}
+	}
+	return len(content), false
 }
 
 func TestPDFContentStreamHasPaintOperator(t *testing.T) {
@@ -3743,6 +3793,8 @@ func TestPDFContentStreamHasPaintOperator(t *testing.T) {
 		{name: "text", data: "(hello) Tj", want: true},
 		{name: "xobject", data: "/Im0 Do", want: true},
 		{name: "shading", data: "/Sh0 sh", want: true},
+		{name: "inline image", data: "BI /W 1 /H 1 /BPC 8 /CS /G ID \\x00 EI Q", want: true},
+		{name: "unterminated inline image payload", data: "BI /W 1 /H 1 /BPC 8 /CS /G ID S f Do", want: false},
 		{name: "paint-like text", data: "(S f Do Tj) Tm", want: false},
 		{name: "comment", data: "% S f Do\nq Q", want: false},
 		{name: "name operand", data: "/S /f /Do q Q", want: false},
