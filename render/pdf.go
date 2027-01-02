@@ -27,8 +27,10 @@ import (
 // countPDFDictionaryKeys counts occurrences of a direct dictionary key. The
 // input may be a complete <<...>> dictionary or its extracted inner contents.
 func countPDFDictionaryKeys(body []byte, key string) int {
-	count := 0
-	_, _ = scanPDFTopLevelDictionaryKeys(body, key, func(_, _ int) { count++ })
+	count, valid := scanPDFTopLevelDictionaryKeys(body, key, func(_, _ int) { count++ })
+	if !valid {
+		return 0
+	}
 	return count
 }
 
@@ -36,11 +38,11 @@ func countPDFDictionaryKeys(body []byte, key string) int {
 // occurs exactly once at the top level of the supplied dictionary.
 func findUniquePDFDictionaryValueStart(body []byte, key string) (int, bool) {
 	count, start := 0, 0
-	scanPDFTopLevelDictionaryKeys(body, key, func(_, valueStart int) {
+	_, valid := scanPDFTopLevelDictionaryKeys(body, key, func(_, valueStart int) {
 		count++
 		start = valueStart
 	})
-	return start, count == 1 && start < len(body)
+	return start, valid && count == 1 && start < len(body)
 }
 
 // scanPDFTopLevelDictionaryKeys skips comments, strings, hex strings, arrays,
