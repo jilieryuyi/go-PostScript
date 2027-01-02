@@ -1,3 +1,16 @@
+## Increment 6084 — fail incomplete PDF visual comparisons
+
+- Changed the Poppler visual-reference diagnostic so any selected same-page-size EPS/PDF pair whose raster dimensions cannot be compared fails the subtest instead of being logged and silently skipped.
+- The diagnostic still records visual MAE/exact-pixel baselines without enforcing an uncalibrated pixel-error threshold.
+- Local Go execution is unavailable in this connected GitHub editing session; no local pass is claimed.
+- **Local validation pending:** `go test ./render -run '^(TestComparePDFRasterPixels|TestRenderPSamplesPDFVisualReferenceDiagnostics)$' -count=1 -v -timeout=180s`.
+
+## CI findings from earlier runs
+
+- The run for commit `b131551` failed in the VM race suite: planar `colorimage` procedure truncation/stack-restoration cases and DeviceN descriptor validation cases failed; `go test -race` then hit the 10-minute VM package timeout.
+- That run also reported a `go vet` type error at `render/eps_pdf_reference_test.go:2788`; it predates the current `main` head and must not be assumed present in current code.
+- The later run for commit `6ed36ec` remains pending with no jobs exposed. Current-root `debug.log` is still an Increment 6005 result, not validation for these changes.
+
 ## Increment 6083 — Poppler PDF visual-reference diagnostics
 
 - Confirmed the current render/eps_pdf_reference_test.go contains the raster comparator and bounded Poppler diagnostic for up to six same-page-size EPS/PDF pairs.
