@@ -514,7 +514,7 @@ func TestPDFVectorImageSoftMaskPreservesAlphaSamples(t *testing.T) {
 		t.Fatalf("decoded PDF RGB samples = %v (channels %d); want %v (3 channels)", gotRGB, channels, wantRGB)
 	}
 
-	imageHeader := []byte(fmt.Sprintf("%d 0 obj\n", imageObject))
+	imageHeader := []byte(strconv.Itoa(imageObject) + " 0 obj\n")
 	imageStart := bytes.Index(pdf, imageHeader)
 	if imageStart < 0 {
 		t.Fatalf("PDF image object %d is missing", imageObject)
