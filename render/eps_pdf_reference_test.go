@@ -187,7 +187,7 @@ func validSVGPathNumbers(data string) bool {
 }
 
 var (
-	svgPointsNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]*\\.)?[0-9]+(?:[eE][+-]?[0-9]+)?`)
+	svgPointsNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
 	svgPointsSeparatorPattern = regexp.MustCompile(`^(?:\\s*,\\s*|\\s+)`)
 )
 
@@ -469,6 +469,7 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		for _, element := range []string{
 			`<polyline points="0,0 1e-3,2.5 4,5"/>`,
 			`<polygon points="-1.5,0 2,+3.25 4e2,-5"/>`,
+			`<polyline points="1.,.5 2e+1,-3."/>`,
 		} {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
 			if err := validateEPSCorpusSVGReference(data); err != nil {
