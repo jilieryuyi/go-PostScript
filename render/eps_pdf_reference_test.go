@@ -1682,6 +1682,21 @@ func TestRenderEPSRepositoryCorpusPDFPageGeometry(t *testing.T) {
 			if err != nil {
 				t.Fatalf("read same-name PDF MediaBox: %v", err)
 			}
+			if referenceWidth <= 0 || referenceHeight <= 0 {
+				t.Fatalf("same-name PDF reference MediaBox = %.4f x %.4f pt; want positive dimensions", referenceWidth, referenceHeight)
+			}
+			referenceContentsAt := bytes.Index(reference, []byte("/Contents "))
+			if referenceContentsAt < 0 {
+				t.Fatal("same-name PDF reference page has no content reference")
+			}
+			var referenceContentObject int
+			if _, err := fmt.Sscanf(string(reference[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
+				t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
+			}
+			referenceContentStream := pdfPageContentForSelectionTest(t, reference, referenceContentObject)
+			if len(bytes.TrimSpace(referenceContentStream)) == 0 {
+				t.Fatal("same-name PDF reference page content stream is empty")
+			}
 			var output bytes.Buffer
 			if _, err := RenderPDF(source, &output, Options{}); err != nil {
 				t.Fatalf("render EPS source to PDF: %v", err)
