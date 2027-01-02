@@ -30424,3 +30424,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - No production rendering code changed.
 - The remotely readable root `debug.log` is still the Increment 6005 log; it contains no local results for Increments 6006–6010. This increment is **IMPLEMENTED / LOCAL VALIDATION PENDING**.
 - **Focused command:** `go test ./render -run '^TestRenderOutlineEPSPNGMatchesReferences$' -count=1 -timeout=180s`.
+
+
+## 2027-01-02 — Increment 6014: reject non-finite SVG line coordinates
+
+- Updated `validateEPSCorpusSVGReference` so SVG `<line>` is accepted as drawable only when all four coordinates are present and pass the shared finite-number check.
+- Added regression cases for `NaN`, positive infinity, positive and negative exponent overflow, and valid signed/scientific-notation coordinates.
+- The change is committed; the GitHub editing connection cannot execute Go tests. No local pass is claimed.
+- **Focused validation:** `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1`.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
