@@ -14309,9 +14309,7 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [x] Report RGBA mean absolute error and exact-pixel ratio; keep generated artifacts in a test temporary directory and preserve corpus references.
 - [x] Add focused unit cases for identical images, channel error measurement, and raster dimension mismatch.
 - [x] Skip explicitly when `pdftoppm` is unavailable.
-- [ ] Run `go test ./render -run '^(TestComparePDFRasterPixels|TestRenderPSamplesPDFVisualReferenceDiagnostics)`.
-- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The current root debug*.log was not available; indexed logs are historical (2026-12-25/26). No visual-equivalence threshold is asserted until measured corpus data supports one.
-- **Next:** review per-sample raster-difference measurements, choose justified tolerances, and convert selected stable cases into pass/fail visual regressions.
+- [ ] Run `go test ./render -run '^(TestComparePDFRasterPixels|TestRenderPSamplesPDFVisualReferenceDiagnostics)
  -count=1 -v -timeout=180s`.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The current root debug*.log was not available; indexed logs are historical (2026-12-25/26). No visual-equivalence threshold is asserted until measured corpus data supports one.
 - **Next:** review per-sample raster-difference measurements, choose justified tolerances, and convert selected stable cases into pass/fail visual regressions.
