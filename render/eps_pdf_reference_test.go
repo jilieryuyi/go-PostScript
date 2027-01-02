@@ -1818,6 +1818,29 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 		t.Fatal("rendered real EPS image fixture has no PDF signature")
 	}
 
+	// This EPS also has a same-name PDF reference. The reference deliberately
+	// places the square artwork on a larger page, so require it to contain the
+	// EPS page while keeping the generated PDF tightly fitted to EPS bounds.
+	const referencePDFPath = "../eps/icons/outline/brand-parsinta.pdf"
+	referencePDF, err := os.ReadFile(referencePDFPath)
+	if err != nil { t.Fatalf("read same-name PDF reference %q: %v", referencePDFPath, err) }
+	if !bytes.HasPrefix(referencePDF, []byte("%PDF-")) { t.Fatalf("same-name PDF reference %q has no PDF signature", referencePDFPath) }
+	referenceWidth, referenceHeight, err := pdfMediaBoxSize(referencePDF)
+	if err != nil { t.Fatalf("read same-name PDF reference MediaBox: %v", err) }
+	info, err := document.Parse(source)
+	if err != nil { t.Fatalf("parse real EPS page bounds: %v", err) }
+	epsBounds, ok := info.PageBounds()
+	if !ok { t.Fatal("real EPS image fixture has no page bounds") }
+	const pageGeometryTolerance = 0.01
+	if referenceWidth+pageGeometryTolerance < epsBounds.Width() || referenceHeight+pageGeometryTolerance < epsBounds.Height() {
+		t.Fatalf("same-name PDF reference MediaBox %.4f x %.4f pt cannot contain EPS page bounds %.4f x %.4f pt", referenceWidth, referenceHeight, epsBounds.Width(), epsBounds.Height())
+	}
+	renderedWidth, renderedHeight, err := pdfMediaBoxSize(pdf)
+	if err != nil { t.Fatalf("read rendered PDF MediaBox: %v", err) }
+	if math.Abs(renderedWidth-epsBounds.Width()) > pageGeometryTolerance || math.Abs(renderedHeight-epsBounds.Height()) > pageGeometryTolerance {
+		t.Fatalf("rendered PDF MediaBox %.4f x %.4f pt differs from EPS page bounds %.4f x %.4f pt (same-name reference %.4f x %.4f pt)", renderedWidth, renderedHeight, epsBounds.Width(), epsBounds.Height(), referenceWidth, referenceHeight)
+	}
+
 	contentsAt := bytes.Index(pdf, []byte("/Contents "))
 	if contentsAt < 0 {
 		t.Fatal("rendered PDF page has no content stream reference")

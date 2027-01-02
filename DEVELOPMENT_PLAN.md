@@ -31037,3 +31037,12 @@ go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDo
 - Reuse the existing pixel-level grayscale comparison and area-weighted normalization; no duplicate test infrastructure.
 - The root `debug.log` reports the 27-sample focused PNG comparison passing after syncing `d84580bbc` (`render 3.465s`, exit 0).
 - **Status: VERIFIED BY USER-REPORTED LOCAL TEST.**
+
+
+## Increment 6034 — compare the real Parsinta PDF output with its paired PDF page reference
+
+- Confirmed the real eps/icons/outline/brand-parsinta.eps fixture has same-name PNG, SVG, and PDF references; the paired PDF is a valid single-page PDF with a larger page canvas than the square EPS artwork.
+- Extend the real-EPS PDF image regression to read the same-name PDF reference, validate its MediaBox can contain the parsed EPS page bounds, and require the generated PDF MediaBox to match those EPS bounds within 0.01 pt.
+- Keep the existing decoded 750×750 PDF image sample and same-name PNG pixel comparison; this adds an explicit PDF-reference geometry check without assuming the reference page canvas must equal the EPS canvas.
+- Local validation pending: go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1.
+- Status: IMPLEMENTED / LOCAL VALIDATION PENDING.

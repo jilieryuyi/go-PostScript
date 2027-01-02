@@ -30488,3 +30488,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The change is committed; the GitHub editing connection cannot execute Go tests. No local pass is claimed.
 - **Focused validation:** `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1`.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+
+
+## 2027-01-02 — Increment 6034: Parsinta EPS/PDF reference geometry
+
+- Rechecked the only root debug*.log file: debug.log is still the old Increment 6005 run and provides no validation for recent increments.
+- Verified the real Parsinta EPS has same-name .png, .svg, and .pdf references. The paired PDF reference uses a larger page canvas; the regression now checks that it contains the parsed EPS page bounds instead of incorrectly requiring equal page dimensions.
+- The generated PDF is required to use the EPS page width and height within 0.01 pt, while the existing test continues decoding the generated PDF image samples and comparing them against the same-name PNG.
+- Local validation pending: go test ./render -run '^TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples$' -count=1.
+- No local test execution is available through the GitHub editing connection; no pass is claimed.
