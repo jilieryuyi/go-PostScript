@@ -188,7 +188,7 @@ func validSVGPathNumbers(data string) bool {
 
 var (
 	svgPointsNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
-	svgPointsSeparatorPattern = regexp.MustCompile(`^(?:\\s*,\\s*|\\s+)`)
+	svgPointsSeparatorPattern = regexp.MustCompile(`^(?:\s*,\s*|\s+)`)
 )
 
 // validSVGPoints requires at least two complete coordinate pairs and rejects
