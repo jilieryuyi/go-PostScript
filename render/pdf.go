@@ -1924,7 +1924,7 @@ func decodePDFColorSpaceLookupStreamContext(ctx context.Context, body []byte) ([
 	// next bytes happen to spell the endstream keyword.
 	if bytes.HasPrefix(remainder,[]byte("\r\n")){remainder=remainder[2:]}else if len(remainder)>0&&(remainder[0]=='\r'||remainder[0]=='\n'){remainder=remainder[1:]}else{return nil,ErrInvalidOptions}
 	if !bytes.HasPrefix(remainder,[]byte("endstream"))||len(remainder)>len("endstream")&&!isPDFTokenDelimiter(remainder[len("endstream")]){return nil,ErrInvalidOptions}
-	trailing,trailingErr:=skipPDFTriviaContext(ctx,remainder,len("endstream"),len(remainder));if trailingErr!=nil||trailing!=len(remainder){return nil,ErrInvalidOptions}
+	trailing,trailingErr:=skipPDFTriviaContext(ctx,remainder,len("endstream"),len(remainder));if trailingErr!=nil{return nil,trailingErr};if trailing!=len(remainder){return nil,ErrInvalidOptions}
 	payload:=body[payloadStart:payloadEnd]
 	if countPDFDictionaryKeys(body,"Filter")==0{return append([]byte(nil),payload...),nil}
 	if !pdfDictionaryEntryMatches(body,"Filter",[]string{"/FlateDecode"}){return nil,ErrInvalidOptions}
