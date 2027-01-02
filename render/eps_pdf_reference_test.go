@@ -32,11 +32,11 @@ func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
 		return 0, fmt.Errorf("PDF stream dictionary has no Length entry")
 	}
 	endName := at + len("/Length")
-	if endName < len(dictionary) && !bytes.ContainsRune([]byte(" \\t\\r\\n"), rune(dictionary[endName])) {
+	if endName < len(dictionary) && !bytes.ContainsRune([]byte(" \t\r\n"), rune(dictionary[endName])) {
 		return 0, fmt.Errorf("PDF stream dictionary Length key is not delimited")
 	}
 	i := endName
-	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\\t' || dictionary[i] == '\\r' || dictionary[i] == '\\n') {
+	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\t' || dictionary[i] == '\r' || dictionary[i] == '\n') {
 		i++
 	}
 	start := i
@@ -50,7 +50,7 @@ func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("parse PDF stream Length: %w", err)
 	}
-	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\\t' || dictionary[i] == '\\r' || dictionary[i] == '\\n') {
+	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\t' || dictionary[i] == '\r' || dictionary[i] == '\n') {
 		i++
 	}
 	if i < len(dictionary) && dictionary[i] != '>' && dictionary[i] != '/' {

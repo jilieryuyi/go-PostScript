@@ -30534,3 +30534,9 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The PDF reference stream decoder now parses /Length as a complete direct non-negative integer instead of accepting a numeric prefix from an indirect reference.
 - Added coverage for dictionary key ordering, adjacent closing delimiters, indirect references, negative/fractional/missing values, and integer overflow.
 - Status: IMPLEMENTED / LOCAL VALIDATION PENDING. The available root debug.log still contains only Increment 6005 output.
+
+
+## 2027-01-02 — Increment 6040: PDF length whitespace parsing correction
+
+- Corrected whitespace escape literals in the direct PDF /Length parser so tab, CR, and LF are recognized as actual Go byte values.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**

@@ -31063,3 +31063,9 @@ go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDo
 - Replace permissive formatted scanning of PDF /Length values with strict parsing of direct non-negative integers, preventing an indirect reference such as 12 0 R from being mistaken for a 12-byte stream.
 - Add valid-ordering, missing, malformed, negative, fractional, indirect-reference, and overflow cases.
 - Focused validation pending: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.
+
+
+## Increment 6040 — correct PDF length whitespace token parsing
+
+- Correct the Go whitespace escape literals in the strict direct /Length parser introduced in Increment 6039, preserving tab, CR, and LF recognition as actual PDF whitespace.
+- Focused validation remains: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.

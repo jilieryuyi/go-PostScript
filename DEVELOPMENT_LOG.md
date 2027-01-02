@@ -24267,3 +24267,9 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - This prevents indirect references from being misread as byte counts and rejects malformed or overflowing lengths before slicing stream data.
 - Added focused parser tests for valid dictionary ordering and invalid direct/indirect values.
 - Local validation pending: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.
+
+
+## 2027-01-02 — Increment 6040: PDF length whitespace parsing correction
+
+- Corrected the Go whitespace escape literals in the strict direct /Length parser. The parser now compares actual tab, CR, and LF bytes rather than escaped backslash sequences.
+- Local validation pending: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.
