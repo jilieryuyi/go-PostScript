@@ -1,3 +1,11 @@
+## Increment 6083 — Poppler PDF visual-reference diagnostics
+
+- Confirmed the current render/eps_pdf_reference_test.go contains the raster comparator and bounded Poppler diagnostic for up to six same-page-size EPS/PDF pairs.
+- The test reports RGBA mean absolute error and exact-pixel ratio; it intentionally does not enforce an arbitrary visual threshold before a measured baseline is available.
+- The only tracked root log, debug.log, is an older Increment 6005 run (commit d84580b); it does not validate Increment 6082 or 6083. No other root debug*.log file is present in the current GitHub tree.
+- GitHub Actions run for the Increment 6082 test commit 6ed36ec is queued/pending and has not exposed any job results yet. No pass is claimed.
+- **Local validation pending:** `go test ./render -run '^(TestPDFContentStreamHasPaintOperator|TestRenderPSamplesAllPDFReferenceContent|TestComparePDFRasterPixels|TestRenderPSamplesPDFVisualReferenceDiagnostics)$' -count=1 -v -timeout=180s`.
+
 ## Increment 6080 — require complete EPS/PDF sample pairing
 
 - Strengthened `TestRenderPSamplesAllPDFReferenceContent`: every flat `eps/ps-samples` EPS source must have a same-name PDF reference; an unpaired EPS is now a test failure instead of being silently skipped.
