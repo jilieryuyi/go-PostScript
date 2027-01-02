@@ -16,6 +16,11 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 	}
 	depth := 1
 	arrayDepth := 0
+	// Each dictionary must close with the same array nesting depth it had
+	// when opened. Nested dictionaries inside an outer array inherit that
+	// array depth and remain valid; arrays opened inside a dictionary must
+	// close before that dictionary's >> token.
+	dictionaryArrayDepth := []int{0}
 	for index := start + 2; index < len(body); {
 		if index&4095 == 0 && ctx != nil {
 			if err := ctx.Err(); err != nil { return 0, err }
@@ -46,6 +51,7 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 		case '<':
 			if index+1 < len(body) && body[index+1] == '<' {
 				depth++
+				dictionaryArrayDepth = append(dictionaryArrayDepth, arrayDepth)
 				index += 2
 			} else {
 				index++
@@ -72,8 +78,9 @@ func findPDFStreamKeywordContext(ctx context.Context, body []byte) (int, error) 
 			return 0, ErrInvalidOptions
 		case '>':
 			if index+1 < len(body) && body[index+1] == '>' {
-				if depth == 1 && arrayDepth != 0 { return 0, ErrInvalidOptions }
+				if len(dictionaryArrayDepth) == 0 || arrayDepth != dictionaryArrayDepth[len(dictionaryArrayDepth)-1] { return 0, ErrInvalidOptions }
 				depth--
+				dictionaryArrayDepth = dictionaryArrayDepth[:len(dictionaryArrayDepth)-1]
 				index += 2
 				if depth == 0 {
 					streamAt, skipErr := skipPDFTriviaContext(ctx, body, index, len(body))
