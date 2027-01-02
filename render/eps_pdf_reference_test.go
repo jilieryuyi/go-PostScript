@@ -576,7 +576,7 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 		for _, pathData := range []string{
 			"M0", "M0 0L1", "M0 0C1 2 3 4 5", "M0 0A1 1 0 2 0 3 4",
 			"M0 0A-1 1 0 0 0 3 4", "M0 0L1,,2", "M0 0L1 2garbage",
-			"L0 0", "Z M0 0L1 1", "M0 0X1 2", "M0 0L1e 2", "M0 0L1.2.3 4", "M0 0L1 2,", "M0 0LNaN 2",
+			"L0 0", "Z M0 0L1 1", "M,0,0", "M0 0X1 2", "M0 0L1e 2", "M0 0L1.2.3 4", "M0 0L1 2,", "M0 0LNaN 2",
 		} {
 			if validSVGPathDrawingData(pathData) {
 				t.Errorf("malformed SVG path data %q was accepted", pathData)
@@ -586,7 +586,7 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 
 	t.Run("accepts complete SVG path command families", func(t *testing.T) {
 		for _, pathData := range []string{
-			"M0 0L1 1", "M 0 0L 1 1", "M0 0 1 1", "M,0,0", "M0,0,1,1", "M0 0H1V2", "M0 0C1 2 3 4 5 6",
+			"M0 0L1 1", "M 0 0L 1 1", "M0 0 1 1", "M0,0,1,1", "M0 0H1V2", "M0 0C1 2 3 4 5 6",
 			"M0 0S1 2 3 4", "M0 0Q1 2 3 4", "M0 0T1 2",
 			"M0 0A1 1 0 0 1 3 4", "M0 0l1-1", "M.5 .5L1. 2e1",
 		} {
