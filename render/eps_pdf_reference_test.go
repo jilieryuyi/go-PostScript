@@ -555,7 +555,7 @@ func TestDecodePDFASCII85ForReferenceTest(t *testing.T) {
 	encoded := make([]byte, ascii85.MaxEncodedLen(5))
 	n := ascii85.Encode(encoded, []byte("hello"))
 	valid := append([]byte("<~"), encoded[:n]...)
-	valid = append(valid, '~', '>', '\\t', '\n')
+	valid = append(valid, '~', '>', '\t', '\n')
 	got, err := decodePDFASCII85ForReferenceTest(valid)
 	if err != nil {
 		t.Fatalf("decode valid ASCII85 with PDF whitespace: %v", err)
