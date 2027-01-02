@@ -2337,7 +2337,7 @@ func multiplySVGReferenceAffine(left, right svgReferenceAffine) svgReferenceAffi
 	}
 }
 
-var svgReferenceTransformPattern = regexp.MustCompile(`([A-Za-z]+)\\s*\\(([^)]*)\\)`)
+var svgReferenceTransformPattern = regexp.MustCompile(`([A-Za-z]+)\s*\(([^)]*)\)`)
 
 func parseSVGReferenceTransform(value string) (svgReferenceAffine, error) {
 	result := svgReferenceAffine{a: 1, d: 1}
@@ -2349,7 +2349,7 @@ func parseSVGReferenceTransform(value string) (svgReferenceAffine, error) {
 		}
 		name := remaining[match[2]:match[3]]
 		arguments := strings.FieldsFunc(remaining[match[4]:match[5]], func(r rune) bool {
-			return r == ',' || r == ' ' || r == '\\t' || r == '\\r' || r == '\\n'
+			return r == ',' || r == ' ' || r == '\t' || r == '\r' || r == '\n'
 		})
 		values := make([]float64, len(arguments))
 		for index, argument := range arguments {
