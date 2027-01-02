@@ -30527,3 +30527,10 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The PDF content-stream test helper now recognizes LF, CRLF, and CR delimiters after the `stream` keyword and computes the dictionary boundary without assuming a one-byte newline.
 - Added six focused fixtures covering plain and FlateDecode streams across all three line-ending conventions.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The only root `debug.log` remains the historical Increment 6005 output and does not validate this change.
+
+
+## 2027-01-02 — Increment 6039: strict direct PDF stream lengths
+
+- The PDF reference stream decoder now parses /Length as a complete direct non-negative integer instead of accepting a numeric prefix from an indirect reference.
+- Added coverage for dictionary key ordering, adjacent closing delimiters, indirect references, negative/fractional/missing values, and integer overflow.
+- Status: IMPLEMENTED / LOCAL VALIDATION PENDING. The available root debug.log still contains only Increment 6005 output.

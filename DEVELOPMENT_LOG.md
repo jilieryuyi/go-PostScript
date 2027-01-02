@@ -24259,3 +24259,11 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 - Added six plain/FlateDecode fixture combinations covering all three EOL forms.
 - **Local validation pending:** `go test ./render -run '^(TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.
 - The current root `debug.log` is still Increment 6005 output; no new pass is claimed.
+
+
+## 2027-01-02 — Increment 6039: strict direct PDF stream lengths
+
+- Replaced permissive formatted scanning with a strict direct-integer parser for PDF stream /Length.
+- This prevents indirect references from being misread as byte counts and rejects malformed or overflowing lengths before slicing stream data.
+- Added focused parser tests for valid dictionary ordering and invalid direct/indirect values.
+- Local validation pending: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.

@@ -24,6 +24,41 @@ import (
 	"github.com/jilieryuyi/go-PostScript/document"
 )
 
+// pdfDirectStreamLengthForReferenceTest parses a direct PDF integer /Length.
+// An indirect reference must not be mistaken for a direct value by formatted scanning.
+func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
+	at := bytes.Index(dictionary, []byte("/Length"))
+	if at < 0 {
+		return 0, fmt.Errorf("PDF stream dictionary has no Length entry")
+	}
+	endName := at + len("/Length")
+	if endName < len(dictionary) && !bytes.ContainsRune([]byte(" \\t\\r\\n"), rune(dictionary[endName])) {
+		return 0, fmt.Errorf("PDF stream dictionary Length key is not delimited")
+	}
+	i := endName
+	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\\t' || dictionary[i] == '\\r' || dictionary[i] == '\\n') {
+		i++
+	}
+	start := i
+	for i < len(dictionary) && dictionary[i] >= '0' && dictionary[i] <= '9' {
+		i++
+	}
+	if i == start {
+		return 0, fmt.Errorf("PDF stream Length is not a non-negative integer")
+	}
+	length, err := strconv.Atoi(string(dictionary[start:i]))
+	if err != nil {
+		return 0, fmt.Errorf("parse PDF stream Length: %w", err)
+	}
+	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\\t' || dictionary[i] == '\\r' || dictionary[i] == '\\n') {
+		i++
+	}
+	if i < len(dictionary) && dictionary[i] != '>' && dictionary[i] != '/' {
+		return 0, fmt.Errorf("PDF stream Length must be a direct integer, not a reference or expression")
+	}
+	return length, nil
+}
+
 // pdfPageContentStreamForReferenceTest extracts and decodes a PDF page
 // content stream, including the common FlateDecode filter used by references.
 func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNumber int) []byte {
@@ -65,13 +100,8 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 	default:
 		t.Fatalf("PDF content object %d stream keyword is not followed by an end-of-line marker", objectNumber)
 	}
-	lengthAt := bytes.Index(body[:dictionaryEnd], []byte("/Length "))
-	if lengthAt < 0 {
-		t.Fatalf("PDF content object %d has no direct Length entry", objectNumber)
-	}
-	var streamLength int
-	if _, err := fmt.Sscanf(string(body[lengthAt:]), "/Length %d", &streamLength); err != nil ||
-		streamLength < 0 || streamLength > len(body)-streamStart {
+	streamLength, err := pdfDirectStreamLengthForReferenceTest(body[:dictionaryEnd])
+	if err != nil || streamLength > len(body)-streamStart {
 		t.Fatalf("parse PDF content object %d stream length: value=%d err=%v", objectNumber, streamLength, err)
 	}
 	compressed := body[streamStart : streamStart+streamLength]
@@ -98,6 +128,36 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 		t.Fatalf("PDF content object %d FlateDecode stream has %d trailing bytes", objectNumber, compressedReader.Len())
 	}
 	return decoded
+}
+
+func TestPDFDirectStreamLengthForReferenceTest(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		dict string
+		want int
+		ok   bool
+	}{
+		{name: "length-before-filter", dict: "<< /Length 123 /Filter /FlateDecode >>", want: 123, ok: true},
+		{name: "length-after-filter", dict: "<< /Filter /FlateDecode /Length 456 >>", want: 456, ok: true},
+		{name: "length-adjacent-to-close", dict: "<< /Length 7>>", want: 7, ok: true},
+		{name: "indirect-reference", dict: "<< /Length 12 0 R >>"},
+		{name: "negative", dict: "<< /Length -1 >>"},
+		{name: "fractional", dict: "<< /Length 1.5 >>"},
+		{name: "missing-value", dict: "<< /Length /Filter /FlateDecode >>"},
+		{name: "missing-key", dict: "<< /Filter /FlateDecode >>"},
+		{name: "overflow", dict: "<< /Length 999999999999999999999999 >>"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			got, err := pdfDirectStreamLengthForReferenceTest([]byte(test.dict))
+			if test.ok {
+				if err != nil || got != test.want {
+					t.Fatalf("parsed Length = %d, %v; want %d, nil", got, err, test.want)
+				}
+			} else if err == nil {
+				t.Fatalf("accepted invalid direct Length %q as %d", test.dict, got)
+			}
+		})
+	}
 }
 
 func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams(t *testing.T) {

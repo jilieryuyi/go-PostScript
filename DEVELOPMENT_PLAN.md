@@ -31056,3 +31056,10 @@ go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDo
 - Extend the PDF reference content-stream test helper to accept LF, CRLF, and CR line endings after `stream`, while keeping dictionary parsing and declared stream-length slicing exact.
 - Cover plain and FlateDecode streams under all three line-ending conventions.
 - Focused validation pending: `go test ./render -run '^(TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.
+
+
+## Increment 6039 — validate direct PDF stream lengths
+
+- Replace permissive formatted scanning of PDF /Length values with strict parsing of direct non-negative integers, preventing an indirect reference such as 12 0 R from being mistaken for a 12-byte stream.
+- Add valid-ordering, missing, malformed, negative, fractional, indirect-reference, and overflow cases.
+- Focused validation pending: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.
