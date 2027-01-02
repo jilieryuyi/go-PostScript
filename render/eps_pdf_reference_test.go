@@ -226,10 +226,23 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 		t.Fatalf("validate PDF content object %d stream boundary: %v", objectNumber, err)
 	}
 	compressed := body[streamStart : streamStart+streamLength]
-	if !bytes.Contains(body[:dictionaryEnd], []byte("/Filter")) {
+	filterCount := countPDFDictionaryKeys(body[:dictionaryEnd], "Filter")
+	if filterCount == 0 {
 		return append([]byte(nil), compressed...)
 	}
-	if !bytes.Contains(body[:dictionaryEnd], []byte("/Filter /FlateDecode")) {
+	if filterCount != 1 {
+		t.Fatalf("PDF content object %d has %d top-level Filter entries", objectNumber, filterCount)
+	}
+	filterStart, ok := findUniquePDFDictionaryValueStart(body[:dictionaryEnd], "Filter")
+	if !ok || filterStart >= dictionaryEnd || body[filterStart] != '/' {
+		t.Fatalf("PDF content object %d has an unsupported stream filter value", objectNumber)
+	}
+	filterEnd := filterStart + 1
+	for filterEnd < dictionaryEnd && !isPDFTokenDelimiter(body[filterEnd]) {
+		filterEnd++
+	}
+	filterName, validFilterName := decodePDFName(body[filterStart+1 : filterEnd])
+	if !validFilterName || string(filterName) != "FlateDecode" {
 		t.Fatalf("PDF content object %d uses an unsupported stream filter", objectNumber)
 	}
 	compressedReader := bytes.NewReader(compressed)
@@ -327,6 +340,9 @@ func TestPDFPageContentStreamForReferenceTestIgnoresStreamTextInDictionaryValues
 	}{
 		{name: "literal-string", prefix: "<< /Note (text before\nstream\ntext after) /Length %d >>\n"},
 		{name: "comment-after-dictionary", prefix: "<< /Length %d >>\n%% stream\n"},
+		{name: "filter-text-in-literal-string", prefix: "<< /Note (/Filter /DCTDecode) /Length %d >>\\n"},
+		{name: "filter-text-in-comment", prefix: "<< /Length %d %% /Filter /DCTDecode\\n>>\\n"},
+		{name: "filter-text-in-nested-dictionary", prefix: "<< /Nested << /Filter /DCTDecode >> /Length %d >>\\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			data := []byte("q Q")
