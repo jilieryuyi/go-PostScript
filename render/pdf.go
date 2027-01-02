@@ -8553,8 +8553,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
 		miterLimit := operation.MiterLimit
 		if miterLimit == 0 { miterLimit = 10 }
-		lineJoin, miterLimit := normalizeVectorMiterStyle(operation.LineJoin, miterLimit)
-		if operation.Stroke && (!finite(miterLimit) || miterLimit < 1) { return nil, nil, nil, ErrInvalidOptions }
+		if operation.Stroke && (!finite(miterLimit) || miterLimit <= 0) { return nil, nil, nil, ErrInvalidOptions }
+		lineJoin, miterLimit = normalizeVectorMiterStyle(operation.LineJoin, miterLimit)
+		if operation.Stroke && miterLimit < 1 { return nil, nil, nil, ErrInvalidOptions }
 		if operation.Stroke {
 			if !finite(operation.DashPhase) { return nil, nil, nil, ErrInvalidOptions }
 			var dashTotal float64
