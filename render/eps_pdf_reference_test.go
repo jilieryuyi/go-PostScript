@@ -226,15 +226,20 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 		t.Fatalf("validate PDF content object %d stream boundary: %v", objectNumber, err)
 	}
 	compressed := body[streamStart : streamStart+streamLength]
-	filterCount := countPDFDictionaryKeys(body[:dictionaryEnd], "Filter")
+	filterStart := 0
+	filterCount, validDictionary := scanPDFTopLevelDictionaryKeys(body[:dictionaryEnd], "Filter", func(_, valueStart int) {
+		filterStart = valueStart
+	})
+	if !validDictionary {
+		t.Fatalf("PDF content object %d has a malformed stream dictionary", objectNumber)
+	}
 	if filterCount == 0 {
 		return append([]byte(nil), compressed...)
 	}
 	if filterCount != 1 {
 		t.Fatalf("PDF content object %d has %d top-level Filter entries", objectNumber, filterCount)
 	}
-	filterStart, ok := findUniquePDFDictionaryValueStart(body[:dictionaryEnd], "Filter")
-	if !ok || filterStart >= dictionaryEnd || body[filterStart] != '/' {
+	if filterStart >= dictionaryEnd || body[filterStart] != '/' {
 		t.Fatalf("PDF content object %d has an unsupported stream filter value", objectNumber)
 	}
 	filterEnd := filterStart + 1
