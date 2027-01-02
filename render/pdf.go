@@ -27,7 +27,8 @@ import (
 // countPDFDictionaryKeys counts occurrences of a direct dictionary key. The
 // input may be a complete <<...>> dictionary or its extracted inner contents.
 func countPDFDictionaryKeys(body []byte, key string) int {
-	count, valid := scanPDFTopLevelDictionaryKeys(body, key, func(_, _ int) { count++ })
+	count := 0
+	_, valid := scanPDFTopLevelDictionaryKeys(body, key, func(_, _ int) { count++ })
 	if !valid {
 		return 0
 	}
