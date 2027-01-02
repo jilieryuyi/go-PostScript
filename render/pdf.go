@@ -50,7 +50,8 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 	index := 0
 	for index < len(body) && isPDFTriviaByte(body[index]) { index++ }
 	depth := 1
-	if index+1 < len(body) && body[index] == '<' && body[index+1] == '<' {
+	explicitOuterDictionary := index+1 < len(body) && body[index] == '<' && body[index+1] == '<'
+	if explicitOuterDictionary {
 		depth = 0
 	}
 	arrayDepth := 0
@@ -83,6 +84,7 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 				}
 				index++
 			}
+			if nesting != 0 { return count, false }
 			if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
 		case '<':
 			if index+1 < len(body) && body[index+1] == '<' {
@@ -91,8 +93,16 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 				index += 2
 			} else {
 				index++
-				for index < len(body) && body[index] != '>' { index++ }
-				if index < len(body) { index++ }
+				for index < len(body) && body[index] != '>' {
+					value := body[index]
+					if !isPDFTriviaByte(value) && !(value >= '0' && value <= '9') &&
+						!(value >= 'a' && value <= 'f') && !(value >= 'A' && value <= 'F') {
+						return count, false
+					}
+					index++
+				}
+				if index >= len(body) { return count, false }
+				index++
 				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
 			}
 		case '>':
@@ -108,7 +118,7 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 				index += 2
 				if depth == 0 { return count, true }
 				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
-			} else { index++ }
+			} else { return count, false }
 		case '[':
 			arrayDepth++
 			index++
@@ -143,7 +153,10 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 			} else { index++ }
 		}
 	}
-	return count, depth == 1
+	if explicitOuterDictionary {
+		return count, false
+	}
+	return count, depth == 1 && arrayDepth == 0 && len(dictionaryArrayDepth) == 1
 }
 
 func isPDFTriviaByte(value byte) bool {
