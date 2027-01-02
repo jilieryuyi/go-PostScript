@@ -1004,6 +1004,8 @@ func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 		{name: "array with fake dictionary close", dictionary: "<< /Note [1 2 >>] /Length 4 >>", wantErr: true},
 		{name: "unmatched array close", dictionary: "<< /Note 1 ] /Length 4 >>", wantErr: true},
 		{name: "unterminated array", dictionary: "<< /Note [1 2 /Length 4 >>", wantErr: true},
+		{name: "unmatched literal-string close", dictionary: "<< /Note 1 ) /Length 4 >>", wantErr: true},
+		{name: "unmatched single angle close", dictionary: "<< /Note 1 > /Length 4 >>", wantErr: true},
 		{name: "unterminated nested dictionary", dictionary: "<< /Nested << /Length 4 >>", wantErr: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
