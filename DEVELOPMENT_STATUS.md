@@ -1,3 +1,10 @@
+## Increment 6042 — exact PDF reference stream boundaries
+
+- Added strict validation that the declared PDF stream length ends immediately before the required EOL and endstream marker.
+- LF, CRLF, and CR are accepted; legal PDF whitespace after endstream is accepted, while malformed markers and trailing non-whitespace data are rejected.
+- Added table-driven boundary regressions and applied the check to plain and FlateDecode reference streams.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING.** Run the focused command recorded in DEVELOPMENT_INCREMENT_6042.md; the connected GitHub editing session cannot execute Go tests.
+
 ## Increment 6037 — Decode PDF reference page content streams
 
 - The previous reference check extracted raw stream bytes; a Flate-compressed stream could therefore pass as non-empty without its content being decoded.
