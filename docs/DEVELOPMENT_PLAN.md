@@ -14277,3 +14277,14 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Re-run go test ./vm -run '^TestImageDictionarySupportsTwelveBitSamples
  -count=1 -timeout=60s after the expectation correction.
 - **Status: RGB CHUNKED ROW-ALIGNMENT REGRESSION CORRECTED / LOCAL VALIDATION PENDING.**
+
+
+## Increment 6081 — PDF generated-page paint sanity
+
+- [x] Add a PDF content-stream scanner that recognizes path painting, text showing, XObject painting, and shading operators while ignoring comments, literal strings, hex strings, and PDF name operands.
+- [x] Add focused table tests for valid paint operators and non-paint decoys.
+- [x] Require every generated PDF page stream in the exhaustive `eps/ps-samples` EPS/PDF regression to contain a recognized painting operator, in addition to the existing non-empty stream and page-geometry checks.
+- [x] Document that this is a structural smoke check, not rendered visual equivalence against the reference PDF.
+- [ ] Run `go test ./render -run '^(TestPDFContentStreamHasPaintOperator|TestRenderPSamplesAllPDFReferenceContent)$' -count=1 -timeout=180s` on the updated checkout.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Next:** use an available PDF rasterizer/oracle in the local test environment to compare generated PDF pages against same-name PDF references; keep structural checks distinct from visual acceptance.
