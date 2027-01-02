@@ -14299,3 +14299,15 @@ This section supersedes earlier active-priority overrides that made complete Lan
 - [ ] Run go test ./render -run '^(TestPDFContentStreamHasPaintOperator|TestRenderPSamplesAllPDFReferenceContent)$' -count=1 -timeout=180s.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** No current root debug*.log was available to verify the new test.
 - **Next:** establish an available deterministic PDF rasterizer/oracle, then compare rendered output pages with same-name PDF references without modifying corpus assets.
+
+
+## Increment 6083 — Poppler PDF visual-reference diagnostics
+
+- [x] Reuse Poppler `pdftoppm` already installed by the CI workflow; add no Go runtime dependency.
+- [x] Add a bounded, evenly spaced sample of same-name EPS/PDF pairs with matching physical page dimensions (0.01 pt tolerance).
+- [x] Rasterize generated and reference PDF page 1 using the same Poppler executable and a 512-pixel maximum dimension.
+- [x] Report RGBA mean absolute error and exact-pixel ratio; keep generated artifacts in a test temporary directory and preserve corpus references.
+- [x] Skip explicitly when `pdftoppm` is unavailable.
+- [ ] Run `go test ./render -run '^TestRenderPSamplesPDFVisualReferenceDiagnostics$' -count=1 -v -timeout=180s`.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.** The current root debug*.log was not available; indexed logs are historical (2026-12-25/26). No visual-equivalence threshold is asserted until measured corpus data supports one.
+- **Next:** review per-sample raster-difference measurements, choose justified tolerances, and convert selected stable cases into pass/fail visual regressions.
