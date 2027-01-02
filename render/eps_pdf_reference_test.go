@@ -62,6 +62,30 @@ func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
 	return length, nil
 }
 
+// pdfStreamEndMarkerForReferenceTest validates the required EOL and endstream
+// marker immediately after the declared stream bytes.
+func pdfStreamEndMarkerForReferenceTest(body []byte, streamEnd int) error {
+	if streamEnd < 0 || streamEnd > len(body) {
+		return fmt.Errorf("PDF stream data ends outside its object")
+	}
+	markerStart := streamEnd
+	switch {
+	case markerStart < len(body) && body[markerStart] == '\r':
+		markerStart++
+		if markerStart < len(body) && body[markerStart] == '\n' {
+			markerStart++
+		}
+	case markerStart < len(body) && body[markerStart] == '\n':
+		markerStart++
+	default:
+		return fmt.Errorf("PDF stream data is not followed by an end-of-line marker")
+	}
+	if !bytes.Equal(body[markerStart:], []byte("endstream")) {
+		return fmt.Errorf("PDF stream data is not followed immediately by endstream")
+	}
+	return nil
+}
+
 // pdfPageContentStreamForReferenceTest extracts and decodes a PDF page
 // content stream, including the common FlateDecode filter used by references.
 func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNumber int) []byte {
@@ -106,6 +130,9 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 	streamLength, err := pdfDirectStreamLengthForReferenceTest(body[:dictionaryEnd])
 	if err != nil || streamLength > len(body)-streamStart {
 		t.Fatalf("parse PDF content object %d stream length: value=%d err=%v", objectNumber, streamLength, err)
+	}
+	if err := pdfStreamEndMarkerForReferenceTest(body, streamStart+streamLength); err != nil {
+		t.Fatalf("validate PDF content object %d stream boundary: %v", objectNumber, err)
 	}
 	compressed := body[streamStart : streamStart+streamLength]
 	if !bytes.Contains(body[:dictionaryEnd], []byte("/Filter")) {
@@ -160,6 +187,32 @@ func TestPDFDirectStreamLengthForReferenceTest(t *testing.T) {
 				}
 			} else if err == nil {
 				t.Fatalf("accepted invalid direct Length %q as %d", test.dict, got)
+			}
+		})
+	}
+}
+
+func TestPDFStreamEndMarkerForReferenceTest(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		body string
+		ok   bool
+	}{
+		{name: "LF", body: "data\nendstream", ok: true},
+		{name: "CRLF", body: "data\r\nendstream", ok: true},
+		{name: "CR", body: "data\rendstream", ok: true},
+		{name: "trailing bytes", body: "data\nextra\nendstream"},
+		{name: "missing EOL", body: "dataendstream"},
+		{name: "missing marker", body: "data\nendobj"},
+		{name: "trailing marker bytes", body: "data\nendstreamx"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			err := pdfStreamEndMarkerForReferenceTest([]byte(test.body), len("data"))
+			if test.ok && err != nil {
+				t.Fatalf("valid stream boundary rejected: %v", err)
+			}
+			if !test.ok && err == nil {
+				t.Fatal("invalid stream boundary accepted")
 			}
 		})
 	}
