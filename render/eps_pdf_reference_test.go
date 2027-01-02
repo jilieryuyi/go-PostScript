@@ -242,6 +242,13 @@ func validateEPSCorpusSVGReference(data []byte) error {
 				}
 				number, err := strconv.ParseFloat(value, 64)
 				if err != nil {
+					// ParseFloat reports range errors for numeric dimensions that
+					// underflow to zero or overflow to infinity. They are not
+					// usable CSS expressions and must not count as visible shapes.
+					if number == 0 || math.IsInf(number, 0) {
+						return false
+					}
+					// Preserve non-numeric CSS lengths (for example calc()).
 					return true
 				}
 				return number > 0 && !math.IsNaN(number) && !math.IsInf(number, 0)
@@ -374,6 +381,8 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			`<rect width="10px" height="0px"/>`,
 			`<circle r="0"/>`,
 			`<ellipse rx="4" ry="-1"/>`,
+			`<rect width="1e-9999" height="10"/>`,
+			`<rect width="1e9999" height="10"/>`,
 		} {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
