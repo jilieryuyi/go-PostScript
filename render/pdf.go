@@ -54,6 +54,11 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 		depth = 0
 	}
 	arrayDepth := 0
+	// Keep the array depth at which each dictionary was opened. A nested
+	// dictionary cannot close while an array opened inside it is still open.
+	// The initial frame also represents extracted dictionary bodies without
+	// explicit outer << >> delimiters.
+	dictionaryArrayDepth := []int{0}
 	expectingKey := true
 	count := 0
 	for index < len(body) {
@@ -82,6 +87,7 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 		case '<':
 			if index+1 < len(body) && body[index+1] == '<' {
 				depth++
+				dictionaryArrayDepth = append(dictionaryArrayDepth, arrayDepth)
 				index += 2
 			} else {
 				index++
@@ -91,8 +97,14 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 			}
 		case '>':
 			if index+1 < len(body) && body[index+1] == '>' {
-				if depth == 0 { return count, false }
+				if depth == 0 || len(dictionaryArrayDepth) == 0 ||
+					arrayDepth != dictionaryArrayDepth[len(dictionaryArrayDepth)-1] {
+					return count, false
+				}
 				depth--
+				if len(dictionaryArrayDepth) > 1 {
+					dictionaryArrayDepth = dictionaryArrayDepth[:len(dictionaryArrayDepth)-1]
+				}
 				index += 2
 				if depth == 0 { return count, true }
 				if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
@@ -101,7 +113,8 @@ func scanPDFTopLevelDictionaryKeys(body []byte, wanted string, visit func(keySta
 			arrayDepth++
 			index++
 		case ']':
-			if arrayDepth > 0 { arrayDepth-- }
+			if arrayDepth == 0 { return count, false }
+			arrayDepth--
 			index++
 			if depth == 1 && arrayDepth == 0 && !expectingKey { expectingKey = true }
 		case '/':
