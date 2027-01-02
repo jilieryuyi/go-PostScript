@@ -80,8 +80,13 @@ func pdfStreamEndMarkerForReferenceTest(body []byte, streamEnd int) error {
 	default:
 		return fmt.Errorf("PDF stream data is not followed by an end-of-line marker")
 	}
-	if !bytes.Equal(body[markerStart:], []byte("endstream")) {
+	if !bytes.HasPrefix(body[markerStart:], []byte("endstream")) {
 		return fmt.Errorf("PDF stream data is not followed immediately by endstream")
+	}
+	for _, b := range body[markerStart+len("endstream"):] {
+		if b != 0 && b != '\t' && b != '\n' && b != '\f' && b != '\r' && b != ' ' {
+			return fmt.Errorf("unexpected data after PDF endstream marker")
+		}
 	}
 	return nil
 }
@@ -201,6 +206,7 @@ func TestPDFStreamEndMarkerForReferenceTest(t *testing.T) {
 		{name: "LF", body: "data\nendstream", ok: true},
 		{name: "CRLF", body: "data\r\nendstream", ok: true},
 		{name: "CR", body: "data\rendstream", ok: true},
+		{name: "trailing PDF whitespace", body: "data\nendstream \t\r", ok: true},
 		{name: "trailing bytes", body: "data\nextra\nendstream"},
 		{name: "missing EOL", body: "dataendstream"},
 		{name: "missing marker", body: "data\nendobj"},
