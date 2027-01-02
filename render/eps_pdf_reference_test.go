@@ -303,6 +303,11 @@ func validSVGPathDrawingData(data string) bool {
 				drawing = true
 			}
 			firstMoveGroup = false
+			if command == 'M' {
+				command = 'L'
+			} else if command == 'm' {
+				command = 'l'
+			}
 
 			beforeWhitespace := parser.pos
 			parser.skipWhitespace()
@@ -326,11 +331,6 @@ func validSVGPathDrawingData(data string) bool {
 				break
 			}
 			if parser.pos > beforeWhitespace || next == '+' || next == '-' {
-				if command == 'M' {
-					command = 'L'
-				} else if command == 'm' {
-					command = 'l'
-				}
 				continue
 			}
 			return false
@@ -585,7 +585,7 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 
 	t.Run("accepts complete SVG path command families", func(t *testing.T) {
 		for _, pathData := range []string{
-			"M0 0L1 1", "M0 0 1 1", "M0 0H1V2", "M0 0C1 2 3 4 5 6",
+			"M0 0L1 1", "M0 0 1 1", "M0,0,1,1", "M0 0H1V2", "M0 0C1 2 3 4 5 6",
 			"M0 0S1 2 3 4", "M0 0Q1 2 3 4", "M0 0T1 2",
 			"M0 0A1 1 0 0 1 3 4", "M0 0l1-1", "M.5 .5L1. 2e1",
 		} {
