@@ -1,3 +1,11 @@
+## Increment 6029 — PDF soft-mask sample round-trip
+
+- Added a focused PDF serializer regression with a four-pixel RGB image and alpha values 0, 64, 128, and 255.
+- The test resolves the page image XObject, decodes its Flate stream, resolves the indirect `/SMask`, decodes the DeviceGray stream, and checks exact RGB and alpha sample equality.
+- This supplements existing soft-mask deduplication/reference tests with pixel-plane content verification.
+- **Local validation pending:** `go test ./render -run '^TestPDFVectorImageSoftMaskPreservesAlphaSamples$' -count=1`.
+- The checked-in root `debug.log` is an Increment 6005 log and does not validate this increment.
+
 ## Increment 6028 — SVG embedded PNG alpha preservation
 
 - Added a focused round-trip regression for the SVG PNG data-URI writer using fully transparent, partially transparent, and opaque pixels.

@@ -471,3 +471,70 @@ showpage
 		}
 	}
 }
+
+
+// TestPDFVectorImageSoftMaskPreservesAlphaSamples verifies that the PDF
+// serializer writes the exact alpha sample plane into its DeviceGray soft-mask
+// XObject, rather than only emitting a structurally valid /SMask reference.
+func TestPDFVectorImageSoftMaskPreservesAlphaSamples(t *testing.T) {
+	const (
+		width  = 4
+		height = 1
+	)
+	wantRGB := []byte{
+		0x12, 0x34, 0x56,
+		0x23, 0x45, 0x67,
+		0x34, 0x56, 0x78,
+		0x45, 0x67, 0x89,
+	}
+	wantAlpha := []byte{0x00, 0x40, 0x80, 0xff}
+	pdf, err := buildVectorPagesPDF([]pdfVectorPage{{
+		content: []byte("/Im0 Do"),
+		images: []pdfImageResource{{
+			Name: "Im0", Width: width, Height: height,
+			ColorSpace: graphics.ImageColorSpaceRGB,
+			RGB: append([]byte(nil), wantRGB...),
+			Alpha: append([]byte(nil), wantAlpha...),
+		}},
+	}}, width, height)
+	if err != nil {
+		t.Fatalf("build PDF with alpha image: %v", err)
+	}
+
+	imageReferences := regexp.MustCompile(`/XObject << /Im0 ([0-9]+) 0 R >>`).FindSubmatch(pdf)
+	if len(imageReferences) != 2 {
+		t.Fatalf("PDF image resource reference = %q; want one image object", imageReferences)
+	}
+	imageObject, err := strconv.Atoi(string(imageReferences[1]))
+	if err != nil || imageObject <= 0 {
+		t.Fatalf("parse PDF image object number: value=%q err=%v", imageReferences[1], err)
+	}
+	gotRGB, channels := pdfImageSamplesForSelectionTest(t, pdf, imageObject)
+	if channels != 3 || !bytes.Equal(gotRGB, wantRGB) {
+		t.Fatalf("decoded PDF RGB samples = %v (channels %d); want %v (3 channels)", gotRGB, channels, wantRGB)
+	}
+
+	imageHeader := []byte(fmt.Sprintf("%d 0 obj\n", imageObject))
+	imageStart := bytes.Index(pdf, imageHeader)
+	if imageStart < 0 {
+		t.Fatalf("PDF image object %d is missing", imageObject)
+	}
+	imageBodyStart := imageStart + len(imageHeader)
+	streamAt := bytes.Index(pdf[imageBodyStart:], []byte("\nstream\n"))
+	if streamAt < 0 {
+		t.Fatalf("PDF image object %d has no stream", imageObject)
+	}
+	imageDictionary := pdf[imageBodyStart : imageBodyStart+streamAt]
+	maskReference := regexp.MustCompile(`/SMask ([0-9]+) 0 R`).FindSubmatch(imageDictionary)
+	if len(maskReference) != 2 {
+		t.Fatalf("PDF image object %d has no indirect soft-mask reference", imageObject)
+	}
+	maskObject, err := strconv.Atoi(string(maskReference[1]))
+	if err != nil || maskObject <= 0 {
+		t.Fatalf("parse PDF soft-mask object number: value=%q err=%v", maskReference[1], err)
+	}
+	gotAlpha, alphaChannels := pdfImageSamplesForSelectionTest(t, pdf, maskObject)
+	if alphaChannels != 1 || !bytes.Equal(gotAlpha, wantAlpha) {
+		t.Fatalf("decoded PDF soft-mask samples = %v (channels %d); want %v (1 channel)", gotAlpha, alphaChannels, wantAlpha)
+	}
+}
