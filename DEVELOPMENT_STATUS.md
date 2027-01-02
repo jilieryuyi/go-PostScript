@@ -1,3 +1,11 @@
+## Increment 6032 — Real EPS SVG embedded-image placement
+
+- Extended the real `brand-parsinta.eps` SVG regression to parse nested SVG `matrix`, `translate`, and `scale` transforms.
+- Computes the embedded image's transformed four-corner bounds and compares all four edges with the SVG's own viewBox, independently for generated and same-name reference documents.
+- This detects image translation, scaling, or placement errors that would pass a PNG-payload-only pixel comparison.
+- **Local validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1`.
+- Root `debug.log` is an Increment 6005 log and does not validate this increment.
+
 ## Increment 6031 — Real EPS SVG embedded raster RGB comparison
 
 - Strengthened `TestRenderBrandParsintaEPSSVGMatchesReference` to compare red, green, and blue sample planes independently rather than reducing both images to grayscale.

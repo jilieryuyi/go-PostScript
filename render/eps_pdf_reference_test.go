@@ -2324,6 +2324,128 @@ func TestRenderBrandParsintaEPSJPEGMatchesPNGReference(t *testing.T) {
 	}
 }
 
+type svgReferenceAffine struct { a, b, c, d, e, f float64 }
+
+func multiplySVGReferenceAffine(left, right svgReferenceAffine) svgReferenceAffine {
+	return svgReferenceAffine{
+		a: left.a*right.a + left.c*right.b,
+		b: left.b*right.a + left.d*right.b,
+		c: left.a*right.c + left.c*right.d,
+		d: left.b*right.c + left.d*right.d,
+		e: left.a*right.e + left.c*right.f + left.e,
+		f: left.b*right.e + left.d*right.f + left.f,
+	}
+}
+
+var svgReferenceTransformPattern = regexp.MustCompile(`([A-Za-z]+)\\s*\\(([^)]*)\\)`)
+
+func parseSVGReferenceTransform(value string) (svgReferenceAffine, error) {
+	result := svgReferenceAffine{a: 1, d: 1}
+	remaining := strings.TrimSpace(value)
+	for len(remaining) > 0 {
+		match := svgReferenceTransformPattern.FindStringSubmatchIndex(remaining)
+		if match == nil || strings.TrimSpace(remaining[:match[0]]) != "" {
+			return svgReferenceAffine{}, fmt.Errorf("invalid SVG transform %q", value)
+		}
+		name := remaining[match[2]:match[3]]
+		arguments := strings.FieldsFunc(remaining[match[4]:match[5]], func(r rune) bool {
+			return r == ',' || r == ' ' || r == '\\t' || r == '\\r' || r == '\\n'
+		})
+		values := make([]float64, len(arguments))
+		for index, argument := range arguments {
+			number, err := strconv.ParseFloat(argument, 64)
+			if err != nil || math.IsNaN(number) || math.IsInf(number, 0) {
+				return svgReferenceAffine{}, fmt.Errorf("invalid SVG transform argument %q", argument)
+			}
+			values[index] = number
+		}
+		var operation svgReferenceAffine
+		switch name {
+		case "matrix":
+			if len(values) != 6 { return svgReferenceAffine{}, fmt.Errorf("matrix transform has %d arguments", len(values)) }
+			operation = svgReferenceAffine{a: values[0], b: values[1], c: values[2], d: values[3], e: values[4], f: values[5]}
+		case "translate":
+			if len(values) < 1 || len(values) > 2 { return svgReferenceAffine{}, fmt.Errorf("translate transform has %d arguments", len(values)) }
+			operation = svgReferenceAffine{a: 1, d: 1, e: values[0]}
+			if len(values) == 2 { operation.f = values[1] }
+		case "scale":
+			if len(values) < 1 || len(values) > 2 { return svgReferenceAffine{}, fmt.Errorf("scale transform has %d arguments", len(values)) }
+			operation = svgReferenceAffine{a: values[0], d: values[0]}
+			if len(values) == 2 { operation.d = values[1] }
+		default:
+			return svgReferenceAffine{}, fmt.Errorf("unsupported SVG transform %q", name)
+		}
+		result = multiplySVGReferenceAffine(result, operation)
+		remaining = remaining[match[1]:]
+		remaining = strings.TrimSpace(remaining)
+		if len(remaining) > 0 && remaining[0] == ',' { remaining = strings.TrimSpace(remaining[1:]) }
+	}
+	return result, nil
+}
+
+type svgReferenceImageBounds struct { minX, minY, maxX, maxY float64 }
+
+func embeddedSVGImageBounds(data []byte) (svgReferenceImageBounds, int, error) {
+	decoder := xml.NewDecoder(bytes.NewReader(data))
+	stack := []svgReferenceAffine{{a: 1, d: 1}}
+	var bounds svgReferenceImageBounds
+	imageCount := 0
+	for {
+		token, err := decoder.Token()
+		if err == io.EOF { break }
+		if err != nil { return bounds, imageCount, fmt.Errorf("parse SVG image geometry: %w", err) }
+		switch value := token.(type) {
+		case xml.StartElement:
+			parent := stack[len(stack)-1]
+			local := svgReferenceAffine{a: 1, d: 1}
+			for _, attribute := range value.Attr {
+				if attribute.Name.Space == "" && attribute.Name.Local == "transform" {
+					local, err = parseSVGReferenceTransform(attribute.Value)
+					if err != nil { return bounds, imageCount, err }
+				}
+			}
+			composed := multiplySVGReferenceAffine(parent, local)
+			stack = append(stack, composed)
+			if value.Name.Space != "http://www.w3.org/2000/svg" || value.Name.Local != "image" { continue }
+			attributes := make(map[string]string, len(value.Attr))
+			for _, attribute := range value.Attr {
+				if attribute.Name.Space == "" { attributes[attribute.Name.Local] = attribute.Value }
+			}
+			number := func(name string, fallback float64) (float64, error) {
+				raw, exists := attributes[name]
+				if !exists { return fallback, nil }
+				parsed, parseErr := strconv.ParseFloat(strings.TrimSpace(raw), 64)
+				if parseErr != nil || math.IsNaN(parsed) || math.IsInf(parsed, 0) {
+					return 0, fmt.Errorf("SVG image %s=%q is not finite numeric geometry", name, raw)
+				}
+				return parsed, nil
+			}
+			x, err := number("x", 0); if err != nil { return bounds, imageCount, err }
+			y, err := number("y", 0); if err != nil { return bounds, imageCount, err }
+			width, err := number("width", 0); if err != nil { return bounds, imageCount, err }
+			height, err := number("height", 0); if err != nil { return bounds, imageCount, err }
+			if width <= 0 || height <= 0 { return bounds, imageCount, fmt.Errorf("SVG image dimensions must be positive: %gx%g", width, height) }
+			points := [][2]float64{{x,y},{x+width,y},{x,y+height},{x+width,y+height}}
+			for index, point := range points {
+				tx := composed.a*point[0] + composed.c*point[1] + composed.e
+				ty := composed.b*point[0] + composed.d*point[1] + composed.f
+				if math.IsNaN(tx) || math.IsInf(tx,0) || math.IsNaN(ty) || math.IsInf(ty,0) {
+					return bounds, imageCount, fmt.Errorf("SVG image transform produced non-finite bounds")
+				}
+				if index == 0 || tx < bounds.minX { bounds.minX = tx }
+				if index == 0 || tx > bounds.maxX { bounds.maxX = tx }
+				if index == 0 || ty < bounds.minY { bounds.minY = ty }
+				if index == 0 || ty > bounds.maxY { bounds.maxY = ty }
+			}
+			imageCount++
+		case xml.EndElement:
+			if len(stack) <= 1 { return bounds, imageCount, fmt.Errorf("unbalanced SVG element stack") }
+			stack = stack[:len(stack)-1]
+		}
+	}
+	return bounds, imageCount, nil
+}
+
 // TestRenderBrandParsintaEPSSVGMatchesReference compares the generated SVG
 // viewport with the same-name SVG reference for a real EPS fixture. The
 // comparison is semantic rather than byte-for-byte because SVG serializers
@@ -2534,6 +2656,42 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 			return nil, fmt.Errorf("%s SVG has no embedded PNG image", name)
 		}
 		return embedded, nil
+	}
+	for _, document := range []struct {
+		name string
+		data []byte
+		summary struct {
+			width, height float64
+			viewBoxMinX, viewBoxMinY, viewBoxWidth, viewBoxHeight float64
+		}
+	}{
+		{name: "generated SVG", data: generated.Bytes(), summary: struct {
+			width, height float64
+			viewBoxMinX, viewBoxMinY, viewBoxWidth, viewBoxHeight float64
+		}{generatedSummary.width, generatedSummary.height, generatedSummary.viewBoxMinX, generatedSummary.viewBoxMinY, generatedSummary.viewBoxWidth, generatedSummary.viewBoxHeight}},
+		{name: "same-name SVG reference", data: reference, summary: struct {
+			width, height float64
+			viewBoxMinX, viewBoxMinY, viewBoxWidth, viewBoxHeight float64
+		}{referenceSummary.width, referenceSummary.height, referenceSummary.viewBoxMinX, referenceSummary.viewBoxMinY, referenceSummary.viewBoxWidth, referenceSummary.viewBoxHeight}},
+	} {
+		imageBounds, imageCount, err := embeddedSVGImageBounds(document.data)
+		if err != nil { t.Fatalf("%s image geometry: %v", document.name, err) }
+		if imageCount != 1 { t.Fatalf("%s embedded image count = %d; want exactly one", document.name, imageCount) }
+		want := svgReferenceImageBounds{
+			minX: document.summary.viewBoxMinX,
+			minY: document.summary.viewBoxMinY,
+			maxX: document.summary.viewBoxMinX + document.summary.viewBoxWidth,
+			maxY: document.summary.viewBoxMinY + document.summary.viewBoxHeight,
+		}
+		for _, dimension := range []struct{name string; got, want float64}{
+			{"left", imageBounds.minX, want.minX}, {"top", imageBounds.minY, want.minY},
+			{"right", imageBounds.maxX, want.maxX}, {"bottom", imageBounds.maxY, want.maxY},
+		} {
+			if math.Abs(dimension.got-dimension.want) > geometryTolerance {
+				t.Errorf("%s embedded image %s edge = %.4f; viewBox edge = %.4f (tolerance %.4f)",
+					document.name, dimension.name, dimension.got, dimension.want, geometryTolerance)
+			}
+		}
 	}
 	generatedImage, err := decodeEmbeddedPNG("generated", generated.Bytes())
 	if err != nil {
