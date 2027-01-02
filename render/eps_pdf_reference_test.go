@@ -186,6 +186,14 @@ func validSVGPathNumbers(data string) bool {
 	return numberSeen
 }
 
+
+// validSVGPathDrawingData requires at least one path segment command; a moveto-only
+// path has coordinates but paints no geometry.
+var svgPathDrawingCommandPattern = regexp.MustCompile(`[AaCcHhLlQqSsTtVv]`)
+
+func validSVGPathDrawingData(data string) bool {
+	return validSVGPathNumbers(data) && svgPathDrawingCommandPattern.MatchString(data)
+}
 var (
 	svgCoordinateNumberPattern = regexp.MustCompile(`(?i)^([+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?)(?:px|pt|pc|mm|cm|in|em|ex|%)?$`)
 	svgPointsNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
@@ -310,7 +318,7 @@ func validateEPSCorpusSVGReference(data []byte) error {
 			switch value.Name.Local {
 			case "path":
 				pathData := strings.TrimSpace(attributes["d"])
-				drawableSeen = drawableSeen || (pathData != "" && validSVGPathNumbers(pathData))
+				drawableSeen = drawableSeen || validSVGPathDrawingData(pathData)
 			case "image", "use":
 				drawableSeen = drawableSeen || nonEmpty("href")
 			case "rect":
@@ -356,7 +364,7 @@ func validateEPSCorpusSVGReference(data []byte) error {
 
 func TestValidateEPSCorpusSVGReference(t *testing.T) {
 	t.Run("valid SVG", func(t *testing.T) {
-		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>`)
+		data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0L1 1"/></svg>`)
 		if err := validateEPSCorpusSVGReference(data); err != nil {
 			t.Fatalf("validate valid SVG: %v", err)
 		}
@@ -405,6 +413,14 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="` + pathData + `"/></svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
 				t.Errorf("non-finite path data %q was accepted as drawable", pathData)
+			}
+		}
+	})
+	t.Run("rejects move-only path data without drawable segments", func(t *testing.T) {
+		for _, pathData := range []string{"M0 0", "M0 0Z", "M0 0 M10 10"} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="` + pathData + `"/></svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("move-only path data %q was accepted as drawable", pathData)
 			}
 		}
 	})
