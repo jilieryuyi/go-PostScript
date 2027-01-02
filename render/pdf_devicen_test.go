@@ -975,13 +975,15 @@ func TestPDFStreamKeywordScannerHonorsCancellationInLongLexicalValues(t *testing
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			body := []byte("<< " + test.value + "/Length 4 >>\nstream\nDATA\nendstream")
-			ctx := &pdfSamplePlaneCancelContext{Context: context.Background(), cancelAt: 1}
+			// The first Err call is the pre-scan trivia check; cancel on the
+			// next call, which occurs at the scanner's 4096-byte checkpoint.
+			ctx := &pdfSamplePlaneCancelContext{Context: context.Background(), cancelAt: 2}
 			_, err := findPDFStreamKeywordContext(ctx, body)
 			if !errors.Is(err, context.Canceled) {
 				t.Fatalf("scanner error = %v; want context.Canceled", err)
 			}
-			if ctx.calls != 1 {
-				t.Fatalf("context Err calls = %d; want exactly 1", ctx.calls)
+			if ctx.calls != 2 {
+				t.Fatalf("context Err calls = %d; want exactly 2", ctx.calls)
 			}
 		})
 	}
