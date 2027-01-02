@@ -186,6 +186,45 @@ func validSVGPathNumbers(data string) bool {
 	return numberSeen
 }
 
+var (
+	svgPointsNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]*\\.)?[0-9]+(?:[eE][+-]?[0-9]+)?`)
+	svgPointsSeparatorPattern = regexp.MustCompile(`^(?:\\s*,\\s*|\\s+)`)
+)
+
+// validSVGPoints requires at least two complete coordinate pairs and rejects
+// malformed separators, odd coordinate counts, and non-finite values.
+func validSVGPoints(data string) bool {
+	remaining := strings.TrimSpace(data)
+	coordinateCount := 0
+	for remaining != "" {
+		if svgPathInvalidNumberPattern.MatchString(remaining) {
+			return false
+		}
+		location := svgPointsNumberPattern.FindStringIndex(remaining)
+		if location == nil || location[0] != 0 {
+			return false
+		}
+		value, err := strconv.ParseFloat(remaining[:location[1]], 64)
+		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
+			return false
+		}
+		coordinateCount++
+		remaining = remaining[location[1]:]
+		if remaining == "" {
+			break
+		}
+		separator := svgPointsSeparatorPattern.FindStringIndex(remaining)
+		if separator == nil || separator[0] != 0 {
+			return false
+		}
+		remaining = remaining[separator[1]:]
+		if remaining == "" {
+			return false
+		}
+	}
+	return coordinateCount >= 4 && coordinateCount%2 == 0
+}
+
 // TestEPSRepositoryCorpusSVGReferenceCoverage verifies that every real EPS
 // source has an unambiguous same-directory SVG reference, not only sampled pairs.
 func validateEPSCorpusSVGReference(data []byte) error {
@@ -279,7 +318,7 @@ func validateEPSCorpusSVGReference(data []byte) error {
 				drawableSeen = drawableSeen || lineCoordinatesValid
 			case "polyline", "polygon":
 				points := strings.TrimSpace(attributes["points"])
-				drawableSeen = drawableSeen || (points != "" && validSVGPathNumbers(points))
+				drawableSeen = drawableSeen || validSVGPoints(points)
 			case "text":
 				textDepth++
 			}
@@ -408,6 +447,21 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
 				t.Errorf("non-finite coordinate element %s was accepted as drawable", element)
+			}
+		}
+	})
+	t.Run("rejects malformed polyline and polygon coordinate lists", func(t *testing.T) {
+		for _, element := range []string{
+			`<polyline points="0,0 1"/>`,
+			`<polygon points="0,0 1,1 2"/>`,
+			`<polyline points="0,0;1,1"/>`,
+			`<polygon points="0,0 1,1 2,2 3,3 4"/>`,
+			`<polyline points="0,0 1e999,1"/>`,
+			`<polygon points="0,0 -1e999,1"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("malformed coordinate list %s was accepted as drawable", element)
 			}
 		}
 	})
