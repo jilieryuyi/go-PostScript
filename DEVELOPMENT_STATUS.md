@@ -1,3 +1,10 @@
+## Increment 6037 — Decode PDF reference page content streams
+
+- The previous reference check extracted raw stream bytes; a Flate-compressed stream could therefore pass as non-empty without its content being decoded.
+- Added a reference-test extractor that validates direct stream length and decodes FlateDecode content, while retaining unfiltered streams.
+- Added focused plain/Flate helper coverage and switched the real Parsinta PDF reference regression to decoded bytes.
+- **Local validation pending:** `go test ./render -run '^(TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.
+
 ## Increment 6036 — Compare Parsinta JPEG RGB samples with PNG reference
 
 - Extended the real `brand-parsinta.eps` JPEG-vs-PNG reference regression beyond foreground IoU with per-channel RGB MAE across the exact shared dimensions.

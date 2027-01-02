@@ -1,3 +1,10 @@
+## 2027-01-02 — Increment 6037: decode PDF reference page content streams
+
+- Corrected the Parsinta PDF reference validation to inspect decoded content, not merely raw compressed stream bytes.
+- Added exact direct-Length validation, FlateDecode support, trailing-compressed-byte rejection, and focused plain/Flate tests.
+- **Implementation committed; focused local validation pending.**
+- **Next command:** `go test ./render -run '^(TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.
+
 ## 2027-01-02 — Increment 6036: compare Parsinta JPEG RGB samples with PNG reference
 
 - Strengthened the real `brand-parsinta.eps` JPEG reference regression with decoded per-channel RGB MAE against the same-name PNG, compositing transparent reference pixels over white.

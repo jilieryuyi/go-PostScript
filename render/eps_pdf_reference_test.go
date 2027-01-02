@@ -2,6 +2,7 @@ package render
 
 import (
 	"bytes"
+	"compress/zlib"
 	"encoding/base64"
 	"encoding/xml"
 	"fmt"
@@ -22,6 +23,101 @@ import (
 
 	"github.com/jilieryuyi/go-PostScript/document"
 )
+
+// pdfPageContentStreamForReferenceTest extracts and decodes a PDF page
+// content stream, including the common FlateDecode filter used by references.
+func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNumber int) []byte {
+	t.Helper()
+	if objectNumber <= 0 {
+		t.Fatalf("invalid PDF content object number %d", objectNumber)
+	}
+	header := []byte(fmt.Sprintf("%d 0 obj\n", objectNumber))
+	objectAt := bytes.Index(output, header)
+	if objectAt < 0 {
+		t.Fatalf("PDF content object %d not found", objectNumber)
+	}
+	bodyStart := objectAt + len(header)
+	bodyEnd := bytes.Index(output[bodyStart:], []byte("\nendobj"))
+	if bodyEnd < 0 {
+		t.Fatalf("PDF content object %d has no endobj marker", objectNumber)
+	}
+	body := output[bodyStart : bodyStart+bodyEnd]
+	streamMarker := []byte("\nstream\n")
+	streamAt := bytes.Index(body, streamMarker)
+	if streamAt < 0 {
+		t.Fatalf("PDF content object %d has no stream", objectNumber)
+	}
+	lengthAt := bytes.Index(body[:streamAt], []byte("/Length "))
+	if lengthAt < 0 {
+		t.Fatalf("PDF content object %d has no direct Length entry", objectNumber)
+	}
+	var streamLength int
+	if _, err := fmt.Sscanf(string(body[lengthAt:]), "/Length %d", &streamLength); err != nil ||
+		streamLength < 0 || streamLength > len(body)-streamAt-len(streamMarker) {
+		t.Fatalf("parse PDF content object %d stream length: value=%d err=%v", objectNumber, streamLength, err)
+	}
+	streamStart := streamAt + len(streamMarker)
+	compressed := body[streamStart : streamStart+streamLength]
+	if !bytes.Contains(body[:streamAt], []byte("/Filter")) {
+		return append([]byte(nil), compressed...)
+	}
+	if !bytes.Contains(body[:streamAt], []byte("/Filter /FlateDecode")) {
+		t.Fatalf("PDF content object %d uses an unsupported stream filter", objectNumber)
+	}
+	compressedReader := bytes.NewReader(compressed)
+	reader, err := zlib.NewReader(compressedReader)
+	if err != nil {
+		t.Fatalf("open PDF content object %d FlateDecode stream: %v", objectNumber, err)
+	}
+	decoded, readErr := io.ReadAll(reader)
+	closeErr := reader.Close()
+	if readErr != nil {
+		t.Fatalf("decode PDF content object %d FlateDecode stream: %v", objectNumber, readErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close PDF content object %d FlateDecode stream: %v", objectNumber, closeErr)
+	}
+	if compressedReader.Len() != 0 {
+		t.Fatalf("PDF content object %d FlateDecode stream has %d trailing bytes", objectNumber, compressedReader.Len())
+	}
+	return decoded
+}
+
+func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams(t *testing.T) {
+	want := []byte("q 12 0 0 12 0 0 cm /Im0 Do Q")
+	var compressed bytes.Buffer
+	writer := zlib.NewWriter(&compressed)
+	if _, err := writer.Write(want); err != nil {
+		t.Fatalf("compress PDF content fixture: %v", err)
+	}
+	if err := writer.Close(); err != nil {
+		t.Fatalf("finish PDF content fixture: %v", err)
+	}
+	for _, test := range []struct {
+		name string
+		dict string
+		data []byte
+	}{
+		{name: "plain", dict: "/Length %d", data: want},
+		{name: "FlateDecode", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes()},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			var pdf bytes.Buffer
+			if _, err := fmt.Fprintf(&pdf, "7 0 obj\n<< "+test.dict+" >>\nstream\n", len(test.data)); err != nil {
+				t.Fatalf("write content object header: %v", err)
+			}
+			if _, err := pdf.Write(test.data); err != nil {
+				t.Fatalf("write content object stream: %v", err)
+			}
+			if _, err := pdf.WriteString("\nendstream\nendobj\n"); err != nil {
+				t.Fatalf("finish content object: %v", err)
+			}
+			if got := pdfPageContentStreamForReferenceTest(t, pdf.Bytes(), 7); !bytes.Equal(got, want) {
+				t.Fatalf("decoded content = %q; want %q", got, want)
+			}
+		})
+	}
+}
 
 // indexEPSPDFReferences indexes PDF filenames by a case-insensitive stem.
 // Duplicate stems are rejected so corpus pairing never depends on directory order.
@@ -1837,7 +1933,7 @@ func TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples(t *testing.T) {
 	if _, err := fmt.Sscanf(string(referencePDF[referenceContentsAt:]), "/Contents %d 0 R", &referenceContentObject); err != nil || referenceContentObject <= 0 {
 		t.Fatalf("parse same-name PDF reference content object reference: object=%d err=%v", referenceContentObject, err)
 	}
-	referenceContent := pdfPageContentForSelectionTest(t, referencePDF, referenceContentObject)
+	referenceContent := pdfPageContentStreamForReferenceTest(t, referencePDF, referenceContentObject)
 	if len(bytes.TrimSpace(referenceContent)) == 0 {
 		t.Fatal("same-name PDF reference page content stream is empty")
 	}
