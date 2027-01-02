@@ -31000,3 +31000,11 @@ Do not interpret the parser byte-identity failures as a parser implementation re
 git checkout-index --force -- testdata/postscript/
 go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDomainSimpleEPSCorpus|TestPostScriptCorpusManifestMatchesFixtureBytesAndGitBlobIDs)$' -count=1
 ```
+
+
+## Increment 6005 — broaden filled EPS PNG reference geometry
+
+- Extend the consolidated real-file filled EPS/PNG comparison from 19 to 27 paired samples: alien, three alignment-box variants, analyze, aperture, app-window, and apple.
+- Reuse the existing pixel-level grayscale comparison and area-weighted normalization; no duplicate test infrastructure.
+- The prior 19-sample run is confirmed by the root `debug.log` (render 3.921s, exit 0). The eight new source/reference pairs are present in the repository.
+- **Exact-revision local validation pending:** `go test ./render -run '^(TestRenderAccessibleFilledEPSPNGMatchesReference|TestRenderFilledEPSPNGMatchesReferences)$' -count=1 -timeout=180s`.

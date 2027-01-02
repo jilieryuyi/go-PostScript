@@ -30380,3 +30380,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - Verified cases cover multi-chunk near-complete planes, unequal complete-row counts, partial trailing rows in each component, EOF before the first complete row, stack restoration, and 8-bit dictionary-backed planar sources.
 - Increment 5939 is complete. No full-package or unrelated test run is inferred from this focused result.
 - Parser fixture byte identity remains pending. The repository already marks `testdata/postscript/**` as `-text`; after pulling, force-refresh those worktree files before running the focused parser tests.
+
+
+## 2027-01-02 — Increment 6005
+
+- Expanded the real filled-EPS PNG reference regression from 19 to 27 same-name EPS/PNG pairs, adding additional silhouettes and alignment-box path layouts.
+- Existing reference comparison logic is reused; no production renderer behavior was changed.
+- The prior 19-sample baseline passed in the user-provided root `debug.log` (render 3.921s, exit 0).
+- Exact-revision validation of the eight new samples remains pending.
+- **Next focused command:** `go test ./render -run '^(TestRenderAccessibleFilledEPSPNGMatchesReference|TestRenderFilledEPSPNGMatchesReferences)$' -count=1 -timeout=180s`.
