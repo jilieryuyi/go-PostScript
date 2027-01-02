@@ -14,6 +14,7 @@ import (
 	"io"
 	"math"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"reflect"
@@ -632,6 +633,151 @@ func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStream
 
 // indexEPSPDFReferences indexes PDF filenames by a case-insensitive stem.
 // Duplicate stems are rejected so corpus pairing never depends on directory order.
+
+type pdfRasterDifference struct {
+	width int
+	height int
+	meanAbsoluteError float64
+	exactPixelRatio float64
+}
+
+func rasterizePDFPageWithPoppler(t *testing.T, pdftoppm, pdfPath, outputPrefix string) image.Image {
+	t.Helper()
+	command := exec.Command(pdftoppm, "-f", "1", "-l", "1", "-singlefile", "-scale-to", "512", "-png", pdfPath, outputPrefix)
+	output, err := command.CombinedOutput()
+	if err != nil {
+		t.Fatalf("pdftoppm rasterize %q: %v; output: %s", pdfPath, err, strings.TrimSpace(string(output)))
+	}
+	pngPath := outputPrefix + ".png"
+	file, err := os.Open(pngPath)
+	if err != nil {
+		t.Fatalf("open Poppler raster %q: %v", pngPath, err)
+	}
+	defer file.Close()
+	decoded, err := png.Decode(file)
+	if err != nil {
+		t.Fatalf("decode Poppler raster %q: %v", pngPath, err)
+	}
+	return decoded
+}
+
+func comparePDFRasterPixels(reference, generated image.Image) (pdfRasterDifference, error) {
+	referenceBounds := reference.Bounds()
+	generatedBounds := generated.Bounds()
+	if referenceBounds.Dx() != generatedBounds.Dx() || referenceBounds.Dy() != generatedBounds.Dy() {
+		return pdfRasterDifference{}, fmt.Errorf("raster dimensions differ: reference=%dx%d generated=%dx%d",
+			referenceBounds.Dx(), referenceBounds.Dy(), generatedBounds.Dx(), generatedBounds.Dy())
+	}
+	if referenceBounds.Empty() {
+		return pdfRasterDifference{}, fmt.Errorf("raster images have empty bounds")
+	}
+	var absoluteDifference uint64
+	var exactPixels uint64
+	pixelCount := uint64(referenceBounds.Dx()) * uint64(referenceBounds.Dy())
+	for y := 0; y < referenceBounds.Dy(); y++ {
+		for x := 0; x < referenceBounds.Dx(); x++ {
+			referenceColor := color.NRGBAModel.Convert(reference.At(referenceBounds.Min.X+x, referenceBounds.Min.Y+y)).(color.NRGBA)
+			generatedColor := color.NRGBAModel.Convert(generated.At(generatedBounds.Min.X+x, generatedBounds.Min.Y+y)).(color.NRGBA)
+			if referenceColor.R == generatedColor.R && referenceColor.G == generatedColor.G &&
+				referenceColor.B == generatedColor.B && referenceColor.A == generatedColor.A {
+				exactPixels++
+			}
+			for _, difference := range []int{
+				int(referenceColor.R) - int(generatedColor.R),
+				int(referenceColor.G) - int(generatedColor.G),
+				int(referenceColor.B) - int(generatedColor.B),
+				int(referenceColor.A) - int(generatedColor.A),
+			} {
+				if difference < 0 { difference = -difference }
+				absoluteDifference += uint64(difference)
+			}
+		}
+	}
+	channelCount := float64(pixelCount) * 4
+	return pdfRasterDifference{
+		width: referenceBounds.Dx(),
+		height: referenceBounds.Dy(),
+		meanAbsoluteError: float64(absoluteDifference) / channelCount,
+		exactPixelRatio: float64(exactPixels) / float64(pixelCount),
+	}, nil
+}
+
+// TestRenderPSamplesPDFVisualReferenceDiagnostics rasterizes generated PDFs
+// and same-name reference PDFs with the same Poppler build. It reports image
+// differences without enforcing a visual-equivalence threshold until measured
+// corpus results establish a justified tolerance for independent producers.
+func TestRenderPSamplesPDFVisualReferenceDiagnostics(t *testing.T) {
+	pdftoppm, err := exec.LookPath("pdftoppm")
+	if err != nil {
+		t.Skip("Poppler pdftoppm is unavailable; install poppler-utils to run PDF visual-reference diagnostics")
+	}
+	const corpusDir = "../eps/ps-samples"
+	const maxVisualSamples = 6
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil { t.Fatalf("read PostScript sample corpus directory %q: %v", corpusDir, err) }
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries { if !entry.IsDir() { names = append(names, entry.Name()) } }
+	pdfReferences, err := indexEPSPDFReferences(names)
+	if err != nil { t.Fatalf("index PostScript sample PDF references: %v", err) }
+
+	type candidate struct { stem, sourcePath, referencePath string }
+	var candidates []candidate
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") { continue }
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		pdfName, exists := pdfReferences[strings.ToLower(stem)]
+		if !exists { continue }
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		source, readErr := os.ReadFile(sourcePath)
+		if readErr != nil { t.Fatalf("read EPS candidate %q: %v", sourcePath, readErr) }
+		info, parseErr := document.Parse(source)
+		if parseErr != nil { t.Fatalf("parse EPS candidate %q: %v", sourcePath, parseErr) }
+		bounds, ok := info.PageBounds()
+		if !ok || bounds.Width() <= 0 || bounds.Height() <= 0 {
+			t.Fatalf("EPS candidate %q has invalid page bounds %v", sourcePath, bounds)
+		}
+		referencePath := filepath.Join(corpusDir, pdfName)
+		reference, readErr := os.ReadFile(referencePath)
+		if readErr != nil { t.Fatalf("read PDF reference candidate %q: %v", referencePath, readErr) }
+		referenceWidth, referenceHeight, geometryErr := pdfMediaBoxSize(reference)
+		if geometryErr != nil { t.Fatalf("read PDF reference candidate %q MediaBox: %v", referencePath, geometryErr) }
+		// Larger print/layout pages remain in structural coverage but are not
+		// scaled or cropped into misleading visual comparisons.
+		const geometryTolerance = 0.01
+		if math.Abs(referenceWidth-bounds.Width()) > geometryTolerance ||
+			math.Abs(referenceHeight-bounds.Height()) > geometryTolerance { continue }
+		candidates = append(candidates, candidate{stem, sourcePath, referencePath})
+	}
+	if len(candidates) == 0 {
+		t.Skip("no same-name EPS/PDF references have matching physical page dimensions for an unambiguous raster comparison")
+	}
+	indices := evenlySpacedEPSPDFSampleIndices(len(candidates), maxVisualSamples)
+	tempDir := t.TempDir()
+	for _, index := range indices {
+		sample := candidates[index]
+		t.Run(sample.stem, func(t *testing.T) {
+			source, err := os.ReadFile(sample.sourcePath)
+			if err != nil { t.Fatalf("read EPS source: %v", err) }
+			var generated bytes.Buffer
+			if _, err := RenderPDF(source, &generated, Options{}); err != nil { t.Fatalf("render EPS to PDF: %v", err) }
+			generatedPath := filepath.Join(tempDir, sample.stem+"-generated.pdf")
+			referencePath := filepath.Join(tempDir, sample.stem+"-reference.pdf")
+			if err := os.WriteFile(generatedPath, generated.Bytes(), 0o600); err != nil { t.Fatalf("write generated PDF: %v", err) }
+			reference, err := os.ReadFile(sample.referencePath)
+			if err != nil { t.Fatalf("read reference PDF: %v", err) }
+			if err := os.WriteFile(referencePath, reference, 0o600); err != nil { t.Fatalf("write temporary reference PDF: %v", err) }
+			referenceImage := rasterizePDFPageWithPoppler(t, pdftoppm, referencePath, filepath.Join(tempDir, sample.stem+"-reference"))
+			generatedImage := rasterizePDFPageWithPoppler(t, pdftoppm, generatedPath, filepath.Join(tempDir, sample.stem+"-generated"))
+			difference, err := comparePDFRasterPixels(referenceImage, generatedImage)
+			if err != nil { t.Fatalf("compare Poppler-rasterized PDF pages: %v", err) }
+			t.Logf("PDF visual baseline %s: %dx%d, mean absolute RGBA error %.4f/255, exact pixels %.2f%%",
+				sample.stem, difference.width, difference.height, difference.meanAbsoluteError, difference.exactPixelRatio*100)
+		})
+	}
+	t.Logf("measured %d of %d same-page-size EPS/PDF references with Poppler; no visual-equivalence threshold is enforced yet",
+		len(indices), len(candidates))
+}
+
 func indexEPSPDFReferences(names []string) (map[string]string, error) {
 	references := make(map[string]string)
 	for _, name := range names {
