@@ -3767,7 +3767,7 @@ func pdfInlineImageEnd(content []byte, afterBI int) (int, bool) {
 	}
 	// ID is followed by one whitespace separator; CRLF is a single logical
 	// line ending and must be consumed together.
-	if content[id] == '\\r' && id+1 < len(content) && content[id+1] == '\\n' {
+	if content[id] == '\r' && id+1 < len(content) && content[id+1] == '\n' {
 		id += 2
 	} else {
 		id++
