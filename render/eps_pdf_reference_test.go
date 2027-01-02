@@ -1210,6 +1210,49 @@ func TestRenderOutlineIconEPSPDFPageGeometryReferences(t *testing.T) {
 	}
 }
 
+
+
+// TestRenderOutlineIconEPSSVGViewportMatchesPageBounds validates generated SVG
+// structure and viewport geometry for representative real outline-icon EPS files.
+func TestRenderOutlineIconEPSSVGViewportMatchesPageBounds(t *testing.T) {
+	const corpusDir = "../eps/icons/outline"
+	for _, stem := range []string{"12-hours", "123", "24-hours", "2fa", "360-view", "3d-cube-sphere", "accessible", "acorn"} {
+		t.Run(stem, func(t *testing.T) {
+			sourcePath := filepath.Join(corpusDir, stem+".eps")
+			source, err := os.ReadFile(sourcePath)
+			if err != nil {
+				t.Fatalf("read EPS source %q: %v", sourcePath, err)
+			}
+			info, err := document.Parse(source)
+			if err != nil {
+				t.Fatalf("parse EPS page bounds: %v", err)
+			}
+			bounds, ok := info.PageBounds()
+			if !ok || bounds.Width() <= 0 || bounds.Height() <= 0 {
+				t.Fatalf("EPS page bounds are missing or non-positive: %+v", bounds)
+			}
+
+			var output bytes.Buffer
+			if _, err := RenderSVG(source, &output, Options{}); err != nil {
+				t.Fatalf("render EPS source to SVG: %v", err)
+			}
+			if err := validateEPSCorpusSVGReference(output.Bytes()); err != nil {
+				t.Fatalf("validate generated SVG structure and drawable content: %v", err)
+			}
+			gotRatio, err := epsSVGViewBoxAspectRatio(output.Bytes())
+			if err != nil {
+				t.Fatalf("read generated SVG viewBox aspect ratio: %v", err)
+			}
+			wantRatio := bounds.Width() / bounds.Height()
+			const relativeTolerance = 1e-6
+			if math.Abs(gotRatio-wantRatio) > relativeTolerance*math.Max(1, wantRatio) {
+				t.Fatalf("generated SVG viewBox aspect ratio = %.9g; EPS page bounds ratio = %.9g",
+					gotRatio, wantRatio)
+			}
+		})
+	}
+}
+
 // areaAverageGrayForReference resamples a grayscale plane by exact pixel-area
 // overlap. It avoids the uneven integer buckets produced when source and
 // reference dimensions are not integer multiples of one another.
