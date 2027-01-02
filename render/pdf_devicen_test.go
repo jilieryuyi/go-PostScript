@@ -1017,6 +1017,37 @@ func TestPDFTopLevelDictionaryKeyScannerContainerBoundaries(t *testing.T) {
 	}
 }
 
+
+func TestPDFDictionaryKeyLookupsRejectMalformedContainers(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		dictionary string
+		wantCount int
+		wantFound bool
+	}{
+		{name: "valid explicit dictionary", dictionary: "<< /Length 4 >>", wantCount: 1, wantFound: true},
+		{name: "valid extracted dictionary body", dictionary: "/Length 4", wantCount: 1, wantFound: true},
+		{name: "unterminated outer dictionary", dictionary: "<< /Length 4"},
+		{name: "unterminated literal after key", dictionary: "<< /Length 4 /Note (unfinished"},
+		{name: "invalid hex string after key", dictionary: "<< /Length 4 /Note <4G> >>"},
+		{name: "unmatched array close after key", dictionary: "<< /Length 4 /Note 1 ] >>"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			count := countPDFDictionaryKeys([]byte(test.dictionary), "Length")
+			if count != test.wantCount {
+				t.Fatalf("countPDFDictionaryKeys() = %d; want %d", count, test.wantCount)
+			}
+			position, found := findUniquePDFDictionaryValueStart([]byte(test.dictionary), "Length")
+			if found != test.wantFound {
+				t.Fatalf("findUniquePDFDictionaryValueStart() found = %t; want %t (position %d)", found, test.wantFound, position)
+			}
+			if test.wantFound && (position >= len(test.dictionary) || test.dictionary[position] != '4') {
+				t.Fatalf("Length value position = %d; want the direct integer 4", position)
+			}
+		})
+	}
+}
+
 func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 	for _, test := range []struct {
 		name string
