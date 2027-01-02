@@ -1,3 +1,11 @@
+## Increment 6028 — SVG embedded PNG alpha preservation
+
+- Added a focused round-trip regression for the SVG PNG data-URI writer using fully transparent, partially transparent, and opaque pixels.
+- The test decodes the emitted base64 PNG, verifies dimensions, all three alpha values, and RGB channel preservation for visible pixels.
+- Existing PDF soft-mask sharing/validation tests and the real brand-parsinta.eps SVG/PDF image tests remain the broader integration coverage.
+- **Local validation pending:** `go test ./render -run '^TestSVGPNGDataURIWriterPreservesAlphaSamples$' -count=1`.
+- The checked-in root `debug.log` is an Increment 6005 log and is not evidence for this increment.
+
 - Increment 6027: **IMPLEMENTED / LOCAL VALIDATION PENDING.** Added table-driven tests for the shared image color-space normalization helper, covering the zero-value RGB fallback, Gray/RGB preservation, and invalid enum values 3/255. Corrected helper formatting. Focused validation: `go test ./render -run '^(TestNormalizeImageColorSpace|TestVectorBackendsRejectInvalidImageColorSpace)$' -count=1`. Root `debug.log` remains stale and does not validate this increment.
 - Increment 6020: **IMPLEMENTED / LOCAL VALIDATION PENDING.** Fixed a gap in the new SVG path-data parser: elliptical-arc flags are single-character tokens, and SVG permits compact adjacent flag/endpoint forms (for example, `... 0 0110 10`). The parser now consumes flags explicitly and permits the grammar's optional separators around them while still rejecting values other than `0` and `1`. Added compact positive cases and malformed-flag regressions. Focused validation: `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1`.
 - Increment 6019: **IMPLEMENTED / LOCAL VALIDATION PENDING.** Replaced the SVG path drawing-command regex heuristic with a focused path-data parser. It requires an initial moveto, checks operand groups and separators for every SVG path command family, rejects non-finite numbers and malformed tokens, validates arc radii/flags, and treats repeated moveto coordinate pairs as implicit lineto segments. Added positive/negative regression cases. This is EPS corpus reference validation, not a production SVG renderer/parser change. Focused validation: `go test ./render -run '^TestValidateEPSCorpusSVGReference$' -count=1`.

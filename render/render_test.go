@@ -43004,3 +43004,50 @@ func TestNormalizeImageColorSpace(t *testing.T) {
 		})
 	}
 }
+
+
+// TestSVGPNGDataURIWriterPreservesAlphaSamples verifies that SVG's embedded
+// PNG writer preserves fully transparent, partially transparent, and opaque
+// pixels instead of flattening the image while constructing its data URI.
+func TestSVGPNGDataURIWriterPreservesAlphaSamples(t *testing.T) {
+	pixels := image.NewNRGBA(image.Rect(0, 0, 3, 1))
+	pixels.SetNRGBA(0, 0, color.NRGBA{R: 240, G: 32, B: 16, A: 0})
+	pixels.SetNRGBA(1, 0, color.NRGBA{R: 24, G: 120, B: 216, A: 96})
+	pixels.SetNRGBA(2, 0, color.NRGBA{R: 180, G: 72, B: 12, A: 255})
+
+	var output bytes.Buffer
+	if err := writeSVGPNGDataURI(&output, pixels); err != nil {
+		t.Fatalf("write SVG PNG data URI: %v", err)
+	}
+	const prefix = `href="data:image/png;base64,`
+	encoded := output.String()
+	if !strings.HasPrefix(encoded, prefix) || !strings.HasSuffix(encoded, `"`) {
+		t.Fatalf("SVG PNG data URI framing = %q; want quoted embedded PNG", encoded)
+	}
+	payload, err := base64.StdEncoding.DecodeString(strings.TrimSuffix(strings.TrimPrefix(encoded, prefix), `"`))
+	if err != nil {
+		t.Fatalf("decode SVG PNG data URI: %v", err)
+	}
+	decoded, err := png.Decode(bytes.NewReader(payload))
+	if err != nil {
+		t.Fatalf("decode SVG PNG payload: %v", err)
+	}
+	if got, want := decoded.Bounds().Size(), pixels.Bounds().Size(); got != want {
+		t.Fatalf("decoded SVG PNG dimensions = %v; want %v", got, want)
+	}
+
+	want := []color.NRGBA{
+		{R: 240, G: 32, B: 16, A: 0},
+		{R: 24, G: 120, B: 216, A: 96},
+		{R: 180, G: 72, B: 12, A: 255},
+	}
+	for x, expected := range want {
+		got := color.NRGBAModel.Convert(decoded.At(x, 0)).(color.NRGBA)
+		if got.A != expected.A {
+			t.Errorf("decoded SVG PNG pixel %d alpha = %d; want %d", x, got.A, expected.A)
+		}
+		if expected.A != 0 && (got.R != expected.R || got.G != expected.G || got.B != expected.B) {
+			t.Errorf("decoded SVG PNG pixel %d color = %+v; want %+v", x, got, expected)
+		}
+	}
+}
