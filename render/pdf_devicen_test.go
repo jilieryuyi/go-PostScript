@@ -978,12 +978,16 @@ func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			body := []byte(test.dictionary + "\nstream\nDATA\nendstream")
-			_, err := decodePDFColorSpaceLookupStreamContext(context.Background(), body)
+			streamAt, scanErr := findPDFStreamKeywordContext(context.Background(), body)
 			if test.wantErr {
-				if !errors.Is(err, ErrInvalidOptions) { t.Fatalf("error = %v; want ErrInvalidOptions", err) }
+				if !errors.Is(scanErr, ErrInvalidOptions) { t.Fatalf("scanner error = %v; want ErrInvalidOptions", scanErr) }
 				return
 			}
-			if err != nil { t.Fatalf("valid stream rejected: %v", err) }
+			if scanErr != nil { t.Fatalf("valid stream dictionary rejected: %v", scanErr) }
+			if !bytes.HasPrefix(body[streamAt:], []byte("stream")) { t.Fatalf("scanner returned non-stream offset %d", streamAt) }
+			if _, err := decodePDFColorSpaceLookupStreamContext(context.Background(), body); err != nil {
+				t.Fatalf("valid stream rejected by decoder: %v", err)
+			}
 		})
 	}
 }
