@@ -175,13 +175,15 @@ func validSVGPathNumbers(data string) bool {
 	if svgPathInvalidNumberPattern.MatchString(data) {
 		return false
 	}
+	numberSeen := false
 	for _, token := range svgPathNumberPattern.FindAllString(data, -1) {
+		numberSeen = true
 		value, err := strconv.ParseFloat(token, 64)
 		if err != nil || math.IsNaN(value) || math.IsInf(value, 0) {
 			return false
 		}
 	}
-	return true
+	return numberSeen
 }
 
 // TestEPSRepositoryCorpusSVGReferenceCoverage verifies that every real EPS
@@ -351,6 +353,19 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg"><path d="` + pathData + `"/></svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
 				t.Errorf("non-finite path data %q was accepted as drawable", pathData)
+			}
+		}
+	})
+	t.Run("rejects path and point data without numeric coordinates", func(t *testing.T) {
+		for _, element := range []string{
+			`<path d="garbage"/>`,
+			`<path d="M L"/>`,
+			`<polyline points="none"/>`,
+			`<polygon points="x,y"/>`,
+		} {
+			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
+			if err := validateEPSCorpusSVGReference(data); err == nil {
+				t.Errorf("coordinate-free element %s was accepted as drawable", element)
 			}
 		}
 	})
