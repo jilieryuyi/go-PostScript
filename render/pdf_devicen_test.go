@@ -964,6 +964,30 @@ func TestPDFColorSpaceLookupStreamBoundaries(t *testing.T) {
 }
 
 
+func TestPDFStreamKeywordScannerHonorsCancellationInLongLexicalValues(t *testing.T) {
+	for _, test := range []struct {
+		name string
+		value string
+	}{
+		{name: "comment", value: "%" + string(bytes.Repeat([]byte{'x'}, 8192)) + "\n"},
+		{name: "literal string", value: "/Note (" + string(bytes.Repeat([]byte{'x'}, 8192)) + ") "},
+		{name: "hexadecimal string", value: "/Note <" + string(bytes.Repeat([]byte{'A'}, 8192)) + "> "},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			body := []byte("<< " + test.value + "/Length 4 >>\nstream\nDATA\nendstream")
+			ctx := &pdfSamplePlaneCancelContext{Context: context.Background(), cancelAt: 1}
+			_, err := findPDFStreamKeywordContext(ctx, body)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("scanner error = %v; want context.Canceled", err)
+			}
+			if ctx.calls != 1 {
+				t.Fatalf("context Err calls = %d; want exactly 1", ctx.calls)
+			}
+		})
+	}
+}
+
+
 func TestPDFStreamKeywordIgnoresDictionaryPayloadDelimiters(t *testing.T) {
 	for _, test := range []struct {
 		name string
