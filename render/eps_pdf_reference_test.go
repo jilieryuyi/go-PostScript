@@ -3377,3 +3377,79 @@ func TestEPSRepositoryCorpusPNGReferenceCoverage(t *testing.T) {
 	t.Logf("verified %d same-directory EPS/PNG pairs with valid dimensions across %d directories; %d explicitly tracked EPS source has no PNG reference",
 		pngPairCount, len(namesByDirectory), missingPNGCount)
 }
+
+
+// TestRenderPSamplesAllPDFReferenceContent validates every same-name EPS/PDF
+// pair in the flat PostScript sample corpus. The broader repository test above
+// deliberately samples expensive multi-backend renders; this bounded check
+// makes sure no reference PDF in ps-samples is omitted from structural
+// content-stream validation.
+func TestRenderPSamplesAllPDFReferenceContent(t *testing.T) {
+	const corpusDir = "../eps/ps-samples"
+	entries, err := os.ReadDir(corpusDir)
+	if err != nil {
+		t.Fatalf("read PostScript sample corpus directory %q: %v", corpusDir, err)
+	}
+
+	names := make([]string, 0, len(entries))
+	for _, entry := range entries {
+		if !entry.IsDir() {
+			names = append(names, entry.Name())
+		}
+	}
+	pdfReferences, err := indexEPSPDFReferences(names)
+	if err != nil {
+		t.Fatalf("index PostScript sample PDF references: %v", err)
+	}
+
+	compared := 0
+	for _, entry := range entries {
+		if entry.IsDir() || !strings.EqualFold(filepath.Ext(entry.Name()), ".eps") {
+			continue
+		}
+		stem := strings.TrimSuffix(entry.Name(), filepath.Ext(entry.Name()))
+		pdfName, exists := pdfReferences[strings.ToLower(stem)]
+		if !exists {
+			continue
+		}
+		compared++
+		sourcePath := filepath.Join(corpusDir, entry.Name())
+		referencePath := filepath.Join(corpusDir, pdfName)
+		t.Run(stem, func(t *testing.T) {
+			if sourceInfo, err := os.Stat(sourcePath); err != nil || sourceInfo.Size() == 0 {
+				t.Fatalf("same-name EPS source %q is unavailable or empty: info=%v err=%v", sourcePath, sourceInfo, err)
+			}
+			reference, err := os.ReadFile(referencePath)
+			if err != nil {
+				t.Fatalf("read same-name PDF reference %q: %v", referencePath, err)
+			}
+			if !bytes.HasPrefix(reference, []byte("%PDF-")) {
+				t.Fatalf("same-name PDF reference %q has no PDF signature", referencePath)
+			}
+			width, height, err := pdfMediaBoxSize(reference)
+			if err != nil {
+				t.Fatalf("read same-name PDF MediaBox: %v", err)
+			}
+			if width <= 0 || height <= 0 {
+				t.Fatalf("same-name PDF reference has invalid MediaBox %.4f x %.4f pt", width, height)
+			}
+
+			contentsAt := bytes.Index(reference, []byte("/Contents "))
+			if contentsAt < 0 {
+				t.Fatal("same-name PDF reference page has no content reference")
+			}
+			var contentObject int
+			if _, err := fmt.Sscanf(string(reference[contentsAt:]), "/Contents %d 0 R", &contentObject); err != nil || contentObject <= 0 {
+				t.Fatalf("parse same-name PDF content object reference: object=%d err=%v", contentObject, err)
+			}
+			content := pdfPageContentForSelectionTest(t, reference, contentObject)
+			if len(bytes.TrimSpace(content)) == 0 {
+				t.Fatal("same-name PDF reference page content stream is empty")
+			}
+		})
+	}
+	if compared == 0 {
+		t.Fatal("no same-name EPS/PDF pairs found in PostScript sample corpus")
+	}
+	t.Logf("validated non-empty decoded PDF reference content for all %d same-name EPS/PDF pairs in %q", compared, corpusDir)
+}
