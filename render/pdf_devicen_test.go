@@ -891,33 +891,33 @@ func TestPDFResourceValidatorStreamLengthBoundaries(t *testing.T) {
 		separator string
 		wantErr bool
 	}{
-		{name: "LF", separator: "\\n"},
-		{name: "CRLF", separator: "\\r\\n"},
-		{name: "CR", separator: "\\r"},
+		{name: "LF", separator: "\n"},
+		{name: "CRLF", separator: "\r\n"},
+		{name: "CR", separator: "\r"},
 		{name: "missing EOL", wantErr: true},
-		{name: "bytes before EOL", separator: "junk\\n", wantErr: true},
+		{name: "bytes before EOL", separator: "junk\n", wantErr: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			var pdf bytes.Buffer
-			pdf.WriteString("%PDF-1.7\\n")
+			pdf.WriteString("%PDF-1.7\n")
 			offsets := make([]int, 5)
 			objects := []string{
 				"",
 				"<< /Type /Catalog /Pages 2 0 R >>",
 				"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
 				"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 10 10] /Resources << >> /Contents 4 0 R >>",
-				"<< /Length 4 >>\\nstream\\nDATA" + test.separator + "endstream",
+				"<< /Length 4 >>\nstream\nDATA" + test.separator + "endstream",
 			}
 			for number := 1; number < len(objects); number++ {
 				offsets[number] = pdf.Len()
-				fmt.Fprintf(&pdf, "%d 0 obj\\n%s\\nendobj\\n", number, objects[number])
+				fmt.Fprintf(&pdf, "%d 0 obj\n%s\nendobj\n", number, objects[number])
 			}
 			xrefOffset := pdf.Len()
-			pdf.WriteString("xref\\n0 5\\n0000000000 65535 f \\n")
+			pdf.WriteString("xref\n0 5\n0000000000 65535 f \n")
 			for number := 1; number < len(offsets); number++ {
-				fmt.Fprintf(&pdf, "%010d 00000 n \\n", offsets[number])
+				fmt.Fprintf(&pdf, "%010d 00000 n \n", offsets[number])
 			}
-			fmt.Fprintf(&pdf, "trailer\\n<< /Size 5 /Root 1 0 R >>\\nstartxref\\n%d\\n%%%%EOF\\n", xrefOffset)
+			fmt.Fprintf(&pdf, "trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n", xrefOffset)
 
 			err := validatePDFResourceObjectTypesContext(context.Background(), pdf.Bytes(), offsets,
 				[]pdfVectorPageResources{{pageObject: 3, contentObject: 4}}, xrefOffset)
