@@ -581,6 +581,37 @@ func TestPDFTriviaScannerHonorsCancellationInsideLongComment(t *testing.T) {
 	}
 }
 
+
+func TestPDFDirectLengthParserHandlesComments(t *testing.T) {
+	tests := []struct {
+		name  string
+		input string
+		want  int
+		ok    bool
+	}{
+		{name: "comment-before-value", input: "% leading comment\n 123 /Filter /FlateDecode >>", want: 123, ok: true},
+		{name: "comment-after-value", input: "123 % trailing comment\n /Filter /FlateDecode >>", want: 123, ok: true},
+		{name: "cr-only-comment-after-value", input: "124 % trailing comment\r/Filter /FlateDecode >>", want: 124, ok: true},
+		{name: "multiple-comments-around-value", input: "% before\r\n 125 % between\n % another\r /Filter /FlateDecode >>", want: 125, ok: true},
+		{name: "comment-before-dictionary-close", input: "126 % trailing comment\n >>", want: 126, ok: true},
+		{name: "indirect-reference-after-comment", input: "127 % indirect length\n 0 R >>"},
+		{name: "comment-consumes-rest-of-input", input: "128 % no terminating line break"},
+		{name: "non-token-after-comment", input: "129 % next token is not a key\n 0 >>"},
+	}
+	for _, test := range tests {
+		t.Run(test.name, func(t *testing.T) {
+			got, _, err := parsePDFDirectLength([]byte(test.input), 0, len(test.input))
+			if test.ok {
+				if err != nil || got != test.want {
+					t.Fatalf("parsePDFDirectLength() = %d, %v; want %d, nil", got, err, test.want)
+				}
+			} else if err == nil {
+				t.Fatalf("parsePDFDirectLength() accepted malformed input %q as %d", test.input, got)
+			}
+		})
+	}
+}
+
 func TestPDFDirectLengthParserHonorsCancellationInsideComment(t *testing.T) {
 	data := append([]byte("123 %"), bytes.Repeat([]byte("x"), 32*1024)...)
 	data = append(data, '\n')
