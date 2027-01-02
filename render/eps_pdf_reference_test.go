@@ -844,8 +844,7 @@ func TestRenderPSamplesPDFVisualReferenceDiagnostics(t *testing.T) {
 			generatedImage := rasterizePDFPageWithPoppler(t, pdftoppm, generatedPath, filepath.Join(tempDir, sample.stem+"-generated"))
 			difference, err := comparePDFRasterPixels(referenceImage, generatedImage)
 			if err != nil {
-				t.Logf("visual comparison unavailable for %s: %v", sample.stem, err)
-				return
+				t.Fatalf("compare same-page-size PDF raster for %s: %v", sample.stem, err)
 			}
 			compared++
 			t.Logf("PDF visual baseline %s: %dx%d, mean absolute RGBA error %.4f/255, exact pixels %.2f%%",
