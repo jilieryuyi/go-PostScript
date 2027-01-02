@@ -51,3 +51,38 @@ func TestNilStreamNextObjectReturnsSyntaxError(t *testing.T) {
 		t.Fatalf("nil stream NextObject() = (%#v, %t, %v), want syntax error", node, ok, err)
 	}
 }
+
+
+func TestStreamNilSourceAndEmptySource(t *testing.T) {
+	stream := NewStream(nil, 0, nil)
+	if stream.Source() == nil {
+		t.Fatal("NewStream(nil, ...) returned a nil source")
+	}
+	if stream.maxDepth != 256 {
+		t.Fatalf("default maxDepth = %d, want 256", stream.maxDepth)
+	}
+	if node, ok, err := stream.NextObject(); err != nil || ok {
+		t.Fatalf("empty stream NextObject() = (%#v, %t, %v), want EOF", node, ok, err)
+	}
+	if node, ok, err := stream.NextObject(); err != nil || ok {
+		t.Fatalf("repeated empty stream NextObject() = (%#v, %t, %v), want terminal EOF", node, ok, err)
+	}
+
+	var nilStream *Stream
+	if got := nilStream.Source(); got != nil {
+		t.Fatalf("nil Stream.Source() = %p, want nil", got)
+	}
+	if node, ok, err := (&Stream{}).NextObject(); err == nil || ok {
+		t.Fatalf("stream without lexer NextObject() = (%#v, %t, %v), want syntax error", node, ok, err)
+	}
+}
+
+func TestStreamParserRejectsMismatchedCompositeCloser(t *testing.T) {
+	stream := NewStream(lexer.NewSource([]byte("[1}")), 0, nil)
+	if node, ok, err := stream.NextObject(); err == nil || ok {
+		t.Fatalf("mismatched composite NextObject() = (%#v, %t, %v), want parser syntax error", node, ok, err)
+	}
+	if node, ok, err := stream.NextObject(); err != nil || ok {
+		t.Fatalf("NextObject() after parser error = (%#v, %t, %v), want terminal EOF", node, ok, err)
+	}
+}
