@@ -1,3 +1,11 @@
+## Increment 6085 — reject planar image sources with no complete common row
+
+- Fixed the planar procedure-backed `colorimage` continuation: if any component reaches EOF and the three planes have zero complete rows in common, return `ErrRangeCheck` instead of recording/drawing an empty partial image.
+- Complete common rows remain renderable when a later row is incomplete; the existing partial-row behavior is preserved.
+- This addresses the mismatch between the empty/partial-plane failure regressions and the continuation's prior zero-row fall-through.
+- Local Go execution is unavailable in this connected GitHub editing session; no local pass is claimed.
+- **Local validation pending:** `go test ./vm -run '^(TestColorImageOperatorPlanarProcedureSourcesRejectPrematureEnd|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndRestoresStacks|TestColorImageOperatorPlanarProcedureSubBytePartialPlanePrematureEndInLaterComponentsRestoresStacks|TestColorImageOperatorPlanarProcedureSubByteMultipleChunksPrematureEndRestoresStacks|TestColorImageOperatorPlanar12BitProcedureUnequalChunkPartialRowEOFEachComponent)$' -count=1 -v`.
+
 ## Increment 6084 — fail incomplete PDF visual comparisons
 
 - Changed the Poppler visual-reference diagnostic so any selected same-page-size EPS/PDF pair whose raster dimensions cannot be compared fails the subtest instead of being logged and silently skipped.
