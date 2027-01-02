@@ -1,3 +1,11 @@
+## Increment 6031 — Real EPS SVG embedded raster RGB comparison
+
+- Strengthened `TestRenderBrandParsintaEPSSVGMatchesReference` to compare red, green, and blue sample planes independently rather than reducing both images to grayscale.
+- Each channel is composited over white using premultiplied RGBA samples, then the generated channel is area-normalized to the same-name reference dimensions.
+- Mean absolute error is calculated across all three visible color channels, detecting hue/channel shifts that a grayscale-only comparison could hide.
+- **Local validation pending:** `go test ./render -run '^TestRenderBrandParsintaEPSSVGMatchesReference$' -count=1`.
+- Root `debug.log` is an Increment 6005 log and does not validate this increment.
+
 ## Increment 6030 — Real EPS SVG embedded-image pixel comparison
 
 - Extended `TestRenderBrandParsintaEPSSVGMatchesReference` to decode the generated SVG's embedded PNG data URI and the same-name reference SVG's embedded PNG data URI.

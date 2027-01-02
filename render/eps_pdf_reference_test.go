@@ -2018,7 +2018,7 @@ func testRenderEPSPNGMatchesReference(t *testing.T, directory, stem string) {
 		}
 		totalDifference += int64(difference)
 	}
-	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	meanAbsoluteError := float64(totalDifference) / float64(3*referenceBounds.Dx()*referenceBounds.Dy())
 	if meanAbsoluteError > 24 {
 		t.Fatalf("rendered PNG differs from same-name reference: mean absolute error %.2f/255; want <= 24/255",
 			meanAbsoluteError)
@@ -2543,43 +2543,56 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	grayPlane := func(img image.Image) []byte {
+	colorPlanes := func(img image.Image) [3][]byte {
 		bounds := img.Bounds()
-		plane := make([]byte, bounds.Dx()*bounds.Dy())
+		planes := [3][]byte{
+			make([]byte, bounds.Dx()*bounds.Dy()),
+			make([]byte, bounds.Dx()*bounds.Dy()),
+			make([]byte, bounds.Dx()*bounds.Dy()),
+		}
 		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
 			for x := bounds.Min.X; x < bounds.Max.X; x++ {
 				red, green, blue, alpha := img.At(x, y).RGBA()
-				gray := (299*red+587*green+114*blue)/1000 + 0xffff - alpha
-				if gray > 0xffff {
-					gray = 0xffff
+				channels := [3]uint32{red, green, blue}
+				index := (y-bounds.Min.Y)*bounds.Dx() + x-bounds.Min.X
+				for channel, sample := range channels {
+					// RGBA returns premultiplied samples. Composite each channel
+					// over white so transparent pixels compare by visible output.
+					composited := sample + 0xffff - alpha
+					if composited > 0xffff {
+						composited = 0xffff
+					}
+					planes[channel][index] = byte((composited + 128) / 257)
 				}
-				plane[(y-bounds.Min.Y)*bounds.Dx()+x-bounds.Min.X] = byte((gray + 128) / 257)
 			}
 		}
-		return plane
+		return planes
 	}
 	generatedBounds, referenceBounds := generatedImage.Bounds(), referenceImage.Bounds()
 	if generatedBounds.Empty() || referenceBounds.Empty() {
 		t.Fatalf("embedded PNG dimensions are empty: generated=%v reference=%v", generatedBounds, referenceBounds)
 	}
-	generatedGray, err := areaAverageGrayForReference(
-		grayPlane(generatedImage), generatedBounds.Dx(), generatedBounds.Dy(),
-		referenceBounds.Dx(), referenceBounds.Dy())
-	if err != nil {
-		t.Fatalf("normalize generated SVG embedded PNG to reference dimensions: %v", err)
-	}
-	referenceGray := grayPlane(referenceImage)
+	generatedPlanes, referencePlanes := colorPlanes(generatedImage), colorPlanes(referenceImage)
 	var totalDifference int64
-	for index, want := range referenceGray {
-		difference := int(generatedGray[index]) - int(want)
-		if difference < 0 {
-			difference = -difference
+	for channel := range generatedPlanes {
+		resampled, err := areaAverageGrayForReference(
+			generatedPlanes[channel], generatedBounds.Dx(), generatedBounds.Dy(),
+			referenceBounds.Dx(), referenceBounds.Dy())
+		if err != nil {
+			t.Fatalf("normalize generated SVG embedded PNG channel %d to reference dimensions: %v", channel, err)
 		}
-		totalDifference += int64(difference)
+		for index, want := range referencePlanes[channel] {
+			difference := int(resampled[index]) - int(want)
+			if difference < 0 {
+				difference = -difference
+			}
+			totalDifference += int64(difference)
+		}
 	}
+
 	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
 	if meanAbsoluteError > 24 {
-		t.Fatalf("generated SVG embedded PNG differs from same-name SVG reference payload: mean absolute error %.2f/255; want <= 24/255",
+		t.Fatalf("generated SVG embedded PNG RGB channels differ from same-name SVG reference payload: mean absolute error %.2f/255; want <= 24/255",
 			meanAbsoluteError)
 	}
 }
