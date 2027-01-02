@@ -340,9 +340,9 @@ func TestPDFPageContentStreamForReferenceTestIgnoresStreamTextInDictionaryValues
 	}{
 		{name: "literal-string", prefix: "<< /Note (text before\nstream\ntext after) /Length %d >>\n"},
 		{name: "comment-after-dictionary", prefix: "<< /Length %d >>\n%% stream\n"},
-		{name: "filter-text-in-literal-string", prefix: "<< /Note (/Filter /DCTDecode) /Length %d >>\\n"},
-		{name: "filter-text-in-comment", prefix: "<< /Length %d %% /Filter /DCTDecode\\n>>\\n"},
-		{name: "filter-text-in-nested-dictionary", prefix: "<< /Nested << /Filter /DCTDecode >> /Length %d >>\\n"},
+		{name: "filter-text-in-literal-string", prefix: "<< /Note (/Filter /DCTDecode) /Length %d >>\n"},
+		{name: "filter-text-in-comment", prefix: "<< /Length %d %% /Filter /DCTDecode\n>>\n"},
+		{name: "filter-text-in-nested-dictionary", prefix: "<< /Nested << /Filter /DCTDecode >> /Length %d >>\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			data := []byte("q Q")
