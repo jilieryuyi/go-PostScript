@@ -1,3 +1,11 @@
+## Increment 6036 — Compare Parsinta JPEG RGB samples with PNG reference
+
+- Extended the real `brand-parsinta.eps` JPEG-vs-PNG reference regression beyond foreground IoU with per-channel RGB MAE across the exact shared dimensions.
+- Transparent PNG reference pixels are composited over white to match the JPEG background; the maximum mean RGB channel error is 32/255.
+- Existing Reader/API byte parity, image dimensions, and foreground-overlap assertions remain in place.
+- **Local validation pending:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1`.
+- Root `debug.log` contains only Increment 6005 results and does not validate this increment.
+
 ## Increment 6035 — Require usable content in the Parsinta PDF reference
 
 - Extended the real `brand-parsinta.eps` → PDF reference regression to resolve the same-name PDF page's indirect `/Contents` object using the existing PDF stream test helper.

@@ -459,6 +459,50 @@ func TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference(t *testing.T
 	if similarity := rasterForegroundIoU(rendered, reference); similarity < 0.70 {
 		t.Fatalf("rendered inline-image EPS JPEG foreground overlap with same-name PNG reference = %.3f; want at least 0.700", similarity)
 	}
+
+	// Foreground overlap alone can miss color shifts and broad tonal changes.
+	// Compare all decoded RGB samples against the PNG reference after
+	// compositing its transparency over the same white JPEG background.
+	var totalDifference uint64
+	var channelSamples uint64
+	for y := 0; y < referenceBounds.Dy(); y++ {
+		for x := 0; x < referenceBounds.Dx(); x++ {
+			gotR, gotG, gotB, _ := rendered.At(rendered.Bounds().Min.X+x, rendered.Bounds().Min.Y+y).RGBA()
+			wantR, wantG, wantB, wantA := reference.At(referenceBounds.Min.X+x, referenceBounds.Min.Y+y).RGBA()
+			wantR += 0xffff - wantA
+			wantG += 0xffff - wantA
+			wantB += 0xffff - wantA
+			if wantR > 0xffff {
+				wantR = 0xffff
+			}
+			if wantG > 0xffff {
+				wantG = 0xffff
+			}
+			if wantB > 0xffff {
+				wantB = 0xffff
+			}
+			for _, pair := range [][2]uint32{
+				{gotR >> 8, wantR >> 8},
+				{gotG >> 8, wantG >> 8},
+				{gotB >> 8, wantB >> 8},
+			} {
+				difference := pair[0]
+				if difference > pair[1] {
+					difference -= pair[1]
+				} else {
+					difference = pair[1] - difference
+				}
+				totalDifference += uint64(difference)
+				channelSamples++
+			}
+		}
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(channelSamples)
+	const maxMeanRGBError = 32.0
+	if meanAbsoluteError > maxMeanRGBError {
+		t.Fatalf("rendered JPEG RGB mean absolute error against same-name PNG reference = %.2f/255; want <= %.2f/255",
+			meanAbsoluteError, maxMeanRGBError)
+	}
 }
 
 

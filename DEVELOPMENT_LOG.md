@@ -1,3 +1,10 @@
+## 2027-01-02 — Increment 6036: compare Parsinta JPEG RGB samples with PNG reference
+
+- Strengthened the real `brand-parsinta.eps` JPEG reference regression with decoded per-channel RGB MAE against the same-name PNG, compositing transparent reference pixels over white.
+- Kept the existing foreground-overlap and byte-slice/Reader parity checks; RGB MAE is bounded at 32/255.
+- **Implementation committed; focused local validation pending.**
+- **Next command:** `go test ./render -run '^TestRenderEPSBrandParsintaInlineASCII85JPEGMatchesPNGReference$' -count=1`.
+
 ## 2027-01-01 — Increment 5935: unify EPS/PDF corpus SVG namespace validation
 
 - Replaced the sampled EPS/PDF test's permissive same-name SVG reference scan with the shared strict corpus SVG validator.
