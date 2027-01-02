@@ -6459,7 +6459,7 @@ func TestVectorBackendsPreserveMiterLimitUnderAffineCTMs(t *testing.T) {
 }
 
 func TestVectorBackendsNormalizeSubunitMiterLimit(t *testing.T) {
-	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 20 20\\n4 setlinewidth 0 setlinejoin 0.5 setmiterlimit newpath 3 3 moveto 8 11 lineto 13 3 lineto stroke\\n")
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 20\n4 setlinewidth 0 setlinejoin 0.5 setmiterlimit newpath 3 3 moveto 8 11 lineto 13 3 lineto stroke\n")
 
 	var svg bytes.Buffer
 	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
@@ -14835,7 +14835,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	}{
 		{name: "escaped parentheses", value: `/Custom (escaped \( and \) delimiters)`},
 		{name: "escaped backslash", value: `/Custom (escaped \\\\ backslash)`},
-		{name: "escaped LF continuation", value: "/Custom (line\\ncontinued)"},
+		{name: "escaped LF continuation", value: "/Custom (line\ncontinued)"},
 		{name: "escaped CR continuation", value: "/Custom (line\\rcontinued)"},
 		{name: "escaped CRLF continuation", value: "/Custom (line\\r\ncontinued)"},
 	}
@@ -15078,7 +15078,7 @@ func TestValidatePDFResourceObjectTypes(t *testing.T) {
 	if err := validatePDFResourceObjectTypes(fontTypeInHexString, fontTypeInHexStringOffsets, resources, len(fontTypeInHexString)); err == nil {
 		t.Fatal("font type bytes inside a hexadecimal string were accepted as a dictionary token")
 	}
-	fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (escaped \\\n /Type /Font) /Type /Pages /Subtype")
+	fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets := mutateFontDictionary("<< /Encoding /StandardEncoding /Note (escaped \\n /Type /Font) /Type /Pages /Subtype")
 	if err := validatePDFResourceObjectTypes(fontTypeInEscapedLineContinuation, fontTypeInEscapedLineContinuationOffsets, resources, len(fontTypeInEscapedLineContinuation)); err == nil {
 		t.Fatal("font type text after an escaped line continuation was accepted as a dictionary token")
 	}
@@ -40716,7 +40716,7 @@ func TestValidatePDFSeparationTintFunctionObject(t *testing.T) {
 
 func TestValidatePDFType0MultidimensionalTintFunction(t *testing.T) {
 	makeStream := func(domain, size string, payload []byte) []byte {
-		return []byte(fmt.Sprintf("<< /FunctionType 0 /Domain %s /Size %s /BitsPerSample 8 /Range [0 1] /Length %d >>\\nstream\n%s\\nendstream", domain, size, len(payload), payload))
+		return []byte(fmt.Sprintf("<< /FunctionType 0 /Domain %s /Size %s /BitsPerSample 8 /Range [0 1] /Length %d >>\nstream\n%s\nendstream", domain, size, len(payload), payload))
 	}
 	tests := []struct {
 		name string
