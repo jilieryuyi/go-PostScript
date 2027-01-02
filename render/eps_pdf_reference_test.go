@@ -24,20 +24,78 @@ import (
 	"github.com/jilieryuyi/go-PostScript/document"
 )
 
+// pdfLengthNameOffsetsForReferenceTest finds actual /Length name tokens while
+// ignoring PDF comments, literal strings, and hexadecimal strings.
+func pdfLengthNameOffsetsForReferenceTest(dictionary []byte) []int {
+	var offsets []int
+	for i := 0; i < len(dictionary); {
+		switch dictionary[i] {
+		case '%':
+			for i < len(dictionary) && dictionary[i] != '\r' && dictionary[i] != '\n' {
+				i++
+			}
+		case '(':
+			i++
+			depth := 1
+			for i < len(dictionary) && depth > 0 {
+				switch dictionary[i] {
+				case '\\':
+					i += 2
+				case '(':
+					depth++
+					i++
+				case ')':
+					depth--
+					i++
+				default:
+					i++
+				}
+			}
+		case '<':
+			if i+1 < len(dictionary) && dictionary[i+1] == '<' {
+				i += 2
+				continue
+			}
+			i++
+			for i < len(dictionary) && dictionary[i] != '>' {
+				i++
+			}
+			if i < len(dictionary) {
+				i++
+			}
+		case '>':
+			if i+1 < len(dictionary) && dictionary[i+1] == '>' {
+				i += 2
+			} else {
+				i++
+			}
+		case '/':
+			start := i + 1
+			i = start
+			for i < len(dictionary) && !bytes.ContainsRune([]byte(" \t\r\n()<>[]{}/%"), rune(dictionary[i])) {
+				i++
+			}
+			if string(dictionary[start:i]) == "Length" {
+				offsets = append(offsets, i)
+			}
+		default:
+			i++
+		}
+	}
+	return offsets
+}
+
 // pdfDirectStreamLengthForReferenceTest parses a direct PDF integer /Length.
 // An indirect reference must not be mistaken for a direct value by formatted scanning.
 func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
-	at := bytes.Index(dictionary, []byte("/Length"))
-	if at < 0 {
+	lengthNames := pdfLengthNameOffsetsForReferenceTest(dictionary)
+	if len(lengthNames) == 0 {
 		return 0, fmt.Errorf("PDF stream dictionary has no Length entry")
 	}
-	endName := at + len("/Length")
-	if endName < len(dictionary) && !bytes.ContainsRune([]byte(" \t\r\n()<>[]{}/%"), rune(dictionary[endName])) {
-		return 0, fmt.Errorf("PDF stream dictionary Length key is not delimited")
-	}
-	if bytes.Index(dictionary[endName:], []byte("/Length")) >= 0 {
+	if len(lengthNames) != 1 {
 		return 0, fmt.Errorf("PDF stream dictionary has duplicate Length entries")
 	}
+	endName := lengthNames[0]
 	i := endName
 	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\t' || dictionary[i] == '\r' || dictionary[i] == '\n') {
 		i++
@@ -176,6 +234,8 @@ func TestPDFDirectStreamLengthForReferenceTest(t *testing.T) {
 		{name: "length-after-filter", dict: "<< /Filter /FlateDecode /Length 456 >>", want: 456, ok: true},
 		{name: "length-adjacent-to-close", dict: "<< /Length 7>>", want: 7, ok: true},
 		{name: "length-adjacent-to-next-key", dict: "<< /Length 7/Filter /FlateDecode >>", want: 7, ok: true},
+		{name: "length-key-after-commented-key", dict: "<< % /Length 99\n /Length 7 >>", want: 7, ok: true},
+		{name: "length-key-ignores-literal-and-hex-text", dict: "<< /Note (/Length 99) /Hex <2f4c656e677468> /Length 7 >>", want: 7, ok: true},
 		{name: "duplicate-length", dict: "<< /Length 7 /Length 8 >>"},
 		{name: "indirect-reference", dict: "<< /Length 12 0 R >>"},
 		{name: "negative", dict: "<< /Length -1 >>"},
