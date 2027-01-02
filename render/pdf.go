@@ -8147,6 +8147,20 @@ func pdfImagePixelsDigestsContext(ctx context.Context, pixels *image.RGBA, color
 	return digest, hasAlpha, alphaDigest, nil
 }
 
+// normalizeVectorMiterStyle maps PostScript's positive sub-unit miter limits
+// to equivalent SVG/PDF stroke settings. Those vector formats require a
+// serialized miter limit of at least one; below that threshold every miter
+// join bevels, so use an explicit bevel join and the minimum legal limit.
+func normalizeVectorMiterStyle(lineJoin int, miterLimit float64) (int, float64) {
+	if miterLimit < 1 {
+		if lineJoin == 0 {
+			lineJoin = 2
+		}
+		miterLimit = 1
+	}
+	return lineJoin, miterLimit
+}
+
 func pdfContentOrderedWithImages(events []paintEvent, pixelWidth, pixelHeight, pageWidth, pageHeight float64) ([]byte, map[string]pdfFontResource, []pdfImageResource, error) {
 	bounds := document.Box{URX: pageWidth, URY: pageHeight}
 	return pdfContentOrderedWithImagesForPage(events, pixelWidth, pixelHeight, bounds, bounds)
@@ -8539,7 +8553,8 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 		if operation.Stroke && (!finite(operation.LineWidth) || operation.LineWidth < 0) { return nil, nil, nil, ErrInvalidOptions }
 		miterLimit := operation.MiterLimit
 		if miterLimit == 0 { miterLimit = 10 }
-		if operation.Stroke && (!finite(miterLimit) || miterLimit <= 0) { return nil, nil, nil, ErrInvalidOptions }
+		lineJoin, miterLimit = normalizeVectorMiterStyle(operation.LineJoin, miterLimit)
+		if operation.Stroke && (!finite(miterLimit) || miterLimit < 1) { return nil, nil, nil, ErrInvalidOptions }
 		if operation.Stroke {
 			if !finite(operation.DashPhase) { return nil, nil, nil, ErrInvalidOptions }
 			var dashTotal float64
@@ -8607,7 +8622,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			}
 			fmt.Fprintf(&content, "%s w\n", pdfFormatPreciseNumber(strokeWidth))
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
-			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
+			fmt.Fprintf(&content, "%d j\n", lineJoin)
 			fmt.Fprintf(&content, "%s M\n", pdfFormatPreciseNumber(miterLimit))
 			content.WriteString("[] 0 d\n")
 			for _, clipPath := range operation.ClipPaths {
@@ -8672,7 +8687,7 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			}
 			fmt.Fprintf(&content, "%s w\n", pdfFormatPreciseNumber(strokeWidth))
 			fmt.Fprintf(&content, "%d J\n", operation.LineCap)
-			fmt.Fprintf(&content, "%d j\n", operation.LineJoin)
+			fmt.Fprintf(&content, "%d j\n", lineJoin)
 			fmt.Fprintf(&content, "%s M\n", pdfFormatPreciseNumber(miterLimit))
 			content.WriteString("[] 0 d\n")
 			for _, clipPath := range strokeClips {
