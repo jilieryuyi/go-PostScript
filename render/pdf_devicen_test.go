@@ -938,14 +938,14 @@ func TestPDFColorSpaceLookupStreamBoundaries(t *testing.T) {
 		separator string
 		wantErr bool
 	}{
-		{name: "LF", separator: "\\n"},
-		{name: "CRLF", separator: "\\r\\n"},
-		{name: "CR", separator: "\\r"},
+		{name: "LF", separator: "\n"},
+		{name: "CRLF", separator: "\r\n"},
+		{name: "CR", separator: "\r"},
 		{name: "missing EOL", wantErr: true},
-		{name: "bytes before EOL", separator: "junk\\n", wantErr: true},
+		{name: "bytes before EOL", separator: "junk\n", wantErr: true},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			body := []byte("<< /Length 4 >>\\nstream\\nDATA" + test.separator + "endstream")
+			body := []byte("<< /Length 4 >>\nstream\nDATA" + test.separator + "endstream")
 			got, err := decodePDFColorSpaceLookupStreamContext(context.Background(), body)
 			if test.wantErr {
 				if !errors.Is(err, ErrInvalidOptions) {
