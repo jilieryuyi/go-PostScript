@@ -6484,6 +6484,31 @@ func TestVectorBackendsNormalizeSubunitMiterLimit(t *testing.T) {
 	}
 }
 
+func TestNormalizeVectorMiterStyle(t *testing.T) {
+	tests := []struct {
+		name       string
+		lineJoin   int
+		miterLimit float64
+		wantJoin   int
+		wantLimit  float64
+	}{
+		{name: "miter below one becomes bevel", lineJoin: 0, miterLimit: 0.5, wantJoin: 2, wantLimit: 1},
+		{name: "miter at one remains miter", lineJoin: 0, miterLimit: 1, wantJoin: 0, wantLimit: 1},
+		{name: "miter above one remains miter", lineJoin: 0, miterLimit: 4, wantJoin: 0, wantLimit: 4},
+		{name: "round below one remains round", lineJoin: 1, miterLimit: 0.5, wantJoin: 1, wantLimit: 1},
+		{name: "bevel below one remains bevel", lineJoin: 2, miterLimit: 0.5, wantJoin: 2, wantLimit: 1},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			join, limit := normalizeVectorMiterStyle(tt.lineJoin, tt.miterLimit)
+			if join != tt.wantJoin || limit != tt.wantLimit {
+				t.Fatalf("normalizeVectorMiterStyle(%d, %g) = (%d, %g), want (%d, %g)",
+					tt.lineJoin, tt.miterLimit, join, limit, tt.wantJoin, tt.wantLimit)
+			}
+		})
+	}
+}
+
 func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 12\n4 setlinewidth [3 2] 1 setdash newpath 2 6 moveto 18 6 lineto stroke\n")
 	var svg bytes.Buffer
