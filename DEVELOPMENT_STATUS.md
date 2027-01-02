@@ -30407,3 +30407,12 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - JPEG is rendered at quality 100 and compared with the same-name PNG after white compositing and area-weighted grayscale normalization; the mean absolute error limit is 28/255.
 - No production rendering code changed.
 - **Local validation pending:** `go test ./render -run '^TestRenderFilledEPSJPEGMatchesPNGReferences$' -count=1 -timeout=180s`.
+
+
+## 2027-01-02 — Increment 6010: outline EPS-to-PNG pixel references
+
+- Added `TestRenderOutlineEPSPNGMatchesReferences` for eight real outline EPS sources: 12-hours, 123, 24-hours, 2fa, 360-view, 3d-cube-sphere, accessible, and acorn.
+- Reused `testRenderEPSPNGMatchesReference`, including transparent-white compositing, area-weighted grayscale normalization, and the established 24/255 mean absolute error threshold.
+- No production rendering code changed.
+- The remotely readable root `debug.log` is still the Increment 6005 log; it contains no local results for Increments 6006–6010. This increment is **IMPLEMENTED / LOCAL VALIDATION PENDING**.
+- **Focused command:** `go test ./render -run '^TestRenderOutlineEPSPNGMatchesReferences$' -count=1 -timeout=180s`.
