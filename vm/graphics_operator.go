@@ -1945,6 +1945,9 @@ func resumeImageSource(context *ExecutionContext, stack *ExecutionStack, marker 
 					interleaveHeight = rows
 				}
 			}
+			if interleaveHeight == 0 {
+				return postScriptLanguageError(ErrRangeCheck, "planar colorimage sources ended before a complete common row")
+			}
 			for channel := range marker.imagePlanes {
 				marker.imagePlanes[channel] = marker.imagePlanes[channel][:interleaveHeight*planeRowBytes]
 			}
