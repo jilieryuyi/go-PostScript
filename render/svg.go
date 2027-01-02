@@ -786,8 +786,9 @@ func writeSVGPaintOperation(output io.Writer, operation graphics.PaintOperation,
 		}
 		miterLimit := operation.MiterLimit
 		if miterLimit == 0 { miterLimit = 10 }
+		if !finite(miterLimit) || miterLimit <= 0 { return ErrInvalidOptions }
 		lineJoin, miterLimit := normalizeVectorMiterStyle(operation.LineJoin, miterLimit)
-		if !finite(miterLimit) || miterLimit < 1 || !finite(operation.DashPhase) { return ErrInvalidOptions }
+		if miterLimit < 1 || !finite(operation.DashPhase) { return ErrInvalidOptions }
 		var dashTotal float64
 		for _, dashLength := range operation.DashArray {
 			if !finite(dashLength) || dashLength < 0 { return ErrInvalidOptions }
