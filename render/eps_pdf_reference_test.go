@@ -32,8 +32,11 @@ func pdfDirectStreamLengthForReferenceTest(dictionary []byte) (int, error) {
 		return 0, fmt.Errorf("PDF stream dictionary has no Length entry")
 	}
 	endName := at + len("/Length")
-	if endName < len(dictionary) && !bytes.ContainsRune([]byte(" \t\r\n"), rune(dictionary[endName])) {
+	if endName < len(dictionary) && !bytes.ContainsRune([]byte(" \t\r\n()<>[]{}/%"), rune(dictionary[endName])) {
 		return 0, fmt.Errorf("PDF stream dictionary Length key is not delimited")
+	}
+	if bytes.Index(dictionary[endName:], []byte("/Length")) >= 0 {
+		return 0, fmt.Errorf("PDF stream dictionary has duplicate Length entries")
 	}
 	i := endName
 	for i < len(dictionary) && (dictionary[i] == ' ' || dictionary[i] == '\t' || dictionary[i] == '\r' || dictionary[i] == '\n') {
@@ -140,6 +143,8 @@ func TestPDFDirectStreamLengthForReferenceTest(t *testing.T) {
 		{name: "length-before-filter", dict: "<< /Length 123 /Filter /FlateDecode >>", want: 123, ok: true},
 		{name: "length-after-filter", dict: "<< /Filter /FlateDecode /Length 456 >>", want: 456, ok: true},
 		{name: "length-adjacent-to-close", dict: "<< /Length 7>>", want: 7, ok: true},
+		{name: "length-adjacent-to-next-key", dict: "<< /Length 7/Filter /FlateDecode >>", want: 7, ok: true},
+		{name: "duplicate-length", dict: "<< /Length 7 /Length 8 >>"},
 		{name: "indirect-reference", dict: "<< /Length 12 0 R >>"},
 		{name: "negative", dict: "<< /Length -1 >>"},
 		{name: "fractional", dict: "<< /Length 1.5 >>"},

@@ -30540,3 +30540,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 
 - Corrected whitespace escape literals in the direct PDF /Length parser so tab, CR, and LF are recognized as actual Go byte values.
 - **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+
+
+## 2027-01-02 — Increment 6041: reject ambiguous PDF stream lengths
+
+- Hardened the PDF reference test helper against duplicate `/Length` dictionary keys and retained legal delimiter adjacency before another key.
+- Added focused positive/negative regression cases. The root `debug.log` remains an old Increment 6005 result and does not validate this change.
+- **Status: IMPLEMENTED / LOCAL VALIDATION PENDING.**
+- **Focused command:** `go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.

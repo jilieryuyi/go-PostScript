@@ -24273,3 +24273,10 @@ Status: dictionary lookup optimization implemented / focused tests pending / cor
 
 - Corrected the Go whitespace escape literals in the strict direct /Length parser. The parser now compares actual tab, CR, and LF bytes rather than escaped backslash sequences.
 - Local validation pending: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.
+
+
+## 2027-01-02 — Increment 6041: reject ambiguous PDF stream length dictionaries
+
+- The test-only PDF content-stream reference parser now rejects duplicate `/Length` keys and recognizes the full PDF delimiter set after the key name.
+- Added regression coverage for duplicate lengths and valid slash-adjacent dictionary keys.
+- Local validation pending; the available root `debug.log` is still the historical Increment 6005 run.

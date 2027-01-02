@@ -31069,3 +31069,11 @@ go test ./parser -run '^(TestCorpusFixtureLineEndingHint|TestParseSourcePublicDo
 
 - Correct the Go whitespace escape literals in the strict direct /Length parser introduced in Increment 6039, preserving tab, CR, and LF recognition as actual PDF whitespace.
 - Focused validation remains: go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1.
+
+
+## Increment 6041 — reject ambiguous PDF stream length dictionaries
+
+- Reject duplicate direct `/Length` entries in the test-only PDF reference stream parser; silently using the first duplicate can make a malformed dictionary appear valid.
+- Accept the full PDF delimiter set after the `/Length` name, including a slash immediately introducing the next dictionary key.
+- Add positive adjacent-key and negative duplicate-key regression cases.
+- Focused validation pending: `go test ./render -run '^(TestPDFDirectStreamLengthForReferenceTest|TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams|TestRenderBrandParsintaEPSPDFContainsDecodedImageSamples)$' -count=1`.
