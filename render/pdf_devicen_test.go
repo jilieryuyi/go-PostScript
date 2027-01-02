@@ -1002,6 +1002,11 @@ func TestPDFTopLevelDictionaryKeyScannerContainerBoundaries(t *testing.T) {
 		{name: "nested dictionary closes before inner array", dictionary: "<< /Nested << /Value [1 >> ] /Length 4 >>"},
 		{name: "outer dictionary closes before array", dictionary: "<< /Note [1 >> ]"},
 		{name: "unmatched array close", dictionary: "<< /Note 1 ] /Length 4 >>"},
+		{name: "unterminated outer dictionary", dictionary: "<< /Length 4"},
+		{name: "unterminated literal string", dictionary: "<< /Note (unfinished /Length 4 >>"},
+		{name: "unterminated hex string", dictionary: "<< /Note <4142 /Length 4 >>"},
+		{name: "invalid hex string", dictionary: "<< /Note <4G> /Length 4 >>"},
+		{name: "unmatched single angle close", dictionary: "<< /Note 1 > /Length 4 >>"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
 			count, valid := scanPDFTopLevelDictionaryKeys([]byte(test.dictionary), "Length", func(_, _ int) {})
