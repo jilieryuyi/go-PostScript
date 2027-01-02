@@ -30396,3 +30396,11 @@ The root `debug.log` confirms the focused RGB cross-backend test passed (`render
 - The latest root `debug.log` (blob `b3c381c92b5ac219437d7240149d8912c163158b`) shows the worktree pulled `d84580b` and then ran `go test ./render -run '^(TestRenderAccessibleFilledEPSPNGMatchesReference|TestRenderFilledEPSPNGMatchesReferences)$' -count=1 -timeout=180s`.
 - Both focused tests passed: `render 3.465s`, exit 0. This validates the expanded 27-pair corpus, including all eight newly added samples.
 - **Increment 6005: VERIFIED.** No full-suite result is inferred.
+
+
+## 2027-01-02 — Increment 6006: filled EPS JPEG reference coverage
+
+- Added `TestRenderFilledEPSJPEGMatchesPNGReferences` for the same 27 real filled EPS sources used by the PNG regression.
+- JPEG is rendered at quality 100 and compared with the same-name PNG after white compositing and area-weighted grayscale normalization; the mean absolute error limit is 28/255.
+- No production rendering code changed.
+- **Local validation pending:** `go test ./render -run '^TestRenderFilledEPSJPEGMatchesPNGReferences$' -count=1 -timeout=180s`.

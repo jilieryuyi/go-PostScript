@@ -1525,6 +1525,98 @@ func TestRenderFilledEPSPNGMatchesReferences(t *testing.T) {
 	}
 }
 
+// testRenderEPSJPEGMatchesPNGReference compares JPEG output with the same-name PNG
+// reference after white compositing and area-weighted grayscale normalization.
+func testRenderEPSJPEGMatchesPNGReference(t *testing.T, directory, stem string) {
+	t.Helper()
+	sourcePath := filepath.Join("..", "eps", directory, stem+".eps")
+	source, err := os.ReadFile(sourcePath)
+	if err != nil {
+		t.Fatalf("read real EPS fixture %q: %v", sourcePath, err)
+	}
+	var output bytes.Buffer
+	if _, err := RenderJPEG(source, &output, 100, nil, Options{}); err != nil {
+		t.Fatalf("render real EPS fixture to JPEG: %v", err)
+	}
+	rendered, err := jpeg.Decode(bytes.NewReader(output.Bytes()))
+	if err != nil {
+		t.Fatalf("decode rendered JPEG: %v", err)
+	}
+	renderedBounds := rendered.Bounds()
+	if renderedBounds.Empty() {
+		t.Fatal("rendered JPEG has empty bounds")
+	}
+	referencePath := filepath.Join("..", "eps", directory, stem+".png")
+	referenceFile, err := os.Open(referencePath)
+	if err != nil {
+		t.Fatalf("open same-name PNG reference %q: %v", referencePath, err)
+	}
+	reference, decodeErr := png.Decode(referenceFile)
+	closeErr := referenceFile.Close()
+	if decodeErr != nil {
+		t.Fatalf("decode same-name PNG reference %q: %v", referencePath, decodeErr)
+	}
+	if closeErr != nil {
+		t.Fatalf("close same-name PNG reference %q: %v", referencePath, closeErr)
+	}
+	referenceBounds := reference.Bounds()
+	referenceWidth, referenceHeight := referenceBounds.Dx(), referenceBounds.Dy()
+	if referenceWidth <= 0 || referenceHeight <= 0 ||
+		math.Abs(float64(renderedBounds.Dx())/float64(renderedBounds.Dy())-
+			float64(referenceWidth)/float64(referenceHeight)) > 0.01 {
+		t.Fatalf("rendered JPEG geometry %dx%d is incompatible with PNG reference %dx%d",
+			renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	}
+	grayPlane := func(img interface {
+		Bounds() image.Rectangle
+		At(x, y int) color.Color
+	}) []byte {
+		bounds := img.Bounds()
+		plane := make([]byte, bounds.Dx()*bounds.Dy())
+		for y := bounds.Min.Y; y < bounds.Max.Y; y++ {
+			for x := bounds.Min.X; x < bounds.Max.X; x++ {
+				red, green, blue, alpha := img.At(x, y).RGBA()
+				gray := (299*red + 587*green + 114*blue)/1000 + 0xffff - alpha
+				if gray > 0xffff {
+					gray = 0xffff
+				}
+				plane[(y-bounds.Min.Y)*bounds.Dx()+x-bounds.Min.X] = byte((gray + 128) / 257)
+			}
+		}
+		return plane
+	}
+	renderedGray, err := areaAverageGrayForReference(
+		grayPlane(rendered), renderedBounds.Dx(), renderedBounds.Dy(), referenceWidth, referenceHeight)
+	if err != nil {
+		t.Fatalf("normalize rendered JPEG to PNG reference dimensions: %v", err)
+	}
+	referenceGray := grayPlane(reference)
+	var totalDifference int64
+	for i, want := range referenceGray {
+		difference := int(renderedGray[i]) - int(want)
+		if difference < 0 {
+			difference = -difference
+		}
+		totalDifference += int64(difference)
+	}
+	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	const maxMeanAbsoluteError = 28.0
+	if meanAbsoluteError > maxMeanAbsoluteError {
+		t.Fatalf("rendered JPEG differs from same-name PNG reference: mean absolute error %.2f/255; want <= %.0f/255",
+			meanAbsoluteError, maxMeanAbsoluteError)
+	}
+}
+
+// TestRenderFilledEPSJPEGMatchesPNGReferences checks the lossy raster backend
+// against independent same-name PNG references for the filled EPS sample set.
+func TestRenderFilledEPSJPEGMatchesPNGReferences(t *testing.T) {
+	for _, stem := range []string{"ad-circle", "ad", "adjustments-horizontal", "adjustments", "aerial-lift", "affiliate", "air-balloon", "air-conditioning-disabled", "alarm-minus", "alarm-plus", "alarm-snooze", "alarm", "album", "alert-circle", "alert-hexagon", "alert-octagon", "alert-square-rounded", "alert-square", "alert-triangle", "alien", "align-box-bottom-center", "align-box-center-middle", "align-box-left-top", "analyze", "aperture", "app-window", "apple"} {
+		t.Run(stem, func(t *testing.T) {
+			testRenderEPSJPEGMatchesPNGReference(t, "icons/filled", stem)
+		})
+	}
+}
+
 // TestRenderBrandParsintaEPSPNGMatchesReference validates the raster backend
 // against the same-name PNG shipped with the real EPS fixture. The generated
 // page and reference may use different resolutions, so both are compared on
