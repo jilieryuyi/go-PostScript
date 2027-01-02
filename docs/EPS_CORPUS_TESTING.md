@@ -15,7 +15,7 @@ A source may have zero, one, two, or all three reference formats. Missing refere
 
 - PNG: compare decoded dimensions and pixels. Prefer exact pixel comparison when the renderer and reference share the same intended rasterization; otherwise document color-space, alpha, antialiasing, or rasterizer tolerances.
 - SVG: parse or render the SVG and compare visible geometry, text, colors, and embedded images. Do not rely on raw XML byte equality; attribute order, formatting, IDs, and serialization may differ.
-- PDF: parse or render pages and compare page count, dimensions, text/graphics, and visible appearance. Do not rely on raw PDF byte equality because object numbering, compression, metadata, and serialization can differ.
+- PDF: parse or render pages and compare page count, dimensions, text/graphics, and visible appearance. Do not rely on raw PDF byte equality because object numbering, compression, metadata, and serialization can differ. The current EPS/PDF corpus smoke checks also decode each generated page content stream and require at least one recognized painting operator (path fill/stroke, text, image XObject, or shading); this rejects non-empty but visually blank streams, but it is only a structural sanity check and does not replace rendered-page visual comparison.
 - Other output formats: compare decoded visual content and dimensions with an explicitly documented tolerance. Lossy formats such as JPEG must not be expected to match PNG pixels exactly.
 
 Use the checked-in same-name files as references, but preserve them unchanged. Generated conversion output belongs in temporary test directories or test-managed buffers, never over the source or reference file.
