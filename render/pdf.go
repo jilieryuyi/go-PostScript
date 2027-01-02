@@ -1912,10 +1912,8 @@ func decodePDFColorSpaceLookupStreamContext(ctx context.Context, body []byte) ([
 	if countPDFDictionaryKeys(body,"Length")!=1||countPDFDictionaryKeys(body,"DecodeParms")!=0||countPDFDictionaryKeys(body,"Filter")>1{return nil,ErrInvalidOptions}
 	lengthStart,found:=findUniquePDFDictionaryValueStart(body,"Length");if !found{return nil,ErrInvalidOptions}
 	length,_,err:=parsePDFDirectLengthContext(ctx,body,lengthStart,len(body));if err!=nil{return nil,err}
-	dictionaryEnd:=bytes.Index(body,[]byte(">>"));if dictionaryEnd<0||lengthStart>=dictionaryEnd{return nil,ErrInvalidOptions}
-	streamRelative:=bytes.Index(body[dictionaryEnd+2:],[]byte("stream"));if streamRelative<0{return nil,ErrInvalidOptions}
-	streamAt:=dictionaryEnd+2+streamRelative
-	if streamAt>0&&!isPDFTokenDelimiter(body[streamAt-1])||streamAt+6<len(body)&&!isPDFTokenDelimiter(body[streamAt+6]){return nil,ErrInvalidOptions}
+	streamAt,streamErr:=findPDFStreamKeywordContext(ctx,body);if streamErr!=nil{return nil,streamErr}
+	if lengthStart>=streamAt{return nil,ErrInvalidOptions}
 	payloadStart:=streamAt+6
 	if payloadStart<len(body)&&body[payloadStart]=='\r'{payloadStart++;if payloadStart<len(body)&&body[payloadStart]=='\n'{payloadStart++}}else if payloadStart<len(body)&&body[payloadStart]=='\n'{payloadStart++}else{return nil,ErrInvalidOptions}
 	payloadEnd:=payloadStart+length
