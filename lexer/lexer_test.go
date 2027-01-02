@@ -19183,3 +19183,38 @@ func TestNewWithSourceAndSystemNameResolverSharesCursor(t *testing.T) {
 		t.Fatalf("shared source position = %+v, token end = %+v", got, want)
 	}
 }
+
+
+// Increment 6084: cover nil and internally empty shared-source constructors,
+// plus defensive Source receiver and cursor-boundary behavior.
+func TestNewWithSourceAndSourceDefensiveBoundaries(t *testing.T) {
+	for _, source := range []*Source{nil, {}} {
+		lexer := NewWithSource(source)
+		token, err := lexer.Next()
+		if err != nil || token.Kind != EOF {
+			t.Fatalf("NewWithSource(%#v).Next() = (%#v, %v), want EOF", source, token, err)
+		}
+	}
+
+	var nilSource *Source
+	if got := nilSource.Position(); got != (Position{}) {
+		t.Fatalf("nil Source.Position() = %+v, want zero position", got)
+	}
+	if got := nilSource.Remaining(); got != 0 {
+		t.Fatalf("nil Source.Remaining() = %d, want 0", got)
+	}
+	if n, err := nilSource.Read(make([]byte, 1)); n != 0 || err == nil {
+		t.Fatalf("nil Source.Read() = (%d, %v), want (0, error)", n, err)
+	}
+
+	source := NewSource([]byte("x"))
+	if n, err := source.Read(nil); n != 0 || err != nil {
+		t.Fatalf("zero-length Source.Read() = (%d, %v), want (0, nil)", n, err)
+	}
+	for _, offset := range []int{-1, 2} {
+		source.lexer.off = offset
+		if n, err := source.Read(make([]byte, 1)); n != 0 || err == nil {
+			t.Fatalf("Source.Read() with cursor %d = (%d, %v), want (0, error)", offset, n, err)
+		}
+	}
+}
