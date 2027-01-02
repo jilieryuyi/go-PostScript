@@ -1043,16 +1043,16 @@ func TestPDFColorSpaceLookupStreamEndstreamBoundaries(t *testing.T) {
 		ending string
 		wantErr bool
 	}{
-		{name: "LF separator", ending: "\\nendstream"},
-		{name: "CRLF separator", ending: "\\r\\nendstream"},
-		{name: "CR separator", ending: "\\rendstream"},
+		{name: "LF separator", ending: "\nendstream"},
+		{name: "CRLF separator", ending: "\r\nendstream"},
+		{name: "CR separator", ending: "\rendstream"},
 		{name: "missing separator", ending: "endstream", wantErr: true},
-		{name: "keyword suffix", ending: "\\nendstreamX", wantErr: true},
-		{name: "trailing non-trivia", ending: "\\nendstream\\nextra", wantErr: true},
-		{name: "trailing comment", ending: "\\nendstream % trailing comment\\n"},
+		{name: "keyword suffix", ending: "\nendstreamX", wantErr: true},
+		{name: "trailing non-trivia", ending: "\nendstream\nextra", wantErr: true},
+		{name: "trailing comment", ending: "\nendstream % trailing comment\n"},
 	} {
 		t.Run(test.name, func(t *testing.T) {
-			body := []byte("<< /Length 4 >>\\nstream\\nDATA" + test.ending)
+			body := []byte("<< /Length 4 >>\nstream\nDATA" + test.ending)
 			got, err := decodePDFColorSpaceLookupStreamContext(context.Background(), body)
 			if test.wantErr {
 				if !errors.Is(err, ErrInvalidOptions) {
