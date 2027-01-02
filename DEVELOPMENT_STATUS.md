@@ -1,7 +1,7 @@
-## Increment 6079 — verify PDF reference geometry against EPS
+## Increment 6079 correction — preserve legitimate reference PDF page geometry
 
-- Strengthened the flat `eps/ps-samples` EPS/PDF corpus regression: each paired reference PDF MediaBox must now match the parsed EPS page width and height within 0.01 pt.
-- This complements Increment 6078, which already validates generated PDF geometry and non-empty decoded page content; it closes the gap where a structurally valid but incorrectly sized reference PDF could pass.
+- Corrected the corpus regression so same-name reference PDFs are required to have a valid positive MediaBox and non-empty decoded page content, but are not required to use the EPS artwork's page dimensions. A reference may legitimately use a larger print/layout page.
+- The generated PDF remains required to match the parsed EPS page bounds within 0.01 pt; this is the renderer's output geometry contract.
 - **IMPLEMENTED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment cannot execute Go tests.
 
 Focused validation:
