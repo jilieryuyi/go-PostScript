@@ -3717,6 +3717,12 @@ func TestRenderPSamplesAllPDFReferenceContent(t *testing.T) {
 			if width <= 0 || height <= 0 {
 				t.Fatalf("same-name PDF reference has invalid MediaBox %.4f x %.4f pt", width, height)
 			}
+			const referenceGeometryTolerance = 0.01
+			if math.Abs(width-bounds.Width()) > referenceGeometryTolerance ||
+				math.Abs(height-bounds.Height()) > referenceGeometryTolerance {
+				t.Fatalf("same-name PDF reference MediaBox = %.4f x %.4f pt; EPS page bounds = %.4f x %.4f pt",
+					width, height, bounds.Width(), bounds.Height())
+			}
 
 			contentsAt := bytes.Index(reference, []byte("/Contents "))
 			if contentsAt < 0 {
