@@ -2486,7 +2486,6 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 				dimension.name, dimension.got, dimension.want, geometryTolerance)
 		}
 	}
-}
 	// The real EPS contains a raster fallback image. Verify that both the
 	// generated SVG and its same-name reference carry decodable PNG payloads,
 	// then compare their actual pixels rather than counting an <image> tag as
