@@ -8358,6 +8358,11 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 				!finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
 				return nil, nil, nil, ErrInvalidOptions
 			}
+			for _, clipPath := range operation.ClipPaths {
+				if clipPath.Rule != graphics.ClipNonZero && clipPath.Rule != graphics.ClipEvenOdd {
+					return nil, nil, nil, ErrInvalidOptions
+				}
+			}
 			bounds := operation.Pixels.Bounds()
 			width64, height64 := int64(bounds.Dx()), int64(bounds.Dy())
 			maxInt := int64(^uint(0) >> 1)

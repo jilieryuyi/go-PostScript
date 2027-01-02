@@ -9317,6 +9317,27 @@ showpage
 	}
 }
  
+func TestPDFImageRejectsInvalidClipRules(t *testing.T) {
+	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 4, Y: 1}, {X: 4, Y: 4}}, Closed: true}}
+	for _, rule := range []graphics.ClipRule{graphics.ClipRule(2), graphics.ClipRule(255)} {
+		pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+		pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
+		operation := graphics.ImageOperation{
+			Pixels: pixels, Matrix: graphics.Matrix{A: 1, D: 1},
+			ClipPaths: []graphics.ClipRegion{{Path: path, Rule: rule}},
+		}
+		content, _, _, err := pdfContentOrderedWithImages(
+			[]paintEvent{{image: &operation}}, 10, 10, 10, 10,
+		)
+		if !errors.Is(err, ErrInvalidOptions) {
+			t.Errorf("pdfContentOrderedWithImages with image clip rule %d error = %v; want ErrInvalidOptions", rule, err)
+		}
+		if len(content) != 0 {
+			t.Errorf("invalid image clip rule %d produced %d PDF content bytes", rule, len(content))
+		}
+	}
+}
+
 func TestRenderPDFImageRetainsClipAndImageTransform(t *testing.T) {
 	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 10 10\n" +
 		"newpath 1 1 moveto 5 1 lineto 5 5 lineto 1 5 lineto closepath clip\n" +
