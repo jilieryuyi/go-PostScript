@@ -2018,7 +2018,7 @@ func testRenderEPSPNGMatchesReference(t *testing.T, directory, stem string) {
 		}
 		totalDifference += int64(difference)
 	}
-	meanAbsoluteError := float64(totalDifference) / float64(3*referenceBounds.Dx()*referenceBounds.Dy())
+	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
 	if meanAbsoluteError > 24 {
 		t.Fatalf("rendered PNG differs from same-name reference: mean absolute error %.2f/255; want <= 24/255",
 			meanAbsoluteError)
@@ -2590,7 +2590,7 @@ func TestRenderBrandParsintaEPSSVGMatchesReference(t *testing.T) {
 		}
 	}
 
-	meanAbsoluteError := float64(totalDifference) / float64(len(referenceGray))
+	meanAbsoluteError := float64(totalDifference) / float64(3*referenceBounds.Dx()*referenceBounds.Dy())
 	if meanAbsoluteError > 24 {
 		t.Fatalf("generated SVG embedded PNG RGB channels differ from same-name SVG reference payload: mean absolute error %.2f/255; want <= 24/255",
 			meanAbsoluteError)
