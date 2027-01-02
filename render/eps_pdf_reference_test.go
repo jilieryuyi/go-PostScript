@@ -192,9 +192,12 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 		t.Fatalf("PDF content object %d has no endobj marker", objectNumber)
 	}
 	body := output[bodyStart : bodyStart+bodyEnd]
-	streamAt := bytes.Index(body, []byte("stream"))
-	if streamAt < 0 || streamAt == 0 || (body[streamAt-1] != '\n' && body[streamAt-1] != '\r') {
-		t.Fatalf("PDF content object %d has no stream", objectNumber)
+	streamAt, err := findPDFStreamKeywordContext(nil, body)
+	if err != nil {
+		t.Fatalf("locate PDF content object %d stream keyword: %v", objectNumber, err)
+	}
+	if streamAt == 0 || (body[streamAt-1] != '\n' && body[streamAt-1] != '\r') {
+		t.Fatalf("PDF content object %d has no stream line boundary", objectNumber)
 	}
 	dictionaryEnd := streamAt - 1
 	if body[streamAt-1] == '\n' && dictionaryEnd > 0 && body[dictionaryEnd-1] == '\r' {
@@ -312,6 +315,33 @@ func TestPDFStreamEndMarkerForReferenceTest(t *testing.T) {
 			}
 			if !test.ok && err == nil {
 				t.Fatal("invalid stream boundary accepted")
+			}
+		})
+	}
+}
+
+func TestPDFPageContentStreamForReferenceTestIgnoresStreamTextInDictionaryValues(t *testing.T) {
+	for _, test := range []struct {
+		name   string
+		prefix string
+	}{
+		{name: "literal-string", prefix: "<< /Note (text before\nstream\ntext after) /Length %d >>\n"},
+		{name: "comment-after-dictionary", prefix: "<< /Length %d >>\n%% stream\n"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			data := []byte("q Q")
+			var pdf bytes.Buffer
+			if _, err := fmt.Fprintf(&pdf, "7 0 obj\n"+test.prefix+"stream\n", len(data)); err != nil {
+				t.Fatalf("write content object header: %v", err)
+			}
+			if _, err := pdf.Write(data); err != nil {
+				t.Fatalf("write content stream: %v", err)
+			}
+			if _, err := pdf.WriteString("\nendstream\nendobj\n"); err != nil {
+				t.Fatalf("finish content object: %v", err)
+			}
+			if got := pdfPageContentStreamForReferenceTest(t, pdf.Bytes(), 7); !bytes.Equal(got, data) {
+				t.Fatalf("content stream = %q; want %q", got, data)
 			}
 		})
 	}
