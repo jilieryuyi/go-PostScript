@@ -769,6 +769,9 @@ func skipPDFTrivia(data []byte, index, limit int) int {
 // skipPDFTriviaContext advances over PDF whitespace and comments while
 // periodically observing cancellation, including inside very long comments.
 func skipPDFTriviaContext(ctx context.Context, data []byte, index, limit int) (int, error) {
+	if ctx != nil {
+		if err := ctx.Err(); err != nil { return index, err }
+	}
 	if limit > len(data) { limit = len(data) }
 	operations := 0
 	check := func() error {
