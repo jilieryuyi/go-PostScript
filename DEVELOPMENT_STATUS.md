@@ -1,3 +1,12 @@
+## Increment 6079 — verify PDF reference geometry against EPS
+
+- Strengthened the flat `eps/ps-samples` EPS/PDF corpus regression: each paired reference PDF MediaBox must now match the parsed EPS page width and height within 0.01 pt.
+- This complements Increment 6078, which already validates generated PDF geometry and non-empty decoded page content; it closes the gap where a structurally valid but incorrectly sized reference PDF could pass.
+- **IMPLEMENTED / LOCAL VALIDATION PENDING.** The connected GitHub editing environment cannot execute Go tests.
+
+Focused validation:
+`go test ./render -run '^TestRenderPSamplesAllPDFReferenceContent$' -count=1 -timeout=180s`
+
 ## Increment 6078 — render every flat PostScript sample to PDF
 
 - Extended the existing real `eps/ps-samples` same-name EPS/PDF corpus test beyond validating reference PDFs.
