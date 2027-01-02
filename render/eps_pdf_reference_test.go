@@ -385,6 +385,12 @@ func TestValidateEPSCorpusSVGReference(t *testing.T) {
 			`<rect width="1e9999" height="10"/>`,
 			`<rect width="1e-9999px" height="10"/>`,
 			`<rect width="1e9999pt" height="10"/>`,
+			`<rect width="1e-9999%" height="10"/>`,
+			`<rect width="1e9999em" height="10"/>`,
+			`<circle r="1e-9999px"/>`,
+			`<circle r="1e9999pt"/>`,
+			`<ellipse rx="1e-9999em" ry="4"/>`,
+			`<ellipse rx="3" ry="1e9999%"/>`,
 		} {
 			data := []byte(`<svg xmlns="http://www.w3.org/2000/svg">` + element + `</svg>`)
 			if err := validateEPSCorpusSVGReference(data); err == nil {
