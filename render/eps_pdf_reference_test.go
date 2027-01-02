@@ -2339,7 +2339,7 @@ func multiplySVGReferenceAffine(left, right svgReferenceAffine) svgReferenceAffi
 
 var svgReferenceTransformPattern = regexp.MustCompile(`([A-Za-z]+)\s*\(([^)]*)\)`)
 
-var svgReferenceNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\\.[0-9]*)?|\\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
+var svgReferenceNumberPattern = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?`)
 
 func parseSVGReferenceTransformArguments(value string) ([]float64, error) {
 	var values []float64
