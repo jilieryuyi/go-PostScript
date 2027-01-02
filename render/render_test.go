@@ -9317,6 +9317,25 @@ showpage
 	}
 }
  
+func TestVectorBackendsRejectInvalidImageColorSpace(t *testing.T) {
+	for _, colorSpace := range []graphics.ImageColorSpace{graphics.ImageColorSpace(3), graphics.ImageColorSpace(255)} {
+		t.Run(fmt.Sprintf("color_space_%d", colorSpace), func(t *testing.T) {
+			pixels := image.NewRGBA(image.Rect(0, 0, 1, 1))
+			pixels.SetRGBA(0, 0, color.RGBA{R: 255, A: 255})
+			operation := graphics.ImageOperation{
+				Pixels: pixels, ColorSpace: colorSpace, Matrix: graphics.Matrix{A: 1, D: 1},
+			}
+			events := []paintEvent{{image: &operation}}
+			if content, _, _, err := pdfContentOrderedWithImages(events, 10, 10, 10, 10); !errors.Is(err, ErrInvalidOptions) {
+				t.Errorf("PDF image color space %d error = %v; want ErrInvalidOptions (content bytes %d)", colorSpace, err, len(content))
+			}
+			if _, err := renderSVGDocumentWithViewport(events, 10, 10, "", 10); !errors.Is(err, ErrInvalidOptions) {
+				t.Errorf("SVG image color space %d error = %v; want ErrInvalidOptions", colorSpace, err)
+			}
+		})
+	}
+}
+
 func TestPDFImageRejectsInvalidClipRules(t *testing.T) {
 	path := []graphics.Subpath{{Points: []graphics.Point{{X: 1, Y: 1}, {X: 4, Y: 1}, {X: 4, Y: 4}}, Closed: true}}
 	for _, rule := range []graphics.ClipRule{graphics.ClipRule(2), graphics.ClipRule(255)} {

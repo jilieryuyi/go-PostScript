@@ -507,6 +507,9 @@ func writeSVGDocumentWithViewport(writer io.Writer, events []paintEvent, width, 
                 !finite(operation.Matrix.A, operation.Matrix.B, operation.Matrix.C, operation.Matrix.D, operation.Matrix.TX, operation.Matrix.TY) {
                 return ErrInvalidOptions
             }
+            if _, err := normalizeImageColorSpace(operation.ColorSpace); err != nil {
+                return err
+            }
             // Keep image samples in their original PostScript image-space row
             // order. The image-to-device matrix already carries the page's
             // negative Y scale, so flipping the resource here would apply the

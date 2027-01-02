@@ -8371,9 +8371,9 @@ func pdfContentOrderedWithImagesForPageAtScaleContext(ctx context.Context, event
 			}
 			// Fingerprint the source pixels before allocating serialized
 			// samples. Repeated paints therefore avoid two full-size buffers.
-			colorSpace := operation.ColorSpace
-			if colorSpace != graphics.ImageColorSpaceGray {
-				colorSpace = graphics.ImageColorSpaceRGB
+			colorSpace, colorSpaceErr := normalizeImageColorSpace(operation.ColorSpace)
+			if colorSpaceErr != nil {
+				return nil, nil, nil, colorSpaceErr
 			}
 			name := ""
 			if cachedIndex, ok := imageSourceResources.resourceIndex(operation.Pixels, colorSpace, operation.Interpolate); ok {
