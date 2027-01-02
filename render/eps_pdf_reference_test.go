@@ -265,6 +265,51 @@ func pdfReferenceStreamFilterNames(dictionary []byte) ([]string, bool, error) {
 
 // pdfPageContentStreamForReferenceTest extracts and decodes a PDF page
 // content stream, including the common FlateDecode filter used by references.
+// decodePDFASCII85ForReferenceTest decodes a PDF ASCII85 stream while applying
+// PDF whitespace rules (which are broader than encoding/ascii85's CR/LF handling).
+// The PDF end-of-data marker is required; only PDF whitespace may follow it.
+func decodePDFASCII85ForReferenceTest(encoded []byte) ([]byte, error) {
+	const whitespace = "\x00\t\n\f\r "
+	isWhitespace := func(value byte) bool {
+		return strings.ContainsRune(whitespace, rune(value))
+	}
+
+	start := 0
+	for start < len(encoded) && isWhitespace(encoded[start]) {
+		start++
+	}
+	encoded = encoded[start:]
+	if bytes.HasPrefix(encoded, []byte("<~")) {
+		encoded = encoded[2:]
+	}
+
+	end := bytes.Index(encoded, []byte("~>"))
+	if end < 0 {
+		return nil, fmt.Errorf("missing ASCII85 end-of-data marker")
+	}
+	for _, value := range encoded[end+2:] {
+		if !isWhitespace(value) {
+			return nil, fmt.Errorf("non-whitespace data follows ASCII85 end-of-data marker")
+		}
+	}
+
+	payload := make([]byte, 0, end)
+	for _, value := range encoded[:end] {
+		if !isWhitespace(value) {
+			payload = append(payload, value)
+		}
+	}
+	decoded := make([]byte, len(payload)*4/5+4)
+	n, consumed, err := ascii85.Decode(decoded, payload, true)
+	if err != nil {
+		return nil, fmt.Errorf("decode ASCII85 payload: %w", err)
+	}
+	if consumed != len(payload) {
+		return nil, fmt.Errorf("ASCII85 decoder consumed %d of %d payload bytes", consumed, len(payload))
+	}
+	return decoded[:n], nil
+}
+
 func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNumber int) []byte {
 	t.Helper()
 	if objectNumber <= 0 {
@@ -326,20 +371,11 @@ func pdfPageContentStreamForReferenceTest(t *testing.T, output []byte, objectNum
 	for _, filterName := range filterNames {
 		switch filterName {
 		case "ASCII85Decode":
-			encoded := bytes.TrimSpace(decoded)
-			if bytes.HasPrefix(encoded, []byte("<~")) {
-				encoded = encoded[2:]
+			ascii85Decoded, decodeErr := decodePDFASCII85ForReferenceTest(decoded)
+			if decodeErr != nil {
+				t.Fatalf("decode PDF content object %d ASCII85 stream: %v", objectNumber, decodeErr)
 			}
-			encoded = bytes.TrimSpace(encoded)
-			if bytes.HasSuffix(encoded, []byte("~>")) {
-				encoded = encoded[:len(encoded)-2]
-			}
-			ascii85Decoded := make([]byte, len(encoded)*4/5+4)
-			n, consumed, decodeErr := ascii85.Decode(ascii85Decoded, encoded, true)
-			if decodeErr != nil || consumed != len(encoded) {
-				t.Fatalf("decode PDF content object %d ASCII85 stream: bytes=%d/%d err=%v", objectNumber, consumed, len(encoded), decodeErr)
-			}
-			decoded = ascii85Decoded[:n]
+			decoded = ascii85Decoded
 		case "FlateDecode":
 			compressedReader := bytes.NewReader(decoded)
 			reader, err := zlib.NewReader(compressedReader)
@@ -499,6 +535,34 @@ func TestPDFPageContentStreamForReferenceTestIgnoresStreamTextInDictionaryValues
 	}
 }
 
+func TestDecodePDFASCII85ForReferenceTest(t *testing.T) {
+	encoded := make([]byte, ascii85.MaxEncodedLen(5))
+	n := ascii85.Encode(encoded, []byte("hello"))
+	valid := append([]byte("<~"), encoded[:n]...)
+	valid = append(valid, '~', '>', '\\t', '\\n')
+	got, err := decodePDFASCII85ForReferenceTest(valid)
+	if err != nil {
+		t.Fatalf("decode valid ASCII85 with PDF whitespace: %v", err)
+	}
+	if !bytes.Equal(got, []byte("hello")) {
+		t.Fatalf("decoded ASCII85 = %q, want hello", got)
+	}
+
+	for _, test := range []struct {
+		name string
+		data []byte
+	}{
+		{name: "missing end marker", data: append([]byte(nil), encoded[:n]...)},
+		{name: "non-whitespace after end marker", data: append(append(append([]byte(nil), encoded[:n]...), '~', '>'), 'x')},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			if _, err := decodePDFASCII85ForReferenceTest(test.data); err == nil {
+				t.Fatal("malformed ASCII85 stream was accepted")
+			}
+		})
+	}
+}
+
 func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStreams(t *testing.T) {
 	want := []byte("q 12 0 0 12 0 0 cm /Im0 Do Q")
 	var compressed bytes.Buffer
@@ -520,6 +584,15 @@ func TestPDFPageContentStreamForReferenceTestDecodesFlateAndPreservesPlainStream
 		{name: "plain-CR", dict: "/Length %d", data: want, eol: "\r"},
 		{name: "escaped-FlateDecode-LF", dict: "/Length %d /Filter /Flate#44ecode", data: compressed.Bytes(), eol: "\n"},
 		{name: "ASCII85Decode-FlateDecode-array-LF", dict: "/Length %d /Filter [/ASCII85Decode /FlateDecode]", data: func() []byte { encoded := make([]byte, ascii85.MaxEncodedLen(compressed.Len())); n := ascii85.Encode(encoded, compressed.Bytes()); return append(encoded[:n], '~', '>') }(), eol: "\n"},
+		{name: "ASCII85Decode-FlateDecode-array-PDF-whitespace", dict: "/Length %d /Filter [/ASCII85Decode /FlateDecode]", data: func() []byte {
+			encoded := make([]byte, ascii85.MaxEncodedLen(compressed.Len()))
+			n := ascii85.Encode(encoded, compressed.Bytes())
+			payload := append([]byte(nil), encoded[:n]...)
+			if len(payload) > 4 {
+				payload = append(payload[:4], append([]byte(" \t\f\x00\r\n"), payload[4:]...)...)
+			}
+			return append(payload, '~', '>')
+		}(), eol: "\n"},
 		{name: "FlateDecode-LF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\n"},
 		{name: "FlateDecode-CRLF", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r\n"},
 		{name: "FlateDecode-CR", dict: "/Length %d /Filter /FlateDecode", data: compressed.Bytes(), eol: "\r"},
