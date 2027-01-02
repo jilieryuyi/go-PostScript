@@ -6458,6 +6458,32 @@ func TestVectorBackendsPreserveMiterLimitUnderAffineCTMs(t *testing.T) {
 	}
 }
 
+func TestVectorBackendsNormalizeSubunitMiterLimit(t *testing.T) {
+	source := []byte("%!PS-Adobe-3.0 EPSF-3.0\\n%%BoundingBox: 0 0 20 20\\n4 setlinewidth 0 setlinejoin 0.5 setmiterlimit newpath 3 3 moveto 8 11 lineto 13 3 lineto stroke\\n")
+
+	var svg bytes.Buffer
+	if _, err := RenderSVG(source, &svg, Options{}); err != nil {
+		t.Fatalf("RenderSVG with sub-unit miter limit: %v", err)
+	}
+	if !strings.Contains(svg.String(), `stroke-linejoin="bevel"`) ||
+		!strings.Contains(svg.String(), `stroke-miterlimit="1.000000"`) {
+		t.Fatalf("SVG did not map sub-unit miter limit to legal bevel style: %s", svg.String())
+	}
+
+	var pdf bytes.Buffer
+	if _, err := RenderPDF(source, &pdf, Options{}); err != nil {
+		t.Fatalf("RenderPDF with sub-unit miter limit: %v", err)
+	}
+	operators, err := pdfContentOperators(pdf.String())
+	if err != nil {
+		t.Fatalf("PDF content operators: %v", err)
+	}
+	if !containsOperatorSequence(operators, "2", "j") ||
+		!containsOperatorSequence(operators, "1.000000", "M") {
+		t.Fatalf("PDF did not map sub-unit miter limit to legal bevel style: %v", operators)
+	}
+}
+
 func TestVectorBackendsPreserveStrokeDash(t *testing.T) {
 	source:=[]byte("%!PS-Adobe-3.0 EPSF-3.0\n%%BoundingBox: 0 0 20 12\n4 setlinewidth [3 2] 1 setdash newpath 2 6 moveto 18 6 lineto stroke\n")
 	var svg bytes.Buffer
